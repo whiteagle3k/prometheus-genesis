@@ -1,0 +1,136 @@
+import { chromium } from 'playwright-core'
+import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { strict as assert } from 'node:assert'
+import { application } from './server.mjs'
+
+process.env.TMPDIR = process.cwd()
+const live = process.argv.includes('--live')
+const app = live ? null : application()
+const server = live ? null : createServer(app.request).listen(0, '127.0.0.1')
+if (server) await once(server, 'listening')
+const host = live ? 'https://evosim.ai' : 'http://127.0.0.1:' + server.address().port
+const dev = live ? 'https://evosim.dev' : host + '/dev'
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  args: ['--enable-unsafe-swiftshader', '--disable-background-networking'],
+})
+const tests = []
+try {
+  const errors = []
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 930 } })
+  let page
+  async function open(path) {
+    page = await ctx.newPage()
+    page.setDefaultTimeout(18000)
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (e) => {
+      if (e.type() === 'error') console.log('Page report', e.text().slice(0, 120))
+    })
+    await page.goto(path)
+    await page.locator('h1').waitFor()
+  }
+  async function shot(n) {
+    await page.waitForTimeout(300)
+    assert.equal(await page.locator('header').count(), 1)
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
+      'Overflow on ' + n,
+    )
+    await page.screenshot({ path: join(tmpdir(), n + '.jpg'), quality: 88 })
+  }
+  const click = (s) => page.locator(s).first().click()
+  const post = async (path, data, c = ctx) =>
+    c.request.post(host + '/api/' + path, { headers: { Origin: host }, data })
+  await open(host)
+  await shot('welcome')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await shot('phone')
+  await page.goto(dev)
+  await page.locator('.bar').first().waitFor()
+  await shot('scienceMobile')
+  await page.setViewportSize({ width: 1440, height: 930 })
+  await shot('science')
+  await click('a[href="#data"]')
+  await page.locator('table').waitFor()
+  await page.goto(host + '/#register')
+  await page.locator('#auth').waitFor()
+  const password = randomBytes(22).toString('hex')
+  const handle = 'test' + randomBytes(8).toString('hex')
+  await page.fill('[name=handle]', handle)
+  await page.fill('[name=password]', password)
+  await click('#auth button')
+  tests.push({ ctx, password, handle })
+  await page.locator('[href="#match"]').waitFor()
+  await click('[href="#match"]')
+  await page.locator('#new').waitFor()
+  await page.selectOption('[name=mode]', 'frontier')
+  await page.selectOption('[name=years]', '1')
+  await page.fill('[name=seed]', '731')
+  await page.fill('[name=title]', 'River test')
+  await shot('editor')
+  await click('#new button')
+  await page.locator('.state').waitFor()
+  const url = page.url()
+  const id = url.split('/').at(-1)
+  await page.close()
+  const other = await browser.newContext()
+  const rival = await post(
+    'register',
+    { handle: 'other' + randomBytes(6).toString('hex'), password },
+    other,
+  )
+  assert.equal(rival.status(), 200)
+  tests.push({ ctx: other, password })
+  assert.equal((await other.request.get(host + '/api/worlds/' + id)).status(), 404)
+  assert.equal((await post('worlds/' + id + '/delete', {}, other)).status(), 404)
+  assert.equal((await other.request.get(host + '/view/' + id + '/snapshot')).status(), 404)
+  await open(url)
+  await page.locator('.state.finished').waitFor({ timeout: 90000 })
+  await shot('results')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await shot('resultsMobile')
+  await page.setViewportSize({ width: 1440, height: 930 })
+  await click('[href$="/snapshot"]')
+  const frame = page.frameLocator('iframe')
+  await frame.locator('#calendar').waitFor()
+  const summary = await frame.locator('#calendar').innerText()
+  console.log('Clock', summary)
+  assert.match(summary, /Year 2/)
+  await page.waitForTimeout(1000)
+  await shot('observer')
+  await click('a[href="#account"]')
+  await click('[data-action=logout]')
+  await page.locator('a[href="#login"]').waitFor()
+  assert.equal((await ctx.request.get(host + '/api/worlds/' + id)).status(), 401)
+  await page.goto(dev + '#login')
+  await page.fill('[name=handle]', handle)
+  await page.fill('[name=password]', password)
+  await click('#auth button')
+  await page.locator('.list .sheet').waitFor()
+  assert.ok((await page.locator('.list').innerText()).includes('River test'))
+  assert.deepEqual(errors, [])
+  console.log(
+    'Passed both sites, desktop/mobile, registration, independent users, bot, background, 3D copy, login, logout',
+  )
+} finally {
+  for (const { ctx, password, handle } of tests) {
+    if (handle)
+      await ctx.request.post(host + '/api/login', {
+        headers: { Origin: host },
+        data: { handle, password },
+      })
+    const erased = await ctx.request.post(host + '/api/delete-account', {
+      headers: { Origin: host },
+      data: { password },
+    })
+    console.log('Synthetic account removed', erased.status())
+    if (!erased.ok()) process.exitCode = 1
+  }
+  await browser.close()
+  server?.close()
+  await app?.close()
+}

@@ -1,0 +1,424 @@
+const { mode, other } = document.documentElement.dataset
+const dev = mode === 'dev'
+const root = document.querySelector('#app')
+const esc = (v) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s],
+  )
+const action = (href, label, style = 'btn') => `<a href="${href}" class="${style}">${label}</a>`
+const worlds = { solo: 'Solo study', balance: 'Balance bot', frontier: 'Frontier bot' }
+const maps = { rivers: 'Three rivers', ridge: 'High range', inlets: 'Deep inlets' }
+const climates = { temperate: 'Temperate', tropics: 'Tropical', subarctic: 'Subarctic' }
+const abundance = { normal: 'Balanced', scarce: 'Sparse', rich: 'Abundant' }
+const species = ['Homo sapiens', 'Neanderthals', 'Denisovans']
+const logo = `<a class="brand" href="#home" aria-label="EvoSim home"><svg width="37" height="37" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="21" cy="21" r="19"/><path d="M4 28 16 11 28 29M17 29 28 15 38 29M9 33H32"/><circle cx="25" cy="9" r="2" fill="currentColor" stroke="none"/></svg>EvoSim${dev ? '<i>.dev</i>' : ''}</a>`
+let user,
+  release,
+  timer,
+  epoch = 0
+async function api(path, body) {
+  const res = await fetch(
+    '/api/' + path,
+    body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : {},
+  )
+  const result = await res.json()
+  if (!res.ok) {
+    if (res.status === 401 && user && !body) {
+      user = null
+      location.hash = 'login'
+    }
+    throw Error(result.error || 'Please try again.')
+  }
+  return result
+}
+function frame(content) {
+  const cross = action(other, dev ? 'Play EvoSim ↗' : 'Research ↗', 'link')
+  root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${cross}</nav>
+ <div class="account">${user ? action('#account', esc(user), 'link handle') + action('#worlds', 'My worlds', 'btn small') : action('#login', 'Log in', 'link') + action('#register', 'Join free', 'btn small')}</div></header>
+ <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
+}
+function landing() {
+  return `<section class="intro"><div class="lead">
+ <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
+ <h1>One island.<br><em>Many futures.</em></h1>
+ <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
+ <div class="actions">${action(user ? '#new' : '#register', 'Start a world &nbsp; →')}${action('#play', 'Explore in 3D', 'btn ghost')}</div></div>
+ <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
+ <section class="tiles">
+ <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
+ <a href="${user ? '#match' : '#register-match'}"><img src="/docs/camp.jpg" alt="A settlement"><b>02 &nbsp; Compete</b><h3>Face a bot</h3><p>Same weather, same population budget. Choose your starting groups.</p></a>
+ <a href="${other}#data"><img src="/docs/earth.jpg" alt="Choosing terrain"><b>03 &nbsp; Investigate</b><h3>Check the evidence</h3><p>Compare runs and look for the cost of survival in the island records.</p></a>
+ </section>`
+}
+function guide() {
+  return `<article><div class="kicker">Field guide / First expedition</div><h1>Whose camp?<br><em>Whose ancestors?</em></h1>
+ <p>Imagine a traveler who moves to a neighboring group. Would moving change where their grandparents came from?</p>
+ <img class="photo" src="/docs/camp.jpg" alt="Camp with shelters and a fire">
+ <ol><li>Open the 3D explorer. Select <strong>Field lab</strong> in setup, or press <kbd>L</kbd> in a world.</li><li>Predict the family's origins, then compare your guess with the family tree. The lesson uses a seed selected for these events.</li><li>Try another seed in your private workspace. Check whether every world follows the same path.</li></ol>
+ <p>One real child had a Neanderthal mother and a Denisovan father. <a href="https://www.nature.com/articles/s41586-018-0455-x">Read the study</a>. Our island is an imagined meeting place. The simulation cannot show where the child lived.</p>
+ ${action('#play', 'Open field lab in 3D →')}<h2>More to try</h2><p>Press <kbd>T</kbd> to change the pace, <kbd>E</kbd> to inspect evolution or <kbd>B</kbd> to try two futures in Sandbox. Challenge gives you ten decision points without a preview. Changes to a browser copy last only while the explorer stays open.</p></article>`
+}
+function chart(rows, labels = ['People', 'Rival']) {
+  const max = Math.max(1, ...rows.flat())
+  const colors = ['#d15a36', '#26756e']
+  const line = (i) =>
+    rows
+      .map((r, j) => 12 + (j * 576) / Math.max(1, rows.length - 1) + ',' + (164 - (148 * r[i]) / max))
+      .join(' ')
+  return `<div class="chart"><div>${labels
+    .slice(0, rows[0].length)
+    .map((s, i) => '<b>' + s + ' · ' + rows.at(-1)[i] + '</b>')
+    .join('')}</div>
+ <svg viewBox="0 0 600 180" role="img" aria-label="Trend from start to latest observation. Maximum ${max}.">
+ <path d="M12 16H588 M12 90H588 M12 164H588" fill="none" stroke="#adb9a7" stroke-dasharray="4 5"/>
+ ${rows[0].map((_, i) => `<polyline points="${line(i)}" stroke="${colors[i]}" stroke-width="4" fill="none" stroke-linejoin="round" ${i ? 'stroke-dasharray="8 5"' : ''}/>`).join('')}</svg>
+ <small>Start <span>Peak ${max} · ${rows.length} samples</span> Latest</small></div>`
+}
+async function research() {
+  const reports = await (await fetch('/docs/paired.json')).json()
+  return `<section class="research"><div><div class="kicker">EvoSim / Methods &amp; data</div><h1>Test the <em>model.</em></h1><p>How much does a steeper walk cost? Follow the assumptions from a single hour of travel to a population trend.</p>
+ <div class="actions">${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}</div></div>
+ <aside><div class="kicker">Archive 01 / 50 model years</div><h3>Population at year 50</h3>
+ ${reports.reports.map((r) => `<div class="bar"><span>Seed ${r.seed}</span><div><meter value="${r.control.population}" max="250"></meter> ${r.control.population}<br><meter value="${r.field.population}" max="250"></meter> ${r.field.population}</div></div>`).join('')}
+ <div class="key"><b>Control</b> <b>Field trial</b></div></aside></section>
+ <section class="notes"><h2>Read the field notes</h2>${resources()}</section>`
+}
+function resources() {
+  return [
+    'Inheritance and growth',
+    'Resources and predators',
+    'Island populations',
+    'Terrain and Earth data',
+    'Literature review',
+    'Calibration',
+  ]
+    .map(
+      (name, i) =>
+        `<a href="/docs/${['inheritance', 'ecology', 'islands', 'earth', 'literature', 'calibration'][i]}.md">0${i + 1} &nbsp; ${name} <span>Markdown ↗</span></a>`,
+    )
+    .join('')
+}
+async function datasets() {
+  const { reports } = await (await fetch('/docs/paired.json')).json()
+  return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <p>Three seeds, each with a control and a field trial. The trial changes travel and carrying costs, feeding, pregnancy and soil depletion together. Both versions use matched weather within each pair.</p>
+ <table><thead><tr><th>Seed</th><th>Control</th><th>Trial</th><th>Δ people</th></tr></thead><tbody>${reports.map(({ seed, control, field }) => `<tr><td>${seed}</td><td>${control.population}</td><td>${field.population}</td><td>${field.population - control.population}</td></tr>`).join('')}</tbody></table>
+ <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
+ <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
+ <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
+ <a download class="btn" href="/docs/island-controls.csv">Download island records ↓ CSV</a>
+ <h2>Demography</h2><p>Read the calibration notes before comparing survival rates across models.</p><a download class="btn" href="/docs/benchmarks.json">Download benchmarks ↓ JSON</a><div class="notes">${resources()}</div></article>`
+}
+function methods() {
+  return `<article><div class="kicker">Model notes / ${release}</div><h1>Inside a run</h1>
+ <p>Every hour each living person weighs options such as collecting water, resting or hunting. Decisions use local observations and changing needs. There is no language model in the loop.</p>
+ <h2>Repeat an experiment</h2><ol><li>In <a href="#new">New world</a>, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.</li><li>Run five years. A year is 48 days of 24 hourly decisions. Export the census and the checkpoint.</li><li>Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.</li></ol>
+ <h2>What is controlled?</h2><p>Server worlds use matched weather, experimental demography and inheritance tracking. Inventions are optional. A bot picks founding groups once. Both sides simulate independently on the same terrain with the same weather sequence. Their later decisions can consume different random draws.</p>
+ <p>Twenty-six trait scores summarize inherited variation. They are abstract model values. Group membership, ancestry and learned behavior are different quantities. Survival in a run cannot establish what happened in prehistory.</p>
+ <div class="notes">${resources()}</div></article>`
+}
+function privacy() {
+  return `<article><div class="kicker">Account information</div><h1>What we keep</h1><p>Use a nickname. Leave your real name, school, address and contact information out of names and titles. We do not ask for a birthday or email address.</p>
+ <p>The service stores your handle, password verifier, session records and private simulations. One account works on both sites. Each site sets its own session cookie for up to seven days. The application uses network addresses in memory to limit traffic. Results stay private unless you share an export yourself.</p>
+ <p>Delete a world from its page or delete your account and all associated worlds from account settings. This removes rows from the live database. Keep your passphrase safe. This version has no email recovery service.</p>${action(user ? '#account' : '#home', user ? 'Account settings' : 'Back home')}</article>`
+}
+const password = (label, name = 'password', newPass = false) =>
+  `<label>${label}<input required type="password" minlength="15" maxlength="128" name="${name}" autocomplete="${newPass ? 'new' : 'current'}-password"></label>`
+function auth(register) {
+  return `<section class="auth"><div><div class="kicker">EvoSim / Private workspace</div><h1>${register ? 'Join EvoSim' : 'Welcome back'}</h1>
+ <form id="auth" data-api="${register ? 'register' : 'login'}">
+ <label>Handle<input required name="handle" pattern="[a-zA-Z][a-zA-Z0-9_\\-]{2,23}" minlength="3" maxlength="24" autocomplete="username" autocapitalize="off"></label>
+ <small>3–24 characters. Start with a letter. Use a nickname.</small>
+ ${password('Passphrase', 'password', register)}
+ <small>15–128 characters. Keep it safe. There is no email recovery.</small>
+ <button class="btn">${register ? 'Create account' : 'Log in'} →</button></form>
+ <p>${register ? 'Already registered? <a href="#login">Log in</a>' : 'New here? <a href="#register">Create account</a>'}</p>
+ <small>Use one account across both sites. Sign in on each domain. <a href="#privacy">Privacy</a></small></div>
+ <img src="/island.svg" alt=""></section>`
+}
+function account() {
+  return `<article><div class="kicker">Your account</div><h1>${esc(user)}</h1>
+ <div class="actions">${action('#worlds', 'My worlds')}<button class="btn ghost" data-action="logout">Log out</button></div>
+ <h2>Change passphrase</h2><form data-api="password">${password('Current passphrase')}${password('New passphrase', 'next', true)}<button class="btn">Update and sign out other sessions</button></form>
+ <details><summary>Delete account</summary><p>All your worlds, including runs in progress, will be deleted permanently.</p>
+ <form data-api="delete-account">${password('Confirm passphrase')}<button class="btn danger">Delete account and worlds</button></form></details></article>`
+}
+const options = (object, selected) =>
+  Object.entries(object)
+    .map(
+      ([v, name]) =>
+        `<option value="${v}" ${String(selected) === v ? 'selected' : ''}>${name}</option>`,
+    )
+    .join('')
+const select = (name, label, opts, value) =>
+  `<label>${label}<select name="${name}">${options(opts, value)}</select></label>`
+function editor(match) {
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0]
+  return `<div class="subhead"><div class="kicker"><a href="#worlds">My worlds</a> / Setup</div><h1>Set the starting conditions</h1></div>
+ <form id="new" class="editor" data-api="worlds"><div class="sheet">
+ <h3>01 &nbsp; The island</h3><div class="grid">
+ <label>World name<input required maxlength="48" name="title" value="River valley"></label>
+ ${select('mode', 'Play mode', worlds, match ? 'balance' : 'solo')}
+ ${select('geo', 'Terrain', maps)}${select('zone', 'Climate', climates)}${select('supply', 'Resources', abundance)}
+ ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years' }, 5)}
+ <label>Seed<input name="seed" required type="number" min="0" max="4294967295" value="${seed}"></label>
+ ${select('count', 'Founding camps', { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, 6)}</div>
+ <label class="check"><input name="innovation" type="checkbox"> Enable experimental inventions</label>
+ <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
+ <p id="rules"></p></div>
+ <div class="sheet"><h3>02 &nbsp; Founding groups</h3><p>Each camp starts with 10–15 people.</p>
+ ${[0, 1, 1, 0, 0, 1].map((k, i) => `<div class="camp"><b>0${i + 1}</b>${select('kind' + i, 'Group ' + (i + 1), species, k)}${select('size' + i, 'People', { 10: 10, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15 }, 12)}</div>`).join('')}
+ <strong id="budget"></strong><button class="btn">Run in background →</button><small>You can close this tab. The server saves one checkpoint every season.</small></div></form>`
+}
+function updateEditor(f) {
+  const e = f.elements
+  const rival = e.mode.value !== 'solo'
+  if (rival) e.count.value = 6
+  e.count.disabled = rival
+  const total = camps(f).reduce((s, c) => s + c.size, 0)
+  f.querySelectorAll('.camp').forEach((el, i) => (el.hidden = i >= +e.count.value))
+  f.querySelector('#budget').textContent = total + (rival ? ' / 72' : '') + ' founders'
+  f.querySelector('button').disabled = rival && total !== 72
+  f.querySelector('#rules').textContent = rival
+    ? 'Give your six camps exactly 72 people. ' +
+      (e.mode.value === 'balance'
+        ? 'Balance assigns 12 to each.'
+        : 'Frontier assigns 15, 15, 12, 10, 10 and 10.') +
+      ' Both bots use three Homo sapiens and three Neanderthal camps. Highest final population wins.'
+    : 'Your groups decide how to survive. Optional experiments test hypothetical behavior.'
+}
+const camps = (f) =>
+  Array.from({ length: +f.elements.count.value }, (_, i) => ({
+    kind: +f.elements['kind' + i].value,
+    size: +f.elements['size' + i].value,
+  }))
+const time = (n) => n / 4 + ' yr'
+const status = (g) => `<span class="state ${g.state}">${g.state}</span>`
+const progress = (g) =>
+  `<progress value="${g.elapsed}" max="${g.target}"></progress><small>${time(g.elapsed)} / ${time(g.target)} · ${worlds[g.config.mode]}</small>`
+function dashboard(items) {
+  return `<div class="subhead"><div class="kicker">Private workspace / ${esc(user)}</div><h1>My worlds</h1>
+ <div class="actions">${action('#new', '＋ New world')}${action('#match', 'Play a bot', 'btn ghost')}</div></div>
+ <div class="list">${items
+   .map(
+     (
+       g,
+     ) => `<a href="#world/${g.id}" class="sheet"><div class="flex">${status(g)}<small>Seed ${g.config.seed}</small></div><h3>${esc(g.title)}</h3>
+ <p>${maps[g.config.geo]} · ${g.series.length ? g.series.at(-1)[0].population + ' people' : 'Awaiting first sample'}</p>${progress(g)}</a>`,
+   )
+   .join('')}</div>
+ ${items.length ? '<p>Runs continue on the server while you are away. Keep up to 12 worlds and run three at once.</p>' : '<section class="empty"><img src="/island.svg" alt=""><h3>Your first island awaits.</h3><p>Start a solo study or prepare a fair match against a bot.</p></section>'}`
+}
+const metrics = {
+  population: 'Population',
+  camps: 'Occupied camps',
+  births: 'Births',
+  deaths: 'Deaths',
+  hunts: 'Successful hunts',
+  food: 'Stored food',
+  species: 'Land species',
+  mutations: 'Mutations',
+  generation: 'Deepest generation',
+  discoveries: 'Discoveries',
+  uses: 'Uses of inventions',
+}
+function result(g) {
+  const { config: c, id, state, series } = g
+  const last = series.at(-1),
+    bot = c.mode !== 'solo',
+    current = release === g.release
+  const diff = bot && last ? last[0].population - last[1].population : 0
+  const outcome = diff > 0 ? 'Your camps win' : diff < 0 ? worlds[c.mode] + ' wins' : 'Draw'
+  const control = ['running', 'paused'].includes(state)
+    ? state === 'running'
+      ? 'pause'
+      : 'resume'
+    : ''
+  const route = '/api/worlds/' + id + '/'
+  return `<div class="subhead"><div class="kicker"><a href="#worlds">My worlds</a> / ${worlds[c.mode]}</div><h1>${esc(g.title)}</h1></div>
+ <div class="editor"><div class="sheet"><div class="flex">${status(g)}${control ? '<button class="btn small ghost" data-action="' + control + '">' + (control === 'pause' ? 'Pause' : 'Resume') + '</button>' : ''}</div>
+ ${progress(g)}
+ ${state === 'failed' ? '<p>The worker stopped. The latest committed sample is preserved.</p>' : ''}
+ ${!current ? '<p>Archived release. Export the recorded data or start a new run.</p>' : ''}
+ ${bot && state === 'finished' ? '<h2>' + outcome + '</h2>' : ''}
+ ${
+   last
+     ? chart(
+         series.map((pair) => pair.map((lane) => lane.population)),
+         ['Your population', worlds[c.mode]],
+       ) +
+       '<table><thead><tr><th>Observation</th><th>You</th>' +
+       (bot ? '<th>Bot</th>' : '') +
+       '</tr></thead><tbody>' +
+       Object.entries(metrics)
+         .filter(([k]) => k in last[0])
+         .map(
+           ([k, v]) =>
+             '<tr><td>' + v + '</td>' + last.map((l) => '<td>' + l[k] + '</td>').join('') + '</tr>',
+         )
+         .join('') +
+       '</tbody></table>'
+     : '<h3>Preparing the first season…</h3><p>Each sample includes 288 hourly decisions per survivor.</p>'
+ }
+ </div><aside class="sheet">
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}</p>
+ ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
+ <small>Model ${g.release}</small>
+ ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
+ ${last ? '<div class="actions">' + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
+ <button class="remove" data-action="delete">Delete world</button></aside></div>`
+}
+function play(path) {
+  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+}
+let active
+function error(e) {
+  document.querySelector('[role=alert]')?.remove()
+  const msg = document.createElement('div')
+  msg.role = 'alert'
+  msg.textContent = e.message
+  root.append(msg)
+  setTimeout(() => msg.remove(), 6000)
+}
+async function render(poll = false) {
+  const serial = ++epoch
+  clearTimeout(timer)
+  const path = location.hash.slice(1) || 'home'
+  try {
+    if (!poll) {
+      const who = await api('me')
+      if (serial !== epoch) return
+      user = who.user
+      release = who.release
+    }
+    let html,
+      again = false
+    if (path === 'home') html = dev ? await research() : landing()
+    else if (path === 'guide') html = guide()
+    else if (path === 'data') html = await datasets()
+    else if (path === 'methods') html = methods()
+    else if (path === 'privacy') html = privacy()
+    else if (path === 'play') html = play('demo')
+    else if (!user) html = auth(path.startsWith('register'))
+    else if (path === 'account') html = account()
+    else if (path === 'new' || path === 'match') html = editor(path === 'match')
+    else if (path === 'worlds') {
+      const rows = await api('worlds')
+      html = dashboard(rows)
+      again = rows.some((g) => g.state === 'running')
+    } else if (/^world\/[a-f0-9-]{36}$/.test(path)) {
+      const g = await api('worlds/' + path.slice(6))
+      if (serial !== epoch) return
+      active = g
+      html = result(g)
+      again = g.state === 'running'
+    } else if (/^view\/[a-f0-9-]{36}\/(snapshot|rival)$/.test(path)) html = play(path.slice(5))
+    else {
+      location.hash = 'worlds'
+      return
+    }
+    if (serial !== epoch) return
+    if (!poll || document.activeElement === document.body) frame(html)
+    else if (again === false) frame(html)
+    if (again) timer = setTimeout(() => render(true), 2400)
+    if (!poll) scrollTo(0, 0)
+    if (document.querySelector('#new')) updateEditor(document.querySelector('#new'))
+  } catch (e) {
+    if (serial === epoch)
+      frame('<article><h2>' + esc(e.message) + '</h2>' + action('#home', 'Home') + '</article>')
+  }
+}
+root.addEventListener('change', (e) => {
+  if (e.target.form?.id === 'new') updateEditor(e.target.form)
+})
+root.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const form = e.target
+  if (!form.dataset.api) return
+  if (
+    form.dataset.api === 'delete-account' &&
+    !confirm('Delete your account and every world? This cannot be undone.')
+  )
+    return
+  const values = Object.fromEntries(new FormData(form)),
+    btn = form.querySelector('button')
+  btn.disabled = true
+  try {
+    if (form.id === 'new') {
+      const { title, mode, seed, years, zone, geo, supply, innovation } = values
+      const { id } = await api('worlds', {
+        title,
+        mode,
+        seed: +seed,
+        years: +years,
+        zone,
+        geo,
+        supply,
+        innovation: !!innovation,
+        camps: camps(form),
+      })
+      location.hash = 'world/' + id
+    } else {
+      const { user: who } = await api(form.dataset.api, values)
+      user = who
+      location.hash = who
+        ? location.hash === '#register-match'
+          ? 'match'
+          : location.hash === '#match' || location.hash === '#new'
+            ? location.hash.slice(1)
+            : 'worlds'
+        : 'home'
+      await render()
+    }
+  } catch (e) {
+    error(e)
+  } finally {
+    btn.disabled = false
+  }
+})
+root.addEventListener('click', async (e) => {
+  const action = e.target.dataset.action
+  if (!action) return
+  try {
+    if (action === 'expand') return await document.querySelector('iframe').requestFullscreen()
+    if (action === 'logout') {
+      await api('logout', {})
+      user = null
+      location.hash = 'home'
+      return
+    }
+    if (!active) return
+    if (action === 'csv') {
+      const fields = Object.keys(metrics).filter((k) => k in active.series[0][0])
+      const lines = [
+        ['quarter', 'lane', ...fields],
+        ...active.series.flatMap((pair, i) =>
+          pair.map((l, j) => [i, j ? 'bot' : 'player', ...fields.map((k) => l[k])]),
+        ),
+      ]
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(
+        new Blob([lines.map((row) => row.join(',')).join('\n')], { type: 'text/csv' }),
+      )
+      a.download = 'evosim-' + active.id + '.csv'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      return
+    }
+    if (action === 'delete' && !confirm('Delete this world and both its history and checkpoint?'))
+      return
+    await api('worlds/' + active.id + '/' + action, {})
+    if (action === 'delete') location.hash = 'worlds'
+    else await render()
+  } catch (err) {
+    error(err)
+  }
+})
+addEventListener('hashchange', () => render())
+addEventListener('pageshow', (e) => {
+  if (e.persisted) render()
+})
+render()

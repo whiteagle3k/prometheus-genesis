@@ -1,0 +1,65 @@
+import { create, tick, YEAR } from '../src/world.js'
+import { hydrate } from '../src/resources.js'
+import { Timeline } from '../src/timeline.js'
+import { gzipSync, gunzipSync } from 'node:zlib'
+import { parentPort } from 'node:worker_threads'
+
+export const quarter = YEAR / 4
+
+function launch(config, rival) {
+  const { geo, zone, supply, seed, innovation, mode, camps } = config
+  const bands = rival ? strategy(mode) : camps.map(({ kind, size }) => ({ kind, size }))
+  return create(seed, 12, {
+    climate: true,
+    demography: true,
+    trace: true,
+    innovation,
+    audit: true,
+    setup: { geo, zone, supply, bands },
+  })
+}
+
+export function strategy(mode) {
+  const sizes = mode === 'balance' ? [12, 12, 12, 12, 12, 12] : [15, 15, 12, 10, 10, 10]
+  return sizes.map((size, i) => ({ kind: [0, 1, 1, 0, 0, 1][i], size }))
+}
+
+function measure(w) {
+  const alive = w.people.filter((p) => !p.died)
+  const living = new Set(alive.map((p) => p.tribe))
+  return {
+    population: alive.length,
+    camps: living.size,
+    food: Math.floor(w.tribes.reduce((sum, c) => sum + c.food, 0)),
+    species: new Set(w.animals.filter((a) => !a.dead).map((a) => a.kind)).size,
+    generation: Math.max(0, ...alive.map((p) => p.generation)),
+    mutations: w.people.reduce((sum, p) => sum + (p.mutations?.length || 0), 0),
+    discoveries: w.innovation?.discoveries,
+    uses: w.innovation?.uses,
+    ...w.counts,
+  }
+}
+
+export function advance(config, blob) {
+  const worlds = blob
+    ? JSON.parse(gunzipSync(blob)).map(hydrate)
+    : [launch(config, false), ...(config.mode === 'solo' ? [] : [launch(config, true)])]
+  const before = worlds.map(measure)
+  for (const world of worlds) {
+    for (let i = 0; i < quarter; i++) tick(world)
+  }
+  return { blob: gzipSync(JSON.stringify(worlds), { level: 1 }), before, after: worlds.map(measure) }
+}
+
+export function snapshot(blob, lane = 0) {
+  const w = hydrate(JSON.parse(gunzipSync(blob))[lane])
+  return Timeline.fresh(w).snapshot()
+}
+
+parentPort?.on('message', ({ config, blob }) => {
+  try {
+    parentPort.postMessage(advance(config, blob))
+  } catch (e) {
+    parentPort.postMessage({ error: e.name })
+  }
+})

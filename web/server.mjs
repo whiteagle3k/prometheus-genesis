@@ -1,0 +1,176 @@
+import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { api, RequestError } from './api.mjs'
+import { database, scheduler, release } from './store.mjs'
+import { snapshot } from './engine.mjs'
+
+const root = dirname(fileURLToPath(import.meta.url))
+const whitelist = new Map([
+  ['site.css', 'text/css'],
+  ['app.js', 'text/javascript'],
+  ['island.svg', 'image/svg+xml'],
+  ...['camp', 'hunting', 'earth', 'island', 'follow'].map((n) => ['docs/' + n + '.jpg', 'image/jpeg']),
+  ...['calibration', 'inheritance', 'islands', 'ecology', 'earth', 'literature'].map((n) => [
+    'docs/' + n + '.md',
+    'text/plain',
+  ]),
+  ['docs/benchmarks.json', 'application/json'],
+  ['docs/paired.json', 'application/json'],
+  ['docs/island-controls.csv', 'text/csv'],
+])
+const read = (name) => readFileSync(join(root, name.startsWith('docs/') ? '..' : '.', name))
+const basePolicy =
+  "default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'; object-src 'none'"
+const sandboxPolicy =
+  "sandbox allow-scripts allow-downloads; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+
+async function payload(req) {
+  if (req.headers['content-type'] !== 'application/json') throw new RequestError(415, 'Expected JSON.')
+  let size = 0
+  const parts = []
+  for await (const chunk of req) {
+    if ((size += chunk.length) > 8192) throw new RequestError(413, 'Request too large.')
+    parts.push(chunk)
+  }
+  try {
+    return JSON.parse(Buffer.concat(parts))
+  } catch {
+    throw new RequestError(400, 'Invalid JSON.')
+  }
+}
+
+// A copy can run freely, but cannot spend server resources, overwrite a
+// background run or leak a previous player's browser saves to a new login.
+function viewer(copy) {
+  const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
+  const start = `<script>(()=>{const memory=new Map(),localStorage={
+    getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)
+  },indexedDB=undefined;
+  const checkpoint=${data};
+  if(checkpoint)memory.set('genesis-en-v7-0',checkpoint);
+  `
+  return readFileSync(join(root, '../Genesis.html'), 'utf8')
+    .replace('<script>', () => start)
+    .replace('</script>', '\n})();</script>')
+}
+
+export function application({ dir, production = false } = {}) {
+  const db = database(dir)
+  const { wake, close } = scheduler(db)
+  const handle = api(db, wake, production)
+  const request = async (req, res) => {
+    const send = (status, content, type = 'application/json') => {
+      res.statusCode = status
+      res.setHeader('Content-Type', type + (type.startsWith('image/') ? '' : '; charset=utf-8'))
+      res.end(
+        typeof content === 'object' && !Buffer.isBuffer(content) ? JSON.stringify(content) : content,
+      )
+    }
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.setHeader('Content-Security-Policy', basePolicy)
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+    try {
+      const { method, headers } = req
+      const host = headers.host || ''
+      if (
+        production
+          ? !['evosim.ai', 'evosim.dev'].includes(host) || headers['x-forwarded-proto'] !== 'https'
+          : !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+      )
+        throw new RequestError(400, 'Invalid host.')
+      const path = req.url.split('?')[0]
+      if (!['GET', 'HEAD', 'POST'].includes(method))
+        throw new RequestError(405, 'Method not supported.')
+      const post = method === 'POST'
+      const ip = production ? headers['x-real-ip'] || 'unknown' : req.socket.remoteAddress
+      const origin = (production ? 'https://' : 'http://') + host
+      if (post && headers.origin !== origin)
+        throw new RequestError(403, 'Check the site address and try again.')
+      if (path.startsWith('/api/')) {
+        const result = await handle({
+          method,
+          path,
+          body: post ? await payload(req) : undefined,
+          ip,
+          cookie: headers.cookie,
+          setCookie: (value) => res.setHeader('Set-Cookie', value),
+        })
+        if (result.compressed) {
+          res.setHeader('Content-Disposition', 'attachment; filename="evosim-checkpoint.json"')
+          return send(200, snapshot(result.compressed, result.lane))
+        }
+        return send(200, result)
+      }
+      if (post) throw new RequestError(405, 'Method not supported.')
+      if (path === '/health') return send(200, { ok: true, release })
+      if (path === '/' || (!production && path === '/dev')) {
+        const dev = host === 'evosim.dev' || path === '/dev'
+        const other = production
+          ? dev
+            ? 'https://evosim.ai'
+            : 'https://evosim.dev'
+          : dev
+            ? '/'
+            : '/dev'
+        return send(
+          200,
+          `<!doctype html><html lang="en" data-mode="${dev ? 'dev' : 'ai'}" data-other="${other}">
+        <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>EvoSim · ${dev ? 'Research notebook' : 'Living islands'}</title>
+        <meta name="description" content="Observe island populations, trace inheritance and test ideas with a reproducible 3D simulation.">
+        <link rel="icon" href="/island.svg"><link rel="stylesheet" href="/site.css">
+        <body><div id="app"><noscript>Enable JavaScript to run EvoSim.</noscript></div>
+        <script type="module" src="/app.js"></script></body></html>`,
+          'text/html',
+        )
+      }
+      if (whitelist.has(path.slice(1)) && path.startsWith('/')) {
+        const name = path.slice(1)
+        return send(200, read(name), whitelist.get(name))
+      }
+      const show = /^\/view\/([a-f0-9-]{36})\/(snapshot|rival)$/.exec(path)
+      if (show || path === '/view/demo') {
+        let copy
+        if (show) {
+          const result = await handle({
+            method: 'GET',
+            path: '/api/worlds/' + show[1] + '/' + show[2],
+            ip,
+            cookie: headers.cookie,
+          })
+          copy = snapshot(result.compressed, result.lane)
+        }
+        res.setHeader('Content-Security-Policy', sandboxPolicy)
+        return send(200, viewer(copy), 'text/html')
+      }
+      throw new RequestError(404, 'Page not found.')
+    } catch (error) {
+      if (error instanceof RequestError) return send(error.status, { error: error.message })
+      console.error('Request error', error.code || error.name)
+      return send(500, { error: 'Unable to complete the request.' })
+    }
+  }
+  return {
+    request,
+    async close() {
+      await close()
+      db.close()
+    },
+  }
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.umask(0o077)
+  const production = process.env.NODE_ENV === 'production'
+  if (production && !process.env.EVOSIM_DATA) throw Error('Set EVOSIM_DATA')
+  const app = application({ dir: process.env.EVOSIM_DATA || join(root, '.data'), production })
+  const server = createServer({ requestTimeout: 15000, headersTimeout: 10000 }, app.request)
+  server.listen(Number(process.env.PORT || 8080), '127.0.0.1', () =>
+    console.log('EvoSim ready on loopback', server.address().port, release),
+  )
+  for (const signal of ['SIGINT', 'SIGTERM'])
+    process.once(signal, () => server.close(() => app.close()))
+}

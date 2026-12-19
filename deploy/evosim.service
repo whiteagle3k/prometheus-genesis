@@ -1,0 +1,37 @@
+[Unit]
+Description=EvoSim web application and simulation worker
+After=network.target
+
+[Service]
+Type=simple
+User=evosim
+Group=evosim
+WorkingDirectory=/opt/evosim/current
+Environment=NODE_ENV=production
+Environment=EVOSIM_DATA=/var/lib/evosim
+EnvironmentFile=-/etc/evosim/environment
+ExecStart=/usr/bin/node web/server.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+StateDirectory=evosim
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+TasksMax=80
+MemoryHigh=1800M
+MemoryMax=2400M
+CPUQuota=160%
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+# EvoSim web applications
+
+Run one Node.js 22.13+ process from the repository root with `node web/server.mjs`. No package install is required. The built-in SQLite module emits an experimental API warning on Node 22. Bind is loopback only. Open http://127.0.0.1:8080/ for the simulation and http://127.0.0.1:8080/dev for the research notebook. Set PORT or EVOSIM_DATA to override the port and database directory. The default database lives under web/.data.
+
+## Operations
+
+Deploy a verified immutable checkout using a read-only deploy key. Keep secrets and state outside the checkout. The sample service in deploy/ expects a current symlink and one writable state directory. Caddy supplies HTTPS, preserves the Host and sets X-Real-IP. Production rejects missing HTTPS forwarding or a different host. Check /health and the returned model identifier after each restart. Use a single application process per database. Preserve the prior release for rollback. Back up the database with SQLite online backup or stop the service before copying the entire database directory, including WAL files. A change to simulation code archives unfinished worlds from older engines. Existing results remain downloadable. Deploy UI changes independently of rule changes.
+
+## Simulation
+
+Worker turns commit one season at a time. Restart requeues running jobs. Pausing discards any uncommitted turn. The challenge here compares two starting distributions on separate islands. Balance uses six groups of twelve. Frontier uses 15, 15, 12, 10, 10, 10. The player distributes the same 72 people over six groups. Both simulations use the same terrain and matched weather. Highest final living population wins. Server jobs have no player actions after launch. The 3D explorer gets an isolated temporary copy of a checkpoint. Changing a browser copy cannot affect a server run.
+
+## Accounts
+
+Each site has host-only session cookies and a shared account database. Log in separately on each domain. Passwords use Node scrypt with a random salt and N=131072, r=8 and p=1 as described by [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Session tokens expire after seven days. Only digests are stored. POST requests require matching Origin and JSON. Access checks include ownership on the server. Account deletion removes sessions and saved worlds. This pilot requests a pseudonym only. No email recovery, payment, social features or multiplayer. In-memory throttles reset on restart. Review privacy, age policy, backups, capacity, abuse controls and monitoring before broad promotion.
+
+## Verification
+
+Run `node --test web/test.mjs`. For browser checks install the repository's existing Playwright development dependency. From a disposable working directory, run `node /path/to/web/browser.mjs` with CHROME pointing to Chrome. This launches an isolated loopback listener and writes screenshots in that working directory. The optional `--live` flag explicitly tests the two public domains with synthetic accounts, including account removal. Do not run it as a routine health check.

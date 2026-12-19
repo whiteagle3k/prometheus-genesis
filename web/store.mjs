@@ -1,0 +1,117 @@
+import { DatabaseSync } from 'node:sqlite'
+import { Worker } from 'node:worker_threads'
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { join } from 'node:path'
+
+const code = createHash('sha256')
+for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
+  if (
+    /^(ancestry|atlas-data|demography|earth|encounters|field|harvest|innovation|island|mind|names|placement|predators|resources|scenarios|settlements|species|timeline|traits|world)\.js$/.test(
+      name,
+    )
+  )
+    code.update(readFileSync(new URL('../src/' + name, import.meta.url)))
+}
+export const release = code
+  .update(readFileSync(new URL('engine.mjs', import.meta.url)))
+  .digest('hex')
+  .slice(0, 16)
+
+export function database(dir) {
+  if (dir) mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const db = new DatabaseSync(dir ? join(dir, 'evosim.sqlite') : ':memory:')
+  db.exec(`
+    PRAGMA journal_mode=WAL;
+    PRAGMA foreign_keys=ON;
+    PRAGMA busy_timeout=5000;
+    CREATE TABLE IF NOT EXISTS users(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, handle TEXT NOT NULL UNIQUE,
+      salt TEXT NOT NULL, verifier BLOB NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS sessions(
+      token TEXT PRIMARY KEY, user INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS expire ON sessions(expires);
+    CREATE TABLE IF NOT EXISTS games(
+      id TEXT PRIMARY KEY, owner INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL, config TEXT NOT NULL, state TEXT NOT NULL,
+      elapsed INTEGER NOT NULL DEFAULT 0, target INTEGER NOT NULL,
+      series TEXT NOT NULL DEFAULT '[]', checkpoint BLOB, release TEXT NOT NULL,
+      updated INTEGER NOT NULL, created INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS library ON games(owner,created);
+    CREATE INDEX IF NOT EXISTS queue ON games(state,updated);
+  `)
+  return db
+}
+
+// One SQLite writer. Each worker turn advances one season in all lanes.
+// Pause, deletion and shutdown can only discard uncommitted calculations.
+export function scheduler(db, onCommit = () => {}) {
+  db.prepare(
+    "UPDATE games SET state='archived' WHERE release<>? AND state IN ('running','paused')",
+  ).run(release)
+  const next = db.prepare(
+    "SELECT id,config,elapsed,series,checkpoint FROM games WHERE state='running' ORDER BY updated,rowid LIMIT 1",
+  )
+  const save = db.prepare(`UPDATE games SET elapsed=elapsed+1,series=?,checkpoint=?,updated=?,
+    state=CASE WHEN target<=elapsed+1 THEN 'finished' ELSE 'running' END
+    WHERE id=? AND elapsed=? AND state='running'`)
+  let worker,
+    busy,
+    deadline,
+    stopped = false
+  function fail(job) {
+    db.prepare("UPDATE games SET state='failed' WHERE id=? AND state='running'").run(job.id)
+    console.error('Worker failed processing a season', job.id)
+  }
+  function wake() {
+    if (stopped || busy) return
+    const job = next.get()
+    if (!job) return
+    busy = job
+    if (!worker) {
+      worker = new Worker(new URL('engine.mjs', import.meta.url), {
+        resourceLimits: { maxOldGenerationSizeMb: 384 },
+      })
+      worker.on('error', (e) => console.error('Simulation worker', e.name))
+      worker.on('exit', () => {
+        clearTimeout(deadline)
+        if (!stopped && busy) fail(busy)
+        worker = busy = null
+        setImmediate(wake)
+      })
+      worker.on('message', (result) => {
+        clearTimeout(deadline)
+        if (stopped) return
+        const current = busy
+        busy = null
+        if (result.error) fail(current)
+        else {
+          const series = JSON.parse(current.series)
+          if (!series.length) series.push(result.before)
+          series.push(result.after)
+          if (
+            save.run(JSON.stringify(series), result.blob, Date.now(), current.id, current.elapsed)
+              .changes
+          )
+            onCommit(current.id)
+        }
+        setImmediate(wake)
+      })
+    }
+    deadline = setTimeout(() => worker.terminate(), 120000)
+    worker.postMessage({ config: JSON.parse(job.config), blob: job.checkpoint })
+  }
+  wake()
+  return {
+    wake,
+    async close() {
+      stopped = true
+      clearTimeout(deadline)
+      await worker?.terminate()
+    },
+  }
+}
