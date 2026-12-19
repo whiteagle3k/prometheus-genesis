@@ -147,21 +147,34 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   function workGroup(w, selected) {
     stations.clear()
     const lead = w.people[selected]
-    if (!lead || lead.died || lead.work?.at !== w.time || !['wood', 'hunt'].includes(lead.action))
-      return
+    if (!lead || lead.died) return
+    const hunt = lead.action === 'hunt' && lead.hunting != null
+    const site = lead.work?.at === w.time && ['wood', 'hunt', 'forage', 'butcher'].includes(lead.action)
     const others = w.people.filter(
       (p) =>
         p !== lead &&
         !p.died &&
-        p.action === lead.action &&
-        p.work?.at === w.time &&
-        p.work.uid === lead.work.uid,
+        Math.hypot(p.x - lead.x, p.z - lead.z) < (hunt && p.hunting === lead.hunting ? 2.8 : 0.94),
     )
+    if (!site && !others.length) return
     const group = [lead, ...others]
-    const radius = lead.action === 'hunt' ? 1.97 : Math.max(1.05, group.length * 0.2)
+    const radius = Math.max(
+      hunt ? 1.97 : site || lead.action === 'hunt' ? 1.05 : 0.56,
+      group.length * 0.24,
+    )
     for (const [i, p] of group.entries()) {
-      const a = PI / 2 + (2 * PI * i) / group.length
-      stations.set(p, { a, dx: -radius * sin(a), dz: -radius * cos(a) })
+      const a = PI / 2 + (2 * PI * i) / group.length - (hunt ? 0.38 : 0)
+      const path = tracks?.get(p)
+      // Let the party approach together without crossing through the target.
+      const leadPath = tracks?.get(lead)
+      stations.set(p, {
+        a: site || (hunt && !path) ? a : null,
+        dx: lead.x - p.x - radius * sin(a),
+        dz: lead.z - p.z - radius * cos(a),
+        leave: path && path.d > 1.05 && !hunt,
+        shiftX: hunt && path ? (leadPath?.x ?? lead.x) - lead.x - (path.x - p.x) : 0,
+        shiftZ: hunt && path ? (leadPath?.z ?? lead.z) - lead.z - (path.z - p.z) : 0,
+      })
     }
   }
   let tracks,
@@ -191,9 +204,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     const station = stations.get(p)
     if (station) {
-      const blend = tracks ? t : 0
-      x += station.dx * (1 - blend)
-      z += station.dz * (1 - blend)
+      const blend = station.leave ? t : 0
+      x += station.dx * (1 - blend) + station.shiftX * t
+      z += station.dz * (1 - blend) + station.shiftZ * t
     }
     x += (duels.get(p.id) || 0) * 0.93
     return [
@@ -245,13 +258,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       metrics = physique(p, years),
       k = metrics.scale
     if (!select && obstructs(x, y + k, z, 0.5 * k)) return
-    const step = (tracks ? sin(gesture * 6 + p.id) : sin(t * PI * 4)) * v
+    const step = sin(gesture * 6 + p.id) * v
     const working = p.work?.at === w.time && p.work.action === p.action
     const wood = working && p.action === 'wood'
     const stalk = working && p.action === 'hunt'
     const target = p.decision?.at === w.time ? p.decision.target : null
+    const path = tracks?.get(p)
     const facing =
       stations.get(p)?.a ??
+      (path && !working ? Math.atan2(path.x - p.x, path.z - p.z) : null) ??
       (target && stalk ? Math.atan2(target.x - p.x, target.z - p.z) : wood ? PI / 2 : p.angle)
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
     const resting = p.action === 'sleep' && v < 0.05
@@ -450,7 +465,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       aimPitch = 0.32
       aimAngle = p.angle + 0.43
     }
-    if (follow && p.action === 'wood' && p.work) {
+    if (follow && ['wood', 'forage', 'butcher'].includes(p.action) && p.work) {
       zoom = 9.6
       aimAngle = -1.05
       aimPitch = 0.76

@@ -1,0 +1,277 @@
+import { language, translate as tr } from './i18n.js'
+import { icon } from './icons.js'
+import { actions } from './world.js'
+
+// People who have actually reached their work site come first. The list
+// describes this hour only, without searching future hours or advancing time.
+const priorities = ['hunt', 'fish', 'wood', 'butcher', 'forage']
+export function subjects(w) {
+  const groups = Array.from({ length: priorities.length + 3 }, () => [])
+  for (const p of w.people) {
+    if (p.died) continue
+    const site =
+      p.work?.at === w.time && p.work.action === p.action && (p.action !== 'hunt' || p.hunting != null)
+    const rank = site ? priorities.indexOf(p.action) : -1
+    groups[
+      rank >= 0
+        ? rank
+        : priorities.length + (p.load ? 0 : ['sleep', 'infant'].includes(p.action) ? 2 : 1)
+    ].push(p)
+  }
+  const available = groups.slice(0, -1).flat()
+  return available.length ? available : groups.at(-1)
+}
+
+export function nextSubject(w, id) {
+  const group = subjects(w)
+  const current = group.findIndex((p) => p.id === id)
+  if (current < 0) return group[0]
+  const others = group.slice(current + 1).concat(group.slice(0, current))
+  return others.find((p) => p.action !== group[current].action) ?? others[0] ?? group[current]
+}
+
+const say = (en, ru, zh, ko) => ({ en, ru, zh, ko })[language]
+
+// Separate the simulation result from the evidence behind the topic.
+// Each card also carries a printable reference for offline and sandbox viewers.
+const museum = 'https://humanorigins.si.edu/'
+const facts = {
+  hunt: [
+    'Wooden spears turned up beside butchered horse bones at Schöningen in Germany. The bones tell us what was cut up. They can’t tell us who landed the first hit.',
+    'В Шёнингене в Германии нашли деревянные копья рядом с костями разделанных лошадей. По костям видно, кого разделали. А вот кто первым попал в цель, они не расскажут.',
+    '在德国舍宁根，考古学家在带有切割痕迹的马骨旁发现了木矛。骨头能告诉我们人们分割了什么动物，却说不出谁先击中了猎物。',
+    '독일 쇠닝겐에서 해체한 말의 뼈와 함께 나무 창이 발견됐어요. 어떤 동물을 해체했는지는 알 수 있지만 누가 먼저 맞혔는지는 알 수 없죠.',
+    'Smithsonian · Schöningen · Oldest Wooden Spear',
+    museum + 'evidence/behavior/getting-food/oldest-wooden-spear',
+  ],
+  fish: [
+    'Fish teeth can record heat. At Gesher Benot Ya’aqov, changes in the crystals of ancient teeth suggest people cooked fish about 780,000 years ago. How they caught it is another question.',
+    'Рыбьи зубы хранят следы нагрева. По кристаллам в зубах из Гешер-Бенот-Яаков учёные предположили, что рыбу готовили уже около 780 тысяч лет назад. А вот как её ловили — другой вопрос.',
+    '鱼牙能留下受热的痕迹。在格舍尔贝诺特雅各布遗址，鱼牙晶体的变化表明，约78万年前人们可能已经会烹鱼了。怎么抓的？那是另一个问题。',
+    '물고기의 이빨에는 열의 흔적이 남아요. 게셰르 베노트 야아코브에서 나온 이빨의 결정은 약 78만 년 전 물고기를 익혀 먹었다는 단서예요. 어떻게 잡았을까요?',
+    'Nature Ecology & Evolution · DOI 10.1038/s41559-022-01910-z',
+    'https://www.nature.com/articles/s41559-022-01910-z',
+  ],
+  butcher: [
+    'A scratch on a rib can be evidence. On an antelope rib from Kenya, researchers identified cuts made with a sharp stone around 625,000 years ago.',
+    'Царапина на ребре может стать уликой. На ребре антилопы из Кении учёные нашли следы острого камня, оставленные около 625 тысяч лет назад.',
+    '肋骨上的划痕也是线索。研究人员在肯尼亚发现的羚羊肋骨上，辨认出了约62.5万年前锋利石器留下的切痕。',
+    '갈비뼈의 작은 흠집도 단서가 돼요. 케냐에서 발견한 영양의 갈비뼈에서 약 62만 5천 년 전 날카로운 돌로 자른 흔적이 보였어요.',
+    'Smithsonian · Adventures in the Rift Valley',
+    museum + 'research/east-african-research-projects/adventures-rift-valley-interactive',
+  ],
+  forage: [
+    'How do you spot a prehistoric nutcracker? At Gesher Benot Ya’aqov, researchers found stones with small pits alongside seven kinds of nuts. A hard shell can leave a mark.',
+    'Как узнать древний орехокол? В Гешер-Бенот-Яаков рядом с орехами семи видов нашли камни с маленькими ямками. Даже скорлупа может оставить след.',
+    '怎样认出史前的坚果夹？在格舍尔贝诺特雅各布遗址，研究人员发现了七种坚果和带有小凹坑的石头。硬壳也会留下痕迹。',
+    '선사 시대의 호두까기는 어떻게 알아볼까요? 게셰르 베노트 야아코브에서 일곱 종류의 견과류와 작은 홈이 파인 돌이 발견됐어요. 단단한 껍질도 흔적을 남겨요.',
+    'PNAS · Goren-Inbar et al. · PMID 11854536',
+    'https://pubmed.ncbi.nlm.nih.gov/11854536/',
+  ],
+  camp: [
+    'What survives when a campfire goes out? Even stone tools can change in the heat. Archaeologists look for clusters of burnt objects to locate old hearths.',
+    'Что остаётся, когда костёр погас? От жара меняются даже каменные орудия. Скопления обожжённых предметов помогают археологам найти древние очаги.',
+    '篝火熄灭后还剩什么？连石器都会受热改变。考古学家可以通过聚在一起的烧灼物寻找古老的火塘。',
+    '모닥불이 꺼지면 무엇이 남을까요? 돌도 열을 받으면 달라져요. 고고학자들은 불탄 물건이 모인 곳에서 옛 화덕을 찾아요.',
+    'Smithsonian · Hearths & Shelters',
+    museum + 'evidence/behavior/hearths-shelters',
+  ],
+}
+export function moment(w, p) {
+  const memory = p.memory?.filter((e) => e.at === w.time) ?? []
+  if (memory.some((e) => e.text.startsWith('Successful hunt · ')))
+    return [
+      'hunt',
+      say(
+        'Dinner’s down. Who carries it home?',
+        'Добыча есть! Кто потащит ужин домой?',
+        '打到了！谁把晚饭扛回去？',
+        '잡았다! 저녁거리는 누가 들고 갈까요?',
+      ),
+      'caught',
+    ]
+  if (memory.some((e) => e.text.endsWith(' escaped')))
+    return [
+      'hunt',
+      say('Dinner just ran away.', 'Ужин убежал.', '晚饭跑了。', '저녁거리가 달아났어요.'),
+      'escaped',
+    ]
+  if (memory.some((e) => e.text === 'Caught a brown trout'))
+    return [
+      'fish',
+      say(
+        'One trout. Two portions.',
+        'Одна форель. Две порции.',
+        '一条鳟鱼，两份食物。',
+        '송어 한 마리로 두 끼!',
+      ),
+    ]
+  if (p.action === 'hunt' && p.hunting != null) {
+    const prey = w.animals.find((a) => !a.dead && a.uid === p.hunting)
+    if (prey)
+      return [
+        'hunt',
+        tr(prey.profile.name) +
+          ' · ' +
+          say('Can they catch it?', 'Поймают или сбежит?', '能逃掉吗？', '도망칠까요?'),
+        'guess',
+      ]
+  }
+  if (p.action === 'fish')
+    return [
+      'fish',
+      say(
+        'Can a spear beat a trout?',
+        'Что быстрее, копьё или форель?',
+        '鱼快还是矛快？',
+        '창과 송어 중 누가 더 빠를까요?',
+      ),
+    ]
+  if (p.action === 'butcher')
+    return [
+      'butcher',
+      say(
+        'How many hands does dinner take?',
+        'Сколько рук нужно для одного ужина?',
+        '一顿晚饭要几个人动手？',
+        '저녁 한 끼에 몇 명의 손이 필요할까요?',
+      ),
+    ]
+  if (p.action === 'forage')
+    return [
+      'forage',
+      say(
+        'Could you make a meal without hunting?',
+        'Можно ли поужинать без охоты?',
+        '不打猎也能吃饱吗？',
+        '사냥 없이도 배를 채울 수 있을까요?',
+      ),
+    ]
+  if (p.action === 'sleep')
+    return [
+      'camp',
+      say(
+        'Even the night shift needs a nap.',
+        'Даже ночной смене надо поспать.',
+        '值夜班也得打个盹。',
+        '야간 근무 중에도 낮잠은 필요해요.',
+      ),
+    ]
+  if (p.load)
+    return [
+      { meat: 'butcher', fruit: 'forage', fish: 'fish' }[p.cargo] || 'camp',
+      Math.abs(p.load) +
+        ' × ' +
+        tr(p.cargo || (p.load < 0 ? 'water' : 'food')) +
+        ' → ' +
+        w.tribes[p.tribe].name,
+    ]
+  return ['camp', w.tribes[p.tribe].name + ' · ' + tr(actions[p.action])]
+}
+
+export function spotlight(hud, handle, next) {
+  const box = document.createElement('section')
+  box.id = 'story'
+  box.className = 'glass'
+  box.innerHTML = `<strong></strong><div><button id="guessYes"></button><button id="guessNo"></button><button id="evidence">${icon('book', 16)}<span></span></button></div>`
+  const watch = document.createElement('button')
+  watch.id = 'watchNow'
+  watch.className = 'glass'
+  watch.onclick = () => next(true)
+  const another = document.createElement('button')
+  another.id = 'nextStory'
+  another.innerHTML = icon('step', 18)
+  another.onclick = () => next(false)
+  handle.insertBefore(another, handle.lastChild)
+  const fact = document.createElement('dialog')
+  fact.id = 'fact'
+  fact.setAttribute('aria-labelledby', 'factTitle')
+  fact.innerHTML =
+    '<h2 id="factTitle"></h2><p></p><cite></cite><button type="button"></button>'
+  fact.querySelector('button').onclick = () => fact.close()
+  hud.append(watch, box)
+  document.body.appendChild(fact)
+  const [yes, no, more] = box.querySelectorAll('button')
+  let prediction, topic, actor
+  for (const [button, guess] of [
+    [yes, 'caught'],
+    [no, 'escaped'],
+  ])
+    button.onclick = () => {
+      prediction = { actor, guess, prey: actor.hunting }
+      for (const b of [yes, no]) b.setAttribute('aria-pressed', String(b === button))
+    }
+  more.onclick = () => {
+    const source = facts[topic]
+    fact.querySelector('h2').textContent = say(
+      'What survived?',
+      'Что сохранилось?',
+      '留下了什么？',
+      '무엇이 남았을까요?',
+    )
+    fact.querySelector('p').textContent = source[['en', 'ru', 'zh', 'ko'].indexOf(language)]
+    const cite = fact.querySelector('cite')
+    cite.textContent = source[4]
+    // The hosted frame is sandboxed. Keep its references readable as text.
+    if (window.self === window.top) {
+      const link = document.createElement('a')
+      link.href = source[5]
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.textContent = source[4] + ' ↗'
+      cite.replaceChildren(link)
+    }
+    fact.querySelector('button').textContent = tr('Close')
+    fact.showModal()
+  }
+  // Restrict swiping to the caption, leaving 3D orbit and pinch untouched.
+  let start
+  box.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return
+    box.setPointerCapture(e.pointerId)
+    start = { id: e.pointerId, x: e.clientX, y: e.clientY }
+  })
+  box.addEventListener('pointerup', (e) => {
+    if (start?.id === e.pointerId && Math.max(start.y - e.clientY, start.x - e.clientX) > 34) next()
+    start = null
+  })
+  box.addEventListener('pointercancel', () => (start = null))
+  function show(w, p, hidden, overview) {
+    box.hidden = another.hidden = hidden || !p || !!p.died
+    watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
+    if (!watch.hidden) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
+    if (box.hidden) {
+      prediction = null
+      return
+    }
+    const [key, title, stage] = moment(w, p)
+    topic = key
+    actor = p
+    if (prediction?.actor !== p || (stage === 'guess' && prediction.prey !== p.hunting))
+      prediction = null
+    let response = ''
+    if (stage !== 'guess') {
+      if (prediction && stage)
+        response =
+          prediction.guess === stage
+            ? say('Called it! ', 'Точно! ', '猜对了！', '정답! ')
+            : say('Plot twist! ', 'Вот это поворот! ', '反转！', '반전! ')
+      if (!stage) prediction = null
+    }
+    box.querySelector('strong').textContent = response + title
+    yes.hidden = no.hidden = stage !== 'guess'
+    yes.textContent = say('Catch', 'Поймают', '抓住', '잡는다')
+    no.textContent = say('Escape', 'Сбежит', '逃走', '도망간다')
+    yes.setAttribute('aria-pressed', String(prediction?.guess === 'caught'))
+    no.setAttribute('aria-pressed', String(prediction?.guess === 'escaped'))
+    more.querySelector('span').textContent = say('Real finds', 'Находки', '考古发现', '실제 유물')
+    another.title = tr('Next person')
+    another.setAttribute('aria-label', another.title)
+  }
+  return {
+    show,
+    get reading() {
+      return fact.open
+    },
+  }
+}

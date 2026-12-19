@@ -1,3 +1,4 @@
+import { spotlight, nextSubject } from './spotlight.js'
 import { recordText } from './recordText.js'
 import { translate as tr, languagePicker, setLanguage, bindLabels } from './i18n.js'
 import { evolution, knowHow } from './evolutionPanel.js'
@@ -134,6 +135,26 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="tasks"></div><div id="follow" class="glass" hidden></div>`
 const labelHud = bindLabels(hud)
 const details = observer(panel, $('#follow'), tool)
+const story = spotlight(hud, $('#follow'), watchPerson)
+function watchPerson(start = false) {
+  const p = nextSubject(w, target === 'person' ? selected : null)
+  if (!p) return
+  selected = p.id
+  tribe = p.tribe
+  tab = 0
+  target = 'person'
+  v.focus(p, true)
+  openPanel('')
+  if (start && paused) changeSpeed(0.5)
+}
+function caption() {
+  story.show(
+    w,
+    target === 'person' ? w.people[selected] : null,
+    !!mode || !!lab || !!timeline.pending || reverse || !!watching,
+    !target,
+  )
+}
 let target = ''
 function release() {
   target = ''
@@ -249,7 +270,7 @@ function stopAtClue() {
   return true
 }
 const wizard = builder(
-  (setup, seed, rules, random = false, challenge = false) => {
+  (setup, seed, rules, random = false, challenge = false, quick = false) => {
     if (random) beforeRandom = timeline
     const next = newWorld(seed, rules, setup)
     if (challenge) {
@@ -276,6 +297,10 @@ const wizard = builder(
     openPanel('')
     update(true)
     save(0)
+    if (quick) {
+      watchPerson()
+      changeSpeed(0.5)
+    }
     if (random) note(tr('Random world · Open setup to edit or return'))
   },
   () => {
@@ -508,9 +533,10 @@ function controls() {
   fork.textContent = timeline.origin.gameId ? '◆ ' + balance(timeline) : 'A/B'
   fork.title = timeline.origin.gameId ? tr('Make a decision · B') : tr('A/B experiments · B')
   const pause = $('#pause')
+  pause.classList.toggle('stopped', paused && !timeline.pending)
   pause.innerHTML =
     paused && !timeline.pending
-      ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l14 9-14 9Z"/></svg>'
+      ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l14 9-14 9Z"/></svg><span>' + tr('Resume') + '</span>'
       : '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>'
   pause.title = timeline.pending
     ? tr('Cancel seek · Space')
@@ -518,6 +544,7 @@ function controls() {
       ? tr('Resume · Space')
       : tr('Pause · Space')
   pause.setAttribute('aria-label', pause.title)
+  caption()
   document
     .querySelectorAll('#playback button,nav button,#tools button')
     .forEach((b) =>
@@ -607,7 +634,7 @@ function priorities(p) {
   const d = p.decision
   if (!d) return ''
   return (
-    sub('Last decision · ' + hour(d.at)) +
+    sub(tr('Last decision') + ' · ' + hour(d.at)) +
     (d.at !== w.time
       ? para(date(d.at) + ' · ' + tr('Earlier choice. The current action followed a direct event.'))
       : '') +
@@ -1712,7 +1739,7 @@ document.addEventListener('change', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.target.closest('[data-language]')) return
-  if (wizard.open || rename.open || experiments.open) return
+  if (wizard.open || rename.open || experiments.open || story.reading) return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
     zoom.close()
@@ -1765,6 +1792,7 @@ function update(force = false) {
   if (!force && lastTime === w.time) return
   lastTime = w.time
   track()
+  caption()
   updateTimeline()
   $('#recent').innerHTML = events(w.events.slice(0, 3))
   const active = w.tribes.filter((c) => c.size)
@@ -1894,7 +1922,7 @@ document.addEventListener('visibilitychange', () => {
   last = performance.now()
 })
 function frame(now) {
-  if (document.hidden || wizard.open || rename.open || experiments.open) {
+  if (document.hidden || wizard.open || rename.open || experiments.open || story.reading) {
     last = now
     requestAnimationFrame(frame)
     return
@@ -1972,7 +2000,7 @@ function frame(now) {
     clock,
     target === 'person' ? selected : null,
     ...details.offset(),
-    speed < 0.25 && !reverse,
+    speed <= 1 && !reverse,
   )
   tasks()
   if (
@@ -1992,11 +2020,14 @@ if (previous) {
   w = timeline.current
   syncScene()
   paused = true
-  note(tr('World restored · Press Space to resume'))
+  v.before(w)
 }
 controls()
 update(true)
-if (!previous) wizard.show(w, true)
+if (new URLSearchParams(location.search).get('launch') === 'watch') {
+  watchPerson()
+  changeSpeed(0.5)
+} else if (!previous) wizard.show(w, true)
 requestAnimationFrame(frame)
 setInterval(() => {
   if (!paused && !wizard.open) save(0)

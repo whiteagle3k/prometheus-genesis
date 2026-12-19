@@ -486,7 +486,7 @@ export function builder(start, undo, lab) {
     )
       return
     else if (action === 'quick' || (action === 'next' && page === 2)) {
-      if (start(validateSetup(setup), seed, rules, false, challenge) === false) return
+      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick') === false) return
       el.close()
       return
     } else if (action === 'back') page--

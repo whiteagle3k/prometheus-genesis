@@ -1,3 +1,4 @@
+import { pose } from './motion.js'
 import * as T from 'three'
 import { appearance } from './appearance.js'
 const { cos, sin, PI } = Math
@@ -67,9 +68,10 @@ export function figures(mesh, { round, point }) {
         [0.081, 0.281, 0.209, 0, 0.018],
         [0.18, 0.216, 0.179],
         [0.264, 0.183, 0.148],
-        [0.342, 0.199, 0.166],
-        [0.421, 0.241, 0.205, 0.035, 0, 0, 0.069],
-        [0.48, 0.247, 0.199, 0.034, 0, 0, 0.038],
+        [0.328, 0.197, 0.16],
+        [0.375, 0.226, 0.193, 0.024, 0, 0, 0.051],
+        [0.43, 0.249, 0.229, 0.052, 0, 0, 0.075],
+        [0.49, 0.253, 0.21, 0.045, 0, 0, 0.042],
         [0.568, 0.261, 0.166, 0.01],
         [0.616, 0.24, 0.141],
         [0.662, 0.113, 0.1],
@@ -150,13 +152,8 @@ export function figures(mesh, { round, point }) {
     } = appearance(p, years)
     const { width: b, head: q, hips, shoulders, waist, arm } = metrics,
       band = w.tribes[p.tribe].color
-    const working = p.work?.at === w.time && p.work.action === p.action
-    const wood = working && p.action === 'wood',
-      stalk = working && p.action === 'hunt'
-    const armed = years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !wood
-    const swing = 0.5 + 0.5 * sin(gesture * 3 + p.id),
-      bend = wood ? 0.14 * (1 - swing) : stalk ? 0.075 : 0
-    const bob = resting ? 0 : 0.024 * Math.abs(step) - bend
+    const { bend, bob, left, right, spear, handsFree, task } = pose(p, w.time, gesture, step, resting)
+    const armed = years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !handsFree
     const top = 1.28 + bob
     const forward = bend * 1.35
     const rich = detail === 2
@@ -331,7 +328,7 @@ export function figures(mesh, { round, point }) {
     for (const j of [-1, 1]) {
       const x = j * (woman ? 0.341 : 0.318) * shoulders,
         holds = armed && j === 1
-      const lift = wood ? 0.36 + 1.35 * swing : stalk ? 1.04 + 0.12 * swing : 0
+      const lift = j === 1 ? right : left
       const stride = step * j
       const elbow = top - 0.264 + 0.17 * sin(lift),
         ez = forward + (lift ? 0.182 : -stride * 0.123)
@@ -370,11 +367,7 @@ export function figures(mesh, { round, point }) {
         )
       }
       if (holds) {
-        const tilt = stalk
-          ? 1.66 + 0.084 * swing
-          : ['hunt', 'fish', 'attack'].includes(p.action)
-            ? 0.91
-            : 0.14
+        const tilt = spear || (['hunt', 'fish', 'attack'].includes(p.action) ? 0.91 : 0.14)
         const weapon = (m, h, w, l, d, col) =>
           part(m, x, hy + h * cos(tilt), hz + h * sin(tilt), w, l, d, col, tilt)
         weapon(shaft, 0.126, 0.048, 2.1, 0.048, leather)
@@ -382,7 +375,9 @@ export function figures(mesh, { round, point }) {
         weapon(point, 1.29, 0.135, 0.311, 0.09, 0xb8bdba)
         if (rich) for (let i = 0; i < 3; i++) weapon(shaft, 1.067 + 0.036 * i, 0.073, 0.016, 0.07, bone)
       }
-      if (wood && j === 1) {
+      if (task === 'butcher' && j === 1)
+        part(point, x, hy - 0.083, hz + 0.051, 0.113, 0.242, 0.062, 0xaaa79a, PI - 0.52)
+      if (task === 'wood' && j === 1) {
         part(point, x, hy, hz + 0.08, 0.176, 0.269, 0.082, 0x918c84, -lift)
         part(shaft, 0, 0.139, 0.735, 0.206, 1.56, 0.216, leather, 0, 1.5)
         part(shaft, -0.276, 0.249, 0.735, 0.085, 0.497, 0.085, leather, 0, 0.8)

@@ -6,6 +6,14 @@ Six bands of hunter-gatherers share a river island. Follow a person, watch a con
 
 ![An island with six camps, three rivers and forested slopes](docs/island.jpg)
 
+## Watch a story
+
+Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world, Ruta is stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. A hunt that breaks off without a recorded outcome leaves a prediction unresolved.
+
+Tap **Real finds** to freeze the scene and see archaeological evidence with a source. The people and events on this island are fictional. Swipe up or left on the question or use the next button beside the name to switch people. Tap a name for details. Closing a panel keeps the camera in place. Use the island icon to see all camps. A restored local save stays paused until you choose **Resume** or **Watch a person**.
+
+The viewer can switch between English, Russian, Simplified Chinese and Korean without changing the world. The website language applies to new views. Its embedded copy stays separate from a running server simulation.
+
 ## Observe change over generations
 
 Press **E** or open **Population → Evolution**. **Quick start** and **Random** use **Foragers · Demography** on a fresh install. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.

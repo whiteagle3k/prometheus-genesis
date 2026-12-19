@@ -98,6 +98,7 @@ try {
   await page.goto(new URL('../Genesis.html', import.meta.url).href)
   await page.locator('#wizard [data-step="quick"]').tap()
   await tap('pause')
+  await tap('home')
   await tap('camp:1')
   const camp = await camera()
   await check(true, 'camp')
