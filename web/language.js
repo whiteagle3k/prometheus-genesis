@@ -17,6 +17,9 @@ One island.|Один остров.|一座岛屿，|하나의 섬,
 Many futures.|Сотни судеб.|无数未来。|수많은 미래.
 Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.|Разместите шесть стоянок у реки. Проследите за охотником и его семьёй. Какие решения скажутся на жизни потомков?|在河边建立六个营地。跟随猎人，见证家庭的成长，看看哪些选择仍会影响后代。|강가에 야영지 여섯 곳을 세우세요. 사냥꾼을 따라가고 가족이 늘어나는 모습을 보며 어떤 선택이 후대에 영향을 주는지 알아보세요.
 Watch now|Смотреть сейчас|立即观看|지금 관찰하기
+Guest trial|Гостевая игра|访客试玩|게스트 체험
+Fate · 10 crystals|Судьба · 10 кристаллов|命运 · 10 颗水晶|운명 · 수정 10개
+Choose who to protect. Leaving or reloading resets your progress and crystals.|Решите, кого защитить. При выходе или перезагрузке страницы прогресс и кристаллы сбрасываются.|选择你要保护的人。离开或刷新页面会重置进度和水晶。|보호할 사람을 선택하세요. 나가거나 새로고침하면 진행 상황과 수정이 초기화됩니다.
 Race to dusk · vs bot|До заката · против бота|日落竞赛 · 对战机器人|일몰 경주 · 봇 대결
 Set up a world|Создать мир|设置世界|세계 설정
 Explore in 3D|Открыть в 3D|探索 3D 世界|3D로 탐험

@@ -57,7 +57,7 @@ function landing() {
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
  <a href="${user ? '#match' : '#register-match'}"><img src="/docs/camp.jpg" alt="A settlement"><b>02 &nbsp; Compete</b><h3>Face a bot</h3><p>Same weather, same population budget. Choose your starting groups.</p></a>
- <a href="${other}#data"><img src="/docs/earth.jpg" alt="Choosing terrain"><b>03 &nbsp; Investigate</b><h3>Check the evidence</h3><p>Compare runs and look for the cost of survival in the island records.</p></a>
+ <a href="#fate"><img src="/docs/earned.jpg" alt=""><b>03 &nbsp; Guest trial</b><h3>Fate · 10 crystals</h3><p>Choose who to protect. Leaving or reloading resets your progress and crystals.</p></a>
  </section>`
 }
 function guide() {
@@ -315,7 +315,7 @@ async function render(poll = false) {
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
-    else if (!dev && ['watch', 'race'].includes(path)) html = play('demo', path)
+    else if (!dev && ['watch', 'race', 'fate'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')

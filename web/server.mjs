@@ -12,7 +12,10 @@ const whitelist = new Map([
   ['app.js', 'text/javascript'],
   ['language.js', 'text/javascript'],
   ['island.svg', 'image/svg+xml'],
-  ...['camp', 'hunting', 'earth', 'island', 'follow'].map((n) => ['docs/' + n + '.jpg', 'image/jpeg']),
+  ...['camp', 'hunting', 'earth', 'island', 'follow', 'earned'].map((n) => [
+    'docs/' + n + '.jpg',
+    'image/jpeg',
+  ]),
   ...['calibration', 'inheritance', 'islands', 'ecology', 'earth', 'literature'].map((n) => [
     'docs/' + n + '.md',
     'text/plain',
@@ -44,13 +47,18 @@ async function payload(req) {
 
 // A copy can run freely, but cannot spend server resources, overwrite a
 // background run or leak a previous player's browser saves to a new login.
-function viewer(copy, language) {
+function viewer(copy, language, guestFate = false) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
+  // The isolated guest trial can hold its own slots and decision log only
+  // until the iframe loads another page. No browser storage is shared.
+  const allowed = guestFate
+    ? /^(?:genesis-fate-v1-[0-3]|genesis-challenge-v1-[0-9a-f-]{36})$/
+    : /^genesis-en-v7-[0-3]$/
   const start = `<script>(()=>{const memory=new Map(),localStorage={
     getItem:k=>memory.get(k)??null,
     setItem:(k,v)=>{
-      if(k!=='evosim-language' && !/^genesis-en-v7-[0-3]$/.test(k))throw Error('Persistent storage unavailable');
+      if(k!=='evosim-language' && !${allowed}.test(k))throw Error('Persistent storage unavailable');
       memory.set(k,String(v))
     },
     removeItem:k=>memory.delete(k)
@@ -61,7 +69,7 @@ function viewer(copy, language) {
   `
   return (
     readFileSync(join(root, '../Genesis.html'), 'utf8')
-      // Challenge ledgers require persistent saves and are offline-only.
+      // The guest trial is launched directly. Keep the offline setup controls hidden.
       .replace(
         '</head>',
         '<style>[data-step="fateQuick"],#playMode option[value="challenge"]{display:none!important}</style></head>',
@@ -159,12 +167,11 @@ export function application({ dir, production = false } = {}) {
           })
           copy = snapshot(result.compressed, result.lane)
         }
+        const params = new URLSearchParams(req.url.slice(req.url.indexOf('?') + 1))
+        const guestFate = params.get('launch') === 'fate'
+        if (guestFate && (show || host === 'evosim.dev')) throw new RequestError(404, 'Page not found.')
         res.setHeader('Content-Security-Policy', sandboxPolicy)
-        return send(
-          200,
-          viewer(copy, new URLSearchParams(req.url.split('?')[1]).get('lang')),
-          'text/html',
-        )
+        return send(200, viewer(copy, params.get('lang'), guestFate), 'text/html')
       }
       throw new RequestError(404, 'Page not found.')
     } catch (error) {

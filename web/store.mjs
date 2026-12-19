@@ -7,7 +7,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(ancestry|atlas-data|demography|earth|encounters|field|harvest|innovation|island|mind|names|placement|predators|resources|scenarios|settlements|species|timeline|traits|wolves|world)\.js$/.test(
+    /^(ancestry|atlas-data|demography|earth|encounters|field|harvest|innovation|island|mind|names|placement|predators|resources|scenarios|settlements|species|subsistence|timeline|traits|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -47,24 +47,25 @@ export function database(dir) {
   return db
 }
 
-// 0705c4b is the single compatible predecessor. Active worlds keep their
-// existing checkpoints. Persist the original release and the explicit rule
-// for queued worlds that still have to create their first season. The API
-// uses games.release for both resuming and opening a 3D copy.
+// Only these two releases predate specialization and both ran without
+// packs. Keep existing checkpoints intact. Queued jobs need explicit rules
+// too, since they will create their world for the first time on resume.
 const beforePacks = 'b2340f9c71d9a0e6'
-function upgradePrePackWorlds(db) {
-  if (release === beforePacks) return
+const beforeSpecialization = 'b350ca331c070c6b'
+function upgradeCompatibleWorlds(db) {
   db.prepare(
     `UPDATE games SET release=?,
-      config=json_set(config,'$.sourceRelease',release,'$.packs',json('false'))
-    WHERE release=? AND state IN ('running','paused')`,
-  ).run(release, beforePacks)
+      config=json_set(config,
+        '$.sourceRelease',coalesce(json_extract(config,'$.sourceRelease'),release),
+        '$.packs',json('false'),'$.specialize',json('false'))
+    WHERE release IN (?,?) AND release<>? AND state IN ('running','paused')`,
+  ).run(release, beforePacks, beforeSpecialization, release)
 }
 
 // One SQLite writer. Each worker turn advances one season in all lanes.
 // Pause, deletion and shutdown can only discard uncommitted calculations.
 export function scheduler(db, onCommit = () => {}) {
-  upgradePrePackWorlds(db)
+  upgradeCompatibleWorlds(db)
   db.prepare(
     "UPDATE games SET state='archived' WHERE release<>? AND state IN ('running','paused')",
   ).run(release)

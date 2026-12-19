@@ -12,6 +12,7 @@ function launch(config, rival) {
   return create(seed, 12, {
     climate: true,
     demography: true,
+    specialize: config.specialize !== false,
     trace: true,
     innovation,
     audit: true,

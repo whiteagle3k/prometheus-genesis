@@ -28,6 +28,9 @@ test('Locale allowlist and parametrized labels', () => {
       '01 / Three rivers',
       'Play a bot',
       'Race to dusk · vs bot',
+      '03 Guest trial',
+      'Fate · 10 crystals',
+      'Choose who to protect. Leaving or reloading resets your progress and crystals.',
       '＋ New world',
     ]) {
       assert.doesNotMatch(tr(input), /[A-Za-z]/)
@@ -59,12 +62,16 @@ test('A checkpoint resumed across seasons equals uninterrupted Genesis', () => {
   const w = create(731, 12, {
     climate: true,
     demography: true,
+    specialize: true,
     trace: true,
     audit: true,
     innovation: true,
     setup: { geo: config.geo, zone: config.zone, supply: config.supply, bands: config.camps },
   })
   for (let i = 0; i < YEAR / 2; i++) tick(w)
+  assert.equal(actual.specialize, true)
+  assert.equal(actual.replay.rules.specialize, true)
+  assert.equal(snapshot(pair.blob, 1).replay.rules.specialize, true)
   assert.deepEqual(actual.counts, w.counts)
   assert.deepEqual(actual.seed, w.seed)
   assert.deepEqual(actual.innovation, w.innovation)
@@ -79,58 +86,73 @@ test('A checkpoint resumed across seasons equals uninterrupted Genesis', () => {
   )
 })
 
-test('Only the pre-pack release can continue with and without a first checkpoint', async () => {
-  const prior = 'b2340f9c71d9a0e6'
-  const db = database()
-  const solo = { ...config, mode: 'solo' }
-  const first = advance(solo)
-  const expected = snapshot(advance(solo, first.blob).blob)
-  const insert = db.prepare(`INSERT INTO games
+for (const prior of ['b2340f9c71d9a0e6', 'b350ca331c070c6b'])
+  test(`Continue ${prior} with and without a first checkpoint, without specialization`, async () => {
+    const db = database()
+    const solo = { ...config, mode: 'solo' }
+    const legacy = { ...solo, specialize: false }
+    const first = advance(legacy)
+    const expected = snapshot(advance(legacy, first.blob).blob)
+    const insert = db.prepare(`INSERT INTO games
     (id,owner,title,config,state,elapsed,target,series,checkpoint,release,updated,created)
     VALUES (?,1,'Test',?,?,?,?,?,?,?,0,0)`)
-  const game = (id) => db.prepare('SELECT * FROM games WHERE id=?').get(id)
-  let worker
-  try {
-    db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
-    const withSave = JSON.stringify([first.before, first.after])
-    insert.run('old', JSON.stringify(solo), 'running', 1, 2, withSave, first.blob, prior)
-    insert.run('queued', JSON.stringify(solo), 'paused', 0, 1, '[]', null, prior)
-    insert.run('unknown', JSON.stringify(solo), 'running', 0, 1, '[]', null, 'b2340f9c71d9a0e7')
-    insert.run('inactive', JSON.stringify(solo), 'archived', 1, 2, withSave, first.blob, prior)
-    worker = scheduler(db)
-    assert.equal(game('unknown').state, 'archived')
-    assert.equal(game('inactive').state, 'archived')
-    assert.equal(game('queued').state, 'paused')
-    assert.equal(game('queued').release, release)
-    assert.equal(game('old').release, release)
-    if (release !== prior) {
+    const game = (id) => db.prepare('SELECT * FROM games WHERE id=?').get(id)
+    let worker
+    try {
+      db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
+      const withSave = JSON.stringify([first.before, first.after])
+      insert.run('old', JSON.stringify(solo), 'running', 1, 2, withSave, first.blob, prior)
+      insert.run('queued', JSON.stringify(solo), 'paused', 0, 1, '[]', null, prior)
+      insert.run('unknown', JSON.stringify(solo), 'running', 0, 1, '[]', null, 'b2340f9c71d9a0e7')
+      insert.run('inactive', JSON.stringify(solo), 'archived', 1, 2, withSave, first.blob, prior)
+      const original = 'b2340f9c71d9a0e6'
+      insert.run(
+        'chain',
+        JSON.stringify({ ...solo, packs: false, sourceRelease: original }),
+        'paused',
+        0,
+        1,
+        '[]',
+        null,
+        prior,
+      )
+      worker = scheduler(db)
+      assert.equal(JSON.parse(game('chain').config).sourceRelease, original)
+      assert.equal(JSON.parse(game('chain').config).specialize, false)
+      assert.equal(game('unknown').state, 'archived')
+      assert.equal(game('inactive').state, 'archived')
+      assert.equal(game('queued').state, 'paused')
+      assert.equal(game('queued').release, release)
+      assert.equal(game('old').release, release)
+      assert.notEqual(release, prior)
       for (const id of ['old', 'queued']) {
-        assert.deepEqual(JSON.parse(game(id).config), { ...solo, sourceRelease: prior, packs: false })
+        assert.deepEqual(JSON.parse(game(id).config), { ...legacy, sourceRelease: prior, packs: false })
       }
+      await worker.close()
+      assert.equal(game('queued').checkpoint, null)
+      db.exec("UPDATE games SET state='running' WHERE id='queued'")
+      worker = scheduler(db)
+      for (let i = 0; i < 180 && ['old', 'queued'].some((id) => game(id).state === 'running'); i++)
+        await wait(100)
+      for (const id of ['old', 'queued']) {
+        const row = game(id)
+        assert.equal(row.state, 'finished')
+        assert.equal(JSON.parse(row.series).length, row.target + 1)
+        const restored = snapshot(row.checkpoint)
+        assert.equal('specialize' in restored, false)
+        assert.equal('specialize' in restored.replay.rules, false)
+        assert.equal('packs' in restored, false)
+        assert.equal('packs' in restored.replay.rules, false)
+        const compare = id === 'old' ? expected : snapshot(first.blob)
+        assert.deepEqual(restored.counts, compare.counts)
+        assert.equal(restored.seed, compare.seed)
+        assert.equal(restored.time, compare.time)
+      }
+    } finally {
+      await worker?.close()
+      db.close()
     }
-    await worker.close()
-    assert.equal(game('queued').checkpoint, null)
-    db.exec("UPDATE games SET state='running' WHERE id='queued'")
-    worker = scheduler(db)
-    for (let i = 0; i < 180 && ['old', 'queued'].some((id) => game(id).state === 'running'); i++)
-      await wait(100)
-    for (const id of ['old', 'queued']) {
-      const row = game(id)
-      assert.equal(row.state, 'finished')
-      assert.equal(JSON.parse(row.series).length, row.target + 1)
-      const restored = snapshot(row.checkpoint)
-      assert.equal('packs' in restored, false)
-      assert.equal('packs' in restored.replay.rules, false)
-      const compare = id === 'old' ? expected : snapshot(first.blob)
-      assert.deepEqual(restored.counts, compare.counts)
-      assert.equal(restored.seed, compare.seed)
-      assert.equal(restored.time, compare.time)
-    }
-  } finally {
-    await worker?.close()
-    db.close()
-  }
-})
+  })
 
 test('Isolated accounts, real background play, pause, restart, replay, logout and erasure', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'evosim-test-'))
@@ -181,6 +203,14 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(
       (await http('/view/demo?lang=invalid')).data.includes(`memory.set('evosim-language', "en")`),
     )
+    const fate = await http('/view/demo?launch=fate&lang=ru')
+    assert.equal(fate.status, 200)
+    assert.equal(fate.cookie, undefined)
+    assert.equal(fate.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
+    assert.ok(fate.data.includes('memory.set(\'evosim-language\', "ru")'))
+    assert.ok(fate.data.includes('!/^(?:genesis-fate-v1-[0-3]|genesis-challenge-v1-'))
+    assert.ok(!race.data.includes('!/^(?:genesis-fate-v1-'))
+    assert.equal((await http('/view/demo?launch=fate', null, null, 'evosim.dev')).status, 404)
     assert.equal((await http('/api/me', null, null, 'invalid.com')).status, 400)
     assert.equal(
       (await http('/api/register', {}, null, 'evosim.ai', 'https://other.invalid')).status,
@@ -231,6 +261,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(game.series.at(-1).length, 2)
     assert.equal((await http(path + '/snapshot', null, one.cookie)).data.time, 8 + YEAR)
     assert.match((await http('/view/' + id + '/snapshot', null, one.cookie)).data, /const checkpoint=/)
+    assert.equal((await http('/view/' + id + '/snapshot?launch=fate', null, one.cookie)).status, 404)
     assert.equal((await http('/api/logout', {}, one.cookie)).status, 200)
     assert.equal((await http(path, null, one.cookie)).status, 401)
     await http('/api/delete-account', { password }, shared.cookie)
