@@ -2614,11 +2614,19 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
 .payout b {color:#8ee6cd;text-align:right}
 .pouch summary {cursor:pointer;color:var(--gold);padding:8px 0}
 .pouch {border-bottom:var(--hair);margin:10px 0}
+.pouch .fullPouch {color:var(--gold)}
+#fork .credit {width:100%;max-width:none;margin:4px 0;text-align:left;justify-content:space-between}
+#fork .credit b {color:#8ee6cd;white-space:nowrap}
+#fork .credit span,.payout span,.payout b {overflow-wrap:anywhere}
+.payout b {min-width:4em;max-width:45%}
 #heroBox svg {margin-bottom:8px}
 #earned {background:#123e34;color:#98fadc;border-radius:8px;font-size:13px;font-weight:650;padding:4px 10px}
 .fateBox .hurt {display:block;color:#ffad89;font-weight:600;margin:6px 0}
 .heroActions [data-a^="fate:rescue"] {color:#172223;background:var(--gold);flex-basis:100%}
 #story #jobPath {overflow-wrap:anywhere}
-#fork .forkActions {position:sticky;bottom:0;background:#112430;padding:7px;z-index:2;border-radius:12px}
+#fork:has(.pouch) {scroll-padding-top:68px}
+#fork .forkTop:has(button) {position:sticky;top:-25px;background:#152b34;z-index:2;padding:6px 0;gap:6px}
+#fork .forkTop button {flex:none;font-size:21px;padding:0;width:42px}
+@media (max-width:550px){#fork .forkTop:has(button){top:-18px}}
 #story #nameHero.offer {font-size:13px;font-weight:650;background:#eec887;color:#132733;padding:7px;line-height:1.2}
 @media (max-width:560px) {#story #nameHero.offer {width:100%;font-size:12px;min-height:28px}}

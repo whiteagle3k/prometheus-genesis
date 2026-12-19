@@ -72,9 +72,19 @@ function graph(trial, metric) {
     '</small>'
   )
 }
-function goals(t) {
+function goals(t, stamp) {
   const w = t.current
   const log = Object.values(t.origin.income ?? {}).filter((e) => e.at <= w.time)
+  const recent = log
+    .slice(-6)
+    .reverse()
+    .map(({ at, id, person, amount }) => {
+      const name = html(w.people[person]?.name ?? '')
+      return `<button class="credit" data-a="before:${at}:${person}">
+      <span>↶ ${name} · ${tr(rewards[id].name)}<small>${stamp(at)}</small></span>
+      <b>◆ +${amount}</b></button>`
+    })
+    .join('')
   const rows = Object.entries(rewards)
     .filter(([id]) => id !== 'lesson' || w.innovation)
     .map(([id, r]) => {
@@ -84,11 +94,13 @@ function goals(t) {
         '<div class="payout"><span>' +
         tr(r.name) +
         '<small>' +
-        tr(r.period === YEAR ? 'Each year' : 'Each season') +
+        (got
+          ? tr('Available again · {0}', stamp(hit.at - (hit.at % r.period) + r.period))
+          : tr(r.period === YEAR ? 'Each year' : 'Each season')) +
         '</small></span><b>' +
         (got
-          ? '✓ ' + html(w.people[hit.person]?.name ?? '') + ' · ◆ +' + hit.amount
-          : '◆ +' + r.amount) +
+          ? '✓ ' + html(w.people[hit.person]?.name ?? '') + '<br>◆&nbsp;+' + hit.amount
+          : '◆&nbsp;+' + r.amount) +
         '</b></div>'
       )
     })
@@ -103,12 +115,26 @@ function goals(t) {
     ' ' +
     log.reduce((n, e) => n + e.amount, 0) +
     '</summary>' +
+    (balance(t) === capacity
+      ? '<p class="fullPouch">' +
+        tr('Full pouch. Spend crystals to make room for new rewards.') +
+        '</p>'
+      : '') +
     rows +
     '<p>' +
     tr(
       'Choose ☆ beside a person’s story. Each goal pays once per period across all favourites. Only the free space in your pouch can be filled.',
     ) +
-    '</p></details>'
+    '</p>' +
+    (recent
+      ? '<strong>' +
+        tr('Recent earnings') +
+        '</strong><small>' +
+        tr('Replay from one hour before this event') +
+        '</small>' +
+        recent
+      : '') +
+    '</details>'
   )
 }
 export function experimentPanel(stamp, onKeep) {
@@ -125,7 +151,9 @@ export function experimentPanel(stamp, onKeep) {
     (game ? tr('Challenge') + ' · ◆ ' + balance(source) + ' / ' + capacity : tr('Sandbox · A/B')) +
     '</strong><span>' +
     stamp(source.current.time) +
-    '</span></div><h2 id="forkTitle">' +
+    '</span>' +
+    (game ? '<button data-fork="close" aria-label="' + tr('Close') + '">×</button>' : '') +
+    '</div><h2 id="forkTitle">' +
     title +
     '</h2>'
   function setup() {
@@ -150,10 +178,12 @@ export function experimentPanel(stamp, onKeep) {
           '</p>'
         : '') +
       (game
-        ? goals(source) +
+        ? goals(source, stamp) +
           '<p>' +
           tr(
-            'Start with ◆ 10 and save up to ◆ 20. Open a person for a lesson or first aid and a camp for ashfall. Decisions survive reloads.',
+            location.pathname === '/view/demo'
+              ? 'Temporary game. Leaving or reloading resets your crystals. Open a person for a lesson or first aid and a camp for ashfall.'
+              : 'Start with ◆ 10 and save up to ◆ 20. Open a person for a lesson or first aid and a camp for ashfall. Decisions survive reloads.',
           ) +
           '</p>'
         : '') +
@@ -338,8 +368,10 @@ export function experimentPanel(stamp, onKeep) {
     dismiss()
   }
   el.onclick = (e) => {
+    // Close first so the shared replay handler can focus the earner.
+    if (e.target.closest('button.credit')) return dismiss()
     const id = e.target.closest('button')?.dataset.fork
-    if (id === 'cancel') dismiss()
+    if (id === 'cancel' || id === 'close') dismiss()
     if (id === 'start') run()
     if ((id === 'a' || id === 'b') && trial?.done)
       accept(trial.branches[id === 'a' ? 0 : 1], tr('Continuing branch') + ' ' + id.toUpperCase())
