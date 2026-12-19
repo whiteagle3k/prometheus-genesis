@@ -39,6 +39,19 @@ Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, A
 
 Scroll or pinch to zoom. Drag to pan. Double-click terrain to approach it. Right-drag or Shift-drag to orbit. While following a person, ordinary dragging also orbits. The compass resets north.
 
+### Time zoom and observation
+
+Press **T** or the **Time** button at the left of the timeline. Drag the dial or use the wheel over it. The six stops range from **Real time** to a target of **5 years per second**. Each label is the model time requested per wall-clock second. **Actual** shows the measured rate. Large populations slow the simulation. The engine still processes every hour, including at the fastest setting.
+
+![A population trace above the live controls](docs/time-zoom.jpg)
+
+- **Real time** aims for one model second per real second while the tab is visible. The calendar displays seconds. **1×** on the original transport advances one hour in three seconds.
+- **Hunt**, **Firewood** and **Delivery** locate an active task or run forward until one occurs, up to one simulated year. A match follows the worker in real time. **Pause** cancels the search. Use **Watch in real time** in a person's Vitals to follow anyone. **Show activities on the map** adds clickable labels for a subset of visible tasks with space for a label.
+- Vitals shows the worker's cargo, hours of effort, prey or work site and shortest route length to the hearth in grid steps. Wood comes from dead branches. Gestures are illustrative. Decisions, injuries, catches, changes of ownership and stock accounting remain hourly. At the slowest speeds a copy of the world advances one hour to interpolate visible movement on clear paths. Other paths may change discretely. This preview consumes no random draws in the active world.
+- **Scan** plays a population preview from existing birth and death records with the world paused. The overview runs at up to five recorded years per second. Gold ticks mark new camps. Drag the graph and choose **Year** or **Day** to narrow the window around the selected time. **Open hour** reconstructs the exact state and pauses at that hour. **Latest** goes back to the frontier. The graph can move much faster than the 3D world.
+
+![Following a worker as she carries water back to the hearth](docs/delivery.jpg)
+
 ### Rewind and replay
 
 After a fast run, open **Chronicle** and press the clock beside a dated event. The simulation pauses one hour before the event and sets playback to 1×. Follow the person involved, examine their memory, then press **→** to see what changed. For a birth, the camera can follow the mother before the child appears.

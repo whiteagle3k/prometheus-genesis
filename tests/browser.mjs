@@ -351,7 +351,11 @@ try {
   history.advance()
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(
-    (data) => localStorage.setItem('genesis-en-v7-0', data),
+    (data) => {
+      if (sessionStorage.getItem('founding-loaded')) return
+      localStorage.setItem('genesis-en-v7-0', data)
+      sessionStorage.setItem('founding-loaded', '1')
+    },
     JSON.stringify(history.snapshot()),
   )
   await page.reload()
@@ -381,6 +385,57 @@ try {
   await act('tab:3')
   assert.match(await text('aside'), /INHERITED VARIATION/)
   assert.match(await text('aside'), /New mutations/)
+  await page.keyboard.press('Escape')
+  const zoom = (key) => page.locator('[data-zoom="' + key + '"]').click()
+  await page.keyboard.press('t')
+  await zoom('scan')
+  await page.waitForFunction(() => Number(document.querySelector('#previewHour').value) < 4000)
+  await zoom('day')
+  const range = page.locator('#previewHour')
+  assert.equal(+(await range.getAttribute('max')) - +(await range.getAttribute('min')), 24)
+  const target = +(await range.inputValue())
+  await zoom('inspect')
+  await at(target)
+  await act('latest')
+  await act('save')
+  await act('reset:731')
+  await act('yes')
+  await act('zoomTime')
+  await zoom('hunt')
+  assert.match(await text('.profile'), /Ruta/)
+  assert.match(await text('aside'), /Wild boar/)
+  await page.waitForFunction(() =>
+    document.querySelector('#calendar b').textContent.startsWith('08:00:0'),
+  )
+  const seconds = async () => Number((await text('#calendar b')).split(':')[2])
+  const t0 = await seconds()
+  await page.waitForTimeout(2220)
+  const elapsed = (await seconds()) - t0
+  assert.ok(elapsed >= 1 && elapsed <= 3)
+  await act('pause')
+  const pausedTime = await text('#calendar b')
+  await page.reload()
+  assert.equal(await text('#calendar b'), pausedTime)
+  await act('zoomTime')
+  await zoom('wood')
+  await page.getByText('Gathering firewood', { exact: false }).first().waitFor()
+  assert.match(await text('aside'), /Firewood in camp/)
+  await act('zoomTime')
+  await zoom('cargo')
+  await page.waitForFunction(() =>
+    document.querySelector('aside').innerText.includes('Carrying supplies'),
+  )
+  assert.match(await text('aside'), /× water/)
+  await page.keyboard.press('Escape')
+  await act('zoomTime')
+  await page.locator('#showTasks').check()
+  await page.locator('[data-zoom=rate][value="500"]').click()
+  await page.waitForFunction(() => Number(document.querySelector('#seek').value) > 1152)
+  await page.locator('[data-zoom=rate][value="0"]').click()
+  await zoom('close')
+  assert.match(await text('[data-a=zoomTime]'), /Real time/)
+  await page.locator('#tasks button:visible').first().click()
+  assert.ok(await page.locator('.profile').isVisible())
   assert.deepEqual(errors, [])
   console.log(
     'Chrome passed: offline, clock, saves, restore, branch, selection, zoom, rotation, charts, vocabulary, wildlife, resources, encounters, rewind, mobile',

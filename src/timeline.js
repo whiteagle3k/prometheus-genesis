@@ -46,7 +46,7 @@ export class Timeline {
   }
 
   static restore(snapshot, branchSeed) {
-    const { replay, replayPoint, ...world } = structuredClone(snapshot)
+    const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
       if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d

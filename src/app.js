@@ -1,3 +1,5 @@
+import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
+import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
 import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
@@ -91,7 +93,9 @@ hud.innerHTML = `
 <div id="markers"></div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
 <div id="playback" class="glass">
+<div id="timeZoom" hidden></div>
 <div id="timeline">
+<button data-a="zoomTime" aria-expanded="false" aria-controls="timeZoom" title="Time zoom · T">Time</button>
 ${btn('yesterday', 'Back one day · Shift + ←', '−1d')}
 <input id="seek" type="range" min="8" max="8" step="1" value="8" aria-label="Island timeline">
 ${btn('tomorrow', 'Forward one day · Shift + →', '+1d')}
@@ -102,13 +106,15 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
 <div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
-<div id="follow"></div>`
+<div id="tasks"></div><div id="follow"></div>`
 let v,
   sceneGeo = sceneKey()
 function sceneKey() {
   return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null)
 }
 function syncScene() {
+  watching = null
+  zoom.close()
   const geo = sceneKey()
   activate(layoutFor(w.setup))
   if (sceneGeo === geo) return
@@ -164,10 +170,74 @@ const wizard = builder(
 )
 const slider = $('#seek')
 const transport = (name) => $('#playback [data-a="' + name + '"]')
+let watching = null
+function changeSpeed(value) {
+  watching = null
+  if (timeline.pending) seek(w.time)
+  speed = value
+  paused = reverse = false
+  last = performance.now()
+  controls()
+  update(true)
+}
+function watchActivity() {
+  if (!watching) return false
+  const p = findActivity(w, watching.kind)
+  if (p) {
+    watching = null
+    acc = acc >= 1 ? 0 : acc
+    v.before(w)
+    changeSpeed(realTime)
+    select(p.id)
+    note(p.name + ' · ' + actions[p.action] + ' · Real time')
+    return true
+  }
+  if (w.time >= watching.until) {
+    watching = null
+    paused = true
+    controls()
+    note('No matching activity in one year')
+    return true
+  }
+  return false
+}
+const zoomButton = transport('zoomTime')
+const zoom = timeZoom($('#timeZoom'), {
+  timeline: () => timeline,
+  button: zoomButton,
+  speed: () => speed,
+  paused: () => paused,
+  now: () => w.time + (reverse ? -acc : acc),
+  hour,
+  date,
+  pause() {
+    watching = null
+    paused = true
+    reverse = false
+    controls()
+  },
+  set: changeSpeed,
+  inspect(at) {
+    speed = 1
+    seek(at)
+  },
+  watch(kind) {
+    changeSpeed(1000)
+    watching = { kind, until: w.time + YEAR }
+    if (!watchActivity())
+      note(
+        'Looking for ' +
+          { hunt: 'a hunt', wood: 'firewood gathering', cargo: 'a delivery' }[kind] +
+          ' · Pause to cancel',
+      )
+  },
+})
 function updateTimeline() {
   const target = timeline.target,
     end = timeline.latest.time,
     start = timeline.start
+  zoomButton.textContent =
+    speed === realTime ? 'Real time' : speeds.includes(speed) ? 'Time' : rate(speed / 3)
   slider.min = start
   slider.max = end
   slider.value = target
@@ -201,6 +271,7 @@ function updateTimeline() {
   }
 }
 function seek(time, id = null) {
+  watching = null
   paused = true
   reverse = false
   jumpPerson = id
@@ -234,9 +305,13 @@ function finishSeek() {
   update(true)
   refresh()
 }
-slider.addEventListener('input', () => seek(Number(slider.value)))
+slider.addEventListener('input', () => {
+  zoom.close()
+  seek(Number(slider.value))
+})
 function controls() {
   updateTimeline()
+  zoom.sync()
   const pause = $('#pause')
   pause.innerHTML =
     paused && !timeline.pending
@@ -466,6 +541,17 @@ function person() {
   }
   return (
     top +
+    (p.died
+      ? ''
+      : btn(
+          'realtime',
+          'Follow at one model second per second',
+          speed === realTime && !paused ? 'Following in real time' : 'Watch in real time',
+          'wide',
+        ) +
+        activity(w, p)
+          .map(([k, value]) => line(k, html(value)))
+          .join('')) +
     gauge('Health', p.hp, '#7fc893') +
     gauge('Fullness', Math.max(0, 100 - p.hunger), '#f1b572') +
     gauge('Hydration', Math.max(0, 100 - p.thirst), '#7cbce0') +
@@ -649,6 +735,8 @@ function prepareSlots() {
 prepareSlots()
 function save(slot) {
   const snapshot = timeline.snapshot(!!slot)
+  if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
+    snapshot.playback = { fraction: clamp(acc, 0, 0.999999999), speed }
   if (slot && database) {
     const copy = structuredClone(snapshot)
     const tx = database.transaction('snapshots', 'readwrite')
@@ -673,6 +761,13 @@ function save(slot) {
   } catch {
     note('Unable to save. Check the available storage in your browser.')
     return false
+  }
+}
+function readClock(stored) {
+  const c = stored?.playback
+  if (c && Number.isFinite(c.fraction) && Number.isFinite(c.speed)) {
+    speed = clamp(c.speed, realTime, 0.25)
+    acc = clamp(c.fraction, 0, 0.999999999)
   }
 }
 function read(slot) {
@@ -748,6 +843,13 @@ function saves() {
 }
 function help() {
   return (
+    sub('Time zoom · T') +
+    para(
+      'Drag the speed dial from real time to years per second. Actual speed depends on the number of people and the device. Decisions occur hourly. The map animates movement between decisions.',
+    ) +
+    para(
+      'Scan recorded population, narrow the chart to a year or day, then open the selected hour. Golden marks show new camps. Follow next looks for a hunt, wood gathering or a supply run for up to one model year, then slows to real time.',
+    ) +
     sub('Camera') +
     para(
       'Select a camp banner and choose a person to follow. You can also click a figure directly on the island.',
@@ -909,6 +1011,17 @@ rename.querySelector('form').onsubmit = (e) => {
   save(0)
 }
 function action(a, yes = false) {
+  if (a === 'zoomTime') {
+    zoom.toggle()
+    return
+  }
+  zoom.close()
+  if (a === 'realtime') {
+    changeSpeed(realTime)
+    refresh()
+    return
+  }
+  if (['step', 'pause', 'reverse'].includes(a)) watching = null
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
@@ -1019,10 +1132,8 @@ function action(a, yes = false) {
       v.scale(1.45)
       break
     case 'speed':
-      speed = i
-      reverse = false
-      paused = false
-      break
+      changeSpeed(i)
+      return
     case 'pause':
       if (timeline.pending) {
         seek(w.time)
@@ -1108,6 +1219,8 @@ function action(a, yes = false) {
         refresh()
         break
       }
+      acc = 0
+      speed = 1
       if (k === 'reset' || k === 'trial' || k === 'control')
         timeline = newWorld(
           Number.isFinite(i) ? i : Math.floor(Math.random() * 999999),
@@ -1123,6 +1236,7 @@ function action(a, yes = false) {
         const branchSeed =
           k === 'branch' ? (stored.seed + Math.floor(1 + Math.random() * 1e8)) >>> 0 : undefined
         timeline = Timeline.restore(stored, branchSeed)
+        readClock(stored)
       }
       w = timeline.current
       syncScene()
@@ -1130,7 +1244,6 @@ function action(a, yes = false) {
       reverse = false
       v.before(w)
       paused = true
-      acc = 0
       save(0)
       action('home')
       note(k === 'branch' ? 'New branch created' : 'World loaded')
@@ -1146,12 +1259,18 @@ document.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if (wizard.open || rename.open) return
   if (e.altKey || e.ctrlKey || e.metaKey) return
+  if (e.code === 'Escape' && !$('#timeZoom').hidden) {
+    zoom.close()
+    return
+  }
+  if (e.target.closest('#timeZoom') && e.code !== 'KeyT') return
   if (
     e.target === $('#seek') &&
     ['ArrowUp', 'ArrowDown', 'Home', 'PageUp', 'PageDown'].includes(e.code)
   )
     return
   const a = {
+    KeyT: 'zoomTime',
     Space: 'pause',
     Escape: 'home',
     ArrowRight: e.shiftKey ? 'tomorrow' : 'step',
@@ -1170,12 +1289,15 @@ let lastTime = -1,
   lastMinute = -1
 function update(force = false) {
   const n = w.time + (reverse ? 0 : Math.min(acc, 0.9999))
-  if (force || Math.floor(n * 60) !== lastMinute) {
-    lastMinute = Math.floor(n * 60)
+  const precise = speed < 0.25
+  const stamp = Math.floor(n * (precise ? 3600 : 60))
+  if (force || stamp !== lastMinute) {
+    lastMinute = stamp
     $('#calendar').innerHTML =
       icon(w.weather ? 'rain' : w.time % 24 < 6 || w.time % 24 >= 21 ? 'moon' : 'sun', 24) +
       '<b>' +
       hour(n) +
+      (precise ? ':' + two(stamp % 60) : '') +
       '</b><span>' +
       date(w.time) +
       '</span><em>' +
@@ -1238,15 +1360,94 @@ function markers() {
   }
   $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
 }
+const taskNodes = []
+function tasks() {
+  const show = $('#showTasks').checked
+  const spots = show
+    ? Array.from(document.querySelectorAll('.marker:not([hidden])'), (el) => {
+        const box = el.getBoundingClientRect()
+        return { x: box.x + box.width / 2, y: box.bottom }
+      })
+    : []
+  let count = 0
+  if (show) {
+    for (const p of w.people) {
+      if (
+        p.died ||
+        ![
+          'wood',
+          'butcher',
+          'hunt',
+          'home',
+          'fish',
+          'fetch',
+          'forage',
+          'care',
+          'fire',
+          'flee',
+          'raid',
+          'attack',
+          'settle',
+        ].includes(p.action)
+      )
+        continue
+      const [x, y, visible] = v.locate(p, clamp(acc))
+      if (
+        !visible ||
+        x < 51 ||
+        x > innerWidth - 51 ||
+        y < 105 ||
+        y > innerHeight - 115 ||
+        spots.some((s) => Math.abs(s.x - x) < 112 && Math.abs(s.y - y) < 33)
+      )
+        continue
+      if (mode && innerWidth > 760 && x > innerWidth - 425) continue
+      let node = taskNodes[count]
+      if (!node) {
+        node = document.createElement('button')
+        $('#tasks').appendChild(node)
+        taskNodes.push(node)
+      }
+      node.hidden = false
+      node.dataset.a = 'person:' + p.id
+      node.title = p.name + ' · ' + actions[p.action]
+      node.style.left = x + 'px'
+      node.style.top = y + 'px'
+      node.style.borderColor = color(p.tribe)
+      node.textContent = {
+        wood: 'Firewood',
+        hunt: 'Hunting',
+        home: 'Carrying ' + (p.cargo || 'stores'),
+        butcher: 'Butchery',
+        forage: 'Foraging',
+        fetch: 'Water',
+        fish: 'Fishing',
+        care: 'Care',
+        fire: 'Fire',
+        settle: 'Moving',
+        flee: 'Fleeing',
+        attack: 'Fighting',
+        raid: 'Raiding',
+      }[p.action]
+      spots.push({ x, y })
+      if (++count >= 22) break
+    }
+  }
+  for (let i = count; i < taskNodes.length; i++) taskNodes[i].hidden = true
+}
 let last = performance.now(),
   lastHUD = 0
+document.addEventListener('visibilitychange', () => {
+  last = performance.now()
+})
 function frame(now) {
-  if (wizard.open || rename.open) {
+  if (document.hidden || wizard.open || rename.open) {
     last = now
     requestAnimationFrame(frame)
     return
   }
-  const dt = clamp((now - last) / 1000, 0, 0.18)
+  const dt = clamp((now - last) / 1000, 0, speed < 0.25 ? 2 : 0.18)
+  zoom.update(now, dt)
   last = now
   if (timeline.pending) {
     finishSeek()
@@ -1264,15 +1465,17 @@ function frame(now) {
       finishSeek()
     }
   } else if (!paused) {
-    clock += dt * Math.min(3, Math.sqrt(speed))
+    clock += dt * clamp(Math.sqrt(speed), 1, 3)
     acc += (dt * speed) / 3
     const start = performance.now()
+    const fast = speed > 1000
     while (acc >= 1) {
-      v.before(w)
+      if (!fast) v.before(w)
       const previousAttacks = w.relations?.external || 0
       const reached = timeline.advance()
       w = timeline.current
       acc--
+      if (watchActivity()) break
       const pursuit = pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
       if (pursuit) {
         paused = true
@@ -1301,11 +1504,12 @@ function frame(now) {
         note('Latest hour reached')
         break
       }
-      if (performance.now() - start > 14) {
+      if (performance.now() - start > (fast ? 60 : 14)) {
         acc = Math.min(0.99, acc)
         break
       }
     }
+    if (fast) v.before(w)
   }
   v.draw(
     w,
@@ -1315,7 +1519,9 @@ function frame(now) {
     selected,
     mode && innerWidth > 760 ? 184 : 0,
     mode && innerWidth <= 760 && innerHeight > 610 ? Math.round(innerHeight * 0.177) : 0,
+    speed < 0.25 && !reverse,
   )
+  tasks()
   if (
     now - lastHUD > 140 ||
     $('#markers').childElementCount !== w.tribes.filter((c) => c.size).length
@@ -1329,6 +1535,7 @@ function frame(now) {
 const previous = read(0)
 if (previous) {
   timeline = Timeline.restore(previous)
+  readClock(previous)
   w = timeline.current
   syncScene()
   paused = true

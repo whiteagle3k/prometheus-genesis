@@ -38,7 +38,11 @@ export function decide(w, p, options) {
     }
   }
   if (choices)
-    p.decision = { at: w.time, options: choices.sort((a, b) => b.score - a.score).slice(0, 3) }
+    p.decision = {
+      at: w.time,
+      target: chosen[3] ? { x: chosen[3].x, z: chosen[3].z } : null,
+      options: choices.sort((a, b) => b.score - a.score).slice(0, 3),
+    }
   p.action = chosen[0]
   p.reason = chosen[2]
   return chosen[3]

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
 import { island } from './terrain.js'
 import { clamp, sources, height, rand, bounds, scale as terrainScale } from './island.js'
@@ -136,10 +137,37 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   // A clash resolves in one map cell. Leave space between the two figures in the close-up.
   const duels = new Map()
+  // Resolve a shared target cell into separate work positions in the close-up.
+  const stations = new Map()
+  function workGroup(w, selected) {
+    stations.clear()
+    const lead = w.people[selected]
+    if (!lead || lead.died || lead.work?.at !== w.time || !['wood', 'hunt'].includes(lead.action))
+      return
+    const others = w.people.filter(
+      (p) =>
+        p !== lead &&
+        !p.died &&
+        p.action === lead.action &&
+        p.work?.at === w.time &&
+        p.work.uid === lead.work.uid,
+    )
+    const group = [lead, ...others]
+    const radius = lead.action === 'hunt' ? 1.97 : Math.max(1.05, group.length * 0.2)
+    for (const [i, p] of group.entries()) {
+      const a = PI / 2 + (2 * PI * i) / group.length
+      stations.set(p, { a, dx: -radius * sin(a), dz: -radius * cos(a) })
+    }
+  }
+  let tracks,
+    frameWorld,
+    frameHour,
+    gesture = 0
   function position(p, t) {
-    const b = prev.get(p)
-    let x = b ? b[0] + (p.x - b[0]) * t : p.x
-    let z = b ? b[1] + (p.z - b[1]) * t : p.z
+    const b = prev.get(p),
+      next = tracks?.get(p)
+    let x = tracks ? p.x + ((next?.x ?? p.x) - p.x) * t : b ? b[0] + (p.x - b[0]) * t : p.x
+    let z = tracks ? p.z + ((next?.z ?? p.z) - p.z) * t : b ? b[1] + (p.z - b[1]) * t : p.z
     // Camp interiors are abstract cells. Draw occupants around the fire and shelters.
     for (const c of camps) {
       if (Math.abs(x - c.x) > 8 || Math.abs(z - c.z) > 8) continue
@@ -156,8 +184,18 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
       }
     }
+    const station = stations.get(p)
+    if (station) {
+      const blend = tracks ? t : 0
+      x += station.dx * (1 - blend)
+      z += station.dz * (1 - blend)
+    }
     x += (duels.get(p.id) || 0) * 0.93
-    return [x, z, b ? Math.min(1, Math.hypot(b[0] - p.x, b[1] - p.z)) : 0]
+    return [
+      x,
+      z,
+      tracks ? Math.min(1, next?.d ?? 0) : b ? Math.min(1, Math.hypot(b[0] - p.x, b[1] - p.z)) : 0,
+    ]
   }
   function project(x, y, z) {
     screen.set(x, y, z).project(camera)
@@ -179,12 +217,20 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const k = p.body
         ? Math.max(0.39, (1.09 * p.body.height) / 163)
         : 0.48 + 0.61 * clamp(age(w, p) / 16),
-      step = sin(t * PI * 4) * v
+      step = (tracks ? sin(gesture * 6 + p.id) : sin(t * PI * 4)) * v
+    const working = p.work?.at === w.time && p.work.action === p.action
+    const wood = working && p.action === 'wood'
+    const stalk = working && p.action === 'hunt'
+    const swing = 0.5 + 0.5 * sin(gesture * 3 + p.id)
+    const target = p.decision?.at === w.time ? p.decision.target : null
+    const facing =
+      stations.get(p)?.a ??
+      (target && stalk ? Math.atan2(target.x - p.x, target.z - p.z) : wood ? PI / 2 : p.angle)
     const skin = [0xb96d40, 0xcd8758, 0x9b5938, 0xd18c60][p.id % 4],
       hair = [0x261815, 0x4b2b1d, 0x38211c][p.id % 3]
     const band = w.tribes[p.tribe].color,
       coat = tint.set(band).multiplyScalar(0.28).getHex()
-    const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : p.angle, k)
+    const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
     const resting = p.action === 'sleep' && v < 0.05
     const part = resting
       ? (m, u, h, f, w, l, d, c, tilt = 0, roll = 0) => {
@@ -209,7 +255,19 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     for (const j of [-1, 1]) {
       part(body, 0.14 * j, 0.4, step * j * 0.14, 0.19, 0.68, 0.22, skin, step * j * 0.43)
       part(body, 0.14 * j, 0.11, 0.08 + step * j * 0.25, 0.22, 0.23, 0.33, 0x513020)
-      part(body, 0.34 * j, 0.98, -step * j * 0.1, 0.17, 0.57, 0.17, skin, -step * j * 0.45, -j * 0.14)
+      if (wood || stalk) {
+        const lift = wood ? 0.36 + 1.35 * swing : 1.04 + 0.12 * swing
+        const reach = wood ? 0.32 : 0.25
+        const y = 1.21 - reach * cos(lift),
+          f = 0.07 + reach * sin(lift)
+        part(body, 0.31 * j, y, f, 0.18, 2 * reach, 0.18, skin, -lift)
+        part(round, 0.31 * j, 2 * y - 1.21, 2 * f - 0.07, 0.2, 0.23, 0.22, skin)
+        if (wood && j === 1) {
+          part(point, 0.31, 2 * y - 1.21, 2 * f + 0.06, 0.27, 0.4, 0.14, 0x93908a, -lift)
+          part(body, 0, 0.2, 0.76, 1.52, 0.18, 0.2, 0x704126, 0, 0.06)
+        }
+      } else
+        part(body, 0.34 * j, 0.98, -step * j * 0.1, 0.17, 0.57, 0.17, skin, -step * j * 0.45, -j * 0.14)
     }
     part(round, 0, 0.98, 0, 0.83 + 0.08 * p.ancestry, 0.94, 0.62 + 0.05 * p.ancestry, coat)
     part(point, 0, 0.77, 0, 0.85, 0.82, 0.74, 0x79502f)
@@ -221,17 +279,23 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (p.sex) part(round, 0, 1.46, -0.21, 0.58, 0.65, 0.29, hair)
     else if (age(w, p) > 17) part(round, 0, 1.36, 0.127, 0.48, 0.36, 0.38, hair)
     for (const j of [-1, 1]) part(body, 0.112 * j, 1.53, 0.252, 0.058, 0.06, 0.044, 0x241815)
-    if (age(w, p) >= 12 && p.skills.spear > 0.08 && !p.load && !resting) {
+    if (age(w, p) >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !wood) {
       const tilt =
         p.action === 'hunt' || p.action === 'fish' || p.action === 'attack'
-          ? 0.85 + 0.38 * sin(t * PI)
+          ? stalk
+            ? 1.68 + 0.07 * swing
+            : 0.85 + 0.38 * sin(t * PI)
           : 0.16
-      part(body, 0.44, 1.09, 0.21, 0.05, 2.23, 0.05, 0x673e24, tilt)
+      const side = stalk ? 0.31 : 0.44,
+        lift = 1.04 + 0.12 * swing
+      const grip = stalk ? 1.21 - 0.5 * cos(lift) : 1.09,
+        forward = stalk ? 0.07 + 0.5 * sin(lift) : 0.21
+      part(body, side, grip, forward, 0.05, 2.23, 0.05, 0x673e24, tilt)
       part(
         point,
-        0.44,
-        1.09 + 1.24 * cos(tilt),
-        0.21 + 1.24 * sin(tilt),
+        side,
+        grip + 1.24 * cos(tilt),
+        forward + 1.24 * sin(tilt),
         0.17,
         0.39,
         0.16,
@@ -262,7 +326,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       k = a.kind
     const growth = clamp((time - a.born) / a.maturity)
     const size = (k === 9 ? 0.81 : 1) * a.profile.scale * a.body * (0.46 + 0.54 * Math.sqrt(growth))
-    const step = sin(4 * PI * t) * v
+    const step = (tracks ? sin(gesture * 6 + a.uid) : sin(4 * PI * t)) * v
     const part = model(x, height(x, z), z, a.angle, size)
     const fur = [
       0xb56837, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938, 0xd87028, 0x72787a, 0x65402d,
@@ -414,6 +478,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     tz = p.z
     zoom = follow ? 12 : 32
     aimPitch = follow ? 0.47 : 0.74
+    if (follow && p.action === 'wood' && p.work) {
+      aimAngle = -1.05
+      aimPitch = 0.76
+    }
+    if (follow && p.action === 'hunt' && p.work) {
+      aimAngle = 0
+      aimPitch = 0.58
+    }
     following = follow ? (p.type === 'animal' ? 'wild:' + p.uid : p.id) : null
     if (p.type === 'animal') {
       zoom = Math.max(6.8, (p.kind === 9 ? 10 : 9) * p.profile.scale) * (innerWidth < 700 ? 1.7 : 1)
@@ -500,7 +572,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       scale(0.52)
     }
   }
-  function draw(w, t, dt, clock, selected, offset, offsetY) {
+  function draw(w, t, dt, clock, selected, offset, offsetY, slow = false) {
+    if (slow && (!tracks || frameWorld !== w || frameHour !== w.time)) {
+      tracks = forecast(w)
+      frameWorld = w
+      frameHour = w.time
+    } else if (!slow) {
+      tracks = frameWorld = null
+    }
+    gesture = clock
     camps = w.tribes.filter((c) => c.size)
     huts.forEach((hut, i) => {
       const show = camps.some((c) => sites[i].x === c.x && sites[i].z === c.z)
@@ -509,6 +589,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         renderer.shadowMap.needsUpdate = true
       }
     })
+    workGroup(w, selected)
     duels.clear()
     for (const e of w.relations?.history || []) {
       if (e.at !== w.time) break
@@ -656,6 +737,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
       }
     for (const g of w.groves) {
+      if (follow && distance < 38 && Math.hypot(tx - g.x, tz - g.z) < 0.92) continue
       const h = height(g.x, g.z)
       const growth = g.mature > w.time ? 0.42 : 1
       put(
@@ -725,6 +807,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     },
     draw,
     project,
+    locate(p, t) {
+      const [x, z] = position(p, t)
+      return project(x, height(x, z) + 2.35, z)
+    },
     focus,
     home,
     scale,
