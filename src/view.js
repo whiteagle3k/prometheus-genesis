@@ -1,8 +1,10 @@
 import * as T from 'three'
+import { appearance, physique } from './appearance.js'
+import { figures } from './figure.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
 import { island } from './terrain.js'
-import { clamp, sources, height, rand, bounds, scale as terrainScale } from './island.js'
+import { clamp, sources, rand, bounds, scale as terrainScale } from './island.js'
 import { age, season } from './world.js'
 const { cos, sin, PI } = Math
 export function view(canvas, onSelect, onPan, sites, earth = false) {
@@ -34,7 +36,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms, forest, huts } = island(scene, sites, earth)
+  const { ground, uniforms, forest, huts, height } = island(scene, sites, earth)
   let camps = []
   // Fade obstructing trees and shelters along the line of sight to a tracked person.
   const tracking = { value: new T.Vector3() },
@@ -58,7 +60,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     vec3 dir=normalize(cameraPosition-tracked);
     float t=dot(surface-tracked,dir);
     float radius=length(surface-tracked-t*dir);
-    if(t>-.25*cut && radius<1.68*cut)discard;
+    if(t>-.25*cut && radius<1.68*cut && surface.y>tracked.y-.73)discard;
    }`,
       )
   }
@@ -69,10 +71,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   const cube = new T.BoxGeometry(),
     ball = new T.IcosahedronGeometry(0.5),
     cone = new T.ConeGeometry(0.5, 1, 6)
+  const meshes = []
   const mesh = (g, count, mat = material) => {
     const m = new T.InstancedMesh(g, mat, count)
     m.instanceMatrix.setUsage(T.DynamicDrawUsage)
     m.frustumCulled = false
+    meshes.push(m)
     m.count = 0
     scene.add(m)
     return m
@@ -91,8 +95,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     1200,
     new T.MeshBasicMaterial({ transparent: true, opacity: 0.27, depthWrite: false }),
   )
-  const meshes = [body, round, light, point, smoke, shadow]
+  const figure = figures(mesh, { round, light, point })
   function put(m, x, y, z, w, h, d, c, a = 0, b = 0, f = 0) {
+    if (m.count >= m.instanceMatrix.count) return
     transform.position.set(x, y, z)
     transform.rotation.set(b, a, f, 'YXZ')
     transform.scale.set(w, h, d)
@@ -211,25 +216,43 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     return (m, u, v, f, w, h, d, col, tilt = 0, roll = 0) =>
       put(m, x + u * c + f * s, y + v * k, z - u * s + f * c, w * k, h * k, d * k, col, a, tilt, roll)
   }
+  // Cut away just the foreground figures which would cover a close-up.
+  const sight = new T.Vector3(),
+    relative = new T.Vector3()
+  function obstructs(x, y, z, radius) {
+    if (!cut.value || distance > 20) return false
+    relative.set(x, y, z).sub(tracking.value)
+    const depth = relative.dot(sight)
+    return depth > 0.06 && relative.lengthSq() - depth * depth < (radius + 0.34) ** 2
+  }
+  function mark(x, z, scale = 1) {
+    const vertices = ring.geometry.attributes.position
+    for (let i = 0; i < vertices.count; i++)
+      vertices.setY(
+        i,
+        (height(x + vertices.getX(i) * scale, z + vertices.getZ(i) * scale) + 0.048) / scale,
+      )
+    vertices.needsUpdate = true
+    ring.frustumCulled = false
+    ring.position.set(x, 0, z)
+    ring.scale.setScalar(scale)
+    ring.visible = true
+  }
   function human(p, w, t, select) {
     const [x, z, v] = position(p, t),
       y = height(x, z) + 0.035
-    const k = p.body
-        ? Math.max(0.39, (1.09 * p.body.height) / 163)
-        : 0.48 + 0.61 * clamp(age(w, p) / 16),
-      step = (tracks ? sin(gesture * 6 + p.id) : sin(t * PI * 4)) * v
+    const years = age(w, p),
+      metrics = physique(p, years),
+      k = metrics.scale
+    if (!select && obstructs(x, y + k, z, 0.5 * k)) return
+    const step = (tracks ? sin(gesture * 6 + p.id) : sin(t * PI * 4)) * v
     const working = p.work?.at === w.time && p.work.action === p.action
     const wood = working && p.action === 'wood'
     const stalk = working && p.action === 'hunt'
-    const swing = 0.5 + 0.5 * sin(gesture * 3 + p.id)
     const target = p.decision?.at === w.time ? p.decision.target : null
     const facing =
       stations.get(p)?.a ??
       (target && stalk ? Math.atan2(target.x - p.x, target.z - p.z) : wood ? PI / 2 : p.angle)
-    const skin = [0xb96d40, 0xcd8758, 0x9b5938, 0xd18c60][p.id % 4],
-      hair = [0x261815, 0x4b2b1d, 0x38211c][p.id % 3]
-    const band = w.tribes[p.tribe].color,
-      coat = tint.set(band).multiplyScalar(0.28).getHex()
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
     const resting = p.action === 'sleep' && v < 0.05
     const part = resting
@@ -238,87 +261,32 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           else base(m, u, 0.34 - f, h - 0.85, w, l, d, c, PI / 2 + tilt, roll)
         }
       : base
-    part(shadow, 0, 0.03, 0, 1.04, 1, 0.73, 0x251915)
     const [sx, sy, visible] = project(x, y + k, z)
     if (visible) clickable.push([sx, sy, p.id])
     if (select) {
-      ring.position.set(x, y + 0.045, z)
-      ring.visible = true
+      mark(x, z, Math.min(1, k + 0.24))
     }
-    if (distance > 75 && !select) {
-      part(body, 0, 0.42, 0, 0.41, 0.78, 0.28, 0x523726)
-      part(round, 0, 0.93, 0, 0.81, 0.94, 0.66, coat)
-      part(round, 0, 1.51, 0, 0.57, 0.65, 0.56, hair)
-      part(body, 0, 1.52, 0, 0.58, 0.13, 0.58, band)
+    if (
+      !select &&
+      (!visible ||
+        sx < -innerHeight * 0.6 ||
+        sx > innerWidth + innerHeight * 0.6 ||
+        sy < -innerHeight * 0.6 ||
+        sy > innerHeight * 1.6)
+    )
+      return
+    part(shadow, 0, 0.03, 0, 1.04, 1, 0.73, 0x251915)
+    const range = Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z)
+    if (range > 62 && !select) {
+      const { tunic, hair, fur } = appearance(p, years)
+      part(body, 0, 0.38, 0, 0.34, 0.74, 0.28, 0x523726)
+      part(round, 0, 0.93, 0, 0.72 * metrics.hips, 0.91, 0.58, tunic)
+      part(round, 0, 1.26, 0, 0.79 * metrics.shoulders, 0.27, 0.54, fur)
+      part(round, 0, 1.54, 0, 0.53, 0.6, 0.52, hair)
+      part(body, 0, 1.58, 0, 0.55, 0.13, 0.54, w.tribes[p.tribe].color)
       return
     }
-    for (const j of [-1, 1]) {
-      part(body, 0.14 * j, 0.4, step * j * 0.14, 0.19, 0.68, 0.22, skin, step * j * 0.43)
-      part(body, 0.14 * j, 0.11, 0.08 + step * j * 0.25, 0.22, 0.23, 0.33, 0x513020)
-      if (wood || stalk) {
-        const lift = wood ? 0.36 + 1.35 * swing : 1.04 + 0.12 * swing
-        const reach = wood ? 0.32 : 0.25
-        const y = 1.21 - reach * cos(lift),
-          f = 0.07 + reach * sin(lift)
-        part(body, 0.31 * j, y, f, 0.18, 2 * reach, 0.18, skin, -lift)
-        part(round, 0.31 * j, 2 * y - 1.21, 2 * f - 0.07, 0.2, 0.23, 0.22, skin)
-        if (wood && j === 1) {
-          part(point, 0.31, 2 * y - 1.21, 2 * f + 0.06, 0.27, 0.4, 0.14, 0x93908a, -lift)
-          part(body, 0, 0.2, 0.76, 1.52, 0.18, 0.2, 0x704126, 0, 0.06)
-        }
-      } else
-        part(body, 0.34 * j, 0.98, -step * j * 0.1, 0.17, 0.57, 0.17, skin, -step * j * 0.45, -j * 0.14)
-    }
-    part(round, 0, 0.98, 0, 0.83 + 0.08 * p.ancestry, 0.94, 0.62 + 0.05 * p.ancestry, coat)
-    part(point, 0, 0.77, 0, 0.85, 0.82, 0.74, 0x79502f)
-    part(body, 0, 0.85, 0, 0.62, 0.105, 0.48, band)
-    part(round, 0, 1.26, 0, 0.91, 0.39, 0.61, 0xaf794a)
-    part(round, 0, 1.54, 0, 0.59, 0.65, 0.57, skin)
-    part(round, 0, 1.71, -0.045, 0.65, 0.49, 0.59, hair)
-    part(body, 0, 1.61, 0.012, 0.56, 0.076, 0.55, band)
-    if (p.sex) part(round, 0, 1.46, -0.21, 0.58, 0.65, 0.29, hair)
-    else if (age(w, p) > 17) part(round, 0, 1.36, 0.127, 0.48, 0.36, 0.38, hair)
-    for (const j of [-1, 1]) part(body, 0.112 * j, 1.53, 0.252, 0.058, 0.06, 0.044, 0x241815)
-    if (age(w, p) >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !wood) {
-      const tilt =
-        p.action === 'hunt' || p.action === 'fish' || p.action === 'attack'
-          ? stalk
-            ? 1.68 + 0.07 * swing
-            : 0.85 + 0.38 * sin(t * PI)
-          : 0.16
-      const side = stalk ? 0.31 : 0.44,
-        lift = 1.04 + 0.12 * swing
-      const grip = stalk ? 1.21 - 0.5 * cos(lift) : 1.09,
-        forward = stalk ? 0.07 + 0.5 * sin(lift) : 0.21
-      part(body, side, grip, forward, 0.05, 2.23, 0.05, 0x673e24, tilt)
-      part(
-        point,
-        side,
-        grip + 1.24 * cos(tilt),
-        forward + 1.24 * sin(tilt),
-        0.17,
-        0.39,
-        0.16,
-        0xcacccd,
-        tilt,
-      )
-    }
-    if (p.lit > w.time || p.ember)
-      part(light, 0.48, 1.05, 0, 0.33, 0.4, 0.33, p.ember ? 0xff8024 : 0xfedfff)
-    if (p.cargo === 'wood')
-      for (let j = 0; j < 3; j++)
-        part(body, 0, 0.82 + j * 0.17, -0.41, 1.05, 0.16, 0.16, 0x704126, 0, 0.24)
-    else if (p.load && !p.ember)
-      part(
-        round,
-        0,
-        0.97,
-        -0.36,
-        0.56,
-        0.62,
-        0.41,
-        p.load < 0 ? 0x537993 : p.cargo === 'meat' ? 0x9a4531 : 0xc58542,
-      )
+    figure(part, p, w, years, metrics, select || range < 24 ? 2 : 1, step, gesture, resting)
   }
   function animal(a, t, time) {
     if (a.dead) return
@@ -327,6 +295,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const growth = clamp((time - a.born) / a.maturity)
     const size = (k === 9 ? 0.81 : 1) * a.profile.scale * a.body * (0.46 + 0.54 * Math.sqrt(growth))
     const step = (tracks ? sin(gesture * 6 + a.uid) : sin(4 * PI * t)) * v
+    if (following !== 'wild:' + a.uid && obstructs(x, height(x, z) + size, z, size * 0.54)) return
     const part = model(x, height(x, z), z, a.angle, size)
     const fur = [
       0xb56837, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938, 0xd87028, 0x72787a, 0x65402d,
@@ -335,9 +304,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const [sx, sy, visible] = project(x, height(x, z) + size, z)
     if (visible) clickable.push([sx, sy, 'wild:' + a.uid])
     if (following === 'wild:' + a.uid) {
-      ring.position.set(x, height(x, z) + 0.07, z)
-      ring.scale.setScalar(Math.max(0.68, size * 1.35))
-      ring.visible = true
+      mark(x, z, Math.max(0.68, size * 1.35))
     }
     part(shadow, 0, 0.04, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
     const detailed = distance < 100 || k === 9
@@ -478,11 +445,18 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     tz = p.z
     zoom = follow ? 12 : 32
     aimPitch = follow ? 0.47 : 0.74
+    if (follow && p.type !== 'animal') {
+      zoom = 7.45
+      aimPitch = 0.32
+      aimAngle = p.angle + 0.43
+    }
     if (follow && p.action === 'wood' && p.work) {
+      zoom = 9.6
       aimAngle = -1.05
       aimPitch = 0.76
     }
     if (follow && p.action === 'hunt' && p.work) {
+      zoom = 12
       aimAngle = 0
       aimPitch = 0.58
     }
@@ -493,7 +467,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
   }
   function scale(f) {
-    zoom = clamp(zoom * f, 5.3, overview() * 1.34)
+    zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
   }
   let drag,
     pointers = new Map(),
@@ -612,14 +586,20 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         ? follow.body *
           follow.profile.scale *
           (0.46 + 0.54 * Math.sqrt(clamp((w.time - follow.born) / follow.maturity)))
-        : 0.89
-    cut.value = follow && distance < 38 ? Math.max(focalHeight, 1) : 0
+        : follow?.body
+          ? Math.max(0.43, (0.98 * follow.body.height) / 163)
+          : 0.89
+    cut.value =
+      follow && distance < 38
+        ? Math.max(focalHeight, follow.action === 'hunt' && follow.work?.at === w.time ? 2.12 : 1)
+        : 0
     if (follow) tracking.value.set(tx, height(tx, tz) + focalHeight, tz)
     x += (tx - x) * a
     z += (tz - z) * a
     angle += (aimAngle - angle) * a
     pitch += (aimPitch - pitch) * a
-    distance += (zoom - distance) * a
+    const portrait = follow && follow.type !== 'animal' && innerWidth <= 760 && innerHeight > 610
+    distance += (zoom * (portrait ? 1.67 : 1) - distance) * a
     y += ((Math.max(0, height(x, z)) + focalHeight) * clamp((115 - distance) / 74) - y) * a
     camera.position.set(
       x + sin(angle) * cos(pitch) * distance,
@@ -627,6 +607,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       z + cos(angle) * cos(pitch) * distance,
     )
     camera.lookAt(x, y, z)
+    if (follow) sight.copy(camera.position).sub(tracking.value).normalize()
     if (offset || offsetY)
       camera.setViewOffset(innerWidth, innerHeight, offset, offsetY, innerWidth, innerHeight)
     else if (camera.view?.enabled) camera.clearViewOffset()
@@ -650,7 +631,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const halo = halos[ore < 0 ? i : sites.length + ore]
       const h = height(p.x, p.z)
       halo.position.set(p.x, h + 1.5, p.z)
-      halo.scale.setScalar(5 + 0.37 * sin(clock * 2))
+      halo.scale.setScalar((follow && distance < 20 ? 2.45 : 4.3) + 0.28 * sin(clock * 2))
       halo.visible = ore >= 0 ? !!w.deposits[ore].available : p.fire > 0
       if (ore >= 0) halo.scale.setScalar(1 + 4 * w.charge[ore] + (w.time - w.pulse[ore] < 2 ? 5 : 0))
       if (ore < 0 && halo.visible) {
@@ -739,6 +720,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     for (const g of w.groves) {
       if (follow && distance < 38 && Math.hypot(tx - g.x, tz - g.z) < 0.92) continue
       const h = height(g.x, g.z)
+      if (obstructs(g.x, h + 0.39, g.z, 0.52)) continue
       const growth = g.mature > w.time ? 0.42 : 1
       put(
         round,
@@ -750,6 +732,36 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         1.14 * growth,
         g.available ? 0x477f35 : 0x857645,
       )
+      if (distance < 55 && Math.hypot(g.x - tx, g.z - tz) < 30) {
+        const foliage = model(g.x, h, g.z, g.uid, growth)
+        for (let i = 0; i < 7; i++) {
+          const a = i * 2.399
+          const r = 0.29 + 0.104 * sin(a * 7)
+          foliage(
+            round,
+            r * sin(a),
+            0.33 + 0.12 * cos(3 * a),
+            r * cos(a),
+            0.59,
+            0.48,
+            0.56,
+            g.available ? [0x62913c, 0x83a745, 0x497e40, 0x346443][i % 4] : 0x93824c,
+          )
+          if (g.amount >= 1 && i < Math.ceil(g.amount * 0.72)) {
+            foliage(
+              round,
+              1.53 * r * sin(a),
+              0.493 + 0.14 * cos(3 * a),
+              1.53 * r * cos(a),
+              0.143,
+              0.161,
+              0.143,
+              [0xdd4b28, 0xffbd3d, 0x833e61][g.kind % 3],
+            )
+          }
+        }
+        continue
+      }
       if (g.amount >= 1)
         for (let i = 0; i < 3; i++)
           put(
@@ -784,11 +796,17 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           put(round, c.x, height(c.x, c.z) + 0.27, c.z, k, 0.55, k * 1.55, 0x7b4331)
         }
     }
-    for (const p of w.people) if (!p.died) human(p, w, t, selected === p.id)
+    const subject = w.people[selected]
+    if (subject && !subject.died) human(subject, w, t, true)
+    for (const p of w.people) if (!p.died && p !== subject) human(p, w, t, false)
     for (const b of w.animals) animal(b, t, w.time)
     for (const m of meshes) {
-      m.instanceMatrix.needsUpdate = true
-      if (m.instanceColor) m.instanceColor.needsUpdate = true
+      if (!m.count) continue
+      for (const attr of [m.instanceMatrix, m.instanceColor]) {
+        attr.clearUpdateRanges()
+        attr.addUpdateRange(0, m.count * attr.itemSize)
+        attr.needsUpdate = true
+      }
     }
     renderer.render(scene, camera)
   }

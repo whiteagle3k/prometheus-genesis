@@ -1,3 +1,5 @@
+import { experimentPanel } from './experimentPanel.js'
+import { balance, beginGame, reconnect } from './experiments.js'
 import { populations, mixed, shares, average, dominant } from './ancestry.js'
 import { labSetup, labSeed, notebook, evidence, lesson, originsCard } from './fieldLab.js'
 import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
@@ -98,6 +100,7 @@ hud.innerHTML = `
 <div id="playback" class="glass">
 <div id="timeZoom" hidden></div>
 <div id="timeline">
+<button data-a="fork" id="forkButton" title="A/B experiments · B">A/B</button>
 <button data-a="zoomTime" aria-expanded="false" aria-controls="timeZoom" title="Time zoom · T">Time</button>
 ${btn('yesterday', 'Back one day · Shift + ←', '−1d')}
 <input id="seek" type="range" min="8" max="8" step="1" value="8" aria-label="Island timeline">
@@ -185,9 +188,20 @@ function stopAtClue() {
   return true
 }
 const wizard = builder(
-  (setup, seed, rules, random = false) => {
+  (setup, seed, rules, random = false, challenge = false) => {
     if (random) beforeRandom = timeline
-    timeline = newWorld(seed, rules, setup)
+    const next = newWorld(seed, rules, setup)
+    if (challenge) {
+      try {
+        beginGame(next, crypto.randomUUID(), localStorage)
+      } catch {
+        activate(layoutFor(w.setup))
+        $('#feedback').textContent =
+          'Challenge mode needs browser storage. Free some space or choose Sandbox.'
+        return false
+      }
+    }
+    timeline = next
     w = timeline.current
     syncScene()
     reverse = paused = false
@@ -220,6 +234,34 @@ const wizard = builder(
     note('Previous world restored')
   },
   openLab,
+)
+function restoreSession(data, branchSeed) {
+  const restored = Timeline.restore(data, branchSeed)
+  if (restored.origin.gameId) {
+    try {
+      reconnect(restored, localStorage)
+    } catch {
+      note('Decision history unavailable. New decisions are locked.')
+    }
+  }
+  return restored
+}
+const experiments = experimentPanel(
+  (at) => date(at) + ' · ' + hour(at),
+  (next, message) => {
+    timeline = next
+    w = next.current
+    paused = true
+    reverse = false
+    acc = 0
+    jumpPerson = watching = null
+    syncScene()
+    v.home()
+    v.before(w)
+    openPanel('')
+    update(true)
+    if (save(0)) note(message)
+  },
 )
 const slider = $('#seek')
 const transport = (name) => $('#playback [data-a="' + name + '"]')
@@ -365,6 +407,10 @@ slider.addEventListener('input', () => {
 function controls() {
   updateTimeline()
   zoom.sync()
+  const fork = $('#forkButton')
+  fork.hidden = !!lab
+  fork.textContent = timeline.origin.gameId ? '◆ ' + balance(timeline) : 'A/B'
+  fork.title = timeline.origin.gameId ? 'Make a decision · B' : 'A/B experiments · B'
   const pause = $('#pause')
   pause.innerHTML =
     paused && !timeline.pending
@@ -847,6 +893,14 @@ function saves() {
     (timeline.reviewing
       ? para('Saving or exporting captures the hour on screen. Autosave keeps the latest hour.')
       : '') +
+    btn(
+      'fork',
+      'Explore choices',
+      timeline.origin.gameId
+        ? 'Make a decision · ◆ ' + balance(timeline)
+        : 'A/B experiment from this hour',
+      'wide',
+    ) +
     btn('export', 'Save world data to a file', 'Export JSON for Prometheus', 'wide') +
     [0, 1, 2, 3]
       .map((i) => {
@@ -857,7 +911,7 @@ function saves() {
           '<div class="tabs">' +
           (a
             ? btn('load:' + i, 'Load', 'Load') +
-              btn('branch:' + i, 'Change future random events', 'Branch')
+              (a.replay?.gameId ? '' : btn('branch:' + i, 'Change future random events', 'Branch'))
             : '') +
           (i ? btn('store:' + i, 'Save', a ? 'Overwrite' : 'Save') : '') +
           '</div>'
@@ -903,6 +957,10 @@ function saves() {
 }
 function help() {
   return (
+    sub('Decisions · B') +
+    para(
+      'Sandbox lets you compare two futures and keep either one. In Challenge each decision costs one of ten crystals. You see the effects as you play. Declining is free. Challenges keep a local history across saves.',
+    ) +
     sub('Time zoom · T') +
     para(
       'Drag the speed dial from real time to years per second. Actual speed depends on the number of people and the device. Decisions occur hourly. The map animates movement between decisions.',
@@ -1099,6 +1157,21 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'fork':
+      if (lab) {
+        note('Return to your own world to experiment.')
+        return
+      }
+      if (timeline.pending) {
+        note('Finish seeking before opening a decision.')
+        return
+      }
+      paused = true
+      reverse = false
+      watching = null
+      controls()
+      experiments.show(timeline)
+      return
     case 'lab':
       if (!lab) return openLab()
       lab.running = false
@@ -1350,7 +1423,7 @@ function action(a, yes = false) {
         }
         const branchSeed =
           k === 'branch' ? (stored.seed + Math.floor(1 + Math.random() * 1e8)) >>> 0 : undefined
-        timeline = Timeline.restore(stored, branchSeed)
+        timeline = restoreSession(stored, branchSeed)
         readClock(stored)
       }
       w = timeline.current
@@ -1372,7 +1445,7 @@ document.addEventListener('click', (e) => {
   if (b) action(b.dataset.a)
 })
 addEventListener('keydown', (e) => {
-  if (wizard.open || rename.open) return
+  if (wizard.open || rename.open || experiments.open) return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
     zoom.close()
@@ -1387,6 +1460,7 @@ addEventListener('keydown', (e) => {
   const a = {
     KeyT: 'zoomTime',
     KeyL: 'lab',
+    KeyB: 'fork',
     Space: 'pause',
     Escape: 'home',
     ArrowRight: e.shiftKey ? 'tomorrow' : 'step',
@@ -1557,7 +1631,7 @@ document.addEventListener('visibilitychange', () => {
   last = performance.now()
 })
 function frame(now) {
-  if (document.hidden || wizard.open || rename.open) {
+  if (document.hidden || wizard.open || rename.open || experiments.open) {
     last = now
     requestAnimationFrame(frame)
     return
@@ -1634,7 +1708,9 @@ function frame(now) {
     clock,
     selected,
     mode && innerWidth > 760 ? 184 : 0,
-    mode && innerWidth <= 760 && innerHeight > 610 ? Math.round(innerHeight * 0.177) : 0,
+    mode && innerWidth <= 760 && innerHeight > 610
+      ? Math.round(innerHeight * (selected != null ? 0.204 : 0.177))
+      : 0,
     speed < 0.25 && !reverse,
   )
   tasks()
@@ -1650,7 +1726,7 @@ function frame(now) {
 }
 const previous = read(0)
 if (previous) {
-  timeline = Timeline.restore(previous)
+  timeline = restoreSession(previous)
   readClock(previous)
   w = timeline.current
   syncScene()

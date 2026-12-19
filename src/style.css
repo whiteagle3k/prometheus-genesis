@@ -1790,3 +1790,216 @@ aside,
     display: none;
   }
 }
+
+#forkButton {
+  padding: 3px 7px;
+  background: #88dacc20;
+  color: #9be9d8;
+  font-weight: 650;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#fork {
+  background: linear-gradient(135deg, #193239, #10222e 52%, #10202a);
+  border: var(--hair);
+  box-shadow: 0 12px 68px #06141bcc;
+  border-radius: 22px;
+  color: var(--ivory);
+  width: min(580px, 95vw);
+  max-height: 93dvh;
+  padding: 25px 28px;
+}
+#fork::backdrop {
+  background: #04131ec4;
+  backdrop-filter: blur(5px);
+}
+.forkTop,
+.forkActions,
+#fork label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.forkTop {
+  font-size: 13px;
+  color: var(--muted);
+}
+.forkTop strong,
+#fork .pathA {
+  color: var(--gold);
+}
+#fork .pathB {
+  color: #86e7d8;
+}
+#fork h2 {
+  font:
+    500 32px Georgia,
+    serif;
+  margin: 12px 0 16px;
+}
+#fork p {
+  color: #d1dce0;
+  line-height: 1.55;
+  margin: 14px 0;
+}
+#fork p:empty {
+  display: none;
+}
+.forkStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 14px 0;
+  border-block: var(--hair);
+}
+.forkStats b {
+  font:
+    26px Georgia,
+    serif;
+}
+#fork label {
+  font-weight: 550;
+  margin: 12px 0;
+}
+#fork select,
+#fork button {
+  background: #e8fff50c;
+  border: var(--hair);
+  color: inherit;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font: inherit;
+  max-width: 70%;
+}
+#fork select {
+  background: #162e38;
+}
+#effects {
+  color: #9fe0d1;
+  background: #7de3ca0c;
+  padding: 12px 14px;
+  border-left: 3px solid;
+  margin-bottom: 12px;
+}
+#fork button.primary {
+  color: #1d2525;
+  background: #f2ca89;
+  font-weight: 650;
+}
+#fork button:hover {
+  border-color: var(--gold);
+}
+#fork details {
+  margin-top: 16px;
+  color: var(--muted);
+}
+#fork summary {
+  cursor: pointer;
+}
+.forkActions {
+  margin-top: 18px;
+}
+.forkActions button {
+  flex: auto;
+}
+#fork table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#fork th,
+#fork td {
+  text-align: right;
+  border-bottom: var(--hair);
+  padding: 4px 0;
+}
+#fork th:first-child,
+#fork td:first-child {
+  text-align: left;
+  color: var(--muted);
+}
+#fork th:nth-child(2) {
+  color: var(--gold);
+}
+#fork th:nth-child(3) {
+  color: #86e7d8;
+}
+#fork progress {
+  width: 100%;
+  accent-color: #86e7d8;
+}
+#trend svg {
+  width: 100%;
+}
+@media (max-width: 550px) {
+  #fork {
+    padding: 18px 16px;
+    font-size: 13px;
+  }
+  #fork h2 {
+    font-size: 26px;
+  }
+  .forkTop {
+    font-size: 11px;
+  }
+  #fork label {
+    display: grid;
+    gap: 5px;
+  }
+  #fork select {
+    width: 100%;
+    max-width: 100%;
+  }
+  #fork button {
+    padding: 8px;
+  }
+  .forkActions {
+    gap: 6px;
+  }
+  .forkStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  #forkButton {
+    padding: 2px 4px;
+  }
+}
+
+#fork fieldset {
+  margin: 0 0 15px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#fork legend {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#fork fieldset label {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  border: var(--hair);
+  border-radius: 11px;
+  background: #08202a80;
+  cursor: pointer;
+  margin: 8px 0;
+}
+#fork fieldset label:has(:checked) {
+  border-color: #85decaba;
+  background: #8ce3c813;
+}
+#fork fieldset input {
+  accent-color: #86e7d8;
+  margin: 0;
+}
+#fork fieldset small {
+  font-size: 13px;
+  color: #b4cccf;
+}

@@ -38,8 +38,25 @@ export function icon(name, n = 20) {
   )
 }
 export const logo = `<svg width="54" height="55" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="28" cy="28" r="20" stroke-width=".8"/><path d="M28 0v10m0 36v10M0 28h8m40 0h8M10 10l5 5m26 26 5 5M10 46l5-5m26-26 5-5M6 38l14-20 8 12 7-10 15 18-22 8Z"/><path d="m16 34 5-6 7 10 8-11 5 7-13 6Z" fill="currentColor" stroke="none"/><circle cx="28" cy="17" r="3" fill="currentColor" stroke="none"/></svg>`
+import { appearance, hex } from './appearance.js'
 export function face(p, years) {
-  const c = 'var(--c)',
-    skin = ['#b97448', '#d49061', '#a45f3b', '#cf8352'][p.id % 4]
-  return `<svg width="54" height="56" viewBox="0 0 60 60"><path fill="${c}" d="M4 55l5-13 20-6 21 6 6 13-27 5Z"/><path fill="#39241e" d="M10 43V15L24 3h15l11 15v25Z"/><path fill="${skin}" d="M14 17h32v18L31 48 14 35Z"/><path fill="#663321" opacity=".3" d="M30 19h16v16L30 48Z"/><path stroke="#2b1814" stroke-width="3" d="m18 25 7 1m9 0 7-1"/><path fill="#3c241b" d="M11 18 26 6l14 3 8 9-13-5-8 5Zm${p.sex || years < 18 ? '10 19 10 2 6-2' : '4 14 10 4 6-2 5 2 10-4-6 12-10 6-11-6Z'}"/><path fill="${c}" d="M10 15h40v5H10Z"/><path fill="#f3deb1" d="m30 12 5 5-5 6-5-6Z"/></svg>`
+  const look = appearance(p, years)
+  const { style, beard, mark, woman } = look,
+    skin = hex(look.skin),
+    hair = hex(look.hair)
+  const long = [1, 2, 5].includes(style)
+  return `<svg width="54" height="56" viewBox="0 0 60 60" aria-hidden="true">
+ <path fill="${hair}" d="M11 45V22L17 10 30 6 44 10 49 22V${long ? 51 : 31}H11Z"/>
+ <path fill="${hex(look.tunic)}" d="M0 60L5 49 22 40H38L56 49 60 60Z"/>
+ <path fill="${hex(look.wrap ? look.fur : look.tunic)}" d="M5 48L19 39H42L56 49 48 52 46 50 38 55 27 52 16 54Z"/>
+ <path fill="var(--c)" d="m22 44 8 6 9-6-9 13Z"/>
+ <path fill="${skin}" d="${woman ? 'M15 19h30l-3 16-10 10h-4L18 35Z' : 'M14 19h32l-1 18-10 9H25L15 37Z'}"/>
+ <path fill="#442218" opacity=".23" d="M30 19h16l-2 17-11 10h-3V34l-4-1 4-6Z"/>
+ <path stroke="#301d18" stroke-width="${woman ? 2 : 2.9}" d="m19 26 7 1m8 0 7-1"/>
+ ${mark === 1 || mark === 2 ? '<path stroke="' + hex(look.accent) + '" stroke-width="2" d="m17 30 7 2m12 0 7-2"/>' : ''}
+ <path fill="${hair}" d="M11 21 17 9 28 5 41 8 48 16 48 23 37 16 31 21 27 18 18 22 15 28Z"/>
+ ${beard ? '<path fill="' + hair + '" d="M15 31l9 5 6-2 6 2 9-5-5 12-10 ' + (4 + beard * 2) + '-10-' + (4 + beard * 2) + 'Z"/>' : '<path stroke="#693622" stroke-width="1.7" d="M26 37h8"/>'}
+ ${style >= 4 ? '<ellipse cx="30" cy="7" rx="8" ry="6" fill="' + hair + '"/>' : ''}
+ ${style === 4 || !style ? '<path stroke="var(--c)" stroke-width="4" d="M11 17h38"/><path fill="#ffe5bf" d="m30 13 4 4-4 5-4-5Z"/>' : ''}
+ ${style === 2 || style === 5 ? '<path stroke="' + hair + '" stroke-width="6" d="m14 19-1 29m33-29 1 29"/><path stroke="var(--c)" stroke-width="3" d="M10 44h6m28 0h6"/>' : ''}</svg>`
 }

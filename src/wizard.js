@@ -106,7 +106,7 @@ export function builder(start, undo, lab) {
   el.id = 'wizard'
   el.setAttribute('aria-labelledby', 'stepTitle')
   const q = (s) => el.querySelector(s)
-  let setup, seed, rules, page, fresh
+  let setup, seed, rules, page, fresh, challenge
   let active, zoom, atlas, region, canUndo, message
   const labels = ['World', 'Camps', 'Launch']
   const earth = () => setup.geo === 'earth'
@@ -238,6 +238,18 @@ export function builder(start, undo, lab) {
       '<h3>World seed</h3><div class="seedRow"><input id="worldSeed" aria-label="World seed" type="number" min="0" max="4294967295" required value="' +
       seed +
       '"><button data-step="roll">Randomize</button></div>' +
+      '<h3>Play mode</h3><select id="playMode" aria-label="Play mode">' +
+      opts(
+        [
+          ['sandbox', 'Sandbox · Free A/B experiments'],
+          ['challenge', 'Challenge · 10 crystals'],
+        ],
+        challenge ? 'challenge' : 'sandbox',
+      ) +
+      '</select>' +
+      (challenge
+        ? '<p>Spend one crystal to make a decision. No previews or rerolls. Loading an earlier save keeps your choices.</p>'
+        : '') +
       '<h3>Rules</h3><select aria-label="Rules" id="ruleSet">' +
       opts(
         [
@@ -360,6 +372,7 @@ export function builder(start, undo, lab) {
       if (setup.sites) setup.sites = suggest(setup, setup.sites)
       active = Math.min(active, setup.bands.length - 1)
     } else if (t.dataset.kind != null) setup.bands[+t.dataset.kind].kind = +t.value
+    else if (t.id === 'playMode') challenge = t.value === 'challenge'
     else if (t.id === 'ruleSet') rules = t.value
     else return
     render()
@@ -445,7 +458,7 @@ export function builder(start, undo, lab) {
     )
       return
     else if (action === 'quick' || (action === 'next' && page === 2)) {
-      start(validateSetup(setup), seed, rules)
+      if (start(validateSetup(setup), seed, rules, false, challenge) === false) return
       el.close()
       return
     } else if (action === 'back') page--
@@ -466,6 +479,7 @@ export function builder(start, undo, lab) {
       zoom = 1
       atlas = true
       fresh = first
+      challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
       rules = w.field ? 'trial' : w.climate ? 'control' : 'standard'

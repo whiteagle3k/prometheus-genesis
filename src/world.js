@@ -801,6 +801,7 @@ export function tick(w) {
   hydrate(w)
   const zone = zoneFor(w)
   w.time++
+  if (w.conditions && w.time > w.conditions.until) delete w.conditions
   const day = w.time % 24 === 0,
     initialCount = w.people.length,
     alive = roster(w)
@@ -815,7 +816,7 @@ export function tick(w) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
     if (day) {
-      const spoiled = Math.floor(c.food * zone.spoil[season(w)])
+      const spoiled = Math.floor(c.food * zone.spoil[season(w)] * (w.conditions?.spoil ?? 1))
       c.food -= spoiled
       c.ledger.spoiled += spoiled
       if (w.field && spoiled) decay(w, c, spoiled)

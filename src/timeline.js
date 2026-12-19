@@ -52,6 +52,8 @@ export class Timeline {
       if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d
     }
     const compatible = branchSeed === undefined && replay?.version === version
+    if (replay?.gameId && branchSeed !== undefined)
+      throw new Error('Challenge saves cannot reroll the future.')
     const history = new Timeline(world, compatible ? replay : undefined)
     if (compatible && replayPoint?.time > history.start && replayPoint.time < world.time) {
       history.points.set(replayPoint.time, JSON.stringify(replayPoint))
@@ -64,12 +66,14 @@ export class Timeline {
   snapshot(manual = false) {
     const world = manual ? this.current : this.latest
     const snapshot = { ...world, replay: this.origin }
-    if (manual && this.reviewing && this.origin.renames) {
-      // A manual snapshot of the past cannot inherit later edits.
-      const renames = Object.fromEntries(
-        Object.entries(this.origin.renames).filter(([at]) => Number(at) <= world.time),
-      )
-      snapshot.replay = { ...this.origin, renames }
+    if (manual && this.reviewing) {
+      snapshot.replay = { ...this.origin }
+      for (const field of ['renames', 'choices']) {
+        if (this.origin[field])
+          snapshot.replay[field] = Object.fromEntries(
+            Object.entries(this.origin[field]).filter(([at]) => Number(at) <= world.time),
+          )
+      }
     }
     let best = Infinity,
       checkpoint
@@ -96,7 +100,16 @@ export class Timeline {
     c.name = name
     return true
   }
-  applyNames(world) {
+  choose(choice) {
+    if (this.pending || this.reviewing) throw new Error('Choose at the live hour.')
+    const at = this.current.time
+    ;(this.origin.choices ??= {})[at] = choice
+    this.applyEdits(this.current)
+  }
+  applyEdits(world) {
+    const choice = this.origin.choices?.[world.time]
+    if (choice) world.conditions = { ...choice }
+
     const changes = this.origin.renames?.[world.time]
     if (changes) for (const [id, name] of Object.entries(changes)) world.tribes[id].name = name
   }
@@ -139,7 +152,7 @@ export class Timeline {
       return true
     }
     tick(this.current)
-    this.applyNames(this.current)
+    this.applyEdits(this.current)
     this.cache(this.current, !this.reviewing)
     return false
   }
@@ -164,7 +177,7 @@ export class Timeline {
     // A drag can change its destination while an old interval is rebuilding.
     let world = this.pending?.world
     if (!world || world.time > target || world.time < from) world = decode(data)
-    this.applyNames(world)
+    this.applyEdits(world)
     this.pending = { world, target, from: world.time }
   }
 
@@ -175,7 +188,7 @@ export class Timeline {
     const stop = performance.now() + budgetMs
     while (world.time < target) {
       tick(world)
-      this.applyNames(world)
+      this.applyEdits(world)
       this.cache(world, false)
       if (world.time < target && performance.now() >= stop) return false
     }

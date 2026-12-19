@@ -22,7 +22,21 @@ The setup wizard opens on the first visit. Use **Quick start** for the displayed
 2. **Latitude** selects an illustrative tropical, temperate or subarctic seasonal cycle. Each controls rainfall, water demand, plant growth, spoilage, cold exposure and winter food demand. These are presets, with approximate latitude labels. Day length and the species roster remain fixed. A tropical scenario with northern animals is an ecological experiment.
 3. **Resource abundance** scales plant patch and deadwood counts, initial wildlife and fish stocks and the rate at which drinking water refills. Stocks remain finite and subject to capacity limits. Starting camp provisions still scale with residents.
 4. **Camps** allows one to six starting groups of 4–30 people each. Type a hometown in **Camp name** or leave the field blank for the suggested name. Select the numbered button to position the camp. Choose Homo sapiens, Neanderthals or Denisovans independently. The default experiment uses three Homo sapiens and three Neanderthal camps of 12 people each. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
-5. **Launch** sets the seed and rules. Pick Standard island to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
+5. **Launch** sets the seed, play mode and rules. Pick Standard island to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
+
+## One island, two ways to decide
+
+**Sandbox** is the default, including Quick start and Random. Pause at any completed hour and press **B** or **A/B**. Choose a change and a comparison period from one day to five model years. **A** continues unchanged. **B** tries one condition for the first year. Both copies start from the same random state. Select **Repeat the control** to check that identical branches match. Choose matched weather at launch to keep weather on a separate random stream shared by both branches.
+
+![An example comparison from the first morning](docs/comparison.jpg)
+
+Choose **Keep A** or **Keep B** to continue at the end of the interval. This replaces any later history beyond the fork. You can still rewind through the fork. **Return to fork**, stopping midway and Escape all preserve the complete original timeline, including any previously observed future. Each pair is a single observation. Try another seed before drawing conclusions.
+
+**Challenge** is available under **Launch → Play mode**. Each new game starts with ten crystals. Press **B** or the crystal counter at the latest hour to see the current stocks and three possible trade-offs. Declining costs nothing. Committing costs one crystal immediately. Observe the consequences by playing on. There is no preview, reroll or refund. At zero crystals the world keeps running.
+
+![A challenge decision before its consequences are known](docs/challenge.jpg)
+
+Each decision changes rates for the next 48 model days across the island. A new condition replaces the previous one. These trade-offs are game rules. They represent hypothetical changes in environmental conditions, with no claim that prehistoric people could control those rates. The decision history lives in this browser, shared by all saves of the same game. Loading an older snapshot replays committed decisions at their original hours. Rewinding is free. The local prototype assumes one active tab and trusted storage. It has no purchases or server-side competitive enforcement.
 
 ## Field lab · Follow a family
 
@@ -32,6 +46,12 @@ Open **Field lab** from setup or Population, or press **L** in the world. Predic
 
 A camp is a community. Family shares give each parent half the weight, regardless of migration. They describe a simplified pedigree, separate from the inherited trait scores. The three groups together on one island are an experiment. We use the common founder distributions for Denisovans and assign no special abilities based on ancestry. The separate regional model and the five-millennium comparison still use two populations.
 
+## Recognizing people
+
+![Following a hunting party](docs/hunting.jpg)
+
+A person's build follows their simulated height and mass. Adult figures use distinct shoulder, torso, waist and hip profiles with fitted clothing. Children have different proportions, and hair changes with age. Portraits and 3D figures share hair, facial markings, hide colors and accessories. These are artistic choices independent of ancestry. Belt colors mark current camp membership. The observer simplifies distant figures and cuts away objects that obscure a close-up. Shelters and garments are illustrative.
+
 ## First observation
 
 Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, API key or internet connection is needed. The world runs while the tab is active.
@@ -39,7 +59,7 @@ Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, A
 1. Choose any camp banner. **Flint**, **Pine** and **Reed** start with Homo sapiens. **Cedar**, **Lake** and **Heron** start with Neanderthals. Select a person from the list to follow them. Open **Vitals** for height, mass, food demand and hunting strength. Check **Traits** for inherited scores and new mutations. **Kinship** shows parents, children and changes of camp. **Memory** shows up to three candidates from the last scored decision.
 2. Run at **25×** to follow a day or **1000×** to explore generations. Press **Space** to pause and **→** to advance one hour. The fastest rates depend on the machine. At **1×** an hour lasts three seconds. The year has 48 simulated days in four equal seasons.
 3. Return with **Esc**. Select a camp and open **Culture** to compare signals and techniques. The book opens the chronicle. **Milestones** preserves first occurrences by group even after recent events roll off.
-4. Save a snapshot, observe an outcome, then branch from the same snapshot. **Load** preserves the random sequence. **Branch** changes future random draws while retaining the past. Manual snapshots stay in their slots. The active world replaces the autosave.
+4. In Sandbox, save a snapshot, observe an outcome, then branch from the same snapshot. **Load** preserves the random sequence. **Branch** changes future random draws while retaining the past. Manual snapshots stay in their slots. The active world replaces the autosave.
 5. Use the paw button to follow a wild animal and check stock levels, hunting attempts, injuries and spoilage. Open **Chronicle → Encounters** to pause automatically when one group attacks a member of the other. Enable **Pause on predator pursuit** to follow a targeted person. See [the observation guide](docs/ecology.md).
 6. To change the name of an occupied camp during a run, select its banner and use **Rename camp** at the latest hour. The simulation pauses while the dialog is open. The new name appears on the map and in future records. Rewinding to an earlier hour restores the previous name. No other decisions change.
 7. Open **Population → Settlement history** to see a group leave its camp or a visitor join a new one. Use the rewind button to review the previous hour. Each new camp has its own name, members, fire and stockpile.

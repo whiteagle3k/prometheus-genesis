@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { clamp, height, rand, dist, sources, bounds } from './island.js'
+import { clamp, height as elevation, rand, dist, sources, bounds } from './island.js'
 
 const { sin, cos, abs, PI } = Math
 const TAU = 2 * PI
@@ -44,14 +44,34 @@ export function island(scene, camps, earth) {
     if (d < 5.45 + r()) tint.lerp(color(0xd69b59), 0.74)
     tri(a, b, c, tint.multiplyScalar(0.94 + r() * 0.12))
   }
+  // Match every foot and stone to the two rendered triangles of its cell.
+  const stride = 2 * bounds.x + 1,
+    rows = 2 * bounds.z + 1
+  const meshHeights = new Float32Array(stride * rows)
+  function height(x, z) {
+    const u = clamp(x + bounds.x, 0, stride - 1),
+      v = clamp(z + bounds.z, 0, rows - 1)
+    const col = Math.min(stride - 2, Math.floor(u)),
+      row = Math.min(rows - 2, Math.floor(v))
+    const dx = u - col,
+      dz = v - row,
+      idx = row * stride + col
+    const a = meshHeights[idx],
+      b = meshHeights[idx + stride + 1]
+    return (
+      a * (1 - Math.max(dx, dz)) +
+      b * Math.min(dx, dz) +
+      Math.abs(dx - dz) * meshHeights[idx + (dx > dz ? 1 : stride)]
+    )
+  }
   let prev
   for (let z = -bounds.z; z <= bounds.z; z++) {
     const row = []
     for (let x = -bounds.x; x <= bounds.x; x++) {
-      const u = x + (earth ? 0 : r() * 0.13),
-        v = z + (earth ? 0 : r() * 0.13)
-      const pt = [u, height(u, v), v],
-        i = row.length
+      const i = row.length
+      const h = elevation(x, z)
+      meshHeights[(z + bounds.z) * stride + i] = h
+      const pt = [x, h, z]
       if (prev && i) {
         terrain(prev[i - 1], row[i - 1], pt)
         terrain(pt, prev[i], prev[i - 1])
@@ -163,46 +183,85 @@ export function island(scene, camps, earth) {
       z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
     if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 4)) continue
-    const k = 0.08 + r() * 0.17
-    trunk(
-      x,
-      y - 0.17,
-      z,
-      k,
-      0,
-      k * 2.15,
-      [0x8bad36, 0xcac049, 0x548744, 0x6f9834][i % 4],
-      4,
-      0,
-      k * 0.46,
-    )
+    const k = 0.095 + r() * 0.205
+    const base = [0x8bad36, 0xcac049, 0x548744, 0x6f9834][i % 4]
+    for (let j = 0; j < 5; j++) {
+      const a = i * 2.399 + j * 1.24,
+        dx = k * sin(a),
+        dz = k * cos(a)
+      const u = x + dx * 0.53,
+        v = z + dz * 0.53,
+        h = y + k * (1.09 + 0.55 * sin(a * 3.1))
+      const A = [u + 0.26 * dz, y - 0.095, v - 0.26 * dx],
+        B = [u - 0.26 * dz, y - 0.095, v + 0.26 * dx],
+        C = [u + 0.73 * dx, h, v + 0.73 * dz]
+      tri(A, B, C, color(base).multiplyScalar(0.7 + 0.07 * j))
+      tri(C, B, A, color(base))
+    }
   }
   const forest = bake('Forest')
   const huts = camps.map((c) => {
-    const hue = 0x9d5033,
+    const hue = [0x9d5033, 0x743c2e, 0x4e5752, 0x905637][Math.abs(Math.round(c.x + c.z)) % 4],
       base = height(c.x, c.z)
     for (let i = 0; i < 4; i++) {
       const a = (i * TAU) / 5 + 1.18,
         x = c.x + sin(a) * 5.05,
         z = c.z + cos(a) * 4.7,
         y = height(x, z)
-      const size = 0.84 + r() * 0.24
-      trunk(x, y - 0.19, z, 1.66 * size, 0.17, 2.4 * size, i % 2 ? 0xc2874d : 0xe6b975, 9, a)
-      trunk(x, y + size * 1.37, z, 0.71 * size, 0.56 * size, 0.23 * size, hue, 9, a)
-      for (let j = 0; j < 4; j++) {
-        const u = sin(a + (j * PI) / 2) * 1.58 * size,
-          v = cos(a + (j * PI) / 2) * 1.58 * size
-        trunk(x + u, y - 0.18, z + v, 0.065, 0.038, 3.04 * size, 0x60351f, 5, 0, -u * 1.2, -v * 1.2)
+      const size = 0.82 + r() * 0.24
+      const cover = color([0xc89359, 0x9c6139, 0xc79969, 0xb87943][(i + Math.abs(Math.round(c.x))) % 4])
+      // A sloping hide windbreak faces the hearth. The poles and stone
+      // weights share the roof's outline and follow the local relief.
+      const rise = size * (1.95 + r() * 0.62)
+      const top = [x + 0.24 * sin(a), y + rise, z + 0.24 * cos(a)]
+      const hem = (j) => {
+        const angle = a + PI + (j * TAU) / 12
+        const u = x + sin(angle) * 1.62 * size,
+          v = z + cos(angle) * 1.62 * size
+        return [u, Math.min(y + 0.18, height(u, v)) - 0.08, v]
       }
-      rock(
-        x - sin(a) * 1.21 * size,
-        y + 0.26,
-        z - cos(a) * 1.21 * size,
-        0.49 * size,
-        0.89 * size,
-        0.49 * size,
-        0x422c21,
-      )
+      const seam = (j, t, extra = 0) => {
+        const b = hem(j)
+        return b.map((v, k) => v * (1 - t) + top[k] * t + (k === 1 ? 0 : (v - top[k]) * extra))
+      }
+      // Dark inner lining behind the open entrance.
+      rock(x, y + 0.28, z, 1.08 * size, 0.52, 0.97 * size, 0x422c21)
+      for (let j = 0; j < 12; j++) {
+        const start = j === 0 || j === 11 ? 0.56 : 0
+        const A = seam(j, start),
+          B = seam(j + 1, start)
+        tri(A, B, top, cover.clone().multiplyScalar(0.85 + 0.07 * ((j + i) % 4)))
+        tri(top, B, A, color(0x513524))
+        const P = seam(j, 0.61, 0.009),
+          Q = seam(j + 1, 0.61, 0.009)
+        const R = seam(j, 0.71, 0.009),
+          S = seam(j + 1, 0.71, 0.009)
+        tri(P, Q, R, color(hue))
+        tri(R, Q, S, color(hue))
+        if (i % 2 === 0)
+          tri(seam(j, 0.59, 0.012), seam(j + 1, 0.59, 0.012), seam(j + 1, 0.51, 0.012), color(0xe5be81))
+        const [u, h, v] = hem(j)
+        if (j === 0) continue
+        rock(u, h + 0.11, v, 0.17 + r() * 0.09, 0.16, 0.22, 0x7d6956)
+        if ([1, 4, 7, 9, 11].includes(j)) {
+          trunk(
+            u,
+            h,
+            v,
+            0.061,
+            0.038,
+            (top[1] - h) * 1.24,
+            0x53341f,
+            6,
+            0,
+            (top[0] - u) * 1.24,
+            (top[2] - v) * 1.24,
+          )
+        }
+      }
+      trunk(top[0], top[1] - 0.084, top[2], 0.145, 0.139, 0.17, 0x6c4122)
+      for (let j = 0; j < 3; j++)
+        trunk(top[0], top[1] - 0.065 + j * 0.053, top[2], 0.157, 0.157, 0.025, 0xe5bd88)
     }
     for (let i = 0; i < 11; i++)
       rock(
@@ -214,6 +273,20 @@ export function island(scene, camps, earth) {
         0.31,
         0x685849,
       )
+    // Charred ends, small stones, and a pair of crossed fire logs.
+    for (let i = 0; i < 5; i++) {
+      const u = sin(i * 1.96) * 0.61,
+        v = cos(i * 1.96) * 0.61
+      trunk(c.x + u, base + 0.077, c.z + v, 0.123, 0.093, 0.327, 0x492c20, 6, i, -1.67 * u, -1.67 * v)
+    }
+    for (let i = 0; i < 90; i++) {
+      const a = i * 2.39,
+        d = 1 + r() * 5.28,
+        u = c.x + sin(a) * d,
+        v = c.z + cos(a) * d
+      const size = 0.041 + r() * 0.081
+      rock(u, height(u, v) + 0.008, v, size * 1.33, size * 0.48, size, i % 2 ? 0xb67e50 : 0xd9ae79)
+    }
     for (const off of [-2.7, 2.7]) {
       trunk(c.x + off, base - 0.25, c.z - 0.8, 0.12, 0.08, 3.75, 0x633520, 6)
       trunk(c.x + off, base + 3.25, c.z - 0.8, 0.13, 0, 0.52, 0xe7d59d, 5)
@@ -270,5 +343,5 @@ export function island(scene, camps, earth) {
     }),
   )
   scene.add(ocean)
-  return { ground, uniforms, forest, huts }
+  return { ground, uniforms, forest, huts, height }
 }

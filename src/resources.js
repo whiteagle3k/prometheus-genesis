@@ -47,7 +47,9 @@ export class Spring extends Resource {
     super(w, 'spring', pos, 110, 82)
   }
   daily(w) {
-    this.replenish(([27, 15, 23, 17][season(w)] + (w.weather ? 36 : 0)) * abundance(w))
+    this.replenish(
+      ([27, 15, 23, 17][season(w)] + (w.weather ? 36 : 0)) * abundance(w) * (w.conditions?.water ?? 1),
+    )
   }
 }
 // A reach is a population, so individual parentage is not simulated.
@@ -137,7 +139,7 @@ export class Grove extends LivingResource {
   daily(w) {
     if (w.field) addSoil(w, this, w.weather ? 0.24 : 0.12, 'weathering')
     if (w.time < this.mature || w.time < this.rest) return
-    const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1)
+    const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1) * (w.conditions?.growth ?? 1)
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
     if (!yieldRate) {
       if (w.field) addSoil(w, this, Math.min(this.amount, 0.24) * 0.1, 'decay')
