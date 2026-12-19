@@ -4,6 +4,16 @@
 
 **A camp of 15, an island population and a mating network are three different quantities.** A community can be isolated from the mainland while maintaining many partners, seasonal camps and food sources within the island. A small founding group can also have descendants today despite occasional later arrivals.
 
+## What can we infer for a start 75,000 years ago?
+
+Island occupation without farming was possible. At [Liang Bua on Flores](https://pubmed.ncbi.nlm.nih.gov/27027286/), skeletal remains of *Homo floresiensis* date to roughly 100,000–60,000 years ago. The stone-tool record attributed to that species extends from about 190,000 to 50,000 years ago. [Callao Cave on Luzon](https://www.nature.com/articles/s41586-019-1067-9) also preserves evidence of hominins around 67,000 years ago. These dates establish presence. They cannot establish uninterrupted occupation by the descendants of a single group of 72 founders, the size of its mating network, or whether the same outcome would hold for the two populations in Genesis.
+
+For coastal subsistence there is direct evidence relevant to both populations. [Pinnacle Point, South Africa](https://www.nature.com/articles/nature06204) records early human use of marine food around 164,000 years ago. [Figueira Brava, Portugal](https://pubmed.ncbi.nlm.nih.gov/32217702/) records Neanderthal use of marine invertebrates, fish and other resources around 106,000–86,000 years ago. Both sites were on continental shores. Later evidence from [Timor and Alor](https://www.nature.com/articles/s41467-020-15969-4) supports substantial coastal reliance for an early island forager around 42,000 years ago.
+
+The standard six-camp experiment excludes farming. Wild plant gathering, inland trout and hunting supply the stores. A coastal comparison could add finite intertidal food patches, exposure windows, travel and collection time, and the risk of returning empty-handed. Compare the same geography and weather with and without that opportunity. Vary plant replenishment independently. Count the shares of delivered food, days of hunger, surviving breeding pairs and population persistence. The current model treats food portions as interchangeable, so a group can survive on an extremely narrow diet. It also lacks a calibrated model of inbreeding depression. Both limitations matter when interpreting long runs.
+
+Rapa Nui offers a later example of changing subsistence. [Dietary evidence](https://onlinelibrary.wiley.com/doi/full/10.1002/ajpa.23273) includes marine foods and cultivation. [Ancient DNA](https://www.nature.com/articles/s41586-024-07881-4) provides no evidence of a severe seventeenth-century population collapse. Slave raids and smallpox in the nineteenth century are distinct historical shocks. Neither introduced crops nor those shocks are part of the Pleistocene baseline.
+
 ## Historical and archaeological comparisons
 
 | Place | Observation | Implication for Genesis |
