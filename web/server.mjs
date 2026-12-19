@@ -10,6 +10,7 @@ const root = dirname(fileURLToPath(import.meta.url))
 const whitelist = new Map([
   ['site.css', 'text/css'],
   ['app.js', 'text/javascript'],
+  ['language.js', 'text/javascript'],
   ['island.svg', 'image/svg+xml'],
   ...['camp', 'hunting', 'earth', 'island', 'follow'].map((n) => ['docs/' + n + '.jpg', 'image/jpeg']),
   ...['calibration', 'inheritance', 'islands', 'ecology', 'earth', 'literature'].map((n) => [
@@ -43,11 +44,13 @@ async function payload(req) {
 
 // A copy can run freely, but cannot spend server resources, overwrite a
 // background run or leak a previous player's browser saves to a new login.
-function viewer(copy) {
+function viewer(copy, language) {
+  if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   const start = `<script>(()=>{const memory=new Map(),localStorage={
     getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)
   },indexedDB=undefined;
+  memory.set('evosim-language', ${JSON.stringify(language)});
   const checkpoint=${data};
   if(checkpoint)memory.set('genesis-en-v7-0',checkpoint);
   `
@@ -145,7 +148,11 @@ export function application({ dir, production = false } = {}) {
           copy = snapshot(result.compressed, result.lane)
         }
         res.setHeader('Content-Security-Policy', sandboxPolicy)
-        return send(200, viewer(copy), 'text/html')
+        return send(
+          200,
+          viewer(copy, new URLSearchParams(req.url.split('?')[1]).get('lang')),
+          'text/html',
+        )
       }
       throw new RequestError(404, 'Page not found.')
     } catch (error) {

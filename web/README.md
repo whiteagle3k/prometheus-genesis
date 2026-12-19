@@ -14,6 +14,10 @@ Worker turns commit one season at a time. Restart requeues running jobs. Pausing
 
 Each site has host-only session cookies and a shared account database. Log in separately on each domain. Passwords use Node scrypt with a random salt and N=131072, r=8 and p=1 as described by [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Session tokens expire after seven days. Only digests are stored. POST requests require matching Origin and JSON. Access checks include ownership on the server. Account deletion removes sessions and saved worlds. This pilot requests a pseudonym only. No email recovery, payment, social features or multiplayer. In-memory throttles reset on restart. Review privacy, age policy, backups, capacity, abuse controls and monitoring before broad promotion.
 
+## Languages
+
+The selector stores en, ru, zh or ko in local storage under `evosim-language` for the current domain. English is the default. The server validates the locale before passing it to the sandboxed viewer. The site translates its own labels, keeps user titles and handles unchanged and exports the same field names across languages. Research downloads and technical notes are in English. Switching the site language during a 3D session requires reloading the temporary copy.
+
 ## Verification
 
 Run `node --test web/test.mjs`. For browser checks install the repository's existing Playwright development dependency. From a disposable working directory, run `node /path/to/web/browser.mjs` with CHROME pointing to Chrome. This launches an isolated loopback listener and writes screenshots in that working directory. The optional `--live` flag explicitly tests the two public domains with synthetic accounts, including account removal. Do not run it as a routine health check.

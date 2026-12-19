@@ -11,6 +11,33 @@ import { application } from './server.mjs'
 import { advance, snapshot } from './engine.mjs'
 import { create, tick, YEAR } from '../src/world.js'
 
+import { choose, tr } from './language.js'
+
+test('Locale allowlist and parametrized labels', () => {
+  for (const language of ['ru', 'zh', 'ko']) {
+    assert.equal(choose(language), true)
+    for (const input of [
+      '52 / 72 founders',
+      '1 year',
+      '25 years',
+      '0.25 yr / 5 yr · Balance bot',
+      'Seed 731 · Subarctic · Sparse',
+      'Peak 24 · 5 samples',
+      'Group 2',
+      '01 / Three rivers',
+      'Play a bot',
+      '＋ New world',
+    ]) {
+      assert.doesNotMatch(tr(input), /[A-Za-z]/)
+      assert.deepEqual(tr(input).match(/\d+(?:\.\d+)?/g), input.match(/\d+(?:\.\d+)?/g))
+    }
+    assert.equal(choose('constructor'), false)
+    assert.notEqual(tr('People'), 'People')
+  }
+  choose('en')
+  assert.equal(tr('People'), 'People')
+})
+
 const config = {
   mode: 'frontier',
   seed: 731,
@@ -89,6 +116,10 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   try {
     assert.match((await http('/')).data, /data-mode="ai"/)
     assert.match((await http('/', null, null, 'evosim.dev')).data, /data-mode="dev"/)
+    assert.ok((await http('/view/demo?lang=ru')).data.includes(`memory.set('evosim-language', "ru")`))
+    assert.ok(
+      (await http('/view/demo?lang=invalid')).data.includes(`memory.set('evosim-language', "en")`),
+    )
     assert.equal((await http('/api/me', null, null, 'invalid.com')).status, 400)
     assert.equal(
       (await http('/api/register', {}, null, 'evosim.ai', 'https://other.invalid')).status,

@@ -1,3 +1,4 @@
+import { choose, languages, language, localize, tr } from './language.js'
 const { mode, other } = document.documentElement.dataset
 const dev = mode === 'dev'
 const root = document.querySelector('#app')
@@ -36,9 +37,10 @@ async function api(path, body) {
 }
 function frame(content) {
   const cross = action(other, dev ? 'Play EvoSim ↗' : 'Research ↗', 'link')
-  root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${cross}</nav>
+  root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
  <div class="account">${user ? action('#account', esc(user), 'link handle') + action('#worlds', 'My worlds', 'btn small') : action('#login', 'Log in', 'link') + action('#register', 'Join free', 'btn small')}</div></header>
  <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
+  localize(root)
 }
 function landing() {
   return `<section class="intro"><div class="lead">
@@ -97,7 +99,7 @@ function resources() {
   ]
     .map(
       (name, i) =>
-        `<a href="/docs/${['inheritance', 'ecology', 'islands', 'earth', 'literature', 'calibration'][i]}.md">0${i + 1} &nbsp; ${name} <span>Markdown ↗</span></a>`,
+        `<a href="/docs/${['inheritance', 'ecology', 'islands', 'earth', 'literature', 'calibration'][i]}.md">0${i + 1} &nbsp; ${name} <span>Markdown · EN ↗</span></a>`,
     )
     .join('')
 }
@@ -140,7 +142,7 @@ function auth(register) {
  <img src="/island.svg" alt=""></section>`
 }
 function account() {
-  return `<article><div class="kicker">Your account</div><h1>${esc(user)}</h1>
+  return `<article><div class="kicker">Your account</div><h1 translate="no">${esc(user)}</h1>
  <div class="actions">${action('#worlds', 'My worlds')}<button class="btn ghost" data-action="logout">Log out</button></div>
  <h2>Change passphrase</h2><form data-api="password">${password('Current passphrase')}${password('New passphrase', 'next', true)}<button class="btn">Update and sign out other sessions</button></form>
  <details><summary>Delete account</summary><p>All your worlds, including runs in progress, will be deleted permanently.</p>
@@ -160,7 +162,7 @@ function editor(match) {
   return `<div class="subhead"><div class="kicker"><a href="#worlds">My worlds</a> / Setup</div><h1>Set the starting conditions</h1></div>
  <form id="new" class="editor" data-api="worlds"><div class="sheet">
  <h3>01 &nbsp; The island</h3><div class="grid">
- <label>World name<input required maxlength="48" name="title" value="River valley"></label>
+ <label>World name<input required maxlength="48" name="title" value="${tr('River valley')}"></label>
  ${select('mode', 'Play mode', worlds, match ? 'balance' : 'solo')}
  ${select('geo', 'Terrain', maps)}${select('zone', 'Climate', climates)}${select('supply', 'Resources', abundance)}
  ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years' }, 5)}
@@ -182,13 +184,18 @@ function updateEditor(f) {
   f.querySelectorAll('.camp').forEach((el, i) => (el.hidden = i >= +e.count.value))
   f.querySelector('#budget').textContent = total + (rival ? ' / 72' : '') + ' founders'
   f.querySelector('button').disabled = rival && total !== 72
-  f.querySelector('#rules').textContent = rival
-    ? 'Give your six camps exactly 72 people. ' +
-      (e.mode.value === 'balance'
-        ? 'Balance assigns 12 to each.'
-        : 'Frontier assigns 15, 15, 12, 10, 10 and 10.') +
-      ' Both bots use three Homo sapiens and three Neanderthal camps. Highest final population wins.'
-    : 'Your groups decide how to survive. Optional experiments test hypothetical behavior.'
+  f.querySelector('#rules').replaceChildren(
+    ...(rival
+      ? [
+          'Give your six camps exactly 72 people. ',
+          e.mode.value === 'balance'
+            ? 'Balance assigns 12 to each.'
+            : 'Frontier assigns 15, 15, 12, 10, 10 and 10.',
+          ' Both bots use three Homo sapiens and three Neanderthal camps. Highest final population wins.',
+        ]
+      : ['Your groups decide how to survive. Optional experiments test hypothetical behavior.']),
+  )
+  localize(f)
 }
 const camps = (f) =>
   Array.from({ length: +f.elements.count.value }, (_, i) => ({
@@ -200,13 +207,13 @@ const status = (g) => `<span class="state ${g.state}">${g.state}</span>`
 const progress = (g) =>
   `<progress value="${g.elapsed}" max="${g.target}"></progress><small>${time(g.elapsed)} / ${time(g.target)} · ${worlds[g.config.mode]}</small>`
 function dashboard(items) {
-  return `<div class="subhead"><div class="kicker">Private workspace / ${esc(user)}</div><h1>My worlds</h1>
+  return `<div class="subhead"><div class="kicker"><span>Private workspace</span> / <span translate="no">${esc(user)}</span></div><h1>My worlds</h1>
  <div class="actions">${action('#new', '＋ New world')}${action('#match', 'Play a bot', 'btn ghost')}</div></div>
  <div class="list">${items
    .map(
      (
        g,
-     ) => `<a href="#world/${g.id}" class="sheet"><div class="flex">${status(g)}<small>Seed ${g.config.seed}</small></div><h3>${esc(g.title)}</h3>
+     ) => `<a href="#world/${g.id}" class="sheet"><div class="flex">${status(g)}<small>Seed ${g.config.seed}</small></div><h3 translate="no">${esc(g.title)}</h3>
  <p>${maps[g.config.geo]} · ${g.series.length ? g.series.at(-1)[0].population + ' people' : 'Awaiting first sample'}</p>${progress(g)}</a>`,
    )
    .join('')}</div>
@@ -238,7 +245,7 @@ function result(g) {
       : 'resume'
     : ''
   const route = '/api/worlds/' + id + '/'
-  return `<div class="subhead"><div class="kicker"><a href="#worlds">My worlds</a> / ${worlds[c.mode]}</div><h1>${esc(g.title)}</h1></div>
+  return `<div class="subhead"><div class="kicker"><a href="#worlds">My worlds</a> / ${worlds[c.mode]}</div><h1 translate="no">${esc(g.title)}</h1></div>
  <div class="editor"><div class="sheet"><div class="flex">${status(g)}${control ? '<button class="btn small ghost" data-action="' + control + '">' + (control === 'pause' ? 'Pause' : 'Resume') + '</button>' : ''}</div>
  ${progress(g)}
  ${state === 'failed' ? '<p>The worker stopped. The latest committed sample is preserved.</p>' : ''}
@@ -272,7 +279,7 @@ function result(g) {
  <button class="remove" data-action="delete">Delete world</button></aside></div>`
 }
 function play(path) {
-  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active
 function error(e) {
@@ -281,6 +288,7 @@ function error(e) {
   msg.role = 'alert'
   msg.textContent = e.message
   root.append(msg)
+  localize(msg)
   setTimeout(() => msg.remove(), 6000)
 }
 async function render(poll = false) {
@@ -332,6 +340,24 @@ async function render(poll = false) {
   }
 }
 root.addEventListener('change', (e) => {
+  if (e.target.id === 'language') {
+    const viewer = root.querySelector('iframe')
+    if (
+      viewer &&
+      !confirm(
+        tr('Refresh the 3D copy to change the language? Unsaved changes in this copy will be lost.'),
+      )
+    ) {
+      e.target.value = language
+      return
+    }
+    if (!choose(e.target.value)) {
+      e.target.value = language
+      return
+    }
+    localize(root)
+    if (viewer) viewer.src = viewer.src.split('?')[0] + '?lang=' + language
+  }
   if (e.target.form?.id === 'new') updateEditor(e.target.form)
 })
 root.addEventListener('submit', async (e) => {
@@ -340,7 +366,7 @@ root.addEventListener('submit', async (e) => {
   if (!form.dataset.api) return
   if (
     form.dataset.api === 'delete-account' &&
-    !confirm('Delete your account and every world? This cannot be undone.')
+    !confirm(tr('Delete your account and every world? This cannot be undone.'))
   )
     return
   const values = Object.fromEntries(new FormData(form)),
@@ -408,7 +434,7 @@ root.addEventListener('click', async (e) => {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       return
     }
-    if (action === 'delete' && !confirm('Delete this world and both its history and checkpoint?'))
+    if (action === 'delete' && !confirm(tr('Delete this world and both its history and checkpoint?')))
       return
     await api('worlds/' + active.id + '/' + action, {})
     if (action === 'delete') location.hash = 'worlds'

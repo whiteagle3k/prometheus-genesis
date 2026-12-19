@@ -1,0 +1,322 @@
+// The page renderer only translates authored UI text. Personal data is
+// explicitly excluded, and option values and exported records stay canonical.
+const vocabulary = `Language|Язык|语言|언어
+EvoSim home|Главная EvoSim|EvoSim 主页|EvoSim 홈
+Research ↗|Исследования ↗|研究 ↗|연구 ↗
+Play EvoSim ↗|Играть ↗|开始游戏 ↗|게임 시작 ↗
+Methods|Методы|方法|방법
+Data|Данные|数据|데이터
+Field guide|Путеводитель|探索指南|탐험 안내
+My worlds|Мои миры|我的世界|내 세계
+Log in|Войти|登录|로그인
+Join free|Регистрация|免费注册|무료 가입
+EvoSim · Experimental model|EvoSim · Экспериментальная модель|EvoSim · 实验模型|EvoSim · 실험 모델
+Privacy|Конфиденциальность|隐私|개인정보
+Field simulation / Late Pleistocene|Симуляция / Поздний плейстоцен|实地模拟 / 晚更新世|현장 시뮬레이션 / 후기 플라이스토세
+One island.|Один остров.|一座岛屿，|하나의 섬,
+Many futures.|Сотни судеб.|无数未来。|수많은 미래.
+Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.|Разместите шесть стоянок у реки. Проследите за охотником и его семьёй. Какие решения скажутся на жизни потомков?|在河边建立六个营地。跟随猎人，见证家庭的成长，看看哪些选择仍会影响后代。|강가에 야영지 여섯 곳을 세우세요. 사냥꾼을 따라가고 가족이 늘어나는 모습을 보며 어떤 선택이 후대에 영향을 주는지 알아보세요.
+Start a world|Создать мир|创建世界|세계 만들기
+Explore in 3D|Открыть в 3D|探索 3D 世界|3D로 탐험
+Three rivers|Три реки|三条河|세 강
+High range|Горный хребет|高山|높은 산맥
+Deep inlets|Глубокие заливы|深湾|깊은 만
+Observe|Наблюдайте|观察|관찰
+Follow a family|История семьи|跟随一个家庭|가족 이야기
+Predict what happens after someone joins a different camp.|Предскажите, что произойдёт при переходе человека в другую группу.|预测一个人加入另一个营地后会发生什么。|다른 야영지로 옮긴 사람에게 무슨 일이 일어날지 예상해 보세요.
+Compete|Соревнуйтесь|竞赛|경쟁
+Face a bot|Матч с ботом|挑战机器人|봇과 대결
+Same weather, same population budget. Choose your starting groups.|При одинаковой погоде и численности выберите состав групп.|天气和总人数相同。自行安排初始分组。|날씨와 총인원은 같습니다. 초기 집단을 구성해 보세요.
+Investigate|Исследуйте|研究|연구
+Check the evidence|Проверьте данные|核对证据|근거 확인
+Compare runs and look for the cost of survival in the island records.|Сравните результаты прогонов и узнайте, чего стоило выживание на острове.|比较多次模拟，从岛屿记录中了解生存的代价。|실행 결과를 비교하고 섬의 기록에서 생존의 대가를 찾아보세요.
+Field guide / First expedition|Путеводитель / Первая экспедиция|探索指南 / 第一次探险|탐험 안내 / 첫 탐험
+Whose camp?|Чья стоянка?|谁的营地？|누구의 야영지일까요?
+Whose ancestors?|Чьи предки?|谁的祖先？|누구의 조상일까요?
+Imagine a traveler who moves to a neighboring group. Would moving change where their grandparents came from?|Человек переходит в соседнюю группу. Изменит ли это происхождение его бабушек и дедушек?|如果一个人搬到邻近群体，这会改变祖父母的出身吗？|이웃 집단으로 옮기면 조부모의 출신지도 달라질까요?
+Open the 3D explorer. Select|Откройте 3D-мир. Выберите|打开 3D 探索器，选择|3D 탐험에서
+Field lab|Полевую лабораторию|野外实验室|현장 실험실
+in setup, or press|в настройках или нажмите|，或按|을 선택하거나
+in a world.|во время игры.|进入实验。|키를 누르세요.
+Predict the family's origins, then compare your guess with the family tree. The lesson uses a seed selected for these events.|Предскажите происхождение семьи и сверьтесь с родословной. Для урока подобрано зерно с такими событиями.|预测家庭的起源，然后与家谱对照。课程使用了能出现这些事件的种子。|가족의 기원을 예측하고 가계도와 대조하세요. 수업에는 해당 사건이 일어나는 시드를 골랐습니다.
+Try another seed in your private workspace. Check whether every world follows the same path.|Попробуйте другое зерно в личном кабинете. Одинакова ли история во всех мирах?|在个人空间里尝试另一个种子，观察每个世界是否走上同一条路。|개인 공간에서 다른 시드를 사용해 보세요. 모든 세계가 같은 길을 따를까요?
+One real child had a Neanderthal mother and a Denisovan father.|У одного из известных науке детей мать была неандерталкой, отец — денисовцем.|科学家发现，一个孩子的母亲是尼安德特人，父亲是丹尼索瓦人。|한 아이의 어머니는 네안데르탈인이고 아버지는 데니소바인이었습니다.
+Read the study|Читать исследование|阅读研究|논문 읽기
+. Our island is an imagined meeting place. The simulation cannot show where the child lived.|. На нашем острове встреча вымышлена. Модель не покажет, где жил этот ребёнок.|。我们的岛屿是假想的相遇地点，模拟无法确定孩子住在哪里。|. 이 섬은 가상의 만남 장소입니다. 시뮬레이션으로 실제 거주지를 알 수는 없습니다.
+Open field lab in 3D|Перейти в лабораторию|打开 3D 实验室|3D 실험실 열기
+More to try|Что ещё попробовать|更多探索|더 알아보기
+Press|Нажмите|按|단축키
+to change the pace,|для изменения скорости,|调整速度，按|속도 조절,
+to inspect evolution or|для изучения эволюции или|查看演化，按|진화 관찰,
+to try two futures in Sandbox. Challenge gives you ten decision points without a preview. Changes to a browser copy last only while the explorer stays open.|для сравнения двух вариантов в песочнице. В режиме испытания есть десять решений без предпросмотра. Изменения копии хранятся до выхода из просмотра.|在沙盒中比较两种未来。挑战模式提供十次决策，无法预览后果。浏览器内的修改只保留到退出探索器。|샌드박스에서 두 미래를 비교합니다. 도전에서는 미리 보기 없이 열 번 결정할 수 있습니다. 탐험 화면을 닫으면 변경 사항은 사라집니다.
+EvoSim / Methods & data|EvoSim / Методы и данные|EvoSim / 方法与数据|EvoSim / 방법과 데이터
+Test the|Проверьте|检验|모델을
+model.|модель.|模型。|검증하세요.
+How much does a steeper walk cost? Follow the assumptions from a single hour of travel to a population trend.|Сколько сил отнимает подъём? Проследите, как затраты за час пути меняют динамику населения.|走陡坡要消耗多少体力？从一小时的行程到人口趋势，检验模型的假设。|가파른 길에는 얼마나 많은 에너지가 들까요? 한 시간의 이동부터 인구 추세까지 가정을 살펴보세요.
+Explore datasets|К данным|浏览数据集|데이터 보기
+How it works|Как это работает|工作原理|작동 원리
+Archive 01 / 50 model years|Архив 01 / 50 модельных лет|档案 01 / 50 模拟年|기록 01 / 모형 시간 50년
+Population at year 50|Население через 50 лет|第 50 年人口|50년 후 인구
+Control|Контроль|对照组|대조군
+Field trial|Полевой опыт|实地试验|현장 실험
+Read the field notes|Полевые записи|阅读实地记录|현장 기록 보기
+Inheritance and growth|Наследование и рост|遗传与生长|유전과 성장
+Resources and predators|Ресурсы и хищники|资源与捕食者|자원과 포식자
+Island populations|Островные популяции|岛屿种群|섬의 개체군
+Terrain and Earth data|Рельеф и данные о Земле|地形和地球数据|지형과 지구 데이터
+Literature review|Обзор литературы|文献综述|문헌 검토
+Calibration|Калибровка|校准|보정
+Research archive / Downloads|Архив исследований / Загрузки|研究档案 / 下载|연구 기록 / 다운로드
+Paired trials|Парные эксперименты|配对试验|짝지은 실험
+Three seeds, each with a control and a field trial. The trial changes travel and carrying costs, feeding, pregnancy and soil depletion together. Both versions use matched weather within each pair.|Три зерна, в каждой паре контроль и опыт. В опыте вместе изменены затраты на движение и перенос грузов, питание, беременность и истощение почвы. Погода внутри пары совпадает.|三个种子各有一组对照和一组试验。试验同时改变行走和运输成本、喂养、妊娠及土壤消耗。每对试验天气相同。|세 시드마다 대조군과 실험군을 구성했습니다. 이동과 운반 비용, 급식, 임신, 토양 고갈을 함께 바꿨습니다. 각 쌍의 날씨는 동일합니다.
+Trial|Опыт|试验|실험군
+Δ people|Δ человек|人数变化|인구 차이
+These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.|Показана численность через 50 лет в прежней модели. По одной паре нельзя выделить вклад каждого изменения. Текущая версия может дать другие результаты.|这是旧版规则下模拟 50 年后的人口。单组配对无法确定哪项变化起了作用。当前模型的结果可能不同。|이전 규칙으로 50년을 실행한 뒤의 인구입니다. 한 쌍만으로 각 변화의 영향을 구분할 수 없습니다. 현재 모델은 결과가 다를 수 있습니다.
+Download trial data ↓ JSON|Данные опыта ↓ JSON|下载试验数据 ↓ JSON|실험 데이터 ↓ JSON
+Who changes the food web?|Кто меняет пищевые связи?|谁改变了食物网？|누가 먹이 그물을 바꿀까요?
+Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?|Сравните численность видов на изолированном острове с людьми и без них. Отберите записи по зерну и сценарию. Какие животные исчезают даже без охотников?|比较封闭岛屿上有人和无人时的物种数量。按种子和场景筛选年度记录。即使没有猎人，哪些陆地动物也会减少？|사람이 있을 때와 없을 때 섬의 종별 개체 수를 비교하세요. 시드와 시나리오로 연간 자료를 골라 보세요. 사냥꾼이 없어도 줄어드는 동물은 무엇인가요?
+Download island records ↓ CSV|Записи острова ↓ CSV|下载岛屿记录 ↓ CSV|섬 기록 ↓ CSV
+Demography|Демография|人口学|인구학
+Read the calibration notes before comparing survival rates across models.|Прочтите заметки о калибровке перед сравнением выживаемости.|比较不同模型的生存率前，请阅读校准说明。|생존율을 비교하기 전에 보정 기록을 읽으세요.
+Download benchmarks ↓ JSON|Контрольные данные ↓ JSON|下载基准数据 ↓ JSON|기준 데이터 ↓ JSON
+Model notes|Описание модели|模型说明|모델 설명
+Inside a run|Как идёт симуляция|模拟过程|시뮬레이션 과정
+Every hour each living person weighs options such as collecting water, resting or hunting. Decisions use local observations and changing needs. There is no language model in the loop.|Каждый час жители выбирают, идти ли за водой, отдохнуть или поохотиться. Они учитывают обстановку и свои потребности. Языковые модели не используются.|每小时，每个人都会权衡取水、休息或狩猎等选项。决策依据当地观察和不断变化的需求，无需语言模型。|매시간 사람들은 물 긷기, 휴식, 사냥 등을 고려합니다. 주변 상황과 변화하는 필요에 따라 결정하며 언어 모델을 사용하지 않습니다.
+Repeat an experiment|Повторите эксперимент|重复实验|실험 반복
+In|В разделе|在|다음에서
+New world|Новый мир|新世界|새 세계
+, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.|выберите одиночный режим, зерно 731, три реки, умеренный климат и средний запас ресурсов. Оставьте шесть групп по 12 человек и отключите изобретения.|选择单人模式、种子 731、三条河、温带气候和均衡资源。保留六组，每组 12 人，关闭发明。|에서 단독 연구, 시드 731, 세 강, 온대, 균형 자원을 선택하세요. 여섯 집단을 12명씩 두고 발명을 끄세요.
+Run five years. A year is 48 days of 24 hourly decisions. Export the census and the checkpoint.|Запустите пять лет. В году 48 дней, по 24 решения в день. Скачайте перепись и сохранение.|运行五年。每年 48 天，每天按小时做 24 次决策。导出人口记录和检查点。|5년간 실행하세요. 1년은 48일이고 하루에 24번 결정합니다. 인구 기록과 저장 자료를 내보내세요.
+Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.|Повторите в этой версии с теми же настройками. Сравните строки. Затем измените один параметр и повторите с несколькими зёрнами.|在同版本中以相同设置重复，比较各行。再更改一个输入，并用多个种子重复。|동일한 버전과 설정으로 반복하고 행을 비교하세요. 입력값 하나를 바꾼 뒤 여러 시드로 반복하세요.
+What is controlled?|Что фиксировано?|控制哪些条件？|통제 조건
+Server worlds use matched weather, experimental demography and inheritance tracking. Inventions are optional. A bot picks founding groups once. Both sides simulate independently on the same terrain with the same weather sequence. Their later decisions can consume different random draws.|В серверных мирах совпадает погода, включены экспериментальная демография и отслеживание наследования. Изобретения можно включить отдельно. Бот задаёт состав групп один раз. Обе стороны действуют независимо на одинаковой местности. Позднее случайные события могут различаться.|服务器使用相同天气、实验人口模型和遗传追踪。发明可选。机器人只选择一次初始分组。双方在相同地形和天气序列下独立模拟，后续决策可能使用不同的随机数。|서버에서는 날씨를 일치시키고 실험적 인구 모형과 유전 추적을 사용합니다. 발명은 선택 사항입니다. 봇은 최초 집단만 정합니다. 지형과 날씨는 같지만 양측은 독립적으로 진행되어 이후의 난수는 달라질 수 있습니다.
+Twenty-six trait scores summarize inherited variation. They are abstract model values. Group membership, ancestry and learned behavior are different quantities. Survival in a run cannot establish what happened in prehistory.|Наследственные различия описаны 26 условными показателями. Принадлежность к группе, происхождение и приобретённые навыки учитываются отдельно. По результату прогона нельзя восстановить доисторические события.|26 个抽象性状分数概括遗传差异。群体归属、祖先和习得行为各不相同。模拟中的生存结果不能证明史前发生了什么。|유전 변이를 26개의 추상적인 형질 점수로 나타냅니다. 소속 집단, 조상, 학습한 행동은 각각 다릅니다. 시뮬레이션만으로 선사 시대의 실제 사건을 알 수 없습니다.
+Account information|Данные аккаунта|账号信息|계정 정보
+What we keep|Что мы храним|我们保存什么|저장하는 정보
+Use a nickname. Leave your real name, school, address and contact information out of names and titles. We do not ask for a birthday or email address.|Используйте псевдоним. Не указывайте настоящее имя, школу, адрес и контакты в названиях. Мы не запрашиваем дату рождения и почту.|请使用昵称。不要在名称中填写真实姓名、学校、地址或联系方式。我们不会询问生日或邮箱。|별명을 사용하세요. 이름과 제목에 실명, 학교, 주소, 연락처를 쓰지 마세요. 생일이나 이메일을 묻지 않습니다.
+The service stores your handle, password verifier, session records and private simulations. One account works on both sites. Each site sets its own session cookie for up to seven days. The application uses network addresses in memory to limit traffic. Results stay private unless you share an export yourself.|Храним псевдоним, проверочный хеш пароля, сеансы и личные симуляции. Аккаунт действует на обоих сайтах. Каждый сайт сохраняет свой файл cookie до семи дней. Для ограничения запросов сетевые адреса временно хранятся в памяти. Результаты доступны только вам, пока вы сами не поделитесь файлом.|服务存储昵称、密码验证值、会话记录和私人模拟。一个账号可用于两个网站，各自的会话 Cookie 最长保留七天。应用会在内存中使用网络地址限制流量。除非您分享导出文件，否则结果仅供您查看。|별명, 비밀번호 검증값, 세션 기록 및 개인 시뮬레이션을 저장합니다. 한 계정으로 두 사이트를 이용하며 각각 최대 7일간 세션 쿠키를 보관합니다. 트래픽 제한을 위해 메모리에서 네트워크 주소를 사용합니다. 직접 파일을 공유하지 않으면 결과는 비공개입니다.
+Delete a world from its page or delete your account and all associated worlds from account settings. This removes rows from the live database. Keep your passphrase safe. This version has no email recovery service.|Удалите мир на его странице или удалите аккаунт со всеми мирами в настройках. Записи удаляются из рабочей базы данных. Берегите пароль. Восстановление по почте пока недоступно.|在世界页面删除该世界，或在设置中删除账号和所有关联世界。记录将从当前数据库移除。请保管好密码，此版本不支持邮件找回。|세계 페이지에서 세계를 삭제하거나 계정 설정에서 계정과 모든 세계를 삭제할 수 있습니다. 운영 데이터베이스의 해당 행이 삭제됩니다. 이메일 복구를 지원하지 않으므로 비밀번호를 잘 보관하세요.
+Account settings|Настройки аккаунта|账号设置|계정 설정
+Back home|На главную|返回主页|홈으로
+Home|На главную|主页|홈
+EvoSim / Private workspace|EvoSim / Личный кабинет|EvoSim / 个人空间|EvoSim / 개인 공간
+Join EvoSim|Регистрация|加入 EvoSim|EvoSim 가입
+Welcome back|С возвращением|欢迎回来|다시 오신 것을 환영합니다
+Handle|Псевдоним|昵称|별명
+3–24 characters. Start with a letter. Use a nickname.|3–24 символа. Начните с латинской буквы. Используйте псевдоним.|3–24 个字符，以英文字母开头。请使用昵称。|영문자로 시작하는 3~24자의 별명을 쓰세요.
+Passphrase|Пароль|密码|비밀번호
+15–128 characters. Keep it safe. There is no email recovery.|15–128 символов. Сохраните пароль, восстановить его по почте не получится.|15–128 个字符。请妥善保管，无法通过邮件找回。|15~128자입니다. 이메일 복구가 불가능하므로 안전하게 보관하세요.
+Create account|Создать аккаунт|创建账号|계정 만들기
+Already registered?|Уже зарегистрированы?|已有账号？|이미 가입하셨나요?
+New here?|Впервые здесь?|第一次来？|처음이신가요?
+Use one account across both sites. Sign in on each domain.|Аккаунт общий для двух сайтов. Войдите на каждом из них.|两个网站共用一个账号，请分别登录。|하나의 계정으로 각 사이트에 따로 로그인하세요.
+Your account|Ваш аккаунт|您的账号|내 계정
+Log out|Выйти|退出登录|로그아웃
+Change passphrase|Сменить пароль|更改密码|비밀번호 변경
+Current passphrase|Текущий пароль|当前密码|현재 비밀번호
+New passphrase|Новый пароль|新密码|새 비밀번호
+Update and sign out other sessions|Обновить и завершить другие сеансы|更新并退出其他会话|변경하고 다른 세션 종료
+Delete account|Удалить аккаунт|删除账号|계정 삭제
+All your worlds, including runs in progress, will be deleted permanently.|Все миры, включая запущенные, будут удалены навсегда.|所有世界（包括运行中的世界）都将被永久删除。|실행 중인 세계를 포함해 모든 세계가 영구 삭제됩니다.
+Confirm passphrase|Подтвердите пароль|确认密码|비밀번호 확인
+Delete account and worlds|Удалить аккаунт и миры|删除账号及世界|계정과 세계 삭제
+Delete your account and every world? This cannot be undone.|Удалить аккаунт и все миры? Отменить удаление нельзя.|删除账号和所有世界？此操作无法撤销。|계정과 모든 세계를 삭제할까요? 되돌릴 수 없습니다.
+Setup|Настройка|设置|설정
+Set the starting conditions|Начальные условия|设置初始条件|초기 조건 설정
+The island|Остров|岛屿|섬
+World name|Название мира|世界名称|세계 이름
+Play mode|Режим|模式|모드
+Terrain|Рельеф|地形|지형
+Climate|Климат|气候|기후
+Resources|Ресурсы|资源|자원
+Duration|Длительность|时长|기간
+Seed|Зерно|种子|시드
+Founding camps|Число стоянок|初始营地|초기 야영지
+Enable experimental inventions|Включить экспериментальные изобретения|启用实验性发明|실험적 발명 활성화
+All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.|Во всех мирах включены экспериментальная демография и отслеживание наследования. Для повтора сохраните зерно.|所有世界均采用实验人口模型和遗传追踪。保留种子即可重复模拟。|모든 세계에서 실험적 인구 모형과 유전 추적을 사용합니다. 반복하려면 시드를 기록하세요.
+Founding groups|Группы основателей|初始群体|초기 집단
+Each camp starts with 10–15 people.|Каждая стоянка начинает с 10–15 человек.|每个营地开始时有 10–15 人。|각 야영지는 10~15명으로 시작합니다.
+Group|Группа|群体|집단
+People|Численность|人数|인원
+Run in background|Запустить в фоне|后台运行|백그라운드 실행
+You can close this tab. The server saves one checkpoint every season.|Вкладку можно закрыть. Сервер сохраняет мир каждый сезон.|可以关闭此标签页。服务器每季保存一次。|이 탭을 닫아도 됩니다. 서버가 계절마다 저장합니다.
+Give your six camps exactly 72 people.|Распределите ровно 72 человека по шести стоянкам.|为六个营地分配共 72 人。|야영지 여섯 곳에 총 72명을 배정하세요.
+Balance assigns 12 to each.|«Баланс» распределяет по 12.|均衡机器人每营分配 12 人。|균형 봇은 각 야영지에 12명씩 배정합니다.
+Frontier assigns 15, 15, 12, 10, 10 and 10.|«Рубеж» распределяет 15, 15, 12, 10, 10 и 10.|前沿机器人分配 15、15、12、10、10、10 人。|개척 봇은 15, 15, 12, 10, 10, 10명으로 나눕니다.
+Both bots use three Homo sapiens and three Neanderthal camps. Highest final population wins.|Оба бота выбирают три стоянки сапиенсов и три неандертальцев. Выигрывает тот, у кого в конце больше людей.|两个机器人都使用三个智人营地和三个尼安德特人营地。最终人口多者获胜。|두 봇 모두 현생인류와 네안데르탈인 야영지를 세 곳씩 사용합니다. 최종 인구가 많은 쪽이 이깁니다.
+Your groups decide how to survive. Optional experiments test hypothetical behavior.|Группы сами выбирают, как выживать. Эксперименты проверяют гипотезы о поведении.|群体自主决定如何生存。可选实验用于测试行为假设。|집단이 생존 방법을 스스로 결정합니다. 선택 실험은 행동 가설을 검증합니다.
+Solo study|Одиночный опыт|单人研究|단독 연구
+Balance bot|Бот «Баланс»|均衡机器人|균형 봇
+Frontier bot|Бот «Рубеж»|前沿机器人|개척 봇
+Temperate|Умеренный|温带|온대
+Tropical|Тропический|热带|열대
+Subarctic|Субарктический|亚寒带|아한대
+Balanced|Средние|均衡|균형
+Sparse|Скудные|稀少|희소
+Abundant|Обильные|丰富|풍부
+Homo sapiens|Сапиенсы|智人|현생인류
+Neanderthals|Неандертальцы|尼安德特人|네안데르탈인
+Denisovans|Денисовцы|丹尼索瓦人|데니소바인
+Private workspace|Личный кабинет|个人空间|개인 공간
+River valley|Речная долина|河谷|강 계곡
+Play a bot|Играть против бота|挑战机器人|봇과 대결
+Awaiting first sample|Ожидание первых данных|等待首次采样|첫 표본 대기 중
+Runs continue on the server while you are away. Keep up to 12 worlds and run three at once.|Расчёты продолжаются на сервере, пока вас нет. Можно сохранить до 12 миров и запустить три одновременно.|离开后模拟仍会在服务器上运行。可保存 12 个世界，同时运行 3 个。|자리를 비워도 서버에서 계속 계산합니다. 세계를 최대 12개 저장하고 3개를 동시에 실행할 수 있습니다.
+Your first island awaits.|Ваш первый остров ждёт.|你的第一座岛屿正等着你。|첫 번째 섬이 기다립니다.
+Start a solo study or prepare a fair match against a bot.|Начните своё исследование или сыграйте с ботом на равных.|开始单人研究，或与机器人公平对决。|혼자 연구하거나 봇과 같은 조건에서 겨뤄 보세요.
+Population|Население|人口|인구
+Occupied camps|Обитаемые стоянки|有人居住的营地|거주 중인 야영지
+Births|Рождения|出生数|출생 수
+Deaths|Смерти|死亡数|사망 수
+Successful hunts|Удачная охота|成功狩猎次数|사냥 성공 횟수
+Stored food|Запасы пищи|食物储备|비축 식량
+Land species|Виды на суше|陆生物种|육상 종
+Mutations|Мутации|突变|돌연변이
+Deepest generation|Длина родословной в поколениях|最长世系代数|최대 세대 수
+Discoveries|Открытия|发现|발견
+Uses of inventions|Применения изобретений|发明使用次数|발명품 사용 횟수
+Your camps win|Ваши стоянки победили|你的营地获胜|내 야영지 승리
+Balance bot wins|Победил бот «Баланс»|均衡型机器人获胜|균형 봇 승리
+Frontier bot wins|Победил бот «Рубеж»|边疆型机器人获胜|개척 봇 승리
+Draw|Ничья|平局|무승부
+running|идёт расчёт|运行中|실행 중
+paused|на паузе|已暂停|일시 정지
+finished|завершено|已完成|완료
+failed|ошибка|失败|실패
+archived|архив|已归档|보관됨
+Pause|Пауза|暂停|일시 정지
+Resume|Продолжить|继续|계속
+The worker stopped. The latest committed sample is preserved.|Расчёт прерван. Последние записанные данные сохранены.|计算已停止。已保留最近一次采样。|계산이 멈췄습니다. 마지막으로 저장한 표본은 남아 있습니다.
+Archived release. Export the recorded data or start a new run.|Архивная версия. Скачайте данные или запустите новую симуляцию.|版本已归档。请导出已记录的数据或重新运行。|보관된 버전입니다. 기록을 내보내거나 새로 시작하세요.
+Your population|Ваше население|你的人口|내 인구
+Observation|Показатель|指标|관측값
+You|Вы|你|나
+Bot|Бот|机器人|봇
+Preparing the first season…|Подготовка первого сезона…|正在准备第一个季节…|첫 계절 준비 중…
+Each sample includes 288 hourly decisions per survivor.|В каждом срезе учтено 288 ежечасных решений каждого выжившего.|每个样本包括每位幸存者按小时作出的 288 次决定。|표본마다 생존자 한 명이 매시간 내린 결정 288개를 담습니다.
+Inventions on|Изобретения включены|已启用发明|발명 켜짐
+Inventions off|Изобретения отключены|已停用发明|발명 꺼짐
+Model|Модель|模型|모델
+The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.|Погода, рельеф и начальная численность у бота те же. Побеждает тот, у кого в конце больше живых людей.|机器人使用相同的天气、地形和初始人口。结束时存活人数更多的一方获胜。|봇도 같은 날씨와 지형, 초기 인구로 시작합니다. 끝날 때 생존자가 더 많으면 승리합니다.
+Open 3D copy|Открыть 3D-копию|打开 3D 副本|3D 사본 열기
+View bot in 3D|Мир бота в 3D|查看机器人的 3D 世界|봇의 3D 세계 보기
+Browser copies are temporary. Server runs continue independently.|Копии в браузере временные. Сервер продолжает расчёт независимо.|浏览器中的副本是临时的。服务器会独立运行。|브라우저 사본은 임시로만 유지됩니다. 서버 계산은 독립적으로 계속됩니다.
+Census ↓ CSV|Перепись ↓ CSV|人口记录 ↓ CSV|인구 조사 ↓ CSV
+Checkpoint ↓ JSON|Сохранение ↓ JSON|存档 ↓ JSON|저장 지점 ↓ JSON
+Bot checkpoint ↓ JSON|Сохранение бота ↓ JSON|机器人存档 ↓ JSON|봇 저장 지점 ↓ JSON
+Delete world|Удалить мир|删除世界|세계 삭제
+Delete this world and both its history and checkpoint?|Удалить мир вместе с историей и сохранением?|删除这个世界及其历史记录和存档吗？|이 세계와 기록, 저장 지점을 모두 삭제할까요?
+← Return|← Назад|← 返回|← 돌아가기
+Temporary copy · Changes stay here until you leave|Временная копия · Изменения действуют до выхода|临时副本 · 离开后更改将丢失|임시 사본 · 나가면 변경 사항이 사라집니다
+Full screen|Во весь экран|全屏|전체 화면
+3D island|Остров в 3D|3D 岛屿|3D 섬
+Start|Начало|开始|시작
+Latest|Сейчас|最新|최근
+Peak|Максимум|峰值|최대
+Rival|Соперник|对手|상대
+$ people|Человек — $|$ 人|$명
+$ founders|Основатели — $|初始人口 $ 人|초기 인원 $명
+$ samples|Замеров — $|$ 次采样|표본 $개
+$ yr|$ г.|$ 年|$년
+1 year|1 год|1 年|1년
+$ years|$ лет|$ 年|$년
+Trend from start to latest observation. Maximum $.|Динамика с начала наблюдений. Максимум $.|从开始到最近观测的趋势。最大值为 $。|시작부터 최근 관측까지의 변화. 최대 $.
+Two travelers look across a valley toward a riverside camp at sunset|Два путника смотрят через долину на стоянку у реки на закате|夕阳下两位旅人眺望河谷对岸的营地|해질 무렵 계곡 너머 강가 야영지를 바라보는 두 여행자
+A hunting party|Группа охотников|狩猎队|사냥 무리
+A settlement|Поселение|聚落|정착지
+Choosing terrain|Выбор местности|选择地形|지형 선택
+Camp with shelters and a fire|Стоянка с укрытиями и костром|有棚屋和篝火的营地|거처와 모닥불이 있는 야영지
+Please try again.|Повторите попытку.|请重试。|다시 시도하세요.
+Check the settings and try again.|Проверьте параметры и повторите попытку.|请检查设置后重试。|설정을 확인하고 다시 시도하세요.
+Choose a short world name.|Выберите короткое название мира.|请选择简短的世界名称。|세계 이름을 짧게 입력하세요.
+Bot matches require six camps and exactly 72 people.|Для матча с ботом нужны шесть стоянок и ровно 72 человека.|与机器人对战需要 6 个营地和正好 72 人。|봇 대결에는 야영지 6개와 정확히 72명이 필요합니다.
+Please try again later.|Повторите попытку позже.|请稍后重试。|나중에 다시 시도하세요.
+Too many attempts. Please wait a few minutes.|Слишком много попыток. Подождите несколько минут.|尝试次数过多。请等待几分钟。|시도 횟수가 너무 많습니다. 잠시 기다리세요.
+Please log in.|Войдите в аккаунт.|请登录。|로그인하세요.
+Use 3–24 letters, numbers, dashes or underscores. Start with a letter.|Используйте 3–24 латинские буквы, цифры, дефисы или подчёркивания. Начните с буквы.|请用 3–24 个英文字母、数字、连字符或下划线，以字母开头。|영문자, 숫자, 하이픈, 밑줄을 3~24자로 입력하고 영문자로 시작하세요.
+Use a passphrase of 15 to 128 characters.|Пароль должен содержать от 15 до 128 символов.|密码应为 15 至 128 个字符。|암호는 15~128자로 입력하세요.
+Please try again shortly.|Повторите попытку через минуту.|请稍后重试。|잠시 후 다시 시도하세요.
+Unable to register. Try a different handle.|Регистрация не удалась. Попробуйте другой псевдоним.|无法注册，请换个昵称。|가입할 수 없습니다. 다른 닉네임을 사용하세요.
+Check your handle and passphrase.|Проверьте псевдоним и пароль.|请检查昵称和密码。|닉네임과 암호를 확인하세요.
+Please log in again.|Войдите ещё раз.|请重新登录。|다시 로그인하세요.
+Please log in to continue.|Войдите, чтобы продолжить.|请先登录。|계속하려면 로그인하세요.
+Each account can keep 12 worlds and run three at once.|В аккаунте можно хранить 12 миров и запускать три одновременно.|每个账户可保存 12 个世界，同时运行 3 个。|계정마다 세계를 12개 저장하고 3개를 동시에 실행할 수 있습니다.
+Queue full. Try again later.|Очередь заполнена. Повторите попытку позже.|队列已满，请稍后重试。|대기열이 가득 찼습니다. 나중에 다시 시도하세요.
+World not found.|Мир не найден.|未找到世界。|세계를 찾을 수 없습니다.
+Snapshot unavailable.|Сохранение недоступно.|存档不可用。|저장 지점을 사용할 수 없습니다.
+Refresh this world to see its current status.|Обновите страницу, чтобы увидеть текущее состояние мира.|刷新页面以查看世界的当前状态。|새로고침해 세계의 현재 상태를 확인하세요.
+Pause another world before resuming.|Чтобы продолжить, приостановите другой мир.|请先暂停另一个世界再继续。|계속하려면 다른 세계를 일시 정지하세요.
+Check the site address and try again.|Проверьте адрес сайта и повторите попытку.|请检查网址后重试。|사이트 주소를 확인하고 다시 시도하세요.
+Page not found.|Страница не найдена.|找不到页面。|페이지를 찾을 수 없습니다.
+Unable to complete the request.|Не удалось выполнить запрос.|无法完成请求。|요청을 완료할 수 없습니다.
+Failed to fetch|Ошибка соединения|连接失败|연결 실패
+Refresh the 3D copy to change the language? Unsaved changes in this copy will be lost.|Обновить 3D-копию для смены языка? Несохранённые изменения в копии будут потеряны.|要刷新 3D 副本以切换语言吗？该副本中未保存的更改将丢失。|언어를 바꾸려면 3D 사본을 새로고침할까요? 사본에 저장하지 않은 변경 사항이 사라집니다.`
+
+export const languages = { en: 'English', ru: 'Русский', zh: '简体中文', ko: '한국어' }
+const keys = Object.keys(languages)
+const phrases = new Map()
+for (const row of vocabulary.split('\n')) {
+  const cols = row.split('|')
+  if (cols.length !== keys.length || cols.some((s) => !s) || phrases.has(cols[0]))
+    throw new Error('Bad locale entry: ' + cols[0])
+  phrases.set(cols[0], cols)
+}
+
+const preference = 'evosim-language'
+export let language = 'en'
+try {
+  const saved = localStorage.getItem(preference)
+  if (keys.includes(saved)) language = saved
+} catch {}
+export function choose(value) {
+  if (!keys.includes(value)) return false
+  language = value
+  try {
+    localStorage.setItem(preference, value)
+  } catch {}
+  return true
+}
+function line(text) {
+  const direct = phrases.get(text)?.[keys.indexOf(language)]
+  if (direct) return direct
+  if (text.includes(' · ')) return text.split(' · ').map(line).join(' · ')
+  if (text.includes(' / ') && !text.endsWith(' founders'))
+    return text.split(' / ').map(line).join(' / ')
+  const prefix = text.match(/^(0\d |＋ |\/ )(.+)/)
+  if (prefix) return prefix[1] + line(prefix[2])
+  if (text.endsWith(' →')) return line(text.slice(0, -2)) + ' →'
+  const numbered = text.match(/^(Group|Model|Seed|Peak) ([0-9a-f.]+)$/i)
+  if (numbered) return line(numbered[1]) + ' ' + numbered[2]
+  const count = text.match(/^([0-9.]+(?: \/ 72)?) (founders|years|yr|samples|people)$/)
+  if (count) return line('$ ' + count[2]).replace('$', count[1])
+  const trend = text.match(/^Trend from start to latest observation. Maximum (\d+)\.$/)
+  if (trend) return line('Trend from start to latest observation. Maximum $.').replace('$', trend[1])
+  return text
+}
+export function tr(value) {
+  if (language === 'en') return value
+  const clean = value.trim().replace(/\s+/g, ' ')
+  const replacement = line(clean)
+  return replacement === clean ? value : value.replace(value.trim(), () => replacement)
+}
+
+const originals = new WeakMap()
+export function localize(root) {
+  document.documentElement.lang = language === 'zh' ? 'zh-Hans' : language
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let text
+  while ((text = walker.nextNode())) {
+    if (!text.nodeValue.trim() || text.parentElement.closest('.handle,[translate=no],#language'))
+      continue
+    if (!originals.has(text)) originals.set(text, text.nodeValue)
+    text.nodeValue = tr(originals.get(text))
+  }
+  for (const element of root.querySelectorAll('[aria-label],[alt],[title]')) {
+    for (const name of ['aria-label', 'alt', 'title']) {
+      const attr = element.getAttributeNode(name)
+      if (!attr) continue
+      if (!originals.has(attr)) originals.set(attr, attr.value)
+      attr.value = tr(originals.get(attr))
+    }
+  }
+}
