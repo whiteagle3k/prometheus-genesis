@@ -7,7 +7,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(ancestry|atlas-data|demography|earth|encounters|field|harvest|innovation|island|mind|names|placement|predators|resources|scenarios|settlements|species|timeline|traits|world)\.js$/.test(
+    /^(ancestry|atlas-data|demography|earth|encounters|field|harvest|innovation|island|mind|names|placement|predators|resources|scenarios|settlements|species|timeline|traits|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -47,9 +47,24 @@ export function database(dir) {
   return db
 }
 
+// 0705c4b is the single compatible predecessor. Active worlds keep their
+// existing checkpoints. Persist the original release and the explicit rule
+// for queued worlds that still have to create their first season. The API
+// uses games.release for both resuming and opening a 3D copy.
+const beforePacks = 'b2340f9c71d9a0e6'
+function upgradePrePackWorlds(db) {
+  if (release === beforePacks) return
+  db.prepare(
+    `UPDATE games SET release=?,
+      config=json_set(config,'$.sourceRelease',release,'$.packs',json('false'))
+    WHERE release=? AND state IN ('running','paused')`,
+  ).run(release, beforePacks)
+}
+
 // One SQLite writer. Each worker turn advances one season in all lanes.
 // Pause, deletion and shutdown can only discard uncommitted calculations.
 export function scheduler(db, onCommit = () => {}) {
+  upgradePrePackWorlds(db)
   db.prepare(
     "UPDATE games SET state='archived' WHERE release<>? AND state IN ('running','paused')",
   ).run(release)

@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { application } from './server.mjs'
+import { database, release, scheduler } from './store.mjs'
 import { advance, snapshot } from './engine.mjs'
 import { create, tick, YEAR } from '../src/world.js'
 
@@ -75,6 +76,59 @@ test('A checkpoint resumed across seasons equals uninterrupted Genesis', () => {
   assert.ok(
     actual.replay.rules.demography && actual.replay.rules.trace && actual.replay.rules.innovation,
   )
+})
+
+test('Only the pre-pack release can continue with and without a first checkpoint', async () => {
+  const prior = 'b2340f9c71d9a0e6'
+  const db = database()
+  const solo = { ...config, mode: 'solo' }
+  const first = advance(solo)
+  const expected = snapshot(advance(solo, first.blob).blob)
+  const insert = db.prepare(`INSERT INTO games
+    (id,owner,title,config,state,elapsed,target,series,checkpoint,release,updated,created)
+    VALUES (?,1,'Test',?,?,?,?,?,?,?,0,0)`)
+  const game = (id) => db.prepare('SELECT * FROM games WHERE id=?').get(id)
+  let worker
+  try {
+    db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
+    const withSave = JSON.stringify([first.before, first.after])
+    insert.run('old', JSON.stringify(solo), 'running', 1, 2, withSave, first.blob, prior)
+    insert.run('queued', JSON.stringify(solo), 'paused', 0, 1, '[]', null, prior)
+    insert.run('unknown', JSON.stringify(solo), 'running', 0, 1, '[]', null, 'b2340f9c71d9a0e7')
+    insert.run('inactive', JSON.stringify(solo), 'archived', 1, 2, withSave, first.blob, prior)
+    worker = scheduler(db)
+    assert.equal(game('unknown').state, 'archived')
+    assert.equal(game('inactive').state, 'archived')
+    assert.equal(game('queued').state, 'paused')
+    assert.equal(game('queued').release, release)
+    assert.equal(game('old').release, release)
+    if (release !== prior) {
+      for (const id of ['old', 'queued']) {
+        assert.deepEqual(JSON.parse(game(id).config), { ...solo, sourceRelease: prior, packs: false })
+      }
+    }
+    await worker.close()
+    assert.equal(game('queued').checkpoint, null)
+    db.exec("UPDATE games SET state='running' WHERE id='queued'")
+    worker = scheduler(db)
+    for (let i = 0; i < 180 && ['old', 'queued'].some((id) => game(id).state === 'running'); i++)
+      await wait(100)
+    for (const id of ['old', 'queued']) {
+      const row = game(id)
+      assert.equal(row.state, 'finished')
+      assert.equal(JSON.parse(row.series).length, row.target + 1)
+      const restored = snapshot(row.checkpoint)
+      assert.equal('packs' in restored, false)
+      assert.equal('packs' in restored.replay.rules, false)
+      const compare = id === 'old' ? expected : snapshot(first.blob)
+      assert.deepEqual(restored.counts, compare.counts)
+      assert.equal(restored.seed, compare.seed)
+      assert.equal(restored.time, compare.time)
+    }
+  } finally {
+    await worker?.close()
+    db.close()
+  }
 })
 
 test('Isolated accounts, real background play, pause, restart, replay, logout and erasure', async () => {
