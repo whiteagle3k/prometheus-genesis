@@ -1,0 +1,97 @@
+import { chromium } from 'playwright-core'
+import { strict as assert } from 'node:assert'
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  args: ['--enable-unsafe-swiftshader', '--disable-background-networking'],
+})
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.setDefaultTimeout(7500)
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (e) => {
+    if (e.type() === 'error') errors.push(e.text())
+  })
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) errors.push('Unexpected request')
+  })
+  const act = (a) =>
+    page
+      .locator('[data-a="' + a + '"]')
+      .first()
+      .click()
+  const text = (s) => page.locator(s).first().innerText()
+  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await act('pause')
+  assert.equal(await text('#camp1 b'), '15')
+  await act('step')
+  assert.equal(await text('#calendar b'), '09:00')
+  await act('save')
+  const [download] = await Promise.all([page.waitForEvent('download'), act('export')])
+  const data = await download.createReadStream()
+  let parts = []
+  for await (const chunk of data) parts.push(chunk)
+  const snapshot = JSON.parse(Buffer.concat(parts).toString())
+  assert.equal(snapshot.people.length, 30)
+  assert.equal(snapshot.time, 9)
+  await act('store:1')
+  await page.locator('[data-a="load:1"]').waitFor()
+  await act('step')
+  assert.equal(await text('#calendar b'), '10:00')
+  await act('load:1')
+  await act('yes')
+  assert.equal(await text('#calendar b'), '09:00')
+  await act('camp:0')
+  assert.equal(await page.locator('.person').count(), 15)
+  await act('culture:1')
+  assert.ok((await text('aside')).includes('mineral techniques'.toUpperCase()))
+  await act('culture:0')
+  await act('person:7')
+  assert.match(await text('.profile'), /Erma/)
+  await act('tab:2')
+  assert.match(await text('aside'), /founders/)
+  await page.mouse.move(400, 310)
+  await page.mouse.wheel(0, -160)
+  await page.mouse.down()
+  await page.mouse.move(525, 390, { steps: 5 })
+  await page.mouse.up()
+  await page.keyboard.press('Escape')
+  await act('layer')
+  await page.locator('#ore1').waitFor()
+  await act('speed:0.25')
+  await act('speed:1000')
+  await page.waitForTimeout(1000)
+  await act('pause')
+  assert.notEqual((await text('#calendar b')) + (await text('#calendar span')), '09:00Year 1 · Day 1')
+  await act('people')
+  assert.equal(await page.locator('polyline').count(), 2)
+  await act('book')
+  await act('history:1')
+  assert.ok((await page.locator('aside .event').count()) >= 2)
+  await act('save')
+  await act('branch:1')
+  await act('yes')
+  await act('step')
+  assert.equal(await text('#calendar b'), '10:00')
+  await page.reload()
+  assert.equal(await text('#calendar b'), '10:00')
+  await act('save')
+  await act('load:1')
+  await act('yes')
+  assert.equal(await text('#calendar b'), '09:00')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(500)
+  const a = await page.locator('#camp0').boundingBox(),
+    b = await page.locator('#camp1').boundingBox()
+  assert.ok(a.y > b.y + b.height || a.x + a.width < b.x)
+  await act('camp:1')
+  await act('person:18')
+  assert.match(await text('.profile'), /Sonar/)
+  assert.deepEqual(errors, [])
+  console.log(
+    'Chrome passed: offline, clock, saves, restore, branch, selection, zoom, rotation, charts, vocabulary, mobile',
+  )
+} finally {
+  await browser.close()
+}

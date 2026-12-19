@@ -1,0 +1,541 @@
+import * as T from 'three'
+import { island } from './terrain.js'
+import { camps, clamp, sources, height, rand } from './island.js'
+import { age, season } from './world.js'
+const { cos, sin, PI } = Math
+export function view(canvas, onSelect, onPan) {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(36, 1, 0.15, 3600)
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+  })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  const hemi = new T.HemisphereLight(0xfff9ee, 0x93a39f, 1.7)
+  const sun = new T.DirectionalLight(0xffebce, 2.1)
+  sun.position.set(-92, 138, 68)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(2048, 2048)
+  Object.assign(sun.shadow.camera, {
+    left: -110,
+    right: 110,
+    top: 104,
+    bottom: -104,
+    near: 1,
+    far: 340,
+  })
+  sun.shadow.normalBias = 0.09
+  sun.shadow.bias = -0.0002
+  scene.add(hemi, sun)
+  const { ground, uniforms } = island(scene)
+  // Fade obstructing trees and shelters along the line of sight to a tracked person.
+  const tracking = { value: new T.Vector3() },
+    cut = { value: 0 }
+  scene.getObjectByName('Forest and camps').material.onBeforeCompile = (shader) => {
+    shader.uniforms.tracked = tracking
+    shader.uniforms.cut = cut
+    shader.vertexShader =
+      'varying vec3 surface;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n surface=position;',
+      )
+    shader.fragmentShader =
+      'varying vec3 surface;uniform vec3 tracked;uniform float cut;\n' +
+      shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        `
+   #include <clipping_planes_fragment>
+   if(cut>0.){
+    vec3 dir=normalize(cameraPosition-tracked);
+    float t=dot(surface-tracked,dir);
+    float radius=length(surface-tracked-t*dir);
+    if(t>.18 && radius<1.38 && mod(gl_FragCoord.x+gl_FragCoord.y,4.)>0.1)discard;
+   }`,
+      )
+  }
+  const material = new T.MeshLambertMaterial({ flatShading: true })
+  const glow = new T.MeshBasicMaterial()
+  const transform = new T.Object3D(),
+    tint = new T.Color()
+  const cube = new T.BoxGeometry(),
+    ball = new T.IcosahedronGeometry(0.5),
+    cone = new T.ConeGeometry(0.5, 1, 6)
+  const mesh = (g, count, mat = material) => {
+    const m = new T.InstancedMesh(g, mat, count)
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    m.frustumCulled = false
+    m.count = 0
+    scene.add(m)
+    return m
+  }
+  const body = mesh(cube, 6800),
+    round = mesh(ball, 4600),
+    light = mesh(ball, 350, glow),
+    point = mesh(cone, 600)
+  const smoke = mesh(
+    ball,
+    36,
+    new T.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),
+  )
+  const shadow = mesh(
+    new T.CircleGeometry(0.5, 10).rotateX(-PI / 2),
+    800,
+    new T.MeshBasicMaterial({ transparent: true, opacity: 0.27, depthWrite: false }),
+  )
+  const meshes = [body, round, light, point, smoke, shadow]
+  function put(m, x, y, z, w, h, d, c, a = 0, b = 0, f = 0) {
+    transform.position.set(x, y, z)
+    transform.rotation.set(b, a, f, 'YXZ')
+    transform.scale.set(w, h, d)
+    transform.updateMatrix()
+    m.setMatrixAt(m.count, transform.matrix)
+    m.setColorAt(m.count++, tint.set(c))
+  }
+  const ring = new T.Mesh(
+    new T.RingGeometry(0.72, 0.79, 48).rotateX(-PI / 2),
+    new T.MeshBasicMaterial({ color: 0xffdd89, depthTest: false, transparent: true, opacity: 0.95 }),
+  )
+  ring.renderOrder = 9
+  scene.add(ring)
+  const halos = []
+  const sprite = document.createElement('canvas')
+  sprite.width = sprite.height = 96
+  const ctx = sprite.getContext('2d'),
+    g = ctx.createRadialGradient(48, 48, 0, 48, 48, 48)
+  g.addColorStop(0, '#fff')
+  g.addColorStop(0.24, '#ffffff95')
+  g.addColorStop(1, '#ffffff00')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 96, 96)
+  const texture = new T.CanvasTexture(sprite)
+  for (let i = 0; i < 5; i++) {
+    const h = new T.Sprite(
+      new T.SpriteMaterial({
+        map: texture,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        color: i < 2 ? 0xff7c28 : 0xbb81ff,
+      }),
+    )
+    scene.add(h)
+    halos.push(h)
+  }
+  const prev = new WeakMap(),
+    screen = new T.Vector3(),
+    clickable = []
+  function before(w) {
+    for (const p of [...w.people, ...w.animals]) if (!p.died) prev.set(p, [p.x, p.z])
+  }
+  function position(p, t) {
+    const b = prev.get(p)
+    let x = b ? b[0] + (p.x - b[0]) * t : p.x
+    let z = b ? b[1] + (p.z - b[1]) * t : p.z
+    // Camp interiors are abstract cells. Draw occupants around the fire and shelters.
+    for (const c of camps) {
+      if (Math.abs(x - c.x) > 8 || Math.abs(z - c.z) > 8) continue
+      for (let j = -1; j < 4; j++) {
+        const a = (j * 2 * PI) / 5 + 1.18
+        const u = c.x + (j < 0 ? 0 : sin(a) * 5.05),
+          v = c.z + (j < 0 ? 0 : cos(a) * 4.7)
+        const d = Math.hypot(x - u, z - v),
+          r = j < 0 ? 1.54 : 1.75
+        if (d < r) {
+          const angle = d < 0.02 ? (p.id || 0) * 2.399 : Math.atan2(x - u, z - v)
+          x = u + sin(angle) * r
+          z = v + cos(angle) * r
+        }
+      }
+    }
+    return [x, z, b ? Math.min(1, Math.hypot(b[0] - p.x, b[1] - p.z)) : 0]
+  }
+  function project(x, y, z) {
+    screen.set(x, y, z).project(camera)
+    return [
+      ((1 + screen.x) * innerWidth) / 2,
+      ((1 - screen.y) * innerHeight) / 2,
+      screen.z < 1 && screen.z > 0,
+    ]
+  }
+  function model(x, y, z, a, k) {
+    const s = sin(a) * k,
+      c = cos(a) * k
+    return (m, u, v, f, w, h, d, col, tilt = 0, roll = 0) =>
+      put(m, x + u * c + f * s, y + v * k, z - u * s + f * c, w * k, h * k, d * k, col, a, tilt, roll)
+  }
+  function human(p, w, t, select) {
+    const [x, z, v] = position(p, t),
+      y = height(x, z) + 0.035
+    const k = 0.48 + 0.61 * clamp(age(w, p) / 16),
+      step = sin(t * PI * 4) * v
+    const skin = [0xb96d40, 0xcd8758, 0x9b5938, 0xd18c60][p.id % 4],
+      hair = [0x261815, 0x4b2b1d, 0x38211c][p.id % 3]
+    const coat = p.tribe ? 0x296863 : 0xa34625,
+      band = p.tribe ? 0x6ae8da : 0xffb33e
+    const base = model(x, y, z, p.angle, k)
+    const resting = p.action === 'sleep' && v < 0.05
+    const part = resting
+      ? (m, u, h, f, w, l, d, c, tilt = 0, roll = 0) => {
+          if (m === shadow) base(m, u, h, f, w, l, 2, c)
+          else base(m, u, 0.34 - f, h - 0.85, w, l, d, c, PI / 2 + tilt, roll)
+        }
+      : base
+    part(shadow, 0, 0.03, 0, 1.04, 1, 0.73, 0x251915)
+    const [sx, sy, visible] = project(x, y + k, z)
+    if (visible) clickable.push([sx, sy, p.id])
+    if (select) {
+      ring.position.set(x, y + 0.045, z)
+      ring.visible = true
+    }
+    if (distance > 75 && !select) {
+      part(body, 0, 0.42, 0, 0.41, 0.78, 0.28, 0x523726)
+      part(round, 0, 0.93, 0, 0.81, 0.94, 0.66, coat)
+      part(round, 0, 1.51, 0, 0.57, 0.65, 0.56, hair)
+      part(body, 0, 1.52, 0, 0.58, 0.13, 0.58, band)
+      return
+    }
+    for (const j of [-1, 1]) {
+      part(body, 0.14 * j, 0.4, step * j * 0.14, 0.19, 0.68, 0.22, skin, step * j * 0.43)
+      part(body, 0.14 * j, 0.11, 0.08 + step * j * 0.25, 0.22, 0.23, 0.33, 0x513020)
+      part(body, 0.34 * j, 0.98, -step * j * 0.1, 0.17, 0.57, 0.17, skin, -step * j * 0.45, -j * 0.14)
+    }
+    part(round, 0, 0.98, 0, 0.83, 0.94, 0.62, coat)
+    part(point, 0, 0.77, 0, 0.85, 0.82, 0.74, 0x79502f)
+    part(body, 0, 0.85, 0, 0.62, 0.105, 0.48, band)
+    part(round, 0, 1.26, 0, 0.91, 0.39, 0.61, 0xaf794a)
+    part(round, 0, 1.54, 0, 0.59, 0.65, 0.57, skin)
+    part(round, 0, 1.71, -0.045, 0.65, 0.49, 0.59, hair)
+    part(body, 0, 1.61, 0.012, 0.56, 0.076, 0.55, band)
+    if (p.sex) part(round, 0, 1.46, -0.21, 0.58, 0.65, 0.29, hair)
+    else if (age(w, p) > 17) part(round, 0, 1.36, 0.127, 0.48, 0.36, 0.38, hair)
+    for (const j of [-1, 1]) part(body, 0.112 * j, 1.53, 0.252, 0.058, 0.06, 0.044, 0x241815)
+    if (age(w, p) >= 12 && p.skills.spear > 0.08 && !p.load && !resting) {
+      const tilt = p.action === 'hunt' ? 0.85 + 0.38 * sin(t * PI) : 0.16
+      part(body, 0.44, 1.09, 0.21, 0.05, 2.23, 0.05, 0x673e24, tilt)
+      part(
+        point,
+        0.44,
+        1.09 + 1.24 * cos(tilt),
+        0.21 + 1.24 * sin(tilt),
+        0.17,
+        0.39,
+        0.16,
+        0xcacccd,
+        tilt,
+      )
+    }
+    if (p.lit > w.time || p.ember)
+      part(light, 0.48, 1.05, 0, 0.33, 0.4, 0.33, p.ember ? 0xff8024 : 0xfedfff)
+    if (p.load) part(round, 0, 0.97, -0.36, 0.56, 0.62, 0.41, p.load < 0 ? 0x537993 : 0xc58542)
+  }
+  function animal(a, t) {
+    if (a.dead) return
+    const [x, z, v] = position(a, t),
+      k = a.kind
+    const size = [1.14, 1, 0.46, 1.42, 0.84, 1.32, 0.67, 0.87][k],
+      step = sin(4 * PI * t) * v
+    const part = model(x, height(x, z), z, a.angle, size)
+    const fur = [0xb56733, 0x694335, 0xd4b797, 0x583322, 0xe5d6b3, 0x805337, 0xe47629, 0x72787a][k]
+    part(shadow, 0, 0.04, 0, 1.11, 1, 1.91, 0x251915)
+    part(round, 0, 0.82, 0, 0.84, 0.83, 1.55, fur)
+    const neck = k === 0 || k === 5
+    part(round, 0, neck ? 1.19 : 0.93, 0.61, 0.57, neck ? 1.03 : 0.7, 0.68, fur, 0.32)
+    part(round, 0, neck ? 1.64 : 1.04, 0.93, 0.54, 0.53, 0.74, fur)
+    if (distance > 87) return
+    part(round, 0, neck ? 1.57 : 1, 1.2, 0.29, 0.26, 0.28, 0x3e291b)
+    for (const j of [-1, 1]) {
+      for (const f of [-1, 1])
+        part(body, j * 0.205, 0.36, f * 0.42, 0.14, 0.72, 0.16, 0x473325, step * j * f * 0.45)
+      part(
+        point,
+        j * 0.16,
+        neck ? 1.93 : 1.32,
+        0.79,
+        0.18,
+        k === 2 ? 0.73 : 0.3,
+        0.27,
+        fur,
+        0,
+        -j * 0.38,
+      )
+      if (neck) {
+        part(body, j * 0.32, 2.1, 0.81, 0.065, 0.69, 0.07, 0xe8c898, 0, -j * 0.57)
+        part(body, j * 0.31, 2.29, 0.81, 0.055, 0.33, 0.06, 0xe8c898, 0, j * 0.06)
+      }
+    }
+  }
+  const random = { seed: 876 }
+  const drops = Array.from({ length: 450 }, () => [
+    rand(random) * 174 - 87,
+    rand(random) * 124 - 62,
+    rand(random) * 30,
+  ])
+  let tx = 0,
+    tz = 4,
+    x = 0,
+    z = 4,
+    y = 0,
+    angle = 0,
+    pitch = 0.79,
+    aimAngle = 0,
+    aimPitch = 0.79,
+    zoom = 148,
+    distance = 148,
+    following = null
+  const overview = () => Math.max(235, (375 * innerHeight) / innerWidth)
+  function home() {
+    following = null
+    tx = 0
+    tz = 4
+    zoom = overview()
+    aimPitch = 0.79
+    aimAngle = 0
+  }
+  function resize() {
+    camera.aspect = innerWidth / innerHeight
+    camera.updateProjectionMatrix()
+    renderer.setPixelRatio(Math.min(1.7, devicePixelRatio))
+    renderer.setSize(innerWidth, innerHeight, false)
+    if (zoom > 110) zoom = distance = overview()
+  }
+  resize()
+  home()
+  distance = zoom
+  addEventListener('resize', resize)
+  function focus(p, follow = false) {
+    tx = p.x
+    tz = p.z
+    zoom = follow ? 12 : 32
+    aimPitch = follow ? 0.47 : 0.74
+    following = follow ? p.id : null
+  }
+  function scale(f) {
+    zoom = clamp(zoom * f, 5.3, overview() * 1.34)
+  }
+  let drag,
+    pointers = new Map(),
+    pinch
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId, e)
+    drag = { x: e.clientX, y: e.clientY, moved: false, rotate: e.button === 2 || e.shiftKey }
+  }
+  canvas.oncontextmenu = (e) => e.preventDefault()
+  canvas.onpointermove = (e) => {
+    if (!pointers.has(e.pointerId)) return
+    pointers.set(e.pointerId, e)
+    if (pointers.size === 2) {
+      const [a, b] = pointers.values(),
+        d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+      if (pinch && d) scale(pinch / d)
+      pinch = d
+      drag.moved = true
+      return
+    }
+    if (!drag) return
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) < 3) return
+    drag.moved = true
+    drag.x = e.clientX
+    drag.y = e.clientY
+    if (drag.rotate || following != null) {
+      aimAngle -= dx * 0.006
+      aimPitch = clamp(aimPitch + dy * 0.005, 0.26, 1.47)
+    } else {
+      const f = (0.64 * distance) / innerHeight
+      tx = clamp(tx - f * (dx * cos(angle) + (dy * sin(angle)) / sin(pitch)), -92, 92)
+      tz = clamp(tz - f * (-dx * sin(angle) + (dy * cos(angle)) / sin(pitch)), -69, 69)
+      onPan()
+    }
+  }
+  canvas.onpointerup = (e) => {
+    pointers.delete(e.pointerId)
+    pinch = null
+    if (drag && !drag.moved && !drag.rotate) {
+      let best = Math.max(10, (innerHeight / distance) * 0.93),
+        pick
+      for (const [a, b, id] of clickable) {
+        const d = Math.hypot(a - e.clientX, b - e.clientY)
+        if (d < best) {
+          best = d
+          pick = id
+        }
+      }
+      if (pick != null) onSelect(pick)
+    }
+    drag = null
+  }
+  canvas.onpointercancel = () => {
+    drag = null
+    pointers.clear()
+    pinch = null
+  }
+  canvas.onwheel = (e) => {
+    e.preventDefault()
+    scale(Math.exp(clamp(e.deltaY * 0.00155, -0.32, 0.32)))
+  }
+  canvas.ondblclick = (e) => {
+    if (following != null) return
+    const ray = new T.Raycaster()
+    ray.setFromCamera(
+      new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2),
+      camera,
+    )
+    const hit = ray.intersectObject(ground)[0]
+    if (hit) {
+      tx = hit.point.x
+      tz = hit.point.z
+      scale(0.52)
+    }
+  }
+  function draw(w, t, dt, clock, selected, offset, offsetY) {
+    const a = 1 - Math.exp(-dt * 6.8),
+      follow = w.people[following]
+    if (follow) [tx, tz] = position(follow, t)
+    cut.value = follow && distance < 38 ? 1 : 0
+    if (follow) tracking.value.set(tx, height(tx, tz) + 1, tz)
+    x += (tx - x) * a
+    z += (tz - z) * a
+    angle += (aimAngle - angle) * a
+    pitch += (aimPitch - pitch) * a
+    distance += (zoom - distance) * a
+    y += ((Math.max(0, height(x, z)) + 0.89) * clamp((115 - distance) / 74) - y) * a
+    camera.position.set(
+      x + sin(angle) * cos(pitch) * distance,
+      y + sin(pitch) * distance,
+      z + cos(angle) * cos(pitch) * distance,
+    )
+    camera.lookAt(x, y, z)
+    if (offset || offsetY)
+      camera.setViewOffset(innerWidth, innerHeight, offset, offsetY, innerWidth, innerHeight)
+    else if (camera.view?.enabled) camera.clearViewOffset()
+    camera.updateMatrixWorld()
+    const day = clamp((sin(((((w.time + t) % 24) - 6) * PI) / 12) + 0.19) * 1.8)
+    const rain = w.weather
+    uniforms.time.value = clock
+    uniforms.day.value = day * (rain ? 0.8 : 1)
+    hemi.intensity = 1.03 + 0.76 * day
+    hemi.color.set(0x9ab8ff).lerp(tint.set(rain ? 0xd4dce6 : 0xfff9ee), day)
+    sun.intensity = 0.23 + day * (rain ? 0.9 : 2.08)
+    sun.color.set(0x9ebaff).lerp(tint.set(0xffebce), day)
+    ground.material.color.set([0xffffff, 0xfffaeb, 0xffde9d, 0xd4e7ef][season(w)])
+    for (const m of meshes) m.count = 0
+    clickable.length = 0
+    ring.visible = false
+    for (const [i, p] of [...camps, ...sources].entries()) {
+      const h = height(p.x, p.z)
+      const halo = halos[i]
+      halo.position.set(p.x, h + 1.5, p.z)
+      halo.scale.setScalar(5 + 0.37 * sin(clock * 2))
+      halo.visible = i > 1 || w.tribes[i].fire > 0
+      if (i > 1) halo.scale.setScalar(1 + 4 * w.charge[i - 2] + (w.time - w.pulse[i - 2] < 2 ? 5 : 0))
+      if (i < 2 && halo.visible) {
+        for (let j = 0; j < 6; j++) {
+          const u = clock * 3 + j
+          put(
+            light,
+            p.x + 0.32 * cos(u),
+            h + 0.57,
+            p.z + 0.3 * sin(u),
+            0.64,
+            1.27 + 0.66 * cos(j + clock * 5),
+            0.67,
+            j % 2 ? 0xff571a : 0xffdd52,
+          )
+        }
+        for (let j = 0; j < 12; j++) {
+          const v = (j + clock * 1.6) % 12,
+            d = 0.47 + 0.12 * v
+          put(
+            smoke,
+            p.x + v * v * 0.024 + sin(v) * 0.2,
+            h + 1.26 + v * 0.49,
+            p.z + 0.22 * cos(v),
+            d,
+            d,
+            d,
+            0xf5ebd7,
+          )
+        }
+      } else if (i > 1) {
+        for (let j = -1; j < 2; j++)
+          put(
+            light,
+            p.x + j * 0.57,
+            h + 1 - Math.abs(j) * 0.42,
+            p.z,
+            0.83,
+            2.6 - Math.abs(j),
+            0.84,
+            j ? 0xb173ee : 0xe9bbff,
+            0,
+            0,
+            -j * 0.36,
+          )
+        for (let j = 0; j < 9; j++)
+          put(
+            light,
+            p.x + 1.15 * cos(j + clock),
+            h + ((j + clock) % 3),
+            p.z + 1.15 * sin(j + clock),
+            0.11,
+            0.16,
+            0.11,
+            0xf6e6ff,
+          )
+      }
+    }
+    if (rain)
+      for (const [u, v, h] of drops)
+        put(body, u, (h + 300 - ((clock * 15) % 30)) % 30, v, 0.022, 0.59, 0.022, 0xdde8f7, 0, 0, 0.19)
+    for (const g of w.groves) {
+      const h = height(g.x, g.z)
+      put(round, g.x, h + 0.22, g.z, 1.21, 0.91, 1.14, 0x477f35)
+      if (g.amount >= 1)
+        for (let i = 0; i < 3; i++)
+          put(
+            round,
+            g.x + 0.37 * cos(i * 2),
+            h + 0.51,
+            g.z + 0.37 * sin(i * 2),
+            0.23,
+            0.26,
+            0.23,
+            [0xb63126, 0xffb643, 0x793655][g.kind % 3],
+          )
+    }
+    for (const p of w.people) if (!p.died) human(p, w, t, selected === p.id)
+    for (const b of w.animals) animal(b, t)
+    for (const m of meshes) {
+      m.instanceMatrix.needsUpdate = true
+      if (m.instanceColor) m.instanceColor.needsUpdate = true
+    }
+    renderer.render(scene, camera)
+  }
+  return {
+    draw,
+    project,
+    focus,
+    home,
+    scale,
+    before,
+    get distance() {
+      return distance
+    },
+    get angle() {
+      return angle
+    },
+    north() {
+      aimAngle = 0
+    },
+    release() {
+      following = null
+    },
+  }
+}

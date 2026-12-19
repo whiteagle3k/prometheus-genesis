@@ -1,0 +1,68 @@
+import { clamp, rand } from './island.js'
+// Portable subset of Prometheus core/affect/mood_state.py. One simulation hour per tick.
+export function mood(p) {
+  const m = p.mood
+  m.valence = clamp(m.valence * 0.95 + (p.hp < 60 ? -0.03 : 0), -1, 1)
+  for (const [key, base] of [
+    ['arousal', 0.5],
+    ['focus', 0.5],
+    ['cognitive_noise', 0.3],
+    ['confidence', 0.7],
+  ])
+    m[key] = clamp(base + (m[key] - base) * 0.9)
+  m.arousal = clamp(m.arousal + (p.hunger > 75 ? 0.08 : 0))
+  m.focus = clamp(m.focus - (p.energy < 30 ? 0.04 : 0))
+}
+export function remember(w, p, text, v = 0) {
+  p.memory.unshift({ at: w.time, text })
+  p.memory.length = Math.min(8, p.memory.length)
+  p.mood.valence = clamp(p.mood.valence + v, -1, 1)
+  p.mood.confidence = clamp(p.mood.confidence + v * 0.45)
+}
+// IntentionEngine's focus selection on bounded actions. Keep a little inertia.
+export function decide(w, p, options) {
+  const m = p.mood
+  let best = -Infinity,
+    chosen
+  for (const option of options) {
+    let [goal, score] = option
+    if (goal === 'hunt' || goal === 'study') score *= 0.45 + 0.5 * m.confidence + 0.4 * m.focus
+    if (goal === 'eat' || goal === 'drink') score *= 0.85 + 0.3 * m.arousal
+    if (goal === p.action) score += 0.16
+    score += rand(w) * (0.13 + 0.28 * m.cognitive_noise)
+    if (score > best) {
+      best = score
+      chosen = option
+    }
+  }
+  p.action = chosen[0]
+  p.reason = chosen[2]
+  return chosen[3]
+}
+const syllables = 'ka ru shi va um to e ni li ma ar ha u yo ta sa'.split(' ')
+const sound = (w) => syllables[Math.floor(rand(w) * syllables.length)]
+export function speak(w, p, peer, context, log) {
+  // No globally assigned signal, dictionary or automatic sharing.
+  let word = p.words[context]
+  if (!word) {
+    if (rand(w) > 0.11 * p.genes.learn) return
+    const form = sound(w) + (rand(w) < 0.6 ? sound(w) : '')
+    word = p.words[context] = { form, count: 1 }
+    if (!w.firstSound[p.tribe]) {
+      log(w, p, 'First signal “' + form + '” at camp · ' + context, 'voice')
+      w.firstSound[p.tribe] = true
+    }
+    remember(w, p, 'New sound “' + form + '” · ' + context)
+  }
+  const heard = peer.words[context]
+  if (heard?.form === word.form) {
+    heard.count++
+    word.count++
+    peer.bonds[p.id] = Math.min(100, (peer.bonds[p.id] || 0) + 2)
+    if (context === 'prey' && p.patch) peer.patch = p.patch
+    if (context === 'stone' && p.site != null) peer.site = p.site
+  } else if (!heard || rand(w) < 0.45 / (1 + heard.count)) {
+    peer.words[context] = { form: word.form, count: 1 }
+    remember(w, peer, p.name + ' · “' + word.form + '” (' + context + ')', 0.04)
+  }
+}

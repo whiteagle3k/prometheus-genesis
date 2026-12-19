@@ -1,0 +1,64 @@
+# Genesis
+
+A small, observable world with two groups of hunter-gatherers. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
+
+[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Sample run](docs/experiment.md)
+
+![An island with two camps, a river and forested slopes](docs/island.jpg)
+
+## First observation
+
+Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, API key or internet connection is needed. The world runs while the tab is active.
+
+1. Choose **Homo sapiens** or **Neanderthals** on the island. Select a person from the list to follow them. Look at **Memory** and **Kinship** alongside their needs.
+2. Run at **25×** to follow a day or **1000×** to explore generations. Press **Space** to pause and **→** to advance one hour. The fastest rates depend on the machine. At **1×** an hour lasts three seconds. The year has 48 simulated days in four equal seasons.
+3. Return with **Esc**. Select a camp and open **Culture** to compare signals and techniques. The book opens the chronicle. **Milestones** preserves first occurrences by group even after recent events roll off.
+4. Save a snapshot, observe an outcome, then branch from the same snapshot. **Load** preserves the random sequence. **Branch** changes future random draws while retaining the past. Manual snapshots stay in their slots. The active world replaces the autosave.
+
+Scroll or pinch to zoom. Drag to pan. Double-click terrain to approach it. Right-drag or Shift-drag to orbit. While following a person, ordinary dragging also orbits. The compass resets north. The layers button shows the energy at mineral deposits.
+
+### Local data
+
+The browser stores one autosave and three manual snapshots. IndexedDB holds manual snapshots when available. Autosave uses local storage every 30 seconds during play and on page exit. Browser policies, private mode, storage limits and moving the HTML file can affect availability. Save before closing. JSON export is for analysis. Reloading an exported file in the UI is outside this version.
+
+## What the simulation models
+
+- Each person has their own physiology, mood, small episodic memory, bonds, learned skills and observations. A local utility function scores available actions with persistence and seeded variation. Hunger, danger, illness and confidence affect decisions. The groups use the same rules and starting trait distributions.
+- Hunting, foraging, shared supplies, care, limited knowledge of food patches, discovery, childbirth, inheritance and death interact with weather and seasons. Food spoils and fruit regrows. Animals move, reproduce and face predation. The scene uses a stylized scale. Camera distance has no effect on the simulation.
+- The model supplies **situations**, including water, prey and fire. People can invent one- or two-syllable signals in these situations. Nearby listeners can adopt a sound or retain a competing one. Agreement facilitates a joint hunt and can transmit a remembered location. Vocabulary can diverge or disappear. This is a model of conventions with a finite set of meanings, without syntax or full language acquisition.
+- Three fictional mineral types accumulate light energy during daylight. Rain reduces charging. Impact, friction or water can trigger a discharge when the corresponding material has sufficient stored energy. The effects change hearth life, visibility or cold exposure. Discovery and transmission are separate from physical activation. The layers overlay belongs to the observer.
+- One hour is one decision step. Motion is interpolated. The chronicle retains 160 recent events, the population plot up to 240 annual records, and each individual eight recent memories. Family records persist after death.
+
+## Evidence and assumptions
+
+The setting draws on technology around **75,000 years ago**. The [Smithsonian overview of Middle Stone Age tools](https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools) describes the range of toolkits, and its [Neanderthal profile](https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis) discusses fire, shelter, plant foods and spear hunting. The two labels identify populations on a fictional island. No particular archaeological site is reconstructed.
+
+The starting size of 15 is a scenario choice motivated by [evidence from Chagyrskaya Cave](https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x). A single community cannot establish a universal band size. [Ethnographic work on sharing and mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/) informs questions about local cooperation. Present-day groups have their own histories. Their practices cannot be directly projected onto the Paleolithic.
+
+[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, fictional minerals, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. The two camps have fixed locations, simplified kinship and shared access to stores. Long-term population growth slows according to a programmed density penalty. The model has no calibration against historical census data. Numerical results describe this implementation only.
+
+## Development
+
+The standalone extension contains its own simulation and a procedural Three.js scene. The lightweight entity design adapts Prometheus mood decay and intention selection for an hourly clock. The browser does not initialize Python BaseEntity, a conversational model, paid services or persistent Prometheus memory.
+
+With Node.js 20 and npm, run the following in this directory.
+
+```sh
+npm ci
+npm test
+npm run build
+npm run test:browser
+node run.mjs 10 731
+```
+
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default.
+
+From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
+
+```sh
+python -B -m extensions.genesis.observer world.json
+```
+
+The bridge maps each living person to an in-memory Prometheus MoodState, GoalManager and active Goal, with separate recent memories. The reported priority summarizes physiological urgency at export. Timestamps use an artificial epoch. No bot or product service needs to run.
+
+Three.js is distributed under its [MIT license](THREE-LICENSE.txt).

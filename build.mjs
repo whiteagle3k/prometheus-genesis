@@ -1,0 +1,16 @@
+import { build } from 'esbuild'
+import { readFileSync as read, writeFileSync } from 'node:fs'
+const js = (
+  await build({
+    entryPoints: ['src/app.js'],
+    bundle: true,
+    format: 'iife',
+    minify: true,
+    write: false,
+    target: 'es2021',
+  })
+).outputFiles[0].text
+const html = read('src/index.html', 'utf8')
+  .replace('/*CSS*/', () => read('src/style.css', 'utf8'))
+  .replace('/*JS*/', () => js.replace(/<\/script/gi, '<\\/script'))
+writeFileSync('Genesis.html', html + '\n<!--\n' + read('THREE-LICENSE.txt','utf8') + '\n-->\n')
