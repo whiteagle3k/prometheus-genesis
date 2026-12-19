@@ -51,6 +51,12 @@ The earlier rule required more than 22 prey per wolf to permit breeding and trea
 
 More productive prey populations extended median persistence but only one population survived the 50-year check. Seed 601 even lost its wolves earlier. A final group of eight in one trial is insufficient evidence of stability. We still need to distinguish loss of potential mates from poor hunting and measure how much usable food is accessible within a territory.
 
+## When did breeding become impossible?
+
+The [daily census](pack-bottlenecks.ndjson) includes pups as prospective partners, ignores distance and condition, and waits for pending pregnancies to resolve. Across 27 pack runs, 26 populations disappeared. In 15 of those runs both sexes remained but every potential pair was blocked by the sibling or parent–offspring rule. In eight runs only one sex remained in a group of at least two, two had a lone survivor and one lost all remaining animals together. Some populations died within a few days of this observation.
+
+On seed 307 without people, 12 wolves and 158 potential prey remained at year 12.39. The last wolf died at year 22.18. We branched each of the 15 close-kin cases at the first day of that constraint. [One copy](kinship-control.ndjson) lifted the wolf mating veto from that day onward with no added genetic cost. Partner searches during dispersal still avoided close kin. Seven branches produced new pups. Only two branches lasted longer, five lost their last wolf sooner and eight ended at the same time. None persisted to the time limit. This extreme sensitivity test leaves the playable rules unchanged. In a [Scandinavian field study](https://www.oulu.fi/genet/PopGen/Liberg_et_al_2005.pdf#page=3), stronger inbreeding was associated with fewer pups surviving to winter.
+
 ## Why these rules?
 
 - **Families and dispersal.** [Mech's field study](https://pubs.usgs.gov/publication/1001725) describes free-living packs as families. In [Denali](https://www.prughlab.com/s/Borg-et-al-j-anim-ecol-2015-breeder-loss.pdf#page=1), a breeder loss preceded 77% of observed pack dissolutions. That percentage uses dissolved packs as the denominator. [Dispersal varies with individual and environmental conditions](https://pubmed.ncbi.nlm.nih.gov/34664396/). The simulation starts with two groups of four unrelated adults. It allows one breeding pair per group in a season, tracks partners and allows offspring to travel between groups. This simplifies multiple breeders, the establishment of new territories and replacement of a lost breeder.
@@ -76,4 +82,12 @@ do
 done
 cat "$WORK/legacy.ndjson" "$WORK/packs.ndjson" "$WORK/prey-capacity.ndjson" "$WORK/inhabited.ndjson" "$WORK/no-wolves.ndjson" > docs/wolf-trials.ndjson
 node experiments/competition.mjs
+for script in pack-bottlenecks kinship-control
+do
+  for mode in packs inhabited prey-capacity
+  do
+    node "experiments/$script.mjs" "$mode" > "$WORK/$mode.ndjson"
+  done
+  cat "$WORK/packs.ndjson" "$WORK/inhabited.ndjson" "$WORK/prey-capacity.ndjson" > "docs/$script.ndjson"
+done
 ```

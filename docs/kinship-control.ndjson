@@ -1,0 +1,15 @@
+{"mode":"packs","seed":331,"elapsedHours":16000,"deadline":57600,"original":{"extinctHour":16048,"additionalPups":0,"remaining":0},"control":{"extinctHour":16048,"additionalPups":0,"remaining":0}}
+{"mode":"packs","seed":19,"elapsedHours":19936,"deadline":57600,"original":{"extinctHour":20008,"additionalPups":0,"remaining":0},"control":{"extinctHour":20008,"additionalPups":0,"remaining":0}}
+{"mode":"packs","seed":83,"elapsedHours":16792,"deadline":57600,"original":{"extinctHour":16816,"additionalPups":0,"remaining":0},"control":{"extinctHour":16816,"additionalPups":0,"remaining":0}}
+{"mode":"packs","seed":157,"elapsedHours":12616,"deadline":57600,"original":{"extinctHour":18256,"additionalPups":0,"remaining":0},"control":{"extinctHour":18160,"additionalPups":15,"remaining":0}}
+{"mode":"packs","seed":307,"elapsedHours":14272,"deadline":57600,"original":{"extinctHour":25552,"additionalPups":0,"remaining":0},"control":{"extinctHour":20848,"additionalPups":12,"remaining":0}}
+{"mode":"packs","seed":601,"elapsedHours":8488,"deadline":57600,"original":{"extinctHour":20488,"additionalPups":0,"remaining":0},"control":{"extinctHour":19432,"additionalPups":23,"remaining":0}}
+{"mode":"inhabited","seed":331,"elapsedHours":9064,"deadline":28800,"original":{"extinctHour":23752,"additionalPups":0,"remaining":0},"control":{"extinctHour":25312,"additionalPups":17,"remaining":0}}
+{"mode":"inhabited","seed":41,"elapsedHours":6976,"deadline":28800,"original":{"extinctHour":7072,"additionalPups":0,"remaining":0},"control":{"extinctHour":7072,"additionalPups":0,"remaining":0}}
+{"mode":"inhabited","seed":307,"elapsedHours":10048,"deadline":28800,"original":{"extinctHour":16984,"additionalPups":0,"remaining":0},"control":{"extinctHour":14608,"additionalPups":17,"remaining":0}}
+{"mode":"inhabited","seed":601,"elapsedHours":16432,"deadline":28800,"original":{"extinctHour":21256,"additionalPups":0,"remaining":0},"control":{"extinctHour":21256,"additionalPups":0,"remaining":0}}
+{"mode":"prey-capacity","seed":731,"elapsedHours":45448,"deadline":57600,"original":{"extinctHour":45904,"additionalPups":0,"remaining":0},"control":{"extinctHour":45904,"additionalPups":0,"remaining":0}}
+{"mode":"prey-capacity","seed":6908,"elapsedHours":11128,"deadline":57600,"original":{"extinctHour":20440,"additionalPups":0,"remaining":0},"control":{"extinctHour":26728,"additionalPups":42,"remaining":0}}
+{"mode":"prey-capacity","seed":41,"elapsedHours":42712,"deadline":57600,"original":{"extinctHour":56200,"additionalPups":0,"remaining":0},"control":{"extinctHour":54592,"additionalPups":16,"remaining":0}}
+{"mode":"prey-capacity","seed":83,"elapsedHours":42040,"deadline":57600,"original":{"extinctHour":43456,"additionalPups":0,"remaining":0},"control":{"extinctHour":43456,"additionalPups":0,"remaining":0}}
+{"mode":"prey-capacity","seed":307,"elapsedHours":45472,"deadline":57600,"original":{"extinctHour":45496,"additionalPups":0,"remaining":0},"control":{"extinctHour":45496,"additionalPups":0,"remaining":0}}
