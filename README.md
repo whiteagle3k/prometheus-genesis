@@ -12,7 +12,7 @@ Six bands of hunter-gatherers share a river island. Follow a person, watch a con
 
 The setup wizard opens on the first visit. Use **Quick start** for the displayed configuration or **Choose camps → Review** to customize it. Open the mountain button or **World snapshots → New world wizard** later. The current simulation stops while you edit. Cancelling leaves it unchanged. Starting replaces the autosave, so keep important worlds in manual slots.
 
-**Random** immediately launches a river location with two to six groups of 10–15 people, both founding populations and a random resource level. Reopen setup to edit that exact start. **Return to previous world** restores the world from just before the most recent random launch while the page remains open.
+**Random** immediately launches a river location with two to six groups of 10–15 people, Homo sapiens and Neanderthals (plus Denisovans from three groups onward) and a random resource level. Reopen setup to edit that exact start. **Return to previous world** restores the world from just before the most recent random launch while the page remains open.
 
 **Earth** opens a rotating globe. Center the view, choose the width and use **View terrain**. In **Camps**, select a group and tap the map, or type the desired coordinates and press **Place**. The map uses modern coastlines, major waterways and approximate elevation. Read [Earth data and model limits](docs/earth.md) before interpreting the results.
 
@@ -21,8 +21,16 @@ The setup wizard opens on the first visit. Use **Quick start** for the displayed
 1. **Island** offers Three rivers, High range and Deep inlets. The preview samples the terrain used for 3D rendering and travel. All three profiles retain the same six riverbank starting locations. The seed affects the inhabitants, resources and events. It does not redraw the coastline.
 2. **Latitude** selects an illustrative tropical, temperate or subarctic seasonal cycle. Each controls rainfall, water demand, plant growth, spoilage, cold exposure and winter food demand. These are presets, with approximate latitude labels. Day length and the species roster remain fixed. A tropical scenario with northern animals is an ecological experiment.
 3. **Resource abundance** scales plant patch and deadwood counts, initial wildlife and fish stocks and the rate at which drinking water refills. Stocks remain finite and subject to capacity limits. Starting camp provisions still scale with residents.
-4. **Camps** allows one to six starting groups of 4–30 people each. Type a hometown in **Camp name** or leave the field blank for the suggested name. Select the numbered button to position the camp. Choose either population for each group. The defaults are three camps per population and 12 people per camp. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
+4. **Camps** allows one to six starting groups of 4–30 people each. Type a hometown in **Camp name** or leave the field blank for the suggested name. Select the numbered button to position the camp. Choose Homo sapiens, Neanderthals or Denisovans independently. The default experiment uses three Homo sapiens and three Neanderthal camps of 12 people each. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
 5. **Launch** sets the seed and rules. Pick Standard island to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
+
+## Field lab · Follow a family
+
+Open **Field lab** from setup or Population, or press **L** in the world. Predict what happens when someone moves, follow the family, and compare the evidence with [DNA from Denisova Cave](https://www.nature.com/articles/s41586-018-0455-x). The lesson uses a separate world with a deliberately selected seed. The simulation produces the events. Predictions only change the notebook. Use **Return to my world** to resume your previous timeline, paused.
+
+![Two parents and their child's family tree in the investigation](docs/lab2.jpg)
+
+A camp is a community. Family shares give each parent half the weight, regardless of migration. They describe a simplified pedigree, separate from the inherited trait scores. The three groups together on one island are an experiment. We use the common founder distributions for Denisovans and assign no special abilities based on ancestry. The separate regional model and the five-millennium comparison still use two populations.
 
 ## First observation
 

@@ -64,7 +64,7 @@ export function validateSetup(input) {
     bands.length < 1 ||
     bands.length > 6 ||
     bands.some(
-      (b) => ![0, 1].includes(b?.kind) || !Number.isInteger(b.size) || b.size < 4 || b.size > 30,
+      (b) => ![0, 1, 2].includes(b?.kind) || !Number.isInteger(b.size) || b.size < 4 || b.size > 30,
     )
   )
     throw Error('Invalid world settings')

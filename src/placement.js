@@ -71,7 +71,7 @@ export function randomSetup(seed) {
   const stream = { seed },
     random = () => rand(stream)
   const n = 2 + Math.floor(random() * 5)
-  const kinds = Array.from({ length: n }, (_, i) => (i < 2 ? i : Math.floor(random() * 2)))
+  const kinds = Array.from({ length: n }, (_, i) => (i < 3 ? i : Math.floor(random() * 3)))
   for (let i = n - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
     ;[kinds[i], kinds[j]] = [kinds[j], kinds[i]]

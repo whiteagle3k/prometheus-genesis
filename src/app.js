@@ -1,3 +1,5 @@
+import { populations, mixed, shares, average, dominant } from './ancestry.js'
+import { labSetup, labSeed, notebook, evidence, lesson, originsCard } from './fieldLab.js'
 import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
 import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
@@ -90,6 +92,7 @@ hud.innerHTML = `
 <header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>LATE PLEISTOCENE</small></span></button>
 <div id="calendar" class="glass"></div>
 <nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}</nav></header>
+<button id="labTab" data-a="lab" hidden>Field lab · L</button>
 <div id="markers"></div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
 <div id="playback" class="glass">
@@ -131,7 +134,56 @@ try {
     '<div class="error">Genesis requires WebGL 2. Try Chrome with hardware acceleration enabled.</div>'
   throw e
 }
-let beforeRandom = null
+let beforeRandom = null,
+  lab = null,
+  priorWorld
+function openLab() {
+  if (!lab) save(0)
+  if (!lab) priorWorld = { timeline, speed, acc, clock, pauseOnAttack, pauseOnPredator }
+  lab = notebook()
+  $('#labTab').hidden = false
+  pauseOnAttack = pauseOnPredator = false
+  timeline = newWorld(labSeed, 'standard', labSetup())
+  w = timeline.current
+  syncScene()
+  paused = true
+  reverse = false
+  acc = clock = 0
+  speed = 1
+  jumpPerson = null
+  v.home()
+  v.before(w)
+  openPanel('lab')
+  update(true)
+}
+function leaveLab() {
+  ;({ timeline, speed, acc, clock, pauseOnAttack, pauseOnPredator } = priorWorld)
+  priorWorld = lab = null
+  $('#labTab').hidden = true
+  w = timeline.current
+  syncScene()
+  paused = true
+  reverse = false
+  jumpPerson = null
+  v.home()
+  v.before(w)
+  openPanel('')
+  update(true)
+}
+function stopAtClue() {
+  if (!lab?.running) return false
+  const clue = evidence(w, lab.step)
+  if (!clue && w.time < lab.limit) return false
+  lab.running = false
+  paused = true
+  speed = 1
+  acc = 0
+  v.before(w)
+  openPanel('lab')
+  if (clue) v.focus(w.people[clue.id])
+  update(true)
+  return true
+}
 const wizard = builder(
   (setup, seed, rules, random = false) => {
     if (random) beforeRandom = timeline
@@ -167,6 +219,7 @@ const wizard = builder(
     save(0)
     note('Previous world restored')
   },
+  openLab,
 )
 const slider = $('#seek')
 const transport = (name) => $('#playback [data-a="' + name + '"]')
@@ -484,6 +537,7 @@ function person() {
     return (
       top +
       line('Generation', p.generation) +
+      originsCard(shares(p)) +
       line('First camp', html(w.tribes[p.birthCamp].name)) +
       line(p.died ? 'Last camp' : 'Current affiliation', html(w.tribes[p.tribe].name)) +
       sub('Parents') +
@@ -567,7 +621,8 @@ function person() {
     Object.entries({ spear: 'Spear hunting', fire: 'Fire making', gather: 'Foraging' })
       .map(([k, v]) => line(v, Math.round(p.skills[k] * 100) + '%'))
       .join('') +
-    line('Neanderthal ancestry', (100 * p.ancestry).toFixed(1) + '%') +
+    sub('Family origins') +
+    originsCard(shares(p)) +
     btn('tab:3', 'View all traits', 'View all ' + Object.keys(p.genes).length + ' traits', 'wide')
   )
 }
@@ -588,11 +643,7 @@ function culture(members) {
   )
 }
 const originName = (c) =>
-  c.parent == null
-    ? c.ancestry
-      ? 'Neanderthals'
-      : 'Homo sapiens'
-    : 'From ' + html(w.tribes[c.parent].name)
+  c.parent == null ? populations[dominant(c)] : 'From ' + html(w.tribes[c.parent].name)
 function tribeView() {
   const family = familyStats(w, tribe)
   const offspring = w.tribes.filter((c) => c.parent === tribe)
@@ -600,7 +651,9 @@ function tribeView() {
     members = w.people.filter((p) => p.tribe === tribe && !p.died)
   return (
     sub(html(c.name) + ' · ' + originName(c)) +
-    (!timeline.reviewing && c.size ? btn('rename', 'Rename this camp', 'Rename camp', 'wide') : '') +
+    (!lab && !timeline.reviewing && c.size
+      ? btn('rename', 'Rename this camp', 'Rename camp', 'wide')
+      : '') +
     line('Founded', date(c.founded)) +
     (w.setup?.region ? line('Location', formatPoint(coordinates(w.setup.region, c.x, c.z))) : '') +
     (c.closed != null ? line('Abandoned', date(c.closed)) : '') +
@@ -652,6 +705,7 @@ function population() {
       ['Deaths', w.counts.deaths],
     ]) +
     line('Rules', experiment(w)) +
+    btn('lab', 'Open the family investigation', 'Field lab · Follow a family', 'wide') +
     sub('Population by year') +
     `<svg width="100%" viewBox="0 0 300 94" class="chart"><path d="M0 30H300M0 60H300M0 90H300" stroke="#ffffff22"/>${active.map((c) => '<polyline points="' + all.map((a, j) => [(j * 300) / (all.length - 1), 90 - ((a.n[c.id] || 0) * 85) / max].join(',')).join(' ') + '" stroke="' + c.color + '" stroke-width="2.5" fill="none"/>').join('')}</svg>` +
     line('Year ' + (1 + Math.floor(w.series[0].at / YEAR)), 'Year ' + (1 + Math.floor(w.time / YEAR))) +
@@ -659,7 +713,7 @@ function population() {
     (active
       .map(
         (c) =>
-          `<button class="person" style="--c:${c.color}" data-a="camp:${c.id}">${icon('camp' + Math.round(c.ancestry), 23)}<span>${html(c.name)}<small>${originName(c)}</small></span>${c.size}${icon('next', 16)}</button>`,
+          `<button class="person" style="--c:${c.color}" data-a="camp:${c.id}">${icon('camp' + dominant(c), 23)}<span>${html(c.name)}<small>${originName(c)}</small></span>${c.size}${icon('next', 16)}</button>`,
       )
       .join('') || para('No one remains on the island.')) +
     sub('Settlement history') +
@@ -691,7 +745,12 @@ function population() {
       ? btn('moreMoves', 'Earlier moves', 'Earlier moves', 'wide')
       : '') +
     btn('region', 'Regional history · 5,000 years', 'Regional history · 5,000 years', 'wide') +
-    line('Mixed ancestry', alive.filter((p) => p.ancestry > 0 && p.ancestry < 1).length) +
+    line('Mixed ancestry', alive.filter(mixed).length) +
+    sub('Average family origins') +
+    (alive.length ? originsCard(average(alive)) : empty) +
+    para(
+      'A child takes half of each parent’s family tree. These percentages describe ancestry in the model. A person can move to another camp without changing them.',
+    ) +
     sub('Shared knowledge') +
     line('First contact', w.contact ? 'Yes' : 'Not yet') +
     line('Using signals', alive.filter((p) => Object.keys(p.words).length).length) +
@@ -734,6 +793,7 @@ function prepareSlots() {
 }
 prepareSlots()
 function save(slot) {
+  if (lab) return false
   const snapshot = timeline.snapshot(!!slot)
   if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
     snapshot.playback = { fraction: clamp(acc, 0, 0.999999999), speed }
@@ -881,7 +941,7 @@ function help() {
       'Use Memory to compare the last three highest action scores. World snapshots offers a matched weather control and a field trial for the same seed.',
     ) +
     para(
-      'Three Homo sapiens and three Neanderthal camps start with fire, shelters, spears and shared supplies. Adults can join other camps after repeated contact. Under pressure, groups can move to a clearing they have explored. Open Population to revisit a move.',
+      'You can choose Homo sapiens, Neanderthals and Denisovans. All start with fire, shelters, spears and shared supplies. Adults can join other camps after repeated contact. Under pressure, groups can move to a clearing they have explored. Open Population to revisit a move.',
     ) +
     para(
       'Names are observer labels. In this experiment, people begin without a shared vocabulary. They associate sounds with situations through experience.',
@@ -943,6 +1003,7 @@ function refresh() {
   if (!mode) return
   const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date })
   const title = {
+    lab: 'Field lab',
     ecology: 'Ecosystem',
     animal: 'Wildlife',
     camp: w.tribes[tribe]?.name || 'Camp',
@@ -954,6 +1015,7 @@ function refresh() {
     help: 'Field guide',
   }[mode]
   const body = {
+    lab: () => lesson(timeline.latest, lab, { btn, line, para, date, hour, sub }),
     ecology: () => eco.overview(ecoTab),
     animal: () => eco.detail(kind, animalId),
     camp: tribeView,
@@ -1016,6 +1078,18 @@ function action(a, yes = false) {
     return
   }
   zoom.close()
+  if (lab?.running && a !== 'runLab') {
+    lab.running = false
+    paused = true
+    refresh()
+    controls()
+    if (a === 'pause') return
+  }
+  if (lab && ['save', 'wizard'].includes(a)) {
+    openPanel('lab')
+    note('Return to your world to change setup or save.')
+    return
+  }
   if (a === 'realtime') {
     changeSpeed(realTime)
     refresh()
@@ -1025,6 +1099,47 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'lab':
+      if (!lab) return openLab()
+      lab.running = false
+      paused = true
+      reverse = false
+      openPanel('lab')
+      return
+    case 'retryLab':
+      return openLab()
+    case 'leaveLab':
+      return leaveLab()
+    case 'predict':
+      lab.predictions[lab.step] = i
+      refresh()
+      return
+    case 'runLab':
+      seek(timeline.latest.time)
+      lab.running = true
+      changeSpeed(3456)
+      openPanel('lab')
+      return
+    case 'labPerson': {
+      const clue = evidence(timeline.latest, lab.step)
+      if (!clue) return
+      speed = 1
+      seek(clue.at, clue.id)
+      if (!timeline.pending) {
+        tab = 2
+        refresh()
+      }
+      return
+    }
+    case 'nextLab':
+      lab.step++
+      panel.scrollTop = 0
+      refresh()
+      return
+    case 'conclude':
+      lab.answer = i
+      refresh()
+      return
     case 'rename':
       if (timeline.reviewing || timeline.pending) return
       nameInput.value = w.tribes[tribe].name
@@ -1271,6 +1386,7 @@ addEventListener('keydown', (e) => {
     return
   const a = {
     KeyT: 'zoomTime',
+    KeyL: 'lab',
     Space: 'pause',
     Escape: 'home',
     ArrowRight: e.shiftKey ? 'tomorrow' : 'step',
@@ -1316,7 +1432,7 @@ function update(force = false) {
     markers.innerHTML = active
       .map(
         (c) =>
-          `<button class="marker" id="camp${c.id}" style="--c:${c.color}" data-a="camp:${c.id}" title="${html(c.name)} · ${originName(c)}"><strong>${icon('camp' + Math.round(c.ancestry), 21)}</strong><span>${html(c.name)}</span><b></b></button>`,
+          `<button class="marker" id="camp${c.id}" style="--c:${c.color}" data-a="camp:${c.id}" title="${html(c.name)} · ${originName(c)}"><strong>${icon('camp' + dominant(c), 21)}</strong><span>${html(c.name)}</span><b></b></button>`,
       )
       .join('')
   }
@@ -1475,7 +1591,7 @@ function frame(now) {
       const reached = timeline.advance()
       w = timeline.current
       acc--
-      if (watchActivity()) break
+      if (stopAtClue() || watchActivity()) break
       const pursuit = pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
       if (pursuit) {
         paused = true

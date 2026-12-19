@@ -1,3 +1,4 @@
+import { denisovanShare } from './ancestry.js'
 import { layoutFor } from './earth.js'
 import { nearest } from './placement.js'
 import {
@@ -105,6 +106,7 @@ function birth(w, tribe, mother, father, years = 0) {
     birthCamp: tribe,
     moved: -YEAR,
     ancestry: mother ? (mother.ancestry + father.ancestry) / 2 : w.tribes[tribe].ancestry,
+    ...denisovanShare(mother, father, w.tribes[tribe]),
     born: w.time - YEAR * years,
     parents: mother ? [mother.id, father.id] : [],
     generation: mother ? Math.max(mother.generation, father.generation) + 1 : 1,
@@ -234,11 +236,13 @@ export function create(
     events: [],
     milestones: [],
     tribes: sites.map((c, i) => {
-      const ancestry = (setup?.bands[i].kind ?? (network ? origins[i] : i)) ^ Number(swap)
+      const kind = setup?.bands[i].kind ?? (network ? origins[i] : i)
+      const ancestry = kind === 2 ? 0 : kind ^ Number(swap)
       const n = setup?.bands[i].size ?? size
       const place = network
         ? settlement(i, c, null, ancestry, 8)
         : { ...c, id: i, name: camps[ancestry].name, ancestry }
+      if (kind === 2) place.denisovan = 1
       if (setup?.bands[i].name) place.name = setup.bands[i].name
       return { ...place, size: n, food: n * 2, water: Math.floor(n * 2.7), fire: 15 }
     }),

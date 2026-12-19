@@ -80,7 +80,7 @@ test('Invalid founders and layouts cannot create a partial world', () => {
     { zone: 'arctic' },
     { bands: [] },
     { bands: [{ kind: 0, size: 0 }] },
-    { bands: [{ kind: 2, size: 11 }] },
+    { bands: [{ kind: 3, size: 11 }] },
   ]) {
     assert.throws(
       () => create(10, 12, { setup: { ...defaultSetup(), ...delta } }),

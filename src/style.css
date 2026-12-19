@@ -1643,3 +1643,150 @@ aside,
     padding: 0 2px;
   }
 }
+
+.kind2 {
+  color: #ceabff;
+}
+#founderTotals {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#founderTotals span {
+  gap: 4px;
+}
+#wizard .labLaunch {
+  display: flex;
+  gap: 12px;
+  background: #a0e9ce0d;
+  border: 1px solid #79ddc447;
+  margin-top: 12px;
+  color: #d4ede8;
+  width: 100%;
+  padding: 11px 9px;
+  font-size: 13px;
+}
+.labLaunch b {
+  font-weight: 550;
+  color: #8ee4d0;
+}
+#labTab {
+  position: absolute;
+  top: 82px;
+  right: 26px;
+  padding: 9px 16px;
+  background: #0e292c;
+  color: #8ee4d0;
+  border: 1px solid #79ddc48c;
+}
+.open #labTab {
+  right: 408px;
+}
+.lessonSteps,
+.parents,
+.pedigree,
+.pedigree div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.lessonSteps span {
+  flex: auto;
+  text-align: center;
+  padding: 7px 3px;
+  border-radius: 8px;
+  background: #93b5be10;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lessonSteps .done,
+.insight {
+  color: #83e5cd;
+  background: #82cfbf1a;
+}
+.insight {
+  margin: 12px 0;
+  padding: 13px;
+  border-radius: 10px;
+  font: 19px Georgia;
+}
+.labChoice {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 11px 13px;
+  border: var(--hair);
+  background: #82cfbf10;
+}
+.guess {
+  color: var(--gold);
+}
+.parents {
+  margin-top: 16px;
+  text-align: center;
+}
+.parents span {
+  padding: 9px;
+  background: #93b5be10;
+  border-radius: 10px;
+  flex: 1;
+}
+.parents small {
+  display: block;
+  color: #a6c6d3;
+  font-size: 12px;
+}
+.pedigree {
+  margin: 12px 0;
+  font-size: 12px;
+  column-gap: 13px;
+}
+.pedigree div {
+  width: 100%;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  flex-wrap: nowrap;
+}
+.pedigree i {
+  height: 6px;
+  background: currentColor;
+}
+.pedigree span {
+  flex: 1;
+}
+.pedigree b {
+  display: block;
+  color: var(--ivory);
+  font: 17px Georgia;
+}
+.source {
+  color: #9fe0d3;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #labTab,
+  .open #labTab {
+    right: 10px;
+    top: 115px;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  #wizard .labLaunch {
+    font-size: 12px;
+    gap: 8px;
+  }
+  #founderTotals {
+    gap: 8px;
+  }
+  #founderTotals span {
+    gap: 2px;
+  }
+  #founderTotals svg {
+    display: none;
+  }
+}

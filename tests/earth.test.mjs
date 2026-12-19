@@ -1,3 +1,4 @@
+import { dominant } from '../src/ancestry.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { layoutFor, zoneAt, coordinates, localPoint, terrainFor, altitude } from '../src/earth.js'
@@ -76,7 +77,10 @@ test('Random starts repeat from seed and provide distinct populated river locati
     assert.deepEqual(s, randomSetup(seed))
     const w = create(seed, 12, { setup: s })
     assert.ok(w.tribes.length >= 2 && w.tribes.length <= 6)
-    assert.deepEqual(new Set(w.tribes.map((c) => c.ancestry)), new Set([0, 1]))
+    assert.deepEqual(
+      new Set(w.tribes.map(dominant)),
+      new Set(w.tribes.length === 2 ? [0, 1] : [0, 1, 2]),
+    )
     for (const c of w.tribes) {
       assert.ok(c.size >= 10 && c.size <= 15)
       assert.ok(clearPath(c, c.spring))

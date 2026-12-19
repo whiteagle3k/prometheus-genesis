@@ -7,7 +7,7 @@ import { initialSites, settlement } from './settlements.js'
 import { defaultSetup, zones, geographies, supplies, validateSetup } from './scenarios.js'
 import { icon, logo } from './icons.js'
 const names = initialSites.map((s, i) => settlement(i, s, null, 0, 8).name)
-const populations = ['Homo sapiens', 'Neanderthals']
+import { populations, colors } from './ancestry.js'
 const maps = new Map()
 // Read the actual height function without switching the active world's path map.
 function paint(canvas, setup, selected) {
@@ -82,7 +82,7 @@ function paint(canvas, setup, selected) {
       ctx.strokeStyle = '#fff9de'
       ctx.stroke()
     }
-    ctx.fillStyle = b.kind ? '#86e7d8' : '#ffb15e'
+    ctx.fillStyle = colors[b.kind]
     ctx.strokeStyle = '#112531'
     ctx.beginPath()
     ctx.arc(3 * x, 3 * z, 21, 0, Math.PI * 2)
@@ -101,7 +101,7 @@ const presets = [
   ['Tenerife', 28.3, -16.55],
   ['Rift Valley', -0.8, 36.3],
 ]
-export function builder(start, undo) {
+export function builder(start, undo, lab) {
   const el = document.body.appendChild(document.createElement('dialog'))
   el.id = 'wizard'
   el.setAttribute('aria-labelledby', 'stepTitle')
@@ -215,7 +215,10 @@ export function builder(start, undo) {
         ) +
         (canUndo
           ? '<button class="restoreWorld" data-step="undo">↶ Return to previous world</button>'
-          : '<p>Random starts immediately. Reopen setup to edit the result.</p>')
+          : '<p>Random starts immediately. Reopen setup to edit the result.</p>') +
+        '<button class="labLaunch" data-step="lab"><b>Field lab</b> Follow a family across camps ' +
+        icon('arrow', 16) +
+        '</button>'
       )
     if (page === 1)
       return (
@@ -226,7 +229,10 @@ export function builder(start, undo) {
         ) +
         '</select></div><div class="band captions"><span>Camp name</span><span>Population</span><span>People</span></div>' +
         group() +
-        details()
+        details() +
+        (earth() || setup.bands.some((b) => b.kind === 2)
+          ? '<p>All groups share the starting skills. This is an experimental meeting of populations.</p>'
+          : '')
       )
     return (
       '<h3>World seed</h3><div class="seedRow"><input id="worldSeed" aria-label="World seed" type="number" min="0" max="4294967295" required value="' +
@@ -266,7 +272,7 @@ export function builder(start, undo) {
     )
   }
   function preview() {
-    const totals = [0, 0]
+    const totals = [0, 0, 0]
     for (const b of setup.bands) totals[b.kind] += b.size
     q('#founderTotals').innerHTML = totals
       .map(
@@ -282,7 +288,7 @@ export function builder(start, undo) {
       )
       .join('')
     q('#mapCaption').textContent =
-      setup.bands.length + ' camps · ' + (totals[0] + totals[1]) + ' people'
+      setup.bands.length + ' camps · ' + (totals[0] + totals[1] + totals[2]) + ' people'
     const canvas = q('canvas')
     if (overview()) {
       globe(canvas, region, zoom)
@@ -374,6 +380,11 @@ export function builder(start, undo) {
     if (action === 'undo') {
       el.close()
       undo()
+      return
+    }
+    if (action === 'lab') {
+      el.close()
+      lab()
       return
     }
     if (action === 'random') {

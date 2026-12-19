@@ -18,7 +18,7 @@
 
 **Random** starts immediately with standard rules and magic off. A browser-generated 32-bit seed determines the population, initial region, resource setting and initial locations. The location sampler draws a mapped river segment and a vertex on it. It tries up to 16 windows with room for all camps, requiring a nearby bank and a clear path. The lower Danube is the fallback. This favors mapped rivers and is unsuitable for estimating survival at uniformly sampled points on Earth.
 
-Each start has two to six groups, both populations represented and 10–15 people per group. Additional groups draw their founding population independently. **World setup** lets you change any of these values and restart. The seed on the last page controls the simulation within the selected settings. Changing it there leaves the chosen map and camp positions intact. Save a snapshot to preserve a specific run.
+Each start has two to six groups, with 10–15 people per group. Two groups include Homo sapiens and Neanderthals. From three groups onward Denisovans are included too. Additional groups draw their founding population independently. **World setup** lets you change any of these values and restart. The seed on the last page controls the simulation within the selected settings. Changing it there leaves the chosen map and camp positions intact. Save a snapshot to preserve a specific run.
 
 The **Return to previous world** button in setup retains one previous timeline in memory. It applies to the most recent random launch and expires on reload. Manual snapshots stay in their slots.
 

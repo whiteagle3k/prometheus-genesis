@@ -228,6 +228,8 @@ export function splitBand(w, c, members, log) {
     group.reduce((sum, p) => sum + p.ancestry, 0) / group.length,
     w.time,
   )
+  const d = group.reduce((sum, p) => sum + (p.denisovan ?? 0), 0) / group.length
+  if (d) dest.denisovan = d
   for (const k of ['water', 'food', 'wood']) {
     dest[k] = Math.floor(c[k] * share)
     c[k] -= dest[k]
