@@ -1,0 +1,445 @@
+{
+  "years": 5,
+  "totals": {
+    "men": {
+      "hours": 1488349,
+      "hunt": 28625,
+      "forage": 115945,
+      "fish": 37228,
+      "success": 1100,
+      "ungulate": 816,
+      "boar": 126
+    },
+    "women": {
+      "hours": 1484131,
+      "hunt": 25665,
+      "forage": 112052,
+      "fish": 35292,
+      "success": 1015,
+      "ungulate": 763,
+      "boar": 102
+    },
+    "mothersUnderThree": {
+      "hours": 547874,
+      "hunt": 5183,
+      "forage": 47689,
+      "fish": 11696,
+      "success": 151,
+      "ungulate": 116,
+      "boar": 16
+    },
+    "pregnant": {
+      "hours": 258528,
+      "hunt": 3981,
+      "forage": 20413,
+      "fish": 5813,
+      "success": 160,
+      "ungulate": 130,
+      "boar": 20
+    }
+  },
+  "rows": [
+    {
+      "seed": 731,
+      "first": "Ruta",
+      "opening": 11,
+      "womenAtStart": 9,
+      "men": {
+        "hours": 161895,
+        "hunt": 3849,
+        "forage": 8975,
+        "fish": 3341,
+        "success": 113,
+        "ungulate": 98,
+        "boar": 13
+      },
+      "women": {
+        "hours": 169344,
+        "hunt": 3862,
+        "forage": 12853,
+        "fish": 4088,
+        "success": 139,
+        "ungulate": 121,
+        "boar": 12
+      },
+      "mothersUnderThree": {
+        "hours": 62384,
+        "hunt": 757,
+        "forage": 5490,
+        "fish": 1439,
+        "success": 22,
+        "ungulate": 22,
+        "boar": 0
+      },
+      "pregnant": {
+        "hours": 32872,
+        "hunt": 433,
+        "forage": 2730,
+        "fish": 577,
+        "success": 13,
+        "ungulate": 11,
+        "boar": 1
+      },
+      "firstDecision": {
+        "at": 8,
+        "target": {
+          "x": -20,
+          "z": 2
+        },
+        "options": [
+          {
+            "goal": "hunt",
+            "score": 0.6959463128301565,
+            "reason": "In sight · wild boar"
+          },
+          {
+            "goal": "explore",
+            "score": 0.6536099019555375,
+            "reason": "Curiosity"
+          },
+          {
+            "goal": "forage",
+            "score": 0.444148127499574,
+            "reason": "Plant food · raspberry"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 331,
+      "first": "Rae",
+      "opening": 4,
+      "womenAtStart": 1,
+      "men": {
+        "hours": 166890,
+        "hunt": 4988,
+        "forage": 14672,
+        "fish": 4141,
+        "success": 118,
+        "ungulate": 75,
+        "boar": 7
+      },
+      "women": {
+        "hours": 158942,
+        "hunt": 3124,
+        "forage": 14935,
+        "fish": 3792,
+        "success": 115,
+        "ungulate": 85,
+        "boar": 2
+      },
+      "mothersUnderThree": {
+        "hours": 55168,
+        "hunt": 542,
+        "forage": 5845,
+        "fish": 1341,
+        "success": 17,
+        "ungulate": 10,
+        "boar": 0
+      },
+      "pregnant": {
+        "hours": 24520,
+        "hunt": 472,
+        "forage": 2501,
+        "fish": 597,
+        "success": 21,
+        "ungulate": 17,
+        "boar": 1
+      }
+    },
+    {
+      "seed": 6908,
+      "first": "Veya",
+      "opening": 9,
+      "womenAtStart": 3,
+      "men": {
+        "hours": 167040,
+        "hunt": 1671,
+        "forage": 10741,
+        "fish": 3833,
+        "success": 134,
+        "ungulate": 88,
+        "boar": 6
+      },
+      "women": {
+        "hours": 169344,
+        "hunt": 2287,
+        "forage": 11867,
+        "fish": 3980,
+        "success": 159,
+        "ungulate": 101,
+        "boar": 8
+      },
+      "mothersUnderThree": {
+        "hours": 70138,
+        "hunt": 465,
+        "forage": 5206,
+        "fish": 1194,
+        "success": 31,
+        "ungulate": 12,
+        "boar": 1
+      },
+      "pregnant": {
+        "hours": 34800,
+        "hunt": 542,
+        "forage": 2479,
+        "fish": 879,
+        "success": 34,
+        "ungulate": 25,
+        "boar": 2
+      }
+    },
+    {
+      "seed": 19,
+      "first": "Tar",
+      "opening": 12,
+      "womenAtStart": 5,
+      "men": {
+        "hours": 158557,
+        "hunt": 2458,
+        "forage": 13789,
+        "fish": 3977,
+        "success": 122,
+        "ungulate": 94,
+        "boar": 24
+      },
+      "women": {
+        "hours": 171648,
+        "hunt": 2956,
+        "forage": 13609,
+        "fish": 4555,
+        "success": 103,
+        "ungulate": 84,
+        "boar": 16
+      },
+      "mothersUnderThree": {
+        "hours": 59656,
+        "hunt": 395,
+        "forage": 4576,
+        "fish": 1367,
+        "success": 13,
+        "ungulate": 12,
+        "boar": 1
+      },
+      "pregnant": {
+        "hours": 29096,
+        "hunt": 510,
+        "forage": 2421,
+        "fish": 681,
+        "success": 17,
+        "ungulate": 17,
+        "boar": 5
+      }
+    },
+    {
+      "seed": 41,
+      "first": "Lunan",
+      "opening": 8,
+      "womenAtStart": 2,
+      "men": {
+        "hours": 167363,
+        "hunt": 2581,
+        "forage": 11429,
+        "fish": 4600,
+        "success": 139,
+        "ungulate": 103,
+        "boar": 3
+      },
+      "women": {
+        "hours": 168352,
+        "hunt": 2490,
+        "forage": 11346,
+        "fish": 3689,
+        "success": 119,
+        "ungulate": 93,
+        "boar": 4
+      },
+      "mothersUnderThree": {
+        "hours": 61576,
+        "hunt": 256,
+        "forage": 5214,
+        "fish": 1183,
+        "success": 15,
+        "ungulate": 15,
+        "boar": 0
+      },
+      "pregnant": {
+        "hours": 27808,
+        "hunt": 329,
+        "forage": 2091,
+        "fish": 498,
+        "success": 11,
+        "ungulate": 9,
+        "boar": 0
+      }
+    },
+    {
+      "seed": 83,
+      "first": "Tar",
+      "opening": 11,
+      "womenAtStart": 6,
+      "men": {
+        "hours": 157828,
+        "hunt": 3916,
+        "forage": 11720,
+        "fish": 4167,
+        "success": 126,
+        "ungulate": 104,
+        "boar": 32
+      },
+      "women": {
+        "hours": 162808,
+        "hunt": 3148,
+        "forage": 13931,
+        "fish": 4366,
+        "success": 110,
+        "ungulate": 93,
+        "boar": 41
+      },
+      "mothersUnderThree": {
+        "hours": 74024,
+        "hunt": 761,
+        "forage": 7521,
+        "fish": 1755,
+        "success": 25,
+        "ungulate": 22,
+        "boar": 12
+      },
+      "pregnant": {
+        "hours": 29032,
+        "hunt": 584,
+        "forage": 2515,
+        "fish": 868,
+        "success": 32,
+        "ungulate": 27,
+        "boar": 9
+      }
+    },
+    {
+      "seed": 157,
+      "first": "Bane",
+      "opening": 10,
+      "womenAtStart": 5,
+      "men": {
+        "hours": 169280,
+        "hunt": 3645,
+        "forage": 12629,
+        "fish": 4261,
+        "success": 133,
+        "ungulate": 116,
+        "boar": 22
+      },
+      "women": {
+        "hours": 158293,
+        "hunt": 2899,
+        "forage": 9055,
+        "fish": 3763,
+        "success": 102,
+        "ungulate": 74,
+        "boar": 10
+      },
+      "mothersUnderThree": {
+        "hours": 62768,
+        "hunt": 1167,
+        "forage": 4474,
+        "fish": 1292,
+        "success": 19,
+        "ungulate": 15,
+        "boar": 2
+      },
+      "pregnant": {
+        "hours": 29632,
+        "hunt": 360,
+        "forage": 1689,
+        "fish": 751,
+        "success": 15,
+        "ungulate": 11,
+        "boar": 2
+      }
+    },
+    {
+      "seed": 307,
+      "first": "Naur",
+      "opening": 10,
+      "womenAtStart": 4,
+      "men": {
+        "hours": 167040,
+        "hunt": 2242,
+        "forage": 14205,
+        "fish": 4313,
+        "success": 85,
+        "ungulate": 43,
+        "boar": 7
+      },
+      "women": {
+        "hours": 166312,
+        "hunt": 1755,
+        "forage": 13636,
+        "fish": 3301,
+        "success": 80,
+        "ungulate": 46,
+        "boar": 3
+      },
+      "mothersUnderThree": {
+        "hours": 54240,
+        "hunt": 313,
+        "forage": 5253,
+        "fish": 1039,
+        "success": 1,
+        "ungulate": 1,
+        "boar": 0
+      },
+      "pregnant": {
+        "hours": 27728,
+        "hunt": 219,
+        "forage": 2538,
+        "fish": 521,
+        "success": 4,
+        "ungulate": 3,
+        "boar": 0
+      }
+    },
+    {
+      "seed": 601,
+      "first": "Bane",
+      "opening": 9,
+      "womenAtStart": 5,
+      "men": {
+        "hours": 172456,
+        "hunt": 3275,
+        "forage": 17785,
+        "fish": 4595,
+        "success": 130,
+        "ungulate": 95,
+        "boar": 12
+      },
+      "women": {
+        "hours": 159088,
+        "hunt": 3144,
+        "forage": 10820,
+        "fish": 3758,
+        "success": 88,
+        "ungulate": 66,
+        "boar": 6
+      },
+      "mothersUnderThree": {
+        "hours": 47920,
+        "hunt": 527,
+        "forage": 4110,
+        "fish": 1086,
+        "success": 8,
+        "ungulate": 7,
+        "boar": 0
+      },
+      "pregnant": {
+        "hours": 23040,
+        "hunt": 532,
+        "forage": 1449,
+        "fish": 441,
+        "success": 13,
+        "ungulate": 10,
+        "boar": 0
+      }
+    }
+  ]
+}

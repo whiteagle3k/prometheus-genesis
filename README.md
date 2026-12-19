@@ -12,6 +12,8 @@ Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge wit
 
 <img src="docs/earned.jpg" alt="Nara earns a crystal on a successful hunt" width="270"> <img src="docs/danger.jpg" alt="The clock stops after a boar injures Nara" width="270">
 
+[Why does Ruta hunt?](docs/work.md) Compare the opening scene with five years of hunting, fishing and plant gathering on nine islands.
+
 The game starts with ten crystals and holds up to twenty. Tap **◆** for the goals and balance. **Earn crystals** shows when each completed goal becomes available again. Select one of the six most recent rewards to follow the person from one hour before they earned it. Each row pays at most once per period across all favourites. Only the space left in the pouch is filled. A new period opens another opportunity. Waiting alone earns nothing.
 
 | Event for a favourite | Income | Period |
