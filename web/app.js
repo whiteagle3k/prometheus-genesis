@@ -40,6 +40,11 @@ function frame(content) {
   root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
  <div class="account">${user ? action('#account', esc(user), 'link handle') + action('#worlds', 'My worlds', 'btn small') : action('#login', 'Log in', 'link') + action('#register', 'Join free', 'btn small')}</div></header>
  <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
+  const toolbar = root.querySelector('.play .flex')
+  if (toolbar) {
+    toolbar.append(root.querySelector('#language'))
+    if (!document.fullscreenEnabled) toolbar.querySelector('[data-action=expand]').hidden = true
+  }
   localize(root)
 }
 function landing() {
@@ -47,7 +52,7 @@ function landing() {
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
  <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
- <div class="actions">${action(user ? '#new' : '#register', 'Start a world &nbsp; →')}${action('#play', 'Explore in 3D', 'btn ghost')}</div></div>
+ <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#play', 'Set up a world', 'btn ghost')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
@@ -278,8 +283,8 @@ function result(g) {
  ${last ? '<div class="actions">' + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
  <button class="remove" data-action="delete">Delete world</button></aside></div>`
 }
-function play(path) {
-  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+function play(path, watch = true) {
+  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${watch ? '&amp;launch=watch' : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active
 function error(e) {
@@ -309,7 +314,8 @@ async function render(poll = false) {
     else if (path === 'data') html = await datasets()
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
-    else if (path === 'play') html = play('demo')
+    else if (path === 'play') html = play('demo', false)
+    else if (!dev && path === 'watch') html = play('demo')
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')
@@ -356,7 +362,11 @@ root.addEventListener('change', (e) => {
       return
     }
     localize(root)
-    if (viewer) viewer.src = viewer.src.split('?')[0] + '?lang=' + language
+    if (viewer) {
+      const url = new URL(viewer.src)
+      url.searchParams.set('lang', language)
+      viewer.src = url.href
+    }
   }
   if (e.target.form?.id === 'new') updateEditor(e.target.form)
 })

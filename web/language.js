@@ -16,7 +16,8 @@ Field simulation / Late Pleistocene|Симуляция / Поздний плей
 One island.|Один остров.|一座岛屿，|하나의 섬,
 Many futures.|Сотни судеб.|无数未来。|수많은 미래.
 Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.|Разместите шесть стоянок у реки. Проследите за охотником и его семьёй. Какие решения скажутся на жизни потомков?|在河边建立六个营地。跟随猎人，见证家庭的成长，看看哪些选择仍会影响后代。|강가에 야영지 여섯 곳을 세우세요. 사냥꾼을 따라가고 가족이 늘어나는 모습을 보며 어떤 선택이 후대에 영향을 주는지 알아보세요.
-Start a world|Создать мир|创建世界|세계 만들기
+Watch now|Смотреть сейчас|立即观看|지금 관찰하기
+Set up a world|Создать мир|设置世界|세계 설정
 Explore in 3D|Открыть в 3D|探索 3D 世界|3D로 탐험
 Three rivers|Три реки|三条河|세 강
 High range|Горный хребет|高山|높은 산맥
