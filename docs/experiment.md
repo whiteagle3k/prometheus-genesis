@@ -1,5 +1,7 @@
 # Two hundred years on the island
 
+**Historical run from the first prototype.** This report predates individual animal life cycles, finite stores and human aggression. See [current observations](ecology.md) for the updated model.
+
 In the default run, the two camps first met in **year 44, day 20, at 21:00**. Members of both groups had already learned to hunt together within their own groups. The first contact came from a local encounter. The simulation has no scheduled meeting.
 
 [Download the annual observations](seed-731.csv) · [Return to the field guide](../README.md)
@@ -29,6 +31,6 @@ The late convergence near 80 people per camp partly reflects the programmed fert
 
 ### Reproduce
 
-Run `node run.mjs 200 731` with Node.js 20. The headless run uses the same hourly simulation as the viewer. The CSV captures one 200-year run made before the display language changed. The English build reproduced its first two annual samples. The separate tests cover three seeds over three simulated years, snapshot replay, local learning, physical activation and record keeping.
+At revision `af83b75`, run `node run.mjs 200 731` with Node.js 20. The headless run uses the same hourly simulation as the viewer. The CSV captures one 200-year run made before the display language changed. The English build reproduced its first two annual samples. The separate tests cover three seeds over three simulated years, snapshot replay, local learning, physical activation and record keeping.
 
 Browser checks used Chrome with a disposable profile at 1440 × 900 and a 390 × 844 viewport. They covered offline startup, time controls, camera selection, the culture and kinship views, the population chart, snapshot recovery, branching and JSON export. The narrow viewport check does not measure phone GPU performance.

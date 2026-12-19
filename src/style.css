@@ -730,3 +730,56 @@ aside time {
     top: calc(100% + 72px);
   }
 }
+.species,
+.animal-nav {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  justify-content: space-between;
+}
+.species {
+  text-align: left;
+  border-bottom: var(--hair);
+  border-radius: 0;
+}
+.species span {
+  flex: 1;
+}
+.species b,
+.animal-nav b {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.animal-nav .choice {
+  padding: 7px 12px;
+  background: #d3d9ee0c;
+  border: var(--hair);
+}
+.animal-nav .choice:hover {
+  background: #ffdf9f1f;
+}
+@media (max-width: 415px) {
+  nav .tool {
+    width: 32px;
+  }
+  #brand {
+    gap: 4px;
+  }
+  #brand small {
+    letter-spacing: 0.6px;
+  }
+}
+@media (max-width: 360px) {
+  #brand svg {
+    display: none;
+  }
+  header {
+    left: 7px;
+    right: 7px;
+  }
+  nav .tool {
+    width: 29px;
+  }
+}

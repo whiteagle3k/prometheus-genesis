@@ -1,0 +1,162 @@
+import { clamp, dist, rand, spot } from './island.js'
+import { remember } from './mind.js'
+import { Carcass } from './resources.js'
+
+export function injure(w, p, damage, cause, log) {
+  p.hp -= damage
+  p.energy = Math.max(0, p.energy - damage * 0.45)
+  p.wound = w.time + Math.round(1.7 * damage)
+  w.tribes[p.tribe].ledger.injuries++
+  remember(w, p, cause, -0.48)
+  log(w, p, p.name + ' · ' + cause.toLowerCase(), 'injury')
+}
+function effort(w, p, target, hours) {
+  if (p.work?.uid !== target.uid || p.work.action !== p.action || p.work.at !== w.time - 1)
+    p.work = { uid: target.uid, action: p.action, hours: 0 }
+  p.work.at = w.time
+  p.work.hours++
+  p.energy = Math.max(0, p.energy - 2)
+  if (p.work.hours < hours) return false
+  p.work = null
+  return true
+}
+export function collect(w, p, target, log) {
+  const wood = p.action === 'wood',
+    water = p.action === 'fetch',
+    meat = p.action === 'butcher'
+  if (!target.available) {
+    p.work = null
+    p.patch = null
+    return
+  }
+  const hours = water ? 1 : meat ? 3 : 2
+  if (!effort(w, p, target, hours)) return
+  const danger =
+    (water ? 0.006 : wood ? 0.012 : meat ? 0.009 : 0.004) *
+    (w.weather ? 2 : 1) *
+    (1 - 0.55 * p.genes.dexterity)
+  if (rand(w) < danger) {
+    injure(
+      w,
+      p,
+      7 + Math.floor(rand(w) * 16),
+      water
+        ? 'Slip at the waterline'
+        : wood
+          ? 'Fall while collecting wood'
+          : meat
+            ? 'Cut during butchery'
+            : 'Fall while gathering',
+      log,
+    )
+    return
+  }
+  const limit = water
+    ? 12
+    : wood
+      ? 5
+      : meat
+        ? 5 + Math.floor(4 * p.genes.strength)
+        : 3 + Math.floor(3 * p.skills.gather)
+  p.load = p.action === 'forage' ? target.harvest(w, limit) : target.take(limit)
+  p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
+  if (water) p.load = -p.load
+  if (p.action === 'forage') p.skills.gather = clamp(p.skills.gather + 0.012)
+}
+export function unload(c, p) {
+  const kind = p.ember ? 'ember' : p.cargo || (p.load < 0 ? 'water' : 'fruit')
+  if (kind === 'ember') c.fire = Math.max(c.fire, 6)
+  else {
+    const store = kind === 'wood' || kind === 'water' ? kind : 'food'
+    const cap = store === 'wood' ? 30 : store === 'water' ? 110 : 180
+    const kept = Math.max(0, Math.min(cap - c[store], Math.abs(p.load)))
+    c[store] += kept
+    c.ledger[kind] = (c.ledger[kind] || 0) + kept
+    if (store === 'food') c.ledger.spoiled += Math.abs(p.load) - kept
+  }
+  p.load = 0
+  p.ember = false
+  p.cargo = null
+}
+export function hunt(w, p, target, alive, log) {
+  const s = target.profile
+  if (target.dead || !target.adult(w.time) || !s.party || dist(p, target) > 1.5) return
+  const party = alive.filter(
+    (q) =>
+      !q.died &&
+      q.hp > 0 &&
+      q.action === 'hunt' &&
+      q.hunting === target.uid &&
+      q.tribe === p.tribe &&
+      !q.load &&
+      dist(q, target) <= 3,
+  )
+  if (party.length < s.party) {
+    p.reason = 'Waiting for others · ' + s.name + ' · ' + party.length + '/' + s.party
+    return
+  }
+  if (target.attempt === w.time || target.flee > w.time) return
+  if (!effort(w, p, target, s.party >= 3 ? 3 : 2)) {
+    p.reason = 'Stalking · ' + s.name
+    return
+  }
+  target.attempt = w.time
+  const ledger = w.tribes[p.tribe].ledger
+  ledger.attempts++
+  const shared =
+    party.filter((q) => q.words.prey && q.words.prey.form === p.words.prey?.form).length >= 2
+  const mean = (key) => party.reduce((sum, q) => sum + key(q), 0) / party.length
+  const skill = mean((q) => q.skills.spear * 0.43 + q.genes.strength * 0.19 + q.energy * 0.002)
+  const chance = clamp(
+    0.05 +
+      skill +
+      0.045 * Math.min(4, party.length - 1) +
+      (shared ? 0.09 : 0) -
+      0.44 * s.risk -
+      0.19 * target.genes.agility -
+      (w.weather ? 0.09 : 0),
+    0.04,
+    0.84,
+  )
+  for (const q of party) {
+    q.energy = Math.max(0, q.energy - 8)
+    q.skills.spear = clamp(q.skills.spear + 0.018)
+  }
+  if (rand(w) < chance) {
+    target.take(1)
+    w.carcasses.push(new Carcass(w, target, Math.round(s.meat * target.body)))
+    ledger.kills++
+    w.wildlife[target.kind].hunted++
+    w.counts.hunts++
+    for (const q of party) {
+      q.hunting = null
+      remember(w, q, 'Successful hunt · ' + s.name, 0.42)
+    }
+    log(
+      w,
+      p,
+      p.name +
+        (party.length > 1 ? ' and ' + (party.length - 1) + ' others' : '') +
+        ' · hunted ' +
+        s.name.toLowerCase(),
+      party.length > 1 ? 'cooperation' : 'hunt',
+    )
+  } else {
+    ledger.escapes++
+    target.dest = spot(w, target, 13, 7)
+    target.home = { ...target.dest }
+    target.flee = w.time + 36
+    remember(w, p, s.name + ' escaped', -0.12)
+    if (rand(w) < (s.risk * target.body) / (1 + 0.21 * (party.length - 1))) {
+      const q = party[Math.floor(rand(w) * party.length)]
+      injure(w, q, Math.round(6 + s.risk * (25 + rand(w) * 80)), s.name + ' strike', log)
+    }
+  }
+}
+export function tendFire(c, p) {
+  if (c.wood < 1 || c.fire >= 6) return false
+  c.wood--
+  c.fire += Math.round(10 + 5 * p.skills.fire)
+  p.skills.fire = clamp(p.skills.fire + 0.02)
+  return true
+}

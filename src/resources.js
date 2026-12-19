@@ -1,0 +1,427 @@
+import { clamp, dist, rand, spot, sources, water, move, land } from './island.js'
+import { species, season, YEAR, DAY, daysToHours, month, breedingYear } from './species.js'
+
+const between = (w, min, max) => min + Math.floor(rand(w) * (max - min + 1))
+export class Resource {
+  constructor(w, type, pos, capacity, amount = capacity) {
+    this.uid = ++w.lastResource
+    this.type = type
+    this.x = pos.x
+    this.z = pos.z
+    this.capacity = capacity
+    this.amount = clamp(amount, 0, capacity)
+  }
+  get available() {
+    return Math.floor(this.amount)
+  }
+  take(quantity) {
+    if (!(quantity > 0 && Number.isFinite(quantity))) return 0
+    const n = Math.min(this.available, Math.floor(quantity))
+    this.amount -= n
+    return n
+  }
+  replenish(n) {
+    this.amount = clamp(this.amount + n, 0, this.capacity)
+  }
+}
+export class Spring extends Resource {
+  constructor(w, pos) {
+    super(w, 'spring', pos, 110, 82)
+  }
+  daily(w) {
+    this.replenish([27, 15, 23, 17][season(w)] + (w.weather ? 36 : 0))
+  }
+}
+export class Deadwood extends Resource {
+  constructor(w, pos) {
+    super(w, 'wood', pos, 6, between(w, 2, 6))
+  }
+  daily(w) {
+    this.replenish(w.weather ? 0.17 : 0.09)
+  }
+}
+export class Deposit extends Resource {
+  constructor(w, pos, i) {
+    super(w, 'mineral', pos, 2400)
+    this.kind = i
+  }
+  release(w, method) {
+    const k = this.kind
+    if (method !== [2, 0, 1][k] || w.charge[k] < 0.36 || !this.take(1)) return false
+    w.charge[k] = this.available ? w.charge[k] - 0.36 : 0
+    w.pulse[k] = w.time
+    return true
+  }
+}
+export class Carcass extends Resource {
+  constructor(w, animal, amount) {
+    super(w, 'carcass', animal, amount)
+    this.kind = animal.kind
+    this.source = animal.uid
+    this.expires = w.time + [32, 18, 38, 64][season(w)]
+  }
+}
+export class LivingResource extends Resource {
+  constructor(w, type, pos, capacity, amount, parents, traits) {
+    super(w, type, pos, capacity, amount)
+    this.parents = parents.map((p) => p.uid)
+    this.generation = 1 + Math.max(0, ...parents.map((p) => p.generation))
+    this.genes = {}
+    for (const key of traits) {
+      const mean = parents.length
+        ? parents.reduce((sum, p) => sum + p.genes[key], 0) / parents.length
+        : 0.5
+      this.genes[key] = clamp(mean + (rand(w) - 0.5) * (parents.length ? 0.14 : 0.88), 0.04, 0.96)
+    }
+    this.born = w.time
+  }
+}
+export class Grove extends LivingResource {
+  constructor(w, pos, kind, amount, parents = []) {
+    super(w, 'grove', pos, 9, amount, parents, ['growth', 'hardiness'])
+    this.kind = kind
+    this.mature = parents.length ? w.time + YEAR / 2 : 0
+    this.rest = 0
+  }
+  harvest(w, n) {
+    const units = this.take(n)
+    if (units && !this.available) this.rest = w.time + Math.round(30 - 15 * this.genes.hardiness)
+    return units
+  }
+  daily(w) {
+    if (w.time < this.mature || w.time < this.rest) return
+    const yieldRate = [1.15, 1.98, 2.38, 0.22][season(w)]
+    const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
+    this.replenish(yieldRate * moisture * (0.65 + 0.7 * this.genes.growth))
+  }
+}
+export class Animal extends LivingResource {
+  constructor(w, pos, kind, parents = [], sex) {
+    super(w, 'animal', pos, 1, 1, parents, ['size', 'agility', 'stamina'])
+    this.kind = kind
+    this.sex = sex ?? between(w, 0, 1)
+    this.angle = rand(w) * Math.PI * 2
+    this.home = { x: pos.x, z: pos.z }
+    this.condition = 1
+    this.cooldown = 0
+    this.nextHeat = 0
+    if (!parents.length)
+      this.born -= Math.round(YEAR * (this.maturity / YEAR + rand(w) * this.profile.life * 0.34))
+    this.end = this.born + Math.round(this.profile.life * YEAR * (0.73 + 0.33 * rand(w)))
+  }
+  get profile() {
+    return species[this.kind]
+  }
+  get maturity() {
+    return Math.round(((this.sex ? this.profile.female : this.profile.male) * YEAR) / 12)
+  }
+  adult(t) {
+    return t - this.born >= this.maturity
+  }
+  dependent(t) {
+    return t - this.born < daysToHours(this.profile.nurse)
+  }
+  get dead() {
+    return this.amount === 0
+  }
+  get pairRange() {
+    return Math.max(3, 2.1 * this.profile.scale)
+  }
+  get body() {
+    return 0.8 + 0.4 * this.genes.size
+  }
+  get pace() {
+    return this.profile.speed * (0.8 + 0.4 * this.genes.agility)
+  }
+  canMate(time) {
+    const s = this.profile
+    if (
+      this.dead ||
+      this.pregnancy ||
+      this.condition < 0.48 ||
+      !this.adult(time) ||
+      this.cooldown > time ||
+      this.nextHeat > time
+    )
+      return false
+    if (month(time) < s.from || month(time) > s.to) return false
+    return !this.sex || this.cycle !== breedingYear(time) || this.litters < s.quota
+  }
+  accepts(w, male) {
+    if (
+      !this.sex ||
+      male.sex ||
+      this.kind !== male.kind ||
+      !this.canMate(w.time) ||
+      !male.canMate(w.time)
+    )
+      return false
+    return (
+      !this.parents.includes(male.uid) &&
+      !male.parents.includes(this.uid) &&
+      !this.parents.some((id) => male.parents.includes(id))
+    )
+  }
+  conceive(w, male) {
+    if (dist(this, male) > this.pairRange || !this.accepts(w, male)) return false
+    const s = this.profile
+    let days = between(w, s.minDays, s.maxDays)
+    if (this.kind === 8) {
+      // The interval includes delayed implantation. Births fall in January or February.
+      const start = (Math.floor(w.time / YEAR) + 1) * YEAR - YEAR / 6
+      days = clamp(
+        between(w, 0, 44) + Math.round(((start - w.time) * 365) / YEAR),
+        s.minDays,
+        s.maxDays,
+      )
+    }
+    const cycle = breedingYear(w.time)
+    this.litters = this.cycle === cycle ? this.litters + 1 : 1
+    this.cycle = cycle
+    const count = between(w, s.minYoung, s.maxYoung)
+    this.pregnancy = {
+      due: w.time + daysToHours(days),
+      days,
+      count,
+      sire: { uid: male.uid, generation: male.generation, genes: { ...male.genes } },
+    }
+    // Minimum gap between conceptions. Annual season windows also apply.
+    const gap =
+      this.kind === 9
+        ? between(w, 3, 9) * 365
+        : this.kind === 8
+          ? between(w, 2, 4) * 365
+          : this.kind === 2
+            ? days + 28
+            : this.kind === 1
+              ? days + 70
+              : Math.max(300, days + 40)
+    this.cooldown = w.time + daysToHours(gap)
+    return true
+  }
+  deliver(w) {
+    const pregnancy = this.pregnancy
+    if (!pregnancy || this.dead || pregnancy.due > w.time) return []
+    this.pregnancy = null
+    this.condition = Math.max(0.35, this.condition - 0.14)
+    return Array.from(
+      { length: pregnancy.count },
+      () => new Animal(w, spot(w, this, 1.6), this.kind, [this, pregnancy.sire]),
+    )
+  }
+}
+
+const collections = {
+  groves: Grove,
+  animals: Animal,
+  springs: Spring,
+  wood: Deadwood,
+  deposits: Deposit,
+  carcasses: Carcass,
+}
+const restored = new WeakSet()
+export function hydrate(w) {
+  if (restored.has(w)) return w
+  if (w.ecologyVersion == null) {
+    // Upgrade a v1 world in place once. Preserve old stores and never recreate extinct herds.
+    const legacy = w.animals.length > 0 || w.series.length > 0
+    w.ecologyVersion = 2
+    w.lastResource = 0
+    w.groves = w.groves.map((g) => new Grove(w, g, g.kind, g.amount))
+    w.springs = w.tribes.map((c) => new Spring(w, c.spring))
+    for (const pos of water)
+      if (w.springs.every((s) => dist(s, pos) > 16) && Math.abs(pos.x) < 20)
+        w.springs.push(new Spring(w, pos))
+    w.wood = w.groves.filter((g, i) => i % 5 === 0).map((g) => new Deadwood(w, g))
+    w.deposits = sources.map((p, i) => new Deposit(w, p, i))
+    w.carcasses = []
+    const sex = species.map(() => 0)
+    w.animals = w.animals
+      .filter((a) => !a.dead)
+      .map((a) => new Animal(w, a, a.kind, [], sex[a.kind]++ % 2))
+    for (const [kind, s] of species.entries()) {
+      if (legacy && kind < 8) continue
+      let anchor
+      for (let i = 0; i < s.start; i++) {
+        if (i % 4 === 0) anchor = spot(w)
+        w.animals.push(new Animal(w, spot(w, anchor, 7), kind, [], i % 2))
+      }
+    }
+    separate(w, 10)
+    w.wildlife = species.map((s, k) => ({
+      initial: w.animals.filter((a) => a.kind === k).length,
+      born: 0,
+      hunted: 0,
+      lost: 0,
+    }))
+    for (const c of w.tribes) {
+      c.wood = 8
+      c.ledger = {
+        attempts: 0,
+        escapes: 0,
+        kills: 0,
+        injuries: 0,
+        meat: 0,
+        fruit: 0,
+        wood: 0,
+        water: 0,
+        spoiled: 0,
+        shortages: 0,
+      }
+    }
+  } else {
+    for (const [key, Type] of Object.entries(collections))
+      for (const item of w[key]) Object.setPrototypeOf(item, Type.prototype)
+  }
+  restored.add(w)
+  return w
+}
+export function grow(w) {
+  for (const s of w.springs) s.daily(w)
+  for (const s of w.wood) s.daily(w)
+  for (const g of w.groves) g.daily(w)
+  // A seed can replace an exhausted plant only if a mature plant invests fruit.
+  for (let i = 0; i < 4; i++) {
+    const index = Math.floor(rand(w) * w.groves.length),
+      old = w.groves[index]
+    if (!old || old.available || w.time < old.mature) continue
+    const donor = w.groves.find((g) => g.available >= 6 && dist(g, old) < 9)
+    if (!donor) continue
+    donor.take(1)
+    w.groves[index] = new Grove(w, old, donor.kind, 0, [donor])
+    w.patchRevision = (w.patchRevision || 0) + 1
+  }
+}
+export function breed(w) {
+  const groups = species.map(() => [])
+  for (const a of w.animals) {
+    a.mate = null
+    if (!a.dead) groups[a.kind].push(a)
+  }
+  for (const [k, group] of groups.entries()) {
+    const profile = species[k]
+    let pressure =
+      (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / profile.capacity
+    if (pressure >= 1) continue
+    if (k === 7 && group.some((a) => a.pregnancy || a.cycle === breedingYear(w.time))) continue
+    for (const dam of group) {
+      if (!dam.sex || !dam.canMate(w.time)) continue
+      if (rand(w) > (1 - pressure ** 3) * dam.condition * (k === 1 ? 0.08 : k === 9 ? 0.12 : 0.56))
+        continue
+      const range = k === 2 ? 22 : k === 1 ? 30 : 48
+      let male,
+        best = range
+      for (const b of group)
+        if (dam.accepts(w, b) && dist(dam, b) < best) {
+          best = dist(dam, b)
+          male = b
+        }
+      if (!male) continue
+      dam.mate = male.uid
+      pressure += (profile.minYoung + profile.maxYoung) / 2 / profile.capacity
+      if (k === 7 || pressure >= 1) break
+    }
+  }
+}
+// Large animals need room, particularly around mothers and feeding areas.
+function separate(w, passes) {
+  const large = w.animals.filter((a) => !a.dead && a.profile.scale >= 1.4)
+  for (let i = 0; i < passes; i++)
+    for (let j = 0; j < large.length; j++) {
+      const a = large[j]
+      for (let k = 0; k < j; k++) {
+        const b = large[k],
+          dx = a.x - b.x,
+          dz = a.z - b.z
+        if (Math.abs(dx) > 6 || Math.abs(dz) > 6) continue
+        const gap = (a.profile.scale * a.body + b.profile.scale * b.body) * 0.81
+        const d = Math.hypot(dx, dz)
+        if (d >= gap) continue
+        const f = d ? ((gap - d) * 0.51) / d : 0
+        const u = d ? dx * f : Math.sin(a.uid),
+          v = d ? dz * f : Math.cos(a.uid)
+        if (land(a.x + u, a.z + v)) {
+          a.x += u
+          a.z += v
+        }
+        if (land(b.x - u, b.z - v)) {
+          b.x -= u
+          b.z -= v
+        }
+      }
+    }
+}
+export function wildlifeStep(w, day, patches, near) {
+  if (day) {
+    grow(w)
+    breed(w)
+  }
+  const herd = new Map(w.animals.map((a) => [a.uid, a]))
+  const births = []
+  for (const a of w.animals) {
+    if (a.dead) continue
+    const young = a.dependent(w.time)
+    const mother = young ? herd.get(a.parents[0]) : null
+    if (day) {
+      if (young && (!mother || mother.dead)) a.condition -= 0.28
+      else if (!young) {
+        const patch = near(a, patches(w, a), 7, (g) => g.available > 0)
+        const graze = ![6, 7].includes(a.kind)
+        if (graze && patch) patch.harvest(w, a.kind === 9 ? 3 : 1)
+        const fed = graze ? !!patch : w.animals.some((b) => !b.dead && b.kind < 6 && dist(a, b) < 32)
+        a.condition = clamp(a.condition + (fed ? 0.14 : -0.095 + 0.045 * a.genes.stamina))
+      }
+      if (a.condition <= 0 || w.time >= a.end) {
+        a.take(1)
+        w.wildlife[a.kind].lost++
+        continue
+      }
+    }
+    if (a.pregnancy && w.time >= a.pregnancy.due) {
+      const litter = a.deliver(w)
+      births.push(...litter)
+      w.wildlife[a.kind].born += litter.length
+    }
+    if (young && mother && !mother.dead) {
+      if (dist(a, mother) > Math.max(1.4, 1.9 * a.profile.scale)) move(a, mother, mother.pace * 1.35)
+      continue
+    }
+    if (a.kind === 8 && season(w) === 3) continue
+    if (a.mate && !(a.flee > w.time)) {
+      const mate = herd.get(a.mate)
+      if (mate && a.accepts(w, mate)) {
+        if (dist(a, mate) > a.pairRange) {
+          move(a, mate, a.pace * 1.1)
+          continue
+        }
+        a.conceive(w, mate)
+      }
+      a.mate = null
+    }
+    if (!a.dest || dist(a, a.dest) < 1 || rand(w) < 0.035) {
+      const range = [16, 12, 8, 20, 11, 18, 17, 28, 21, 23][a.kind]
+      a.dest = spot(w, a.home, range)
+    }
+    const prey =
+      (a.kind === 7 || a.kind === 6) && a.adult(w.time)
+        ? near(
+            a,
+            w.animals,
+            5,
+            (q) => !q.dead && (q.kind === 2 || (a.kind === 7 && q.kind < 6 && q.kind !== 3)),
+          )
+        : null
+    if (
+      move(a, prey || a.dest, prey ? 1.9 : a.pace * (a.flee > w.time ? 1.55 : 0.56)) &&
+      prey &&
+      rand(w) < 0.0006
+    ) {
+      prey.take(1)
+      w.wildlife[prey.kind].lost++
+      a.condition = 1
+    }
+  }
+  w.animals = w.animals.filter((a) => !a.dead).concat(births)
+  separate(w, 1)
+  w.carcasses = w.carcasses.filter((a) => a.available && a.expires > w.time)
+}

@@ -1,0 +1,89 @@
+// March starts the simulation year. Reproduction inputs are in ordinary months/days.
+// See docs/ecology.md for sources and the distinction between biology and scenario settings.
+export const DAY = 24,
+  YEAR = 48 * DAY
+export const daysToHours = (days) => Math.round((days * YEAR) / 365)
+export const month = (t) => ((((Math.floor((t * 12) / YEAR) + 2) % 12) + 12) % 12) + 1
+export const species = [
+  // Name, first and last mating month, breeding age in months (F,M), gestation days,
+  // typical litter range, year quota, nursing days, lifespan in years, founder count,
+  // habitat density scale, yields, required party, risk, travel speed, body scale
+  ['Red deer', 9, 10, 16, 24, 240, 262, 1, 1, 1, 150, 16, 22, 32, 14, 1, 0.12, 1.31, 1.14],
+  ['Wild boar', 1, 12, 10, 6, 108, 120, 4, 7, 2, 70, 10, 16, 26, 12, 1, 0.43, 1.04, 1.02],
+  ['Mountain hare', 1, 9, 12, 12, 47, 54, 1, 4, 2, 28, 8, 32, 60, 2, 1, 0.01, 1.6, 0.45],
+  ['European bison', 8, 10, 36, 36, 254, 277, 1, 1, 1, 330, 21, 16, 24, 43, 3, 0.68, 0.9, 1.65],
+  ['Alpine ibex', 11, 12, 24, 36, 147, 180, 1, 1, 1, 150, 15, 20, 30, 9, 1, 0.14, 1.33, 0.87],
+  ['Moose', 9, 10, 20, 30, 231, 231, 1, 2, 1, 150, 16, 16, 24, 32, 2, 0.56, 1.13, 1.55],
+  ['Red fox', 1, 2, 10, 10, 51, 53, 3, 7, 1, 63, 8, 10, 16, 0, 0, 0.03, 1.38, 0.67],
+  ['Gray wolf', 1, 3, 24, 36, 60, 63, 4, 9, 1, 56, 13, 8, 14, 0, 0, 0.58, 1.52, 0.9],
+  ['Brown bear', 5, 7, 60, 60, 180, 266, 2, 3, 1, 650, 26, 6, 10, 0, 0, 0.83, 0.94, 1.43],
+  [
+    'Straight-tusked elephant',
+    1,
+    12,
+    132,
+    240,
+    670,
+    670,
+    1,
+    1,
+    1,
+    730,
+    60,
+    10,
+    16,
+    130,
+    5,
+    0.95,
+    0.72,
+    2.52,
+  ],
+].map(
+  ([
+    name,
+    from,
+    to,
+    female,
+    male,
+    minDays,
+    maxDays,
+    minYoung,
+    maxYoung,
+    quota,
+    nurse,
+    life,
+    start,
+    capacity,
+    meat,
+    party,
+    risk,
+    speed,
+    scale,
+  ]) => ({
+    name,
+    from,
+    to,
+    female,
+    male,
+    minDays,
+    maxDays,
+    minYoung,
+    maxYoung,
+    quota,
+    nurse,
+    life,
+    start,
+    capacity,
+    meat,
+    party,
+    risk,
+    speed,
+    scale,
+  }),
+)
+export const beasts = species.map((s) => s.name)
+export const season = (w) => Math.floor(w.time / (YEAR / 4)) % 4
+export const breedingYear = (time) => Math.floor((time + YEAR / 6) / YEAR)
+export const monthNames = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+export const windowOf = (s) =>
+  s.from === 1 && s.to === 12 ? 'Year-round' : monthNames[s.from - 1] + ' – ' + monthNames[s.to - 1]

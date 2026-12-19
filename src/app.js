@@ -1,6 +1,13 @@
+import { relations, grievance } from './encounters.js'
+import { hydrate } from './resources.js'
+import { ecologyPanels } from './ecologyPanel.js'
+let pauseOnAttack = false
+let ecoTab = 0,
+  animalId = null,
+  kind = 0
 import { create, tick, YEAR, age, actions, seasons, season, effects, beasts } from './world.js'
 import { view } from './view.js'
-import { camps, clamp, sources } from './island.js'
+import { camps, clamp, sources, dist } from './island.js'
 import { icon, logo, face } from './icons.js'
 const $ = (s) => document.querySelector(s),
   hud = $('#hud'),
@@ -41,7 +48,7 @@ function note(t) {
 hud.innerHTML = `
 <header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>PALEOLITHIC ISLAND</small></span></button>
 <div id="calendar" class="glass"></div>
-<nav class="glass">${tool('people', 'Island population')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}</nav></header>
+<nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}</nav></header>
 ${camps.map((c, i) => `<button class="marker" id="camp${i}" style="--c:${c.color}" data-a="camp:${i}"><strong>${icon('camp' + i, 25)}</strong><span>${c.name}</span><b>15</b></button>`).join('')}
 <div id="ore">${sources.map((s, i) => `<div id="ore${i}"></div>`).join('')}</div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
@@ -74,7 +81,19 @@ function controls() {
       ),
     )
 }
+function observeAnimal(animal, k) {
+  kind = k
+  animalId = animal?.uid
+  openPanel('animal')
+  if (animal) v.focus(animal, true)
+  else v.home()
+}
 function select(id) {
+  if (typeof id === 'string') {
+    const animal = w.animals.find((b) => !b.dead && 'wild:' + b.uid === id)
+    if (animal) observeAnimal(animal, animal.kind)
+    return
+  }
   const p = w.people[id]
   if (!p) return
   selected = id
@@ -135,6 +154,13 @@ function person() {
         : m.valence > 0.22
           ? 'Happy'
           : 'Calm'
+  const clash = w.relations?.history.find(
+    (e) =>
+      e.at === w.time &&
+      (e.type === 'external' || e.type === 'internal') &&
+      (e.id === p.id || e.peer === p.id),
+  )
+  const opponent = clash ? w.people[clash.id === p.id ? clash.peer : clash.id] : null
   const top =
     `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.name}</h2><small>${camps[p.tribe].name} · ${age(w, p)} yr · ${p.sex ? 'F' : 'M'}</small></div></div>` +
     '<div class="focus">' +
@@ -143,10 +169,24 @@ function person() {
     '<small>' +
     p.reason +
     '</small></div>' +
+    (opponent ? personRow(opponent, 'Other participant · ' + camps[opponent.tribe].name) : '') +
     tabs(['Vitals', 'Memory', 'Kinship'], tab, 'tab')
   if (tab === 1)
     return (
       top +
+      sub('Emotional state') +
+      gauge('Anger', 100 * (p.anger || 0), '#e79878') +
+      gauge('Fear', 100 * (p.fear || 0), '#b6a3dd') +
+      sub('Remembered harm') +
+      (Object.keys(p.grudges || {})
+        .filter((id) => grievance(w, p, w.people[id]) > 0)
+        .map((id) =>
+          personRow(
+            w.people[id],
+            'Resentment · ' + Math.round(100 * grievance(w, p, w.people[id])) + '%',
+          ),
+        )
+        .join('') || para('No active grievances.')) +
       sub('Learned signals') +
       (Object.entries(p.words)
         .map(([k, v]) => line('“' + v.form + '”', k + ' · ' + v.count))
@@ -231,6 +271,7 @@ function tribeView() {
       ['Water', Math.floor(c.water)],
     ]) +
     line('Hearth', c.fire > 0 ? 'Burning' : 'Out') +
+    line('Firewood', c.wood) +
     line('Living generations', new Set(members.map((p) => p.generation)).size) +
     tabs(['People', 'Culture'], campTab, 'culture') +
     (campTab
@@ -262,8 +303,7 @@ function population() {
     line('First contact', w.contact ? 'Yes' : 'Not yet') +
     line('Using signals', alive.filter((p) => Object.keys(p.words).length).length) +
     line('Using minerals', alive.filter((p) => p.methods.length).length) +
-    sub('Wildlife') +
-    beasts.map((n, k) => line(n, w.animals.filter((a) => a.kind === k && !a.dead).length)).join('')
+    btn('ecology', 'Resources and wildlife', 'Resources and wildlife', 'wide')
   )
 }
 const prefix = 'genesis-en-v1-'
@@ -355,7 +395,11 @@ function saves() {
       .join('') +
     sub('New island') +
     para('Keep the terrain and start with new people and resources. Each camp begins with 15 people.') +
-    btn('reset', 'New world', 'Start over', 'wide') +
+    btn('reset', 'New world', 'Random seed', 'wide') +
+    '<div class="tabs">' +
+    btn('reset:731', 'Default island', 'Seed 731') +
+    btn('reset:331', 'Second island', 'Seed 331') +
+    '</div>' +
     (confirm
       ? '<div class="confirm">' +
         para('Replace the ' + (confirm.startsWith('store') ? 'snapshot' : 'current world') + '?') +
@@ -382,6 +426,10 @@ function help() {
     para(
       'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
     ) +
+    sub('Wildlife') +
+    para(
+      'Open the paw menu to follow an animal, inspect its breeding cycle or check remaining food, water and wood. The simulation year starts in March.',
+    ) +
     sub('Experiment design') +
     para(
       'The starting technology draws on the Paleolithic around 75,000 years ago. Both groups have fire, shelters, spears and shared supplies.',
@@ -393,13 +441,46 @@ function help() {
       'Violet minerals store energy from sunlight. People can learn how to release it by experimenting.',
     ) +
     para(
+      'Use the paw to track wildlife, stocks and injuries. Open Encounters in the chronicle to review aid, attacks and raids. Select a person and open Memory to see their fear, anger and grievances.',
+    ) +
+    para(
       'Your observations stay on this device. This is a simplified simulation. See the README for assumptions and sources.',
     )
   )
 }
+function encounters() {
+  const r = relations(w)
+  return (
+    btn(
+      'alert',
+      'Toggle automatic pause on an attack between camps',
+      pauseOnAttack ? 'Pause on intergroup attack · On' : 'Pause on intergroup attack · Off',
+      'wide',
+    ) +
+    sub('Between camps') +
+    pack([
+      ['Contacts', r.meetings],
+      ['Aid given', r.aid],
+      ['Attacks', r.external],
+    ]) +
+    line('Successful raids', r.raids) +
+    line('Food taken', r.taken) +
+    sub('Across the island') +
+    line('Attacks within camps', r.internal) +
+    line('Withdrawals', r.retreats) +
+    para(
+      'Contacts count nearby exchanges, including repeated meetings. A raid counts when food changes hands. An attack counts even if the defender wins.',
+    ) +
+    sub('Recent encounters') +
+    (events(r.history, true) || empty)
+  )
+}
 function refresh() {
   if (!mode) return
+  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date })
   const title = {
+    ecology: 'Ecosystem',
+    animal: 'Wildlife',
     camp: 'Camp',
     people: 'Population',
     book: 'Island chronicle',
@@ -408,11 +489,15 @@ function refresh() {
     help: 'Field guide',
   }[mode]
   const body = {
+    ecology: () => eco.overview(ecoTab),
+    animal: () => eco.detail(kind, animalId),
     camp: tribeView,
     people: population,
     book: () =>
-      tabs(['Events', 'Milestones'], bookTab, 'history') +
-      events(bookTab ? w.milestones.slice().reverse() : w.events, true),
+      tabs(['Events', 'Milestones', 'Encounters'], bookTab, 'history') +
+      (bookTab === 2
+        ? encounters()
+        : events(bookTab ? w.milestones.slice().reverse() : w.events, true)),
     person,
     help,
     save: saves,
@@ -420,7 +505,11 @@ function refresh() {
   const scroll = panel.scrollTop
   panel.innerHTML =
     '<div class="ptop">' +
-    (mode === 'person' ? tool('camp:' + tribe, 'Back to camp', 'back') : '') +
+    (mode === 'animal'
+      ? tool('ecology', 'All species', 'back')
+      : mode === 'person'
+        ? tool('camp:' + tribe, 'Back to camp', 'back')
+        : '') +
     '<h2>' +
     title +
     '</h2>' +
@@ -434,6 +523,36 @@ function action(a, yes = false) {
   const [k, n] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'alert':
+      pauseOnAttack = !pauseOnAttack
+      refresh()
+      break
+    case 'eco':
+      ecoTab = i
+      panel.scrollTop = 0
+      refresh()
+      break
+    case 'species': {
+      const group = w.animals.filter((a) => a.kind === i && !a.dead)
+      const best =
+        group.find((a) => a.pregnancy) ||
+        group.find(
+          (a) => a.adult(w.time) && !group.some((b) => a !== b && dist(a, b) < a.profile.scale * 2.35),
+        ) ||
+        group[0]
+      observeAnimal(best, i)
+      break
+    }
+    case 'animal': {
+      const a = w.animals.find((a) => a.uid === i && !a.dead)
+      if (a) observeAnimal(a, a.kind)
+      break
+    }
+    case 'ecology':
+      ecoTab = 0
+      v.home()
+      openPanel(mode === 'ecology' ? '' : 'ecology')
+      break
     case 'person':
       select(i)
       break
@@ -463,14 +582,14 @@ function action(a, yes = false) {
       openPanel('')
       break
     case 'close':
-      if (mode === 'person' || mode === 'camp') v.home()
+      if (mode === 'person' || mode === 'camp' || mode === 'animal') v.home()
       openPanel('')
       break
     case 'people':
     case 'book':
     case 'save':
     case 'help':
-      if (mode === 'person' || mode === 'camp') v.home()
+      if (mode === 'person' || mode === 'camp' || mode === 'animal') v.home()
       openPanel(mode === k ? '' : k)
       break
     case 'north':
@@ -532,7 +651,9 @@ function action(a, yes = false) {
         refresh()
         break
       }
-      w = k === 'reset' ? create(Math.floor(Math.random() * 999999)) : structuredClone(read(i)) || w
+      w =
+        k === 'reset' ? create(i || Math.floor(Math.random() * 999999)) : structuredClone(read(i)) || w
+      hydrate(w)
       if (k === 'branch') w.seed = (w.seed + Math.floor(1 + Math.random() * 1e8)) >>> 0
       paused = true
       acc = 0
@@ -580,7 +701,11 @@ function update(force = false) {
   for (let i = 0; i < 2; i++)
     $('#camp' + i + ' b').textContent = w.people.filter((p) => !p.died && p.tribe === i).length
   if (mode && mode !== 'save' && mode !== 'help' && !force && !panel.matches(':active')) refresh()
-  if (mode === 'person' && w.people[selected].died) v.release()
+  if (
+    (mode === 'person' && w.people[selected].died) ||
+    (mode === 'animal' && !w.animals.some((a) => a.uid === animalId && !a.dead))
+  )
+    v.release()
 }
 function markers() {
   for (const [i, c] of [...camps, ...sources].entries()) {
@@ -597,7 +722,10 @@ function markers() {
     if (el.hidden) continue
     el.style.left = clamp(x, el.offsetWidth / 2 + 6, innerWidth - el.offsetWidth / 2 - 6) + 'px'
     el.style.top = y - 8 - (innerWidth < 510 && i === 1 ? 52 : 0) + 'px'
-    if (i >= 2) el.textContent = 'Charge · ' + Math.round(w.charge[i - 2] * 100) + '%'
+    if (i >= 2)
+      el.textContent = w.deposits[i - 2].available
+        ? 'Charge · ' + Math.round(w.charge[i - 2] * 100) + '%'
+        : 'Depleted'
   }
   $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
 }
@@ -612,8 +740,18 @@ function frame(now) {
     const start = performance.now()
     while (acc >= 1) {
       v.before(w)
+      const previousAttacks = w.relations?.external || 0
       tick(w)
       acc--
+      if (pauseOnAttack && w.relations?.external > previousAttacks) {
+        paused = true
+        acc = 0
+        v.before(w)
+        const attack = w.relations.history.find((e) => e.type === 'external')
+        select(attack.id)
+        note(attack.text)
+        break
+      }
       if (performance.now() - start > 14) {
         acc = Math.min(0.99, acc)
         break
@@ -638,7 +776,7 @@ function frame(now) {
 }
 const previous = read(0)
 if (previous) {
-  w = previous
+  w = hydrate(previous)
   paused = true
   note('World restored · Press Space to resume')
 }

@@ -2,7 +2,7 @@
 
 A small, observable world with two groups of hunter-gatherers. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
 
-[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Sample run](docs/experiment.md)
+[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Wildlife and encounters](docs/ecology.md) · [Archived first prototype](docs/experiment.md)
 
 ![An island with two camps, a river and forested slopes](docs/island.jpg)
 
@@ -15,6 +15,8 @@ Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, A
 3. Return with **Esc**. Select a camp and open **Culture** to compare signals and techniques. The book opens the chronicle. **Milestones** preserves first occurrences by group even after recent events roll off.
 4. Save a snapshot, observe an outcome, then branch from the same snapshot. **Load** preserves the random sequence. **Branch** changes future random draws while retaining the past. Manual snapshots stay in their slots. The active world replaces the autosave.
 
+5. Use the paw button to follow a wild animal and check stock levels, hunting attempts, injuries and spoilage. Open **Chronicle → Encounters** to pause automatically when one group attacks a member of the other. See [the observation guide](docs/ecology.md) for a reproducible example using seed 331.
+
 Scroll or pinch to zoom. Drag to pan. Double-click terrain to approach it. Right-drag or Shift-drag to orbit. While following a person, ordinary dragging also orbits. The compass resets north. The layers button shows the energy at mineral deposits.
 
 ### Local data
@@ -25,6 +27,8 @@ The browser stores one autosave and three manual snapshots. IndexedDB holds manu
 
 - Each person has their own physiology, mood, small episodic memory, bonds, learned skills and observations. A local utility function scores available actions with persistence and seeded variation. Hunger, danger, illness and confidence affect decisions. The groups use the same rules and starting trait distributions.
 - Hunting, foraging, shared supplies, care, limited knowledge of food patches, discovery, childbirth, inheritance and death interact with weather and seasons. Food spoils and fruit regrows. Animals move, reproduce and face predation. The scene uses a stylized scale. Camera distance has no effect on the simulation.
+- Ten species breed through local encounters, seasonal mating, pregnancy and dependent young. Finite resources include harvestable plants, springs, fuel, carcasses and minerals. See [species references, model limits and results](docs/ecology.md).
+- Scouts can offer aid, retreat, fight or raid a known camp. Grievances, hunger, fear, kinship and trust influence decisions. The chronicle separates attacks within groups from attacks between groups.
 - The model supplies **situations**, including water, prey and fire. People can invent one- or two-syllable signals in these situations. Nearby listeners can adopt a sound or retain a competing one. Agreement facilitates a joint hunt and can transmit a remembered location. Vocabulary can diverge or disappear. This is a model of conventions with a finite set of meanings, without syntax or full language acquisition.
 - Three fictional mineral types accumulate light energy during daylight. Rain reduces charging. Impact, friction or water can trigger a discharge when the corresponding material has sufficient stored energy. The effects change hearth life, visibility or cold exposure. Discovery and transmission are separate from physical activation. The layers overlay belongs to the observer.
 - One hour is one decision step. Motion is interpolated. The chronicle retains 160 recent events, the population plot up to 240 annual records, and each individual eight recent memories. Family records persist after death.
