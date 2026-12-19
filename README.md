@@ -12,6 +12,14 @@ Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The 
 
 ![A group hunting a wild boar](docs/watch.jpg)
 
+Follow the same animal from the stalk to the hearth. The camera can switch from a hunter to the person who actually cut a load from that carcass. **Stay with** pins the current person. In the opening example, Ruta hunts and Daam carries seven portions to Lake. A failed strike, an interrupted task or an empty carcass can end a story early. Selecting **Hunting**, **Deliveries**, **At work** or **Shelters** follows someone doing that activity now at 1×. The counts come from the current world.
+
+![Daam taking meat to Lake](docs/carry.jpg)
+
+![The delivery beside the fire](docs/unload.jpg)
+
+Residents heading home stay upright until they arrive. Inside a camp, the renderer expands shared destinations into individual sleeping mats, a fire circle and a supply rack. The shelter layout and hand gestures illustrate work between hourly decisions. Sleep on a long expedition can still happen on the trail. The number of shelters is a visual approximation. The model does not yet charge construction materials or track an inventory for each shelter. Delivered quantities can exceed free storage space. Surplus is discarded.
+
 Choose **Portrait** beside a person's name. Turn their face to compare its profile with the [fossil evidence](docs/art.md). The card explains which details are speculative. Close it to return to the same action.
 
 Tap **Real finds** to freeze the scene and see archaeological evidence with a source. The people and events on this island are fictional. Swipe up or left on the question or use the next button beside the name to switch people. Tap a name for details. Closing a panel keeps the camera in place. Use the island icon to see all camps. A restored local save stays paused until you choose **Resume** or **Watch a person**.

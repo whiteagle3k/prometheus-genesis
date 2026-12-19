@@ -2,6 +2,7 @@ import * as T from 'three'
 import data from './hm08.js'
 import { appearance } from './appearance.js'
 import { shares } from './ancestry.js'
+import { bundle } from './props.js'
 import { pose } from './motion.js'
 import { clamp } from './island.js'
 
@@ -601,9 +602,17 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
       const hold = s === 1 && armed
       const up = lift ? 0.73 * lift : -stride * 0.8
       const reach = lift ? lift * 1.05 + 0.28 : hold ? 1.44 : 0.34 - stride
-      aim(arm, s * (0.19 + 0.078 * cos(up)), -cos(up), sin(up))
-      aim(arm + 1, -s * (lift ? 0.12 : 0.032), -cos(reach), sin(reach))
-      aim(arm + 2, -s * 0.13, -cos(reach), sin(reach))
+      const carry = p.load || p.frame?.drop
+      const handWork = ['wood', 'butcher', 'forage'].includes(g.task)
+      const reachDown = handWork ? 0.29 + 0.33 * lift : reach
+      aim(
+        arm,
+        s * (carry ? 0.23 : 0.19 + 0.078 * cos(up)),
+        -cos(handWork ? lift * 0.45 : up),
+        sin(handWork ? lift * 0.45 : up),
+      )
+      aim(arm + 1, -s * (carry ? 0.32 : lift ? 0.12 : 0.032), -cos(reachDown), sin(reachDown))
+      aim(arm + 2, -s * 0.13, -cos(reachDown), sin(reachDown))
       bones[arm + 3].rotation.x = hold ? -1.26 : -0.27
     }
     mesh.updateMatrixWorld(true)
@@ -653,11 +662,13 @@ export function portraits(scene, { shaft, round, point }) {
       b = metrics.width
     mesh.visible = true
     mesh.position.set(x, y, z)
-    mesh.rotation.set(resting ? PI / 2 : 0, facing, 0, 'YXZ')
-    if (resting) {
-      mesh.position.x -= 0.85 * k * sin(facing)
-      mesh.position.z -= 0.85 * k * cos(facing)
-      mesh.position.y += 0.31 * k
+    const rest = p.frame?.sleep ?? (resting ? 1 : 0)
+    const lie = (-rest * PI) / 2
+    mesh.rotation.set(lie, facing, 0, 'YXZ')
+    if (rest > 0) {
+      mesh.position.x -= 0.85 * k * sin(facing) * sin(lie)
+      mesh.position.z -= 0.85 * k * cos(facing) * sin(lie)
+      mesh.position.y += 0.286 * k * rest
     }
     mesh.scale.set(k * b, k, k * b)
     const g = pose(p, w.time, seconds, step, resting)
@@ -667,9 +678,7 @@ export function portraits(scene, { shaft, round, point }) {
       h = hand.y,
       f = hand.z * b
     if (armed) {
-      const tilt =
-        (g.task === 'hunt' ? 1.92 + 0.19 * (g.right - 1.45) : g.spear) ||
-        (['hunt', 'fish', 'attack'].includes(p.action) ? 0.91 : 0.14)
+      const tilt = g.spear || (['hunt', 'fish', 'attack'].includes(p.action) ? 0.91 : 0.14)
       const weapon = (m, l, r, size, color) =>
         part(m, u, h + l * cos(tilt), f + l * sin(tilt), r, size, r, color, tilt)
       weapon(shaft, 0.126, 0.038, 2.1, 0x69402a)
@@ -680,12 +689,38 @@ export function portraits(scene, { shaft, round, point }) {
     if (g.task === 'butcher' || g.task === 'wood')
       part(point, u, h - 0.074, f + 0.046, 0.098, 0.208, 0.052, 0xaaa79a, PI - 0.52)
     if (g.task === 'wood') part(shaft, 0, 0.139, 0.735, 0.206, 1.56, 0.216, 0x52311c, 0, 1.5)
-    if (p.cargo === 'wood') {
-      for (let i = 0; i < 3; i++)
-        part(shaft, 0, 0.875 + g.bob + 0.104 * i, -0.277, 0.102, 1.04, 0.102, 0x67412a, 0, 1.35)
-    } else if (p.load) {
-      part(round, 0, 0.988 + g.bob, -0.254, 0.4, 0.45, 0.29, 0x704022)
-      part(round, 0, 1.19 + g.bob, -0.254, 0.34, 0.154, 0.24, p.load < 0 ? 0x537993 : 0xc58542)
+    if (!resting && (p.load || p.frame?.drop)) {
+      bundle(
+        part,
+        { shaft, round, point },
+        p.cargo || p.frame.drop.cargo,
+        h + 0.119,
+        f + 0.025,
+        Math.abs(p.load || p.frame.drop.load),
+      )
+    }
+    if (g.task === 'forage' && !step) {
+      part(round, -0.41, 0.148, 0.36, 0.38, 0.26, 0.38, 0x71452a)
+      part(shaft, -0.41, 0.242, 0.36, 0.368, 0.037, 0.368, 0xcc965c)
+      for (let j = 0; j < 5; j++)
+        part(
+          round,
+          -0.41 + 0.101 * sin(j * 2.4),
+          0.258,
+          0.36 + 0.108 * cos(j * 2.4),
+          0.124,
+          0.126,
+          0.118,
+          j % 2 ? 0xa82b1d : 0xc47a2c,
+        )
+      if (g.right > 0.59) part(round, u, h + 0.023, f, 0.103, 0.119, 0.101, 0xd64623)
+    }
+    if (!p.load && !resting && ['eat', 'drink', 'fetch'].includes(p.action) && !step) {
+      if (p.action === 'eat') part(round, u, h + 0.045, f, 0.139, 0.161, 0.148, 0xe29d49)
+      else {
+        part(round, u, h + 0.043, f, 0.217, 0.19, 0.199, 0x89502d)
+        part(shaft, u, h + 0.13, f, 0.151, 0.02, 0.154, 0x80bcca)
+      }
     }
     return true
   }

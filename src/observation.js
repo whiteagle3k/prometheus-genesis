@@ -1,11 +1,12 @@
 import { translate as tr } from './i18n.js'
+import { choreograph } from './staging.js'
 import { tick } from './world.js'
 import { hydrate } from './resources.js'
 import { clearPath, dist, returnSteps } from './island.js'
 
 // For slow playback, sample motion between two authoritative hours. The
 // independently advanced copy never supplies decisions or stocks to the UI.
-export function forecast(w) {
+export function forecast(w, layout) {
   const next = hydrate(structuredClone(w))
   tick(next)
   const tracks = new WeakMap()
@@ -17,6 +18,14 @@ export function forecast(w) {
   for (const p of w.people) add(p, next.people[p.id])
   const animals = new Map(next.animals.map((a) => [a.uid, a]))
   for (const a of w.animals) add(a, animals.get(a.uid))
+  if (layout) {
+    tracks.poses = choreograph(next, layout)
+    // A turn around an obstacle has no straight interpolation.
+    for (const p of w.people) {
+      const q = next.people[p.id]
+      if (!p.died && q && !tracks.has(p) && dist(p, q) > 0.001) tracks.poses.delete(p.id)
+    }
+  }
   return tracks
 }
 export function activity(w, p) {
@@ -30,16 +39,10 @@ export function activity(w, p) {
   const travel = returnSteps(p, c)
   const rows = [
     ['Carrying', cargo],
-    [
-      'Hearth',
-      c.name + ' · ' + (Number.isFinite(travel) ? tr('{0} steps', travel) : tr('no route')),
-    ],
+    ['Hearth', c.name + ' · ' + (Number.isFinite(travel) ? tr('{0} steps', travel) : tr('no route'))],
   ]
   if (prey)
-    rows.unshift([
-      'Prey',
-      tr(prey.profile.name) + ' · ' + tr('{0} cells', dist(p, prey).toFixed(1)),
-    ])
+    rows.unshift(['Prey', tr(prey.profile.name) + ' · ' + tr('{0} cells', dist(p, prey).toFixed(1))])
   else if (target && ['wood', 'fish', 'butcher', 'forage', 'fetch'].includes(p.action))
     rows.unshift(['Task site', tr('{0} cells away', dist(p, target).toFixed(1))])
   if (working) rows.unshift(['Work completed', tr('{0} h', p.work.hours)])

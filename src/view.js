@@ -2,8 +2,11 @@ import * as T from 'three'
 import { appearance, physique } from './appearance.js'
 import { portraits } from './portrait.js'
 import { figures } from './figure.js'
+import { choreograph, between, ease, storeSite } from './staging.js'
+import { supplyRack, bundle } from './props.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
+import { hearths } from './hearth.js'
 import { lens } from './lens.js'
 import { boar } from './boar.js'
 import { meadow, soil } from './meadow.js'
@@ -40,7 +43,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms, forest, huts, height, trees } = island(scene, sites, earth)
+  const { ground, uniforms, forest, huts, height, trees, layout } = island(scene, sites, earth)
+  const fire = hearths(scene, sites.length, uniforms.time)
   const portraitLens = lens(renderer, scene, camera)
   const grass = meadow(scene, height, uniforms.time)
   soil(ground.material)
@@ -120,7 +124,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     vec3 dir=normalize(cameraPosition-tracked);
     float t=dot(surface-tracked,dir);
     float radius=length(surface-tracked-t*dir);
-    if(t>-.25*cut && radius<1.68*cut && surface.y>tracked.y-.73)discard;
+    if(t>-.25*cut && radius<1.68*cut && surface.y>tracked.y-.73){
+      // A thin dithered outline keeps the shape of the sleeping shelter.
+      if(cut>.9||t>2.65||radius<.79||mod(gl_FragCoord.x+3.*gl_FragCoord.y,7.)>1.) discard;
+    }
    }`,
       )
   }
@@ -156,9 +163,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     light = mesh(ball, 350, glow),
     point = mesh(cone, 1800)
   const smoke = mesh(
-    ball,
+    new T.PlaneGeometry(1, 1),
     12 * sites.length,
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.175,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
   )
   const shadow = mesh(
     new T.CircleGeometry(0.5, 10).rotateX(-PI / 2),
@@ -181,7 +193,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     for (const tree of trees) {
       const { x: u, y: h, z: v, h: k, c, pine } = tree
       const d = Math.hypot(u - x, v - z)
-      if (d > 30 || obstructs(u, h + k * 0.7, v, k * 0.53)) continue
+      if (d > 30 || (cut.value && d < 2.45 + k * 0.49) || obstructs(u, h + k * 0.7, v, k * 0.77))
+        continue
       const treePart = model(u, h, v, u + v, k)
       if (pine) {
         for (let i = 0; i < 24; i++) {
@@ -302,6 +315,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 96, 96)
   const texture = new T.CanvasTexture(sprite)
+  smoke.material.map = texture
   for (let i = 0; i < sites.length; i++) {
     const h = new T.Sprite(
       new T.SpriteMaterial({
@@ -317,86 +331,91 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   const prev = new WeakMap(),
     screen = new T.Vector3(),
     clickable = []
-  function before(w) {
-    for (const p of [...w.people, ...w.animals]) if (!p.died) prev.set(p, [p.x, p.z])
-  }
-  // A clash resolves in one map cell. Leave space between the two figures in the close-up.
-  const duels = new Map()
-  // Resolve a shared target cell into separate work positions in the close-up.
-  const stations = new Map()
-  function workGroup(w, selected) {
-    stations.clear()
-    const lead = w.people[selected]
-    if (!lead || lead.died) return
-    const hunt = lead.action === 'hunt' && lead.hunting != null
-    const site = lead.work?.at === w.time && ['wood', 'hunt', 'forage', 'butcher'].includes(lead.action)
-    const others = w.people.filter(
-      (p) =>
-        p !== lead &&
-        !p.died &&
-        Math.hypot(p.x - lead.x, p.z - lead.z) < (hunt && p.hunting === lead.hunting ? 2.8 : 0.94),
-    )
-    if (!site && !others.length) return
-    const group = [lead, ...others]
-    const radius = Math.max(
-      hunt ? 1.97 : site || lead.action === 'hunt' ? 1.05 : 0.56,
-      group.length * 0.24,
-    )
-    for (const [i, p] of group.entries()) {
-      const a = hunt
-        ? i === 0
-          ? 1.49
-          : 1.04 - (2.67 * i) / (group.length - 1)
-        : PI / 2 + (2 * PI * i) / group.length
-      const path = tracks?.get(p)
-      // Let the party approach together without crossing through the target.
-      const leadPath = tracks?.get(lead)
-      stations.set(p, {
-        a: site || (hunt && !path) ? a : null,
-        dx: lead.x - p.x - radius * sin(a),
-        dz: lead.z - p.z - radius * cos(a),
-        leave: path && path.d > 1.05 && !hunt,
-        shiftX: hunt && path ? (leadPath?.x ?? lead.x) - lead.x - (path.x - p.x) : 0,
-        shiftZ: hunt && path ? (leadPath?.z ?? lead.z) - lead.z - (path.z - p.z) : 0,
-      })
-    }
-  }
-  let tracks,
+  let lastPos,
+    poses,
+    posesWorld,
+    posesAt,
+    tracks,
+    gesture = 0,
     frameWorld,
-    frameHour,
-    gesture = 0
+    frameHour
+  const duels = new Map(),
+    avatars = new WeakMap()
+  function places(w) {
+    if (w !== posesWorld || posesAt !== w.time) {
+      posesWorld = w
+      posesAt = w.time
+      poses = choreograph(w, layout)
+    }
+    return poses
+  }
+  function before(w) {
+    lastPos = places(w)
+    for (const p of w.animals) prev.set(p, [p.x, p.z])
+  }
   function position(p, t) {
+    const current = p.type === 'animal' ? null : poses?.get(p.id)
     const b = prev.get(p),
       next = tracks?.get(p)
-    let x = tracks ? p.x + ((next?.x ?? p.x) - p.x) * t : b ? b[0] + (p.x - b[0]) * t : p.x
-    let z = tracks ? p.z + ((next?.z ?? p.z) - p.z) * t : b ? b[1] + (p.z - b[1]) * t : p.z
-    // Camp interiors are abstract cells. Draw occupants around the fire and shelters.
+    const from = current ? (tracks ? current : lastPos?.get(p.id) || current) : null
+    const to = current ? (tracks ? tracks.poses.get(p.id) || current : current) : null
+    const frame = current ? between(from, to, t) : null
+    let x =
+      frame?.x ?? (tracks ? p.x + ((next?.x ?? p.x) - p.x) * t : b ? b[0] + (p.x - b[0]) * t : p.x)
+    let z =
+      frame?.z ?? (tracks ? p.z + ((next?.z ?? p.z) - p.z) * t : b ? b[1] + (p.z - b[1]) * t : p.z)
+    if (frame) {
+      if (!frame.walk && from.a == null && to.a == null) frame.facing = p.angle
+      if (
+        !from.hut &&
+        !to.hut &&
+        !from.delivery &&
+        !to.delivery &&
+        p.work?.at === posesAt &&
+        p.work.action === p.action &&
+        ['fish', 'wood', 'forage', 'butcher'].includes(p.action) &&
+        !to.item
+      ) {
+        const leave = ease(t * 2.35 - 1.35)
+        x = from.x + (to.x - from.x) * leave
+        z = from.z + (to.z - from.z) * leave
+        if (leave === 0) {
+          frame.walk = 0
+          frame.facing = from.a ?? p.angle
+        } else frame.walk = Math.min(1, Math.hypot(to.x - from.x, to.z - from.z))
+      }
+      frame.phase = t
+      frame.thrust = ease((t - 0.68) * 4.5) * (1 - ease((t - 0.945) * 18))
+      const previous = lastPos?.get(p.id)
+      if (current.delivery && previous?.load) {
+        if (t < 0.38) frame.drop = previous
+        frame.parcel = previous
+        frame.lower = 1
+      } else if (p.load && to.delivery) frame.lower = ease((t - 0.76) * 4.5)
+      if (from.item && to.item && from.item.uid === to.item.uid) frame.walk *= 0.42
+    }
     for (const c of camps) {
-      if (Math.abs(x - c.x) > 8 || Math.abs(z - c.z) > 8) continue
-      for (let j = -1; j < 4; j++) {
-        const a = (j * 2 * PI) / 5 + 1.18
-        const u = c.x + (j < 0 ? 0 : sin(a) * 5.05),
-          v = c.z + (j < 0 ? 0 : cos(a) * 4.7)
-        const d = Math.hypot(x - u, z - v),
-          r = j < 0 ? 1.54 : 1.75
+      if (Math.abs(x - c.x) > 22 || Math.abs(z - c.z) > 22) continue
+      const plan = layout(c)
+      for (let j = -1; j < Math.min(plan.length, Math.max(4, Math.ceil(c.size / 3))); j++) {
+        const hut = j < 0 ? c : plan[j]
+        if (j >= 0 && (from?.hut === hut || to?.hut === hut)) continue
+        const d = Math.hypot(x - hut.x, z - hut.z),
+          r = j < 0 ? 1.39 : 1.88
         if (d < r) {
-          const angle = d < 0.02 ? (p.id || 0) * 2.399 : Math.atan2(x - u, z - v)
-          x = u + sin(angle) * r
-          z = v + cos(angle) * r
+          const angle = d < 0.02 ? (p.id || 0) * 2.399 : Math.atan2(x - hut.x, z - hut.z)
+          x = hut.x + sin(angle) * r
+          z = hut.z + cos(angle) * r
         }
       }
-    }
-    const station = stations.get(p)
-    if (station) {
-      const blend = station.leave ? t : 0
-      x += station.dx * (1 - blend) + station.shiftX * t
-      z += station.dz * (1 - blend) + station.shiftZ * t
     }
     x += (duels.get(p.id) || 0) * 0.93
     return [
       x,
       z,
-      tracks ? Math.min(1, next?.d ?? 0) : b ? Math.min(1, Math.hypot(b[0] - p.x, b[1] - p.z)) : 0,
+      frame?.walk ??
+        (tracks ? Math.min(1, next?.d ?? 0) : b ? Math.min(1, Math.hypot(b[0] - p.x, b[1] - p.z)) : 0),
+      frame,
     ]
   }
   function project(x, y, z) {
@@ -436,30 +455,54 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     ring.visible = true
   }
   function human(p, w, t, select) {
-    const [x, z, v] = position(p, t),
+    const [x, z, v, frame] = position(p, t),
       y = height(x, z) + 0.035
     const years = age(w, p),
       metrics = physique(p, years),
       k = metrics.scale
     if (!select && obstructs(x, y + k, z, 0.5 * k)) return
     const step = sin(gesture * 6 + p.id) * v
-    const working = p.work?.at === w.time && p.work.action === p.action
-    const wood = working && p.action === 'wood'
-    const stalk = working && p.action === 'hunt'
-    const target = p.decision?.at === w.time ? p.decision.target : null
-    const path = tracks?.get(p)
-    const facing =
-      stations.get(p)?.a ??
-      (path && !working ? Math.atan2(path.x - p.x, path.z - p.z) : null) ??
-      (target && stalk ? Math.atan2(target.x - p.x, target.z - p.z) : wood ? PI / 2 : p.angle)
+    const facing = frame?.facing ?? p.angle
+    if (frame?.parcel && t >= 0.38 && t < 0.9) {
+      const bag = frame.parcel
+      const part = model(x, height(x, z + 0.69), z + 0.69, 0, 1)
+      bundle(
+        part,
+        wildlife,
+        bag.cargo,
+        0.49 + 0.15 * (1 - ease((t - 0.38) * 7)),
+        0.02,
+        Math.abs(bag.load),
+      )
+    }
+    if (!avatars.has(p)) avatars.set(p, Object.create(p))
+    p = avatars.get(p)
+    p.frame = frame
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
-    const resting = p.action === 'sleep' && v < 0.05
+    const resting = frame?.sleep > 0.52
     const part = resting
       ? (m, u, h, f, w, l, d, c, tilt = 0, roll = 0) => {
           if (m === shadow) base(m, u, h, f, w, l, 2, c)
           else base(m, u, 0.34 - f, h - 0.85, w, l, d, c, PI / 2 + tilt, roll)
         }
       : base
+    if (resting && frame.sleep > 0.93 && distance < 38) {
+      base(round, 0, 0.383, 0.18, 0.695, 0.443, 1.37, p.id % 2 ? 0x98603c : 0x694331)
+      base(round, 0, 0.392, -0.256, 0.687, 0.41, 0.243, 0xcfab81)
+    }
+    if (distance < 29 && p.action === 'fish' && p.work?.at === w.time && !v) {
+      const splash = (gesture * (2.65 + (p.id % 5) * 0.16) + p.id * 2.4) / (2 * PI)
+      const phase = (splash + 0.29) % 1
+      const u = x + sin(facing) * 1.61 * k,
+        r = z + cos(facing) * 1.61 * k
+      if (phase < 0.33 && height(u, r) < 0.26)
+        for (let i = 0; i < 13; i++) {
+          const a = i * 2.4,
+            d = 0.045 + phase * 1.76
+          const rise = 0.025 + (i % 3 === 0 ? 0.34 : 0.045) * sin(phase * PI * 3)
+          put(round, u + cos(a) * d, rise, r + sin(a) * d, 0.084, 0.085, 0.081, 0xcefbff)
+        }
+    }
     const [sx, sy, visible] = project(x, y + k, z)
     if (visible) clickable.push([sx, sy, p.id])
     if (select) {
@@ -641,7 +684,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     aimPitch = 0.79,
     zoom = 148,
     distance = 148,
-    following = null
+    following = null,
+    autoAngle = false
   const overview = () => (terrainScale / 1.42) * Math.max(235, (375 * innerHeight) / innerWidth)
   function home() {
     following = null
@@ -667,12 +711,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   distance = zoom
   addEventListener('resize', resize)
   function focus(p, follow = false) {
+    autoAngle = follow && p.type !== 'animal'
     tx = p.x
     tz = p.z
     zoom = follow ? 12 : 32
     aimPitch = follow ? 0.47 : 0.74
     if (follow && p.type !== 'animal') {
-      zoom = 7.45
+      zoom = p.load ? 8.21 : 7.45
       aimPitch = 0.32
       aimAngle = p.angle + 0.43
     }
@@ -680,6 +725,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       zoom = 9.6
       aimAngle = -1.05
       aimPitch = 0.76
+    }
+    if (follow && p.action === 'fish' && p.work) {
+      zoom = 9.64
+      aimPitch = 0.54
     }
     if (follow && p.action === 'hunt' && p.work) {
       zoom = 9.55
@@ -724,6 +773,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     drag.x = e.clientX
     drag.y = e.clientY
     if (drag.rotate || following != null) {
+      autoAngle = false
       aimAngle -= dx * 0.006
       aimPitch = clamp(aimPitch + dy * 0.005, 0.26, 1.47)
     } else {
@@ -774,8 +824,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
   }
   function draw(w, t, dt, clock, selected, offset, offsetY, slow = false) {
+    places(w)
     if (slow && (!tracks || frameWorld !== w || frameHour !== w.time)) {
-      tracks = forecast(w)
+      tracks = forecast(w, layout)
       frameWorld = w
       frameHour = w.time
     } else if (!slow) {
@@ -784,13 +835,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     gesture = clock
     camps = w.tribes.filter((c) => c.size)
     huts.forEach((hut, i) => {
-      const show = camps.some((c) => sites[i].x === c.x && sites[i].z === c.z)
+      const camp = camps.find((c) => sites[i].x === c.x && sites[i].z === c.z)
+      const show = !!camp
+      if (show) hut.populate(camp.size)
       if (show !== hut.visible) {
         hut.visible = show
         renderer.shadowMap.needsUpdate = true
       }
     })
-    workGroup(w, selected)
     duels.clear()
     for (const e of w.relations?.history || []) {
       if (e.at !== w.time) break
@@ -811,10 +863,36 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           : w.people[following]
     if (follow) {
       ;[tx, tz] = position(follow, t)
-      if (stations.has(follow) && follow.action === 'hunt' && follow.hunting != null && distance > 6) {
-        const station = stations.get(follow)
-        tx -= station.dx * 0.39
-        tz -= station.dz * 0.39
+      const spot = follow.type === 'animal' ? null : poses.get(follow.id)
+      if (autoAngle && spot) {
+        let dir
+        if (spot.delivery) {
+          dir = 1.3
+          aimPitch = 0.55
+        } else if (follow.load) {
+          const c = w.tribes[follow.tribe]
+          dir = Math.atan2(c.x - follow.x, c.z - follow.z) + 0.94
+          if (Math.hypot(c.x - follow.x, c.z - follow.z) < 5.35) dir = 1.3
+          aimPitch = 0.397
+        } else if (spot.asleep && spot.hut) {
+          dir = spot.hut.a + PI + 0.58
+          aimPitch = 0.48
+        } else if (follow.action === 'fish' && spot.a != null) {
+          dir = spot.a + 1.39
+          aimPitch = 0.43
+        } else if (spot.item) {
+          aimPitch = spot.item.type === 'animal' ? 0.39 : 0.594
+          dir = 0.08
+        }
+        if (dir != null) aimAngle += Math.atan2(sin(dir - aimAngle), cos(dir - aimAngle))
+      }
+      if (follow.action === 'fish' && spot?.a != null) {
+        tx += 0.75 * sin(spot.a)
+        tz += 0.75 * cos(spot.a)
+      }
+      if (spot?.item && distance > 6) {
+        tx += (spot.item.x - tx) * 0.41
+        tz += (spot.item.z - tz) * 0.41
       }
     } else if (typeof following === 'string' && following.startsWith('camp:')) {
       const camp = w.tribes[following.slice(5)]
@@ -825,12 +903,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         ? follow.body *
           follow.profile.scale *
           (0.46 + 0.54 * Math.sqrt(clamp((w.time - follow.born) / follow.maturity)))
-        : follow?.body
-          ? Math.max(0.43, (0.98 * follow.body.height) / 163)
-          : 0.89
+        : follow && poses.get(follow.id)?.asleep
+          ? 0.35
+          : follow?.body
+            ? Math.max(0.43, (0.98 * follow.body.height) / 163)
+            : 0.89
     cut.value =
       follow && distance < 38
-        ? Math.max(focalHeight, follow.action === 'hunt' && follow.work?.at === w.time ? 2.12 : 1)
+        ? follow.type !== 'animal' && poses.get(follow.id)?.asleep
+          ? 0.785
+          : Math.max(focalHeight, follow.action === 'hunt' || follow.action === 'butcher' ? 2.12 : 1.28)
         : 0
     if (follow) tracking.value.set(tx, height(tx, tz) + focalHeight, tz)
     x += (tx - x) * a
@@ -861,30 +943,37 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     clickable.length = 0
     ring.visible = false
     ring.scale.setScalar(1)
+    fire.start()
     for (const halo of halos) halo.visible = false
     for (const [i, p] of camps.entries()) {
+      if (distance < 64 && Math.hypot(p.x - tx, p.z - tz) < 38) {
+        const store = storeSite(p)
+        supplyRack(model(store.x, height(store.x, store.z), store.z, 0, 1), wildlife, p)
+      }
       const halo = halos[i]
       const h = height(p.x, p.z)
-      halo.position.set(p.x, h + 1.5, p.z)
+      halo.position.set(p.x, h + 0.85, p.z)
       halo.scale.setScalar((follow && distance < 20 ? 2.45 : 4.3) + 0.28 * sin(clock * 2))
       halo.visible = p.fire > 0
       if (halo.visible) {
-        for (let j = 0; j < 6; j++) {
-          const u = clock * 3 + j
+        if (!obstructs(p.x, h + 0.74, p.z, 0.76)) fire.draw(p, h)
+        for (let j = 0; j < 10; j++) {
+          const drift = (clock * 0.55 + j * 0.43) % 1
           put(
             light,
-            p.x + 0.32 * cos(u),
-            h + 0.57,
-            p.z + 0.3 * sin(u),
-            0.64,
-            1.27 + 0.66 * cos(j + clock * 5),
-            0.67,
-            j % 2 ? 0xff571a : 0xffdd52,
+            p.x + 0.32 * cos(j * 2.4) + drift * 0.25,
+            h + 0.6 + drift * 1.76,
+            p.z + 0.22 * sin(j * 2.4),
+            0.026,
+            0.061,
+            0.024,
+            0xffb640,
           )
         }
         for (let j = 0; j < 12; j++) {
           const v = (j + clock * 1.6) % 12,
-            d = 0.47 + 0.12 * v
+            d = 1.67 + 0.219 * v
+          if (obstructs(p.x + v * v * 0.024, h + 1.26 + v * 0.49, p.z, d + 0.64)) continue
           put(
             smoke,
             p.x + v * v * 0.024 + sin(v) * 0.2,
@@ -894,6 +983,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             d,
             d,
             0xf5ebd7,
+            angle,
+            -pitch,
           )
         }
       }
@@ -927,9 +1018,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
       }
     for (const g of w.groves) {
-      if (follow && distance < 38 && Math.hypot(tx - g.x, tz - g.z) < 0.92) continue
+      if (camps.some((c) => Math.abs(g.x - c.x) < 1.94 && Math.abs(g.z - c.z - 3.45) < 0.96)) continue
+      if (
+        follow &&
+        distance < 38 &&
+        follow.action !== 'forage' &&
+        Math.hypot(tx - g.x, tz - g.z) < 1.23
+      )
+        continue
       const h = height(g.x, g.z)
-      if (obstructs(g.x, h + 0.39, g.z, 0.52)) continue
+      if (obstructs(g.x, h + 0.39, g.z, 0.52) && follow?.action !== 'forage') continue
       const growth = g.mature > w.time ? 0.42 : 1
       put(
         round,
@@ -1004,6 +1102,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     if (distance < 120) {
       for (const b of w.wood) {
+        if (camps.some((c) => Math.abs(b.x + 0.83 - c.x) < 2.13 && Math.abs(b.z - c.z - 3.45) < 1.16))
+          continue
+        if (
+          follow &&
+          distance < 38 &&
+          (follow.action === 'hunt' || follow.action === 'butcher') &&
+          Math.hypot(tx - b.x - 0.83, tz - b.z) < 2.4
+        )
+          continue
         for (let i = 0; i < Math.ceil(b.available / 2); i++)
           put(
             branch,
@@ -1020,8 +1127,36 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
       for (const c of w.carcasses)
         if (c.available) {
-          const k = Math.min(1.7, 0.32 + c.available * 0.035)
-          put(round, c.x, height(c.x, c.z) + 0.27, c.z, k, 0.55, k * 1.55, 0x7b4331)
+          const ground = height(c.x, c.z)
+          const close = distance < 45 && Math.hypot(c.x - tx, c.z - tz) < 22
+          const k = Math.min(1.7, 0.32 + c.capacity * 0.035)
+          if (!close) {
+            put(round, c.x, ground + 0.23, c.z, k, 0.49, k * 1.52, 0x684632)
+            continue
+          }
+          // Keep the species silhouette after the kill. Roll it onto its
+          // side over the first part of the confirmed outcome hour.
+          const fresh = lastPos && [...lastPos.values()].some((p) => p.item?.uid === c.source)
+          const roll = fresh ? (ease(t * 3.25) * PI) / 2 : PI / 2
+          const size = (0.78 + (0.22 * c.available) / c.capacity) * (c.kind === 1 ? 1 : k)
+          const draw = model(c.x, ground, c.z, -0.21, size)
+          const fallen = (m, x, y, z, w, h, d, col, tilt = 0, r = 0) => {
+            const u = x * cos(roll) - (y - 0.75) * sin(roll)
+            const v = x * sin(roll) + (y - 0.75) * cos(roll) + 0.45 + 0.3 * cos(roll)
+            draw(m, u, v, z, w, h, d, col, tilt, r + roll)
+          }
+          draw(shadow, 0, 0.035, 0, 1.54, 1, 2.52, 0x251915)
+          if (c.kind === 1) boar(fallen, wildlife, 0, 0, c.uid, 1)
+          else {
+            const fur = [0xa06643, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938][c.kind] || 0x77614e
+            fallen(round, 0, 0.78, 0, 0.98, 0.85, 1.92, fur)
+            fallen(round, 0, 0.89, 1, 0.54, 0.56, 0.81, fur)
+            for (const j of [-1, 1])
+              for (const f of [-1, 1]) {
+                fallen(wildlife.limb, j * 0.26, 0.4, f * 0.56, 0.179, 0.78, 0.16, fur, 0.2)
+                fallen(round, j * 0.26, 0.062, f * 0.5, 0.194, 0.154, 0.235, 0x3e291e)
+              }
+          }
         }
     }
     closeups.begin()
@@ -1071,6 +1206,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return angle
     },
     north() {
+      autoAngle = false
       aimAngle = 0
     },
     track(id) {

@@ -1,3 +1,5 @@
+import { followJob, prepareJob, followResult, jobButtons, activities } from './storyline.js'
+import { sleeping } from './staging.js'
 import { displayBust } from './bust.js'
 import { spotlight, nextSubject } from './spotlight.js'
 import { recordText } from './recordText.js'
@@ -136,31 +138,70 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
 <div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
-<div id="tasks"></div><div id="follow" class="glass" hidden></div>`
+<div id="liveJobs" class="glass" hidden></div><div id="tasks"></div><div id="follow" class="glass" hidden></div>`
 const labelHud = bindLabels(hud)
 const details = observer(panel, $('#follow'), tool)
-const story = spotlight(hud, $('#follow'), watchPerson, displayBust)
-function watchPerson(start = false) {
-  const p = nextSubject(w, target === 'person' ? selected : null)
+let job = null
+const story = spotlight(hud, $('#follow'), watchPerson, displayBust, () => {
+  job = null
+  caption()
+})
+const showJobs = jobButtons($('#liveJobs'), (kind) => {
+  const candidates = activities(w)[kind]
+  const idx = target === 'person' ? candidates.findIndex((p) => p.id === selected) : -1
+  const p = candidates[(idx + 1) % candidates.length]
   if (!p) return
+  followActor(p)
+  job = followJob(w, p)
+  openPanel('')
+  changeSpeed(1)
+})
+function followActor(p) {
   selected = p.id
   tribe = p.tribe
   tab = 0
   target = 'person'
   v.focus(p, true)
+}
+function playJob() {
+  if (!job) return
+  if (target !== 'person' || mode || job.actor !== selected) {
+    job = null
+    return
+  }
+  const stage = job.stage
+  job = followResult(w, job)
+  if (job && (job.actor !== selected || stage !== job.stage)) {
+    const p = w.people[job.actor]
+    if (job.actor !== selected || job.stage === 'carry') followActor(p)
+    if (job.stage === 'cut' && speed === 0.5 && !paused) speed = 1
+    controls()
+  }
+}
+function watchPerson(start = false) {
+  const p = nextSubject(w, target === 'person' ? selected : null)
+  if (!p) return
+  followActor(p)
+  job = followJob(w, p)
   openPanel('')
   if (start && paused) changeSpeed(0.5)
 }
 function caption() {
+  showJobs(
+    w,
+    !!mode || !!lab || !!timeline.pending || reverse || !!watching || !!(target && target !== 'person'),
+  )
   story.show(
     w,
     target === 'person' ? w.people[selected] : null,
     !!mode || !!lab || !!timeline.pending || reverse || !!watching,
     !target,
+    job?.actor === selected ? job : null,
   )
 }
 let target = ''
 function release() {
+  job = null
   target = ''
   v.release()
   details.describe()
@@ -171,7 +212,15 @@ function track() {
     const p = w.people[selected]
     if (p && !p.died) {
       v.track(selected)
-      details.describe(p.name, tr(actions[p.action]))
+      const doing =
+        p.action === 'home' && !p.load
+          ? tr('Camp')
+          : p.action === 'sleep' && !sleeping(p)
+            ? tr('Returning to camp')
+            : p.load
+              ? tr('Carrying') + ' ' + tr(p.cargo || 'stores')
+              : tr(actions[p.action])
+      details.describe(p.name, doing)
       return
     }
   } else if (target === 'animal') {
@@ -361,6 +410,7 @@ function changeSpeed(value) {
   watching = null
   if (timeline.pending) seek(w.time)
   speed = value
+  if (speed > 5) job = null
   paused = reverse = false
   last = performance.now()
   controls()
@@ -491,6 +541,7 @@ function updateTimeline() {
   }
 }
 function seek(time, id = null) {
+  job = null
   watching = null
   paused = true
   reverse = false
@@ -570,6 +621,7 @@ function observeAnimal(animal, k) {
   openPanel('animal')
 }
 function select(id) {
+  job = null
   if (typeof id === 'string') {
     const animal = w.animals.find((b) => !b.dead && 'wild:' + b.uid === id)
     if (animal) observeAnimal(animal, animal.kind)
@@ -587,6 +639,7 @@ function select(id) {
 function openPanel(next, reopen = false) {
   movementLimit = 12
   mode = next
+  if (next) job = null
   confirm = ''
   panel.hidden = !mode
   track()
@@ -1654,9 +1707,12 @@ function action(a, yes = false) {
       }
       paused = true
       reverse = false
+      v.before(w)
+      prepareJob(w, job)
       timeline.advance()
       w = timeline.current
-      v.before(w)
+      playJob()
+      if (speed > 1) v.before(w)
       acc = 0
       refresh()
       break
@@ -1961,8 +2017,10 @@ function frame(now) {
     while (acc >= 1) {
       if (!fast) v.before(w)
       const previousAttacks = w.relations?.external || 0
+      prepareJob(w, job)
       const reached = timeline.advance()
       w = timeline.current
+      playJob()
       acc--
       if (stopAtClue() || watchActivity()) break
       const pursuit =

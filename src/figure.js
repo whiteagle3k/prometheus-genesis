@@ -1,3 +1,4 @@
+import { bundle } from './props.js'
 import { pose } from './motion.js'
 import * as T from 'three'
 import { appearance } from './appearance.js'
@@ -434,35 +435,16 @@ export function figures(mesh, { round, point }) {
         part(shaft, -0.276, 0.249, 0.735, 0.085, 0.497, 0.085, leather, 0, 0.8)
       }
     }
-    if (p.cargo === 'wood') {
-      for (let j = 0; j < 3; j++)
-        part(
-          shaft,
-          0,
-          0.875 + bob + j * 0.132,
-          -0.326,
-          0.142,
-          1.026 + j * 0.057,
-          0.142,
-          leather,
-          0,
-          1.35,
-        )
-      for (const j of [-1, 1])
-        part(shaft, 0.247 * j, 1.01 + bob - j * 0.059, -0.326, 0.054, 0.43, 0.173, bone, 0, -0.22)
-    } else if (p.load) {
-      part(hide, 0, 0.987 + bob, -0.306, 0.49, 0.512, 0.347, leather)
-      part(
-        round,
-        0,
-        1.219 + bob,
-        -0.314,
-        0.404,
-        0.179,
-        0.31,
-        p.load < 0 ? 0x537993 : p.cargo === 'meat' ? 0x9a4531 : 0xc58542,
+    if (!resting && (p.load || p.frame?.drop)) {
+      bundle(
+        part,
+        { shaft, round, point },
+        p.cargo || p.frame.drop.cargo,
+        top - 0.24 - 0.28 * (p.frame?.lower || 0),
+        forward + 0.49,
+        Math.abs(p.load || p.frame.drop.load),
+        rich,
       )
-      part(shaft, 0, 1.154 + bob, -0.314, 0.49, 0.06, 0.353, band)
     }
   }
 }

@@ -1,3 +1,5 @@
+import { atBed, atWork, sleeping } from './staging.js'
+import { stageLabel, deliveryLabel } from './storyline.js'
 import { language, translate as tr } from './i18n.js'
 import { icon } from './icons.js'
 import { dominant, mixed } from './ancestry.js'
@@ -139,6 +141,22 @@ export function moment(w, p) {
         '송어 한 마리로 두 끼!',
       ),
     ]
+  if (p.action === 'home' && !p.load)
+    return [
+      'camp',
+      say('Unloading at camp', 'Разгрузка у стоянки', '营地卸货', '야영지에서 짐 풀기') +
+        ' · ' +
+        w.tribes[p.tribe].name,
+    ]
+  if (p.load)
+    return [
+      { meat: 'butcher', fruit: 'forage', fish: 'fish' }[p.cargo] || 'camp',
+      Math.abs(p.load) +
+        ' × ' +
+        tr(p.cargo || (p.load < 0 ? 'water' : 'food')) +
+        ' → ' +
+        w.tribes[p.tribe].name,
+    ]
   if (p.action === 'hunt' && p.hunting != null) {
     const prey = w.animals.find((a) => !a.dead && a.uid === p.hunting)
     if (prey)
@@ -160,6 +178,20 @@ export function moment(w, p) {
         '창과 송어 중 누가 더 빠를까요?',
       ),
     ]
+  if (p.action === 'butcher' && atWork(w, p)) {
+    const c = w.carcasses.find((c) => c.uid === p.work.uid)
+    if (c)
+      return [
+        'butcher',
+        say('Cutting meat', 'Разделка туши', '分割猎物', '고기 손질') +
+          ' · ' +
+          c.available +
+          ' / ' +
+          c.capacity +
+          ' ' +
+          tr('portions'),
+      ]
+  }
   if (p.action === 'butcher')
     return [
       'butcher',
@@ -180,29 +212,23 @@ export function moment(w, p) {
         '사냥 없이도 배를 채울 수 있을까요?',
       ),
     ]
-  if (p.action === 'sleep')
+  if (p.action === 'sleep') {
+    if (!sleeping(p))
+      return [
+        'camp',
+        say('Walking back to shelter', 'Идёт к шалашу', '走回住处', '움막으로 돌아가는 중'),
+      ]
     return [
       'camp',
-      say(
-        'Even the night shift needs a nap.',
-        'Даже ночной смене надо поспать.',
-        '值夜班也得打个盹。',
-        '야간 근무 중에도 낮잠은 필요해요.',
-      ),
+      atBed(p)
+        ? say('Asleep inside the shelter', 'Спит в шалаше', '在棚屋里睡觉', '움막 안에서 자는 중')
+        : say('Resting on the trail', 'Привал в пути', '途中休息', '길에서 휴식 중'),
     ]
-  if (p.load)
-    return [
-      { meat: 'butcher', fruit: 'forage', fish: 'fish' }[p.cargo] || 'camp',
-      Math.abs(p.load) +
-        ' × ' +
-        tr(p.cargo || (p.load < 0 ? 'water' : 'food')) +
-        ' → ' +
-        w.tribes[p.tribe].name,
-    ]
+  }
   return ['camp', w.tribes[p.tribe].name + ' · ' + tr(actions[p.action])]
 }
 
-export function spotlight(hud, handle, next, displayBust) {
+export function spotlight(hud, handle, next, displayBust, pin) {
   const box = document.createElement('section')
   box.id = 'story'
   box.className = 'glass'
@@ -228,6 +254,10 @@ export function spotlight(hud, handle, next, displayBust) {
   hud.append(watch, box)
   document.body.appendChild(fact)
   const [yes, no, more] = box.querySelectorAll('button')
+  const path = document.createElement('button')
+  path.id = 'jobPath'
+  path.onclick = pin
+  box.append(path)
   let prediction, topic, actor
   for (const [button, guess] of [
     [yes, 'caught'],
@@ -297,7 +327,7 @@ export function spotlight(hud, handle, next, displayBust) {
     start = null
   })
   box.addEventListener('pointercancel', () => (start = null))
-  function show(w, p, hidden, overview) {
+  function show(w, p, hidden, overview, job) {
     portrait.hidden = box.hidden = another.hidden = hidden || !p || !!p.died
     watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
     if (!watch.hidden) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
@@ -306,6 +336,21 @@ export function spotlight(hud, handle, next, displayBust) {
       return
     }
     const [key, title, stage] = moment(w, p)
+    path.hidden = !job
+    if (job) {
+      const inStory = job.source != null || job.carcass != null
+      const steps = inStory ? ['hunt', 'cut', 'carry', 'done'] : ['carry', 'done']
+      path.replaceChildren()
+      for (const s of steps) {
+        const label = document.createElement('span')
+        if (s === job.stage) label.className = 'current'
+        label.textContent = stageLabel({ stage: s })
+        path.append(label)
+      }
+      const lock = document.createElement('b')
+      lock.textContent = say('Stay with ', 'Следить за ', '跟随 ', '고정 · ') + p.name
+      path.append(lock)
+    }
     topic = key
     actor = p
     years = age(w, p)
@@ -321,7 +366,8 @@ export function spotlight(hud, handle, next, displayBust) {
             : say('Plot twist! ', 'Вот это поворот! ', '反转！', '반전! ')
       if (!stage) prediction = null
     }
-    box.querySelector('strong').textContent = response + title
+    box.querySelector('strong').textContent =
+      response + (job?.stage === 'done' ? deliveryLabel(w, p, job.load, job.cargo) : title)
     yes.hidden = no.hidden = stage !== 'guess'
     yes.textContent = say('Catch', 'Поймают', '抓住', '잡는다')
     no.textContent = say('Escape', 'Сбежит', '逃走', '도망간다')

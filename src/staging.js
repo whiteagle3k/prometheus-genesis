@@ -1,0 +1,186 @@
+// Resolve shared simulation cells into walkable positions at the scale of
+// the figures. Keep the simulation, its random streams and replay untouched.
+import { clamp, dist } from './island.js'
+const { cos, sin, PI } = Math
+const TAU = 2 * PI
+export function shelters(c, height) {
+  const huts = []
+  for (let ring = 0; ring < 4; ring++) {
+    const radius = 4.9 + ring * 4.25,
+      n = 5 + ring * 5
+    for (let j = 0; j < n - 1; j++) {
+      const a = 1.18 + (TAU * j) / n
+      const x = c.x + radius * sin(a),
+        z = c.z + radius * cos(a)
+      if (
+        [
+          [0, 0],
+          [1.5, 0],
+          [-1.5, 0],
+          [0, 1.5],
+          [0, -1.5],
+        ].some(([u, v]) => height(x + u, z + v) < 0.12)
+      )
+        continue
+      if (Math.abs(height(x, z) - height(x - 1, z)) > 0.85) continue
+      huts.push({ x, z, a })
+    }
+  }
+  // On a very narrow custom coast keep at least one roof at the campsite.
+  return huts.length ? huts : [{ x: c.x + 3, z: c.z, a: PI / 2 }]
+}
+export function storeSite(c) {
+  return { x: c.x - 0.26, z: c.z + 3.45 }
+}
+export const atBed = (p) => !!p.bed && dist(p, p.bed) < 0.65
+export const sleeping = (p) => p.action === 'sleep' && (atBed(p) || p.reason === 'Resting on the trail')
+export const atWork = (w, p) => p.work?.at === w.time && p.work.action === p.action
+export function choreograph(w, layout) {
+  const scene = new Map(),
+    people = w.people.filter((p) => !p.died)
+  const ranks = new Map(),
+    animals = new Map(w.animals.map((a) => [a.uid, a]))
+  const groups = new Map()
+  for (const p of people) {
+    const c = w.tribes[p.tribe],
+      rank = ranks.get(c) || 0
+    ranks.set(c, rank + 1)
+    const pos = { x: p.x, z: p.z, action: p.action, load: p.load, cargo: p.cargo, store: storeSite(c) }
+    scene.set(p.id, pos)
+    const huts = layout(c)
+    if (sleeping(p)) {
+      pos.asleep = true
+      if (atBed(p)) {
+        const hut = huts[Math.floor(rank / 3) % huts.length]
+        const lane = ((rank % 3) - 1) * 0.605
+        Object.assign(pos, {
+          hut,
+          x: hut.x + lane * cos(hut.a),
+          z: hut.z - lane * sin(hut.a),
+          a: hut.a,
+        })
+      }
+      continue
+    }
+    if (atBed(p) && ['eat', 'drink', 'fire', 'home'].includes(p.action)) {
+      if (p.action === 'home' && !p.load) {
+        const store = storeSite(c)
+        const lane = ((rank % 4) - 1.5) * 0.8
+        Object.assign(pos, { x: store.x + lane, z: store.z - 1.09, a: 0, delivery: true })
+      } else {
+        const a = rank * 2.399
+        Object.assign(pos, { x: c.x + 1.84 * sin(a), z: c.z + 1.84 * cos(a), a: a + PI })
+      }
+      continue
+    }
+    if (p.load && p.action === 'home' && dist(c, p) < 5.9) {
+      // Queue along the outside edge of the rack before turning in to unload.
+      const depot = pos.store,
+        side = p.x < depot.x ? -1 : 1
+      const slot = ((rank % 4) - 1.5) * 0.8
+      if (p.z > depot.z - 1) pos.x = depot.x + side * 2.17
+      else pos.x = depot.x + slot
+      pos.z = depot.z + (p.z > depot.z - 1 ? 0.35 : -1.55)
+      continue
+    }
+    if (p.action === 'infant') continue
+    const working = atWork(w, p)
+    if (working && p.action === 'fish') {
+      const pool = w.fish.find((a) => a.uid === p.work.uid)?.pool
+      if (pool) pos.a = Math.atan2(pool.x - p.x, pool.z - p.z)
+      continue
+    }
+    let item
+    if (p.action === 'hunt' && p.hunting != null) item = animals.get(p.hunting)
+    if (p.action === 'butcher' || (p.action === 'hunt' && p.hunting == null))
+      item = w.carcasses.find((a) => (working ? a.uid === p.work.uid : dist(a, p) < 0.7))
+    if (item && dist(item, p) < (item.type === 'animal' ? 2.45 : 1.75)) {
+      if (!groups.has(item)) groups.set(item, [])
+      groups.get(item).push(p)
+    } else if (working && ['wood', 'forage'].includes(p.action)) {
+      const a = p.action === 'wood' ? PI / 2 : p.angle
+      Object.assign(pos, { x: p.x - 0.75 * sin(a), z: p.z - 0.75 * cos(a), a })
+    }
+  }
+  for (const [item, group] of groups) {
+    // Stand around a single real target. Keep the side of approach stable
+    // while another member is finishing work on that same animal.
+    const alive = item.type === 'animal'
+    const radius = Math.max(group.length * 0.165, alive ? 1.98 : 1.17)
+    const used = []
+    for (const p of group) {
+      let a = 1.48 + (((p.id * 3) % 7) - 3) * 0.84
+      for (let j = 0; j < 20 && used.some((b) => Math.cos(a - b) > 0.87); j++) a += 0.57
+      used.push(a)
+      Object.assign(scene.get(p.id), {
+        x: item.x - radius * sin(a),
+        z: item.z - radius * cos(a),
+        a,
+        item,
+      })
+    }
+  }
+  for (const p of people)
+    if (p.action === 'infant') {
+      const carer = scene.get(p.parents[0])
+      if (carer?.asleep)
+        Object.assign(scene.get(p.id), carer, { x: carer.x + 0.2 * cos(carer.a || 0), infant: true })
+    }
+  return scene
+}
+
+export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
+// Move through the opening, crouch and settle onto a mat. Reverse that
+// path on departure. A person heading home has not gone to sleep yet.
+export function between(a, b, t) {
+  const entering = b.hut && !a.hut,
+    leaving = a.hut && !b.hut
+  let u = t,
+    start = a,
+    end = b
+  let sleep = a.asleep ? 1 : 0
+  if (entering || leaving) {
+    const bed = entering ? b : a,
+      h = bed.hut,
+      q = entering ? t : 1 - t
+    const door = { x: h.x - 1.84 * sin(h.a), z: h.z - 1.84 * cos(h.a) }
+    start = q < 0.53 ? (entering ? a : b) : door
+    end = q < 0.53 ? door : bed
+    u = q < 0.53 ? q / 0.53 : ease((q - 0.53) / 0.29)
+    sleep = ease((q - 0.74) / 0.26)
+  } else if (a.asleep !== b.asleep) sleep = a.asleep ? 1 - ease(t * 4) : ease(t * 4 - 3)
+  if (!entering && !leaving && b.delivery && !a.delivery) u = Math.min(1, t / 0.77)
+  if (!entering && !leaving && a.delivery && !b.delivery) u = clamp((t - 0.56) / 0.44)
+  let x = start.x + (end.x - start.x) * u,
+    z = start.z + (end.z - start.z) * u
+  if (!a.hut && !b.hut && a.store) {
+    const store = a.store
+    if (Math.abs(x - store.x) < 2.06 && Math.abs(z - store.z) < 1.02) {
+      // Ease around the rack instead of cutting through the horizontal rail.
+      const side = (a.x + b.x) * 0.5 < store.x ? -1 : 1
+      const skirt = 1 - ease(Math.abs(z - store.z) / 1.02)
+      x += side * Math.max(0, 2.06 - side * (x - store.x)) * skirt
+    }
+  }
+  const walk = Math.min(1, dist(start, end)) * (1 - sleep) * (u >= 1 || u <= 0 ? 0 : 1)
+  const angle = Math.atan2(end.x - start.x, end.z - start.z) + (leaving ? PI : 0)
+  const turn = (from, to, p) => from + Math.atan2(sin(to - from), cos(to - from)) * p
+  let facing = a.a ?? angle
+  if (walk > 0.01) facing = turn(facing, angle, ease(t * 6))
+  if (b.a != null) facing = turn(facing, b.a, ease(t * 4 - 2))
+  if (entering && t > 0.49) facing = b.a
+  if (a.item?.type === 'animal' && b.item?.source === a.item.uid) facing = a.a
+  if (a.delivery && t < 0.56) facing = 0
+  if (b.delivery && t > 0.75) facing = 0
+  if (leaving && t < 0.28) facing = a.a
+  const duck = entering || leaving ? ease(((entering ? t : 1 - t) - 0.32) * 5) * (1 - sleep) : 0
+  return {
+    x,
+    z,
+    walk,
+    facing,
+    sleep,
+    duck,
+    inside: (entering && t > 0.42) || (leaving && t < 0.58) || !!(a.hut && b.hut),
+  }
+}

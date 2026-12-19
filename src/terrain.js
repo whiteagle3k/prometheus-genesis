@@ -1,3 +1,4 @@
+import { shelters } from './staging.js'
 import * as T from 'three'
 import { clamp, height as elevation, rand, dist, bounds } from './island.js'
 
@@ -198,15 +199,22 @@ export function island(scene, camps, earth) {
     }
   }
   const forest = bake('Forest')
+  const plans = new Map()
+  function layout(c) {
+    const key = c.x + ',' + c.z
+    if (!plans.has(key)) plans.set(key, shelters(c, height))
+    return plans.get(key)
+  }
   const huts = camps.map((c) => {
     const hue = [0x9d5033, 0x743c2e, 0x4e5752, 0x905637][Math.abs(Math.round(c.x + c.z)) % 4],
       base = height(c.x, c.z)
-    for (let i = 0; i < 4; i++) {
-      const a = (i * TAU) / 5 + 1.18,
-        x = c.x + sin(a) * 5.05,
-        z = c.z + cos(a) * 4.7,
+    const group = new T.Group()
+    scene.add(group)
+    const plan = layout(c)
+    const addRoof = (i) => {
+      const { x, z, a } = plan[i],
         y = height(x, z)
-      const size = 0.82 + r() * 0.24
+      const size = 1.09 + r() * 0.08
       const cover = color([0xc89359, 0x9c6139, 0xc79969, 0xb87943][(i + Math.abs(Math.round(c.x))) % 4])
       // A sloping hide windbreak faces the hearth. The poles and stone
       // weights share the roof's outline and follow the local relief.
@@ -222,8 +230,16 @@ export function island(scene, camps, earth) {
         const b = hem(j)
         return b.map((v, k) => v * (1 - t) + top[k] * t + (k === 1 ? 0 : (v - top[k]) * extra))
       }
-      // Dark inner lining behind the open entrance.
-      rock(x, y + 0.28, z, 1.08 * size, 0.52, 0.97 * size, 0x422c21)
+      // Fur mats follow the sleeping lanes. Keep the entrance open.
+      for (let j = -1; j <= 1; j++) {
+        const u = x + j * 0.605 * cos(a),
+          v = z - j * 0.605 * sin(a)
+        for (let l = -4; l <= 4; l++) {
+          const X = u + l * 0.206 * sin(a),
+            Z = v + l * 0.206 * cos(a)
+          rock(X, height(X, Z) + 0.047, Z, 0.325, 0.075, 0.32, j === 0 ? 0x936341 : 0x68422b)
+        }
+      }
       for (let j = 0; j < 12; j++) {
         const start = j === 0 || j === 11 ? 0.56 : 0
         const A = seam(j, start),
@@ -260,6 +276,10 @@ export function island(scene, camps, earth) {
       trunk(top[0], top[1] - 0.084, top[2], 0.145, 0.139, 0.17, 0x6c4122)
       for (let j = 0; j < 3; j++)
         trunk(top[0], top[1] - 0.065 + j * 0.053, top[2], 0.157, 0.157, 0.025, 0xe5bd88)
+      const roof = bake('Hide shelter')
+      roof.material.dispose()
+      roof.material = forest.material
+      group.add(roof)
     }
     for (let i = 0; i < 11; i++)
       rock(
@@ -291,10 +311,17 @@ export function island(scene, camps, earth) {
       for (let i = 0; i < 4; i++)
         trunk(c.x + off, base + 1.77 + i * 0.32, c.z - 0.8, 0.15, 0.15, 0.26, i % 2 ? hue : 0xeee1bb, 6)
     }
-    const hut = bake('Shelters')
-    hut.material = forest.material
-    hut.visible = false
-    return hut
+    const hearth = bake('Hearth')
+    hearth.material.dispose()
+    hearth.material = forest.material
+    group.add(hearth)
+    group.visible = false
+    group.populate = (size) => {
+      const n = Math.min(plan.length, Math.max(4, Math.ceil(size / 3)))
+      while (group.children.length <= n) addRoof(group.children.length - 1)
+      for (let i = 1; i < group.children.length; i++) group.children[i].visible = i <= n
+    }
+    return group
   })
   const water = earth
     ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
@@ -351,5 +378,5 @@ export function island(scene, camps, earth) {
     }),
   )
   scene.add(ocean)
-  return { ground, uniforms, forest, huts, height, trees }
+  return { ground, uniforms, forest, huts, height, trees, layout }
 }
