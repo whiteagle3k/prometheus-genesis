@@ -1,3 +1,4 @@
+import { translate as tr } from './i18n.js'
 import { icon } from './icons.js'
 import { html } from './names.js'
 
@@ -18,7 +19,12 @@ export function observer(panel, handle, tool) {
     '<span></span></button>' +
     tool('release', 'Stop following', 'close')
   const label = handle.querySelector('span')
+  const reopen = handle.querySelector('[data-a="reopen"]')
+  const stop = handle.querySelector('[data-a="release"]')
   function sync() {
+    reopen.title = tr('Reopen details')
+    stop.title = tr('Stop following')
+    stop.setAttribute('aria-label', stop.title)
     handle.hidden = !summary || !panel.hidden
     if (!handle.hidden && summary !== lastHandle) {
       label.innerHTML = summary
@@ -29,7 +35,7 @@ export function observer(panel, handle, tool) {
     const toggle = panel.querySelector('[data-a="toggleDetails"]')
     if (toggle) {
       toggle.setAttribute('aria-expanded', String(!folded || !mobile.matches))
-      toggle.title = folded ? 'Expand' : 'Collapse'
+      toggle.title = tr(folded ? 'Expand' : 'Collapse')
     }
   }
   mobile.addEventListener('change', sync)
@@ -62,7 +68,7 @@ export function observer(panel, handle, tool) {
         '<button data-a="toggleDetails" aria-controls="panelContent" aria-expanded="' +
         !folded +
         '" title="' +
-        (folded ? 'Expand' : 'Collapse') +
+        tr(folded ? 'Expand' : 'Collapse') +
         '"><span>' +
         caption +
         '</span>' +
