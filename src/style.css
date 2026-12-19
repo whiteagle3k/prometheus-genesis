@@ -2587,3 +2587,38 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
 @media (max-height:500px) {
   .raceNews {left:auto;right:6px;justify-items:end}
 }
+
+#wizard [data-step=fateQuick] {border:1px solid #eec88780; color:var(--gold); padding:8px 12px;width:100%;margin-bottom:6px}
+#story #nameHero {font-size:20px;line-height:1;color:var(--gold);min-width:32px;padding:4px}
+#heroBox {width:min(410px,94vw);padding:21px;border-radius:20px;background:var(--pane);border:var(--hair);color:var(--ivory);overflow-wrap:anywhere}
+#heroBox::backdrop {background:#06141e9c;backdrop-filter:blur(4px)}
+#heroBox h2 {margin-top:0;font:600 22px/1.2 Georgia,serif;color:var(--gold)}
+#heroBox input {width:100%;font-size:18px;border:var(--hair);border-radius:8px;padding:12px;background:#09202a}
+#heroBox p {color:#cedce1}
+#heroBox [role=alert] {color:#ffbc93}
+#heroBox [type=submit] {color:#192127;background:var(--gold);padding:10px 16px}
+#heroBox [disabled] {opacity:.55}
+.heroActions {display:flex;gap:6px;margin:6px 0 11px;flex-wrap:wrap}
+.heroActions button,.diary button {min-height:36px;font-size:13px;font-weight:600;background:#9bd8f015;padding:7px 10px;color:#b1e7e1;flex-grow:1}
+.heroActions button:hover,.diary button:hover {background:#90e0c531}
+.diary {margin:10px 0}
+.diary summary {cursor:pointer;color:var(--gold)}
+.diary button {width:100%;justify-content:start;margin-top:3px}
+.fateBox {padding:10px 10px 1px;margin:10px 0;background:#fbc57c0b;border:1px solid #fbc57c30;border-radius:12px}
+.fateBox b,.fateBox button {color:var(--gold)}
+#follow span,#story #jobPath b,.profile h2 {overflow-wrap:anywhere;min-width:0}
+#story div {flex-wrap:wrap;justify-content:center}
+@media (max-width:390px){#story div {gap:3px}#story button {padding:5px}}
+
+.payout {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px;border-bottom:var(--hair)}
+.payout b {color:#8ee6cd;text-align:right}
+.pouch summary {cursor:pointer;color:var(--gold);padding:8px 0}
+.pouch {border-bottom:var(--hair);margin:10px 0}
+#heroBox svg {margin-bottom:8px}
+#earned {background:#123e34;color:#98fadc;border-radius:8px;font-size:13px;font-weight:650;padding:4px 10px}
+.fateBox .hurt {display:block;color:#ffad89;font-weight:600;margin:6px 0}
+.heroActions [data-a^="fate:rescue"] {color:#172223;background:var(--gold);flex-basis:100%}
+#story #jobPath {overflow-wrap:anywhere}
+#fork .forkActions {position:sticky;bottom:0;background:#112430;padding:7px;z-index:2;border-radius:12px}
+#story #nameHero.offer {font-size:13px;font-weight:650;background:#eec887;color:#132733;padding:7px;line-height:1.2}
+@media (max-width:560px) {#story #nameHero.offer {width:100%;font-size:12px;min-height:28px}}

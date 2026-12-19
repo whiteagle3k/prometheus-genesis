@@ -9,6 +9,9 @@ import {
   commitDecision,
   balance,
 } from './experiments.js'
+import { rewards, cycle, capacity } from './rewards.js'
+import { fates, price } from './heroes.js'
+import { html } from './names.js'
 import { YEAR } from './species.js'
 const metrics = {
   people: 'People',
@@ -69,6 +72,45 @@ function graph(trial, metric) {
     '</small>'
   )
 }
+function goals(t) {
+  const w = t.current
+  const log = Object.values(t.origin.income ?? {}).filter((e) => e.at <= w.time)
+  const rows = Object.entries(rewards)
+    .filter(([id]) => id !== 'lesson' || w.innovation)
+    .map(([id, r]) => {
+      const hit = t.origin.income?.[cycle(id, w.time)]
+      const got = hit && hit.at <= w.time
+      return (
+        '<div class="payout"><span>' +
+        tr(r.name) +
+        '<small>' +
+        tr(r.period === YEAR ? 'Each year' : 'Each season') +
+        '</small></span><b>' +
+        (got
+          ? '✓ ' + html(w.people[hit.person]?.name ?? '') + ' · ◆ +' + hit.amount
+          : '◆ +' + r.amount) +
+        '</b></div>'
+      )
+    })
+    .join('')
+  return (
+    '<details class="pouch" ' +
+    (!log.length ? 'open' : '') +
+    '><summary>' +
+    tr('Earn crystals') +
+    ' · ' +
+    tr('Crystals earned') +
+    ' ' +
+    log.reduce((n, e) => n + e.amount, 0) +
+    '</summary>' +
+    rows +
+    '<p>' +
+    tr(
+      'Choose ☆ beside a person’s story. Each goal pays once per period across all favourites. Only the free space in your pouch can be filled.',
+    ) +
+    '</p></details>'
+  )
+}
 export function experimentPanel(stamp, onKeep) {
   const el = document.body.appendChild(document.createElement('dialog'))
   el.id = 'fork'
@@ -80,7 +122,7 @@ export function experimentPanel(stamp, onKeep) {
   const footer = (buttons) => '<div class="forkActions">' + buttons + '</div>'
   const heading = (title) =>
     '<div class="forkTop"><strong>' +
-    (game ? tr('Challenge') + ' · ◆ ' + balance(source) + ' / 10' : tr('Sandbox · A/B')) +
+    (game ? tr('Challenge') + ' · ◆ ' + balance(source) + ' / ' + capacity : tr('Sandbox · A/B')) +
     '</strong><span>' +
     stamp(source.current.time) +
     '</span></div><h2 id="forkTitle">' +
@@ -104,6 +146,14 @@ export function experimentPanel(stamp, onKeep) {
             'Active · {0} until {1}. A new condition replaces this one.',
             tr(choices[active.id].name),
             stamp(active.until),
+          ) +
+          '</p>'
+        : '') +
+      (game
+        ? goals(source) +
+          '<p>' +
+          tr(
+            'Start with ◆ 10 and save up to ◆ 20. Open a person for a lesson or first aid and a camp for ashfall. Decisions survive reloads.',
           ) +
           '</p>'
         : '') +
@@ -161,7 +211,22 @@ export function experimentPanel(stamp, onKeep) {
         ? '<details><summary>Decision history</summary>' +
           (Object.entries(source.origin.choices ?? {})
             .filter(([at]) => +at <= w.time)
-            .map(([at, item]) => '<p>' + stamp(+at) + ' · ' + tr(choices[item.id].name) + '</p>')
+            .map(([at, item]) => {
+              const subject =
+                item.target == null
+                  ? ''
+                  : (item.id === 'ashfall' ? w.tribes[item.target] : w.people[item.target])?.name
+              return (
+                '<p>' +
+                stamp(+at) +
+                ' · ' +
+                tr((choices[item.id] ?? fates[item.id]).name) +
+                (subject ? ' · ' + html(subject) : '') +
+                ' · ◆ ' +
+                price(item.id) +
+                '</p>'
+              )
+            })
             .join('') || '<p>No decisions yet.</p>') +
           '</details>'
         : '')
@@ -255,11 +320,7 @@ export function experimentPanel(stamp, onKeep) {
       if (current.done) return results()
       q('progress').value = current.elapsed
       q('[role=status]').textContent =
-        number(current.elapsed) +
-        ' / ' +
-        number(current.duration) +
-        ' ' +
-        tr('hours in each branch')
+        number(current.elapsed) + ' / ' + number(current.duration) + ' ' + tr('hours in each branch')
       requestAnimationFrame(advance)
     }
     advance()

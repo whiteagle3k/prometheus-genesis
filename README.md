@@ -1,10 +1,38 @@
 # Genesis
 
-[Play Race to dusk](Play.html) · [Watch the hunt and delivery](docs/first-hunt.mp4)
+[Start a Fate game](Fate.html) · [Play Race to dusk](Play.html) · [Watch the hunt and delivery](docs/first-hunt.mp4)
 
-Who gets dinner home first? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
+Who will bring home the most food by dusk? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
 
 ![Picking a player in the opening match](docs/race.jpg)
+
+## Fate crystals
+
+Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge with inventions. The shortcut keeps its own save slots in your browser. The opening hunt is a good time to tap **☆** and give someone a name. Naming adds them to **Population → My people**. You can also mark a favourite on a person's card without changing the name. The camera stays with a person you name while watching. Their card keeps up to twelve recent life events. Select one to rewind. Earlier records keep the name at the time.
+
+<img src="docs/earned.jpg" alt="Nara earns a crystal on a successful hunt" width="270"> <img src="docs/danger.jpg" alt="The clock stops after a boar injures Nara" width="270">
+
+The game starts with ten crystals and holds up to twenty. Tap **◆** for the goals and balance. Each row pays at most once per period across all favourites. Only the space left in the pouch is filled. A new period opens another opportunity. Waiting alone earns nothing.
+
+| Event for a favourite | Income | Period |
+| --- | ---: | --- |
+| Join a successful hunt | 1 | 12 model days |
+| Bring food that enters camp stores | 1 | 12 model days |
+| Teach an invention to another person | 2 | 48 model days |
+| Live to see a child turn 15 | 2 | 48 model days |
+
+Teaching requires the inventions rules. A paid lesson does not count as passing on an invention. These are game objectives, separate from the demographic model.
+
+During forward play the clock stops when a favourite enters danger or dies. The choice is yours. Leaving the decision open costs nothing. Death is final. A sudden death can happen before help is possible.
+
+| Cost | Decision | Consequence |
+| ---: | --- | --- |
+| 1 | Environmental trade-off | Change the island's rates for a year. |
+| 2 | Lesson in spear use or gathering | A more skilled adult in the same camp can teach someone aged six or older once per skill. Gain up to 15 points within the teacher's skill level. |
+| 3 | First aid | Once per life, treat injury, fever or acute need, with health restored to at least 65%. |
+| 4 | Volcanic ashfall | Once per camp, put out the fire and spoil half the stored food. Lose half the available fruit within nine cells, including patches shared with neighbours. |
+
+Ashfall is a scenario effect with falling ash for twelve hours. There is no lava or terrain deformation. The challenge has no preassigned enemies. Crystal income and spending share one local history. Replaying a good hunt, renaming a person or loading an earlier save cannot earn the same reward again. Run `node tests/fate.mjs` to check the mobile story, emergency pause, spending and reload.
 
 ## Race to dusk
 
@@ -79,11 +107,11 @@ The setup wizard opens on the first visit. Use **Quick start** for the displayed
 
 Choose **Keep A** or **Keep B** to continue at the end of the interval. This replaces any later history beyond the fork. You can still rewind through the fork. **Return to fork**, stopping midway and Escape all preserve the complete original timeline, including any previously observed future. Each pair is a single observation. Try another seed before drawing conclusions.
 
-**Challenge** is available under **Launch → Play mode**. Each new game starts with ten crystals. Press **B** or the crystal counter at the latest hour to see the current stocks and three possible trade-offs. Declining costs nothing. Committing costs one crystal immediately. Observe the consequences by playing on. There is no preview, reroll or refund. At zero crystals the world keeps running.
+**Challenge** is available under **Launch → Play mode**. Each new game starts with ten crystals. Press **B** or the crystal counter at the latest hour to see the current stocks and three possible trade-offs. Declining costs nothing. An environmental choice costs one crystal immediately. Observe the consequences by playing on. There is no preview, reroll or refund. At zero crystals the world keeps running.
 
 ![A challenge decision before its consequences are known](docs/challenge.jpg)
 
-Each decision changes rates for the next 48 model days across the island. A new condition replaces the previous one. These trade-offs are game rules. They represent hypothetical changes in environmental conditions, with no claim that prehistoric people could control those rates. The decision history lives in this browser, shared by all saves of the same game. Loading an older snapshot replays committed decisions at their original hours. Rewinding is free. The local prototype assumes one active tab and trusted storage. It has no purchases or server-side competitive enforcement.
+Each environmental choice changes rates for the next 48 model days across the island. A new condition replaces the previous one. These trade-offs are game rules. They represent hypothetical changes in environmental conditions, with no claim that prehistoric people could control those rates. The decision history lives in this browser, shared by all saves of the same game. Loading an older snapshot replays committed decisions at their original hours. Rewinding is free. The local prototype assumes one active tab and trusted storage. It has no purchases or server-side competitive enforcement.
 
 ## Field lab · Follow a family
 

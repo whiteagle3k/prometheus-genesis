@@ -961,6 +961,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         const store = storeSite(p)
         supplyRack(model(store.x, height(store.x, store.z), store.z, 0, 1), wildlife, p)
       }
+      if (p.ashAt && w.time - p.ashAt < 12 && distance < 125) {
+        const strength = 1 - (w.time - p.ashAt) / 12
+        for (let j = 0; j < 108; j++) {
+          const t = (clock * 0.19 + j * 0.471) % 1
+          const x = p.x + 7 * sin(j * 2.4) + t * 2
+          const z = p.z + 7 * cos(j * 1.77)
+          const r = (0.03 + (j % 4) * 0.018) * strength
+          put(round, x, height(x, z) + (1-t)*9, z, r, r*0.68, r, j%3?0x656467:0xdbcac0)
+        }
+      }
       const halo = halos[i]
       const h = height(p.x, p.z)
       halo.position.set(p.x, h + 0.85, p.z)
@@ -1206,6 +1216,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     locate(p, t) {
       const [x, z] = position(p, t)
       return project(x, height(x, z) + 2.35, z)
+    },
+    invalidate() {
+      frameWorld = posesWorld = null
+      tracks = null
     },
     focus,
     home,

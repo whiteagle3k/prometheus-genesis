@@ -92,9 +92,21 @@ export function scoreHour(w, game, before) {
   if (!round || w.time > round.end || w.time !== (game.last ?? game.start) + 1)
     throw Error('Invalid match clock')
   game.last = w.time
+  const events = deliveries(w, game.camps, before)
+  for(const event of events){
+    const {side,id,kept}=event
+    event.factor=id===round.stars[side]?round.mult[side]:1
+    event.points=kept*event.factor
+    game.scores[side]+=event.points
+    round.points[side]+=event.points
+  }
+  game.events.push(...events)
+  return events
+}
+export function deliveries(w,camps,before) {
   const events = []
-  for (const side of [0, 1]) {
-    const after = w.tribes[game.camps[side]].ledger
+  for (const [side,camp] of camps.entries()) {
+    const after = w.tribes[camp].ledger
     const gained = Object.fromEntries(
       foods.map((k) => [k, (after[k] || 0) - (before[side].ledger[k] || 0)]),
     )
@@ -104,13 +116,8 @@ export function scoreHour(w, game, before) {
       const kept = Math.min(qty, gained[kind])
       if (kept <= 0) continue
       gained[kind] -= kept
-      const factor = id === round.stars[side] ? round.mult[side] : 1
-      const points = kept * factor
-      game.scores[side] += points
-      round.points[side] += points
-      events.push({ at: w.time, id, side, kind, kept, factor, points })
+      events.push({ at: w.time, id, side, kind, kept })
     }
   }
-  game.events.push(...events)
   return events
 }

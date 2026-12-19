@@ -1,3 +1,5 @@
+import { cycle, capacity, inspect, eligible, rewards } from './rewards.js'
+import { attachHistory, fates, price, proposal } from './heroes.js'
 import { Timeline } from './timeline.js'
 import { DAY, YEAR } from './species.js'
 
@@ -38,40 +40,109 @@ function change(at, id) {
 export function beginGame(t, id, storage) {
   storage.setItem(key(id), '{}')
   t.origin.gameId = id
+  startEarning(t, storage)
 }
 export function reconnect(t, storage) {
   if (!t.origin.gameId) return
+  attachHistory(t)
   const raw = storage.getItem(key(t.origin.gameId))
   if (raw == null) throw new Error('The local decision history is unavailable.')
-  const log = JSON.parse(raw)
+  const { income = {}, ...log } = JSON.parse(raw)
+  for (const [key, item] of Object.entries(t.origin.income ?? {}))
+    if (JSON.stringify(income[key]) !== JSON.stringify(item))
+      throw new Error('Decision history does not match this save.')
   for (const [at, item] of Object.entries(t.origin.choices ?? {})) {
-    if (log[at]?.id !== item.id) throw new Error('Decision history does not match this save.')
+    if (JSON.stringify(log[at]) !== JSON.stringify(item))
+      throw new Error('Decision history does not match this save.')
   }
   t.origin.choices = log
+  t.origin.income = income
+  startEarning(t, storage)
   t.applyEdits(t.latest)
 }
+function ledger(choices = {}, income = {}) {
+  return JSON.stringify(Object.keys(income).length ? { ...choices, income } : choices)
+}
+function verify(t, storage) {
+  if (storage.getItem(key(t.origin.gameId)) !== ledger(t.origin.choices, t.origin.income))
+    throw new Error('Decision history changed. Reload the latest save.')
+}
+const accounts = new WeakMap()
+function startEarning(t, storage) {
+  attachHistory(t)
+  const account = { storage }
+  accounts.set(t, account)
+  if (t.paysRewards) return
+  t.paysRewards = true
+  const advance = t.advance.bind(t)
+  t.advance = () => {
+    t.awards = []
+    const prior = inspect(t)
+    const reached = advance()
+    if (prior) earn(t, prior)
+    return reached
+  }
+}
+function earn(t, prior) {
+  const { storage } = accounts.get(t)
+  const at = t.latest.time,
+    { choices = {}, income = {} } = t.origin
+  if (at <= Math.max(0, ...Object.keys(choices).map(Number), ...Object.values(income).map((r) => r.at)))
+    return
+  const available = capacity - balance(t)
+  if (available <= 0) return
+  let room = available
+  const next = { ...income }
+  for (const [id, person] of Object.entries(eligible(t.latest, prior))) {
+    const bucket = cycle(id, at)
+    if (!room || income[bucket]) continue
+    const amount = Math.min(room, rewards[id].amount)
+    next[bucket] = { at, id, person, amount }
+    t.awards.push(next[bucket])
+    room -= amount
+  }
+  if (!t.awards.length) return
+  try {
+    verify(t, storage)
+    storage.setItem(key(t.origin.gameId), ledger(choices, next))
+    t.origin.income = next
+  } catch {
+    t.awards = []
+    t.rewardWarning = true
+  }
+}
 export function balance(t) {
-  return allowance - Object.keys(t.origin.choices ?? {}).length
+  const earned = Object.values(t.origin.income ?? {}).reduce((sum, r) => sum + r.amount, 0)
+  return (
+    allowance +
+    earned -
+    Object.values(t.origin.choices ?? {}).reduce((sum, item) => sum + price(item.id), 0)
+  )
 }
 export function restriction(t) {
   if (t.reviewing || t.pending) return 'Return to the latest hour to decide.'
-  if (balance(t) <= 0) return 'All ten crystals have been spent. You can keep observing.'
+  if (balance(t) <= 0) return 'Not enough crystals.'
   const last = Math.max(-1, ...Object.keys(t.origin.choices ?? {}).map(Number))
+  if (Object.values(t.origin.income ?? {}).some((r) => r.at > t.latest.time))
+    return 'Continue to replay your earlier decisions first.'
   if (last > t.latest.time) return 'Continue to replay your earlier decisions first.'
   if (last === t.latest.time) return 'You have already made a choice this hour.'
   return ''
 }
-export function commitDecision(t, id, storage) {
-  if (!t.origin.gameId || !gameChoices.includes(id)) throw new Error('Invalid decision')
+export function commitDecision(t, id, storage, target) {
+  const personal = Object.hasOwn(fates, id)
+  if (!t.origin.gameId || (!gameChoices.includes(id) && !personal)) throw new Error('Invalid decision')
   const error = restriction(t)
   if (error) throw new Error(error)
+  if (balance(t) < price(id)) throw new Error('Not enough crystals.')
   const k = key(t.origin.gameId),
     prior = t.origin.choices ?? {}
-  if (storage.getItem(k) !== JSON.stringify(prior))
-    throw new Error('Decision history changed. Reload the latest save.')
+  verify(t, storage)
   const at = t.current.time,
-    item = change(at, id)
-  storage.setItem(k, JSON.stringify({ ...prior, [at]: item }))
+    item = personal ? proposal(t.current, id, target) : change(at, id)
+  if (!item) throw new Error('Unavailable for this target.')
+  attachHistory(t)
+  storage.setItem(k, ledger({ ...prior, [at]: item }, t.origin.income))
   t.choose(item)
 }
 export function census(w) {
@@ -101,7 +172,7 @@ export function compare(source, id, duration) {
     throw new Error('Invalid comparison')
   const snapshot = source.snapshot(true),
     start = snapshot.time
-  const branches = [Timeline.restore(snapshot), Timeline.restore(snapshot)]
+  const branches = [Timeline.restore(snapshot), Timeline.restore(snapshot)].map(attachHistory)
   if (id !== 'identical') branches[1].choose(change(start, id))
   const initial = census(source.current)
   const samples = [[initial, initial]]

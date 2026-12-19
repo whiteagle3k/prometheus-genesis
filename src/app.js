@@ -1,3 +1,6 @@
+import { rewards } from './rewards.js'
+import { editHero, attachHistory, danger } from './heroes.js'
+import { heroPanel, heroActions, fateActions, watched } from './heroPanel.js'
 import { raceTitle, racePanel } from './racePanel.js'
 import { followJob, prepareJob, followResult, jobButtons, activities } from './storyline.js'
 import { sleeping } from './staging.js'
@@ -147,6 +150,25 @@ const story = spotlight(hud, $('#follow'), watchPerson, displayBust, () => {
   job = null
   caption()
 })
+const nameHero = document.createElement('button')
+nameHero.dataset.a = 'nameHero'
+nameHero.id = 'nameHero'
+$('#story div').append(nameHero)
+const heroes = heroPanel((text, spent) => {
+  if (!spent && w.people[selected]?.star) job=null
+  if (spent) {
+    paused = true
+    reverse = false
+    acc = 0
+    v.invalidate()
+    v.before(w)
+    openPanel('')
+  }
+  controls()
+  update(true)
+  refresh()
+  if (save(0)) note(text)
+})
 const showJobs = jobButtons($('#liveJobs'), (kind) => {
   const candidates = activities(w)[kind]
   const idx = target === 'person' ? candidates.findIndex((p) => p.id === selected) : -1
@@ -187,6 +209,31 @@ function followActor(p) {
   target = 'person'
   v.focus(p, true)
 }
+const earned = document.createElement('output')
+earned.id = 'earned'
+earned.hidden = true
+$('#story').append(earned)
+let earnedTimer
+function collectAwards() {
+  if (timeline.rewardWarning) {
+    note(tr('Could not record a reward. Check storage and other open games.'))
+    timeline.rewardWarning = false
+  }
+  if (!timeline.awards?.length) return
+  controls()
+  const award = timeline.awards
+    .map((e) => '◆ +' + e.amount + ' · ' + w.people[e.person].name + ' · ' + tr(rewards[e.id].name))
+    .join(' / ')
+  if ($('#story').hidden) note(award)
+  else {
+    $('#notice').classList.remove('show')
+    earned.textContent = award
+    earned.hidden = false
+    clearTimeout(earnedTimer)
+    earnedTimer = setTimeout(() => (earned.hidden = true), 3200)
+  }
+  save(0)
+}
 function playJob() {
   if (!job) return
   if (target !== 'person' || mode || job.actor !== selected) {
@@ -211,6 +258,15 @@ function watchPerson(start = false) {
   if (start && paused) changeSpeed(0.5)
 }
 function caption() {
+  const actor = target === 'person' ? w.people[selected] : null
+  nameHero.hidden = !!lab || timeline.reviewing || !!timeline.pending || !actor
+  if (!nameHero.hidden) {
+    nameHero.title = tr('Name and follow')
+    nameHero.setAttribute('aria-label', nameHero.title)
+    const offer=!!timeline.origin.gameId&&!timeline.origin.heroes
+    nameHero.classList.toggle('offer',offer)
+    nameHero.textContent = actor.star ? '★' : offer ? '☆ '+tr('Name and follow') : '☆'
+  }
   const title = raceTitle()
   if (playRace.textContent !== title) playRace.innerHTML = icon('fire', 15) + title
   showJobs(
@@ -246,7 +302,7 @@ function track() {
             : p.load
               ? tr('Carrying') + ' ' + tr(p.cargo || 'stores')
               : tr(actions[p.action])
-      details.describe(p.name, doing)
+      details.describe((p.star ? '★ ' : '') + p.name, doing)
       return
     }
   } else if (target === 'animal') {
@@ -403,7 +459,7 @@ const wizard = builder(
   enterRace,
 )
 function restoreSession(data, branchSeed) {
-  const restored = Timeline.restore(data, branchSeed)
+  const restored = attachHistory(Timeline.restore(data, branchSeed))
   if (restored.origin.gameId) {
     try {
       reconnect(restored, localStorage)
@@ -696,7 +752,7 @@ function events(list, full) {
     .join('')
 }
 const personRow = (p, label = '') =>
-  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.name}<small>${html(label || tr(actions[p.action]))}</small></span><em>${tr('{0} yr', age(w, p))}</em>${icon('next', 16)}</button>`
+  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.star ? '★ ' : ''}${html(p.name)}<small>${html(label || tr(actions[p.action]))}</small></span><em>${tr('{0} yr', age(w, p))}</em>${icon('next', 16)}</button>`
 const tabs = (items, pos, key) =>
   '<div class="tabs">' +
   items.map((t, i) => btn(key + ':' + i, t, t, pos === i ? 'active' : '')).join('') +
@@ -757,7 +813,8 @@ function person() {
   )
   const opponent = clash ? w.people[clash.id === p.id ? clash.peer : clash.id] : null
   const top =
-    `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.name}</h2><small>${html(w.tribes[p.tribe].name)} · ${tr('{0} yr', age(w, p))} · ${tr(p.sex ? 'F' : 'M')}</small></div></div>` +
+    `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.star ? '★ ' : ''}${html(p.name)}</h2><small>${html(w.tribes[p.tribe].name)} · ${tr('{0} yr', age(w, p))} · ${tr(p.sex ? 'F' : 'M')}</small></div></div>` +
+    (!lab ? heroActions(timeline, p, (at) => date(at) + ' · ' + hour(at)) : '') +
     '<div class="focus">' +
     tr(actions[p.action]) +
     (p.died ? '' : ' · ' + mood) +
@@ -949,10 +1006,12 @@ function tribeView() {
     (!lab && !timeline.reviewing && c.size
       ? btn('rename', tr('Rename this camp'), tr('Rename camp'), 'wide')
       : '') +
-    line(tr('Founded'), date(c.founded)) +
-    (w.setup?.region
-      ? line(tr('Location'), formatPoint(coordinates(w.setup.region, c.x, c.z)))
+    (!lab && c.size ? fateActions(timeline, c.id, true) : '') +
+    (c.ashAt
+      ? line(tr('Volcanic ashfall'), date(c.ashAt) + ' · ' + tr('Food lost') + ' ' + c.ashLost)
       : '') +
+    line(tr('Founded'), date(c.founded)) +
+    (w.setup?.region ? line(tr('Location'), formatPoint(coordinates(w.setup.region, c.x, c.z))) : '') +
     (c.closed != null ? line(tr('Abandoned'), date(c.closed)) : '') +
     (c.parent != null
       ? btn(
@@ -996,9 +1055,25 @@ function tribeView() {
 function population() {
   const alive = w.people.filter((p) => !p.died)
   const active = w.tribes.filter((c) => c.size)
+  const favourites = watched(w)
   const all = w.series.concat([{ n: w.tribes.map((c) => c.size) }])
   const max = Math.max(20, ...all.map((a) => Math.max(...a.n)))
   return (
+    (favourites.length
+      ? sub('★ ' + tr('My people')) +
+        favourites
+          .map((p) =>
+            personRow(
+              p,
+              p.died
+                ? tr('Died') + ' · ' + date(p.died)
+                : danger(w, p)
+                  ? tr('Needs help')
+                  : w.tribes[p.tribe].name + ' · ' + tr(actions[p.action]),
+            ),
+          )
+          .join('')
+      : '') +
     pack([
       [tr('People'), alive.length],
       [tr('Births'), w.counts.births],
@@ -1074,14 +1149,15 @@ function population() {
     btn('ecology', tr('Resources and wildlife'), tr('Resources and wildlife'), 'wide')
   )
 }
-const prefix = 'genesis-en-v7-'
+const launch = new URLSearchParams(location.search).get('launch')
+const prefix = launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
   ready = false
 function prepareSlots() {
   try {
-    const open = indexedDB.open('genesis-observer-en-v7', 1)
+    const open = indexedDB.open(launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7', 1)
     open.onupgradeneeded = () => open.result.createObjectStore('snapshots')
     open.onsuccess = () => {
       database = open.result
@@ -1247,7 +1323,7 @@ function help() {
     sub(tr('Decisions · B')) +
     para(
       tr(
-        'Sandbox lets you compare two futures and keep either one. In Challenge each decision costs one of ten crystals. You see the effects as you play. Declining is free. Challenges keep a local history across saves.',
+        'Start with ◆ 10 and save up to ◆ 20. Open a person for a lesson or first aid and a camp for ashfall. Decisions survive reloads.',
       ),
     ) +
     sub(tr('Time zoom · T')) +
@@ -1567,6 +1643,22 @@ function action(a, yes = false) {
       lab.answer = i
       refresh()
       return
+    case 'nameHero':
+      if (!lab) heroes.name(timeline, w.people[selected])
+      return
+    case 'star': {
+      const p = w.people[selected]
+      if (!lab && p && editHero(timeline, p.id, !p.star)) {
+        save(0)
+        update(true)
+        refresh()
+        note((p.star ? '★ ' : '☆ ') + p.name)
+      }
+      return
+    }
+    case 'fate':
+      if (!lab) heroes.spend(timeline, n, Number(personId))
+      return
     case 'rename':
       if (timeline.reviewing || timeline.pending) return
       nameInput.value = w.tribes[tribe].name
@@ -1739,6 +1831,7 @@ function action(a, yes = false) {
       timeline.advance()
       w = timeline.current
       playJob()
+      collectAwards()
       if (speed > 1) v.before(w)
       acc = 0
       refresh()
@@ -1830,7 +1923,8 @@ document.addEventListener('change', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.target.closest('[data-language]')) return
-  if (raceFrame || wizard.open || rename.open || experiments.open || story.reading) return
+  if (raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
+    return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
     zoom.close()
@@ -2013,7 +2107,14 @@ document.addEventListener('visibilitychange', () => {
   last = performance.now()
 })
 function frame(now) {
-  if (document.hidden || wizard.open || rename.open || experiments.open || story.reading) {
+  if (
+    document.hidden ||
+    heroes.open ||
+    wizard.open ||
+    rename.open ||
+    experiments.open ||
+    story.reading
+  ) {
     last = now
     requestAnimationFrame(frame)
     return
@@ -2051,13 +2152,32 @@ function frame(now) {
       if (!fast) v.before(w)
       const previousAttacks = w.relations?.external || 0
       prepareJob(w, job)
+      const protect = !timeline.reviewing && timeline.origin.heroes
+      const safe = protect ? w.people.filter((p) => p.star && !p.died && !danger(w, p)) : []
       const reached = timeline.advance()
       w = timeline.current
       playJob()
+      if (w.people[selected]?.star && speed===0.5 && !job) speed=1
       acc--
+      collectAwards()
+      if (protect) {
+        const p = w.people.find((p) => p.star && p.died === w.time) ?? safe.find((p) => danger(w, p))
+        if (p) {
+          paused = true
+          speed = 1
+          acc = 0
+          watching = null
+          v.before(w)
+          select(p.id)
+          openPanel('person', true)
+          update(true)
+          note('★ ' + p.name + ' · ' + tr(p.died ? 'Died' : 'Needs help'))
+          save(0)
+          break
+        }
+      }
       if (stopAtClue() || watchActivity()) break
-      const pursuit =
-        pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
+      const pursuit = pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
       if (pursuit) {
         paused = true
         acc = 0
@@ -2123,12 +2243,14 @@ if (previous) {
 }
 controls()
 update(true)
-const launch = new URLSearchParams(location.search).get('launch')
 if (launch === 'race') enterRace()
 else if (launch === 'watch') {
   watchPerson()
   changeSpeed(0.5)
-} else if (!previous) wizard.show(w, true)
+} else if (!previous) {
+  wizard.show(w, true)
+  if (launch === 'fate') wizard.startFate()
+}
 requestAnimationFrame(frame)
 setInterval(() => {
   if (!raceFrame && !paused && !wizard.open) save(0)
