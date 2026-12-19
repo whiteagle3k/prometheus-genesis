@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { island } from './terrain.js'
-import { camps, clamp, sources, height, rand } from './island.js'
+import { camps, clamp, sources, height, rand, bounds, scale as terrainScale } from './island.js'
 import { age, season } from './world.js'
 const { cos, sin, PI } = Math
 export function view(canvas, onSelect, onPan) {
@@ -22,10 +22,10 @@ export function view(canvas, onSelect, onPan) {
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
   Object.assign(sun.shadow.camera, {
-    left: -110,
-    right: 110,
-    top: 104,
-    bottom: -104,
+    left: -144,
+    right: 144,
+    top: 136,
+    bottom: -136,
     near: 1,
     far: 340,
   })
@@ -218,7 +218,7 @@ export function view(canvas, onSelect, onPan) {
     else if (age(w, p) > 17) part(round, 0, 1.36, 0.127, 0.48, 0.36, 0.38, hair)
     for (const j of [-1, 1]) part(body, 0.112 * j, 1.53, 0.252, 0.058, 0.06, 0.044, 0x241815)
     if (age(w, p) >= 12 && p.skills.spear > 0.08 && !p.load && !resting) {
-      const tilt = p.action === 'hunt' || p.action === 'attack' ? 0.85 + 0.38 * sin(t * PI) : 0.16
+      const tilt = p.action === 'hunt' || p.action === 'fish' || p.action === 'attack' ? 0.85 + 0.38 * sin(t * PI) : 0.16
       part(body, 0.44, 1.09, 0.21, 0.05, 2.23, 0.05, 0x673e24, tilt)
       part(
         point,
@@ -366,14 +366,14 @@ export function view(canvas, onSelect, onPan) {
   }
   const random = { seed: 876 }
   const drops = Array.from({ length: 450 }, () => [
-    rand(random) * 174 - 87,
-    rand(random) * 124 - 62,
+    (2*rand(random)-1)*bounds.x,
+    (2*rand(random)-1)*bounds.z,
     rand(random) * 30,
   ])
   let tx = 0,
-    tz = 4,
+    tz = 15,
     x = 0,
-    z = 4,
+    z = 15,
     y = 0,
     angle = 0,
     pitch = 0.79,
@@ -382,11 +382,11 @@ export function view(canvas, onSelect, onPan) {
     zoom = 148,
     distance = 148,
     following = null
-  const overview = () => Math.max(235, (375 * innerHeight) / innerWidth)
+  const overview = () => (terrainScale/1.42)*Math.max(235, (375 * innerHeight) / innerWidth)
   function home() {
     following = null
     tx = 0
-    tz = 4
+    tz = 15
     zoom = overview()
     aimPitch = 0.79
     aimAngle = 0
@@ -448,8 +448,8 @@ export function view(canvas, onSelect, onPan) {
       aimPitch = clamp(aimPitch + dy * 0.005, 0.26, 1.47)
     } else {
       const f = (0.64 * distance) / innerHeight
-      tx = clamp(tx - f * (dx * cos(angle) + (dy * sin(angle)) / sin(pitch)), -92, 92)
-      tz = clamp(tz - f * (-dx * sin(angle) + (dy * cos(angle)) / sin(pitch)), -69, 69)
+      tx = clamp(tx - f * (dx * cos(angle) + (dy * sin(angle)) / sin(pitch)), -bounds.x, bounds.x)
+      tz = clamp(tz - f * (-dx * sin(angle) + (dy * cos(angle)) / sin(pitch)), -bounds.z, bounds.z)
       onPan()
     }
   }
@@ -614,6 +614,17 @@ export function view(canvas, onSelect, onPan) {
     if (rain)
       for (const [u, v, h] of drops)
         put(body, u, (h + 300 - ((clock * 15) % 30)) % 30, v, 0.022, 0.59, 0.022, 0xdde8f7, 0, 0, 0.19)
+    // Surface flashes give the observer a way to spot productive pools.
+    if(distance<100) for(const reach of w.fish){
+      for(let j=0;j<Math.ceil(reach.available/10);j++){
+        const a=clock*.85+reach.uid+j*2.4, radius=.35+.16*j
+        const u=reach.pool.x+radius*cos(a), v=reach.pool.z+radius*sin(a)
+        if(height(u,v)>-.05)continue
+        put(round,u,.01,v,.15,.09,.52,0x29656a,-a)
+        put(round,u,.049,v,.066,.028,.32,0xc3e6ce,-a)
+        put(body,u+.26*sin(a),.02,v-.26*cos(a),.17,.045,.12,0x416b65,-a+.37*sin(7*a))
+      }
+    }
     for (const g of w.groves) {
       const h = height(g.x, g.z)
       const growth = g.mature > w.time ? 0.42 : 1

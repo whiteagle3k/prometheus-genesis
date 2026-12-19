@@ -15,7 +15,7 @@ export function ecologyPanels(w, ui) {
     return (
       menu +
       pack([
-        ['Animals', living.length],
+        ['Land animals', living.length],
         ['Young', living.filter((a) => !a.adult(w.time)).length],
         ['Expecting', living.filter((a) => a.pregnancy).length],
       ]) +
@@ -59,6 +59,10 @@ export function ecologyPanels(w, ui) {
       sub('Accessible stocks on the island') +
       gaugeFor('Fruit', w.groves) +
       gaugeFor('Fresh water', w.springs) +
+      gaugeFor('Adult brown trout', w.fish) +
+      line('Young trout',w.fish.reduce((n,r)=>n+r.young.reduce((a,b)=>a+b,0),0)) +
+      line('Reaches without adults', w.fish.filter(r=>!r.available).length+' / '+w.fish.length)+
+      para('Trout spawn in November. Fry hatch in February and mature three years later. Fishing takes two hours and a catch yields two portions.') +
       gaugeFor('Deadwood', w.wood) +
       gaugeFor('Mineral uses', w.deposits) +
       line(
@@ -81,7 +85,9 @@ export function ecologyPanels(w, ui) {
               ['Firewood', c.wood],
             ]) +
             gaugeFor('Local fruit', nearby) +
-            gaugeFor('Home spring', [spring]) +
+            gaugeFor('River water', [spring]) +
+            gaugeFor('Trout near camp',w.fish.filter(r=>dist(c,r)<=14))+
+            line('Fish portions delivered',c.ledger.fish)+
             line('Empty patches', nearby.filter((g) => !g.available).length + ' / ' + nearby.length) +
             line('Food spoiled or wasted', c.ledger.spoiled) +
             line('Days short of food or water', c.ledger.shortages)
@@ -107,6 +113,9 @@ export function ecologyPanels(w, ui) {
             ]) +
             line('Injuries', l.injuries) +
             line('Meat delivered', l.meat) +
+            line('Spearfishing attempts',l.casts)+
+            line('Trout caught',l.caught)+
+            line('Fish portions delivered',l.fish)+
             line('Fruit delivered', l.fruit) +
             line('Water delivered', l.water) +
             line('Wood delivered', l.wood)

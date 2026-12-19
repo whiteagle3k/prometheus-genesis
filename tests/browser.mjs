@@ -49,6 +49,8 @@ try {
   await act('ecology')
   await act('eco:1')
   assert.match(await text('aside'), /Mineral uses/)
+  assert.match(await text('aside'), /Adult brown trout/)
+  assert.match(await text('aside'), /Fish portions delivered/)
   await act('eco:2')
   assert.match(await text('aside'), /Meat delivered/)
   await page.keyboard.press('Escape')

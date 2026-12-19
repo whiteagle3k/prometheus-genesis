@@ -3,7 +3,7 @@ import { hydrate } from './resources.js'
 
 // Bump this when tick() or world generation changes. Older saves will still load
 // at their recorded hour without silently reconstructing a different history.
-const version = 1
+const version = 2
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 

@@ -407,14 +407,14 @@ function population() {
     btn('ecology', 'Resources and wildlife', 'Resources and wildlife', 'wide')
   )
 }
-const prefix = 'genesis-en-v1-'
+const prefix = 'genesis-en-v2-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
   ready = false
 function prepareSlots() {
   try {
-    const open = indexedDB.open('genesis-observer-en-v1', 1)
+    const open = indexedDB.open('genesis-observer-en-v2', 1)
     open.onupgradeneeded = () => open.result.createObjectStore('snapshots')
     open.onsuccess = () => {
       database = open.result

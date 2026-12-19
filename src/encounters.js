@@ -221,5 +221,5 @@ export function depart(w, p, c, goal, raid) {
   p.trek = { x: goal.x, z: goal.z }
   p.arrived = null
   p.raiding = raid
-  p.untilTrek = w.time + 52
+  p.untilTrek = w.time + 72
 }

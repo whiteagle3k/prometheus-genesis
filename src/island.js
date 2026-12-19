@@ -5,13 +5,13 @@ export function rand(s) {
   return s.seed / 4294967296
 }
 export const camps = [
-  { x: -38, z: 12, name: 'Homo sapiens', color: '#ffad61' },
-  { x: 37, z: 5, name: 'Neanderthals', color: '#64e5d6' },
+  { x: -51, z: 11, name: 'Homo sapiens', color: '#ffad61' },
+  { x: 60, z: 5, name: 'Neanderthals', color: '#64e5d6' },
 ]
 export const sources = [
-  { x: -19, z: -8 },
-  { x: 19, z: 26 },
-  { x: 46, z: -19 },
+  { x: -62, z: 24 },
+  { x: 26, z: 36 },
+  { x: 65, z: -11 },
 ]
 const { sin, cos, hypot, min, max, exp, abs } = Math
 const peaks = [
@@ -24,9 +24,34 @@ const peaks = [
   [32, 22, 6, 9],
   [-17, 29, 4, 8],
 ]
-export function height(X, Z) {
-  const x = X / 1.42,
-    z = Z / 1.42
+export const scale = 1.94
+export const bounds = { x: 140, z: 104 }
+
+// Distances in terrain coordinates. Each side valley runs from a headwater pool
+// to the sea. The central valley drains the lake beneath the ridge.
+function channel(x,z) {
+  const west = -24 + 2.8*sin(.21*z) + 1.4*sin(.36*z)
+  const east = 22 + 2.45*sin(.25*z) + 1.25*sin(.47*z)
+  return min(
+    max(abs(x - west) - (1.65 + .021*z), -z - 10),
+    hypot(x + 25.8,z + 10) - 2.7,
+    max(abs(x - 3 - 4*sin(.21*z) - 1.9*sin(.38*z)) - (2.3 + .039*z), -z - 7),
+    hypot((x - 2)*.79,z + 6) - 5.6,
+    max(abs(x - east) - (1.58 + .024*z), -z - 9),
+    hypot(x - 21.2,z + 9) - 2.45
+  )
+}
+
+// Gravel bars lie just below the surface and connect both banks at low depth.
+const bars = [[-5,29,53],[-3,26,48],[9,40,65]]
+function ford(X,Z) {
+  const rows = X < -22 ? bars[0] : X > 28 ? bars[1] : bars[2]
+  Z+=1.38*sin(X*.32)+.44*sin(X*.67)
+  return min(abs(Z-rows[0]), abs(Z-rows[1]), abs(Z-rows[2]))
+}
+
+function relief(X, Z, bank = false) {
+  const x = X / scale, z = Z / scale
   const t = Math.atan2(z, x)
   const edge =
     1 -
@@ -47,99 +72,120 @@ export function height(X, Z) {
   let ground =
     min(edge * 16, 2.1 + noise + 1.1 * cos(0.1 * x) * sin(0.17 * z)) +
     clamp(edge * 4) * 1.25 * mountain * (1 + 0.16 * noise + 0.066 * sin(x * 2 + z))
-  // A winding tidal river and a lake below the northern ridge.
-  const river = abs(x - 3 - 4 * sin(0.21 * z) - 1.9 * sin(0.38 * z)) - (2.3 + 0.039 * z)
-  const lake = hypot((x - 2) * 0.79, z + 6) - 5.6
-  const channel = min(
-    max(river, -z - 7),
-    lake,
-    hypot(x + 18, z - 14) - 2.85,
-    hypot(x - 22, z + 6) - 2.22,
-  )
-  if (channel < 5) ground = min(ground, channel * 0.84 + noise * 0.23 + max(0, channel - 2) ** 3)
+  const bed = channel(x,z)
+  // Exclude the open coast and the brackish mouths from the drinking network.
+  if (bank) return edge > .14 && bed < 1
   for (const c of camps) {
     const blend = clamp((11 - hypot(c.x - X, c.z - Z)) / 5)
     ground = ground * (1 - blend) + 2.35 * blend
   }
+  if (bed < 5) {
+    const floor = bed * .96 + noise * .13 + max(0, bed - 2) ** 3
+    const gravel = -.12 - max(0, ford(X,Z) - 1.45) * .85
+    ground = min(ground, edge > .1 ? max(floor,gravel) : floor)
+  }
   return ground
 }
-// Build once. Both simulation and rendering use the same coastline.
-const W = 205,
-  H = 153
-const grid = new Float32Array(W * H)
-const index = (x, z) => Math.round(x) + 102 + (Math.round(z) + 76) * W
-for (let z = -76; z <= 76; z++) for (let x = -102; x <= 102; x++) grid[index(x, z)] = height(x, z)
-export const land = (x, z) => {
-  const h = grid[index(x, z)]
-  return h > 0.38 && h < 8
+export function height(x,z) { return relief(x,z) }
+
+const W = bounds.x*2+1, H = bounds.z*2+1
+const index = (x,z) => Math.round(x)+bounds.x+(Math.round(z)+bounds.z)*W
+const dry = new Uint8Array(W*H), walk = new Uint8Array(W*H)
+const fresh = new Uint8Array(W*H)
+const sides = [1,-1,W,-W]
+const steps = [...sides,W-1,W+1,1-W,-1-W]
+for (let z=-bounds.z;z<=bounds.z;z++) for(let x=-bounds.x;x<=bounds.x;x++) {
+  const i=index(x,z), h=height(x,z)
+  dry[i]=h>.38 && h<8
+  const inland=h<=.38 && relief(x,z,true)
+  fresh[i]=inland && h<=0
+  walk[i]=dry[i] || (inland && ford(x,z)<=1.45 && h>=-.12)
 }
-export function spot(s, center = { x: 0, z: 0 }, r = 86, minDist = 0) {
-  for (let i = 0; i < 120; i++) {
-    const t = rand(s) * 6.283,
-      d = minDist + (r - minDist) * Math.sqrt(rand(s))
-    const x = Math.round(center.x + Math.cos(t) * d),
-      z = Math.round(center.z + Math.sin(t) * d)
-    if (Math.abs(x) < 94 && Math.abs(z) < 69 && land(x, z)) return { x, z }
-  }
-  return { x: center.x, z: center.z }
+export const passable = (x,z) => abs(x)<=bounds.x && abs(z)<=bounds.z && !!walk[index(x,z)]
+export const land = (x,z) => passable(x,z) && !!dry[index(x,z)]
+export const water=[]
+for (let z=-bounds.z;z<=bounds.z;z++) for(let x=-bounds.x;x<=bounds.x;x++) {
+  if (land(x,z) && sides.some(d=>fresh[index(x,z)+d])) water.push({x,z})
 }
-export const water = []
-for (let z = -61; z < 61; z++)
-  for (let x = -88; x < 88; x++) {
-    if (land(x, z) && Math.hypot(x, z) < 53 && [1, -1, W, -W].some((d) => grid[index(x, z) + d] <= 0))
-      water.push({ x, z })
+// A pool marker sits in the water next to its accessible fishing bank.
+export const basin = x => x < -22 ? 0 : x > 28 ? 2 : 1
+export function poolAt(bank){
+  let pool=bank,depth=0
+  for(let x=bank.x-2;x<=bank.x+2;x++) for(let z=bank.z-2;z<=bank.z+2;z++){
+    const h=height(x,z)
+    if(h<depth && fresh[index(x,z)]){
+      pool={x,z}
+      depth=h
+    }
   }
-const routes = new Map()
-function route(target) {
-  const key = index(target.x, target.z)
-  if (routes.has(key)) return routes.get(key)
-  const map = new Uint16Array(W * H),
-    q = [key]
-  map[key] = 1
-  for (let i = 0; i < q.length; i++) {
-    const u = q[i]
-    for (const d of [1, -1, W, -W, W - 1, W + 1, 1 - W, -1 - W]) {
-      const v = u + d
-      if (!map[v] && grid[v] > 0.38 && grid[v] < 8) {
-        map[v] = map[u] + 1
-        q.push(v)
+  return pool
+}
+export function spot(s, center={ x:0,z:0 }, r=bounds.x, minDist=0) {
+  for (let i=0;i<120;i++) {
+    const t=rand(s)*2*Math.PI, d=minDist+(r-minDist)*Math.sqrt(rand(s))
+    const x=Math.round(center.x+cos(t)*d), z=Math.round(center.z+sin(t)*d)
+    if(land(x,z))return {x,z}
+  }
+  return {x:center.x,z:center.z}
+}
+// Keep only the route on the walker, including across saves and rewinds.
+// Reuse a search queue so short detours need no island-wide allocations.
+const queue = new Int32Array(W*H), previous = new Int32Array(W*H)
+function route(start,goal) {
+  if (!walk[start] || !walk[goal]) return []
+  queue[0]=start
+  previous[start]=-1
+  let end=1
+  for(let i=0;i<end && !previous[goal];i++){
+    const u=queue[i]
+    for(const d of steps){
+      const v=u+d
+      if(walk[v] && !previous[v] && (abs(d)===1 || abs(d)===W || (walk[u+Math.sign(d)*W] && walk[v-Math.sign(d)*W]))){
+        previous[v]=u
+        queue[end++]=v
       }
     }
   }
-  if (routes.size >= 48) routes.delete(routes.keys().next().value)
-  routes.set(key, map)
-  return map
+  const path=[]
+  if(previous[goal]) for(let v=goal;v!==start;v=previous[v]) path.push(v)
+  for(let i=0;i<end;i++)previous[queue[i]]=0
+  return path
+}
+
+export function clearPath(a,b) {
+  const n=Math.ceil(dist(a,b)*3)
+  for(let i=1;i<=n;i++) if(!passable(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)) return false
+  return true
 }
 export function move(a, b, speed) {
-  let dx = b.x - a.x,
-    dz = b.z - a.z,
-    d = Math.hypot(dx, dz)
-  if (d < 0.02) return true
-  let k = Math.min(1, speed / d)
-  const nx = a.x + dx * k,
-    nz = a.z + dz * k
-  if (land(nx, nz) && land((nx + a.x) / 2, (nz + a.z) / 2)) {
-    a.x = nx
-    a.z = nz
+  const dx=b.x-a.x,dz=b.z-a.z,d=hypot(dx,dz)
+  if(d<.02)return true
+  const goal=index(b.x,b.z)
+  const k=min(1,speed/d)
+  const next={x:a.x+dx*k,z:a.z+dz*k}
+  let path=a.path
+  if(path && (path[0]!==goal || dist(a,pointAt(path.at(-1)))>2.2)) path=a.path=null
+  if(!path && clearPath(a,next)){
+    a.x=next.x
+    a.z=next.z
+    a.angle=Math.atan2(dx,dz)
   } else {
-    const path = route(b)
-    for (let n = 0; n < Math.ceil(speed); n++) {
-      let best = path[index(a.x, a.z)],
-        x = a.x,
-        z = a.z
-      for (let i = -1; i <= 1; i++)
-        for (let j = -1; j <= 1; j++) {
-          const v = path[index(a.x + i, a.z + j)]
-          if (v && v < best) {
-            best = v
-            x = Math.round(a.x + i)
-            z = Math.round(a.z + j)
-          }
-        }
-      a.x = x
-      a.z = z
+    if(!path)path=a.path=route(index(a.x,a.z),goal)
+    while(speed>0 && path.length){
+      const p=pointAt(path.at(-1)), gap=dist(a,p)
+      a.angle=Math.atan2(p.x-a.x,p.z-a.z)
+      if(speed<gap){
+        a.x+=(p.x-a.x)*speed/gap
+        a.z+=(p.z-a.z)*speed/gap
+        break
+      }
+      a.x=p.x
+      a.z=p.z
+      speed-=gap
+      path.pop()
     }
+    if(!path.length)a.path=null
   }
-  a.angle = Math.atan2(dx, dz)
   return dist(a, b) < 0.65
 }
+function pointAt(i){return {x:i%W-bounds.x,z:Math.floor(i/W)-bounds.z}}

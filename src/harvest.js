@@ -78,6 +78,24 @@ export function unload(c, p) {
   p.ember = false
   p.cargo = null
 }
+export function fish(w,p,reach,log){
+  if(p.load || !reach.available || dist(p,reach)>.7 || !effort(w,p,reach,2))return
+  const l=w.tribes[p.tribe].ledger
+  l.casts++
+  p.angle=Math.atan2(reach.pool.x-p.x,reach.pool.z-p.z)
+  if(rand(w)<(w.weather?.025:.007)*(1-.5*p.genes.dexterity)){
+    injure(w,p,10,'Slip while fishing',log)
+    return
+  }
+  const skill=.18+.35*p.skills.spear+.28*p.genes.dexterity
+  const chance=skill*Math.sqrt(reach.available/reach.capacity)*(w.weather?.7:1)
+  if(rand(w)>=chance || !reach.take(1))return
+  l.caught++
+  p.cargo='fish'
+  p.load=2
+  remember(w,p,'Caught a brown trout',.22)
+  if(l.caught===1) log(w,p,p.name+' · caught the first trout','fishing')
+}
 export function hunt(w, p, target, alive, log) {
   const s = target.profile
   if (target.dead || !target.adult(w.time) || !s.party || dist(p, target) > 1.5) return

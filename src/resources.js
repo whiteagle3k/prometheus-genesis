@@ -1,4 +1,4 @@
-import { clamp, dist, rand, spot, sources, water, move, land } from './island.js'
+import { clamp, dist, rand, spot, sources, water, move, land, poolAt, clearPath, basin } from './island.js'
 import { species, season, YEAR, DAY, daysToHours, month, breedingYear } from './species.js'
 
 const between = (w, min, max) => min + Math.floor(rand(w) * (max - min + 1))
@@ -30,6 +30,30 @@ export class Spring extends Resource {
   }
   daily(w) {
     this.replenish([27, 15, 23, 17][season(w)] + (w.weather ? 36 : 0))
+  }
+}
+// A reach is a population, so individual parentage is not simulated.
+// Each February moves one cohort into the next age class. Only adults can be caught.
+export class TroutReach extends Resource {
+  constructor(w,bank){
+    super(w,'trout',bank,36,between(w,21,30))
+    this.pool=poolAt(bank)
+    this.river=basin(bank.x)
+    this.eggs=0
+    this.young=[12,10,8]
+  }
+  daily(w){
+    if(w.time%(YEAR/12))return
+    const m=month(w.time)
+    if(m===11) this.eggs=Math.floor(this.available/2)*1000
+    if(m===2){
+      const fry=Math.min(18,Math.floor(this.eggs*.003))
+      this.eggs=0
+      this.take(Math.ceil(this.available*.25))
+      this.replenish(this.young.pop())
+      this.young=this.young.map(n=>Math.floor(n*.82))
+      this.young.unshift(fry)
+    }
   }
 }
 export class Deadwood extends Resource {
@@ -215,6 +239,7 @@ const collections = {
   groves: Grove,
   animals: Animal,
   springs: Spring,
+  fish: TroutReach,
   wood: Deadwood,
   deposits: Deposit,
   carcasses: Carcass,
@@ -230,8 +255,9 @@ export function hydrate(w) {
     w.groves = w.groves.map((g) => new Grove(w, g, g.kind, g.amount))
     w.springs = w.tribes.map((c) => new Spring(w, c.spring))
     for (const pos of water)
-      if (w.springs.every((s) => dist(s, pos) > 16) && Math.abs(pos.x) < 20)
+      if (w.springs.every((s) => dist(s, pos) > 12))
         w.springs.push(new Spring(w, pos))
+    w.fish=w.springs.map(s=>new TroutReach(w,s))
     w.wood = w.groves.filter((g, i) => i % 5 === 0).map((g) => new Deadwood(w, g))
     w.deposits = sources.map((p, i) => new Deposit(w, p, i))
     w.carcasses = []
@@ -243,7 +269,12 @@ export function hydrate(w) {
       if (legacy && kind < 8) continue
       let anchor
       for (let i = 0; i < s.start; i++) {
-        if (i % 4 === 0) anchor = spot(w)
+        if (i % 4 === 0) {
+          do {
+            const bank=w.springs[Math.floor(rand(w)*w.springs.length)]
+            anchor=i%8===0 && kind!==4 ? spot(w,bank,8) : spot(w)
+          } while(w.tribes.some(c=>dist(c,anchor)<17))
+        }
         w.animals.push(new Animal(w, spot(w, anchor, 7), kind, [], i % 2))
       }
     }
@@ -262,6 +293,9 @@ export function hydrate(w) {
         kills: 0,
         injuries: 0,
         meat: 0,
+        fish: 0,
+        casts: 0,
+        caught: 0,
         fruit: 0,
         wood: 0,
         water: 0,
@@ -278,6 +312,15 @@ export function hydrate(w) {
 }
 export function grow(w) {
   for (const s of w.springs) s.daily(w)
+  for(const reach of w.fish)reach.daily(w)
+  // Spring dispersal moves existing adults within each river.
+  if(w.time%YEAR===0)for(const reach of w.fish){
+    if(reach.available>=reach.capacity/3)continue
+    for(const donor of w.fish){
+      if(donor.river!==reach.river || donor.available<=donor.capacity/2 || dist(donor,reach)>22)continue
+      reach.replenish(donor.take(2))
+    }
+  }
   for (const s of w.wood) s.daily(w)
   for (const g of w.groves) g.daily(w)
   // A seed can replace an exhausted plant only if a mature plant invests fruit.
@@ -397,6 +440,19 @@ export function wildlifeStep(w, day, patches, near) {
         a.conceive(w, mate)
       }
       a.mate = null
+    }
+    // Stagger visits to nearby water. Calves follow their mothers above.
+    if(a.profile.scale>=1 && !(a.flee>w.time) && (w.time+a.uid)%DAY===0) {
+      const bank=near(a,w.springs,12,s=>s.available && clearPath(a,s))
+      if(bank) a.waterhole=bank.uid
+    }
+    if(a.waterhole){
+      const bank=w.springs.find(s=>s.uid===a.waterhole)
+      if(bank?.available && !(a.flee>w.time)){
+        if(!move(a,bank,a.pace))continue
+        bank.take(1)
+      }
+      a.waterhole=null
     }
     if (!a.dest || dist(a, a.dest) < 1 || rand(w) < 0.035) {
       const range = [16, 12, 8, 20, 11, 18, 17, 28, 21, 23][a.kind]

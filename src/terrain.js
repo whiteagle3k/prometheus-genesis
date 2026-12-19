@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { camps, clamp, height, rand, dist, sources } from './island.js'
+import { camps, clamp, height, rand, dist, sources, bounds } from './island.js'
 
 const { sin, cos, abs, PI } = Math
 const TAU = 2 * PI
@@ -45,11 +45,11 @@ export function island(scene) {
     tri(a, b, c, tint.multiplyScalar(0.94 + r() * 0.12))
   }
   let prev
-  for (let z = -74; z <= 74; z += 1.02) {
+  for (let z = -bounds.z; z <= bounds.z; z++) {
     const row = []
-    for (let x = -99; x <= 99; x += 1.02) {
-      const u = x + r() * 0.37,
-        v = z + r() * 0.37
+    for (let x = -bounds.x; x <= bounds.x; x++) {
+      const u = x + r() * 0.13,
+        v = z + r() * 0.13
       const pt = [u, height(u, v), v],
         i = row.length
       if (prev && i) {
@@ -90,9 +90,9 @@ export function island(scene) {
       }
     }
   }
-  for (let i = 0; i < 5700; i++) {
-    const x = r() * 174 - 87,
-      z = r() * 124 - 62,
+  for (let i = 0; i < 10700; i++) {
+    const x = (2*r()-1)*bounds.x,
+      z = (2*r()-1)*bounds.z,
       y = height(x, z)
     if (
       y < 0.12 ||
@@ -139,9 +139,9 @@ export function island(scene) {
       )
     }
   }
-  for (let i = 0; i < 6500; i++) {
-    const x = r() * 174 - 87,
-      z = r() * 124 - 62,
+  for (let i = 0; i < 12000; i++) {
+    const x = (2*r()-1)*bounds.x,
+      z = (2*r()-1)*bounds.z,
       y = height(x, z)
     if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 4)) continue
     const k = 0.08 + r() * 0.17
@@ -195,12 +195,13 @@ export function island(scene) {
   bake('Forest and camps')
   const water = new T.PlaneGeometry(12000, 12000, 1, 1)
   water.rotateX(-PI / 2)
-  const size = 384,
+  const size = 512,
+    span = 2 * bounds.x + 16,
     field = new Uint8Array(size * size)
   for (let z = 0; z < size; z++)
     for (let x = 0; x < size; x++)
       field[z * size + x] =
-        255 * clamp(1 + height((x / size - 0.5) * 218, (z / size - 0.5) * 218) / 7.5)
+        255 * clamp(1 + height(((x+.5) / size - 0.5) * span, ((z+.5) / size - 0.5) * span) / 7.5)
   const map = new T.DataTexture(field, size, size, T.RedFormat)
   map.magFilter = map.minFilter = T.LinearFilter
   map.needsUpdate = true
@@ -218,10 +219,10 @@ export function island(scene) {
    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
   }
   void main(){
-   float d=texture2D(coast,p/218.+.5).r;
+   float d=texture2D(coast,p/${span}.+.5).r;
    float n=noise(p*vec2(.64,3.1)+time*.22);
    float t=d+.038*n+.015*sin(p.x*3.+time);
-   vec3 col=mix(vec3(.016,.11,.21),vec3(.025,.39,.52),(1.-smoothstep(44.,143.,length(p*vec2(.88,1.12))))+.075*noise(p*.24));
+   vec3 col=mix(vec3(.016,.11,.21),vec3(.025,.39,.52),(1.-smoothstep(60.,190.,length(p*vec2(.88,1.12))))+.075*noise(p*.24));
    col=mix(col,vec3(.04,.64,.68),smoothstep(.0,.68,t));
    col=mix(col,vec3(.44,.84,.77),smoothstep(.64,1.,t));
    col+=vec3(.42,.27,.19)*(1.-smoothstep(.009,.027,abs(t-.96-.015*sin(time*1.7))));
