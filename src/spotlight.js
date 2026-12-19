@@ -1,6 +1,7 @@
 import { language, translate as tr } from './i18n.js'
 import { icon } from './icons.js'
-import { actions } from './world.js'
+import { dominant, mixed } from './ancestry.js'
+import { age, actions } from './world.js'
 
 // People who have actually reached their work site come first. The list
 // describes this hour only, without searching future hours or advancing time.
@@ -36,6 +37,38 @@ const say = (en, ru, zh, ko) => ({ en, ru, zh, ko })[language]
 // Each card also carries a printable reference for offline and sandbox viewers.
 const museum = 'https://humanorigins.si.edu/'
 const facts = {
+  sapiens: [
+    'Look at the forehead. Skhūl V, an early Homo sapiens, had a high forehead and a rounded skull, with strong brow ridges.',
+    'Посмотри на лоб. У раннего сапиенса Схул V высокий лоб и округлый череп сочетаются с заметными надбровными дугами.',
+    '看看额头。早期智人斯虎尔五号的额头高，头骨圆，眉脊也很明显。',
+    '이마를 보세요. 초기 현생 인류인 스쿨 5호는 이마가 높고 머리뼈가 둥글며 눈썹뼈도 뚜렷해요.',
+    'Smithsonian · Skhūl V',
+    museum + 'evidence/human-fossils/fossils/skh%C5%ABl-v',
+  ],
+  neanderthal: [
+    'Turn the face sideways. A sloping forehead, prominent brow and a large nasal opening survive in the Neanderthal skull from La Ferrassie.',
+    'Поверни лицо в профиль. На черепе неандертальца из Ла-Ферраси видны покатый лоб, выраженное надбровье и большое носовое отверстие.',
+    '转到侧面。拉费拉西的尼安德特人头骨保留着后倾的额头、突出的眉脊和宽大的鼻孔骨缘。',
+    '옆으로 돌려 보세요. 라 페라시 네안데르탈인의 머리뼈에는 경사진 이마와 두드러진 눈썹뼈, 큰 코뼈 구멍이 남아 있어요.',
+    'Smithsonian · La Ferrassie',
+    museum + 'evidence/human-fossils/fossils/la-ferrassie',
+  ],
+  denisovan: [
+    'Dental plaque held a clue. Scientists recovered Denisovan mitochondrial DNA from the Harbin skull. We still have few examples to guide the face.',
+    'Подсказку дал зубной камень на черепе из Харбина. В нём нашли митохондриальную ДНК денисовцев. Для восстановления лица образцов пока мало.',
+    '线索来自牙结石。科学家从哈尔滨头骨的牙结石中提取了丹尼索瓦人的线粒体DNA。可供复原面貌的标本依然很少。',
+    '치석이 단서였어요. 하얼빈 머리뼈의 치석에서 데니소바인의 미토콘드리아 DNA를 찾았어요. 얼굴을 복원할 표본은 아직 적어요.',
+    'Cell · Fu et al. · 2025',
+    'https://pubmed.ncbi.nlm.nih.gov/40920634/',
+  ],
+  blended: [
+    'One bone revealed a daughter of a Neanderthal mother and a Denisovan father. Here we blend shapes by ancestry. An individual face is much harder to predict.',
+    'По одной кости узнали о дочери неандерталки и денисовца. В игре мы смешиваем черты предков. В жизни предсказать форму лица гораздо сложнее.',
+    '一块骨头揭示了一个女孩的身世。母亲是尼安德特人，父亲是丹尼索瓦人。游戏按祖源混合特征，实际面貌更难预测。',
+    '뼈 한 조각으로 네안데르탈인 어머니와 데니소바인 아버지의 딸을 알아냈어요. 게임에서는 조상에 따라 특징을 섞지만 실제 얼굴은 예측하기 어려워요.',
+    'Nature · Slon et al. · 2018',
+    'https://www.nature.com/articles/s41586-018-0455-x',
+  ],
   hunt: [
     'Wooden spears turned up beside butchered horse bones at Schöningen in Germany. The bones tell us what was cut up. They can’t tell us who landed the first hit.',
     'В Шёнингене в Германии нашли деревянные копья рядом с костями разделанных лошадей. По костям видно, кого разделали. А вот кто первым попал в цель, они не расскажут.',
@@ -169,7 +202,7 @@ export function moment(w, p) {
   return ['camp', w.tribes[p.tribe].name + ' · ' + tr(actions[p.action])]
 }
 
-export function spotlight(hud, handle, next) {
+export function spotlight(hud, handle, next, displayBust) {
   const box = document.createElement('section')
   box.id = 'story'
   box.className = 'glass'
@@ -183,11 +216,14 @@ export function spotlight(hud, handle, next) {
   another.innerHTML = icon('step', 18)
   another.onclick = () => next(false)
   handle.insertBefore(another, handle.lastChild)
+  const portrait = document.createElement('button')
+  portrait.id = 'portrait'
+  portrait.innerHTML = icon('people', 16) + '<span></span>'
+  handle.insertBefore(portrait, another)
   const fact = document.createElement('dialog')
   fact.id = 'fact'
   fact.setAttribute('aria-labelledby', 'factTitle')
-  fact.innerHTML =
-    '<h2 id="factTitle"></h2><p></p><cite></cite><button type="button"></button>'
+  fact.innerHTML = '<h2 id="factTitle"></h2><p></p><cite></cite><button type="button"></button>'
   fact.querySelector('button').onclick = () => fact.close()
   hud.append(watch, box)
   document.body.appendChild(fact)
@@ -201,14 +237,39 @@ export function spotlight(hud, handle, next) {
       prediction = { actor, guess, prey: actor.hunting }
       for (const b of [yes, no]) b.setAttribute('aria-pressed', String(b === button))
     }
-  more.onclick = () => {
-    const source = facts[topic]
-    fact.querySelector('h2').textContent = say(
-      'What survived?',
-      'Что сохранилось?',
-      '留下了什么？',
-      '무엇이 남았을까요?',
+  let years, release
+  fact.onclose = () => {
+    release?.()
+    release = null
+    fact.classList.remove('bust')
+  }
+  portrait.onclick = () => {
+    fact.classList.add('bust')
+    const canvas = document.createElement('canvas')
+    canvas.tabIndex = 0
+    const hint = say('Drag to rotate', 'Потяни, чтобы повернуть', '拖动旋转', '드래그하여 회전')
+    canvas.setAttribute('aria-label', hint)
+    fact.querySelector('p').before(canvas)
+    const source =
+      facts[mixed(actor) ? 'blended' : ['sapiens', 'neanderthal', 'denisovan'][dominant(actor)]]
+    openCard(source, actor.name + ' · ' + hint)
+    fact.querySelector('p').textContent +=
+      ' ' +
+      say(
+        'Hair, colouring and clothing are imagined.',
+        'Причёска, оттенки кожи и одежда — художественная версия.',
+        '发型、肤色和服装是艺术想象。',
+        '머리 모양과 피부색, 옷은 상상해서 표현했어요.',
+      )
+    release = displayBust(canvas, actor, years)
+  }
+  more.onclick = () =>
+    openCard(
+      facts[topic],
+      say('What survived?', 'Что сохранилось?', '留下了什么？', '무엇이 남았을까요?'),
     )
+  function openCard(source, title) {
+    fact.querySelector('h2').textContent = title
     fact.querySelector('p').textContent = source[['en', 'ru', 'zh', 'ko'].indexOf(language)]
     const cite = fact.querySelector('cite')
     cite.textContent = source[4]
@@ -237,7 +298,7 @@ export function spotlight(hud, handle, next) {
   })
   box.addEventListener('pointercancel', () => (start = null))
   function show(w, p, hidden, overview) {
-    box.hidden = another.hidden = hidden || !p || !!p.died
+    portrait.hidden = box.hidden = another.hidden = hidden || !p || !!p.died
     watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
     if (!watch.hidden) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
     if (box.hidden) {
@@ -247,6 +308,8 @@ export function spotlight(hud, handle, next) {
     const [key, title, stage] = moment(w, p)
     topic = key
     actor = p
+    years = age(w, p)
+    portrait.querySelector('span').textContent = say('Portrait', 'Портрет', '肖像', '초상화')
     if (prediction?.actor !== p || (stage === 'guess' && prediction.prey !== p.hunting))
       prediction = null
     let response = ''

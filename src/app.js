@@ -1,3 +1,4 @@
+import { displayBust } from './bust.js'
 import { spotlight, nextSubject } from './spotlight.js'
 import { recordText } from './recordText.js'
 import { translate as tr, languagePicker, setLanguage, bindLabels } from './i18n.js'
@@ -135,7 +136,7 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="tasks"></div><div id="follow" class="glass" hidden></div>`
 const labelHud = bindLabels(hud)
 const details = observer(panel, $('#follow'), tool)
-const story = spotlight(hud, $('#follow'), watchPerson)
+const story = spotlight(hud, $('#follow'), watchPerson, displayBust)
 function watchPerson(start = false) {
   const p = nextSubject(w, target === 'person' ? selected : null)
   if (!p) return

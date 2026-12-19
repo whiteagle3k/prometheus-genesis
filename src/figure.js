@@ -200,6 +200,52 @@ export function figures(mesh, { round, point }) {
           )
       } else part(shaft, 0, top - 0.172, forward + 0.189 * b, 0.057, 0.534, 0.029, leather, 0, -0.85)
     }
+    if (rich) {
+      // Stitching and a knotted cord along the belt, anchored to the waist.
+      for (let i = 0; i < 13; i++) {
+        const a = i * 0.43 + 0.16
+        part(
+          shaft,
+          0.281 * waist * sin(a),
+          0.875 + bob,
+          0.226 * b * cos(a) + forward * 0.63,
+          0.014,
+          0.049,
+          0.016,
+          leather,
+          0.21,
+          0.23,
+        )
+      }
+      for (let j = 0; j < 2; j++)
+        part(
+          shaft,
+          0.111 * waist + 0.052 * j,
+          0.784 + bob,
+          0.219 * b + forward * 0.47,
+          0.029,
+          0.184 - 0.05 * j,
+          0.028,
+          cord,
+          -0.22,
+          0.19 * j,
+        )
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.47 + 0.4
+        part(
+          lock,
+          0.28 * coatWidth * sin(a),
+          top - 0.121,
+          forward + 0.176 * b * cos(a),
+          0.047,
+          0.18 + 0.037 * cos(i * 3),
+          0.06,
+          wrap ? fur : cloth,
+          0.16,
+          0.12 * sin(a),
+        )
+      }
+    }
     part(limb, 0, top + 0.035, forward, 0.231 * arm, 0.244, 0.22 * arm, skin)
     if (wrap !== 0)
       part(
@@ -243,17 +289,20 @@ export function figures(mesh, { round, point }) {
     }
     // An age-dependent head ratio gives young children a different silhouette.
     const cy = top + 0.251 * q + 0.03
+    const nod = resting ? 0 : 0.065 * sin(gesture * 1.76 + p.id) + bend * 0.68
+    const headCos = cos(nod),
+      headSin = sin(nod)
     function face(m, x, y, z, width, height, depth, color, tilt = 0, roll = 0) {
       part(
         m,
         x * q * jaw,
-        cy + y * q,
-        forward + z * q,
+        cy + (y * headCos - z * headSin) * q,
+        forward + (z * headCos + y * headSin) * q,
         width * q * jaw,
         height * q,
         depth * q,
         color,
-        tilt,
+        tilt + nod,
         roll,
       )
     }
@@ -275,7 +324,9 @@ export function figures(mesh, { round, point }) {
       for (const j of [-1, 1]) {
         face(round, j * 0.208, -0.024, -0.005, 0.091, 0.143, 0.082, skin)
         face(round, j * 0.223, -0.096, 0.027, 0.044, 0.069, 0.047, accent)
-        face(round, j * eyes, 0.003, 0.198, 0.04, 0.056, 0.031, 0x201916)
+        const blink = !resting && (gesture + p.id * 0.47) % 4.7 > 0.16
+        face(round, j * eyes, 0.003, 0.198, 0.047, blink ? 0.067 : 0.013, 0.031, 0x1e1216)
+        if (blink) face(round, j * eyes - 0.005, 0.017, 0.214, 0.014, 0.017, 0.013, 0xfffcf0)
         face(limb, j * eyes, 0.063, 0.194, woman ? 0.02 : 0.033, 0.106, 0.031, hair, 0, j * 1.38)
         if (mark === 1 || mark === 2)
           face(

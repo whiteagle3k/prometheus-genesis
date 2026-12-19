@@ -1,0 +1,89 @@
+import * as T from 'three'
+
+// Screen-space circle of confusion from the actual perspective depth.
+// Leave a band in focus for a working group and their tools. The island
+// overview goes directly to the canvas, without an extra render target.
+export function lens(renderer, scene, camera) {
+  const size = new T.Vector2()
+  const target = new T.WebGLRenderTarget(1, 1, {
+    depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
+    colorSpace: T.SRGBColorSpace,
+  })
+  const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const uniforms = {
+    colorMap: { value: target.texture },
+    depthMap: { value: target.depthTexture },
+    inverseSize: { value: new T.Vector2() },
+    focus: { value: 10 },
+    lens: { value: new T.Vector2(camera.near, camera.far) },
+    amount: { value: 1 },
+  }
+  const screen = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `varying vec2 p;
+     void main(){p=uv; gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `
+    varying vec2 p;
+    uniform sampler2D colorMap,depthMap;
+    uniform vec2 inverseSize,lens;
+    uniform float focus,amount;
+    float depthAt(vec2 uv) {
+      float d=texture2D(depthMap,uv).r;
+      return lens.x*lens.y/(lens.y-d*(lens.y-lens.x));
+    }
+    void main(){
+      float z=depthAt(p);
+      float coc=smoothstep(.17,.8,abs(z-focus)/focus)*amount;
+      vec3 col=texture2D(colorMap,p).rgb;
+      vec3 light=col;
+      float wt=1.;
+      vec2 dir=vec2(1.,0.);
+      if(coc>.02) for(int i=1;i<=12;i++){
+        dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+        vec2 q=p+dir*sqrt(float(i))*inverseSize*(.255+1.62*coc);
+        float depth=depthAt(q);
+        vec3 c=texture2D(colorMap,q).rgb;
+        float k=1.-.94*smoothstep(.0,.11,(z-depth)/focus);
+        col+=c*k; wt+=k;
+        light+=c;
+      }
+      col/=wt;
+      // Soft film shoulder and cool skylight in the shadows.
+      col+=max(light/13.-.64,0.)*.095;
+      col=max(vec3(.0),col*1.06-.009);
+      col=mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.14);
+      col+=vec3(.004,.009,.017)*(1.-col);
+      col*=1.-.26*dot(p-.5,p-.5);
+      gl_FragColor=vec4(col,1.);
+      #include <colorspace_fragment>
+    }`,
+    }),
+  )
+  return {
+    render(distance) {
+      if (distance >= 41) {
+        renderer.render(scene, camera)
+        return
+      }
+      renderer.getDrawingBufferSize(size)
+      if (size.x < 1 || size.y < 1) return
+      target.setSize(size.x, size.y)
+      uniforms.inverseSize.value.set(1 / size.x, 1 / size.y)
+      uniforms.focus.value = distance
+      uniforms.amount.value = Math.min(1, (41 - distance) / 18) * Math.min(1.7, size.y / 740)
+      renderer.setRenderTarget(target)
+      renderer.render(scene, camera)
+      renderer.setRenderTarget(null)
+      renderer.render(screen, flat)
+    },
+    dispose() {
+      target.dispose()
+      screen.geometry.dispose()
+      screen.material.dispose()
+    },
+  }
+}

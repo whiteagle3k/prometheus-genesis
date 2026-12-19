@@ -31,6 +31,7 @@ try {
     }
     gl.uniformMatrix4fv = function (loc, flip, values, ...rest) {
       const name = names.get(loc)
+      if (this.canvas.id !== 'world') return uniformMatrix4fv.call(this, loc, flip, values, ...rest)
       if (name === 'projectionMatrix' && values[11] === -1) window.lens = Array.from(values)
       if (name === 'viewMatrix') window.camera = Array.from(values)
       return uniformMatrix4fv.call(this, loc, flip, values, ...rest)
@@ -98,6 +99,24 @@ try {
   await page.goto(new URL('../Genesis.html', import.meta.url).href)
   await page.locator('#wizard [data-step="quick"]').tap()
   await tap('pause')
+  const before = await camera()
+  const time = await page.locator('#calendar b').innerText()
+  for (const [lang, word] of [['ru','Портрет'],['ko','초상화'],['zh','肖像'],['en','Portrait']]) {
+    await page.locator('nav [data-language]').selectOption(lang)
+    const button = page.locator('#portrait')
+    assert.equal(await button.innerText(),word)
+    await button.tap()
+    const bust = page.locator('#fact canvas')
+    await bust.focus()
+    assert.match(await page.locator('#fact cite').innerText(),/La Ferrassie/)
+    const first = await bust.screenshot()
+    await page.keyboard.press('ArrowRight')
+    assert.notDeepEqual(await bust.screenshot(),first)
+    await page.locator('#fact button').tap()
+    await bust.waitFor({state:'detached'})
+  }
+  unchanged(before, await camera())
+  assert.equal(await page.locator('#calendar b').innerText(),time)
   await tap('home')
   await tap('camp:1')
   const camp = await camera()

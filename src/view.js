@@ -1,8 +1,12 @@
 import * as T from 'three'
 import { appearance, physique } from './appearance.js'
+import { portraits } from './portrait.js'
 import { figures } from './figure.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
+import { lens } from './lens.js'
+import { boar } from './boar.js'
+import { meadow, soil } from './meadow.js'
 import { island } from './terrain.js'
 import { clamp, rand, bounds, scale as terrainScale } from './island.js'
 import { age, season } from './world.js'
@@ -36,7 +40,63 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms, forest, huts, height } = island(scene, sites, earth)
+  const { ground, uniforms, forest, huts, height, trees } = island(scene, sites, earth)
+  const portraitLens = lens(renderer, scene, camera)
+  const grass = meadow(scene, height, uniforms.time)
+  soil(ground.material)
+  ground.castShadow = false
+  scene.fog = new T.FogExp2(0xffe6be, 0)
+  scene.add(sun.target)
+  const lightTarget = new T.Vector3(1e4, 0, 1e4)
+  const fireLight = new T.PointLight(0xff8738, 0, 10, 1.65)
+  const bounce = new T.DirectionalLight(0xffe6c6, 0)
+  scene.add(bounce)
+  const rim = new T.DirectionalLight(0xffcb76, 0)
+  rim.position.set(1, 0.42, -0.8)
+  scene.add(fireLight, rim)
+  let near = false,
+    lastShadow = -1
+  function sunlight(x, z, clock, range, day, rain) {
+    const close = range < 48
+    const blend = clamp((58 - range) / 26)
+    const morning = 1 - Math.abs(2 * day - 1)
+    scene.fog.density = blend * (rain ? 0.023 : 0.012)
+    scene.fog.color.set(0x465b76).lerp(tint.set(rain ? 0x99b3ae : 0xffe3af), day)
+    bounce.position.copy(camera.position).sub(sun.target.position)
+    bounce.position.y = Math.abs(bounce.position.y) * 0.65 + 1
+    bounce.intensity = blend * (0.13 + 0.87 * day)
+    rim.intensity = blend * (rain ? 0.45 : 1.62) * day
+    const closest = close && camps.find((c) => c.fire > 0 && Math.hypot(x - c.x, z - c.z) < 9)
+    if (closest) fireLight.position.set(closest.x, height(closest.x, closest.z) + 1.55, closest.z)
+    fireLight.intensity = closest
+      ? (9 - 6 * day) * (1 + 0.12 * sin(clock * 4.6) + 0.14 * sin(clock * 9))
+      : 0
+    if (
+      near !== close ||
+      (close && Math.hypot(lightTarget.x - x, lightTarget.z - z) > 6) ||
+      lightTarget.x === 1e4
+    ) {
+      near = close
+      const extent = close ? 24 : 145
+      Object.assign(sun.shadow.camera, { left: -extent, right: extent, bottom: -extent, top: extent })
+      sun.shadow.camera.updateProjectionMatrix()
+      sun.shadow.normalBias = close ? 0.026 : 0.09
+      sun.shadow.bias = close ? -0.000055 : -0.0002
+      lightTarget.set(close ? x : 0, 0, close ? z : 0)
+      sun.target.position.copy(lightTarget)
+      sun.position.set(-111, 104, -69).add(lightTarget)
+      for (const m of meshes) m.castShadow = close && m.material === material
+      renderer.shadowMap.needsUpdate = true
+    }
+    if (close && (clock - lastShadow > 0.095 || clock < lastShadow)) {
+      lastShadow = clock
+      renderer.shadowMap.needsUpdate = true
+    }
+    sun.color.set(0x90adff).lerp(tint.set(0xffdda1), day)
+    sun.intensity = 0.28 + day * (rain ? 1.05 : 3.64 + morning * 0.52)
+    hemi.intensity = 1.23 + day * 0.67
+    hemi.color.set(0x7291df).lerp(tint.set(rain ? 0xbed0dd : 0xc9e3ff), day)
+  }
   let camps = []
   // Fade obstructing trees and shelters along the line of sight to a tracked person.
   const tracking = { value: new T.Vector3() },
@@ -65,6 +125,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       )
   }
   const material = new T.MeshLambertMaterial({ flatShading: true })
+  material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+      outgoingLight+=vec3(.17,.115,.057)*edge*max(0.,normal.y+.2);
+      #include <opaque_fragment>`,
+    )
+  }
   const glow = new T.MeshBasicMaterial()
   const transform = new T.Object3D(),
     tint = new T.Color()
@@ -76,6 +145,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const m = new T.InstancedMesh(g, mat, count)
     m.instanceMatrix.setUsage(T.DynamicDrawUsage)
     m.frustumCulled = false
+    m.receiveShadow = mat === material
     meshes.push(m)
     m.count = 0
     scene.add(m)
@@ -95,6 +165,116 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     1200,
     new T.MeshBasicMaterial({ transparent: true, opacity: 0.27, depthWrite: false }),
   )
+  const wildlife = {
+    round: mesh(new T.IcosahedronGeometry(0.5, 1), 700),
+    limb: mesh(new T.CylinderGeometry(0.42, 0.49, 1, 7), 1100),
+    shaft: mesh(new T.CylinderGeometry(0.47, 0.5, 1, 8), 330),
+    point,
+  }
+  const foliage = mesh(ball, 4800)
+  const needles = mesh(cone, 4400)
+  const branch = mesh(new T.CylinderGeometry(0.28, 0.5, 1, 6), 1800)
+  const leaves = mesh(new T.OctahedronGeometry(0.5), 18000)
+  const gold = new T.Color()
+  function canopy() {
+    if (distance > 75) return
+    for (const tree of trees) {
+      const { x: u, y: h, z: v, h: k, c, pine } = tree
+      const d = Math.hypot(u - x, v - z)
+      if (d > 30 || obstructs(u, h + k * 0.7, v, k * 0.53)) continue
+      const treePart = model(u, h, v, u + v, k)
+      if (pine) {
+        for (let i = 0; i < 24; i++) {
+          const a = i * 2.39,
+            b = i / 24,
+            radius = 0.237 - 0.14 * b
+          const color = gold
+            .copy(c)
+            .multiplyScalar(0.69 + 0.72 * b + 0.18 * sin(i))
+            .getHex()
+          treePart(
+            needles,
+            radius * sin(a),
+            0.325 + b * 0.811,
+            radius * cos(a),
+            0.32 - 0.16 * b,
+            0.48 - 0.17 * b,
+            0.29 - 0.16 * b,
+            color,
+            -0.66 * cos(a),
+            0.66 * sin(a),
+          )
+        }
+      } else {
+        for (let j = 0; j < 7; j++) {
+          const a = j * 2.39
+          treePart(
+            branch,
+            0.136 * sin(a),
+            0.407 + 0.027 * j,
+            0.136 * cos(a),
+            0.048,
+            0.51,
+            0.048,
+            0x68472c,
+            0.85 * cos(a),
+            -0.85 * sin(a),
+          )
+          treePart(
+            branch,
+            0.12 * sin(a),
+            0.026,
+            0.12 * cos(a),
+            0.047,
+            0.268,
+            0.067,
+            0x57371d,
+            1.8 * cos(a),
+            -1.8 * sin(a),
+          )
+        }
+        for (let j = 0; j < 26; j++) {
+          const a = j * 2.39,
+            rel = j / 26,
+            rad = 0.39 * Math.sqrt(1 - (2 * rel - 1) ** 2)
+          const b = 0.26 + 0.12 * cos(a * 3.1)
+          const light = 0.71 + 0.58 * rel + 0.25 * sin(a * 7)
+          treePart(
+            foliage,
+            rad * sin(a),
+            0.31 + 0.8 * rel,
+            rad * cos(a),
+            b * 1.41,
+            b,
+            b * 1.28,
+            gold.copy(c).multiplyScalar(light).getHex(),
+            0.24 * sin(a),
+          )
+          if (d < 15)
+            for (let f = 0; f < 6; f++) {
+              const angle = a + 0.24 * cos(f * 1.3)
+              const radius = rad + 0.47 * b + 0.03 * sin(f + u)
+              treePart(
+                leaves,
+                radius * sin(angle),
+                0.33 + 0.79 * rel + 0.095 * sin(f * 2.7),
+                radius * cos(angle),
+                0.13,
+                0.185,
+                0.054,
+                gold
+                  .copy(c)
+                  .multiplyScalar(light + 0.37 + 0.28 * cos(f))
+                  .getHex(),
+                1.1 * cos(angle),
+                -1.3 * sin(angle),
+              )
+            }
+        }
+      }
+    }
+  }
+  const closeups = portraits(scene, wildlife)
   const figure = figures(mesh, { round, point })
   function put(m, x, y, z, w, h, d, c, a = 0, b = 0, f = 0) {
     if (m.count >= m.instanceMatrix.count) return
@@ -163,7 +343,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       group.length * 0.24,
     )
     for (const [i, p] of group.entries()) {
-      const a = PI / 2 + (2 * PI * i) / group.length - (hunt ? 0.38 : 0)
+      const a = hunt
+        ? i === 0
+          ? 1.49
+          : 1.04 - (2.67 * i) / (group.length - 1)
+        : PI / 2 + (2 * PI * i) / group.length
       const path = tracks?.get(p)
       // Let the party approach together without crossing through the target.
       const leadPath = tracks?.get(lead)
@@ -301,6 +485,25 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       part(body, 0, 1.58, 0, 0.55, 0.13, 0.54, w.tribes[p.tribe].color)
       return
     }
+    if (
+      range < 20 &&
+      distance < 25 &&
+      closeups.render(
+        part,
+        p,
+        w,
+        years,
+        metrics,
+        step,
+        gesture,
+        x,
+        y,
+        z,
+        duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing,
+        resting,
+      )
+    )
+      return
     figure(part, p, w, years, metrics, select || range < 24 ? 2 : 1, step, gesture, resting)
   }
   function animal(a, t, time) {
@@ -323,6 +526,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     part(shadow, 0, 0.04, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
     const detailed = distance < 100 || k === 9
+    if (k === 1 && distance < 42 && Math.hypot(x - tx, z - tz) < 20) {
+      boar(part, wildlife, step, gesture, a.uid, growth)
+      return
+    }
     if (k === 9) {
       // Straight-tusked elephant, with a domed skull, rounded ears and articulated trunk.
       const ivory = 0xffe6bd
@@ -445,7 +652,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     aimAngle = 0
   }
   function resize() {
+    const wasPortrait = camera.aspect < 0.93
     camera.aspect = innerWidth / innerHeight
+    const portrait = camera.aspect < 0.93
+    if (wasPortrait !== portrait && typeof following === 'number' && zoom < 100)
+      zoom *= portrait ? 1.67 : 1 / 1.67
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(1.7, devicePixelRatio))
     renderer.setSize(innerWidth, innerHeight, false)
@@ -471,11 +682,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       aimPitch = 0.76
     }
     if (follow && p.action === 'hunt' && p.work) {
-      zoom = 12
-      aimAngle = 0
-      aimPitch = 0.58
+      zoom = 9.55
+      aimAngle = 0.08
+      aimPitch = 0.41
     }
-    if (follow && p.type !== 'animal' && innerWidth <= 760 && innerHeight > 610) zoom *= 1.67
+    if (follow && p.type !== 'animal' && camera.aspect < 0.93) zoom *= 1.67
     following = follow ? (p.type === 'animal' ? 'wild:' + p.uid : p.id) : null
     if (p.type === 'animal') {
       zoom = Math.max(6.8, (p.kind === 9 ? 10 : 9) * p.profile.scale) * (innerWidth < 700 ? 1.7 : 1)
@@ -591,15 +802,21 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         duels.set(e.peer, -1)
       }
     }
-    const a = 1 - Math.exp(-dt * 6.8),
+    const a = 1 - Math.exp(-dt * 10.5),
       follow =
         typeof following === 'string'
           ? following.startsWith('camp:')
             ? null
             : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
           : w.people[following]
-    if (follow) [tx, tz] = position(follow, t)
-    else if (typeof following === 'string' && following.startsWith('camp:')) {
+    if (follow) {
+      ;[tx, tz] = position(follow, t)
+      if (stations.has(follow) && follow.action === 'hunt' && follow.hunting != null && distance > 6) {
+        const station = stations.get(follow)
+        tx -= station.dx * 0.39
+        tz -= station.dz * 0.39
+      }
+    } else if (typeof following === 'string' && following.startsWith('camp:')) {
       const camp = w.tribes[following.slice(5)]
       if (camp) [tx, tz] = [camp.x, camp.z]
     }
@@ -637,10 +854,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const rain = w.weather
     uniforms.time.value = clock
     uniforms.day.value = day * (rain ? 0.8 : 1)
-    hemi.intensity = 1.03 + 0.76 * day
-    hemi.color.set(0x9ab8ff).lerp(tint.set(rain ? 0xd4dce6 : 0xfff9ee), day)
-    sun.intensity = 0.23 + day * (rain ? 0.9 : 2.08)
-    sun.color.set(0x9ebaff).lerp(tint.set(0xffebce), day)
+    grass(x, z, distance)
+    sunlight(x, z, clock, distance, day, rain)
     ground.material.color.set(zoneFor(w).tint[season(w)])
     for (const m of meshes) m.count = 0
     clickable.length = 0
@@ -683,6 +898,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
       }
     }
+    canopy()
     if (rain)
       for (const [u, v, h] of drops)
         put(body, u, (h + 300 - ((clock * 15) % 30)) % 30, v, 0.022, 0.59, 0.022, 0xdde8f7, 0, 0, 0.19)
@@ -740,6 +956,24 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             0.56,
             g.available ? [0x62913c, 0x83a745, 0x497e40, 0x346443][i % 4] : 0x93824c,
           )
+          if (distance < 42 && Math.hypot(g.x - tx, g.z - tz) < 15) {
+            for (let f = 0; f < 9; f++) {
+              const angle = a + sin(f * 3.9) * 0.61
+              const d = r + 0.213
+              foliage(
+                leaves,
+                d * sin(angle),
+                0.5 + 0.116 * cos(f * 1.56),
+                d * cos(angle),
+                0.154,
+                0.284,
+                0.064,
+                !g.available ? 0x927547 : [0x739449, 0x447235, 0xa0be38, 0x91aa58][f % 4],
+                1.09 * cos(angle),
+                -1.09 * sin(angle),
+              )
+            }
+          }
           if (g.amount >= 1 && i < Math.ceil(g.amount * 0.72)) {
             foliage(
               round,
@@ -772,15 +1006,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       for (const b of w.wood) {
         for (let i = 0; i < Math.ceil(b.available / 2); i++)
           put(
-            body,
+            branch,
             b.x + 0.83,
             height(b.x, b.z) + 0.135 + i * 0.112,
             b.z + 0.21 * i,
-            0.18,
-            0.17,
-            1.12,
+            0.14,
+            1.16,
+            0.16,
             0x704326,
             i * 0.32,
+            PI / 2,
           )
       }
       for (const c of w.carcasses)
@@ -789,6 +1024,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           put(round, c.x, height(c.x, c.z) + 0.27, c.z, k, 0.55, k * 1.55, 0x7b4331)
         }
     }
+    closeups.begin()
     const subject = w.people[selected]
     if (subject && !subject.died) human(subject, w, t, true)
     for (const p of w.people) if (!p.died && p !== subject) human(p, w, t, false)
@@ -801,11 +1037,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         attr.needsUpdate = true
       }
     }
-    renderer.render(scene, camera)
+    portraitLens.render(distance)
   }
   return {
     dispose() {
       removeEventListener('resize', resize)
+      closeups.dispose()
       scene.traverse((obj) => {
         obj.geometry?.dispose()
         obj.material?.dispose()
@@ -814,6 +1051,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       uniforms.coast.value.dispose()
       texture.dispose()
       sun.shadow.dispose()
+      portraitLens.dispose()
       renderer.dispose()
     },
     draw,

@@ -129,6 +129,7 @@ export function island(scene, camps, earth) {
       }
     }
   }
+  const trees = []
   for (let i = 0; i < 10700; i++) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
@@ -146,6 +147,7 @@ export function island(scene, camps, earth) {
     if (y > 3.1 || z < -6 || r() < 0.42) {
       const a = r() * 4,
         b = color(0x135b49).lerp(color(0x4c883e), r() * 0.86)
+      trees.push({ x, y, z, h, c: b, pine: true })
       for (let j = 0; j < 3; j++)
         trunk(
           x,
@@ -161,6 +163,7 @@ export function island(scene, camps, earth) {
     } else {
       const c = color(0x267451).lerp(color(0x98b83b), r())
       if (r() < 0.1) c.set(0xd99637)
+      trees.push({ x, y, z, h, c, pine: false })
       rock(x, y + h * 0.68, z, h * 0.41, h * 0.43, h * 0.39, c, treeShapes)
       rock(
         x + h * 0.24,
@@ -332,11 +335,21 @@ export function island(scene, camps, earth) {
    col+=vec3(.26,.26,.23)*(1.-smoothstep(.004,.016,abs(t-.865-.027*sin(time*1.47))));
    col+=.048*(n-.5)+.038*noise(p*vec2(.25,1.2)-time*.12);
    col+=smoothstep(.85,.98,n)*.13;
+   float view=length(cameraPosition-vec3(p.x,0.,p.y));
+   float nearWater=1.-smoothstep(15.,75.,view);
+   vec2 drift=p*vec2(2.2,8.)+vec2(time*.31,time*.91);
+   float rip=noise(drift+1.86*noise(p*1.3-time*.29))+.49*noise(drift*1.82-time*.63);
+   vec3 blue=mix(vec3(.016,.16,.245),vec3(.11,.55,.49),smoothstep(.56,1.,d));
+   blue=mix(blue,vec3(.52,.63,.40),smoothstep(.93,1.,d)*.58);
+   float foam=smoothstep(.83,1.,d)*smoothstep(.81,1.05,rip);
+   blue+=vec3(.9,.95,1.)*(.44*foam+.49*smoothstep(1.09,1.31,rip));
+   blue+=vec3(.14,.28,.26)*(.44*sin(30.*d+time+3.*n)+.28*rip);
+   col=mix(col,blue,nearWater);
    col*=mix(vec3(.26,.38,.55),vec3(1.),day);
    gl_FragColor=vec4(col,1.);
   }`,
     }),
   )
   scene.add(ocean)
-  return { ground, uniforms, forest, huts, height }
+  return { ground, uniforms, forest, huts, height, trees }
 }

@@ -2,13 +2,17 @@
 
 Six bands of hunter-gatherers share a river island. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
 
-[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md)
+[Open the offline build](Genesis.html) · [Faces and evidence](docs/art.md) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md)
 
 ![An island with six camps, three rivers and forested slopes](docs/island.jpg)
 
 ## Watch a story
 
 Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world, Ruta is stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. A hunt that breaks off without a recorded outcome leaves a prediction unresolved.
+
+![A group hunting a wild boar](docs/watch.jpg)
+
+Choose **Portrait** beside a person's name. Turn their face to compare its profile with the [fossil evidence](docs/art.md). The card explains which details are speculative. Close it to return to the same action.
 
 Tap **Real finds** to freeze the scene and see archaeological evidence with a source. The people and events on this island are fictional. Swipe up or left on the question or use the next button beside the name to switch people. Tap a name for details. Closing a panel keeps the camera in place. Use the island icon to see all camps. A restored local save stays paused until you choose **Resume** or **Watch a person**.
 
@@ -68,7 +72,7 @@ A camp is a community. Family shares give each parent half the weight, regardles
 
 ![Following a hunting party](docs/hunting.jpg)
 
-A person's build follows their simulated height and mass. Adult figures use distinct shoulder, torso, waist and hip profiles with fitted clothing. Children have different proportions, and hair changes with age. Portraits and 3D figures share hair, facial markings, hide colors and accessories. These are artistic choices independent of ancestry. Belt colors mark current camp membership. The observer simplifies distant figures and cuts away objects that obscure a close-up. Shelters and garments are illustrative.
+A person's build follows their simulated height and mass. Nearby people use an articulated skeleton, individual facial shapes and hair that changes with age. The model uses a few population-level shape cues from fossils. Hair, colouring and clothing vary independently of ancestry. The observer simplifies distant figures and cuts away objects that obscure a close-up. Shelters and garments are illustrative.
 
 ## First observation
 
