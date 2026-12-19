@@ -460,6 +460,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       aimAngle = 0
       aimPitch = 0.58
     }
+    if (follow && p.type !== 'animal' && innerWidth <= 760 && innerHeight > 610) zoom *= 1.67
     following = follow ? (p.type === 'animal' ? 'wild:' + p.uid : p.id) : null
     if (p.type === 'animal') {
       zoom = Math.max(6.8, (p.kind === 9 ? 10 : 9) * p.profile.scale) * (innerWidth < 700 ? 1.7 : 1)
@@ -578,9 +579,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const a = 1 - Math.exp(-dt * 6.8),
       follow =
         typeof following === 'string'
-          ? w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
+          ? following.startsWith('camp:')
+            ? null
+            : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
           : w.people[following]
     if (follow) [tx, tz] = position(follow, t)
+    else if (typeof following === 'string' && following.startsWith('camp:')) {
+      const camp = w.tribes[following.slice(5)]
+      if (camp) [tx, tz] = [camp.x, camp.z]
+    }
     const focalHeight =
       follow?.type === 'animal'
         ? follow.body *
@@ -598,8 +605,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     z += (tz - z) * a
     angle += (aimAngle - angle) * a
     pitch += (aimPitch - pitch) * a
-    const portrait = follow && follow.type !== 'animal' && innerWidth <= 760 && innerHeight > 610
-    distance += (zoom * (portrait ? 1.67 : 1) - distance) * a
+    distance += (zoom - distance) * a
     y += ((Math.max(0, height(x, z)) + focalHeight) * clamp((115 - distance) / 74) - y) * a
     camera.position.set(
       x + sin(angle) * cos(pitch) * distance,

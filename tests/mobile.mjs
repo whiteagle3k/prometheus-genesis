@@ -1,0 +1,170 @@
+import { chromium } from 'playwright-core'
+import { strict as assert } from 'node:assert'
+
+const browser = await chromium.launch({
+  executablePath:
+    process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  args: ['--enable-unsafe-swiftshader', '--disable-background-networking'],
+})
+try {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  page.setDefaultTimeout(12000)
+  const errors = []
+  page.on('pageerror', (e) => {
+    errors.push(e.message)
+    console.error(e.message)
+  })
+  // Read Three's actual camera transform. Lens shifts may change, but closing a
+  // sheet must leave rotation, camera position and focal length intact.
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const names = new WeakMap()
+    const { getUniformLocation, uniformMatrix4fv } = gl
+    gl.getUniformLocation = function (program, name) {
+      const loc = getUniformLocation.call(this, program, name)
+      if (loc) names.set(loc, name)
+      return loc
+    }
+    gl.uniformMatrix4fv = function (loc, flip, values, ...rest) {
+      const name = names.get(loc)
+      if (name === 'projectionMatrix' && values[11] === -1) window.lens = Array.from(values)
+      if (name === 'viewMatrix') window.camera = Array.from(values)
+      return uniformMatrix4fv.call(this, loc, flip, values, ...rest)
+    }
+  })
+  const tap = (a) =>
+    page
+      .locator('[data-a="' + a + '"]:visible')
+      .first()
+      .tap()
+  const shot = async (label) => {
+    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + label + '.png' })
+  }
+  const camera = async () => {
+    await page.waitForTimeout(1700)
+    return page.evaluate(() => [...window.camera, window.lens[0], window.lens[5]])
+  }
+  const unchanged = (a, b) =>
+    assert.ok(
+      a.every((n, i) => Math.abs(n - b[i]) < 0.03),
+      JSON.stringify({ a, b }),
+    )
+  const check = async (folded, name) => {
+    const data = await page.evaluate(() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect()
+      const panel = box('#panel'),
+        tools = box('#tools'),
+        dock = box('#playback')
+      return {
+        folded: document.querySelector('#panel').classList.contains('folded'),
+        width: innerWidth,
+        height: innerHeight,
+        panel,
+        tools,
+        dock,
+        x: ((1 - window.lens[8]) * innerWidth) / 2,
+        y: ((1 + window.lens[9]) * innerHeight) / 2,
+        top: Math.max(box('header').bottom, box('#calendar').bottom),
+        scroll:
+          document.querySelector('#panel').scrollWidth -
+          document.querySelector('#panel').clientWidth,
+      }
+    })
+    await shot(name)
+    const { panel, tools, dock, width, height, x, y, top } = data
+    const info = name + ' ' + JSON.stringify(data)
+    assert.equal(data.folded, folded, info)
+    assert.ok(panel.bottom < dock.top && tools.bottom < dock.top, info)
+    assert.ok(tools.left >= panel.right || tools.right <= panel.left, info)
+    assert.ok(data.scroll <= 1, info)
+    assert.ok(panel.height * panel.width < width * height * (folded ? 0.18 : 0.4), info)
+    assert.ok(y > top && y < dock.top && (x < panel.left || y < panel.top), info)
+    console.log(
+      name,
+      width,
+      height,
+      'panel',
+      panel.width,
+      panel.height,
+      'target',
+      x.toFixed(),
+      y.toFixed(),
+    )
+  }
+  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await page.locator('#wizard [data-step="quick"]').tap()
+  await tap('pause')
+  await tap('camp:1')
+  const camp = await camera()
+  await check(true, 'camp')
+  await tap('close')
+  unchanged(camp, await camera())
+  await tap('reopen')
+  await check(false, 'camp-expanded')
+  await tap('person:18')
+  await tap('plus')
+  await page.mouse.move(160, 280)
+  await page.mouse.down()
+  await page.mouse.move(238, 320, { steps: 5 })
+  await page.mouse.up()
+  const person = await camera()
+  await check(true, 'person')
+  await tap('toggleDetails')
+  await check(false, 'person-expanded')
+  await tap('toggleDetails')
+  await tap('close')
+  unchanged(person, await camera())
+  await shot('person-closed')
+  await tap('book')
+  await tap('close')
+  await tap('ecology')
+  await tap('close')
+  unchanged(person, await camera())
+  await tap('reopen')
+  assert.match(await page.locator('.profile').innerText(), /Sonar/)
+  for (const [width, height] of [
+    [320, 568],
+    [390, 460],
+    [568, 320],
+    [844, 390],
+    [932, 430],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(600)
+    await check(false, 'large-' + width)
+    await tap('toggleDetails')
+    await check(true, 'small-' + width)
+    await tap('toggleDetails')
+  }
+  await tap('close')
+  const still = await camera()
+  await tap('release')
+  assert.ok(await page.locator('#follow').isHidden())
+  const free = await camera()
+  unchanged(still.slice(0, 12), free.slice(0, 12))
+  await tap('ecology')
+  await tap('species:9')
+  const animal = await camera()
+  await check(true, 'animal')
+  await tap('close')
+  unchanged(animal, await camera())
+  await tap('reopen')
+  await check(false, 'animal-expanded')
+  await tap('close')
+  await page.locator('#tools [data-a="home"]').tap()
+  assert.ok(await page.locator('#follow').isHidden())
+  assert.ok(
+    await page
+      .locator('.marker:visible')
+      .first()
+      .waitFor()
+      .then(() => true),
+  )
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

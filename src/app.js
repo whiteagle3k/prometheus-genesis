@@ -40,6 +40,8 @@ let ecoTab = 0,
   kind = 0
 import { create, familyStats, DAY, YEAR, age, actions, season, beasts } from './world.js'
 import { view } from './view.js'
+import { observer } from './observer.js'
+import { species } from './species.js'
 import { clamp, dist } from './island.js'
 import { traits, midparent, copies } from './traits.js'
 import { icon, logo, face } from './icons.js'
@@ -126,13 +128,45 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
 <div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
-<div id="tasks"></div><div id="follow"></div>`
+<div id="tasks"></div><div id="follow" class="glass" hidden></div>`
+const details = observer(panel, $('#follow'), tool)
+let target = ''
+function release() {
+  target = ''
+  v.release()
+  details.describe()
+}
+function track() {
+  if (!target) return
+  if (target === 'person') {
+    const p = w.people[selected]
+    if (p && !p.died) {
+      v.track(selected)
+      details.describe(p.name, actions[p.action])
+      return
+    }
+  } else if (target === 'animal') {
+    const animal = w.animals.find((a) => a.uid === animalId && !a.dead)
+    if (animal) {
+      v.track('wild:' + animalId)
+      details.describe(species[kind].name, '#' + animalId)
+      return
+    }
+  } else if (w.tribes[tribe]) {
+    const c = w.tribes[tribe]
+    v.track('camp:' + tribe)
+    details.describe(c.name, 'Population · ' + c.size)
+    return
+  }
+  release()
+}
 let v,
   sceneGeo = sceneKey()
 function sceneKey() {
   return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null)
 }
 function syncScene() {
+  release()
   watching = null
   zoom.close()
   const geo = sceneKey()
@@ -197,7 +231,10 @@ function stopAtClue() {
   acc = 0
   v.before(w)
   openPanel('lab')
-  if (clue) v.focus(w.people[clue.id])
+  if (clue) {
+    release()
+    v.focus(w.people[clue.id])
+  }
   update(true)
   return true
 }
@@ -312,7 +349,10 @@ function watchActivity() {
     speed = 1
     acc = 0
     v.before(w)
-    if (p) v.focus(p)
+    if (p) {
+      release()
+      v.focus(p)
+    }
     controls()
     update(true)
     refresh()
@@ -423,7 +463,7 @@ function finishSeek() {
   }
   w = timeline.current
   if (mode === 'camp' && !w.tribes[tribe]) {
-    v.home()
+    release()
     openPanel('people')
   }
   v.before(w)
@@ -474,9 +514,11 @@ function controls() {
 function observeAnimal(animal, k) {
   kind = k
   animalId = animal?.uid
+  if (animal) {
+    target = 'animal'
+    v.focus(animal, true)
+  } else release()
   openPanel('animal')
-  if (animal) v.focus(animal, true)
-  else v.home()
 }
 function select(id) {
   if (typeof id === 'string') {
@@ -489,18 +531,17 @@ function select(id) {
   selected = id
   tribe = p.tribe
   tab = 0
+  target = 'person'
   v.focus(p, !p.died)
   openPanel('person')
 }
-function openPanel(next) {
-  if (next !== 'person') {
-    v.release()
-    selected = null
-  }
+function openPanel(next, reopen = false) {
   movementLimit = 12
   mode = next
   confirm = ''
   panel.hidden = !mode
+  track()
+  details.open(!reopen && !!target && target === mode)
   panel.scrollTop = 0
   document.body.classList.toggle('open', !!mode)
   controls()
@@ -1165,11 +1206,9 @@ function refresh() {
         : mode === 'camp'
           ? tool('people', 'All camps', 'back')
           : '') +
-    '<h2>' +
-    html(title) +
-    '</h2>' +
+    details.heading(title, target === mode) +
     tool('close', 'Close') +
-    '</div><div class="inner">' +
+    '</div><div class="inner" id="panelContent">' +
     body +
     '</div>'
   panel.scrollTop = scroll
@@ -1354,7 +1393,6 @@ function action(a, yes = false) {
     }
     case 'ecology':
       ecoTab = 0
-      v.home()
       openPanel(mode === 'ecology' ? '' : 'ecology')
       break
     case 'person':
@@ -1378,15 +1416,25 @@ function action(a, yes = false) {
     case 'camp':
       tribe = i
       campTab = 0
+      target = 'camp'
       v.focus(w.tribes[i])
       openPanel('camp')
       break
+    case 'toggleDetails':
+      details.toggle()
+      break
+    case 'reopen':
+      if (target) openPanel(target, true)
+      break
+    case 'release':
+      release()
+      break
     case 'home':
+      release()
       v.home()
       openPanel('')
       break
     case 'close':
-      if (mode === 'person' || mode === 'camp' || mode === 'animal') v.home()
       openPanel('')
       break
     case 'region':
@@ -1395,7 +1443,6 @@ function action(a, yes = false) {
     case 'book':
     case 'save':
     case 'help':
-      if (mode === 'person' || mode === 'camp' || mode === 'animal') v.home()
       openPanel(mode === k ? '' : k)
       break
     case 'north':
@@ -1585,6 +1632,7 @@ function update(force = false) {
   }
   if (!force && lastTime === w.time) return
   lastTime = w.time
+  track()
   updateTimeline()
   $('#recent').innerHTML = events(w.events.slice(0, 3))
   const active = w.tribes.filter((c) => c.size)
@@ -1601,12 +1649,6 @@ function update(force = false) {
   }
   for (const c of active) $('#camp' + c.id + ' b').textContent = c.size
   if (mode && mode !== 'save' && mode !== 'help' && !force && !panel.matches(':active')) refresh()
-  if (mode === 'person') {
-    const p = w.people[selected]
-    v.track(p && !p.died ? p.id : null)
-  }
-  if (mode === 'animal')
-    v.track(w.animals.some((a) => a.uid === animalId && !a.dead) ? 'wild:' + animalId : null)
 }
 function markers() {
   const placed = []
@@ -1795,11 +1837,8 @@ function frame(now) {
     clamp(acc),
     dt,
     clock,
-    selected,
-    mode && innerWidth > 760 ? 184 : 0,
-    mode && innerWidth <= 760 && innerHeight > 610
-      ? Math.round(innerHeight * (selected != null ? 0.204 : 0.177))
-      : 0,
+    target === 'person' ? selected : null,
+    ...details.offset(),
     speed < 0.25 && !reverse,
   )
   tasks()
