@@ -76,7 +76,7 @@ test('Hares can have a second litter but no third in the same year', () => {
   assert.equal(dam.canMate(w.time), false)
 })
 test('Stocks cannot go negative or generate free fuel. Meat expires and mineral depletion persists', () => {
-  const w = create(),
+  const w = create(731, 15, { magic: true }),
     c = w.tribes[0]
   for (const r of [...w.springs, ...w.wood, ...w.groves]) {
     assert.ok(r instanceof Resource)

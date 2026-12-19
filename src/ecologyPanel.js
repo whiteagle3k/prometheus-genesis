@@ -57,21 +57,28 @@ export function ecologyPanels(w, ui) {
     }
     return (
       sub('Accessible stocks on the island') +
-      gaugeFor('Fruit', w.groves) +
+      gaugeFor('Edible plants', w.groves) +
       gaugeFor('Fresh water', w.springs) +
       gaugeFor('Adult brown trout', w.fish) +
-      line('Young trout',w.fish.reduce((n,r)=>n+r.young.reduce((a,b)=>a+b,0),0)) +
-      line('Reaches without adults', w.fish.filter(r=>!r.available).length+' / '+w.fish.length)+
-      para('Trout spawn in November. Fry hatch in February and mature three years later. Fishing takes two hours and a catch yields two portions.') +
+      line(
+        'Young trout',
+        w.fish.reduce((n, r) => n + r.young.reduce((a, b) => a + b, 0), 0),
+      ) +
+      line(
+        'Reaches without adults',
+        w.fish.filter((r) => !r.available).length + ' / ' + w.fish.length,
+      ) +
+      para(
+        'Trout spawn in November. Fry hatch in February and mature three years later. Fishing takes two hours and a catch yields two portions.',
+      ) +
       gaugeFor('Deadwood', w.wood) +
-      gaugeFor('Mineral uses', w.deposits) +
       line(
         'Meat left in the field',
         w.carcasses.reduce((n, a) => n + a.available, 0),
       ) +
       line('Young plants', w.groves.filter((g) => g.mature > w.time).length) +
       para(
-        'Water refills with runoff and rain. Wood accumulates slowly. Sunlight recharges crystals, but each discharge wears away a little material.',
+        'Water refills with runoff and rain. Winter stops plant growth and raises food needs. Daily checks use one portion per resident as a low-stock threshold.',
       ) +
       w.tribes
         .map((c) => {
@@ -84,10 +91,16 @@ export function ecologyPanels(w, ui) {
               ['Water', Math.floor(c.water)],
               ['Firewood', c.wood],
             ]) +
-            gaugeFor('Local fruit', nearby) +
+            gaugeFor('Local plants', nearby) +
             gaugeFor('River water', [spring]) +
-            gaugeFor('Trout near camp',w.fish.filter(r=>dist(c,r)<=14))+
-            line('Fish portions delivered',c.ledger.fish)+
+            gaugeFor(
+              'Trout near camp',
+              w.fish.filter((r) => dist(c, r) <= 14),
+            ) +
+            line('Fish portions delivered', c.ledger.fish) +
+            line('Days under one portion each', c.ledger.leanDays + ' / ' + c.ledger.monitored) +
+            line('Longest low-stock spell', c.ledger.longestLean + ' days') +
+            line('Days with severe hunger', c.ledger.hungryDays) +
             line('Empty patches', nearby.filter((g) => !g.available).length + ' / ' + nearby.length) +
             line('Food spoiled or wasted', c.ledger.spoiled) +
             line('Days short of food or water', c.ledger.shortages)
@@ -111,12 +124,17 @@ export function ecologyPanels(w, ui) {
               ['Escapes', l.escapes],
               ['Kills', l.kills],
             ]) +
+            line('Nearby predator · person-hours', l.predatorHours) +
+            line('Predator pursuits', l.pursuits) +
+            line('Attacks by predators', l.attacks) +
+            line('Wounds from predators', l.maulings) +
+            line('Deaths from attacks', l.predatorDeaths) +
             line('Injuries', l.injuries) +
             line('Meat delivered', l.meat) +
-            line('Spearfishing attempts',l.casts)+
-            line('Trout caught',l.caught)+
-            line('Fish portions delivered',l.fish)+
-            line('Fruit delivered', l.fruit) +
+            line('Spearfishing attempts', l.casts) +
+            line('Trout caught', l.caught) +
+            line('Fish portions delivered', l.fish) +
+            line('Plant food delivered', l.fruit) +
             line('Water delivered', l.water) +
             line('Wood delivered', l.wood)
           )
@@ -124,7 +142,7 @@ export function ecologyPanels(w, ui) {
         .join('') +
       sub('Field conditions') +
       para(
-        'Rain makes slopes and riverbanks slippery. Wounds slow travel. Hunters must stay close to the same animal through a stalk. A failed strike can provoke a charge. Fresh meat spoils fastest in summer.',
+        'Wolves can pursue isolated people. Bears can charge near cubs. Fire and nearby adults reduce danger. Rain makes slopes and riverbanks slippery. Wounds slow travel. Hunters must stay close to the same animal through a stalk. A failed strike can provoke a charge. Fresh meat spoils fastest in summer.',
       )
     )
   }
@@ -174,6 +192,7 @@ export function ecologyPanels(w, ui) {
               a.pregnancy.days +
               ' biological days</small></div>'
             : '') +
+          (a.pursuit ? line('Pursuing', w.people[a.pursuit.id].name) : '') +
           gauge('Condition', a.condition * 100, '#85ceac') +
           (expecting.length && !a.pregnancy
             ? btn(

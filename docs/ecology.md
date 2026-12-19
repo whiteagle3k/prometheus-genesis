@@ -4,9 +4,9 @@
 
 ## Watch an encounter
 
-To keep your current island, save it in a manual slot first. In **World snapshots → New island**, choose **Seed 331** and confirm. Open **Chronicle → Encounters**, enable **Pause on intergroup attack**, and run at **1000×**. In the reference run the first stop is Year 7, Day 7 at 05:00. Ruta confronts Arto, who is attempting a raid. Click the other participant to switch perspectives. Check **Memory** for anger, fear, recent harm and signals.
+Open **Chronicle → Encounters**. Enable **Pause on predator pursuit** or **Pause on intergroup attack** and increase speed. Observe the targeted individual or attacker, then rewind one hour. Exact timings depend on the seed. No encounter is scheduled.
 
-![Following Ruta during a confrontation](clash.jpg)
+![The riverside camp](camp.jpg)
 
 A raid and a fight are separate events. Scouts expend camp supplies on the journey. Only someone who has seen the other camp can set out to take food from it, and they must reach the stores and spend time there. A successful raid transfers up to five portions into the visitor's pack. Delivery still requires a return trip. A resident may instead share a portion with a hungry or thirsty visitor.
 
@@ -20,10 +20,13 @@ The **Contacts** counter includes repeated encounters. The last 80 notable encou
 
 ![Following an elephant and inspecting its breeding cycle](elephant.jpg)
 
-- A resource has a persistent ID, position, capacity and stock. Withdrawals cannot exceed whole units on hand. Springs, fallen wood, mineral deposits and carcasses each have their own supply rules. Runoff, rain and seasons affect replenishment. Fuel is consumed when tending a fire. Minerals recharge in sunlight but eventually wear out.
+- A resource has a persistent ID, position, capacity and stock. Withdrawals cannot exceed whole units on hand. River access points, fallen wood and carcasses each have their own supply rules. Runoff, rain and seasons affect replenishment. Fuel is consumed when tending a fire. Drinking at a visible bank and collecting water for camp draw from the same supply. Animals visit water too. Salt water cannot refill stores.
 - Living resources add ancestry and inherited traits. A grove can be depleted and must recover. A nearby plant can invest fruit in a seedling that takes half a model year to mature. Animal size, agility and stamina combine parental traits with bounded variation.
 - A hunt needs a sustained stalk by people near the same prey. Moose require two hunters, bison three and elephants five. These thresholds, yields and risks are scenario parameters. A failed strike can wound a hunter. Meat remains in the field until cut and carried. It spoils sooner in summer. The [Mainz report on Neanderthal elephant hunting](https://press.uni-mainz.de/hunting-of-straight-tusked-elephants-was-widespread-among-neanderthals-125-000-years-ago/) concerns a different time and place and does not determine the party size in this simulation.
-- Older saves are upgraded once. Original animals receive demographic traits, and bears and elephants are introduced. New counters start at migration. Start a fresh seed to compare with the observations below.
+- Three river systems have 33 fishing reaches. Brown trout spawn in November, hatch in February and join the catchable stock three years later. The [Wild Trout Trust](https://www.wildtrout.org/content/trout-lifecycle) and [Vermont Fish & Wildlife](https://vtfishandwildlife.com/learn-more/vermont-critters/fish/brown-trout) inform the timing. A single schedule, age classes, fixed survival, dispersal, 36 adults per reach and two portions per catch are simplifications. Adults can move between nearby reaches of the same river. An empty river without young or eggs cannot replenish itself.
+- Hunters need a spear skill and two uninterrupted hours at the bank to try fishing. Rain raises injury risk. The first catch is a milestone. **Resources** reports standing stocks and deliveries. **Risks** separates attempts from catches.
+- Wolves can pursue people and bears can charge, especially near cubs. Nearby adults and an active fire deter attacks. Failed hunting strikes contribute to general injuries. Only predator-initiated attacks count toward the predator totals. The detector counts decision hours within four cells of a visible, active-season adult wolf or bear, excluding people who skip the danger check. This differs from an attacker's detection radius. A successful pursuit need not cause a wound.
+- A low-stock day has less than one food portion per resident during the daily check. A severe hunger day has at least one resident above 95 hunger. A shortage day has no food or less than one water unit. These categories overlap. Winter stops plant production, reduces remaining stock and raises demand. The annual plant yield multiplier varies from 0.72 to 1.20 after the first year.
 
 ## Reproductive calendar
 
@@ -46,16 +49,9 @@ The links lead to species accounts from Animal Diversity Web. The table gives th
 
 The extinct elephant's timing is an approximation. Bear gestation includes the delay before implantation, approximated by a winter birth window. Annual quotas apply to conceptions. Breeding requires compatible adults to meet. The model excludes parent–offspring and sibling pairings, checks condition and reduces opportunities as local population pressure rises. Newborns follow their mother and lose condition if orphaned. Food availability, nursing, senescence, predator diets and density are simplified. Species can disappear permanently. There is no immigration or automatic replacement.
 
-## Two observations
+## Current observations
 
-These are deterministic examples from Node.js 20. Both use the same terrain and rules. Each starts with 15 people per camp, 156 animals and 580 plant patches.
-
-| Seed | Years elapsed | Living sapiens / Neanderthals | Contacts | Gifts | Internal attacks | Intergroup attacks | Successful raids |
-|---|---:|---|---:|---:|---:|---:|---:|
-| 731 | 25 | 0 / 28 | 148 | 1 | 4 | 0 | 0 |
-| 331 | 25 | 25 / 23 | 528 | 10 | 1 | 4 | 2 |
-
-In seed 331, Mira received food from Mali and later took five portions during a raid. Two successful raids removed ten portions altogether. In seed 731, one camp disappeared without a recorded intergroup attack. After 50 years in that run, 185 animals survived. Alpine ibex, wolves and bears were locally extinct. Of 102 hunting attempts, 54 succeeded. The sole elephant kill contrasts with 15 ibex kills. No inference about historical conflict rates, population sizes or species differences follows from these two runs.
+See [paired runs and caveats](history.md) for the new geography and [the archival report](evolution/README.md) for the previous 5,000-year experiments. A new island starts with 15 people per camp, 248 land animals, 1,020 plant patches and 33 trout populations.
 
 ```sh
 node run.mjs 25 331

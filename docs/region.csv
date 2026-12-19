@@ -1,0 +1,13 @@
+scenario,network,trials,mean_neanderthal_bands,p05,median,p95,no_neanderthal_bands,no_sapiens_bands,mean_neanderthal_ancestry_pct,mean_mixed_boundaries
+Influx,global,1000,7.498,0,4,26,369,0,7.573,12.326
+Closed,global,1000,89.281,38,100,100,1,636,89.282,11.068
+Reversed,global,1000,98.872,90,100,100,0,878,98.864,1.978
+Lower influx,global,1000,26.562,0,24,61,66,0,26.723,32.466
+Lower turnover,global,1000,26.209,6,25,50,6,0,26.325,35.472
+No mixing,global,1000,7.498,0,4,26,369,0,7.498,12.326
+Influx,neighbors,1000,8.072,0,7,20,118,0,8.130,4.442
+Closed,neighbors,1000,90.331,79,91,100,0,166,90.325,1.668
+Reversed,neighbors,1000,99.227,94,100,100,0,826,99.224,0.438
+Lower influx,neighbors,1000,26.732,10,26,46,0,0,26.841,9.774
+Lower turnover,neighbors,1000,26.935,12,27,43,0,0,27.044,13.404
+No mixing,neighbors,1000,8.072,0,7,20,118,0,8.072,4.442

@@ -43,7 +43,7 @@ test('Portable MoodState decay matches Prometheus defaults', () => {
   assert.equal(p.mood.confidence, 0.25)
 })
 test('Material behavior is independent of the person. No energy from incorrect trigger or darkness', () => {
-  const w = create()
+  const w = create(731, 15, { magic: true })
   w.time = 23
   w.charge.fill(0.4)
   for (let i = 0; i < 3; i++) {
@@ -70,7 +70,7 @@ test('JSON snapshot is reproducible and branches can diverge', () => {
   tick(restored)
   assert.notEqual(w.seed, restored.seed)
 })
-test('Births, health, skills, discovery, resource and population accounting across multiple runs', () => {
+test('Births, health, skills, fishing, resource and population accounting across multiple runs', () => {
   for (const seed of [731, 331, 6908]) {
     const w = create(seed)
     advance(w, 3 * YEAR)
@@ -78,7 +78,8 @@ test('Births, health, skills, discovery, resource and population accounting acro
     assert.equal(w.counts.deaths, w.people.filter((p) => p.died).length)
     assert.ok(w.counts.births > 0 && w.counts.hunts > 0 && w.counts.illness > 0)
     assert.ok(w.firstSound.every(Boolean))
-    assert.ok(w.people.some((p) => p.methods.length))
+    assert.ok(w.people.every((p) => !p.methods.length && p.site == null))
+    assert.ok(w.tribes.some((c) => c.ledger.fish > 0))
     assert.ok(w.groves.every((g) => g.amount >= 0 && g.amount <= 9))
     assert.ok(w.tribes.every((c) => c.food >= 0 && c.water >= 0))
     assert.ok(

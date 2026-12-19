@@ -2,6 +2,8 @@
 
 [Interactive report](index.html) · [Simulation](../../Genesis.html) · [Model assumptions](../ecology.md)
 
+**Archived baseline.** The current island is larger, has three rivers and runs with fictional minerals disabled. Use revision `b2297ce` for the experiment scripts and matching engine used here.
+
 ## Conditions and measurements
 
 Two independent runs of the Genesis model at revision `9e2612c` use the seeds exposed in the viewer. Both start at 08:00 with 15 people per camp, 156 animals and 580 plant patches. The map and behavior rules are fixed. Initial traits, ages, some resource positions and random decisions depend on the seed. No manual intervention, restocking, changes to behavior or extinction resets occurred. Each run advanced 5,760,000 hourly ticks, including the years after all people died. No extrapolation was used.

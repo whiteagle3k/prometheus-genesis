@@ -174,7 +174,7 @@ export function view(canvas, onSelect, onPan) {
   function human(p, w, t, select) {
     const [x, z, v] = position(p, t),
       y = height(x, z) + 0.035
-    const k = 0.48 + 0.61 * clamp(age(w, p) / 16),
+    const k = (0.48 + 0.61 * clamp(age(w, p) / 16)) * (1 - 0.04 * p.ancestry),
       step = sin(t * PI * 4) * v
     const skin = [0xb96d40, 0xcd8758, 0x9b5938, 0xd18c60][p.id % 4],
       hair = [0x261815, 0x4b2b1d, 0x38211c][p.id % 3]
@@ -207,7 +207,7 @@ export function view(canvas, onSelect, onPan) {
       part(body, 0.14 * j, 0.11, 0.08 + step * j * 0.25, 0.22, 0.23, 0.33, 0x513020)
       part(body, 0.34 * j, 0.98, -step * j * 0.1, 0.17, 0.57, 0.17, skin, -step * j * 0.45, -j * 0.14)
     }
-    part(round, 0, 0.98, 0, 0.83, 0.94, 0.62, coat)
+    part(round, 0, 0.98, 0, 0.83 + 0.08 * p.ancestry, 0.94, 0.62 + 0.05 * p.ancestry, coat)
     part(point, 0, 0.77, 0, 0.85, 0.82, 0.74, 0x79502f)
     part(body, 0, 0.85, 0, 0.62, 0.105, 0.48, band)
     part(round, 0, 1.26, 0, 0.91, 0.39, 0.61, 0xaf794a)
@@ -218,7 +218,10 @@ export function view(canvas, onSelect, onPan) {
     else if (age(w, p) > 17) part(round, 0, 1.36, 0.127, 0.48, 0.36, 0.38, hair)
     for (const j of [-1, 1]) part(body, 0.112 * j, 1.53, 0.252, 0.058, 0.06, 0.044, 0x241815)
     if (age(w, p) >= 12 && p.skills.spear > 0.08 && !p.load && !resting) {
-      const tilt = p.action === 'hunt' || p.action === 'fish' || p.action === 'attack' ? 0.85 + 0.38 * sin(t * PI) : 0.16
+      const tilt =
+        p.action === 'hunt' || p.action === 'fish' || p.action === 'attack'
+          ? 0.85 + 0.38 * sin(t * PI)
+          : 0.16
       part(body, 0.44, 1.09, 0.21, 0.05, 2.23, 0.05, 0x673e24, tilt)
       part(
         point,
@@ -366,8 +369,8 @@ export function view(canvas, onSelect, onPan) {
   }
   const random = { seed: 876 }
   const drops = Array.from({ length: 450 }, () => [
-    (2*rand(random)-1)*bounds.x,
-    (2*rand(random)-1)*bounds.z,
+    (2 * rand(random) - 1) * bounds.x,
+    (2 * rand(random) - 1) * bounds.z,
     rand(random) * 30,
   ])
   let tx = 0,
@@ -382,7 +385,7 @@ export function view(canvas, onSelect, onPan) {
     zoom = 148,
     distance = 148,
     following = null
-  const overview = () => (terrainScale/1.42)*Math.max(235, (375 * innerHeight) / innerWidth)
+  const overview = () => (terrainScale / 1.42) * Math.max(235, (375 * innerHeight) / innerWidth)
   function home() {
     following = null
     tx = 0
@@ -549,8 +552,12 @@ export function view(canvas, onSelect, onPan) {
     ring.visible = false
     ring.scale.setScalar(1)
     for (const [i, p] of [...camps, ...sources].entries()) {
-      const h = height(p.x, p.z)
       const halo = halos[i]
+      if (i > 1 && !w.magic) {
+        halo.visible = false
+        continue
+      }
+      const h = height(p.x, p.z)
       halo.position.set(p.x, h + 1.5, p.z)
       halo.scale.setScalar(5 + 0.37 * sin(clock * 2))
       halo.visible = i > 1 ? !!w.deposits[i - 2].available : w.tribes[i].fire > 0
@@ -615,16 +622,29 @@ export function view(canvas, onSelect, onPan) {
       for (const [u, v, h] of drops)
         put(body, u, (h + 300 - ((clock * 15) % 30)) % 30, v, 0.022, 0.59, 0.022, 0xdde8f7, 0, 0, 0.19)
     // Surface flashes give the observer a way to spot productive pools.
-    if(distance<100) for(const reach of w.fish){
-      for(let j=0;j<Math.ceil(reach.available/10);j++){
-        const a=clock*.85+reach.uid+j*2.4, radius=.35+.16*j
-        const u=reach.pool.x+radius*cos(a), v=reach.pool.z+radius*sin(a)
-        if(height(u,v)>-.05)continue
-        put(round,u,.01,v,.15,.09,.52,0x29656a,-a)
-        put(round,u,.049,v,.066,.028,.32,0xc3e6ce,-a)
-        put(body,u+.26*sin(a),.02,v-.26*cos(a),.17,.045,.12,0x416b65,-a+.37*sin(7*a))
+    if (distance < 100)
+      for (const reach of w.fish) {
+        for (let j = 0; j < Math.ceil(reach.available / 10); j++) {
+          const a = clock * 0.85 + reach.uid + j * 2.4,
+            radius = 0.35 + 0.16 * j
+          const u = reach.pool.x + radius * cos(a),
+            v = reach.pool.z + radius * sin(a)
+          if (height(u, v) > -0.05) continue
+          put(round, u, 0.01, v, 0.15, 0.09, 0.52, 0x29656a, -a)
+          put(round, u, 0.049, v, 0.066, 0.028, 0.32, 0xc3e6ce, -a)
+          put(
+            body,
+            u + 0.26 * sin(a),
+            0.02,
+            v - 0.26 * cos(a),
+            0.17,
+            0.045,
+            0.12,
+            0x416b65,
+            -a + 0.37 * sin(7 * a),
+          )
+        }
       }
-    }
     for (const g of w.groves) {
       const h = height(g.x, g.z)
       const growth = g.mature > w.time ? 0.42 : 1

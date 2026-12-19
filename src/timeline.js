@@ -1,9 +1,8 @@
 import { create, tick, DAY } from './world.js'
 import { hydrate } from './resources.js'
 
-// Bump this when tick() or world generation changes. Older saves will still load
-// at their recorded hour without silently reconstructing a different history.
-const version = 2
+// Bump for simulation changes. Terrain changes also require separate app storage.
+const version = 3
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 
@@ -11,7 +10,9 @@ export class Timeline {
   constructor(world, origin, first) {
     this.latest = this.current = hydrate(world)
     this.origin = origin || { version, base: JSON.stringify(world) }
-    this.first = this.origin.base || JSON.stringify(first || create(this.origin.seed))
+    this.first =
+      this.origin.base ||
+      JSON.stringify(first || create(this.origin.seed, this.origin.size, this.origin.rules))
     this.start = JSON.parse(this.first).time
     this.points = new Map()
     this.local = new Map()
@@ -19,7 +20,21 @@ export class Timeline {
   }
 
   static fresh(world) {
-    return new Timeline(world, { version, seed: world.origin }, world)
+    return new Timeline(
+      world,
+      {
+        version,
+        seed: world.origin,
+        size: world.tribes[0].size,
+        rules: {
+          founders: world.founders,
+          magic: world.magic,
+          swap: world.swap,
+          equalCosts: world.equalCosts,
+        },
+      },
+      world,
+    )
   }
 
   static restore(snapshot, branchSeed) {

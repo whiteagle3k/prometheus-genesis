@@ -1,13 +1,32 @@
 import { relations, grievance } from './encounters.js'
 import { Timeline } from './timeline.js'
 import { ecologyPanels } from './ecologyPanel.js'
-let pauseOnAttack = false
+import { regionalRun, regionalPanel, scenarios } from './region.js'
+let regionIndex = 0,
+  localNetwork = false,
+  regionSeed,
+  curves
+function region() {
+  if (regionSeed !== w.origin) {
+    regionSeed = w.origin
+    curves = scenarios.map((s) => regionalRun(regionSeed, { ...s, local: localNetwork }))
+  }
+  return regionalPanel(curves[regionIndex], regionIndex, regionSeed, localNetwork, {
+    tabs,
+    line,
+    sub,
+    para,
+    pack,
+  })
+}
+let pauseOnAttack = false,
+  pauseOnPredator = false
 let ecoTab = 0,
   animalId = null,
   kind = 0
-import { create, DAY, YEAR, age, actions, seasons, season, effects, beasts } from './world.js'
+import { create, familyStats, DAY, YEAR, age, actions, seasons, season, beasts } from './world.js'
 import { view } from './view.js'
-import { camps, clamp, sources, dist } from './island.js'
+import { camps, clamp, dist } from './island.js'
 import { icon, logo, face } from './icons.js'
 const $ = (s) => document.querySelector(s),
   hud = $('#hud'),
@@ -27,7 +46,6 @@ let timeline = Timeline.fresh(create()),
   tab = 0,
   acc = 0,
   clock = 0,
-  layer = false,
   toastTimer,
   confirm = ''
 const btn = (a, t, content, cls = '') =>
@@ -49,11 +67,10 @@ function note(t) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2800)
 }
 hud.innerHTML = `
-<header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>PALEOLITHIC ISLAND</small></span></button>
+<header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>LATE PLEISTOCENE</small></span></button>
 <div id="calendar" class="glass"></div>
 <nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}</nav></header>
 ${camps.map((c, i) => `<button class="marker" id="camp${i}" style="--c:${c.color}" data-a="camp:${i}"><strong>${icon('camp' + i, 25)}</strong><span>${c.name}</span><b>15</b></button>`).join('')}
-<div id="ore">${sources.map((s, i) => `<div id="ore${i}"></div>`).join('')}</div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
 <div id="playback" class="glass">
 <div id="timeline">
@@ -66,7 +83,7 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
-<div class="glass">${tool('layer', 'Mineral deposits')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
+<div class="glass">${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
 <div id="follow"></div>`
 let v
 try {
@@ -161,8 +178,7 @@ function controls() {
         'active',
         (b.dataset.a === 'reverse' && reverse) ||
           b.dataset.a === 'speed:' + speed ||
-          b.dataset.a === mode ||
-          (b.dataset.a === 'layer' && layer),
+          b.dataset.a === mode,
       ),
     )
 }
@@ -326,7 +342,7 @@ function person() {
     Object.entries({ spear: 'Spear hunting', fire: 'Fire making', gather: 'Foraging' })
       .map(([k, v]) => line(v, Math.round(p.skills[k] * 100) + '%'))
       .join('') +
-    line('Minerals', p.methods.map((i) => effects[i]).join(', ') || 'Unstudied') +
+    line('Neanderthal ancestry', (100 * p.ancestry).toFixed(1) + '%') +
     sub('Personal traits') +
     Object.entries({
       strength: 'Strength',
@@ -349,15 +365,15 @@ function culture(members) {
     }
   const rows = Array.from(usage).sort((a, b) => b[1] - a[1])
   return (
-    sub('Mineral techniques') +
-    effects
-      .map((e, i) => line(e, members.filter((p) => p.methods.includes(i)).length + ' trained'))
-      .join('') +
+    sub('Subsistence skills') +
+    line('Spear users', members.filter((p) => p.skills.spear > 0.08).length) +
+    line('Fire keepers', members.filter((p) => p.skills.fire > 0.1).length) +
     sub('Signals and speakers') +
     (rows.map(([t, n]) => line(t, n + ' / ' + members.length)).join('') || empty)
   )
 }
 function tribeView() {
+  const family = familyStats(w, tribe)
   const c = w.tribes[tribe],
     members = w.people.filter((p) => p.tribe === tribe && !p.died)
   return (
@@ -374,6 +390,8 @@ function tribeView() {
     line('Hearth', c.fire > 0 ? 'Burning' : 'Out') +
     line('Firewood', c.wood) +
     line('Living generations', new Set(members.map((p) => p.generation)).size) +
+    line('Potential pairs in camp', family.pairs) +
+    line(c.lastBirth ? 'Years since last birth' : 'Years without births', family.years.toFixed(1)) +
     tabs(['People', 'Culture'], campTab, 'culture') +
     (campTab
       ? culture(members)
@@ -400,21 +418,22 @@ function population() {
           `<button class="person" style="--c:${c.color}" data-a="camp:${i}">${icon('camp' + i, 25)}<span>${c.name}</span>${all.at(-1).n[i]}${icon('next', 16)}</button>`,
       )
       .join('') +
+    btn('region', 'Regional history · 5,000 years', 'Regional history · 5,000 years', 'wide') +
+    line('Mixed ancestry', alive.filter((p) => p.ancestry > 0 && p.ancestry < 1).length) +
     sub('Shared knowledge') +
     line('First contact', w.contact ? 'Yes' : 'Not yet') +
     line('Using signals', alive.filter((p) => Object.keys(p.words).length).length) +
-    line('Using minerals', alive.filter((p) => p.methods.length).length) +
     btn('ecology', 'Resources and wildlife', 'Resources and wildlife', 'wide')
   )
 }
-const prefix = 'genesis-en-v2-'
+const prefix = 'genesis-en-v3-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
   ready = false
 function prepareSlots() {
   try {
-    const open = indexedDB.open('genesis-observer-en-v2', 1)
+    const open = indexedDB.open('genesis-observer-en-v3', 1)
     open.onupgradeneeded = () => open.result.createObjectStore('snapshots')
     open.onsuccess = () => {
       database = open.result
@@ -549,13 +568,13 @@ function help() {
     ) +
     sub('Experiment design') +
     para(
-      'The starting technology draws on the Paleolithic around 75,000 years ago. Both groups have fire, shelters, spears and shared supplies.',
+      'The island models two camps during the Late Pleistocene. Both groups have fire, shelters, spears and shared supplies.',
     ) +
     para(
       'Names are observer labels. In this experiment, people begin without a shared vocabulary. They associate sounds with situations through experience.',
     ) +
     para(
-      'Violet minerals store energy from sunlight. People can learn how to release it by experimenting.',
+      'Open Population → Regional history to compare migration scenarios across 5,000 years. The island is a separate local experiment.',
     ) +
     para(
       'Use the paw to track wildlife, stocks and injuries. Open Encounters in the chronicle to review aid, attacks and raids. Select a person and open Memory to see their fear, anger and grievances.',
@@ -573,6 +592,21 @@ function encounters() {
       'Toggle automatic pause on an attack between camps',
       pauseOnAttack ? 'Pause on intergroup attack · On' : 'Pause on intergroup attack · Off',
       'wide',
+    ) +
+    btn(
+      'danger',
+      'Pause on a predator pursuit',
+      'Pause on predator pursuit · ' + (pauseOnPredator ? 'On' : 'Off'),
+      'wide',
+    ) +
+    sub('Predators') +
+    line(
+      'Pursuits',
+      w.tribes.reduce((n, c) => n + c.ledger.pursuits, 0),
+    ) +
+    line(
+      'Attacks on people',
+      w.tribes.reduce((n, c) => n + c.ledger.attacks, 0),
     ) +
     sub('Between camps') +
     pack([
@@ -600,6 +634,7 @@ function refresh() {
     animal: 'Wildlife',
     camp: 'Camp',
     people: 'Population',
+    region: 'Regional history',
     book: 'Island chronicle',
     save: 'World snapshots',
     person: 'Following',
@@ -610,6 +645,7 @@ function refresh() {
     animal: () => eco.detail(kind, animalId),
     camp: tribeView,
     people: population,
+    region,
     book: () =>
       tabs(['Events', 'Milestones', 'Encounters'], bookTab, 'history') +
       (bookTab === 2
@@ -640,6 +676,19 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'network':
+      localNetwork = Boolean(i)
+      regionSeed = undefined
+      refresh()
+      break
+    case 'influx':
+      regionIndex = i
+      refresh()
+      break
+    case 'danger':
+      pauseOnPredator = !pauseOnPredator
+      refresh()
+      break
     case 'alert':
       pauseOnAttack = !pauseOnAttack
       refresh()
@@ -702,6 +751,7 @@ function action(a, yes = false) {
       if (mode === 'person' || mode === 'camp' || mode === 'animal') v.home()
       openPanel('')
       break
+    case 'region':
     case 'people':
     case 'book':
     case 'save':
@@ -717,9 +767,6 @@ function action(a, yes = false) {
       break
     case 'minus':
       v.scale(1.45)
-      break
-    case 'layer':
-      layer = !layer
       break
     case 'speed':
       speed = i
@@ -891,24 +938,14 @@ function update(force = false) {
     v.track(w.animals.some((a) => a.uid === animalId && !a.dead) ? 'wild:' + animalId : null)
 }
 function markers() {
-  for (const [i, c] of [...camps, ...sources].entries()) {
-    const el = $(i < 2 ? '#camp' + i : '#ore' + (i - 2)),
+  for (const [i, c] of camps.entries()) {
+    const el = $('#camp' + i),
       [x, y, visible] = v.project(c.x, 4, c.z)
     el.hidden =
-      x < 0 ||
-      x > innerWidth ||
-      !visible ||
-      v.distance < 48 ||
-      y < 130 ||
-      y > innerHeight - 35 ||
-      (i >= 2 && !layer)
+      x < 0 || x > innerWidth || !visible || v.distance < 48 || y < 130 || y > innerHeight - 35
     if (el.hidden) continue
     el.style.left = clamp(x, el.offsetWidth / 2 + 6, innerWidth - el.offsetWidth / 2 - 6) + 'px'
     el.style.top = y - 8 - (innerWidth < 510 && i === 1 ? 52 : 0) + 'px'
-    if (i >= 2)
-      el.textContent = w.deposits[i - 2].available
-        ? 'Charge · ' + Math.round(w.charge[i - 2] * 100) + '%'
-        : 'Depleted'
   }
   $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
 }
@@ -942,6 +979,15 @@ function frame(now) {
       const reached = timeline.advance()
       w = timeline.current
       acc--
+      const pursuit = pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
+      if (pursuit) {
+        paused = true
+        acc = 0
+        v.before(w)
+        select(pursuit.id)
+        note(pursuit.text)
+        break
+      }
       if (pauseOnAttack && w.relations?.external > previousAttacks) {
         paused = true
         acc = 0

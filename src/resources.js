@@ -1,4 +1,17 @@
-import { clamp, dist, rand, spot, sources, water, move, land, poolAt, clearPath, basin } from './island.js'
+import { predatorStep } from './predators.js'
+import {
+  clamp,
+  dist,
+  rand,
+  spot,
+  sources,
+  water,
+  move,
+  land,
+  poolAt,
+  clearPath,
+  basin,
+} from './island.js'
 import { species, season, YEAR, DAY, daysToHours, month, breedingYear } from './species.js'
 
 const between = (w, min, max) => min + Math.floor(rand(w) * (max - min + 1))
@@ -35,23 +48,23 @@ export class Spring extends Resource {
 // A reach is a population, so individual parentage is not simulated.
 // Each February moves one cohort into the next age class. Only adults can be caught.
 export class TroutReach extends Resource {
-  constructor(w,bank){
-    super(w,'trout',bank,36,between(w,21,30))
-    this.pool=poolAt(bank)
-    this.river=basin(bank.x)
-    this.eggs=0
-    this.young=[12,10,8]
+  constructor(w, bank) {
+    super(w, 'trout', bank, 36, between(w, 21, 30))
+    this.pool = poolAt(bank)
+    this.river = basin(bank.x)
+    this.eggs = 0
+    this.young = [12, 10, 8]
   }
-  daily(w){
-    if(w.time%(YEAR/12))return
-    const m=month(w.time)
-    if(m===11) this.eggs=Math.floor(this.available/2)*1000
-    if(m===2){
-      const fry=Math.min(18,Math.floor(this.eggs*.003))
-      this.eggs=0
-      this.take(Math.ceil(this.available*.25))
+  daily(w) {
+    if (w.time % (YEAR / 12)) return
+    const m = month(w.time)
+    if (m === 11) this.eggs = Math.floor(this.available / 2) * 1000
+    if (m === 2) {
+      const fry = Math.min(18, Math.floor(this.eggs * 0.003))
+      this.eggs = 0
+      this.take(Math.ceil(this.available * 0.25))
       this.replenish(this.young.pop())
-      this.young=this.young.map(n=>Math.floor(n*.82))
+      this.young = this.young.map((n) => Math.floor(n * 0.82))
       this.young.unshift(fry)
     }
   }
@@ -114,8 +127,9 @@ export class Grove extends LivingResource {
   }
   daily(w) {
     if (w.time < this.mature || w.time < this.rest) return
-    const yieldRate = [1.15, 1.98, 2.38, 0.22][season(w)]
+    const yieldRate = [0.74, 1.43, 1.72, 0][season(w)] * (w.harvest ?? 1)
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
+    if (!yieldRate) this.amount = Math.max(0, this.amount - 0.24)
     this.replenish(yieldRate * moisture * (0.65 + 0.7 * this.genes.growth))
   }
 }
@@ -255,11 +269,10 @@ export function hydrate(w) {
     w.groves = w.groves.map((g) => new Grove(w, g, g.kind, g.amount))
     w.springs = w.tribes.map((c) => new Spring(w, c.spring))
     for (const pos of water)
-      if (w.springs.every((s) => dist(s, pos) > 12))
-        w.springs.push(new Spring(w, pos))
-    w.fish=w.springs.map(s=>new TroutReach(w,s))
+      if (w.springs.every((s) => dist(s, pos) > 12)) w.springs.push(new Spring(w, pos))
+    w.fish = w.springs.map((s) => new TroutReach(w, s))
     w.wood = w.groves.filter((g, i) => i % 5 === 0).map((g) => new Deadwood(w, g))
-    w.deposits = sources.map((p, i) => new Deposit(w, p, i))
+    w.deposits = (w.magic ? sources : []).map((p, i) => new Deposit(w, p, i))
     w.carcasses = []
     const sex = species.map(() => 0)
     w.animals = w.animals
@@ -271,9 +284,9 @@ export function hydrate(w) {
       for (let i = 0; i < s.start; i++) {
         if (i % 4 === 0) {
           do {
-            const bank=w.springs[Math.floor(rand(w)*w.springs.length)]
-            anchor=i%8===0 && kind!==4 ? spot(w,bank,8) : spot(w)
-          } while(w.tribes.some(c=>dist(c,anchor)<17))
+            const bank = w.springs[Math.floor(rand(w) * w.springs.length)]
+            anchor = i % 8 === 0 && kind !== 4 ? spot(w, bank, 8) : spot(w)
+          } while (w.tribes.some((c) => dist(c, anchor) < 17))
         }
         w.animals.push(new Animal(w, spot(w, anchor, 7), kind, [], i % 2))
       }
@@ -292,6 +305,16 @@ export function hydrate(w) {
         escapes: 0,
         kills: 0,
         injuries: 0,
+        pursuits: 0,
+        attacks: 0,
+        maulings: 0,
+        predatorDeaths: 0,
+        predatorHours: 0,
+        leanDays: 0,
+        hungryDays: 0,
+        monitored: 0,
+        leanStreak: 0,
+        longestLean: 0,
         meat: 0,
         fish: 0,
         casts: 0,
@@ -312,15 +335,21 @@ export function hydrate(w) {
 }
 export function grow(w) {
   for (const s of w.springs) s.daily(w)
-  for(const reach of w.fish)reach.daily(w)
+  for (const reach of w.fish) reach.daily(w)
   // Spring dispersal moves existing adults within each river.
-  if(w.time%YEAR===0)for(const reach of w.fish){
-    if(reach.available>=reach.capacity/3)continue
-    for(const donor of w.fish){
-      if(donor.river!==reach.river || donor.available<=donor.capacity/2 || dist(donor,reach)>22)continue
-      reach.replenish(donor.take(2))
+  if (w.time % YEAR === 0)
+    for (const reach of w.fish) {
+      if (reach.available >= reach.capacity / 3) continue
+      for (const donor of w.fish) {
+        if (
+          donor.river !== reach.river ||
+          donor.available <= donor.capacity / 2 ||
+          dist(donor, reach) > 22
+        )
+          continue
+        reach.replenish(donor.take(2))
+      }
     }
-  }
   for (const s of w.wood) s.daily(w)
   for (const g of w.groves) g.daily(w)
   // A seed can replace an exhausted plant only if a mature plant invests fruit.
@@ -346,6 +375,12 @@ export function breed(w) {
     let pressure =
       (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / profile.capacity
     if (pressure >= 1) continue
+    if (k === 7) {
+      // The pack's reproduction also depends on the surviving prey base.
+      const prey = groups.slice(0, 6).reduce((n, g, i) => n + (i === 3 ? 0 : g.length), 0)
+      pressure = Math.max(pressure, (group.length * 22) / Math.max(1, prey))
+      if (pressure >= 1) continue
+    }
     if (k === 7 && group.some((a) => a.pregnancy || a.cycle === breedingYear(w.time))) continue
     for (const dam of group) {
       if (!dam.sex || !dam.canMate(w.time)) continue
@@ -394,7 +429,7 @@ function separate(w, passes) {
       }
     }
 }
-export function wildlifeStep(w, day, patches, near) {
+export function wildlifeStep(w, day, patches, near, people, log) {
   if (day) {
     grow(w)
     breed(w)
@@ -409,9 +444,19 @@ export function wildlifeStep(w, day, patches, near) {
       if (young && (!mother || mother.dead)) a.condition -= 0.28
       else if (!young) {
         const patch = near(a, patches(w, a), 7, (g) => g.available > 0)
-        const graze = ![6, 7].includes(a.kind)
+        const graze = a.kind !== 7 && (a.kind !== 6 || (!(a.fedUntil > w.time) && a.condition < 0.65))
         if (graze && patch) patch.harvest(w, a.kind === 9 ? 3 : 1)
-        const fed = graze ? !!patch : w.animals.some((b) => !b.dead && b.kind < 6 && dist(a, b) < 32)
+        // Carnivores eat from a kill or scavenge a finite carcass.
+        if (!graze && !(a.fedUntil > w.time)) {
+          const meat = near(
+            a,
+            w.carcasses,
+            4,
+            (c) => c.available && c.expires > w.time && clearPath(a, c),
+          )
+          if (meat) a.fedUntil = w.time + DAY * meat.take(a.kind === 7 ? 2 : 1)
+        }
+        const fed = graze ? !!patch : a.fedUntil > w.time
         a.condition = clamp(a.condition + (fed ? 0.14 : -0.095 + 0.045 * a.genes.stamina))
       }
       if (a.condition <= 0 || w.time >= a.end) {
@@ -430,6 +475,23 @@ export function wildlifeStep(w, day, patches, near) {
       continue
     }
     if (a.kind === 8 && season(w) === 3) continue
+    // Weaning precedes independence. Young wolves stay with the hunting group.
+    if (a.kind === 7 && !a.adult(w.time)) {
+      const adult = herd.get(a.parents[0])
+      const leader =
+        adult && !adult.dead
+          ? adult
+          : near(a, w.animals, 32, (b) => b.kind === 7 && !b.dead && b.adult(w.time))
+      if (leader && dist(a, leader) > 3) {
+        move(a, leader, leader.pace * 1.6)
+        continue
+      }
+    }
+    if ((a.kind === 7 || a.kind === 8) && predatorStep(w, a, people, log)) continue
+    if (a.flee > w.time && a.dest && (a.kind === 7 || a.kind === 8)) {
+      move(a, a.dest, a.pace * 1.55)
+      continue
+    }
     if (a.mate && !(a.flee > w.time)) {
       const mate = herd.get(a.mate)
       if (mate && a.accepts(w, mate)) {
@@ -442,39 +504,70 @@ export function wildlifeStep(w, day, patches, near) {
       a.mate = null
     }
     // Stagger visits to nearby water. Calves follow their mothers above.
-    if(a.profile.scale>=1 && !(a.flee>w.time) && (w.time+a.uid)%DAY===0) {
-      const bank=near(a,w.springs,12,s=>s.available && clearPath(a,s))
-      if(bank) a.waterhole=bank.uid
+    if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
+      const bank = near(a, w.springs, 12, (s) => s.available && clearPath(a, s))
+      if (bank) a.waterhole = bank.uid
     }
-    if(a.waterhole){
-      const bank=w.springs.find(s=>s.uid===a.waterhole)
-      if(bank?.available && !(a.flee>w.time)){
-        if(!move(a,bank,a.pace))continue
+    if (a.waterhole) {
+      const bank = w.springs.find((s) => s.uid === a.waterhole)
+      if (bank?.available && !(a.flee > w.time)) {
+        if (!move(a, bank, a.pace)) continue
         bank.take(1)
       }
-      a.waterhole=null
+      a.waterhole = null
     }
     if (!a.dest || dist(a, a.dest) < 1 || rand(w) < 0.035) {
       const range = [16, 12, 8, 20, 11, 18, 17, 28, 21, 23][a.kind]
+      if (a.kind === 7 && a.condition < 0.75) {
+        const game = near(a, w.animals, 48, (b) => b.kind < 6 && b.kind !== 3 && !b.dead)
+        if (game) a.home = { x: game.x, z: game.z }
+      }
       a.dest = spot(w, a.home, range)
     }
     const prey =
-      (a.kind === 7 || a.kind === 6) && a.adult(w.time)
+      (a.kind === 7 || (a.kind === 6 && a.condition < 0.65)) &&
+      (a.adult(w.time) || w.time - a.born > YEAR / 2) &&
+      !(a.fedUntil > w.time)
         ? near(
             a,
             w.animals,
-            5,
-            (q) => !q.dead && (q.kind === 2 || (a.kind === 7 && q.kind < 6 && q.kind !== 3)),
+            a.kind === 7 ? 16 : 9,
+            (q) =>
+              !q.dead &&
+              (q.kind === 2 || (a.kind === 7 && q.kind < 6 && q.kind !== 3)) &&
+              clearPath(a, q),
           )
         : null
     if (
-      move(a, prey || a.dest, prey ? 1.9 : a.pace * (a.flee > w.time ? 1.55 : 0.56)) &&
+      move(a, prey || a.dest, prey ? 2.45 : a.pace * (a.flee > w.time ? 1.55 : 0.56)) &&
       prey &&
-      rand(w) < 0.0006
+      rand(w) < (a.kind === 7 ? 0.07 : 0.025)
     ) {
       prey.take(1)
       w.wildlife[prey.kind].lost++
       a.condition = 1
+      // Divide the same edible yield used for human kills among nearby
+      // hungry pack members. Large kills also leave scavengable remains.
+      const meat = new Carcass(w, prey, Math.max(1, Math.round(prey.profile.meat * prey.body)))
+      const pack = [a]
+      if (a.kind === 7)
+        for (const b of w.animals) {
+          if (
+            b.kind === 7 &&
+            b !== a &&
+            !b.dead &&
+            !(b.fedUntil > w.time) &&
+            dist(b, a) < 14 &&
+            clearPath(a, b)
+          )
+            pack.push(b)
+        }
+      const portion = Math.min(14, Math.ceil(meat.available / pack.length))
+      for (const wolf of pack) {
+        const n = meat.take(portion)
+        if (n) wolf.fedUntil = w.time + DAY * n
+      }
+      if (meat.available) w.carcasses.push(meat)
     }
   }
   w.animals = w.animals.filter((a) => !a.dead).concat(births)
