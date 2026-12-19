@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { camps, clamp, height, rand, dist, sources, bounds } from './island.js'
+import { clamp, height, rand, dist, sources, bounds } from './island.js'
 
 const { sin, cos, abs, PI } = Math
 const TAU = 2 * PI
-export function island(scene) {
+export function island(scene, camps, earth) {
   const state = { seed: 511 },
     r = () => rand(state),
     color = (c) => new T.Color(c)
@@ -48,8 +48,8 @@ export function island(scene) {
   for (let z = -bounds.z; z <= bounds.z; z++) {
     const row = []
     for (let x = -bounds.x; x <= bounds.x; x++) {
-      const u = x + r() * 0.13,
-        v = z + r() * 0.13
+      const u = x + (earth ? 0 : r() * 0.13),
+        v = z + (earth ? 0 : r() * 0.13)
       const pt = [u, height(u, v), v],
         i = row.length
       if (prev && i) {
@@ -59,6 +59,25 @@ export function island(scene) {
       row.push(pt)
     }
     prev = row
+  }
+  if (earth) {
+    const edge = (x, z, u, v) => {
+      const a = [x, Math.max(0, height(x, z)), z],
+        b = [u, Math.max(0, height(u, v)), v]
+      const c = [x, -3, z],
+        d = [u, -3, v]
+      const tint = color(0x5e4d3d)
+      tri(a, b, c, tint)
+      tri(c, b, d, tint)
+    }
+    for (let i = -bounds.x; i < bounds.x; i++) {
+      edge(i, -bounds.z, i + 1, -bounds.z)
+      edge(i + 1, bounds.z, i, bounds.z)
+    }
+    for (let i = -bounds.z; i < bounds.z; i++) {
+      edge(-bounds.x, i + 1, -bounds.x, i)
+      edge(bounds.x, i, bounds.x, i + 1)
+    }
   }
   const ground = bake('Land')
   const treeShapes = new T.DodecahedronGeometry(1),
@@ -91,8 +110,8 @@ export function island(scene) {
     }
   }
   for (let i = 0; i < 10700; i++) {
-    const x = (2*r()-1)*bounds.x,
-      z = (2*r()-1)*bounds.z,
+    const x = (2 * r() - 1) * bounds.x,
+      z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
     if (
       y < 0.12 ||
@@ -140,8 +159,8 @@ export function island(scene) {
     }
   }
   for (let i = 0; i < 12000; i++) {
-    const x = (2*r()-1)*bounds.x,
-      z = (2*r()-1)*bounds.z,
+    const x = (2 * r() - 1) * bounds.x,
+      z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
     if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 4)) continue
     const k = 0.08 + r() * 0.17
@@ -158,8 +177,10 @@ export function island(scene) {
       k * 0.46,
     )
   }
-  for (const [idx, c] of camps.entries()) {
-    const hue = idx ? 0x25afa7 : 0xd05626
+  const forest = bake('Forest')
+  const huts = camps.map((c) => {
+    const hue = 0x9d5033,
+      base = height(c.x, c.z)
     for (let i = 0; i < 4; i++) {
       const a = (i * TAU) / 5 + 1.18,
         x = c.x + sin(a) * 5.05,
@@ -184,16 +205,30 @@ export function island(scene) {
       )
     }
     for (let i = 0; i < 11; i++)
-      rock(c.x + 0.93 * sin(i * 0.57), 2.52, c.z + 0.93 * cos(i * 0.57), 0.3, 0.24, 0.31, 0x685849)
+      rock(
+        c.x + 0.93 * sin(i * 0.57),
+        base + 0.02,
+        c.z + 0.93 * cos(i * 0.57),
+        0.3,
+        0.24,
+        0.31,
+        0x685849,
+      )
     for (const off of [-2.7, 2.7]) {
-      trunk(c.x + off, 2.25, c.z - 0.8, 0.12, 0.08, 3.75, 0x633520, 6)
-      trunk(c.x + off, 5.75, c.z - 0.8, 0.13, 0, 0.52, 0xe7d59d, 5)
+      trunk(c.x + off, base - 0.25, c.z - 0.8, 0.12, 0.08, 3.75, 0x633520, 6)
+      trunk(c.x + off, base + 3.25, c.z - 0.8, 0.13, 0, 0.52, 0xe7d59d, 5)
       for (let i = 0; i < 4; i++)
-        trunk(c.x + off, 4.27 + i * 0.32, c.z - 0.8, 0.15, 0.15, 0.26, i % 2 ? hue : 0xeee1bb, 6)
+        trunk(c.x + off, base + 1.77 + i * 0.32, c.z - 0.8, 0.15, 0.15, 0.26, i % 2 ? hue : 0xeee1bb, 6)
     }
-  }
-  bake('Forest and camps')
-  const water = new T.PlaneGeometry(12000, 12000, 1, 1)
+    const hut = bake('Shelters')
+    hut.material = forest.material
+    hut.visible = false
+    return hut
+  })
+  const water = earth
+    ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
+    : new T.PlaneGeometry(12000, 12000, 1, 1)
+  if (earth) scene.background = new T.Color(0x102430)
   water.rotateX(-PI / 2)
   const size = 512,
     span = 2 * bounds.x + 16,
@@ -201,7 +236,7 @@ export function island(scene) {
   for (let z = 0; z < size; z++)
     for (let x = 0; x < size; x++)
       field[z * size + x] =
-        255 * clamp(1 + height(((x+.5) / size - 0.5) * span, ((z+.5) / size - 0.5) * span) / 7.5)
+        255 * clamp(1 + height(((x + 0.5) / size - 0.5) * span, ((z + 0.5) / size - 0.5) * span) / 7.5)
   const map = new T.DataTexture(field, size, size, T.RedFormat)
   map.magFilter = map.minFilter = T.LinearFilter
   map.needsUpdate = true
@@ -235,5 +270,5 @@ export function island(scene) {
     }),
   )
   scene.add(ocean)
-  return { ground, uniforms }
+  return { ground, uniforms, forest, huts }
 }

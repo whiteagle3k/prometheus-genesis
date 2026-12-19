@@ -1,9 +1,10 @@
 import * as T from 'three'
+import { zoneFor } from './scenarios.js'
 import { island } from './terrain.js'
-import { camps, clamp, sources, height, rand, bounds, scale as terrainScale } from './island.js'
+import { clamp, sources, height, rand, bounds, scale as terrainScale } from './island.js'
 import { age, season } from './world.js'
 const { cos, sin, PI } = Math
-export function view(canvas, onSelect, onPan) {
+export function view(canvas, onSelect, onPan, sites, earth = false) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(36, 1, 0.15, 3600)
   const renderer = new T.WebGLRenderer({
@@ -32,11 +33,12 @@ export function view(canvas, onSelect, onPan) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms } = island(scene)
+  const { ground, uniforms, forest, huts } = island(scene, sites, earth)
+  let camps = []
   // Fade obstructing trees and shelters along the line of sight to a tracked person.
   const tracking = { value: new T.Vector3() },
     cut = { value: 0 }
-  scene.getObjectByName('Forest and camps').material.onBeforeCompile = (shader) => {
+  forest.material.onBeforeCompile = (shader) => {
     shader.uniforms.tracked = tracking
     shader.uniforms.cut = cut
     shader.vertexShader =
@@ -80,7 +82,7 @@ export function view(canvas, onSelect, onPan) {
     point = mesh(cone, 1800)
   const smoke = mesh(
     ball,
-    36,
+    12 * sites.length,
     new T.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),
   )
   const shadow = mesh(
@@ -114,13 +116,13 @@ export function view(canvas, onSelect, onPan) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 96, 96)
   const texture = new T.CanvasTexture(sprite)
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < sites.length + sources.length; i++) {
     const h = new T.Sprite(
       new T.SpriteMaterial({
         map: texture,
         blending: T.AdditiveBlending,
         depthWrite: false,
-        color: i < 2 ? 0xff7c28 : 0xbb81ff,
+        color: i < sites.length ? 0xff7c28 : 0xbb81ff,
       }),
     )
     scene.add(h)
@@ -174,12 +176,14 @@ export function view(canvas, onSelect, onPan) {
   function human(p, w, t, select) {
     const [x, z, v] = position(p, t),
       y = height(x, z) + 0.035
-    const k = (0.48 + 0.61 * clamp(age(w, p) / 16)) * (1 - 0.04 * p.ancestry),
+    const k = p.body
+        ? Math.max(0.39, (1.09 * p.body.height) / 163)
+        : 0.48 + 0.61 * clamp(age(w, p) / 16),
       step = sin(t * PI * 4) * v
     const skin = [0xb96d40, 0xcd8758, 0x9b5938, 0xd18c60][p.id % 4],
       hair = [0x261815, 0x4b2b1d, 0x38211c][p.id % 3]
-    const coat = p.tribe ? 0x296863 : 0xa34625,
-      band = p.tribe ? 0x6ae8da : 0xffb33e
+    const band = w.tribes[p.tribe].color,
+      coat = tint.set(band).multiplyScalar(0.28).getHex()
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : p.angle, k)
     const resting = p.action === 'sleep' && v < 0.05
     const part = resting
@@ -497,6 +501,14 @@ export function view(canvas, onSelect, onPan) {
     }
   }
   function draw(w, t, dt, clock, selected, offset, offsetY) {
+    camps = w.tribes.filter((c) => c.size)
+    huts.forEach((hut, i) => {
+      const show = camps.some((c) => sites[i].x === c.x && sites[i].z === c.z)
+      if (show !== hut.visible) {
+        hut.visible = show
+        renderer.shadowMap.needsUpdate = true
+      }
+    })
     duels.clear()
     for (const e of w.relations?.history || []) {
       if (e.at !== w.time) break
@@ -546,23 +558,21 @@ export function view(canvas, onSelect, onPan) {
     hemi.color.set(0x9ab8ff).lerp(tint.set(rain ? 0xd4dce6 : 0xfff9ee), day)
     sun.intensity = 0.23 + day * (rain ? 0.9 : 2.08)
     sun.color.set(0x9ebaff).lerp(tint.set(0xffebce), day)
-    ground.material.color.set([0xffffff, 0xfffaeb, 0xffde9d, 0xd4e7ef][season(w)])
+    ground.material.color.set(zoneFor(w).tint[season(w)])
     for (const m of meshes) m.count = 0
     clickable.length = 0
     ring.visible = false
     ring.scale.setScalar(1)
-    for (const [i, p] of [...camps, ...sources].entries()) {
-      const halo = halos[i]
-      if (i > 1 && !w.magic) {
-        halo.visible = false
-        continue
-      }
+    for (const halo of halos) halo.visible = false
+    for (const [i, p] of [...camps, ...(w.magic ? sources : [])].entries()) {
+      const ore = i - camps.length
+      const halo = halos[ore < 0 ? i : sites.length + ore]
       const h = height(p.x, p.z)
       halo.position.set(p.x, h + 1.5, p.z)
       halo.scale.setScalar(5 + 0.37 * sin(clock * 2))
-      halo.visible = i > 1 ? !!w.deposits[i - 2].available : w.tribes[i].fire > 0
-      if (i > 1) halo.scale.setScalar(1 + 4 * w.charge[i - 2] + (w.time - w.pulse[i - 2] < 2 ? 5 : 0))
-      if (i < 2 && halo.visible) {
+      halo.visible = ore >= 0 ? !!w.deposits[ore].available : p.fire > 0
+      if (ore >= 0) halo.scale.setScalar(1 + 4 * w.charge[ore] + (w.time - w.pulse[ore] < 2 ? 5 : 0))
+      if (ore < 0 && halo.visible) {
         for (let j = 0; j < 6; j++) {
           const u = clock * 3 + j
           put(
@@ -701,6 +711,18 @@ export function view(canvas, onSelect, onPan) {
     renderer.render(scene, camera)
   }
   return {
+    dispose() {
+      removeEventListener('resize', resize)
+      scene.traverse((obj) => {
+        obj.geometry?.dispose()
+        obj.material?.dispose()
+        if (obj.isInstancedMesh) obj.dispose()
+      })
+      uniforms.coast.value.dispose()
+      texture.dispose()
+      sun.shadow.dispose()
+      renderer.dispose()
+    },
     draw,
     project,
     focus,

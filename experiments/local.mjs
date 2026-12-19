@@ -8,6 +8,7 @@ if (
 )
   throw Error('Use node experiments/local.mjs SEED YEARS base|swap|equal|adults|families')
 const w = create(+seed, 15, {
+  network: false,
   founders: ['adults', 'families'].includes(placement) ? placement : 'base',
   swap: placement === 'swap',
   equalCosts: placement === 'equal',

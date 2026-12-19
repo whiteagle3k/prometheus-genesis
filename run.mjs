@@ -1,9 +1,31 @@
 import { create, tick, YEAR } from './src/world.js'
-import { writeFileSync } from 'node:fs'
-const w = create(Number(process.argv[3] || 731))
-for (let y = 1; y <= Number(process.argv[2] || 10); y++) {
+import { writeFileSync, readFileSync, renameSync } from 'node:fs'
+import { hydrate } from './src/resources.js'
+import assert from 'node:assert/strict'
+const [years = '10', seed = '731', output, mode = 'extended', resume] = process.argv.slice(2)
+if (!['extended', 'six', 'no-mutations', 'control', 'field'].includes(mode))
+  throw Error('Use extended, six, no-mutations, control or field')
+const w = resume
+  ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
+  : create(Number(seed), 12, {
+      extended: mode !== 'six',
+      field: mode === 'field',
+      climate: mode === 'field' || mode === 'control',
+      mutation: mode === 'no-mutations' ? 0 : undefined,
+    })
+assert.equal(w.origin, Number(seed))
+const start = (w.time - 8) / YEAR
+assert.ok(Number.isInteger(start))
+function save() {
+  writeFileSync(output + '.partial', JSON.stringify(w))
+  renameSync(output + '.partial', output)
+}
+for (let y = start + 1; y <= Number(years); y++) {
   for (let i = 0; i < YEAR; i++) tick(w)
   const alive = w.people.filter((p) => !p.died)
+  assert.equal(alive.length, 72 + w.counts.births - w.counts.deaths)
+  assert.ok(w.tribes.every((c) => c.water >= 0 && c.wood >= 0 && c.food >= 0))
+  if (output && (y % 100 === 0 || y === Number(years))) save()
   console.log(
     JSON.stringify({
       year: y,
@@ -22,4 +44,3 @@ for (let y = 1; y <= Number(process.argv[2] || 10); y++) {
     }),
   )
 }
-if (process.argv[4]) writeFileSync(process.argv[4], JSON.stringify(w))

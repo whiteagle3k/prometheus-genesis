@@ -187,11 +187,11 @@ button.active {
 }
 .marker {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 33px));
+  transform: translate(-50%, calc(-100% - var(--stem)));
   white-space: nowrap;
   border-color: color-mix(in srgb, var(--c) 70%, transparent);
-  gap: 10px;
-  padding: 5px 13px 5px 6px;
+  gap: 7px;
+  padding: 4px 10px 4px 5px;
   font-size: 14px;
   font-weight: 500;
   border-radius: 12px;
@@ -201,14 +201,16 @@ button.active {
   position: absolute;
   top: 100%;
   left: 50%;
-  height: 30px;
+  height: var(--stem);
+  pointer-events: none;
   width: 1px;
   background: var(--c);
 }
 .marker:before {
   content: '';
   position: absolute;
-  top: calc(100% + 28px);
+  top: calc(100% + var(--stem) - 3px);
+  pointer-events: none;
   left: calc(50% - 3px);
   width: 7px;
   height: 7px;
@@ -665,7 +667,6 @@ aside time {
     font-size: 11px;
     gap: 5px;
     padding: 4px 7px 4px 4px;
-    transform: translate(-50%, calc(-100% - 25px));
   }
   .marker strong,
   .marker svg {
@@ -675,11 +676,8 @@ aside time {
   .marker b {
     padding-left: 5px;
   }
-  .marker:after {
-    height: 23px;
-  }
-  .marker:before {
-    top: calc(100% + 20px);
+  .marker span {
+    display: none;
   }
   aside {
     width: calc(100% - 20px);
@@ -722,14 +720,6 @@ aside time {
   }
 }
 
-@media (max-width: 509px) {
-  #camp1:after {
-    height: 75px;
-  }
-  #camp1:before {
-    top: calc(100% + 72px);
-  }
-}
 .species,
 .animal-nav {
   display: flex;
@@ -980,5 +970,418 @@ aside time {
   aside {
     bottom: 134px;
     max-height: unset;
+  }
+}
+
+#wizard {
+  background: #10232c;
+  border: 1px solid #54757980;
+  color: var(--ivory);
+  width: min(990px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  border-radius: 22px;
+  padding: 0;
+  box-shadow: 0 24px 100px #020e18aa;
+}
+#wizard[open] {
+  display: grid;
+  grid-template-columns: 46% 54%;
+}
+#wizard::backdrop {
+  background: #061322be;
+  backdrop-filter: blur(8px);
+}
+#wizard .atlas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(ellipse at center, #164255, #0e3344 62%, #0a2230);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 32px 0;
+}
+.atlas:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 98%, #e0faff08 98%),
+    linear-gradient(90deg, transparent 98%, #e0faff08 98%);
+  background-size: 35px 35px;
+  pointer-events: none;
+}
+.atlasHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 22px Georgia;
+  color: var(--gold);
+  letter-spacing: 4px;
+}
+.atlasHead small {
+  display: block;
+  font: 10px system-ui;
+  letter-spacing: 3.3px;
+  text-transform: uppercase;
+  color: #b1ccce;
+}
+.relief {
+  position: relative;
+  width: 100%;
+  margin: 12px 0;
+}
+.relief canvas {
+  width: 100%;
+  display: block;
+  mask-image: radial-gradient(ellipse 66% 64%, #000 62%, transparent 100%);
+}
+.relief span {
+  position: absolute;
+  right: 7%;
+  top: 7%;
+  color: var(--gold);
+  font: 13px Georgia;
+}
+#mapCaption {
+  font: 23px Georgia;
+}
+#founderTotals,
+#founderTotals span,
+.setupFoot,
+.steps,
+.bandCount,
+.band span,
+.seedRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#founderTotals {
+  gap: 20px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.kind0 {
+  color: #ffb15e;
+}
+.kind1 {
+  color: #86e7d8;
+}
+.setupForm {
+  padding: 27px 32px 24px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(130deg, #162d37, #0d1d28);
+}
+.steps {
+  border-bottom: var(--hair);
+  gap: 20px;
+}
+#wizard .steps button {
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+#wizard .steps button:last-child {
+  margin-left: auto;
+}
+#wizard .steps [aria-current='step'] {
+  color: var(--gold);
+  border-bottom-color: currentColor;
+}
+#wizard h2 {
+  font: normal clamp(24px, 3vw, 34px) / 1.14 Georgia;
+  margin: 21px 0 18px;
+}
+#wizard h3,
+.captions {
+  font: 600 11px/1.3 system-ui;
+  letter-spacing: 1.55px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin: 20px 0 10px;
+}
+#wizard p {
+  color: #a7bec3;
+  font-size: 13px;
+  line-height: 1.48;
+  margin: 9px 0;
+}
+.picks,
+.band {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#wizard .picks button {
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 3px;
+  border: 1px solid #a7e1ef2b;
+  background: #94c4d209;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#wizard .picks button[aria-pressed='true'] {
+  border-color: #7edac7a6;
+  color: #9be3ce;
+  background: #78dec619;
+}
+#wizard .picks small {
+  font-size: 12px;
+  color: #bed3d9;
+}
+#wizard button:hover {
+  color: white;
+  background: #ffffff0e;
+}
+.stepBody {
+  flex: 1;
+  min-height: 402px;
+}
+.bandCount,
+.setupFoot {
+  justify-content: space-between;
+}
+.band {
+  grid-template-columns: 1.15fr 1.6fr 0.7fr;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.band span b {
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+  text-align: center;
+  line-height: 23px;
+  background: #ffffff0e;
+}
+#wizard select,
+#wizard input {
+  border: var(--hair);
+  border-radius: 8px;
+  background: #0d202b;
+  color: var(--ivory);
+  font: inherit;
+  min-width: 0;
+  padding: 9px 8px;
+  max-width: 100%;
+}
+#wizard input:invalid {
+  border-color: #ff9767;
+}
+#wizard #ruleSet,
+.seedRow input {
+  width: 100%;
+}
+#numberBands {
+  width: 78px;
+}
+.seedRow button,
+.review {
+  padding: 10px 12px;
+  color: var(--gold);
+  background: #feda9312;
+  border-radius: 9px;
+}
+.setupFoot {
+  margin-top: 17px;
+  border-top: var(--hair);
+  padding-top: 17px;
+}
+#wizard .setupFoot button {
+  padding: 12px 18px;
+}
+#wizard .launch {
+  background: #e8c78b;
+  color: #112630;
+  font-weight: 650;
+  border-radius: 10px;
+}
+#wizard .launch:hover {
+  background: #fadea8;
+  color: #112630;
+}
+@media (max-width: 780px) {
+  #wizard[open] {
+    display: block;
+    max-height: 96dvh;
+  }
+  #wizard .atlas {
+    padding: 9px 0 12px;
+  }
+  .atlasHead {
+    display: none;
+  }
+  .relief {
+    width: min(220px, 62vw);
+    margin: 0;
+  }
+  #mapCaption {
+    font-size: 18px;
+  }
+  #founderTotals {
+    font-size: 11px;
+    gap: 13px;
+    margin-top: 6px;
+  }
+  .setupForm {
+    padding: 15px;
+  }
+  .steps {
+    gap: 11px;
+  }
+  #wizard .steps button {
+    font-size: 12px;
+    padding-bottom: 8px;
+  }
+  #wizard .picks button {
+    font-size: 12px;
+    padding: 10px 2px;
+  }
+  #wizard h2 {
+    margin: 12px 0;
+  }
+  #wizard h3 {
+    margin: 13px 0 7px;
+  }
+  .stepBody {
+    min-height: 0;
+  }
+  #wizard .setupFoot button {
+    padding: 11px 9px;
+  }
+  #wizard .band {
+    font-size: 12px;
+    grid-template-columns: 1fr 1.7fr 0.65fr;
+  }
+  #wizard .band input {
+    padding: 9px 3px;
+  }
+  .setupFoot {
+    margin-top: 9px;
+    padding-top: 10px;
+  }
+}
+
+#wizard .modes button {
+  padding: 9px 5px;
+}
+#wizard .modes [data-step='random'] {
+  color: var(--gold);
+  background: #ffca7811;
+  border-color: #ffc56855;
+}
+#wizard .earthInputs,
+.pinRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.85fr;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+}
+.earthInputs label {
+  font-size: 12px;
+  color: #c5d9db;
+  min-width: 0;
+}
+#wizard .earthInputs input,
+#wizard .earthInputs select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 14px;
+}
+.regionPick {
+  margin-top: 8px;
+}
+.regionPick select {
+  flex: 1;
+}
+.mapActions {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.mapActions button,
+.pinRow button,
+.restoreWorld {
+  color: var(--gold);
+  border: 1px solid #ffc56855;
+  padding: 8px 13px;
+  background: #1a303a;
+}
+.restoreWorld {
+  margin-top: 10px;
+  width: 100%;
+}
+.earth .relief canvas,
+.placing .relief canvas {
+  mask-image: none;
+  cursor: crosshair;
+  touch-action: none;
+}
+.earth .relief canvas[aria-label='Rotate Earth'] {
+  cursor: grab;
+}
+.earth .relief canvas:active {
+  cursor: grabbing;
+}
+.relief span {
+  pointer-events: none;
+  text-shadow: 0 1px 5px #0e2331;
+}
+#feedback {
+  font-size: 13px;
+  color: #ffbc86;
+}
+.pinRow {
+  grid-template-columns: auto 1fr 1fr auto;
+  font-size: 13px;
+}
+.pinRow strong {
+  color: var(--gold);
+  font-weight: 500;
+  min-width: 42px;
+}
+#wizard [data-camp] {
+  font: inherit;
+  justify-content: start;
+  padding: 7px 4px;
+}
+#wizard [data-camp][aria-pressed='true'] {
+  background: #82d8c31a;
+  box-shadow: inset 0 0 0 1px #82d8c38c;
+}
+@media (max-width: 780px) {
+  #wizard.earth .relief,
+  #wizard.placing .relief {
+    width: min(380px, 100%);
+    margin: 0 auto 6px;
+  }
+  .mapActions {
+    margin: 0 0 8px;
+  }
+  #wizard .earthInputs input,
+  #wizard .earthInputs select {
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  #wizard .pinRow input {
+    padding: 9px 3px;
+  }
+  #wizard [data-camp] {
+    padding: 6px 2px;
+  }
+  #wizard .steps {
+    gap: 9px;
   }
 }

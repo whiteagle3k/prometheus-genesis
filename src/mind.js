@@ -22,19 +22,23 @@ export function remember(w, p, text, v = 0) {
 // IntentionEngine's focus selection on bounded actions. Keep a little inertia.
 export function decide(w, p, options) {
   const m = p.mood
+  const choices = w.audit ? [] : null
   let best = -Infinity,
     chosen
   for (const option of options) {
     let [goal, score] = option
     if (goal === 'hunt' || goal === 'study') score *= 0.45 + 0.5 * m.confidence + 0.4 * m.focus
     if (goal === 'eat' || goal === 'drink') score *= 0.85 + 0.3 * m.arousal
-    if (goal === p.action) score += 0.16
+    if (goal === p.action) score += p.body ? 0.08 + 0.16 * p.genes.persistence : 0.16
     score += rand(w) * (0.13 + 0.28 * m.cognitive_noise)
+    if (choices) choices.push({ goal, score, reason: option[2] })
     if (score > best) {
       best = score
       chosen = option
     }
   }
+  if (choices)
+    p.decision = { at: w.time, options: choices.sort((a, b) => b.score - a.score).slice(0, 3) }
   p.action = chosen[0]
   p.reason = chosen[2]
   return chosen[3]

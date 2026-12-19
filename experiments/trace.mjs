@@ -53,7 +53,7 @@ for (let h = 0; h < +limit * YEAR; h++) {
     deaths = w.counts.deaths
   }
   if (w.time % 24 === 0) {
-    for (const i of [0, 1]) {
+    for (const i of w.tribes.keys()) {
       const members = alive.filter((p) => p.tribe === i)
       const eligible = (p, sex, upper) =>
         p.sex === sex && w.time - p.born >= 18 * YEAR && w.time - p.born < upper * YEAR

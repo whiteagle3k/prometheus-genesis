@@ -2,7 +2,7 @@ import { create, tick, DAY } from './world.js'
 import { hydrate } from './resources.js'
 
 // Bump for simulation changes. Terrain changes also require separate app storage.
-const version = 3
+const version = 7
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 
@@ -25,9 +25,16 @@ export class Timeline {
       {
         version,
         seed: world.origin,
-        size: world.tribes[0].size,
+        size: world.initialSize,
         rules: {
           founders: world.founders,
+          setup: world.setup,
+          field: !!world.field,
+          climate: !!world.climate,
+          audit: world.audit,
+          network: world.network,
+          extended: !!world.genetics,
+          mutation: world.genetics?.rate,
           magic: world.magic,
           swap: world.swap,
           equalCosts: world.equalCosts,
@@ -39,7 +46,10 @@ export class Timeline {
 
   static restore(snapshot, branchSeed) {
     const { replay, replayPoint, ...world } = structuredClone(snapshot)
-    if (branchSeed !== undefined) world.seed = branchSeed
+    if (branchSeed !== undefined) {
+      world.seed = branchSeed
+      if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d
+    }
     const compatible = branchSeed === undefined && replay?.version === version
     const history = new Timeline(world, compatible ? replay : undefined)
     if (compatible && replayPoint?.time > history.start && replayPoint.time < world.time) {

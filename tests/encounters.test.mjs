@@ -7,7 +7,7 @@ import { unload } from '../src/harvest.js'
 function setup(tribe = 1) {
   const w = create()
   const p = w.people[6],
-    q = w.people[tribe * 15 + 7],
+    q = w.people[tribe * w.initialSize + 7],
     c = w.tribes[0]
   for (const a of [p, q])
     Object.assign(a, {

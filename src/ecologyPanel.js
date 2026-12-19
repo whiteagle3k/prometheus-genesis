@@ -1,6 +1,6 @@
 import { species, month, monthNames, windowOf, YEAR } from './species.js'
 import { icon } from './icons.js'
-import { camps, dist } from './island.js'
+import { dist } from './island.js'
 
 const range = (min, max) => (min === max ? min : min + '–' + max)
 export function ecologyPanels(w, ui) {
@@ -56,6 +56,23 @@ export function ecologyPanels(w, ui) {
       return gauge(name + ' · ' + n + ' / ' + cap, cap ? (100 * n) / cap : 0, '#83cbb0')
     }
     return (
+      (w.field
+        ? sub('Field trial') +
+          gauge(
+            'Available soil nutrients',
+            (100 * w.groves.reduce((s, g) => s + g.soil, 0)) / w.field.initialSoil,
+            '#a4d793',
+          ) +
+          line('Nutrients from decay', w.field.decay.toFixed(1)) +
+          line('Nutrients used for growth', w.field.uptake.toFixed(1)) +
+          sub('Cumulative food demand') +
+          line('Travel', Math.round(w.field.travel / 62) + ' portions') +
+          line('Pregnancy', Math.round(w.field.pregnancy / 62) + ' portions') +
+          line('Feeding children', Math.round(w.field.feeding / 62) + ' portions') +
+          para(
+            'Food equivalents describe demand. Feeding transfers a child’s hunger to a caregiver. The soil budget tracks local regeneration and losses.',
+          )
+        : '') +
       sub('Accessible stocks on the island') +
       gaugeFor('Edible plants', w.groves) +
       gaugeFor('Fresh water', w.springs) +
@@ -81,9 +98,10 @@ export function ecologyPanels(w, ui) {
         'Water refills with runoff and rain. Winter stops plant growth and raises food needs. Daily checks use one portion per resident as a low-stock threshold.',
       ) +
       w.tribes
+        .filter((c) => c.size)
         .map((c) => {
           const nearby = w.groves.filter((g) => dist(c, g) <= 14)
-          const spring = w.springs.find((s) => s.x === c.spring.x && s.z === c.spring.z)
+          const spring = c.spring && w.springs.find((s) => s.x === c.spring.x && s.z === c.spring.z)
           return (
             sub(c.name) +
             pack([
@@ -92,7 +110,7 @@ export function ecologyPanels(w, ui) {
               ['Firewood', c.wood],
             ]) +
             gaugeFor('Local plants', nearby) +
-            gaugeFor('River water', [spring]) +
+            (spring ? gaugeFor('River water', [spring]) : line('Mapped fresh water', 'None')) +
             gaugeFor(
               'Trout near camp',
               w.fish.filter((r) => dist(c, r) <= 14),

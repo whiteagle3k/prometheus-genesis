@@ -34,7 +34,10 @@ function group(people) {
 }
 function record(year) {
   const live = w.people.filter((p) => !p.died)
-  assert.equal(live.length, 30 + w.counts.births - w.counts.deaths)
+  assert.equal(
+    live.length,
+    w.initialSize * w.tribes.filter((c) => c.parent == null).length + w.counts.births - w.counts.deaths,
+  )
   const animals = w.wildlife.map((s, i) => {
     const herd = w.animals.filter((a) => a.kind === i && !a.dead)
     assert.equal(herd.length, s.initial + s.born - s.hunted - s.lost)

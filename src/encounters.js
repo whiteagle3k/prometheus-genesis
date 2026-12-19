@@ -24,8 +24,11 @@ function record(w, p, q, type, text, log) {
   log(w, p, text, type)
 }
 export function feelings(p) {
-  p.anger = clamp((p.anger || 0) * 0.95 + (p.hunger > 75 || p.thirst > 80 ? 0.035 : 0))
-  p.fear = clamp((p.fear || 0) * 0.96)
+  p.anger = clamp(
+    (p.anger || 0) * (p.body ? 0.99 - 0.08 * p.genes.composure : 0.95) +
+      (p.hunger > 75 || p.thirst > 80 ? 0.035 : 0),
+  )
+  p.fear = clamp((p.fear || 0) * (p.body ? 0.99 - 0.06 * p.genes.composure : 0.96))
 }
 export function grievance(w, p, q) {
   const hurt = p.grudges?.[q.id]
@@ -88,7 +91,11 @@ export function encounter(w, p, q, log) {
     0.28 * (p.anger || 0) +
     0.26 * strain +
     (threat ? 0.65 : scarce ? 0.34 : contested ? 0.22 : border ? 0.13 : 0)
-  const fear = (p.fear || 0) + 0.4 * (1 - p.hp / 100) + 0.24 * (q.genes.strength - p.genes.strength)
+  const fear =
+    (p.fear || 0) +
+    0.4 * (1 - p.hp / 100) +
+    0.24 * ((q.body?.power ?? q.genes.strength) - (p.body?.power ?? p.genes.strength)) +
+    (p.body ? 0.16 * (p.genes.caution - 0.525) : 0)
   const aggression =
     pressure + 0.19 * p.mood.confidence + 0.18 * p.genes.strength - restraint - 0.32 * fear
   // Offer one real portion from the local camp. The guest can remember the encounter.
@@ -143,7 +150,7 @@ export function encounter(w, p, q, log) {
     rand(w) <
     clamp(
       0.5 +
-        0.32 * (p.genes.strength - q.genes.strength) +
+        0.32 * ((p.body?.power ?? p.genes.strength) - (q.body?.power ?? q.genes.strength)) +
         0.002 * (p.hp - q.hp) +
         0.2 * (p.skills.spear - q.skills.spear),
       0.15,
@@ -155,7 +162,7 @@ export function encounter(w, p, q, log) {
   injure(
     w,
     loser,
-    Math.round(9 + rand(w) * 33 + 13 * winner.genes.strength),
+    Math.round(9 + rand(w) * 33 + 13 * (winner.body?.power ?? winner.genes.strength)),
     'Clash with ' + winner.name,
     log,
   )
@@ -188,8 +195,11 @@ export function travel(w, p, c, atHome, log) {
       p.hunger = 0
       p.rations--
     }
-    const other = w.tribes[1 - p.tribe]
-    if (dist(p, other) < 8) {
+    const other = p.raiding
+      ? w.tribes[p.raidTarget]
+      : w.tribes.find((a) => a !== c && a.size && Math.abs(a.x - p.x) < 8 && dist(p, a) < 8)
+    if (other && other.size && dist(p, other) < 8) {
+      p.knownCamp = other.id
       p.sawCamp = true
       if (p.raiding && !p.load && dist(p, other) < 3) {
         if (!p.arrived) {
@@ -220,6 +230,7 @@ export function depart(w, p, c, goal, raid) {
   p.flask = 3
   p.trek = { x: goal.x, z: goal.z }
   p.arrived = null
+  p.raidTarget = raid ? goal.id : null
   p.raiding = raid
   p.untilTrek = w.time + 72
 }

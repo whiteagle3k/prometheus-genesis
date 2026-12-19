@@ -1,3 +1,4 @@
+import { earthHeight, isEarth, terrainFor } from './earth.js'
 export const clamp = (n, l = 0, h = 1) => Math.max(l, Math.min(n, h))
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 export function rand(s) {
@@ -54,17 +55,31 @@ function ford(X, Z) {
   return min(abs(Z - rows[0]), abs(Z - rows[1]), abs(Z - rows[2]))
 }
 
-function relief(X, Z, bank = false) {
+let geography = 'rivers'
+function relief(X, Z, bank = false, layout = geography) {
   const x = X / scale,
     z = Z / scale
   const t = Math.atan2(z, x)
-  const edge =
+  let edge =
     1 -
     hypot(x / 61, z / 44) +
     0.073 * sin(5 * t) +
     0.051 * cos(9 * t) +
     0.038 * sin(15 * t) +
     0.02 * sin(0.8 * x + 0.6 * z) * cos(0.6 * z)
+  // The headwaters and six founding sites remain accessible across layouts.
+  // Change shorelines, passes and side valleys outside the central river basin.
+  if (layout === 'inlets') {
+    edge = Math.min(
+      edge,
+      Math.hypot((x - 55) / 22, (z + 6) / 7) - 1,
+      Math.hypot((x + 55) / 21, (z - 9) / 6) - 1,
+      Math.hypot((x + 10) / 9, (z + 42) / 21) - 1,
+      Math.hypot((x - 8) / 7, (z - 46) / 17) - 1,
+    )
+  } else if (layout === 'ridge') {
+    edge += 0.06 * Math.sin(t * 2 + 0.4)
+  }
   const noise =
     sin(x * 0.27 + z * 0.12) * 0.54 +
     cos(z * 0.34 - x * 0.08) * 0.48 +
@@ -74,6 +89,14 @@ function relief(X, Z, bank = false) {
     const k = 1 - hypot(x - a, z - b) / r
     if (k > 0) mountain += h * k
   }
+  if (layout === 'ridge') {
+    const ridge = clamp((-z - 8) / 7)
+    mountain =
+      mountain * (1 + 0.65 * ridge) +
+      ridge *
+        Math.max(0, 11 - Math.abs(z + 21 + 4 * Math.sin(0.28 * x))) *
+        clamp((48 - Math.abs(x)) / 10)
+  } else if (layout === 'inlets') mountain *= 0.55
   let ground =
     min(edge * 16, 2.1 + noise + 1.1 * cos(0.1 * x) * sin(0.17 * z)) +
     clamp(edge * 4) * 1.25 * mountain * (1 + 0.16 * noise + 0.066 * sin(x * 2 + z))
@@ -91,34 +114,79 @@ function relief(X, Z, bank = false) {
   }
   return ground
 }
-export function height(x, z) {
-  return relief(x, z)
+export function height(x, z, layout = geography) {
+  if (isEarth(layout)) return earthHeight(terrainFor(layout), x, z)
+  return relief(x, z, false, layout)
 }
 
 const W = bounds.x * 2 + 1,
   H = bounds.z * 2 + 1
 const index = (x, z) => Math.round(x) + bounds.x + (Math.round(z) + bounds.z) * W
-const dry = new Uint8Array(W * H),
-  walk = new Uint8Array(W * H)
-const fresh = new Uint8Array(W * H)
+let dry, walk
+export let water
+const grids = new Map()
 const sides = [1, -1, W, -W]
 const steps = [...sides, W - 1, W + 1, 1 - W, -1 - W]
-for (let z = -bounds.z; z <= bounds.z; z++)
-  for (let x = -bounds.x; x <= bounds.x; x++) {
-    const i = index(x, z),
-      h = height(x, z)
-    dry[i] = h > 0.38 && h < 8
-    const inland = h <= 0.38 && relief(x, z, true)
-    fresh[i] = inland && h <= 0
-    walk[i] = dry[i] || (inland && ford(x, z) <= 1.45 && h >= -0.12)
-  }
+export function gridFor(layout = 'rivers') {
+  if (grids.has(layout)) return grids.get(layout)
+  const field = isEarth(layout) ? terrainFor(layout) : null
+  const dry = new Uint8Array(W * H),
+    walk = new Uint8Array(W * H),
+    fresh = new Uint8Array(W * H)
+  const cells = []
+  for (let z = -bounds.z; z <= bounds.z; z++)
+    for (let x = -bounds.x; x <= bounds.x; x++) {
+      const i = index(x, z),
+        h = height(x, z, layout)
+      // Keep an impassable rim so a route cannot wrap across rows.
+      if (field && (abs(x) === bounds.x || abs(z) === bounds.z)) continue
+      dry[i] = h > 0.38 && h < 8
+      if (field) {
+        fresh[i] = field.mask[i] >= 2
+        walk[i] = dry[i] || (field.mask[i] === 3 && h >= -0.12)
+      } else {
+        const inland = h <= 0.38 && relief(x, z, true, layout)
+        fresh[i] = inland && h <= 0
+        walk[i] = dry[i] || (inland && ford(x, z) <= 1.45 && h >= -0.12)
+      }
+      if (dry[i]) cells.push(i)
+    }
+  const water = cells.filter((i) => sides.some((d) => fresh[i + d])).map(pointAt)
+  const grid = { dry, walk, water, fresh, cells }
+  if (field && grids.size >= 7)
+    for (const key of grids.keys()) {
+      if (key !== geography && isEarth(key)) {
+        grids.delete(key)
+        break
+      }
+    }
+  grids.set(layout, grid)
+  return grid
+}
+export function activate(layout = 'rivers') {
+  if (walk && geography === layout) return
+  const grid = gridFor(layout)
+  geography = layout
+  ;({ dry, walk, water } = grid)
+}
+export function bankPath(layout, p, s) {
+  const grid = gridFor(layout)
+  const n = Math.ceil(dist(p, s) * 3)
+  for (let i = 1; i < n; i++)
+    if (!grid.walk[index(p.x + ((s.x - p.x) * i) / n, p.z + ((s.z - p.z) * i) / n)]) return false
+  return true
+}
+export function validCamp(layout, x, z) {
+  if (!Number.isInteger(x) || !Number.isInteger(z) || abs(x) > bounds.x - 6 || abs(z) > bounds.z - 6)
+    return false
+  const { dry } = gridFor(layout)
+  for (let a = -5; a <= 5; a++)
+    for (let b = -5; b <= 5; b++) if (a * a + b * b <= 27 && !dry[index(x + a, z + b)]) return false
+  return true
+}
 export const passable = (x, z) => abs(x) <= bounds.x && abs(z) <= bounds.z && !!walk[index(x, z)]
 export const land = (x, z) => passable(x, z) && !!dry[index(x, z)]
-export const water = []
-for (let z = -bounds.z; z <= bounds.z; z++)
-  for (let x = -bounds.x; x <= bounds.x; x++) {
-    if (land(x, z) && sides.some((d) => fresh[index(x, z) + d])) water.push({ x, z })
-  }
+activate()
 // A pool marker sits in the water next to its accessible fishing bank.
 export const basin = (x) => (x < -22 ? 0 : x > 28 ? 2 : 1)
 export function poolAt(bank) {
@@ -127,7 +195,7 @@ export function poolAt(bank) {
   for (let x = bank.x - 2; x <= bank.x + 2; x++)
     for (let z = bank.z - 2; z <= bank.z + 2; z++) {
       const h = height(x, z)
-      if (h < depth && fresh[index(x, z)]) {
+      if (h < depth && grids.get(geography).fresh[index(x, z)]) {
         pool = { x, z }
         depth = h
       }
@@ -141,6 +209,10 @@ export function spot(s, center = { x: 0, z: 0 }, r = bounds.x, minDist = 0) {
     const x = Math.round(center.x + cos(t) * d),
       z = Math.round(center.z + sin(t) * d)
     if (land(x, z)) return { x, z }
+  }
+  if (isEarth(geography) && !land(center.x, center.z)) {
+    const { cells } = grids.get(geography)
+    return pointAt(cells[Math.floor(rand(s) * cells.length)])
   }
   return { x: center.x, z: center.z }
 }
@@ -157,9 +229,9 @@ function connected(u, v, d) {
 
 // The shortest count of traversable grid edges is a lower bound on walking
 // distance. Measure it once per hearth, including all ford detours.
-const distances = new Map()
 export function returnSteps(p, c) {
   const key = index(c.x, c.z)
+  const distances = (grids.get(geography).distances ??= new Map())
   if (!distances.has(key)) {
     const map = new Uint16Array(W * H)
     map[key] = 1

@@ -1,4 +1,5 @@
 const paths = {
+  wizard: 'M3 20h18L15 9l-3 5-3-7-6 13ZM17 2v5M14.5 4.5h5',
   paw: 'M6 17c0-2 4-6 6-6s6 4 6 6q0 4-4 3l-2-.5-2 .5q-4 1-4-3ZM2 10a1.6 2.2 0 1 0 3.2 0A1.6 2.2 0 1 0 2 10M7 6a1.7 2.5 0 1 0 3.4 0A1.7 2.5 0 1 0 7 6M13.5 6a1.7 2.5 0 1 0 3.4 0A1.7 2.5 0 1 0 13.5 6M18.8 10a1.6 2.2 0 1 0 3.2 0A1.6 2.2 0 1 0 18.8 10',
   book: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1',
   people: 'M16 20v-1a6 6 0 0 0-12 0v1M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 5a4 4 0 0 1 0 7m1 3q4 1 4 5',
@@ -37,7 +38,7 @@ export function icon(name, n = 20) {
 }
 export const logo = `<svg width="54" height="55" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="28" cy="28" r="20" stroke-width=".8"/><path d="M28 0v10m0 36v10M0 28h8m40 0h8M10 10l5 5m26 26 5 5M10 46l5-5m26-26 5-5M6 38l14-20 8 12 7-10 15 18-22 8Z"/><path d="m16 34 5-6 7 10 8-11 5 7-13 6Z" fill="currentColor" stroke="none"/><circle cx="28" cy="17" r="3" fill="currentColor" stroke="none"/></svg>`
 export function face(p, years) {
-  const c = p.tribe ? '#55cebd' : '#ef9b4c',
+  const c = 'var(--c)',
     skin = ['#b97448', '#d49061', '#a45f3b', '#cf8352'][p.id % 4]
   return `<svg width="54" height="56" viewBox="0 0 60 60"><path fill="${c}" d="M4 55l5-13 20-6 21 6 6 13-27 5Z"/><path fill="#39241e" d="M10 43V15L24 3h15l11 15v25Z"/><path fill="${skin}" d="M14 17h32v18L31 48 14 35Z"/><path fill="#663321" opacity=".3" d="M30 19h16v16L30 48Z"/><path stroke="#2b1814" stroke-width="3" d="m18 25 7 1m9 0 7-1"/><path fill="#3c241b" d="M11 18 26 6l14 3 8 9-13-5-8 5Zm${p.sex || years < 18 ? '10 19 10 2 6-2' : '4 14 10 4 6-2 5 2 10-4-6 12-10 6-11-6Z'}"/><path fill="${c}" d="M10 15h40v5H10Z"/><path fill="#f3deb1" d="m30 12 5 5-5 6-5-6Z"/></svg>`
 }

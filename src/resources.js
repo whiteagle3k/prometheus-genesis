@@ -1,3 +1,8 @@
+import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
+import { zoneFor, abundance } from './scenarios.js'
+import { initialSites } from './settlements.js'
+import { layoutFor } from './earth.js'
+import { activate } from './island.js'
 import { predatorStep } from './predators.js'
 import {
   clamp,
@@ -42,7 +47,7 @@ export class Spring extends Resource {
     super(w, 'spring', pos, 110, 82)
   }
   daily(w) {
-    this.replenish([27, 15, 23, 17][season(w)] + (w.weather ? 36 : 0))
+    this.replenish(([27, 15, 23, 17][season(w)] + (w.weather ? 36 : 0)) * abundance(w))
   }
 }
 // A reach is a population, so individual parentage is not simulated.
@@ -117,6 +122,10 @@ export class Grove extends LivingResource {
   constructor(w, pos, kind, amount, parents = []) {
     super(w, 'grove', pos, 9, amount, parents, ['growth', 'hardiness'])
     this.kind = kind
+    if (w.field) {
+      this.soil = pos.soil ?? soilCapacity
+      if (!parents.length) w.field.initialSoil += this.soil
+    }
     this.mature = parents.length ? w.time + YEAR / 2 : 0
     this.rest = 0
   }
@@ -126,11 +135,17 @@ export class Grove extends LivingResource {
     return units
   }
   daily(w) {
+    if (w.field) addSoil(w, this, w.weather ? 0.24 : 0.12, 'weathering')
     if (w.time < this.mature || w.time < this.rest) return
-    const yieldRate = [0.74, 1.43, 1.72, 0][season(w)] * (w.harvest ?? 1)
+    const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1)
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
-    if (!yieldRate) this.amount = Math.max(0, this.amount - 0.24)
-    this.replenish(yieldRate * moisture * (0.65 + 0.7 * this.genes.growth))
+    if (!yieldRate) {
+      if (w.field) addSoil(w, this, Math.min(this.amount, 0.24) * 0.1, 'decay')
+      this.amount = Math.max(0, this.amount - 0.24)
+    }
+    const potential = yieldRate * moisture * (0.65 + 0.7 * this.genes.growth)
+    if (w.field) growFromSoil(w, this, potential)
+    else this.replenish(potential)
   }
 }
 export class Animal extends LivingResource {
@@ -143,6 +158,8 @@ export class Animal extends LivingResource {
     this.condition = 1
     this.cooldown = 0
     this.nextHeat = 0
+    this.dest = this.path = this.pursuit = this.mate = this.pregnancy = this.waterhole = null
+    this.flee = this.fedUntil = this.attempt = this.litters = 0
     if (!parents.length)
       this.born -= Math.round(YEAR * (this.maturity / YEAR + rand(w) * this.profile.life * 0.34))
     this.end = this.born + Math.round(this.profile.life * YEAR * (0.73 + 0.33 * rand(w)))
@@ -260,6 +277,7 @@ const collections = {
 }
 const restored = new WeakSet()
 export function hydrate(w) {
+  activate(layoutFor(w.setup))
   if (restored.has(w)) return w
   if (w.ecologyVersion == null) {
     // Upgrade a v1 world in place once. Preserve old stores and never recreate extinct herds.
@@ -267,7 +285,10 @@ export function hydrate(w) {
     w.ecologyVersion = 2
     w.lastResource = 0
     w.groves = w.groves.map((g) => new Grove(w, g, g.kind, g.amount))
-    w.springs = w.tribes.map((c) => new Spring(w, c.spring))
+    const banks = (w.network && !w.setup?.sites ? initialSites : w.tribes).map((c) => c.spring)
+    w.springs = banks
+      .filter((p, i) => p && banks.findIndex((b) => b && b.x === p.x && b.z === p.z) === i)
+      .map((p) => new Spring(w, p))
     for (const pos of water)
       if (w.springs.every((s) => dist(s, pos) > 12)) w.springs.push(new Spring(w, pos))
     w.fish = w.springs.map((s) => new TroutReach(w, s))
@@ -281,16 +302,27 @@ export function hydrate(w) {
     for (const [kind, s] of species.entries()) {
       if (legacy && kind < 8) continue
       let anchor
-      for (let i = 0; i < s.start; i++) {
+      for (
+        let i = 0;
+        i < (abundance(w) === 1 ? s.start : Math.max(2, Math.round((s.start * abundance(w)) / 2) * 2));
+        i++
+      ) {
         if (i % 4 === 0) {
+          let attempts = 0
           do {
             const bank = w.springs[Math.floor(rand(w) * w.springs.length)]
-            anchor = i % 8 === 0 && kind !== 4 ? spot(w, bank, 8) : spot(w)
-          } while (w.tribes.some((c) => dist(c, anchor) < 17))
+            anchor = bank && i % 8 === 0 && kind !== 4 ? spot(w, bank, 8) : spot(w)
+          } while (
+            (w.setup?.geo !== 'earth' || ++attempts < 40) &&
+            w.tribes.some((c) => dist(c, anchor) < 17)
+          )
         }
         w.animals.push(new Animal(w, spot(w, anchor, 7), kind, [], i % 2))
       }
     }
+    if (abundance(w) !== 1)
+      for (const r of [...w.fish, ...w.springs])
+        r.amount = clamp(r.amount * abundance(w), 0, r.capacity)
     separate(w, 10)
     w.wildlife = species.map((s, k) => ({
       initial: w.animals.filter((a) => a.kind === k).length,
@@ -572,5 +604,8 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   }
   w.animals = w.animals.filter((a) => !a.dead).concat(births)
   separate(w, 1)
-  w.carcasses = w.carcasses.filter((a) => a.available && a.expires > w.time)
+  w.carcasses = w.carcasses.filter((a) => {
+    if (w.field && a.expires <= w.time) decay(w, a, a.available)
+    return a.available && a.expires > w.time
+  })
 }

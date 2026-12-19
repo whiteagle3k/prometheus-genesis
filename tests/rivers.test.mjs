@@ -16,7 +16,7 @@ import { create, tick, YEAR } from '../src/world.js'
 import { grow, hydrate, TroutReach } from '../src/resources.js'
 import { fish, unload } from '../src/harvest.js'
 
-test('Both camps have a dry direct path to fresh water on different rivers', () => {
+test('All six camps have dry direct paths to fresh water across three rivers', () => {
   let cells = 0
   for (let x = -bounds.x; x <= bounds.x; x++)
     for (let z = -bounds.z; z <= bounds.z; z++) if (land(x, z)) cells++

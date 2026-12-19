@@ -12,7 +12,7 @@ test('Default island cannot charge or activate minerals. Exchanging labels at eq
   assert.equal(a.magic, false)
   assert.deepEqual(a.deposits, [])
   assert.equal(discharge(a, 0, 2), false)
-  assert.equal(a.tribes[0].name, b.tribes[1].name)
+  assert.equal(a.tribes[0].ancestry, b.tribes[1].ancestry)
   for (let i = 0; i < 200; i++) {
     tick(a)
     tick(b)

@@ -5,7 +5,7 @@ import { Carcass } from './resources.js'
 export function injure(w, p, damage, cause, log) {
   p.hp -= damage
   p.energy = Math.max(0, p.energy - damage * 0.45)
-  p.wound = w.time + Math.round(1.7 * damage)
+  p.wound = w.time + Math.round((p.body ? 2.2 - p.genes.healing : 1.7) * damage)
   w.tribes[p.tribe].ledger.injuries++
   remember(w, p, cause, -0.48)
   log(w, p, p.name + ' · ' + cause.toLowerCase(), 'injury')
@@ -34,7 +34,8 @@ export function collect(w, p, target, log) {
   const danger =
     (water ? 0.006 : wood ? 0.012 : meat ? 0.009 : 0.004) *
     (w.weather ? 2 : 1) *
-    (1 - 0.55 * p.genes.dexterity)
+    (1 - 0.55 * p.genes.dexterity) *
+    (p.body ? 1.25 - 0.5 * p.genes.balance : 1)
   if (rand(w) < danger) {
     injure(
       w,
@@ -56,7 +57,7 @@ export function collect(w, p, target, log) {
     : wood
       ? 5
       : meat
-        ? 5 + Math.floor(4 * p.genes.strength)
+        ? 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
         : 3 + Math.floor(3 * p.skills.gather)
   p.load = p.action === 'forage' ? target.harvest(w, limit) : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
@@ -87,7 +88,11 @@ export function fish(w, p, reach, log) {
     injure(w, p, 10, 'Slip while fishing', log)
     return
   }
-  const skill = 0.18 + 0.35 * p.skills.spear + 0.28 * p.genes.dexterity
+  const skill =
+    0.18 +
+    0.35 * p.skills.spear +
+    0.28 * p.genes.dexterity +
+    (p.body ? 0.16 * (p.genes.aim - 0.525) : 0)
   const chance = skill * Math.sqrt(reach.available / reach.capacity) * (w.weather ? 0.7 : 1)
   if (rand(w) >= chance || !reach.take(1)) return
   l.caught++
@@ -124,7 +129,13 @@ export function hunt(w, p, target, alive, log) {
   const shared =
     party.filter((q) => q.words.prey && q.words.prey.form === p.words.prey?.form).length >= 2
   const mean = (key) => party.reduce((sum, q) => sum + key(q), 0) / party.length
-  const skill = mean((q) => q.skills.spear * 0.43 + q.genes.strength * 0.19 + q.energy * 0.002)
+  const skill = mean(
+    (q) =>
+      q.skills.spear * 0.43 +
+      (q.body?.power ?? q.genes.strength) * 0.19 +
+      (q.body ? 0.22 * (q.body.power - 0.525) + 0.22 * (q.genes.aim - 0.525) : 0) +
+      q.energy * 0.002,
+  )
   const chance = clamp(
     0.05 +
       skill +

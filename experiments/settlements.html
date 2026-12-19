@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis · Six hearths</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#eac48b;--m:#9eb8b9;--teal:#7edac7;--line:#30434a}
+body{margin:0 auto;padding:32px 5vw 48px;max-width:1390px;background:radial-gradient(ellipse at 30% 2%,#183337 0%,transparent 55%),#091720;color:#f7efdf;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+header,.row,.links,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:var(--teal);text-underline-offset:4px}
+small,.kicker,h2{font:600 11px/1.5 system-ui;letter-spacing:1.75px;text-transform:uppercase;color:var(--a)}
+h1{font:normal clamp(40px,6vw,72px)/1.07 Georgia;margin:12px 0 0}
+h2{margin:0 0 6px}
+p{margin:8px 0 18px;color:var(--m);max-width:80ch}
+button,select{background:#10242e;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:inherit;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}
+nav{justify-content:flex-start;gap:6px}
+#date{font:normal 30px Georgia;color:var(--a)}
+section{border:1px solid var(--line);background:#10212acc;border-radius:16px;padding:20px;min-width:0}
+main,.stats,.lower{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}
+.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}
+.stats b{display:block;color:#fffbef;font:normal clamp(24px,3vw,37px) Georgia}
+.stats div{border-left:2px solid #415961;padding-left:16px;color:var(--m);font-size:13px}
+#plot,#map{width:100%;display:block}
+#plot{height:142px;cursor:crosshair}
+#map{aspect-ratio:280/200}
+input{width:100%;margin:12px 0 0;accent-color:var(--a);cursor:pointer}
+#limits,.muted,footer{font-size:13px;color:var(--m)}
+#maplabel{font-size:13px;margin:0}
+#sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:300px;overflow:auto;margin-top:12px}
+#sites button{display:flex;align-items:center;text-align:left;gap:9px;padding:7px 10px}
+#sites b{margin-left:auto}
+#sites button.selected{border-color:var(--a);background:#24373e}
+i{border-radius:50%;display:inline-block;width:10px;height:10px;margin-right:6px;flex-shrink:0}
+#detail{border-top:1px solid var(--line);margin:15px 0 0;padding-top:12px;color:#e3e1d6}
+.bar{height:8px;border-radius:9px;background:#233b43;margin:6px 0 12px;overflow:hidden}
+.bar div{height:100%}
+strong{font-weight:600}
+#origins,#ledger{margin-top:16px}
+#ledger div{border-bottom:1px solid var(--line);padding:7px 0}
+footer{margin-top:24px;line-height:1.75}
+.links{justify-content:flex-start;gap:16px}
+@media(max-width:780px){main,.lower{grid-template-columns:1fr}body{padding:20px 12px}section{padding:14px}.stats{grid-template-columns:1fr 1fr}button,select{font-size:13px}#sites button{gap:4px}.stats div{padding-left:10px}#map{max-height:330px;object-fit:contain}}
+#inheritance{margin-top:16px}
+#inheritance p{max-width:90ch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--m);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td button{font-size:14px;padding:2px 0;background:none;color:var(--teal);border:0}
+#traits{overflow:auto;max-height:430px}
+thead{position:sticky;top:0;background:#152b34}
+</style>
+<header><div class="kicker">Genesis &nbsp; / &nbsp; Island field notes</div><div class="links"><a href="../../Genesis.html">Open simulation</a><a href="README.md">Methods</a></div></header>
+<h1>Six hearths</h1>
+<p id="intro"></p>
+<section>
+<div class="row"><div id="date"></div><nav id="jump"></nav><select id="metric" aria-label="Chart metric"><option value="0">People alive</option><option value="1">Occupied camps</option><option value="5">Mixed pedigrees</option><option value="6">Neanderthal share (%)</option><option value="19">Land animals</option></select></div>
+<div class="stats" id="stats"></div>
+<canvas id="plot" aria-label="Annual history. Use the slider to inspect any anniversary."></canvas>
+<input type="range" min="0" step="1" id="seek" aria-label="Elapsed years">
+<div class="row" id="limits"></div>
+</section>
+<main><section><h2>Island survey</h2>
+<canvas id="map" width="1120" height="800" aria-label="Size and location of each occupied camp"></canvas>
+<p id="maplabel">North is up. Circle area scales with population. Select a camp in the census to locate it.</p>
+</section>
+<section><h2>Camp census</h2><div class="muted" id="changes"></div><div id="sites"></div><p id="detail"></p></section></main>
+<div class="lower">
+<section><h2>Founding groups</h2><p class="muted">Each child receives half of each parent’s pedigree contribution. Estimates follow descendants across camp boundaries. They do not measure genetic sequences.</p><div id="origins"></div></section>
+<section><h2>Island ledger</h2><div class="muted">Cumulative events through the selected year</div><div id="ledger"></div></section>
+</div>
+<section id="inheritance">
+<h2>Inheritance and reproduction</h2>
+<p id="heredity"></p>
+<div id="body" class="stats"></div>
+<p class="muted" id="compare"></p>
+<div id="traits"></div>
+</section>
+<footer><div class="links"><a href="annual.csv">Annual census</a><a href="moves.csv">Movements</a><a href="lineage.csv">Pedigrees</a><a href="camps.csv">Camps</a><a href="traits.csv">Trait comparisons</a><a id="mutations" href="mutations.csv">Mutation log</a><a href="summary.json">Run summary</a></div>
+<p>Year 0 is the initial state. Each later observation covers one more 48-day model year. A mixed pedigree includes ancestors from both populations at any depth. Origin labels refer to the first residents. A single scenario gives no historical odds of survival.</p></footer>
+<script>
+const {rows,camps,summary,map,year,species,ancestry}=/*DATA*/null
+const $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US'), pct=n=>n==null?'—':(100*n).toFixed(2)+'%'
+$('intro').before(Object.assign(document.createElement('a'),{href:summary.traits===6?'../settlements/index.html':'../settlements-six/index.html',textContent:summary.traits===6?'Compare with 26 traits →':'Compare with six traits →'}))
+const end=rows.length-1, slider=$('seek'), chart=$('plot'), ctx=$('map').getContext('2d')
+let selected=null, tick=end
+$('intro').textContent='72 people in six camps · '+num(end)+' years · Seed '+summary.seed+' · '+summary.traits+' traits · No immigration, restocking or magic'
+$('limits').innerHTML='<span>Start</span><span>'+num(end)+' years</span>'
+slider.max=end
+$('mutations').hidden=!summary.mutationRate
+$('heredity').textContent=summary.traits===6?'Baseline model. Each child inherits the parental mean plus a random change of up to 12 points per trait.':'Each trait averages four inherited pairs. Each copied value has an experimental '+(summary.mutationRate*100)+'% chance of mutation. Select any trait to chart its mean across the living population.'
+$('compare').textContent='The first two columns follow the selected year. Lifetime outcomes use the entire run for people born in the first '+summary.cohortYears+' years. Low and high refer to the bottom and top quarters within each sex and 25-year birth cohort. A difference can also reflect shared environments, chance or correlated traits.'
+const addMetric=(value,text)=>$('metric').add(new Option(text,value))
+if(summary.traits>6){
+ addMetric(21,'Adult height (cm)');addMetric(22,'Adult mass (kg)');addMetric(20,'New mutations to date')
+}
+summary.comparisons.forEach(([label],i)=>addMetric(100+i,label+' (mean score)'))
+const terrain=document.createElement('canvas')
+terrain.width=1120;terrain.height=800
+const brush=terrain.getContext('2d')
+brush.fillStyle='#0a2230';brush.fillRect(0,0,1120,800)
+for(let i=1;i<map.length;i++){
+  brush.fillStyle=['','#99986f','#506855','#405c4c','#64705d','#899181'][i]
+  const points=map[i]||[]
+  for(let j=0;j<points.length;j+=3)brush.fillRect(4*(points[j]+140),4*(points[j+1]+100),4*points[j+2],4)
+}
+function graph(){
+ const metric=Number($('metric').value),v=rows.map(r=>metric>=100?r[23][metric-100]*100:metric===19?r[19].reduce((a,b)=>a+b,0):metric===6?100*r[6]:r[metric])
+ const max=Math.max(1,...v),w=chart.width=Math.max(10,chart.clientWidth*2),h=chart.height=284,g=chart.getContext('2d')
+ const x=i=>i*w/end,y=i=>h-12-v[i]*(h-60)/max
+ g.strokeStyle='#ffffff18'
+ for(let i=0;i<4;i++){const dy=h-12-i*(h-60)/3;g.beginPath();g.moveTo(0,dy);g.lineTo(w,dy);g.stroke()}
+ g.beginPath();for(let i=0;i<v.length;i++)g.lineTo(x(i),y(i))
+ g.strokeStyle='#81d8c6';g.lineWidth=2;g.stroke()
+ g.lineTo(w,h);g.lineTo(0,h);g.closePath();g.fillStyle='#81d8c61c';g.fill()
+ g.strokeStyle='#ecc282';g.beginPath();g.moveTo(x(tick),40);g.lineTo(x(tick),h);g.stroke()
+ g.fillStyle='#ffdc9b';g.beginPath();g.arc(x(tick),y(tick),6,0,7);g.fill()
+ g.font='24px system-ui';g.textAlign=tick>end/2?'right':'left'
+ g.fillText($('metric').selectedOptions[0].text+'   '+(v[tick]==null?'—':num(Number(v[tick].toFixed(2)))),x(tick)+(tick>end/2?-6:6),28)
+}
+function draw(){
+ const r=rows[tick]
+ slider.value=tick
+ $('date').textContent='Year '+num(tick)
+ $('stats').innerHTML=[[num(r[0]),'People alive'],[r[1],'Occupied camps'],[num(r[5]),'Mixed pedigrees'],[pct(r[6]),'Neanderthal share']].map(([value,label])=>'<div><b>'+value+'</b>'+label+'</div>').join('')
+ const ids=r[18].map((n,i)=>i).filter(i=>r[18][i]>0).sort((a,b)=>r[18][b]-r[18][a])
+ if(!ids.includes(selected))selected=ids[0]
+ ctx.drawImage(terrain,0,0)
+ ctx.save();ctx.translate(560,400);ctx.scale(4,4)
+ for(const i of ids){
+  const c=camps[i],radius=1.1*Math.sqrt(r[18][i])
+  ctx.fillStyle=c.color;ctx.strokeStyle='#10212a';ctx.lineWidth=.85
+  ctx.beginPath();ctx.arc(c.x,c.z,radius,0,7);ctx.fill();ctx.stroke()
+  if(selected===i){ctx.strokeStyle='#fff9de';ctx.lineWidth=1;ctx.beginPath();ctx.arc(c.x,c.z,radius+2,0,7);ctx.stroke()}
+ }
+ const c=camps[selected]
+ if(c){ctx.font='600 8px system-ui';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='#0a2230';ctx.fillStyle='#fff9de';const y=c.z-6-1.1*Math.sqrt(r[18][selected]);ctx.strokeText(c.name,c.x,y);ctx.fillText(c.name,c.x,y)}
+ ctx.restore()
+ $('changes').textContent=r[2]+' new camps · '+r[3]+' abandoned · '+num(r[4])+' individual moves'
+ $('sites').innerHTML=ids.map(i=>'<button data-camp="'+i+'" class="'+(selected===i?'selected':'')+'"><i style="background:'+camps[i].color+'"></i>'+camps[i].name+'<b>'+r[18][i]+'</b></button>').join('')
+ $('detail').textContent=c?c.name+' · '+(c.parent==null?'Initial '+(ancestry[selected]?'Neanderthal':'Homo sapiens')+' camp':'Founded by people from '+camps[c.parent].name+' after '+((c.founded-8)/year).toFixed(1)+' years'):'The island is uninhabited.'
+ $('origins').innerHTML=r[17].map((n,i)=>'<div class="row"><span><i style="background:'+camps[i].color+'"></i>'+camps[i].name+' · '+(ancestry[i]?'Neanderthal':'Homo sapiens')+'</span><strong>'+pct(n)+'</strong></div><div class="bar"><div style="background:'+camps[i].color+';width:'+n*100+'%"></div></div>').join('')
+ $('ledger').innerHTML=[['Births',r[7]],['Deaths',r[8]],['Intercamp encounters',r[9]],['Offers of aid',r[10]],['Attacks between camps',r[11]],['Attacks within camps',r[12]],['Successful raids',r[13]],['Deepest living generation',r[16]],['Land species remaining',r[19].filter(Boolean).length+' of '+species.length]].map(([label,n])=>'<div class="row"><span>'+label+'</span><strong>'+num(n)+'</strong></div>').join('')
+ const score=n=>n==null?'—':(100*n).toFixed(2)
+ $('body').innerHTML=summary.traits===6?'':[[num(r[20]),'New mutations to date'],[r[21]?r[21].toFixed(1)+' cm':'—','Adult mean height'],[r[22]?r[22].toFixed(1)+' kg':'—','Adult mean mass'],[num(r[16]),'Deepest generation']].map(([value,label])=>'<div><b>'+value+'</b>'+label+'</div>').join('')
+ const val=n=>n==null?'—':n.toFixed(3)
+ $('traits').innerHTML='<table><thead><tr><th>Trait</th><th>Mean now</th><th>Shift since start</th><th>Children · low</th><th>Children · high</th><th>Age 16 · low</th><th>Age 16 · high</th></tr></thead><tbody>'+summary.comparisons.map(([label,n,lo,hi,a,b],i)=>{
+    const v=r[23][i],d=v-rows[0][23][i]
+    return '<tr><td><button data-metric="'+(100+i)+'">'+label+'</button></td><td>'+score(v)+'</td><td>'+(v==null?'—':(d>0?'+':'')+score(d))+'</td><td>'+val(lo)+'</td><td>'+val(hi)+'</td><td>'+val(a)+'</td><td>'+val(b)+'</td></tr>'
+ }).join('')+'</tbody></table>'
+ graph()
+}
+function seek(t){tick=Math.max(0,Math.min(end,Math.round(t)));draw()}
+for(const n of [...new Set([0,3,10,100,1000,end])].filter(n=>n<=end)){
+ const b=document.createElement('button');b.textContent=n===0?'Start':num(n);b.onclick=()=>seek(n);$('jump').append(b)
+}
+$('sites').onclick=e=>{const b=e.target.closest('button');if(b){selected=Number(b.dataset.camp);draw()}}
+$('traits').onclick=e=>{const b=e.target.closest('button');if(b){$('metric').value=b.dataset.metric;graph();$('metric').scrollIntoView({block:'center'})}}
+slider.oninput=()=>seek(slider.valueAsNumber)
+chart.onclick=e=>seek(e.offsetX*end/chart.clientWidth)
+$('metric').onchange=graph
+window.onresize=graph
+draw()
+</script></html>

@@ -1,22 +1,40 @@
 # Genesis
 
-A small, observable world with two groups of hunter-gatherers. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
+Six bands of hunter-gatherers share a river island. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
 
-[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md) · [Archived five millennia](docs/evolution/index.html) · [Archived first prototype](docs/experiment.md)
+[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md) · [Archived five millennia](docs/evolution/index.html) · [Archived first prototype](docs/experiment.md)
 
-![An island with two camps, three rivers and forested slopes](docs/island.jpg)
+![An island with six camps, three rivers and forested slopes](docs/island.jpg)
+
+## Set up a world
+
+![World setup with a terrain preview and six camps](docs/wizard.jpg)
+
+The setup wizard opens on the first visit. Use **Quick start** for the displayed configuration or **Choose camps → Review** to customize it. Open the mountain button or **World snapshots → New world wizard** later. The current simulation stops while you edit. Cancelling leaves it unchanged. Starting replaces the autosave, so keep important worlds in manual slots.
+
+**Random** immediately launches a river location with two to six groups of 10–15 people, both founding populations and a random resource level. Reopen setup to edit that exact start. **Return to previous world** restores the world from just before the most recent random launch while the page remains open.
+
+**Earth** opens a rotating globe. Center the view, choose the width and use **View terrain**. In **Camps**, select a group and tap the map, or type the desired coordinates and press **Place**. The map uses modern coastlines, major waterways and approximate elevation. Read [Earth data and model limits](docs/earth.md) before interpreting the results.
+
+![Choosing a region on Earth](docs/earth.jpg)
+
+1. **Island** offers Three rivers, High range and Deep inlets. The preview samples the terrain used for 3D rendering and travel. All three profiles retain the same six riverbank starting locations. The seed affects the inhabitants, resources and events. It does not redraw the coastline.
+2. **Latitude** selects an illustrative tropical, temperate or subarctic seasonal cycle. Each controls rainfall, water demand, plant growth, spoilage, cold exposure and winter food demand. These are presets, with approximate latitude labels. Day length and the species roster remain fixed. A tropical scenario with northern animals is an ecological experiment.
+3. **Resource abundance** scales plant patch and deadwood counts, initial wildlife and fish stocks and the rate at which drinking water refills. Stocks remain finite and subject to capacity limits. Starting camp provisions still scale with residents.
+4. **Camps** allows one to six starting groups of 4–30 people each. Choose either population for each group. The defaults are three camps per population and 12 people per camp. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
+5. **Launch** sets the seed and rules. Pick Standard island to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
 
 ## First observation
 
 Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, API key or internet connection is needed. The world runs while the tab is active.
 
-1. Choose **Homo sapiens** or **Neanderthals** on the island. Select a person from the list to follow them. Look at **Memory** and **Kinship** alongside their needs.
+1. Choose any camp banner. **Flint**, **Pine** and **Reed** start with Homo sapiens. **Cedar**, **Lake** and **Heron** start with Neanderthals. Select a person from the list to follow them. Open **Vitals** for height, mass, food demand and hunting strength. Check **Traits** for inherited scores and new mutations. **Kinship** shows parents, children and changes of camp. **Memory** shows up to three candidates from the last scored decision.
 2. Run at **25×** to follow a day or **1000×** to explore generations. Press **Space** to pause and **→** to advance one hour. The fastest rates depend on the machine. At **1×** an hour lasts three seconds. The year has 48 simulated days in four equal seasons.
 3. Return with **Esc**. Select a camp and open **Culture** to compare signals and techniques. The book opens the chronicle. **Milestones** preserves first occurrences by group even after recent events roll off.
 4. Save a snapshot, observe an outcome, then branch from the same snapshot. **Load** preserves the random sequence. **Branch** changes future random draws while retaining the past. Manual snapshots stay in their slots. The active world replaces the autosave.
-
 5. Use the paw button to follow a wild animal and check stock levels, hunting attempts, injuries and spoilage. Open **Chronicle → Encounters** to pause automatically when one group attacks a member of the other. Enable **Pause on predator pursuit** to follow a targeted person. See [the observation guide](docs/ecology.md).
-6. Choose **Population → Regional history** or the layers button to compare 5,000 years of migration scenarios. The regional panel has a separate time scale and population. It does not change the local world.
+6. Open **Population → Settlement history** to see a group leave its camp or a visitor join a new one. Use the rewind button to review the previous hour. Each new camp has its own name, members, fire and stockpile.
+7. Choose **Population → Regional history** or the layers button to compare 5,000 years of migration scenarios. The regional panel has a separate time scale and population. It does not change the local world.
 
 Scroll or pinch to zoom. Drag to pan. Double-click terrain to approach it. Right-drag or Shift-drag to orbit. While following a person, ordinary dragging also orbits. The compass resets north.
 
@@ -38,7 +56,7 @@ After a fast run, open **Chronicle** and press the clock beside a dated event. T
 
 Replay pauses on reaching the latest hour. Press play again to simulate new events. Reviewing the past keeps the latest state intact, including on autosave and reload. An explicit manual save or JSON export captures the hour on screen. To try a different outcome, save the latest state in a separate manual slot, save the earlier hour, then choose **Branch** on that earlier slot.
 
-New islands can rewind to their first hour. A branch begins its own timeline at the fork. This version keeps a separate browser save area for the new terrain and rules. Existing slots are left untouched. Use the original build at its original path to access earlier saves. The simulation restores checkpoints and recomputes intervening decisions using the same random sequence. Older checkpoints are thinned to limit memory use. A long jump, especially after reloading the page, can take time. Change the slider or choose **Latest** to interrupt it. The model resolves individual hours. Camera movements and cosmetic animation are independent of replay.
+New islands can rewind to their first hour. A branch begins its own timeline at the fork. This version keeps a separate browser save area for the new terrain and rules. Existing slots are left untouched. Use the earlier build at its original path to access earlier saves. The simulation restores checkpoints and recomputes intervening decisions using the same random sequence. Older checkpoints are thinned to limit memory use. A long jump, especially after reloading the page, can take time. Change the slider or choose **Latest** to interrupt it. The model resolves individual hours. Camera movements and cosmetic animation are independent of replay.
 
 ### Local data
 
@@ -46,6 +64,7 @@ The browser stores one autosave and three manual snapshots. IndexedDB holds manu
 
 ## What the simulation models
 
+- Six camps of 12 people share a closed island. An explorer can discover a new clearing. Under pressure, a group can move with supplies to a known site near fresh water. Visitors can join other camps after repeated contact. Children keep their ancestry when the family moves. [Review the experiment](docs/settlements/README.md).
 - Each person has their own physiology, mood, small episodic memory, bonds, learned skills and observations. A local utility function scores available actions with persistence and seeded variation. Hunger, danger, illness and confidence affect decisions. The groups use the same rules and starting trait distributions.
 - Hunting, spearfishing, foraging, shared supplies, care, limited knowledge of food patches, discovery, childbirth, inheritance and death interact with weather and seasons. Food spoils and plant growth stops in winter. Animals move, reproduce and face predation. The scene uses a stylized scale. Camera distance has no effect on the simulation.
 - Ten terrestrial species breed through local encounters, seasonal mating, pregnancy and dependent young. Finite resources include harvestable plants, fresh water, trout, fuel and carcasses. See [species references, model limits and results](docs/ecology.md).
@@ -56,11 +75,11 @@ The browser stores one autosave and three manual snapshots. IndexedDB holds manu
 
 ## Evidence and assumptions
 
-The island uses a simplified Late Pleistocene tool set. The separate European demographic experiment focuses on **45,000–40,000 years ago**. The [Smithsonian overview of Middle Stone Age tools](https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools) describes the range of toolkits, and its [Neanderthal profile](https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis) discusses fire, shelter, plant foods and spear hunting. The two labels identify populations on a fictional island. No particular archaeological site is reconstructed.
+The island uses a simplified Late Pleistocene tool set. The separate European demographic experiment focuses on **45,000–40,000 years ago**. The [Smithsonian overview of Middle Stone Age tools](https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools) describes the range of toolkits, and its [Neanderthal profile](https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis) discusses fire, shelter, plant foods and spear hunting. The two labels identify founder groups on the chosen terrain. No particular archaeological site is reconstructed.
 
-The starting size of 15 is a scenario choice motivated by [evidence from Chagyrskaya Cave](https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x). A single community cannot establish a universal band size. [Ethnographic work on sharing and mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/) informs questions about local cooperation. Present-day groups have their own histories. Their practices cannot be directly projected onto the Paleolithic.
+The starting size of 12 is a scenario choice motivated by [evidence from Chagyrskaya Cave](https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x). A single community cannot establish a universal band size. [Ethnographic work on sharing and mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/) informs questions about local cooperation. Present-day groups have their own histories. Their practices cannot be directly projected onto the Paleolithic.
 
-[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. The two camps have fixed locations, simplified kinship and shared access to stores. Long-term population growth slows according to a programmed density penalty. The model has no calibration against historical census data. Numerical results describe this implementation only.
+[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. Settlements occupy fixed clearings, with simplified kinship and local access to stores. New bands can split off and reuse deserted sites. The [26-trait inheritance experiment](docs/inheritance.md) includes illustrative growth curves and mutation rates. Long-term population growth slows according to a programmed density penalty. The model has no calibration against historical census data. Numerical results describe this implementation only.
 
 ## Development
 
@@ -76,7 +95,7 @@ npm run test:browser
 node run.mjs 10 731
 ```
 
-Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default.
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate). An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
 
 From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
 

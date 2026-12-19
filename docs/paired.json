@@ -1,0 +1,142 @@
+{
+  "years": 50,
+  "reports": [
+    {
+      "seed": 731,
+      "control": {
+        "population": 169,
+        "peak": 170,
+        "mean": 124.19833333333409,
+        "occupied": 12,
+        "births": 172,
+        "deaths": 75,
+        "severeHungerDays": 530,
+        "campDays": 24145,
+        "plants": 270670,
+        "fish": 11098,
+        "meat": 3062,
+        "species": 5,
+        "costs": null
+      },
+      "field": {
+        "population": 183,
+        "peak": 184,
+        "mean": 125.26958333333341,
+        "occupied": 12,
+        "births": 174,
+        "deaths": 63,
+        "severeHungerDays": 1119,
+        "campDays": 23891,
+        "plants": 297075,
+        "fish": 11206,
+        "meat": 2836,
+        "species": 1,
+        "costs": {
+          "travel": 891948.4016113589,
+          "pregnancy": 33367.498749999715,
+          "feeding": 801793.8146643296,
+          "initialSoil": 8160,
+          "weathering": 133945.38547774352,
+          "decay": 5082.503889131124,
+          "uptake": 139270.95433370856
+        }
+      }
+    },
+    {
+      "seed": 331,
+      "control": {
+        "population": 170,
+        "peak": 170,
+        "mean": 119.94833333333325,
+        "occupied": 12,
+        "births": 165,
+        "deaths": 67,
+        "severeHungerDays": 521,
+        "campDays": 25232,
+        "plants": 262640,
+        "fish": 12162,
+        "meat": 4619,
+        "species": 6,
+        "costs": null
+      },
+      "field": {
+        "population": 108,
+        "peak": 108,
+        "mean": 97.18458333333311,
+        "occupied": 10,
+        "births": 120,
+        "deaths": 84,
+        "severeHungerDays": 1415,
+        "campDays": 22022,
+        "plants": 221740,
+        "fish": 10672,
+        "meat": 6338,
+        "species": 8,
+        "costs": {
+          "travel": 705972.2405339763,
+          "pregnancy": 22585.963437499922,
+          "feeding": 567042.5748764605,
+          "initialSoil": 8160,
+          "weathering": 182154.50834826342,
+          "decay": 4547.436101666546,
+          "uptake": 187370.28181955972
+        }
+      }
+    },
+    {
+      "seed": 6908,
+      "control": {
+        "population": 159,
+        "peak": 162,
+        "mean": 121.11041666666615,
+        "occupied": 12,
+        "births": 162,
+        "deaths": 75,
+        "severeHungerDays": 493,
+        "campDays": 23697,
+        "plants": 275935,
+        "fish": 10564,
+        "meat": 3558,
+        "species": 7,
+        "costs": null
+      },
+      "field": {
+        "population": 166,
+        "peak": 167,
+        "mean": 128.51708333333332,
+        "occupied": 12,
+        "births": 163,
+        "deaths": 69,
+        "severeHungerDays": 1286,
+        "campDays": 26351,
+        "plants": 305355,
+        "fish": 12150,
+        "meat": 4017,
+        "species": 6,
+        "costs": {
+          "travel": 906703.6346117096,
+          "pregnancy": 30699.57624999979,
+          "feeding": 744950.8361369986,
+          "initialSoil": 8160,
+          "weathering": 178791.28248531363,
+          "decay": 5883.17302248281,
+          "uptake": 185292.80969106022
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "control": {
+      "meanFinal": 166,
+      "meanPopulation": 121.75236111111116,
+      "emptyIslands": 0,
+      "shareOfCampDaysWithSevereHunger": 0.02112926622328051
+    },
+    "field": {
+      "meanFinal": 152.33333333333334,
+      "meanPopulation": 116.9904166666666,
+      "emptyIslands": 0,
+      "shareOfCampDaysWithSevereHunger": 0.052861729215100184
+    }
+  }
+}
