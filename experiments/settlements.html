@@ -69,6 +69,12 @@ thead{position:sticky;top:0;background:#152b34}
 <section><h2>Founding groups</h2><p class="muted">Each child receives half of each parent’s pedigree contribution. Estimates follow descendants across camp boundaries. They do not measure genetic sequences.</p><div id="origins"></div></section>
 <section><h2>Island ledger</h2><div class="muted">Cumulative events through the selected year</div><div id="ledger"></div></section>
 </div>
+<section style="margin-top:16px">
+<h2>Survival by birth cohort</h2>
+<p id="cohort"></p><div id="life" class="stats"></div>
+<p class="muted">Select a year on the chart to change the birth cohort. A child only counts toward an age if the full follow-up fits within the run. Outcomes here include later years. The first generation of settlers is excluded.</p>
+<a href="../calibration.md">Compare with historical and ethnographic evidence ↗</a>
+</section>
 <section id="inheritance">
 <h2>Inheritance and reproduction</h2>
 <p id="heredity"></p>
@@ -81,13 +87,18 @@ thead{position:sticky;top:0;background:#152b34}
 <script>
 const {rows,camps,summary,map,year,species,ancestry}=/*DATA*/null
 const $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US'), pct=n=>n==null?'—':(100*n).toFixed(2)+'%'
-$('intro').before(Object.assign(document.createElement('a'),{href:summary.traits===6?'../settlements/index.html':'../settlements-six/index.html',textContent:summary.traits===6?'Compare with 26 traits →':'Compare with six traits →'}))
+const nav=document.createElement('nav')
+for(const [dir,rule] of [['settlements','Standard island'],['settlements-six','Six traits'],['foragers','Foragers']]){
+ if(rule!==summary.rules)nav.append(Object.assign(document.createElement('a'),{href:'../'+dir+'/index.html',textContent:'Compare with '+rule+' →'}))
+}
+$('intro').before(nav)
 const end=rows.length-1, slider=$('seek'), chart=$('plot'), ctx=$('map').getContext('2d')
 let selected=null, tick=end
-$('intro').textContent='72 people in six camps · '+num(end)+' years · Seed '+summary.seed+' · '+summary.traits+' traits · No immigration or restocking'
+$('intro').textContent=summary.rules+' · 72 people in six camps · '+num(end)+' years · Seed '+summary.seed+' · '+summary.traits+' traits · No immigration or restocking'
 $('limits').innerHTML='<span>Start</span><span>'+num(end)+' years</span>'
 slider.max=end
 $('mutations').hidden=!summary.mutationRate
+if(summary.mutationRate)$('heredity').before(Object.assign(document.createElement('a'),{href:'drift.html',textContent:'Could chance explain these changes? →'}))
 $('heredity').textContent=summary.traits===6?'Baseline model. Each child inherits the parental mean plus a random change of up to 12 points per trait.':'Each trait averages four inherited pairs. Each copied value has an experimental '+(summary.mutationRate*100)+'% chance of mutation. Select any trait to chart its mean across the living population.'
 $('compare').textContent='The first two columns follow the selected year. Lifetime outcomes use the entire run for people born in the first '+summary.cohortYears+' years. Low and high refer to the bottom and top quarters within each sex and 25-year birth cohort. A difference can also reflect shared environments, chance or correlated traits.'
 const addMetric=(value,text)=>$('metric').add(new Option(text,value))
@@ -141,6 +152,9 @@ function draw(){
  $('detail').textContent=c?c.name+' · '+(c.parent==null?'Initial '+(ancestry[selected]?'Neanderthal':'Homo sapiens')+' camp':'Founded by people from '+camps[c.parent].name+' after '+((c.founded-8)/year).toFixed(1)+' years'):'The island is uninhabited.'
  $('origins').innerHTML=r[17].map((n,i)=>'<div class="row"><span><i style="background:'+camps[i].color+'"></i>'+camps[i].name+' · '+(ancestry[i]?'Neanderthal':'Homo sapiens')+'</span><strong>'+pct(n)+'</strong></div><div class="bar"><div style="background:'+camps[i].color+';width:'+n*100+'%"></div></div>').join('')
  $('ledger').innerHTML=[['Births',r[7]],['Deaths',r[8]],['Intercamp encounters',r[9]],['Offers of aid',r[10]],['Attacks between camps',r[11]],['Attacks within camps',r[12]],['Successful raids',r[13]],['Deepest living generation',r[16]],['Land species remaining',r[19].filter(Boolean).length+' of '+species.length]].map(([label,n])=>'<div class="row"><span>'+label+'</span><strong>'+num(n)+'</strong></div>').join('')
+ const cohort=summary.cohorts[Math.max(0,Math.ceil(tick/100)-1)]
+ $('cohort').textContent='Born after year '+num(cohort.from)+' through year '+num(cohort.until)+' · '+num(cohort.births)+' births'
+ $('life').innerHTML=[['Survived to age 15',pct(cohort.age15.share)],['Survived to age 45',pct(cohort.age45.share)],['Mean age of mothers',cohort.mother?.toFixed(1)??'—'],['Mean age of fathers',cohort.father?.toFixed(1)??'—']].map(([label,value])=>'<div><b>'+value+'</b>'+label+'</div>').join('')
  const score=n=>n==null?'—':(100*n).toFixed(2)
  $('body').innerHTML=summary.traits===6?'':[[num(r[20]),'New mutations to date'],[r[21]?r[21].toFixed(1)+' cm':'—','Adult mean height'],[r[22]?r[22].toFixed(1)+' kg':'—','Adult mean mass'],[num(r[16]),'Deepest generation']].map(([value,label])=>'<div><b>'+value+'</b>'+label+'</div>').join('')
  const val=n=>n==null?'—':n.toFixed(3)

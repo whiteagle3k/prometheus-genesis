@@ -1,5 +1,6 @@
 // Reconstruct each anniversary independently of the observer's rolling chart.
 // Usage: node experiments/settlements.mjs years.ndjson final.json output-directory
+import { demographics } from '../src/evolution.js'
 import { outcomes } from './descent.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync as read, writeFileSync, mkdirSync } from 'node:fs'
@@ -14,7 +15,11 @@ const annual = read(log, 'utf8')
   .trim()
   .split('\n')
   .map((s) => JSON.parse(s))
-const initial = create(w.origin, 12, { extended: !!w.genetics })
+const initial = create(w.origin, 12, {
+  extended: !!w.genetics,
+  climate: !!w.climate,
+  demography: !!w.demography,
+})
 const keys = Object.keys(w.people[0].genes)
 const { born, survived, comparisons, mutations, cohortYears } = outcomes(w, keys)
 assert.ok(w.network && !w.innovation && !w.swap)
@@ -256,7 +261,21 @@ assert.deepEqual(
   annual.at(-1).species,
   w.wildlife.map((s) => s.initial + s.born - s.hunted - s.lost),
 )
+const life = demographics(w)
+const cohorts = []
+for (let from = 0; from < annual.length - 1; from += 100) {
+  const until = Math.min(from + 100, annual.length - 1)
+  const cohort = demographics(w, 8 + from * YEAR, 8 + until * YEAR)
+  cohorts.push({ from, until, ...cohort })
+}
+assert.equal(
+  cohorts.reduce((n, r) => n + r.births, 0),
+  life.births,
+)
 const summary = {
+  rules: w.demography ? 'Foragers' : w.genetics ? 'Standard island' : 'Six traits',
+  life,
+  cohorts,
   traits: keys.length,
   mutationRate: w.genetics?.rate ?? null,
   cohortYears,

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis · What could chance explain?</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#eac48b;--m:#aac1c4;--teal:#7edac7;--line:#31484e}
+body{margin:auto;padding:35px 5vw 48px;max-width:1260px;background:radial-gradient(ellipse at 30% 0%,#183337 0%,transparent 55%),#091720;color:#f7efdf;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:4px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,h2{font:600 11px/1.5 system-ui;letter-spacing:1.75px;text-transform:uppercase;color:var(--a)}
+h1{font:normal clamp(38px,5vw,68px)/1.07 Georgia;margin:24px 0 0}
+h2{margin:0 0 8px}p{color:var(--m);max-width:78ch;margin:12px 0 20px}
+section{margin:20px auto;background:#10212acc;border-radius:16px;border:1px solid var(--line);padding:22px}
+select{background:#10242e;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer}
+#count{font-size:20px;color:var(--a)}
+.row{display:grid;grid-template-columns:190px 1fr 85px 145px;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row span:nth-last-child(-n+2){text-align:right}
+.track{background:#ffffff0b;height:8px;border-radius:4px;position:relative}
+.track i,.track b,.track em{position:absolute;background:var(--teal);height:8px;border-radius:4px;transform:translateX(-50%)}
+.track b{height:20px;top:-6px;background:var(--a);width:5px}
+.track em{height:26px;top:-9px;width:1px;background:#fff9}
+.outside{color:var(--a)}.muted{color:var(--m);font-size:13px}
+#examples{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.example{border-left:2px solid #415961;padding-left:14px}
+.example strong{display:block;font:normal 30px Georgia;margin:6px 0}
+@media(max-width:730px){body{padding:18px 4vw;font-size:14px}section{padding:14px}.row{grid-template-columns:1fr 50px 94px;gap:5px}.track{grid-row:2;grid-column:1/-1;margin:8px 0}.row span:last-child{font-size:12px}#examples{grid-template-columns:1fr 1fr}.muted{font-size:12px}}
+</style>
+<header><small>Genesis &nbsp; / &nbsp; Inheritance</small><a href="index.html">Island history ↗</a></header>
+<h1>What could chance explain?</h1>
+<p>Keep the same founders, parents, births and deaths. Give every child another random set of copies from those parents. How far would each score move? The comparison includes new mutations at the original rate.</p>
+<section>
+<nav><select id="moment" aria-label="Census year"></select><span id="count"></span></nav>
+<p id="reading"></p>
+<p class="muted">The thin white line marks the founding mean. The gold marker shows the observed change. The blue-green bar covers the middle of the repeated draws. All changes use the same scale in score points.</p>
+<div class="row muted"><span>Inherited score</span><div class="track" style="visibility:hidden"></div><span>Change</span><span>Reference range</span></div>
+<div id="table"></div>
+<p class="muted">A star means the observation lies outside its individual range. Checking 26 traits at several dates can produce stars by chance. Family sizes and survival already reflect the original world. These repeats cannot isolate the cause of a change or demonstrate natural selection.</p>
+</section>
+<section>
+<h2>Which changed copies survived to the last census?</h2>
+<p id="legacy"></p>
+<div id="examples"></div>
+</section>
+<footer><a href="drift.json">Underlying observations</a><a href="README.md">Methods and limits</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6369762/">Gene dropping in a wild population ↗</a></footer>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+const num=n=>n.toLocaleString('en-US')
+const sign=n=>Math.abs(n)<.05?'0.0':(n>0?'+':'−')+Math.abs(n).toFixed(1)
+const moments=data.comparison
+for(const [i,s] of moments.entries())$('moment').add(new Option('Year '+num(s.year),i))
+$('moment').value=String(moments.length-1)
+function draw(){
+ const s=moments[Number($('moment').value)]
+ const scores=s.traits.map((t,i)=>({...t,start:moments[0].traits[i].actual}))
+ const extent=Math.max(1,...scores.flatMap(t=>[Math.abs(t.change),Math.abs(t.low-t.start),Math.abs(t.high-t.start)]))*1.05
+ const pos=x=>50+50*x/extent
+ $('count').textContent=num(s.alive)+' people · '+data.samples+' repeats'
+ $('reading').textContent=s.year?scores.filter(t=>t.outside).length+' of 26 scores fall outside their approximate 95% ranges. Larger observed changes appear first.':'The founders are identical in every repeat. Change the census year to see what happened to their descendants.'
+ $('table').innerHTML=scores.sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).map(t=>{
+  const lo=pos(t.low-t.start),hi=pos(t.high-t.start)
+  return '<div class="row"><span class="'+(t.outside?'outside':'')+'">'+t.label+(t.outside?' *':'')+'</span><div class="track"><em style="left:50%"></em><i style="left:'+((hi+lo)/2)+'%;width:'+(hi-lo)+'%"></i><b style="left:'+pos(t.change)+'%"></b></div><span>'+sign(t.change)+'</span><span class="muted">'+sign(t.low-t.start)+' to '+sign(t.high-t.start)+'</span></div>'
+ }).join('')
+}
+$('moment').onchange=draw
+$('legacy').textContent='At year '+num(data.years)+', at least one person carried a copy from '+num(data.stillCarried)+' of '+num(data.mutated)+' mutation events. Each example shows the first carrier and the number of people still carrying the copy. A second mutation at the same position replaces the label.'
+$('examples').innerHTML=data.carriers.map(m=>'<div class="example">'+m.name+' · #'+m.id+'<strong>'+num(m.count)+' living</strong><div class="muted">'+moments[0].traits.find(t=>t.key===m.key).label+'<br>First seen after '+num(Math.floor(m.year))+' years</div></div>').join('')
+draw()
+</script></html>

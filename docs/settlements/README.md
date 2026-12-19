@@ -21,6 +21,16 @@ A mixed pedigree means at least one ancestor from each initial population at any
 
 For reproductive comparisons, group people born on the island by sex and 25-year birth interval. Omit intervals without 71 further years of observation after the end of the interval. This allows for the last eligible conception before age 54, gestation and survival to age 16. Include people who die young and people who have no children. In each group of at least eight people rank by trait, breaking ties by ID. Pool the bottom and top quarters, taking equal numbers from each group. Exclude groups with no separation between the two cutoffs. The table gives mean children born and mean children reaching 16 per member of each quarter. It describes a single history. It cannot identify a causal effect of a trait.
 
+### What could chance explain?
+
+[Explore inheritance on the same family tree](drift.html) · [Data](drift.json)
+
+This comparison uses the 26-trait world. First reconstruct every score and mutation in the pedigree from the original founders and the inheritance stream. Then repeat transmission 99 times, using consecutive, non-overlapping blocks of that generator. Children again receive one random copy per pair from each parent. New mutations follow the same rule as in the original run.
+
+At each date the chart compares the actual population mean with the third through 97th ordered means from 99 repeats. It shows changes relative to the same founding mean. These are pointwise reference ranges. We examine multiple dates and traits, so unusual results can occur by chance. We keep the original family sizes, deaths and partners, which already reflect the effects of traits and their environments. The repeated draws cannot change these events. This is a conditional comparison with inheritance by chance. [An example from a pedigreed wild population](https://pmc.ncbi.nlm.nih.gov/articles/PMC6369762/) discusses the strengths and limits of this method.
+
+Every original mutation also receives a unique label on one copy. When a child receives that copy the label travels with it. A new mutation replaces it. Counts include each living carrier once per mutation event, even when both parents passed down the same label. The six-trait run has no separate copies.
+
 ### Data files
 
 - [Annual observations](annual.csv) include population, occupancy, cumulative event totals, six founder contributions, land species counts, adult size from age 19, and mean and standard deviation of each score among living people.
@@ -38,6 +48,7 @@ node run.mjs 5000 731 "$WORK/expanded.json" extended > "$WORK/expanded.log"
 node run.mjs 5000 731 "$WORK/six.json" six > "$WORK/six.log"
 node experiments/settlements.mjs "$WORK/expanded.log" "$WORK/expanded.json" "$WORK/settlements"
 node experiments/settlements.mjs "$WORK/six.log" "$WORK/six.json" "$WORK/settlements-six"
+node experiments/drift.mjs "$WORK/settlements"
 ```
 
 The report builder checks annual headcounts from births, deaths and the movement log, including each camp separately. It verifies parental sources for transmitted copies, mutation events, founder contributions and final wildlife totals. The charts work offline. The relative navigation links follow the repository layout.

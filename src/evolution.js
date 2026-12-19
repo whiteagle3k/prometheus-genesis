@@ -3,8 +3,8 @@ import { copies, traitKeys } from './traits.js'
 
 export const mean = (values) =>
   values.length ? values.reduce((sum, n) => sum + n, 0) / values.length : null
-export function demographics(w) {
-  const born = w.people.filter((p) => p.parents.length === 2 && p.born > 8)
+export function demographics(w, from = 8, until = w.time) {
+  const born = w.people.filter((p) => p.parents.length === 2 && p.born > from && p.born <= until)
   const survival = (years) => {
     const cohort = born.filter((p) => p.born + years * YEAR <= w.time)
     const survived = cohort.filter((p) => !p.died || p.died - p.born >= years * YEAR).length
