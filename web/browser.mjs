@@ -100,6 +100,13 @@ try {
   assert.equal(await page.locator('iframe').getAttribute('sandbox'), 'allow-scripts allow-downloads')
   assert.match(await viewer.locator('#race').innerText(), /일몰 경주/)
   await checkViewport()
+  // A full Chrome window includes browser controls outside the emulated page.
+  // Leave native space for them so the sandbox can receive bottom-row clicks.
+  const cdp = await ctx.newCDPSession(page)
+  const { windowId } = await cdp.send('Browser.getWindowForTarget')
+  const { width, height } = page.viewportSize()
+  await cdp.send('Browser.setWindowBounds', { windowId, bounds: { width, height: height + 128 } })
+  await checkViewport()
   await shot('raceMobile')
   await viewer.locator('[data-race=camp0]').click()
   await viewer.locator('[data-race=pick0]').waitFor()
