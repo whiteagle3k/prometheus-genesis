@@ -29,6 +29,7 @@ export class Timeline {
         size: world.initialSize,
         rules: {
           founders: world.founders,
+          ...(world.packs ? { packs: true } : {}),
           setup: world.setup,
           field: !!world.field,
           climate: !!world.climate,
@@ -52,6 +53,7 @@ export class Timeline {
     const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
+      if (world.packs) world.packs.seed = branchSeed ^ 0x7538c981
       if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d
       if (world.demography) world.demography.seed = branchSeed ^ 0x61547c13
       if (world.innovation) world.innovation.seed = branchSeed ^ 0x7d3bcd

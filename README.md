@@ -22,6 +22,7 @@ The viewer can switch between English, Russian, Simplified Chinese and Korean wi
 
 Press **E** or open **Population → Evolution**. **Quick start** and **Random** use **Foragers · Demography** on a fresh install. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
 
+- **Foragers · Wolf packs** adds joint hunts, dispersal and competition at carcasses. Open **Ecosystem → Resources** to see who took the meat. [Compare nine paired islands](docs/competition.html) or [read the study notes and limitations](docs/wolves.md).
 - **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
 - **Evidence** compares survival to ages 15 and 45 and the ages of parents at birth with published observations. The denominator excludes founders and anyone whose birth is too recent. [Read the calibration results and limitations](docs/calibration.md).
 - **Inventions** is an optional experiment. Select **Foragers + inventions** under Launch. People try new uses for materials, spend fuel and energy, fail, learn by contact and sometimes lose techniques. Follow a first discovery or a teaching event. The eight possible techniques, their effects and their discovery rates are assumptions.

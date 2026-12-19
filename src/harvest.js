@@ -1,6 +1,7 @@
 import { clamp, dist, rand, spot } from './island.js'
 import { practice, use } from './innovation.js'
 import { remember } from './mind.js'
+import { claim, takeMeat } from './wolves.js'
 import { Carcass } from './resources.js'
 
 export function injure(w, p, damage, cause, log) {
@@ -63,7 +64,12 @@ export function collect(w, p, target, log) {
       : meat
         ? 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
         : 3 + Math.floor(3 * p.skills.gather) + (use(w, p, 'sling') ? 2 : 0)
-  p.load = p.action === 'forage' ? target.harvest(w, limit) : target.take(limit)
+  p.load =
+    p.action === 'forage'
+      ? target.harvest(w, limit)
+      : meat
+        ? takeMeat(w, target, limit, 'human')
+        : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
   if (water) p.load = -p.load
   if (p.action === 'forage') p.skills.gather = clamp(p.skills.gather + 0.012)
@@ -159,6 +165,7 @@ export function hunt(w, p, target, alive, log) {
   }
   if (rand(w) < chance) {
     target.take(1)
+    claim(w, 'human', target)
     w.carcasses.push(new Carcass(w, target, Math.round(s.meat * target.body)))
     ledger.kills++
     w.wildlife[target.kind].hunted++

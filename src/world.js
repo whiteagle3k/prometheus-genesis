@@ -33,6 +33,7 @@ import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
 import { DAY, YEAR, season, beasts } from './species.js'
+import { startPacks } from './wolves.js'
 import { hydrate, wildlifeStep } from './resources.js'
 import { collect, unload, fish, hunt, tendFire, injure } from './harvest.js'
 export { DAY, YEAR, season, beasts }
@@ -181,6 +182,7 @@ export function create(
   size = 12,
   {
     innovation = false,
+    packs = false,
     demography = false,
     fertility = demography ? 0.024 : 0.009,
     trace = false,
@@ -292,6 +294,7 @@ export function create(
     w.groves.push({ ...spot(w), kind: i % 15, amount: 3 + rand(w) * 6 })
   if (!network) for (const c of w.tribes) c.spring = near(c, water, 60)
   hydrate(w)
+  if (packs) startPacks(w)
   if (network)
     w.sites = clearings(w.springs, setup?.sites ? sites : undefined).map((s, index) => ({
       ...s,

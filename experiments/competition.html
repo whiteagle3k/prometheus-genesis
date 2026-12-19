@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets the meat? · Genesis</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(960px,94%);background:radial-gradient(ellipse at top left,#1a3639,transparent 58%),#08161e;color:#eef6ee;font:16px/1.5 system-ui,sans-serif;padding:32px 0 64px}a{color:#f4cf90;text-underline-offset:4px}nav,header,.keys,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}nav{font-size:.85em}h1,h2,.big{font-family:Georgia,serif;font-weight:400;line-height:1.13}h1{font-size:clamp(36px,6vw,68px);margin:28px 0 6px}h2{font-size:1.65rem;margin:0 0 16px}.big{font-size:clamp(25px,4vw,36px)}p{max-width:76ch;color:#bdd1d1;margin:8px 0 18px}.controls,section{background:#10232dec;border:1px solid #33505a;border-radius:20px;padding:clamp(14px,3vw,26px);margin-top:16px}.controls{position:sticky;top:6px;z-index:1;box-shadow:0 6px 24px #0004;padding-block:12px}label,span,b,output,.keys{font-size:.88rem}select{font:inherit;background:#203e49;border-radius:9px;color:white;border:1px solid #627d82;padding:8px;margin-left:4px}label:last-child{flex:auto;display:flex;gap:10px;align-items:center}input{accent-color:#f6cb84;flex:1;min-width:80px}output{min-width:60px;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.grid>div{display:grid;align-content:space-between;padding:12px;border-radius:12px;background:#1a323d;gap:8px}.a{color:#ffcf80}.b{color:#78dbcd}.c{color:#c0b4ff}.keys{justify-content:flex-start;column-gap:20px}.keys span:before{content:'●';margin-right:6px}svg{display:block;width:100%;height:auto;overflow:visible;margin:12px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:.95rem}th,td{border-bottom:1px solid #35515b;padding:9px 3px}thead tr:first-child th:first-child,td:first-child{text-align:left}th{font-size:.82rem}small{color:#b4c8ce}footer{margin-top:20px;color:#b4c8ce} @media(max-width:600px){.grid{gap:4px}.grid>div{padding:7px}.grid span,th,td{font-size:.76rem}select{padding:5px}th,td{padding:9px 1px}th{font-size:.71rem}.keys{gap:9px}.keys span{font-size:.75rem}.controls{gap:6px}.big{font-size:1.32rem}label:last-child{width:100%}body{padding-top:16px}}
+</style>
+<nav><a href="../Genesis.html">Genesis ↗</a><a href="wolves.md">Study notes</a><a href="wolf-trials.ndjson">Raw observations</a></nav>
+<header><h1>Who gets the meat?</h1></header>
+<p>Start with six camps of twelve people. Remove eight wolves from one copy of each island. Follow the food that reaches camp as both worlds change.</p>
+<div class="controls"><label>Island <select id="island"><option value="">All nine pairs</option></select></label>
+<label>Measure <select id="measure"><option value="0">Stored meat</option><option value="1">Per person-year</option><option value="2">People alive</option><option value="4">Human kills</option></select></label>
+<label><output id="date" for="year"></output><input type="range" min="1" max="25" value="25" aria-label="Years elapsed" id="year"></label></div>
+<section><h2 id="heading"></h2>
+<div class="grid" aria-live="polite"><div class="a"><span>With wolves</span><strong class="big" id="a"></strong></div><div class="b"><span>Without wolves</span><strong class="big" id="b"></strong></div><div><span>Difference</span><strong class="big" id="diff"></strong></div></div>
+<div id="chart"></div><small id="note"></small></section>
+<section><h2>Which animals disappeared?</h2>
+<p id="herds"></p><div class="keys"><span class="a">With wolves</span><span class="b">Without wolves</span></div>
+<table><thead><tr><th rowspan="2">Prey</th><th colspan="2">Alive</th><th colspan="2">Human kills</th><th rowspan="2">Wolf<br>kills</th></tr><tr><th class="a">With</th><th class="b">Without</th><th class="a">With</th><th class="b">Without</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="sharing"></p><small>Bison and elephants are outside the modeled wolf diet. Hunters can take adult prey. Wolves can also catch young animals.</small></section>
+<section><h2>What if people never arrived?</h2><p>Follow the wolf population for 50 years on the selected islands without people. The third experiment doubles the density limits for five prey species. All three start with the same animals.</p>
+<div class="keys"><span class="a">Original rules</span><span class="b">Pack rules</span><span class="c">Packs · higher prey limits</span></div>
+<div id="control"></div><small id="end"></small></section>
+<footer>These are model outcomes. Annual counts combine selected islands. Weather is matched within pairs. Encounters and later random events can diverge. The first three seeds helped develop the rules. Stored portions measure deliveries, not energy intake.</footer>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+for(const r of data) $('island').add(new Option('Seed '+r.seed,r.seed))
+const format=(v,d=0)=>v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d})
+const sum=arr=>arr.reduce((s,n)=>s+n,0)
+function plot(id,series,title) {
+ const W=Math.max(274,$(id).clientWidth),H=198,L=49,R=W-13,T=16,B=H-24
+ const max=Math.max(1,...series.flat()),n=series[0].length-1,x=t=>L+(R-L)*t/n,y=v=>B-(B-T)*v/max
+ let svg='<svg role="img" aria-label="'+title+'" viewBox="0 0 '+W+' '+H+'" fill="#aec5cd" font-size="12">'
+ for(const f of [0,.5,1])svg+='<path stroke="#3b5560" d="M'+L+' '+y(max*f)+' H'+R+'"/><text x="'+(L-6)+'" y="'+(y(max*f)+4)+'" text-anchor="end">'+format(max*f,max<20?1:0)+'</text>'
+ for(let t=0;t<=n;t+=n/5)svg+='<text x="'+x(t)+'" y="'+(H-4)+'" text-anchor="middle">'+t+'</text>'
+ series.forEach((s,i)=>{svg+='<polyline stroke="'+['#ffcf80','#78dbcd','#c0b4ff'][i]+'" stroke-width="2.6" stroke-linejoin="round" fill="none" points="'+s.map((v,t)=>x(t)+','+y(v)).join(' ')+'"/>'})
+ if(n===25){const t=+$('year').value;svg+='<path stroke="#fff9" stroke-dasharray="3 4" d="M'+x(t)+' '+T+' V'+B+'"/>';series.forEach((s,i)=>svg+='<circle r="4" fill="'+['#ffcf80','#78dbcd'][i]+'" cx="'+x(t)+'" cy="'+y(s[t])+'"/>')}
+ $(id).innerHTML=svg+'</svg>'
+}
+function draw(){
+ const selected=data.filter(r=>!$('island').value||r.seed===+$('island').value),t=+$('year').value,m=+$('measure').value
+ const total=(i,k,y=t)=>sum(selected.map(r=>r.comparisons[i][y][k]))
+ const val=(i,y)=>m===1?total(i,0,y)/(total(i,1,y)||1):total(i,m,y)
+ const a=val(0,t),b=val(1,t)
+ $('date').value='Year '+t
+ $('heading').textContent=['Meat delivered to camp','Meat per person-year','People alive',null,'Animals killed by people'][m]
+ $('a').textContent=format(a,m===1?2:0)
+ $('b').textContent=format(b,m===1?2:0)
+ $('diff').textContent=b?(a>b?'+':'')+format((a/b-1)*100,1)+'%':'—'
+ $('note').textContent='Horizontal axis in model years. '+(m===1?'Cumulative deliveries divided by estimated person-years using the mean population at each year’s start and end. The curve starts at zero by convention.':m===2?'Population at each anniversary.':'Running totals from the start of the experiment.')
+ plot('chart',[0,1].map(i=>Array.from({length:26},(_,j)=>val(i,j))),$('heading').textContent+' through year 25')
+ $('herds').textContent='Year '+t+' · '+format(total(0,3))+' wolves still alive in the runs that began with wolves. Kills accumulate from year zero.'
+ $('rows').innerHTML=['Deer','Boar','Hare','Bison','Ibex','Moose','Elephant'].map((name,k)=>'<tr><td>'+name+'</td>'+[total(0,k===6?25:7+k),total(1,k===6?25:7+k),total(0,k===6?26:13+k),total(1,k===6?26:13+k),total(0,k===6?27:19+k)].map(n=>'<td>'+format(n)+'</td>').join('')+'</tr>').join('')
+ $('sharing').textContent='People took '+format(total(0,5))+' portions from wolf kills. Wolves took '+format(total(0,6))+' from human kills. These are field collections before delivery.'
+ const lines=[0,1,2].map(i=>Array.from({length:51},(_,j)=>sum(selected.map(r=>r.wolves[i][j]))))
+ plot('control',lines,'Wolves alive without people over 50 years')
+ $('end').textContent='Wolves remaining in year 50 in chart order · '+lines.map(s=>s[50]).join(' / ')+'.'
+}
+for(const id of ['island','year','measure'])$(id).oninput=draw
+window.onresize=draw
+draw()
+</script></html>

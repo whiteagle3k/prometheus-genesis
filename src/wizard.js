@@ -43,8 +43,7 @@ function paint(canvas, setup, selected) {
     const mask = setup.geo === 'earth' ? terrainFor(layout).mask : null
     const img = ctx.createImageData(cols, rows)
     for (let i = 0; i < pixels.length; i++) {
-      const bank =
-        mask?.[Math.round(Math.floor(i / cols) / 1.5) * 281 + Math.round((i % cols) / 1.5)]
+      const bank = mask?.[Math.round(Math.floor(i / cols) / 1.5) * 281 + Math.round((i % cols) / 1.5)]
       const h = bank >= 2 ? -0.8 : pixels[i],
         light = clamp(1 + 0.25 * (h - (pixels[i - cols - 1] ?? h)), 0.6, 1.42)
       const color =
@@ -260,6 +259,7 @@ export function builder(start, undo, lab) {
       opts(
         [
           ['forager', tr('Foragers · Demography')],
+          ['packs', tr('Foragers · Wolf packs')],
           ['combined', tr('Foragers + inventions')],
           ['standard', tr('Standard island')],
           ['control', tr('Matched weather · Control')],
@@ -272,6 +272,9 @@ export function builder(start, undo, lab) {
       {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
+        ),
+        packs: tr(
+          'Experimental. Wolves hunt together and share kills. Track shared prey and meat taken at carcasses under Resources.',
         ),
         combined: tr(
           'Use the same age model and let people test eight possible techniques. The costs and discovery rates are experimental.',
@@ -319,9 +322,7 @@ export function builder(start, undo, lab) {
       )
       .join('')
     q('#mapCaption').textContent =
-      tr('{0} camps', setup.bands.length) +
-      ' · ' +
-      tr('{0} people', totals[0] + totals[1] + totals[2])
+      tr('{0} camps', setup.bands.length) + ' · ' + tr('{0} people', totals[0] + totals[1] + totals[2])
     const canvas = q('canvas')
     if (overview()) {
       globe(canvas, region, zoom)
@@ -449,8 +450,7 @@ export function builder(start, undo, lab) {
       const lat = q('#lat').valueAsNumber,
         lon = q('#lon').valueAsNumber,
         km = +q('#widthKm').value
-      if (lat !== region.lat || lon !== region.lon || km !== region.km)
-        chooseRegion({ lat, lon, km })
+      if (lat !== region.lat || lon !== region.lon || km !== region.km) chooseRegion({ lat, lon, km })
       if (action === 'locate') {
         atlas = false
         return render()
@@ -486,7 +486,8 @@ export function builder(start, undo, lab) {
     )
       return
     else if (action === 'quick' || (action === 'next' && page === 2)) {
-      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick') === false) return
+      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick') === false)
+        return
       el.close()
       return
     } else if (action === 'back') page--
@@ -521,15 +522,17 @@ export function builder(start, undo, lab) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = w.innovation
-        ? 'combined'
-        : w.demography
-          ? 'forager'
-          : w.field
-            ? 'trial'
-            : w.climate
-              ? 'control'
-              : 'standard'
+      rules = w.packs
+        ? 'packs'
+        : w.innovation
+          ? 'combined'
+          : w.demography
+            ? 'forager'
+            : w.field
+              ? 'trial'
+              : w.climate
+                ? 'control'
+                : 'standard'
       page = 0
       render()
       el.showModal()

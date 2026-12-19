@@ -1,3 +1,14 @@
+import {
+  WOLF,
+  claim,
+  takeMeat,
+  breedPacks,
+  pairWolves,
+  travel,
+  huntingParties,
+  huntTogether,
+  pupLoss,
+} from './wolves.js'
 import { hypot } from './island.js'
 import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
 import { zoneFor, abundance } from './scenarios.js'
@@ -74,8 +85,12 @@ export class Deadwood extends Resource {
   }
 }
 export class Carcass extends Resource {
-  constructor(w, animal, amount) {
+  constructor(w, animal, amount, origin = 'human') {
     super(w, 'carcass', animal, amount)
+    if (w.packs) {
+      this.origin = origin
+      w.packs.meat[origin].created += amount
+    }
     this.kind = animal.kind
     this.source = animal.uid
     this.expires = w.time + [32, 18, 38, 64][season(w)]
@@ -376,10 +391,15 @@ export function breed(w) {
   const groups = species.map(() => [])
   for (const a of w.animals) {
     a.mate = null
+    if (w.packs && a.kind === WOLF) a.approach = null
     if (!a.dead) groups[a.kind].push(a)
   }
   for (const [k, group] of groups.entries()) {
     const profile = species[k]
+    if (w.packs && k === WOLF) {
+      breedPacks(w, group)
+      continue
+    }
     let pressure =
       (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / profile.capacity
     if (pressure >= 1) continue
@@ -443,13 +463,28 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     breed(w)
   }
   const herd = new Map(w.animals.map((a) => [a.uid, a]))
+  if (w.packs) w.packs.targets = {}
+  const parties = w.packs ? huntingParties(w, herd) : null
   const births = []
   for (const a of w.animals) {
     if (a.dead) continue
     const young = a.dependent(w.time)
     const mother = young ? herd.get(a.parents[0]) : null
     if (day) {
-      if (young && (!mother || mother.dead)) a.condition -= 0.28
+      if (
+        young &&
+        w.packs &&
+        a.kind === WOLF &&
+        pupLoss(
+          w,
+          a,
+          mother,
+          w.animals.filter((b) => b.kind === WOLF && !b.dead && b.pack === a.pack).length,
+        )
+      ) {
+        a.condition = 0
+        w.packs.pupLosses++
+      } else if (young && (!mother || mother.dead)) a.condition -= 0.28
       else if (!young) {
         const patch = near(a, patches(w, a), 7, (g) => g.available > 0)
         const graze = a.kind !== 7 && (a.kind !== 6 || (!(a.fedUntil > w.time) && a.condition < 0.65))
@@ -462,12 +497,23 @@ export function wildlifeStep(w, day, patches, near, people, log) {
             4,
             (c) => c.available && c.expires > w.time && clearPath(a, c),
           )
-          if (meat) a.fedUntil = w.time + DAY * meat.take(a.kind === 7 ? 2 : 1)
+          if (meat)
+            a.fedUntil =
+              w.time + DAY * takeMeat(w, meat, a.kind === 7 ? 2 : 1, a.kind === WOLF ? 'wolf' : 'fox')
         }
         const fed = graze ? !!patch : a.fedUntil > w.time
         a.condition = clamp(a.condition + (fed ? 0.14 : -0.095 + 0.045 * a.genes.stamina))
       }
       if (a.condition <= 0 || w.time >= a.end) {
+        if (w.packs && a.kind < 6 && a.adult(w.time) && a.condition > 0) {
+          const remains = new Carcass(
+            w,
+            a,
+            Math.max(1, Math.floor(a.profile.meat * a.body * 0.5)),
+            'natural',
+          )
+          w.carcasses.push(remains)
+        }
         a.take(1)
         w.wildlife[a.kind].lost++
         continue
@@ -475,6 +521,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     if (a.pregnancy && w.time >= a.pregnancy.due) {
       const litter = a.deliver(w)
+      if (w.packs && a.kind === WOLF) {
+        w.packs.litters++
+        for (const pup of litter) pup.pack = a.pack
+      }
       births.push(...litter)
       w.wildlife[a.kind].born += litter.length
     }
@@ -484,7 +534,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     if (a.kind === 8 && season(w) === 3) continue
     // Weaning precedes independence. Young wolves stay with the hunting group.
-    if (a.kind === 7 && !a.adult(w.time)) {
+    if (a.kind === 7 && !a.adult(w.time) && !w.packs) {
       const adult = herd.get(a.parents[0])
       const leader =
         adult && !adult.dead
@@ -498,6 +548,12 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if ((a.kind === 7 || a.kind === 8) && predatorStep(w, a, people, log)) continue
     if (a.flee > w.time && a.dest && (a.kind === 7 || a.kind === 8)) {
       move(a, a.dest, a.pace * 1.55)
+      continue
+    }
+    if (w.packs && a.kind === WOLF) {
+      if (travel(w, a, herd) || pairWolves(w, a, herd)) continue
+      const party = parties?.get(a.uid)
+      if (party) huntTogether(w, a, party, near, Carcass, people)
       continue
     }
     if (a.mate && !(a.flee > w.time)) {
@@ -556,7 +612,9 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       a.condition = 1
       // Divide the same edible yield used for human kills among nearby
       // hungry pack members. Large kills also leave scavengable remains.
-      const meat = new Carcass(w, prey, Math.max(1, Math.round(prey.profile.meat * prey.body)))
+      const origin = a.kind === WOLF ? 'wolf' : 'fox'
+      claim(w, origin, prey, people)
+      const meat = new Carcass(w, prey, Math.max(1, Math.round(prey.profile.meat * prey.body)), origin)
       const pack = [a]
       if (a.kind === 7)
         for (const b of w.animals) {
@@ -572,7 +630,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         }
       const portion = Math.min(14, Math.ceil(meat.available / pack.length))
       for (const wolf of pack) {
-        const n = meat.take(portion)
+        const n = takeMeat(w, meat, portion, origin)
         if (n) wolf.fedUntil = w.time + DAY * n
       }
       if (meat.available) w.carcasses.push(meat)
@@ -581,6 +639,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   w.animals = w.animals.filter((a) => !a.dead).concat(births)
   separate(w, 1)
   w.carcasses = w.carcasses.filter((a) => {
+    if (w.packs && a.origin && a.expires <= w.time) w.packs.meat[a.origin].spoiled += a.available
     if (w.field && a.expires <= w.time) decay(w, a, a.available)
     return a.available && a.expires > w.time
   })

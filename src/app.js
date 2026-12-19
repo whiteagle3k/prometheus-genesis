@@ -63,21 +63,24 @@ const newWorld = (seed, kind, setup = null) =>
       setup,
       field: kind === 'trial',
       trace: true,
-      demography: kind === 'forager' || kind === 'combined',
+      packs: kind === 'packs',
+      demography: ['forager', 'combined', 'packs'].includes(kind),
       innovation: kind === 'combined',
-      climate: ['trial', 'control', 'forager', 'combined'].includes(kind),
+      climate: ['trial', 'control', 'forager', 'combined', 'packs'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.innovation
-    ? tr('Foragers + inventions')
-    : world.demography
-      ? tr('Foragers · Demography')
-      : world.field
-        ? tr('Field trial')
-        : world.climate
-          ? tr('Matched control')
-          : tr('Standard island')
+  world.packs
+    ? tr('Foragers · Wolf packs')
+    : world.innovation
+      ? tr('Foragers + inventions')
+      : world.demography
+        ? tr('Foragers · Demography')
+        : world.field
+          ? tr('Field trial')
+          : world.climate
+            ? tr('Matched control')
+            : tr('Standard island')
 let timeline = newWorld(731, 'forager'),
   w = timeline.current,
   reverse = false,
@@ -1517,6 +1520,10 @@ function action(a, yes = false) {
       break
     case 'eco':
       ecoTab = i
+      if (mode !== 'ecology') {
+        openPanel('ecology')
+        break
+      }
       panel.scrollTop = 0
       refresh()
       break

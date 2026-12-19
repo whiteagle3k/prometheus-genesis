@@ -4,19 +4,28 @@ import { hydrate } from './src/resources.js'
 import assert from 'node:assert/strict'
 const [years = '10', seed = '731', output, mode = 'extended', resume] = process.argv.slice(2)
 if (
-  !['extended', 'six', 'no-mutations', 'control', 'field', 'culture', 'forager', 'combined'].includes(
-    mode,
-  )
+  ![
+    'extended',
+    'six',
+    'no-mutations',
+    'control',
+    'field',
+    'culture',
+    'forager',
+    'combined',
+    'packs',
+  ].includes(mode)
 )
-  throw Error('Use extended, six, no-mutations, control, field, culture, forager or combined')
+  throw Error('Use extended, six, no-mutations, control, field, culture, forager, combined or packs')
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
       extended: mode !== 'six',
       innovation: mode === 'culture' || mode === 'combined',
-      demography: mode === 'forager' || mode === 'combined',
+      packs: mode === 'packs',
+      demography: mode === 'forager' || mode === 'combined' || mode === 'packs',
       field: mode === 'field',
-      climate: ['field', 'control', 'culture', 'forager', 'combined'].includes(mode),
+      climate: ['field', 'control', 'culture', 'forager', 'combined', 'packs'].includes(mode),
       mutation: mode === 'no-mutations' ? 0 : undefined,
     })
 assert.equal(w.origin, Number(seed))

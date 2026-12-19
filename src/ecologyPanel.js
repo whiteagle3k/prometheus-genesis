@@ -51,6 +51,30 @@ export function ecologyPanels(w, ui) {
         .join('')
     )
   }
+  function competition() {
+    if (!w.packs) return ''
+    const { meat, kills, wolfFirst, humanFirst } = w.packs
+    return (
+      sub(tr('Who got the meat?')) +
+      line(tr('Kills by people'), w.counts.hunts) +
+      line(
+        tr('Kills by wolves'),
+        kills.reduce((sum, n) => sum + n, 0),
+      ) +
+      line(tr('Same target · wolves first'), wolfFirst) +
+      line(tr('Same target · people first'), humanFirst) +
+      line(tr('People took from wolf kills'), meat.wolf.human) +
+      line(tr('Wolves took from human kills'), meat.human.wolf) +
+      line(tr('Foxes took from human kills'), meat.human.fox) +
+      line(tr('People took from natural deaths'), meat.natural.human) +
+      para(
+        tr(
+          'A kill counts once. Meat counts in portions taken in the field. Some may never reach camp.',
+        ),
+      ) +
+      btn('species:7', tr('Gray wolf'), tr('Gray wolf'), 'wide')
+    )
+  }
   function stores() {
     const gaugeFor = (name, group) => {
       const n = group.reduce((sum, g) => sum + g.available, 0),
@@ -58,6 +82,7 @@ export function ecologyPanels(w, ui) {
       return gauge(name + ' · ' + n + ' / ' + cap, cap ? (100 * n) / cap : 0, '#83cbb0')
     }
     return (
+      competition() +
       (w.field
         ? sub(tr('Field trial')) +
           gauge(
@@ -126,10 +151,7 @@ export function ecologyPanels(w, ui) {
               w.fish.filter((r) => dist(c, r) <= 14),
             ) +
             line(tr('Fish portions delivered'), c.ledger.fish) +
-            line(
-              tr('Days under one portion each'),
-              c.ledger.leanDays + ' / ' + c.ledger.monitored,
-            ) +
+            line(tr('Days under one portion each'), c.ledger.leanDays + ' / ' + c.ledger.monitored) +
             line(tr('Longest low-stock spell'), c.ledger.longestLean + ' ' + tr('days')) +
             line(tr('Days with severe hunger'), c.ledger.hungryDays) +
             line(
@@ -253,6 +275,20 @@ export function ecologyPanels(w, ui) {
               ? tr('This animal is no longer alive.')
               : tr('No survivors. This species cannot return without immigration.'),
           ) + (group.length ? jump(group[0], tr('Follow another')) : '')) +
+      (k === 7 && w.packs
+        ? sub(tr('Wolf families')) +
+          (a
+            ? line(
+                tr('Pack'),
+                '#' + (a.pack + 1) + ' · ' + group.filter((b) => b.pack === a.pack).length,
+              )
+            : '') +
+          line(tr('Litters born'), w.packs.litters) +
+          line(tr('Moves between packs'), w.packs.dispersals) +
+          line(tr('Kills shared at once'), w.packs.shared) +
+          btn('eco:1', tr('Who got the meat?'), tr('Who got the meat?'), 'wide')
+        : '') +
+      (k < 6 && w.packs ? line(tr('Kills by wolves'), w.packs.kills[k]) : '') +
       sub(tr('Reproductive cycle')) +
       line(
         tr('Mating'),
@@ -306,9 +342,7 @@ export function ecologyPanels(w, ui) {
               '</div>'
             : '') +
           Object.entries(a.genes)
-            .map(([name, n]) =>
-              gauge(tr(name[0].toUpperCase() + name.slice(1)), 100 * n, '#d7b574'),
-            )
+            .map(([name, n]) => gauge(tr(name[0].toUpperCase() + name.slice(1)), 100 * n, '#d7b574'))
             .join('')
         : '')
     )

@@ -2,6 +2,8 @@
 
 [Open Genesis](../Genesis.html) · [Field guide](../README.md) · [Wildlife controls and breeding census](ecology-controls.md)
 
+[Wolf packs and human food supplies](wolves.md) · [Compare nine paired islands](competition.html)
+
 ## Watch an encounter
 
 Open **Chronicle → Encounters**. Enable **Pause on predator pursuit** or **Pause on intergroup attack** and increase speed. Observe the targeted individual or attacker, then rewind one hour. Exact timings depend on the seed. No encounter is scheduled.
@@ -43,7 +45,7 @@ The links lead to species accounts from Animal Diversity Web. The table gives th
 | [Alpine ibex](https://animaldiversity.org/accounts/Capra_ibex/) | Nov–Dec | 24 / 36 | 147–180 | 1 | Annual |
 | [Moose](https://animaldiversity.org/accounts/Alces_alces/) | Sep–Oct | 20 / 30 | 231 | 1–2 | Annual |
 | [Red fox](https://animaldiversity.org/accounts/Vulpes_vulpes/) | Jan–Feb | 10 / 10 | 51–53 | 3–7 | Annual |
-| [Gray wolf](https://animaldiversity.org/accounts/Canis_lupus/) | Jan–Mar | 24 / 36 | 60–63 | 4–9 | One modeled pack |
+| [Gray wolf](https://animaldiversity.org/accounts/Canis_lupus/) | Jan–Mar | 24 / 36 | 60–63 | 4–9 | One group by default, one seasonal breeding pair per group in the pack experiment |
 | [Brown bear](https://animaldiversity.org/accounts/Ursus_arctos/) | May–Jul | 60 / 60 | 180–266 | 2–3 | 2–4 years between conception opportunities |
 | Straight-tusked elephant, [African elephant proxy](https://animaldiversity.org/accounts/Loxodonta_africana/) | All year | 132 / 240 | 670 | 1 | 3–9 years between conception opportunities |
 
