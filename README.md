@@ -2,7 +2,7 @@
 
 A small, observable world with two groups of hunter-gatherers. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
 
-[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Wildlife and encounters](docs/ecology.md) · [Archived first prototype](docs/experiment.md)
+[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Wildlife and encounters](docs/ecology.md) · [Five millennia on the island](docs/evolution/index.html) · [Archived first prototype](docs/experiment.md)
 
 ![An island with two camps, a river and forested slopes](docs/island.jpg)
 

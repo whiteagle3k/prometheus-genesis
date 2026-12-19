@@ -1,0 +1,5 @@
+seed,group,total,end_hour,last_birth,max_generation,Hunger,Thirst,Old age,Fever,Injury or exposure,Clash
+731,Sapiens,23,7406,6216,2,16,3,0,0,4,0
+731,Neanderthals,60,159456,96528,5,0,25,35,0,0,0
+331,Sapiens,1330,1637472,1581456,58,814,128,372,6,5,5
+331,Neanderthals,5026,5014600,5012928,180,3357,219,1417,16,9,8

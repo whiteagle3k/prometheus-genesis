@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Genesis · Five millennia on the island</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --sand: #ffc27e;
+        --water: #74e4cf;
+        --muted: #a3b8bd;
+        --line: #ffffff20;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 75% 0%, #193840, transparent 58%), #0a161e;
+        color: #f6f1e5;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1080px, 93%);
+        margin: 0 auto;
+        padding: 36px 0 64px;
+      }
+      header,
+      .row,
+      .switch,
+      .legend,
+      .totals {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+      }
+      header strong,
+      small {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--sand);
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          normal clamp(34px, 5vw, 58px) / 1.07 Georgia,
+          serif;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font-size: 32px;
+      }
+      h3 {
+        font-size: 23px;
+        margin-top: 12px;
+      }
+      a {
+        color: var(--water);
+        text-underline-offset: 4px;
+      }
+      p {
+        color: #c4d2d3;
+        margin: 10px 0 15px;
+      }
+      .intro {
+        font-size: 18px;
+        max-width: 780px;
+      }
+      section {
+        margin-top: 24px;
+        padding: clamp(14px, 3vw, 30px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #10232df2;
+      }
+      button {
+        color: #d8e2de;
+        background: #ffffff09;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font: inherit;
+        font-size: 14px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: var(--sand);
+        color: #15252a;
+      }
+      button:hover {
+        border-color: var(--sand);
+      }
+      .switch {
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      #date {
+        font:
+          28px Georgia,
+          serif;
+      }
+      .legend {
+        font-size: 14px;
+        justify-content: flex-start;
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .s {
+        color: var(--sand);
+      }
+      .n {
+        color: var(--water);
+      }
+      #plot {
+        width: 100%;
+        display: block;
+        touch-action: pan-y;
+        cursor: crosshair;
+        height: 245px;
+      }
+      #seek {
+        accent-color: var(--sand);
+        width: 100%;
+        cursor: ew-resize;
+        margin: 2px auto 16px;
+      }
+      .totals {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .totals div {
+        display: grid;
+        min-width: 86px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .totals b {
+        font-size: 21px;
+        color: #faf3e6;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+      .two section {
+        margin-top: 20px;
+      }
+      #finding {
+        min-height: 48px;
+        color: #b9c9cc;
+      }
+      td,
+      th {
+        padding: 9px 5px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      footer {
+        padding-top: 22px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer a {
+        display: inline-block;
+        margin: 4px 12px 4px 0;
+      }
+      @media (max-width: 700px) {
+        main {
+          padding-top: 18px;
+        }
+        .two {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        #plot {
+          height: 200px;
+        }
+        .totals div {
+          width: 28%;
+        }
+        button {
+          padding: 7px 10px;
+        }
+        .legend {
+          gap: 10px;
+          font-size: 13px;
+        }
+        #finding {
+          min-height: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>Genesis &nbsp; / &nbsp; Field notes &nbsp; 01</strong
+        ><a href="../../Genesis.html">Open the island ↗</a>
+      </header>
+      <h1>Five millennia on the island</h1>
+      <p class="intro">
+        Two runs began with 15 people per camp. In one, the last human died in year 139. In the other,
+        people reached generation 180 before the last deaths in year 4,353.
+      </p>
+      <section>
+        <div class="row">
+          <div class="switch" id="seeds">
+            <button data-seed="331">Seed 331</button><button data-seed="731">Seed 731</button>
+          </div>
+          <div id="date"></div>
+        </div>
+        <p id="finding"></p>
+        <div class="row"><div class="switch" id="ranges"></div></div>
+        <div class="legend">
+          <span class="s">● &nbsp;Homo sapiens <b id="s"></b></span
+          ><span class="n">● &nbsp;Neanderthals <b id="n"></b></span>
+        </div>
+        <svg id="plot" role="img" aria-label="Living people by elapsed year"></svg>
+        <input type="range" id="seek" min="0" max="5000" value="4350" aria-label="Elapsed years" />
+        <div class="totals" id="metrics"></div>
+      </section>
+      <div class="two">
+        <section>
+          <small>Seed 331 · Inheritance</small>
+          <h3>Strength rose, curiosity fell</h3>
+          <p>
+            Mean traits at birth in the Neanderthal camp. The last interval ends with the final birth.
+            Scores run from 0.05 to 1.
+          </p>
+          <label
+            >Compare the first 500 years with
+            <select
+              id="interval"
+              style="background: #152e37; color: var(--water); padding: 6px; border-radius: 6px"
+            ></select
+          ></label>
+          <table>
+            <thead>
+              <tr>
+                <th>Trait</th>
+                <th>Years 1–500</th>
+                <th id="period"></th>
+              </tr>
+            </thead>
+            <tbody id="traits"></tbody>
+          </table>
+          <p id="sample"></p>
+          <p>
+            Chance, family size and movement errors can all change the result. Two runs cannot isolate
+            natural selection.
+          </p>
+        </section>
+        <section>
+          <small>Seed 331 · Culture</small>
+          <h3>A lost skill never returned</h3>
+          <p>
+            The last successful hunt came in year 326. By the year 356 census, nobody retained spear
+            skill. The signal for prey disappeared from both camps by year 375. At year 400 there were
+            still 182 animals of huntable species.
+          </p>
+          <p>
+            The model requires spear skill above 0.08 to attempt a hunt. Children start at zero and can
+            learn by watching a hunter. Once everyone loses the skill, nobody can demonstrate it.
+          </p>
+          <h3>Six signals survived</h3>
+          <p>
+            The Neanderthal camp still knew <em>hau</em> for food and <em>toha</em> for water at the
+            year 4,352 census. Both forms led in year 10. The seven possible meanings are predefined.
+            People invent the sounds.
+          </p>
+        </section>
+      </div>
+      <h2>How the camps disappeared</h2>
+      <p>
+        <b class="s">731 · Year 7.</b> Four people died after bear encounters in the preceding year. Of
+        23 deaths in the sapiens camp, 16 were attributed to hunger. In the Neanderthal camp, the final
+        four children shared a father. From year 86 onward, no pair met both the age and kinship rules.
+        The last survivor died in year 139.
+      </p>
+      <p>
+        <b class="s">331 · Year 1,422.</b> A food crisis left Kisha alone for about 44 years. The last
+        sapiens death was recorded as old age. No children in either run had parents from different
+        camps.
+      </p>
+      <p>
+        <b class="n">331 · Year 4,353.</b> The Neanderthal camp fell from 53 to eight to zero over the
+        final two annual intervals. Four children were born. The model assigned 52 deaths to hunger and
+        five to thirst. The other camp had disappeared almost three millennia earlier.
+      </p>
+      <h2>A movement problem matters</h2>
+      <p>
+        In seed 731, 22 of 25 Neanderthals whose deaths were attributed to thirst occupied only two
+        rounded map cells during their last 12 recorded steps. Their camp had water. In the first 250
+        years of seed 331, 42 of 69 such deaths involved just two cells, and 40 of those had water in
+        camp throughout the preceding 48 steps. A tendency to explore may therefore carry a cost imposed
+        by navigation. The data cannot establish how many deaths a fix would prevent.
+      </p>
+      <footer>
+        Genesis 9e2612 · 5,760,000 hourly steps per run · Annual samples at the starting hour
+        anniversary · Fictional island, uncalibrated model<br />
+        <a href="annual-331.csv">331 annual data</a><a href="annual-731.csv">731 annual data</a
+        ><a href="cohorts.csv">Birth cohorts</a><a href="losses.csv">Deaths</a
+        ><a href="routes.csv">Travel audit</a><a href="README.md">Methods</a>
+      </footer>
+    </main>
+    <script>
+      const data = JSON.parse('{}')
+      const $ = (id) => document.getElementById(id)
+      const ranges = {
+        331: [
+          ['5,000 years', 0, 5000, 4350],
+          ['Hunting', 0, 400, 326],
+          ['Sapiens collapse', 1330, 1430, 1375],
+          ['Last years', 4290, 4360, 4352],
+        ],
+        731: [
+          ['5,000 years', 0, 5000, 139],
+          ['Human history', 0, 150, 84],
+          ['First crisis', 0, 12, 6],
+        ],
+      }
+      let seed = 331,
+        range = 0,
+        year = 4350,
+        lo,
+        hi
+      const fmt = (n) => n.toLocaleString('en-US')
+      function choose(s, i) {
+        seed = s
+        range = i
+        const r = ranges[seed][i]
+        lo = r[1]
+        hi = r[2]
+        year = r[3]
+        $('seek').min = lo
+        $('seek').max = hi
+        $('ranges').innerHTML = ranges[seed]
+          .map(
+            ([label], k) =>
+              '<button aria-pressed="' + (k === i) + '" data-k="' + k + '">' + label + '</button>',
+          )
+          .join('')
+        for (const b of $('seeds').children) b.setAttribute('aria-pressed', +b.dataset.seed === s)
+        $('finding').textContent =
+          seed === 331
+            ? 'The two camps coexisted for over 1,400 years. Choose a period, then move the slider to inspect a census.'
+            : 'The first camp disappeared before the seventh anniversary. The last birth in the second camp occurred in year 84. Wildlife continued to reproduce.'
+        draw()
+      }
+      function draw() {
+        const width = $('plot').clientWidth,
+          h = $('plot').clientHeight
+        const x = (y) => 34 + ((width - 64) * (y - lo)) / (hi - lo),
+          y = (n) => h - 29 - (n * (h - 42)) / 60
+        let content = ''
+        for (let n = 0; n <= 60; n += 15)
+          content +=
+            '<path d="M34 ' +
+            y(n) +
+            'H' +
+            (width - 30) +
+            '" stroke="#ffffff22"/><text x="0" y="' +
+            (y(n) + 4) +
+            '">' +
+            n +
+            '</text>'
+        const ticks = width < 500 ? 3 : 5
+        for (let k = 0; k <= ticks; k++) {
+          const t = Math.round(lo + ((hi - lo) * k) / ticks)
+          content +=
+            '<text x="' + x(t) + '" y="' + (h - 5) + '" text-anchor="middle">' + fmt(t) + '</text>'
+        }
+        for (const [j, color] of [
+          [0, '#ffc27e'],
+          [3, '#74e4cf'],
+        ]) {
+          let path = ''
+          for (let t = lo; t <= hi; t++) {
+            const n = data[seed][t][j]
+            if (n || (t > lo && data[seed][t - 1][j]))
+              path += (path ? 'L' : 'M') + x(t).toFixed(2) + ' ' + y(n).toFixed(2)
+          }
+          content +=
+            '<path d="' +
+            path +
+            '" stroke="' +
+            color +
+            '" stroke-width="' +
+            (hi - lo > 1000 ? 1 : 2.5) +
+            '" fill="none" stroke-linejoin="round"/>'
+        }
+        $('plot').innerHTML = '<g font-size="12" fill="#abc2c6">' + content + '</g><g id="cursor"></g>'
+        show(year)
+      }
+      function show(t) {
+        year = Math.min(hi, Math.max(lo, t))
+        $('seek').value = year
+        const r = data[seed][year]
+        $('date').textContent = fmt(year) + ' years elapsed'
+        $('s').textContent = r[0]
+        $('n').textContent = r[3]
+        $('metrics').innerHTML = [
+          'Births to date',
+          'Deaths to date',
+          'Hunts won',
+          'Attacks between camps',
+          'Animals alive',
+          'Highest living generation',
+        ]
+          .map(
+            (l, i) =>
+              '<div><b>' +
+              fmt([r[6], r[7], r[2] + r[5], r[8], r[9], Math.max(r[1], r[4])][i]) +
+              '</b>' +
+              l +
+              '</div>',
+          )
+          .join('')
+        const w = $('plot').clientWidth,
+          h = $('plot').clientHeight,
+          x = 34 + ((w - 64) * (year - lo)) / (hi - lo)
+        $('cursor').innerHTML =
+          '<path d="M' +
+          x +
+          ' 7V' +
+          (h - 28) +
+          '" stroke="#f8f2d5" stroke-dasharray="3 4"/>' +
+          [0, 3]
+            .map(
+              (j) =>
+                '<circle cx="' +
+                x +
+                '" cy="' +
+                (h - 29 - (r[j] * (h - 42)) / 60) +
+                '" r="4" fill="' +
+                (j ? '#74e4cf' : '#ffc27e') +
+                '" stroke="#0a161e"/>',
+            )
+            .join('')
+      }
+      $('seek').oninput = (e) => show(+e.target.value)
+      $('plot').onclick = (e) =>
+        show(
+          Math.round(
+            lo +
+              ((hi - lo) * (e.clientX - $('plot').getBoundingClientRect().left - 34)) /
+                ($('plot').clientWidth - 64),
+          ),
+        )
+      $('seeds').onclick = (e) => {
+        if (e.target.dataset.seed) choose(+e.target.dataset.seed, 0)
+      }
+      $('ranges').onclick = (e) => {
+        if (e.target.dataset.k) choose(seed, +e.target.dataset.k)
+      }
+      const cohorts = JSON.parse('[]')
+      const interval = $('interval')
+      const span = (c) => fmt(c.start + 1) + '–' + fmt(Math.min(c.end, 4352))
+      for (const row of cohorts.slice(1)) interval.add(new Option(span(row)))
+      interval.selectedIndex = interval.length - 1
+      function compare() {
+        const first = cohorts[0],
+          last = cohorts[interval.selectedIndex + 1]
+        $('period').textContent = span(last)
+        $('sample').textContent = 'Births compared · ' + first.births + ' and ' + last.births
+        $('traits').innerHTML = Object.entries({
+          strength: 'Strength',
+          curious: 'Curiosity',
+          dexterity: 'Dexterity',
+          empathy: 'Empathy',
+          learn: 'Learning',
+          immune: 'Resilience',
+        })
+          .map(
+            ([k, label]) =>
+              '<tr><td>' +
+              label +
+              '</td><td>' +
+              first[k].toFixed(3) +
+              '</td><td class="n">' +
+              last[k].toFixed(3) +
+              '</td></tr>',
+          )
+          .join('')
+      }
+      interval.onchange = compare
+      compare()
+      window.onresize = draw
+      choose(331, 0)
+    </script>
+  </body>
+</html>
