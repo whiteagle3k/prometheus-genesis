@@ -1,0 +1,136 @@
+import { create, tick, DAY } from './world.js'
+import { hydrate } from './resources.js'
+
+// Bump this when tick() or world generation changes. Older saves will still load
+// at their recorded hour without silently reconstructing a different history.
+const version = 1
+const decode = (json) => hydrate(JSON.parse(json))
+const maxChars = 32 * 1024 * 1024
+
+export class Timeline {
+  constructor(world, origin, first) {
+    this.latest = this.current = hydrate(world)
+    this.origin = origin || { version, base: JSON.stringify(world) }
+    this.first = this.origin.base || JSON.stringify(first || create(this.origin.seed))
+    this.start = JSON.parse(this.first).time
+    this.points = new Map()
+    this.local = new Map()
+    this.pending = null
+  }
+
+  static fresh(world) {
+    return new Timeline(world, { version, seed: world.origin }, world)
+  }
+
+  static restore(snapshot, branchSeed) {
+    const { replay, replayPoint, ...world } = structuredClone(snapshot)
+    if (branchSeed !== undefined) world.seed = branchSeed
+    const compatible = branchSeed === undefined && replay?.version === version
+    const history = new Timeline(world, compatible ? replay : undefined)
+    if (compatible && replayPoint?.time > history.start && replayPoint.time < world.time) {
+      history.points.set(replayPoint.time, JSON.stringify(replayPoint))
+    }
+    return history
+  }
+
+  // Autosaves stay at the frontier. Explicit snapshots can pin any reviewed hour.
+  // Include one recent checkpoint to keep short rewinds fast after a reload.
+  snapshot(manual = false) {
+    const world = manual ? this.current : this.latest
+    const snapshot = { ...world, replay: this.origin }
+    let best = Infinity,
+      checkpoint
+    for (const frames of [this.points, this.local]) {
+      for (const [at, data] of frames) {
+        const distance = Math.abs(world.time - 4 * DAY - at)
+        if (at < world.time && distance < best) {
+          checkpoint = data
+          best = distance
+        }
+      }
+    }
+    if (checkpoint) snapshot.replayPoint = JSON.parse(checkpoint)
+    return snapshot
+  }
+
+  get reviewing() {
+    return this.current !== this.latest
+  }
+  get target() {
+    return this.pending?.target ?? this.current.time
+  }
+
+  cache(world, live) {
+    const elapsed = world.time - this.start
+    if (elapsed % DAY !== 0) return
+    const data = JSON.stringify(world)
+    // Keep dense recent checkpoints and thin older ones by a factor of four
+    // at each age threshold. Also retain a small window around a past cursor.
+    this.points.set(world.time, data)
+    let used = 0
+    for (const [at, json] of [...this.points].sort((a, b) => b[0] - a[0])) {
+      const age = (this.latest.time - at) / DAY
+      let stride = 1
+      while (age >= 16 * stride) stride *= 4
+      if (((at - this.start) / DAY) % stride || used + json.length > maxChars) this.points.delete(at)
+      else used += json.length
+    }
+    if (live) return
+    this.local.set(world.time, data)
+    used = 0
+    for (const [at, json] of [...this.local].reverse()) {
+      if (Math.abs(world.time - at) > 12 * DAY || used + json.length > maxChars / 4)
+        this.local.delete(at)
+      else used += json.length
+    }
+  }
+
+  advance() {
+    this.pending = null
+    if (this.reviewing && this.current.time + 1 >= this.latest.time) {
+      this.current = this.latest
+      return true
+    }
+    tick(this.current)
+    this.cache(this.current, !this.reviewing)
+    return false
+  }
+
+  seek(hour) {
+    if (!Number.isFinite(hour)) throw new TypeError('Expected a finite hour')
+    const target = Math.max(this.start, Math.min(this.latest.time, Math.round(hour)))
+    if (target === this.latest.time || target === this.current.time) {
+      if (target === this.latest.time) this.current = this.latest
+      this.pending = null
+      return
+    }
+    let from = this.start,
+      data = this.first
+    for (const frames of [this.points, this.local]) {
+      for (const [at, json] of frames)
+        if (at <= target && at > from) {
+          from = at
+          data = json
+        }
+    }
+    // A drag can change its destination while an old interval is rebuilding.
+    let world = this.pending?.world
+    if (!world || world.time > target || world.time < from) world = decode(data)
+    this.pending = { world, target, from: world.time }
+  }
+
+  // A partial seek never leaks into the view, exports, or saves.
+  rebuild(budgetMs = 10) {
+    if (!this.pending) return true
+    const { world, target } = this.pending
+    const stop = performance.now() + budgetMs
+    while (world.time < target) {
+      tick(world)
+      this.cache(world, false)
+      if (world.time < target && performance.now() >= stop) return false
+    }
+    this.current = world
+    this.pending = null
+    return true
+  }
+}

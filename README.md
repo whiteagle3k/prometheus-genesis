@@ -19,6 +19,26 @@ Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, A
 
 Scroll or pinch to zoom. Drag to pan. Double-click terrain to approach it. Right-drag or Shift-drag to orbit. While following a person, ordinary dragging also orbits. The compass resets north. The layers button shows the energy at mineral deposits.
 
+### Rewind and replay
+
+After a fast run, open **Chronicle** and press the clock beside a dated event. The simulation pauses one hour before the event and sets playback to 1×. Follow the person involved, examine their memory, then press **→** to see what changed. For a birth, the camera can follow the mother before the child appears.
+
+![Reviewing a clash nine hours behind the latest state](docs/replay.jpg)
+
+| Control | Effect |
+| --- | --- |
+| Drag the timeline | Pause at a past hour |
+| **←** and **→** | Step one hour backward or forward |
+| **Shift + ←** and **Shift + →**, or **−1d** and **+1d** | Move one day within recorded time |
+| **R** or double left triangle | Play backward at the selected rate. Press again to stop |
+| **Space** | Pause, play forward or cancel a long seek |
+| Speed button | Play forward at that rate |
+| **Latest** or **End** | Return to the latest hour and pause |
+
+Replay pauses on reaching the latest hour. Press play again to simulate new events. Reviewing the past keeps the latest state intact, including on autosave and reload. An explicit manual save or JSON export captures the hour on screen. To try a different outcome, save the latest state in a separate manual slot, save the earlier hour, then choose **Branch** on that earlier slot.
+
+New islands can rewind to their first hour. A branch begins its own timeline at the fork. Saves from before this feature begin recording at the loaded hour. The simulation restores checkpoints and recomputes intervening decisions using the same random sequence. Older checkpoints are thinned to limit memory use. A long jump, especially after reloading the page, can take time. Change the slider or choose **Latest** to interrupt it. The model resolves individual hours. Camera movements and cosmetic animation are independent of replay.
+
 ### Local data
 
 The browser stores one autosave and three manual snapshots. IndexedDB holds manual snapshots when available. Autosave uses local storage every 30 seconds during play and on page exit. Browser policies, private mode, storage limits and moving the HTML file can affect availability. Save before closing. JSON export is for analysis. Reloading an exported file in the UI is outside this version.

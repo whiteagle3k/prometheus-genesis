@@ -19,6 +19,9 @@ const paths = {
   fire: 'M12 22c-7 0-10-8-4-14 0 2 1 3 2 3 2-3 3-6 1-9 10 5 12 20 1 20Zm0 0q-4-3 1-8 4 6-1 8',
   eye: 'M2 12Q12-2 22 12 12 26 2 12Zm7 0a3 3 0 1 1 6 0 3 3 0 1 1-6 0',
   layer: 'M2 8l10-5 10 5-10 5L2 8Zm0 5 10 5 10-5M2 17l10 5 10-5',
+  previous: 'M18 5v14L8 12ZM5 5v14',
+  reverse: 'M21 5v14l-9-7ZM11 5v14l-9-7Z',
+  rewind: 'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
   step: 'M6 5v14l10-7ZM19 5v14',
 }
 export function icon(name, n = 20) {

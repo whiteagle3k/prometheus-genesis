@@ -1,11 +1,11 @@
 import { relations, grievance } from './encounters.js'
-import { hydrate } from './resources.js'
+import { Timeline } from './timeline.js'
 import { ecologyPanels } from './ecologyPanel.js'
 let pauseOnAttack = false
 let ecoTab = 0,
   animalId = null,
   kind = 0
-import { create, tick, YEAR, age, actions, seasons, season, effects, beasts } from './world.js'
+import { create, DAY, YEAR, age, actions, seasons, season, effects, beasts } from './world.js'
 import { view } from './view.js'
 import { camps, clamp, sources, dist } from './island.js'
 import { icon, logo, face } from './icons.js'
@@ -15,7 +15,10 @@ const $ = (s) => document.querySelector(s),
 const speeds = [0.25, 1, 5, 25, 100, 1000]
 let bookTab = 0,
   campTab = 0
-let w = create(),
+let timeline = Timeline.fresh(create()),
+  w = timeline.current,
+  reverse = false,
+  jumpPerson = null,
   speed = 1,
   paused = false,
   mode = '',
@@ -52,7 +55,15 @@ hud.innerHTML = `
 ${camps.map((c, i) => `<button class="marker" id="camp${i}" style="--c:${c.color}" data-a="camp:${i}"><strong>${icon('camp' + i, 25)}</strong><span>${c.name}</span><b>15</b></button>`).join('')}
 <div id="ore">${sources.map((s, i) => `<div id="ore${i}"></div>`).join('')}</div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
-<div id="playback" class="glass"><button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour')}</div>
+<div id="playback" class="glass">
+<div id="timeline">
+${btn('yesterday', 'Back one day · Shift + ←', '−1d')}
+<input id="seek" type="range" min="8" max="8" step="1" value="8" aria-label="Island timeline">
+${btn('tomorrow', 'Forward one day · Shift + →', '+1d')}
+${btn('latest', 'Return to the latest hour · End', 'Latest')}
+</div>
+<output id="replay" hidden></output>
+<div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
 <div class="glass">${tool('layer', 'Mineral deposits')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
@@ -65,19 +76,93 @@ try {
     '<div class="error">Genesis requires WebGL 2. Try Chrome with hardware acceleration enabled.</div>'
   throw e
 }
+const slider = $('#seek')
+const transport = (name) => $('#playback [data-a="' + name + '"]')
+function updateTimeline() {
+  const target = timeline.target,
+    end = timeline.latest.time,
+    start = timeline.start
+  slider.min = start
+  slider.max = end
+  slider.value = target
+  slider.disabled = start === end
+  const percent = end === start ? 100 : (100 * (target - start)) / (end - start)
+  slider.style.setProperty('--pos', percent + '%')
+  const stamp = date(target) + ' · ' + hour(target)
+  slider.setAttribute('aria-valuetext', stamp)
+  transport('yesterday').disabled = transport('previous').disabled = target <= start
+  transport('reverse').disabled = target <= start && !reverse
+  transport('tomorrow').disabled = target >= end
+  transport('latest').disabled = !timeline.reviewing && !timeline.pending
+  transport('reverse').setAttribute('aria-pressed', String(reverse))
+  const status = $('#replay')
+  status.hidden = !reverse && !timeline.reviewing && !timeline.pending
+  if (status.hidden) status.textContent = ''
+  const pending = timeline.pending
+  if (pending && !reverse) {
+    const percent = Math.floor(
+      (100 * (pending.world.time - pending.from)) / Math.max(1, pending.target - pending.from),
+    )
+    status.textContent = 'Seeking ' + percent + '% · ' + stamp
+  } else if (!status.hidden) {
+    const hours = end - target
+    status.textContent =
+      (reverse ? 'Rewinding' : 'Replay') +
+      ' · ' +
+      (hours >= DAY ? Math.floor(hours / DAY) + 'd ' : '') +
+      (hours % DAY) +
+      'h behind'
+  }
+}
+function seek(time, id = null) {
+  paused = true
+  reverse = false
+  jumpPerson = id
+  acc = 0
+  timeline.seek(time)
+  finishSeek()
+}
+function finishSeek() {
+  if (!timeline.rebuild()) {
+    controls()
+    return
+  }
+  w = timeline.current
+  v.before(w)
+  if (w.time === timeline.start) {
+    paused = true
+    reverse = false
+    acc = 0
+  }
+  if (jumpPerson != null) {
+    const actor = w.people[jumpPerson] || w.people[timeline.latest.people[jumpPerson]?.parents[0]]
+    if (actor) select(actor.id)
+  }
+  jumpPerson = null
+  confirm = ''
+  controls()
+  update(true)
+  refresh()
+}
+slider.addEventListener('input', () => seek(Number(slider.value)))
 function controls() {
+  updateTimeline()
   const pause = $('#pause')
-  pause.innerHTML = paused
-    ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l14 9-14 9Z"/></svg>'
-    : '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>'
-  pause.title = paused ? 'Resume · Space' : 'Pause · Space'
+  pause.innerHTML =
+    paused && !timeline.pending
+      ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l14 9-14 9Z"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>'
+  pause.title = timeline.pending ? 'Cancel seek · Space' : paused ? 'Resume · Space' : 'Pause · Space'
   pause.setAttribute('aria-label', pause.title)
   document
     .querySelectorAll('#playback button,nav button,#tools button')
     .forEach((b) =>
       b.classList.toggle(
         'active',
-        b.dataset.a === 'speed:' + speed || b.dataset.a === mode || (b.dataset.a === 'layer' && layer),
+        (b.dataset.a === 'reverse' && reverse) ||
+          b.dataset.a === 'speed:' + speed ||
+          b.dataset.a === mode ||
+          (b.dataset.a === 'layer' && layer),
       ),
     )
 }
@@ -117,10 +202,21 @@ function openPanel(next) {
 }
 function events(list, full) {
   return list
-    .map(
-      (e) =>
-        `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${e.text}</span></button>`,
-    )
+    .map((e) => {
+      const jump = full && e.at > timeline.start
+      const row = `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${e.text}</span></button>`
+      return jump
+        ? '<div class="logged">' +
+            row +
+            btn(
+              'before:' + e.at + ':' + (e.id ?? ''),
+              'Replay from one hour before this event',
+              icon('rewind', 17),
+              'jump',
+            ) +
+            '</div>'
+        : row
+    })
     .join('')
 }
 const personRow = (p, label = '') =>
@@ -143,8 +239,13 @@ function pack(entries) {
   )
 }
 function person() {
-  const p = w.people[selected],
-    m = p.mood
+  const p = w.people[selected]
+  if (!p)
+    return (
+      para('This person has not been born yet.') +
+      btn('latest', 'Return to the latest hour', 'Return to latest', 'wide')
+    )
+  const m = p.mood
   const mood = p.ill
     ? 'Fever'
     : m.arousal > 0.8
@@ -342,8 +443,9 @@ function prepareSlots() {
 }
 prepareSlots()
 function save(slot) {
+  const snapshot = timeline.snapshot(!!slot)
   if (slot && database) {
-    const copy = structuredClone(w)
+    const copy = structuredClone(snapshot)
     const tx = database.transaction('snapshots', 'readwrite')
     tx.objectStore('snapshots').put(copy, slot)
     tx.oncomplete = () => {
@@ -355,7 +457,13 @@ function save(slot) {
     return false
   }
   try {
-    localStorage.setItem(prefix + slot, JSON.stringify(w))
+    try {
+      localStorage.setItem(prefix + slot, JSON.stringify(snapshot))
+    } catch (error) {
+      if (!snapshot.replayPoint) throw error
+      delete snapshot.replayPoint
+      localStorage.setItem(prefix + slot, JSON.stringify(snapshot))
+    }
     return true
   } catch {
     note('Unable to save. Check the available storage in your browser.')
@@ -376,6 +484,9 @@ function saves() {
     para(
       'Snapshots keep the world and its memories in this browser. Load one to resume, or branch to explore another possible future.',
     ) +
+    (timeline.reviewing
+      ? para('Saving or exporting captures the hour on screen. Autosave keeps the latest hour.')
+      : '') +
     btn('export', 'Save world data to a file', 'Export JSON for Prometheus', 'wide') +
     [0, 1, 2, 3]
       .map((i) => {
@@ -422,7 +533,13 @@ function help() {
     line('Island view', 'Esc') +
     sub('Time') +
     line('Pause or resume', 'Space') +
-    line('Advance one hour', '→') +
+    line('Step back or forward', '← / →') +
+    line('Jump one day', 'Shift + ← / →') +
+    line('Play backwards', 'R') +
+    line('Return to latest', 'End') +
+    para(
+      'Drag the timeline to inspect an earlier hour. Use the clock beside a chronicle entry to stop one hour before it. Replay stops at the latest hour. Press play again to continue the simulation.',
+    ) +
     para(
       'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
     ) +
@@ -520,7 +637,7 @@ function refresh() {
   panel.scrollTop = scroll
 }
 function action(a, yes = false) {
-  const [k, n] = a.split(':'),
+  const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
     case 'alert':
@@ -606,14 +723,55 @@ function action(a, yes = false) {
       break
     case 'speed':
       speed = i
+      reverse = false
       paused = false
       break
     case 'pause':
+      if (timeline.pending) {
+        seek(w.time)
+        return
+      }
       paused = !paused
+      reverse = false
       break
+    case 'reverse':
+      if (reverse) {
+        seek(w.time)
+        return
+      }
+      if (w.time <= timeline.start) return
+      jumpPerson = null
+      reverse = true
+      paused = false
+      acc = 0
+      timeline.seek(w.time - 1)
+      finishSeek()
+      return
+    case 'latest':
+      seek(timeline.latest.time)
+      return
+    case 'yesterday':
+      seek(timeline.target - DAY)
+      return
+    case 'tomorrow':
+      seek(timeline.target + DAY)
+      return
+    case 'previous':
+      seek(timeline.target - 1)
+      return
+    case 'before':
+      speed = 1
+      seek(i - 1, personId === '' ? null : Number(personId))
+      return
     case 'step':
+      if (timeline.pending) {
+        seek(timeline.target + 1)
+        return
+      }
       paused = true
-      tick(w)
+      reverse = false
+      timeline.advance()
+      w = timeline.current
       v.before(w)
       acc = 0
       refresh()
@@ -651,10 +809,21 @@ function action(a, yes = false) {
         refresh()
         break
       }
-      w =
-        k === 'reset' ? create(i || Math.floor(Math.random() * 999999)) : structuredClone(read(i)) || w
-      hydrate(w)
-      if (k === 'branch') w.seed = (w.seed + Math.floor(1 + Math.random() * 1e8)) >>> 0
+      if (k === 'reset') timeline = Timeline.fresh(create(i || Math.floor(Math.random() * 999999)))
+      else {
+        const stored = read(i)
+        if (!stored) {
+          note('Snapshot unavailable')
+          return
+        }
+        const branchSeed =
+          k === 'branch' ? (stored.seed + Math.floor(1 + Math.random() * 1e8)) >>> 0 : undefined
+        timeline = Timeline.restore(stored, branchSeed)
+      }
+      w = timeline.current
+      jumpPerson = null
+      reverse = false
+      v.before(w)
       paused = true
       acc = 0
       save(0)
@@ -671,9 +840,21 @@ document.addEventListener('click', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return
-  const a = { Space: 'pause', Escape: 'home', ArrowRight: 'step', Equal: 'plus', Minus: 'minus' }[
-    e.code
-  ]
+  if (
+    e.target === $('#seek') &&
+    ['ArrowUp', 'ArrowDown', 'Home', 'PageUp', 'PageDown'].includes(e.code)
+  )
+    return
+  const a = {
+    Space: 'pause',
+    Escape: 'home',
+    ArrowRight: e.shiftKey ? 'tomorrow' : 'step',
+    ArrowLeft: e.shiftKey ? 'yesterday' : 'previous',
+    KeyR: 'reverse',
+    End: 'latest',
+    Equal: 'plus',
+    Minus: 'minus',
+  }[e.code]
   if (a) {
     e.preventDefault()
     action(a)
@@ -682,7 +863,7 @@ addEventListener('keydown', (e) => {
 let lastTime = -1,
   lastMinute = -1
 function update(force = false) {
-  const n = w.time + Math.min(acc, 0.9999)
+  const n = w.time + (reverse ? 0 : Math.min(acc, 0.9999))
   if (force || Math.floor(n * 60) !== lastMinute) {
     lastMinute = Math.floor(n * 60)
     $('#calendar').innerHTML =
@@ -697,15 +878,17 @@ function update(force = false) {
   }
   if (!force && lastTime === w.time) return
   lastTime = w.time
+  updateTimeline()
   $('#recent').innerHTML = events(w.events.slice(0, 3))
   for (let i = 0; i < 2; i++)
     $('#camp' + i + ' b').textContent = w.people.filter((p) => !p.died && p.tribe === i).length
   if (mode && mode !== 'save' && mode !== 'help' && !force && !panel.matches(':active')) refresh()
-  if (
-    (mode === 'person' && w.people[selected].died) ||
-    (mode === 'animal' && !w.animals.some((a) => a.uid === animalId && !a.dead))
-  )
-    v.release()
+  if (mode === 'person') {
+    const p = w.people[selected]
+    v.track(p && !p.died ? p.id : null)
+  }
+  if (mode === 'animal')
+    v.track(w.animals.some((a) => a.uid === animalId && !a.dead) ? 'wild:' + animalId : null)
 }
 function markers() {
   for (const [i, c] of [...camps, ...sources].entries()) {
@@ -734,14 +917,30 @@ let last = performance.now(),
 function frame(now) {
   const dt = Math.min(0.18, (now - last) / 1000)
   last = now
-  if (!paused) {
+  if (timeline.pending) {
+    finishSeek()
+    // Leave the last complete frame visible during long jumps. Yield for
+    // input and progress updates instead of redrawing the same 3D scene.
+    if (timeline.pending) {
+      setTimeout(() => frame(performance.now()), 0)
+      return
+    }
+  } else if (reverse) {
+    acc += (dt * speed) / 3
+    if (acc >= 1) {
+      timeline.seek(w.time - Math.floor(acc))
+      acc %= 1
+      finishSeek()
+    }
+  } else if (!paused) {
     clock += dt * Math.min(3, Math.sqrt(speed))
     acc += (dt * speed) / 3
     const start = performance.now()
     while (acc >= 1) {
       v.before(w)
       const previousAttacks = w.relations?.external || 0
-      tick(w)
+      const reached = timeline.advance()
+      w = timeline.current
       acc--
       if (pauseOnAttack && w.relations?.external > previousAttacks) {
         paused = true
@@ -750,6 +949,16 @@ function frame(now) {
         const attack = w.relations.history.find((e) => e.type === 'external')
         select(attack.id)
         note(attack.text)
+        break
+      }
+      if (reached) {
+        paused = true
+        acc = 0
+        v.before(w)
+        controls()
+        update(true)
+        refresh()
+        note('Latest hour reached')
         break
       }
       if (performance.now() - start > 14) {
@@ -776,7 +985,8 @@ function frame(now) {
 }
 const previous = read(0)
 if (previous) {
-  w = hydrate(previous)
+  timeline = Timeline.restore(previous)
+  w = timeline.current
   paused = true
   note('World restored · Press Space to resume')
 }

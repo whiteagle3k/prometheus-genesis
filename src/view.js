@@ -685,6 +685,9 @@ export function view(canvas, onSelect, onPan) {
     north() {
       aimAngle = 0
     },
+    track(id) {
+      following = id
+    },
     release() {
       following = null
     },
