@@ -1,6 +1,6 @@
 # Wildlife, scarcity and encounters
 
-[Open Genesis](../Genesis.html) · [Field guide](../README.md)
+[Open Genesis](../Genesis.html) · [Field guide](../README.md) · [Wildlife controls and breeding census](ecology-controls.md)
 
 ## Watch an encounter
 

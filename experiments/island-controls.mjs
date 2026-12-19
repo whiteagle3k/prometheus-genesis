@@ -3,8 +3,12 @@ import { strict as assert } from 'node:assert'
 import { create, tick, YEAR } from '../src/world.js'
 import { species } from '../src/species.js'
 import { mutationRate } from '../src/traits.js'
+const [model = 'standard', span = '50'] = process.argv.slice(2)
+assert.ok(['standard', 'forager'].includes(model))
+const options = model === 'forager' ? { climate: true, demography: true } : {}
 const seeds = [731, 331, 6908],
-  years = 50
+  years = Number(span)
+assert.ok(Number.isInteger(years) && years > 0)
 console.log(
   [
     'seed',
@@ -21,13 +25,16 @@ console.log(
     'fish',
     'meat',
     'species_remaining',
+    ...(model === 'forager'
+      ? ['living_with_new_mutations_at_birth', ...Object.keys(create(731).people[0].genes)]
+      : []),
     ...species.flatMap((s) => ['alive', 'born', 'hunted', 'lost'].map((k) => s.name + ' ' + k)),
   ].join(','),
 )
 for (const seed of seeds) {
-  const initial = create(seed)
-  for (const scenario of ['expanded', 'no-mutations', 'no-people']) {
-    const w = create(seed, 12, { mutation: scenario === 'no-mutations' ? 0 : mutationRate })
+  const initial = create(seed, 12, options)
+  for (const scenario of [model === 'forager' ? 'forager' : 'expanded', 'no-mutations', 'no-people']) {
+    const w = create(seed, 12, { ...options, mutation: scenario === 'no-mutations' ? 0 : mutationRate })
     for (const field of ['animals', 'groves', 'fish', 'wood', 'springs', 'people'])
       assert.deepEqual(w[field], initial[field])
     if (scenario === 'no-people') {
@@ -43,7 +50,17 @@ for (const seed of seeds) {
         assert.equal(alive, initial + born - hunted - lost)
         return [alive, born, hunted, lost]
       })
-      const n = w.people.filter((p) => !p.died).length
+      const living = w.people.filter((p) => !p.died)
+      const n = living.length
+      const measures =
+        model === 'forager'
+          ? [
+              living.filter((p) => p.mutations.length).length,
+              ...Object.keys(initial.people[0].genes).map((k) =>
+                n ? ((100 * living.reduce((sum, p) => sum + p.genes[k], 0)) / n).toFixed(5) : '',
+              ),
+            ]
+          : []
       assert.equal(n, start + w.counts.births - w.counts.deaths)
       const mutations = w.people.reduce((s, p) => s + p.mutations.length, 0)
       if (scenario === 'no-mutations') assert.equal(mutations, 0)
@@ -63,6 +80,7 @@ for (const seed of seeds) {
           total('fish'),
           total('meat'),
           herds.filter((h) => h[0]).length,
+          ...measures,
           ...herds.flat(),
         ].join(','),
       )
