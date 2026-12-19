@@ -48,15 +48,27 @@ function viewer(copy, language) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   const start = `<script>(()=>{const memory=new Map(),localStorage={
-    getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)
+    getItem:k=>memory.get(k)??null,
+    setItem:(k,v)=>{
+      if(k!=='evosim-language' && !/^genesis-en-v7-[0-3]$/.test(k))throw Error('Persistent storage unavailable');
+      memory.set(k,String(v))
+    },
+    removeItem:k=>memory.delete(k)
   },indexedDB=undefined;
   memory.set('evosim-language', ${JSON.stringify(language)});
   const checkpoint=${data};
   if(checkpoint)memory.set('genesis-en-v7-0',checkpoint);
   `
-  return readFileSync(join(root, '../Genesis.html'), 'utf8')
-    .replace('<script>', () => start)
-    .replace('</script>', '\n})();</script>')
+  return (
+    readFileSync(join(root, '../Genesis.html'), 'utf8')
+      // Challenge ledgers require persistent saves and are offline-only.
+      .replace(
+        '</head>',
+        '<style>[data-step="fateQuick"],#playMode option[value="challenge"]{display:none!important}</style></head>',
+      )
+      .replace('<script>', () => start)
+      .replace('</script>', '\n})();</script>')
+  )
 }
 
 export function application({ dir, production = false } = {}) {

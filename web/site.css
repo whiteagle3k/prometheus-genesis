@@ -148,6 +148,25 @@ nav {
   color: var(--ink);
   background: transparent;
 }
+.btn.race {
+  color: #773417;
+  border-color: #dcaa77;
+  background: #fae7c7;
+}
+.lead .setup {
+  padding: 10px 0;
+  text-decoration: underline;
+}
+@media (max-width: 550px) {
+  .lead .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lead .setup {
+    text-align: center;
+  }
+}
 .btn.danger {
   background: #a23521;
   border-color: #a23521;

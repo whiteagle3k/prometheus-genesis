@@ -27,6 +27,7 @@ test('Locale allowlist and parametrized labels', () => {
       'Group 2',
       '01 / Three rivers',
       'Play a bot',
+      'Race to dusk · vs bot',
       '＋ New world',
     ]) {
       assert.doesNotMatch(tr(input), /[A-Za-z]/)
@@ -171,6 +172,12 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.match((await http('/')).data, /data-mode="ai"/)
     assert.match((await http('/', null, null, 'evosim.dev')).data, /data-mode="dev"/)
     assert.ok((await http('/view/demo?lang=ru')).data.includes(`memory.set('evosim-language', "ru")`))
+    const race = await http('/view/demo?lang=ko&launch=race')
+    assert.equal(race.status, 200)
+    assert.ok(race.data.includes(`memory.set('evosim-language', "ko")`))
+    assert.ok(race.data.includes('Race to dusk'))
+    assert.ok(race.data.includes('Persistent storage unavailable'))
+    assert.match(race.headers['Content-Security-Policy'], /^sandbox allow-scripts allow-downloads;/)
     assert.ok(
       (await http('/view/demo?lang=invalid')).data.includes(`memory.set('evosim-language', "en")`),
     )

@@ -52,7 +52,7 @@ function landing() {
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
  <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
- <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#play', 'Set up a world', 'btn ghost')}</div></div>
+ <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
@@ -283,8 +283,8 @@ function result(g) {
  ${last ? '<div class="actions">' + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
  <button class="remove" data-action="delete">Delete world</button></aside></div>`
 }
-function play(path, watch = true) {
-  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${watch ? '&amp;launch=watch' : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+function play(path, launch = 'watch') {
+  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${launch ? '&amp;launch=' + launch : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active
 function error(e) {
@@ -314,8 +314,8 @@ async function render(poll = false) {
     else if (path === 'data') html = await datasets()
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
-    else if (path === 'play') html = play('demo', false)
-    else if (!dev && path === 'watch') html = play('demo')
+    else if (path === 'play') html = play('demo', '')
+    else if (!dev && ['watch', 'race'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')
