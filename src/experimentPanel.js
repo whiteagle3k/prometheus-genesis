@@ -1,3 +1,4 @@
+import { translate as tr, language, bindLabels } from './i18n.js'
 import {
   choices,
   gameChoices,
@@ -22,7 +23,7 @@ const metrics = {
 }
 const period = ['One day', 'One season', 'One year', 'Five years']
 const delta = ['births', 'deaths', 'hunts']
-const number = (n) => n.toLocaleString('en-US')
+const number = (n) => n.toLocaleString(language)
 function graph(trial, metric) {
   const rows = trial.samples,
     values = rows.flatMap((row) => row.map((c) => c[metric]))
@@ -39,8 +40,8 @@ function graph(trial, metric) {
       .join(' ')
   return (
     '<svg viewBox="0 0 560 110" role="img" aria-label="' +
-    metrics[metric] +
-    ' over time"><path d="M8 11H552 M8 55H552 M8 99H552" stroke="#ffffff1e"/>' +
+    tr('{0} over time', tr(metrics[metric])) +
+    '"><path d="M8 11H552 M8 55H552 M8 99H552" stroke="#ffffff1e"/>' +
     [1, 0]
       .map(
         (i) =>
@@ -55,13 +56,17 @@ function graph(trial, metric) {
           '"/>',
       )
       .join('') +
-    '</svg><small>Range ' +
+    '</svg><small>' +
+    tr('Range') +
+    ' ' +
     number(min) +
     ' – ' +
     number(max) +
     ' · ' +
-    period[durations.indexOf(trial.duration)] +
-    ' from left to right</small>'
+    tr(period[durations.indexOf(trial.duration)]) +
+    ' ' +
+    tr('from left to right') +
+    '</small>'
   )
 }
 export function experimentPanel(stamp, onKeep) {
@@ -75,7 +80,7 @@ export function experimentPanel(stamp, onKeep) {
   const footer = (buttons) => '<div class="forkActions">' + buttons + '</div>'
   const heading = (title) =>
     '<div class="forkTop"><strong>' +
-    (game ? 'Challenge · ◆ ' + balance(source) + ' / 10' : 'Sandbox · A/B') +
+    (game ? tr('Challenge') + ' · ◆ ' + balance(source) + ' / 10' : tr('Sandbox · A/B')) +
     '</strong><span>' +
     stamp(source.current.time) +
     '</span></div><h2 id="forkTitle">' +
@@ -87,18 +92,20 @@ export function experimentPanel(stamp, onKeep) {
       active = w.conditions
     const locked = game ? restriction(source) : ''
     el.innerHTML =
-      heading(game ? 'Make a decision' : 'Try two futures') +
+      heading(game ? tr('Make a decision') : tr('Try two futures')) +
       '<div class="forkStats">' +
       ['people', 'hungry', 'food', 'water']
         .map((k) => '<div><b>' + number(c[k]) + '</b><small>' + metrics[k] + '</small></div>')
         .join('') +
       '</div>' +
       (active && active.until > w.time
-        ? '<p>Active · ' +
-          choices[active.id].name +
-          ' until ' +
-          stamp(active.until) +
-          '. A new condition replaces this one.</p>'
+        ? '<p>' +
+          tr(
+            'Active · {0} until {1}. A new condition replaces this one.',
+            tr(choices[active.id].name),
+            stamp(active.until),
+          ) +
+          '</p>'
         : '') +
       (locked
         ? '<p>' + locked + '</p>'
@@ -145,21 +152,24 @@ export function experimentPanel(stamp, onKeep) {
               '</select></label>')) +
       '<p role="alert"></p>' +
       footer(
-        btn('cancel', game ? 'Keep current conditions' : 'Cancel') +
-          (locked ? '' : btn('start', game ? 'Commit · 1 crystal' : 'Run comparison', 'primary')),
+        btn('cancel', game ? tr('Keep current conditions') : tr('Cancel')) +
+          (locked
+            ? ''
+            : btn('start', game ? tr('Commit · 1 crystal') : tr('Run comparison'), 'primary')),
       ) +
       (game
         ? '<details><summary>Decision history</summary>' +
           (Object.entries(source.origin.choices ?? {})
             .filter(([at]) => +at <= w.time)
-            .map(([at, item]) => '<p>' + stamp(+at) + ' · ' + choices[item.id].name + '</p>')
+            .map(([at, item]) => '<p>' + stamp(+at) + ' · ' + tr(choices[item.id].name) + '</p>')
             .join('') || '<p>No decisions yet.</p>') +
           '</details>'
         : '')
+    bindLabels(el)
     if (!locked && !game) {
       const select = q('#intervention')
       select.onchange = () => {
-        q('#effects').textContent = choices[select.value].text
+        q('#effects').textContent = tr(choices[select.value].text)
       }
       select.onchange()
     }
@@ -183,9 +193,9 @@ export function experimentPanel(stamp, onKeep) {
       )
     }
     el.innerHTML =
-      heading('Compare outcomes') +
+      heading(tr('Compare outcomes')) +
       '<div class="forkTop"><b class="pathA">A · Unchanged</b><b class="pathB">B · ' +
-      choices[id].name +
+      tr(choices[id].name) +
       '</b></div>' +
       '<label>Trend<select id="metric">' +
       Object.entries(metrics)
@@ -198,13 +208,19 @@ export function experimentPanel(stamp, onKeep) {
       '</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>' +
       Object.keys(metrics).map(row).join('') +
       '</tbody></table>' +
-      '<small>Births, deaths and hunts cover this interval. Other counts show the final hour. One pair cannot establish a general effect.' +
-      (!source.current.climate ? ' Weather can diverge after decisions change.' : '') +
+      '<small>' +
+      tr(
+        'Births, deaths and hunts cover this interval. Other counts show the final hour. One pair cannot establish a general effect.',
+      ) +
+      (!source.current.climate ? ' ' + tr('Weather can diverge after decisions change.') : '') +
       '</small>' +
       '<p>Keeping a branch replaces the future after the fork. Return to keep your entire original timeline.</p>' +
       footer(
-        btn('cancel', 'Return to fork') + btn('a', 'Keep A', 'pathA') + btn('b', 'Keep B', 'pathB'),
+        btn('cancel', tr('Return to fork')) +
+          btn('a', tr('Keep A'), 'pathA') +
+          btn('b', tr('Keep B'), 'pathB'),
       )
+    bindLabels(el)
     const metric = q('#metric')
     metric.onchange = () => {
       q('#trend').innerHTML = graph(trial, metric.value)
@@ -219,19 +235,19 @@ export function experimentPanel(stamp, onKeep) {
       try {
         commitDecision(source, id, localStorage)
       } catch (e) {
-        q('[role=alert]').textContent = e.message
+        q('[role=alert]').textContent = tr(e.message)
         return
       }
-      accept(source, choices[id].name + ' · 1 crystal spent')
+      accept(source, tr(choices[id].name) + ' · ' + tr('1 crystal spent'))
       return
     }
     trial = compare(source, id, +q('#duration').value)
     el.innerHTML =
-      heading('Running both branches') +
+      heading(tr('Running both branches')) +
       '<progress max="' +
       trial.duration +
       '" value="0"></progress><p role="status"></p>' +
-      footer(btn('cancel', 'Stop and return'))
+      footer(btn('cancel', tr('Stop and return')))
     const current = trial
     function advance() {
       if (!el.open || trial !== current) return
@@ -239,7 +255,11 @@ export function experimentPanel(stamp, onKeep) {
       if (current.done) return results()
       q('progress').value = current.elapsed
       q('[role=status]').textContent =
-        number(current.elapsed) + ' / ' + number(current.duration) + ' hours in each branch'
+        number(current.elapsed) +
+        ' / ' +
+        number(current.duration) +
+        ' ' +
+        tr('hours in each branch')
       requestAnimationFrame(advance)
     }
     advance()
@@ -261,7 +281,7 @@ export function experimentPanel(stamp, onKeep) {
     if (id === 'cancel') dismiss()
     if (id === 'start') run()
     if ((id === 'a' || id === 'b') && trial?.done)
-      accept(trial.branches[id === 'a' ? 0 : 1], 'Continuing branch ' + id.toUpperCase())
+      accept(trial.branches[id === 'a' ? 0 : 1], tr('Continuing branch') + ' ' + id.toUpperCase())
   }
   return {
     get open() {

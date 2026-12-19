@@ -1,3 +1,4 @@
+import { translate as tr, bindLabels } from './i18n.js'
 import { DAY, YEAR } from './species.js'
 import { clamp } from './island.js'
 
@@ -26,7 +27,7 @@ export function rate(hours) {
           : hours >= 1 / 60
             ? [1 / 60, 'min']
             : [1 / 3600, 's']
-  return Number((hours / u).toFixed(2)) + ' ' + label + '/s'
+  return Number((hours / u).toFixed(2)) + ' ' + tr(label + '/s')
 }
 export function findActivity(w, action) {
   return w.people.find(
@@ -76,6 +77,7 @@ export function timeZoom(el, api) {
   <div id="trace"><svg viewBox="0 0 400 48" preserveAspectRatio="none"><path fill="#66d1b51c" stroke="#76d1b7" stroke-width="1.5"/><path stroke="#ffcd87" stroke-width="1.6"/></svg><input aria-label="Preview recorded hour" id="previewHour" type="range" step="1"></div>
   <div class="zoomHead"><span id="fromDate"></span><strong id="traceDate"></strong><span id="toDate"></span></div>
   <div class="zoomRow"><button data-zoom="scan">Scan</button><button data-zoom="all">All</button><button data-zoom="year">Year</button><button data-zoom="day">Day</button><button data-zoom="inspect">Open hour</button></div>`
+  const labelZoom = bindLabels(el)
   const knob = q('#rateKnob'),
     slider = q('#previewHour')
   let timeline,
@@ -132,7 +134,9 @@ export function timeZoom(el, api) {
       )
       q('#trace path+path').setAttribute(
         'd',
-        marks.map((m) => 'M' + (400 * (m.at - left)) / Math.max(1, right - left) + ',0v9').join(' '),
+        marks
+          .map((m) => 'M' + (400 * (m.at - left)) / Math.max(1, right - left) + ',0v9')
+          .join(' '),
       )
       slider.min = left
       slider.max = right
@@ -141,8 +145,8 @@ export function timeZoom(el, api) {
         span === DAY
           ? api.hour(t)
           : end - start < YEAR || span === YEAR
-            ? 'Day ' + ((Math.floor(t / DAY) % 48) + 1)
-            : 'Y ' + (Math.floor(t / YEAR) + 1)
+            ? tr('Day {0}', (Math.floor(t / DAY) % 48) + 1)
+            : tr('Year {0}', Math.floor(t / YEAR) + 1)
       q('#fromDate').textContent = short(left)
       q('#toDate').textContent = short(right)
       for (const b of el.querySelectorAll('[data-zoom="day"],[data-zoom="year"],[data-zoom="all"]'))
@@ -153,10 +157,10 @@ export function timeZoom(el, api) {
     }
     slider.value = hour
     slider.style.setProperty('--pos', (100 * (hour - left)) / Math.max(1, right - left) + '%')
-    q('#populationAt').textContent = headcount(hour) + ' people'
+    q('#populationAt').textContent = tr('{0} people', headcount(hour))
     q('#traceDate').textContent = api.date(hour) + ' · ' + api.hour(hour)
     q('[data-zoom=scan]').disabled = start === end
-    q('[data-zoom=scan]').textContent = scanning ? 'Stop' : 'Scan'
+    q('[data-zoom=scan]').textContent = tr(scanning ? 'Stop' : 'Scan')
     q('[data-zoom=inspect]').disabled = !!timeline.pending
   }
   function sync() {
@@ -164,7 +168,7 @@ export function timeZoom(el, api) {
     if (timeline !== api.timeline()) reset()
     const speed = api.speed()
     knob.value = knobAt(speed)
-    q('#rate').textContent = speed === realTime ? 'Real time · 1 s/s' : rate(speed / 3)
+    q('#rate').textContent = speed === realTime ? tr('Real time · 1 s/s') : rate(speed / 3)
     knob.setAttribute('aria-valuetext', q('#rate').textContent)
     chart()
   }
@@ -223,6 +227,12 @@ export function timeZoom(el, api) {
   }
   return {
     close,
+    relabel() {
+      labelZoom()
+      lastKey = null
+      q('#actual').textContent = ''
+      sync()
+    },
     toggle() {
       if (!el.hidden) return close()
       el.hidden = false
@@ -243,8 +253,8 @@ export function timeZoom(el, api) {
       if (now - stamp >= 600) {
         const h = api.now()
         q('#actual').textContent = api.paused()
-          ? 'Paused'
-          : 'Actual · ' + rate((Math.abs(h - base) * 1000) / (now - stamp))
+          ? tr('Paused')
+          : tr('Actual') + ' · ' + rate((Math.abs(h - base) * 1000) / (now - stamp))
         base = h
         stamp = now
         chart()

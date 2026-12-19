@@ -1,3 +1,4 @@
+import { translate as tr } from './i18n.js'
 import { rand } from './island.js'
 
 // Neutral metapopulation model. A band has an affiliation and a separate
@@ -63,53 +64,68 @@ export function regionalPanel(series, index, seed, local, { tabs, line, sub, par
     color +
     '" stroke-width="1.8"/>'
   return (
-    sub('Europe · 45,000–40,000 years ago') +
+    sub(tr('Europe · 45,000–40,000 years ago')) +
     para(
-      'A separate demographic experiment with 100 bands. The island has its own clock. Each curve covers 200 generations for seed ' +
+      tr(
+        'A separate demographic experiment with 100 bands. The island has its own clock. Each curve covers 200 generations for seed',
+      ) +
+        ' ' +
         seed +
         '.',
     ) +
-    tabs(['Whole region', 'Neighbors'], Number(local), 'network') +
+    tabs([tr('Whole region'), tr('Neighbors')], Number(local), 'network') +
     tabs(
-      scenarios.map((s) => s.name),
+      scenarios.map((s) => tr(s.name)),
       index,
       'influx',
     ) +
     para(
       [
-        'Incoming Homo sapiens bands fill 10% of vacancies on average.',
-        'All vacancies are filled within the region.',
-        'Incoming Neanderthal bands fill 10% of vacancies on average.',
+        tr('Incoming Homo sapiens bands fill 10% of vacancies on average.'),
+        tr('All vacancies are filled within the region.'),
+        tr('Incoming Neanderthal bands fill 10% of vacancies on average.'),
       ][index],
     ) +
-    '<svg class="chart" viewBox="0 0 300 106" width="100%" role="img" aria-label="Neanderthal bands and mixed boundaries over five millennia"><path d="M0 2H300M0 52H300M0 102H300" stroke="#ffffff30"/>' +
+    '<svg class="chart" viewBox="0 0 300 106" width="100%" role="img" aria-label="' +
+    tr('Neanderthal bands and mixed boundaries over five millennia') +
+    '"><path d="M0 2H300M0 52H300M0 102H300" stroke="#ffffff30"/>' +
     curve('n', '#64e5d6') +
     curve('boundaries', '#ffad61') +
     '</svg>' +
-    line('45,000 years ago', '40,000 years ago') +
-    line('<span style="color:#64e5d6">●</span> Neanderthal bands', '90 → ' + last.n) +
-    line('<span style="color:#ffad61">●</span> Mixed boundaries', '2 → ' + last.boundaries) +
-    sub('After 5,000 years') +
+    line(tr('45,000 years ago'), tr('40,000 years ago')) +
+    line('<span style="color:#64e5d6">●</span> ' + tr('Neanderthal bands'), '90 → ' + last.n) +
+    line(
+      '<span style="color:#ffad61">●</span> ' + tr('Mixed boundaries'),
+      '2 → ' + last.boundaries,
+    ) +
+    sub(tr('After 5,000 years')) +
     pack([
-      ['Sapiens', 100 - last.n],
-      ['Neanderthal', last.n],
-      ['Arrivals', last.arrivals],
+      [tr('Sapiens'), 100 - last.n],
+      [tr('Neanderthal'), last.n],
+      [tr('Arrivals'), last.arrivals],
     ]) +
     line(
-      'N. ancestry in sapiens bands',
+      tr('N. ancestry in sapiens bands'),
       last.inSapiens === null ? '—' : (100 * last.inSapiens).toFixed(2) + '%',
     ) +
     para(
-      'The 100 bands form a ring. Mixed boundaries count neighboring bands of different affiliations. ' +
+      tr(
+        'The 100 bands form a ring. Mixed boundaries count neighboring bands of different affiliations.',
+      ) +
+        ' ' +
         (local
-          ? 'A vacancy goes to a neighbor unless a band arrives from outside.'
-          : 'Any other band can fill a vacancy unless a band arrives from outside.'),
+          ? tr('A vacancy goes to a neighbor unless a band arrives from outside.')
+          : tr('Any other band can fill a vacancy unless a band arrives from outside.')),
     ) +
     para(
-      'Both populations have the same odds of losing a site. Each generation includes 12 resettlements. Limited mixing can preserve ancestry when a band disappears.',
+      tr(
+        'Both populations have the same odds of losing a site. Each generation includes 12 resettlements. Limited mixing can preserve ancestry when a band disappears.',
+      ),
     ) +
     para(
-      'Band counts, exchange rates and the starting split are assumptions. This is a test of migration and chance. It cannot determine the historical cause of disappearance.',
+      tr(
+        'Band counts, exchange rates and the starting split are assumptions. This is a test of migration and chance. It cannot determine the historical cause of disappearance.',
+      ),
     )
   )
 }

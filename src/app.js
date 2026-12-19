@@ -1,3 +1,5 @@
+import { recordText } from './recordText.js'
+import { translate as tr, languagePicker, setLanguage, bindLabels } from './i18n.js'
 import { evolution, knowHow } from './evolutionPanel.js'
 let evolutionTab = 0,
   focusScore = null
@@ -66,14 +68,14 @@ const newWorld = (seed, kind, setup = null) =>
   )
 const experiment = (world) =>
   world.innovation
-    ? 'Foragers + inventions'
+    ? tr('Foragers + inventions')
     : world.demography
-      ? 'Foragers · Demography'
+      ? tr('Foragers · Demography')
       : world.field
-        ? 'Field trial'
+        ? tr('Field trial')
         : world.climate
-          ? 'Matched control'
-          : 'Standard island'
+          ? tr('Matched control')
+          : tr('Standard island')
 let timeline = newWorld(731, 'forager'),
   w = timeline.current,
   reverse = false,
@@ -92,12 +94,13 @@ const btn = (a, t, content, cls = '') =>
   `<button class="${cls}" data-a="${a}" title="${t}" aria-label="${t}">${content}</button>`
 const tool = (a, t, i = a) => btn(a, t, icon(i), 'tool')
 const two = (n) => String(n).padStart(2, '0')
-const date = (n) => 'Year ' + (1 + Math.floor(n / YEAR)) + ' · Day ' + (1 + Math.floor((n % YEAR) / 24))
+const date = (n) =>
+  tr('Year {0}', 1 + Math.floor(n / YEAR)) + ' · ' + tr('Day {0}', 1 + Math.floor((n % YEAR) / 24))
 const hour = (n) => two(Math.floor(n % 24)) + ':' + two(Math.floor((n % 1) * 60))
 const line = (t, n) => '<div class="line"><span>' + t + '</span><b>' + n + '</b></div>'
 const sub = (t) => '<h3>' + t + '</h3>'
 const para = (t) => '<p>' + t + '</p>'
-const empty = para('No observations yet')
+const empty = () => para(tr('No observations yet'))
 const color = (i) => w.tribes[i]?.color || '#e3c88a'
 function note(t) {
   const el = $('#notice')
@@ -109,7 +112,7 @@ function note(t) {
 hud.innerHTML = `
 <header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>LATE PLEISTOCENE</small></span></button>
 <div id="calendar" class="glass"></div>
-<nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}</nav></header>
+<nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}${languagePicker()}</nav></header>
 <button id="labTab" data-a="lab" hidden>Field lab · L</button>
 <div id="markers"></div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
@@ -129,6 +132,7 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
 <div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
 <div id="tasks"></div><div id="follow" class="glass" hidden></div>`
+const labelHud = bindLabels(hud)
 const details = observer(panel, $('#follow'), tool)
 let target = ''
 function release() {
@@ -142,20 +146,20 @@ function track() {
     const p = w.people[selected]
     if (p && !p.died) {
       v.track(selected)
-      details.describe(p.name, actions[p.action])
+      details.describe(p.name, tr(actions[p.action]))
       return
     }
   } else if (target === 'animal') {
     const animal = w.animals.find((a) => a.uid === animalId && !a.dead)
     if (animal) {
       v.track('wild:' + animalId)
-      details.describe(species[kind].name, '#' + animalId)
+      details.describe(tr(species[kind].name), '#' + animalId)
       return
     }
   } else if (w.tribes[tribe]) {
     const c = w.tribes[tribe]
     v.track('camp:' + tribe)
-    details.describe(c.name, 'Population · ' + c.size)
+    details.describe(c.name, tr('Population · {0}', c.size))
     return
   }
   release()
@@ -174,15 +178,21 @@ function syncScene() {
   if (sceneGeo === geo) return
   v.dispose()
   v = view($('#world'), select, () => {}, w.sites, w.setup?.geo === 'earth')
-  $('#brand small').textContent =
-    w.setup?.geo === 'earth' ? 'EARTH · ' + w.setup.region.km + ' KM' : 'LATE PLEISTOCENE'
   sceneGeo = geo
+  labelBrand()
+}
+function labelBrand() {
+  $('#brand small').textContent =
+    w.setup?.geo === 'earth'
+      ? tr('EARTH') + ' · ' + tr('{0} KM', w.setup.region.km)
+      : tr('LATE PLEISTOCENE')
 }
 try {
   v = view($('#world'), select, () => {}, w.sites)
 } catch (e) {
   hud.innerHTML =
     '<div class="error">Genesis requires WebGL 2. Try Chrome with hardware acceleration enabled.</div>'
+  bindLabels(hud)
   throw e
 }
 let beforeRandom = null,
@@ -247,8 +257,9 @@ const wizard = builder(
         beginGame(next, crypto.randomUUID(), localStorage)
       } catch {
         activate(layoutFor(w.setup))
-        $('#feedback').textContent =
-          'Challenge mode needs browser storage. Free some space or choose Sandbox.'
+        $('#feedback').textContent = tr(
+          'Challenge mode needs browser storage. Free some space or choose Sandbox.',
+        )
         return false
       }
     }
@@ -265,7 +276,7 @@ const wizard = builder(
     openPanel('')
     update(true)
     save(0)
-    if (random) note('Random world · Open setup to edit or return')
+    if (random) note(tr('Random world · Open setup to edit or return'))
   },
   () => {
     timeline = beforeRandom
@@ -282,7 +293,7 @@ const wizard = builder(
     update(true)
     controls()
     save(0)
-    note('Previous world restored')
+    note(tr('Previous world restored'))
   },
   openLab,
 )
@@ -292,7 +303,7 @@ function restoreSession(data, branchSeed) {
     try {
       reconnect(restored, localStorage)
     } catch {
-      note('Decision history unavailable. New decisions are locked.')
+      note(tr('Decision history unavailable. New decisions are locked.'))
     }
   }
   return restored
@@ -356,7 +367,7 @@ function watchActivity() {
     controls()
     update(true)
     refresh()
-    note(p ? p.name + ' · New ' + kind : 'No new ' + kind + ' in 20 years')
+    note(p ? p.name + ' · ' + tr('New ' + kind) : tr('No new ' + kind + ' in 20 years'))
     return true
   }
   const p = findActivity(w, watching.kind)
@@ -366,14 +377,14 @@ function watchActivity() {
     v.before(w)
     changeSpeed(realTime)
     select(p.id)
-    note(p.name + ' · ' + actions[p.action] + ' · Real time')
+    note(p.name + ' · ' + tr(actions[p.action]) + ' · ' + tr('Real time'))
     return true
   }
   if (w.time >= watching.until) {
     watching = null
     paused = true
     controls()
-    note('No matching activity in one year')
+    note(tr('No matching activity in one year'))
     return true
   }
   return false
@@ -403,9 +414,12 @@ const zoom = timeZoom($('#timeZoom'), {
     watching = { kind, until: w.time + YEAR }
     if (!watchActivity())
       note(
-        'Looking for ' +
-          { hunt: 'a hunt', wood: 'firewood gathering', cargo: 'a delivery' }[kind] +
-          ' · Pause to cancel',
+        tr(
+          'Looking for ' +
+            { hunt: 'a hunt', wood: 'firewood gathering', cargo: 'a delivery' }[kind],
+        ) +
+          ' · ' +
+          tr('Pause to cancel'),
       )
   },
 })
@@ -414,7 +428,7 @@ function updateTimeline() {
     end = timeline.latest.time,
     start = timeline.start
   zoomButton.textContent =
-    speed === realTime ? 'Real time' : speeds.includes(speed) ? 'Time' : rate(speed / 3)
+    speed === realTime ? tr('Real time') : speeds.includes(speed) ? tr('Time') : rate(speed / 3)
   slider.min = start
   slider.max = end
   slider.value = target
@@ -436,15 +450,15 @@ function updateTimeline() {
     const percent = Math.floor(
       (100 * (pending.world.time - pending.from)) / Math.max(1, pending.target - pending.from),
     )
-    status.textContent = 'Seeking ' + percent + '% · ' + stamp
+    status.textContent = tr('Seeking {0}%', percent) + ' · ' + stamp
   } else if (!status.hidden) {
     const hours = end - target
     status.textContent =
-      (reverse ? 'Rewinding' : 'Replay') +
+      (reverse ? tr('Rewinding') : tr('Replay')) +
       ' · ' +
-      (hours >= DAY ? Math.floor(hours / DAY) + 'd ' : '') +
-      (hours % DAY) +
-      'h behind'
+      (hours >= DAY
+        ? tr('{0}d {1}h behind', Math.floor(hours / DAY), hours % DAY)
+        : tr('{0}h behind', hours))
   }
 }
 function seek(time, id = null) {
@@ -492,13 +506,17 @@ function controls() {
   const fork = $('#forkButton')
   fork.hidden = !!lab
   fork.textContent = timeline.origin.gameId ? '◆ ' + balance(timeline) : 'A/B'
-  fork.title = timeline.origin.gameId ? 'Make a decision · B' : 'A/B experiments · B'
+  fork.title = timeline.origin.gameId ? tr('Make a decision · B') : tr('A/B experiments · B')
   const pause = $('#pause')
   pause.innerHTML =
     paused && !timeline.pending
       ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l14 9-14 9Z"/></svg>'
       : '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>'
-  pause.title = timeline.pending ? 'Cancel seek · Space' : paused ? 'Resume · Space' : 'Pause · Space'
+  pause.title = timeline.pending
+    ? tr('Cancel seek · Space')
+    : paused
+      ? tr('Resume · Space')
+      : tr('Pause · Space')
   pause.setAttribute('aria-label', pause.title)
   document
     .querySelectorAll('#playback button,nav button,#tools button')
@@ -551,13 +569,13 @@ function events(list, full) {
   return list
     .map((e) => {
       const jump = full && e.at > timeline.start
-      const row = `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${html(e.text)}</span></button>`
+      const row = `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${html(e.display ?? recordText(e.text, e.type))}</span></button>`
       return jump
         ? '<div class="logged">' +
             row +
             btn(
               'before:' + e.at + ':' + (e.id ?? ''),
-              'Replay from one hour before this event',
+              tr('Replay from one hour before this event'),
               icon('rewind', 17),
               'jump',
             ) +
@@ -567,7 +585,7 @@ function events(list, full) {
     .join('')
 }
 const personRow = (p, label = '') =>
-  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.name}<small>${html(label || actions[p.action])}</small></span><em>${age(w, p)} yr</em>${icon('next', 16)}</button>`
+  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.name}<small>${html(label || tr(actions[p.action]))}</small></span><em>${tr('{0} yr', age(w, p))}</em>${icon('next', 16)}</button>`
 const tabs = (items, pos, key) =>
   '<div class="tabs">' +
   items.map((t, i) => btn(key + ':' + i, t, t, pos === i ? 'active' : '')).join('') +
@@ -591,13 +609,15 @@ function priorities(p) {
   return (
     sub('Last decision · ' + hour(d.at)) +
     (d.at !== w.time
-      ? para(date(d.at) + ' · Earlier choice. The current action followed a direct event.')
+      ? para(date(d.at) + ' · ' + tr('Earlier choice. The current action followed a direct event.'))
       : '') +
     d.options
-      .map((o, i) => line((i === 0 ? '✓ ' : '') + actions[o.goal], o.score.toFixed(3)))
+      .map((o, i) => line((i === 0 ? '✓ ' : '') + tr(actions[o.goal]), o.score.toFixed(3)))
       .join('') +
     para(
-      'Higher scores take priority. Needs, skills, mood and chance affect the choice. Emergencies can override it.',
+      tr(
+        'Higher scores take priority. Needs, skills, mood and chance affect the choice. Emergencies can override it.',
+      ),
     )
   )
 }
@@ -605,19 +625,19 @@ function person() {
   const p = w.people[selected]
   if (!p)
     return (
-      para('This person has not been born yet.') +
-      btn('latest', 'Return to the latest hour', 'Return to latest', 'wide')
+      para(tr('This person has not been born yet.')) +
+      btn('latest', tr('Return to the latest hour'), tr('Return to latest'), 'wide')
     )
   const m = p.mood
   const mood = p.ill
-    ? 'Fever'
+    ? tr('Fever')
     : m.arousal > 0.8
-      ? 'Anxious'
+      ? tr('Anxious')
       : m.valence < -0.18
-        ? 'Distressed'
+        ? tr('Distressed')
         : m.valence > 0.22
-          ? 'Happy'
-          : 'Calm'
+          ? tr('Happy')
+          : tr('Calm')
   const clash = w.relations?.history.find(
     (e) =>
       e.at === w.time &&
@@ -626,100 +646,121 @@ function person() {
   )
   const opponent = clash ? w.people[clash.id === p.id ? clash.peer : clash.id] : null
   const top =
-    `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.name}</h2><small>${html(w.tribes[p.tribe].name)} · ${age(w, p)} yr · ${p.sex ? 'F' : 'M'}</small></div></div>` +
+    `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.name}</h2><small>${html(w.tribes[p.tribe].name)} · ${tr('{0} yr', age(w, p))} · ${tr(p.sex ? 'F' : 'M')}</small></div></div>` +
     '<div class="focus">' +
-    actions[p.action] +
+    tr(actions[p.action]) +
     (p.died ? '' : ' · ' + mood) +
     '<small>' +
-    html(p.reason) +
+    html(recordText(p.reason)) +
     '</small></div>' +
-    (opponent ? personRow(opponent, 'Other participant · ' + w.tribes[opponent.tribe].name) : '') +
-    tabs(['Vitals', 'Memory', 'Kinship', 'Traits'], tab, 'tab')
+    (opponent
+      ? personRow(opponent, tr('Other participant') + ' · ' + w.tribes[opponent.tribe].name)
+      : '') +
+    tabs([tr('Vitals'), tr('Memory'), tr('Kinship'), tr('Traits')], tab, 'tab')
   if (tab === 1)
     return (
       top +
       priorities(p) +
-      sub('Emotional state') +
-      gauge('Anger', 100 * (p.anger || 0), '#e79878') +
-      gauge('Fear', 100 * (p.fear || 0), '#b6a3dd') +
-      sub('Remembered harm') +
+      sub(tr('Emotional state')) +
+      gauge(tr('Anger'), 100 * (p.anger || 0), '#e79878') +
+      gauge(tr('Fear'), 100 * (p.fear || 0), '#b6a3dd') +
+      sub(tr('Remembered harm')) +
       (Object.keys(p.grudges || {})
         .filter((id) => grievance(w, p, w.people[id]) > 0)
         .map((id) =>
           personRow(
             w.people[id],
-            'Resentment · ' + Math.round(100 * grievance(w, p, w.people[id])) + '%',
+            tr('Resentment') + ' · ' + Math.round(100 * grievance(w, p, w.people[id])) + '%',
           ),
         )
-        .join('') || para('No active grievances.')) +
-      sub('Learned signals') +
+        .join('') || para(tr('No active grievances.'))) +
+      sub(tr('Learned signals')) +
       (Object.entries(p.words)
-        .map(([k, v]) => line('“' + v.form + '”', k + ' · ' + v.count))
-        .join('') || empty) +
-      sub('Recent memories') +
+        .map(([k, v]) => line('“' + v.form + '”', tr(k) + ' · ' + v.count))
+        .join('') || empty()) +
+      sub(tr('Recent memories')) +
       (p.memory
-        .map((e) => '<p><small>' + date(e.at) + ' · ' + hour(e.at) + '</small>' + html(e.text) + '</p>')
-        .join('') || empty)
+        .map(
+          (e) =>
+            '<p><small>' +
+            date(e.at) +
+            ' · ' +
+            hour(e.at) +
+            '</small>' +
+            html(e.display ?? recordText(e.text, e.type)) +
+            '</p>',
+        )
+        .join('') || empty())
     )
   if (tab === 2) {
     const kids = w.people.filter((a) => a.parents.includes(p.id))
     return (
       top +
-      line('Generation', p.generation) +
+      line(tr('Generation'), p.generation) +
       originsCard(shares(p)) +
-      line('First camp', html(w.tribes[p.birthCamp].name)) +
-      line(p.died ? 'Last camp' : 'Current affiliation', html(w.tribes[p.tribe].name)) +
-      sub('Parents') +
+      line(tr('First camp'), html(w.tribes[p.birthCamp].name)) +
+      line(p.died ? tr('Last camp') : tr('Current affiliation'), html(w.tribes[p.tribe].name)) +
+      sub(tr('Parents')) +
       (p.parents.map((i) => personRow(w.people[i])).join('') ||
-        para('The founders have no recorded parents.')) +
+        para(tr('The founders have no recorded parents.'))) +
       (p.mutations
-        ? line('New mutations', p.mutations.length) +
-          btn('tab:3', 'View inherited traits', 'View inherited traits', 'wide')
+        ? line(tr('New mutations'), p.mutations.length) +
+          btn('tab:3', tr('View inherited traits'), tr('View inherited traits'), 'wide')
         : '') +
-      sub('Children') +
-      (kids.map((k) => personRow(k)).join('') || empty) +
-      sub('Closest bonds') +
+      sub(tr('Children')) +
+      (kids.map((k) => personRow(k)).join('') || empty()) +
+      sub(tr('Closest bonds')) +
       (Object.entries(p.bonds)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 6)
-        .map(([id, n]) => personRow(w.people[id], 'Bond strength · ' + Math.min(100, n)))
-        .join('') || empty)
+        .map(([id, n]) => personRow(w.people[id], tr('Bond strength') + ' · ' + Math.min(100, n)))
+        .join('') || empty())
     )
   }
   if (tab === 3) {
     const parents = p.parents.map((i) => w.people[i])
     return (
       top +
-      btn('evolution', 'Evolution', 'Evolution · E', 'wide') +
-      (p.know ? sub('Learned techniques') + para(knowHow(p).join(' · ')) : '') +
-      sub('Inherited variation') +
+      btn('evolution', tr('Evolution'), tr('Evolution · E'), 'wide') +
+      (p.know
+        ? sub(tr('Learned techniques')) +
+          para(
+            knowHow(p)
+              .map((name) => tr(name))
+              .join(' · '),
+          )
+        : '') +
+      sub(tr('Inherited variation')) +
       (parents.length === 2
         ? para(
-            'Scores show the parental average and the child’s inherited value. Each parent supplies one copy per pair.',
+            tr(
+              'Scores show the parental average and the child’s inherited value. Each parent supplies one copy per pair.',
+            ),
           ) +
-          line('New mutations', p.mutations.length) +
+          line(tr('New mutations'), p.mutations.length) +
           p.mutations
             .map((m) => {
               const change = (m.value - m.before) / (10 * copies)
               return line(
-                traits[m.key] + ' · ' + (m.copy % 2 ? 'father' : 'mother'),
-                (change > 0 ? '+' : '') + change.toFixed(3) + ' pts',
+                tr(traits[m.key]) + ' · ' + tr(m.copy % 2 ? 'Father' : 'Mother'),
+                (change > 0 ? '+' : '') + change.toFixed(3) + ' ' + tr('pts'),
               )
             })
             .join('')
-        : para('Founder traits are drawn at the start. Scores range from 5 to 100.')) +
+        : para(tr('Founder traits are drawn at the start. Scores range from 5 to 100.'))) +
       Object.entries(traits)
         .map(([key, label], i) => {
           const score = (100 * p.genes[key]).toFixed(1)
-          const mean = parents.length === 2 ? (100 * midparent(...parents, key)).toFixed(1) + ' → ' : ''
+          const mean =
+            parents.length === 2 ? (100 * midparent(...parents, key)).toFixed(1) + ' → ' : ''
           const group = {
-            0: 'Starting traits',
-            6: 'Build and movement',
-            12: 'Energy and recovery',
-            17: 'Perception and accuracy',
-            22: 'Social behaviour',
+            0: tr('Starting traits'),
+            6: tr('Build and movement'),
+            12: tr('Energy and recovery'),
+            17: tr('Perception and accuracy'),
+            22: tr('Social behaviour'),
           }[i]
-          return (group ? sub(group) : '') + line(label, mean + score)
+          return (group ? sub(group) : '') + line(tr(label), mean + score)
         })
         .join('')
     )
@@ -730,55 +771,63 @@ function person() {
       ? ''
       : btn(
           'realtime',
-          'Follow at one model second per second',
-          speed === realTime && !paused ? 'Following in real time' : 'Watch in real time',
+          tr('Follow at one model second per second'),
+          speed === realTime && !paused ? tr('Following in real time') : tr('Watch in real time'),
           'wide',
         ) +
         activity(w, p)
           .map(([k, value]) => line(k, html(value)))
           .join('')) +
-    gauge('Health', p.hp, '#7fc893') +
-    gauge('Fullness', Math.max(0, 100 - p.hunger), '#f1b572') +
-    gauge('Hydration', Math.max(0, 100 - p.thirst), '#7cbce0') +
-    gauge('Energy', p.energy, '#b6a3dd') +
-    (p.due ? para('Expecting a child') : '') +
+    gauge(tr('Health'), p.hp, '#7fc893') +
+    gauge(tr('Fullness'), Math.max(0, 100 - p.hunger), '#f1b572') +
+    gauge(tr('Hydration'), Math.max(0, 100 - p.thirst), '#7cbce0') +
+    gauge(tr('Energy'), p.energy, '#b6a3dd') +
+    (p.due ? para(tr('Expecting a child')) : '') +
     (p.body
-      ? sub('Body') +
-        line('Height · mass', p.body.height.toFixed(1) + ' cm · ' + p.body.mass.toFixed(1) + ' kg') +
-        line('Strength for hunting', Math.round(100 * p.body.power) + ' / 100') +
-        line('Base food demand', (100 * p.body.demand).toFixed(0) + '% of reference')
+      ? sub(tr('Body')) +
+        line(
+          tr('Height · mass'),
+          tr('{0} cm', p.body.height.toFixed(1)) + ' · ' + tr('{0} kg', p.body.mass.toFixed(1)),
+        ) +
+        line(tr('Strength for hunting'), Math.round(100 * p.body.power) + ' / 100') +
+        line(tr('Base food demand'), tr('{0}% of reference', (100 * p.body.demand).toFixed(0)))
       : '') +
-    sub('Skills') +
-    Object.entries({ spear: 'Spear hunting', fire: 'Fire making', gather: 'Foraging' })
-      .map(([k, v]) => line(v, Math.round(p.skills[k] * 100) + '%'))
+    sub(tr('Skills')) +
+    Object.entries({ spear: tr('Spear hunting'), fire: tr('Fire making'), gather: tr('Foraging') })
+      .map(([k, v]) => line(tr(v), Math.round(p.skills[k] * 100) + '%'))
       .join('') +
-    sub('Family origins') +
+    sub(tr('Family origins')) +
     originsCard(shares(p)) +
-    btn('tab:3', 'View all traits', 'View all ' + Object.keys(p.genes).length + ' traits', 'wide')
+    btn(
+      'tab:3',
+      tr('View all traits'),
+      tr('View all {0} traits', Object.keys(p.genes).length),
+      'wide',
+    )
   )
 }
 function culture(members) {
   const usage = new Map()
   for (const p of members)
     for (const [context, word] of Object.entries(p.words)) {
-      const key = context + ' · “' + word.form + '”'
+      const key = tr(context) + ' · “' + word.form + '”'
       usage.set(key, (usage.get(key) || 0) + 1)
     }
   const rows = Array.from(usage).sort((a, b) => b[1] - a[1])
   return (
-    sub('Subsistence skills') +
-    line('Spear users', members.filter((p) => p.skills.spear > 0.08).length) +
-    line('Fire keepers', members.filter((p) => p.skills.fire > 0.1).length) +
+    sub(tr('Subsistence skills')) +
+    line(tr('Spear users'), members.filter((p) => p.skills.spear > 0.08).length) +
+    line(tr('Fire keepers'), members.filter((p) => p.skills.fire > 0.1).length) +
     (w.innovation
-      ? line('Practitioners', members.filter((p) => p.know).length) +
-        btn('inventions', 'Inventions', 'Inventions', 'wide')
+      ? line(tr('Practitioners'), members.filter((p) => p.know).length) +
+        btn('inventions', tr('Inventions'), tr('Inventions'), 'wide')
       : '') +
-    sub('Signals and speakers') +
-    (rows.map(([t, n]) => line(t, n + ' / ' + members.length)).join('') || empty)
+    sub(tr('Signals and speakers')) +
+    (rows.map(([t, n]) => line(t, n + ' / ' + members.length)).join('') || empty())
   )
 }
 const originName = (c) =>
-  c.parent == null ? populations[dominant(c)] : 'From ' + html(w.tribes[c.parent].name)
+  c.parent == null ? tr(populations[dominant(c)]) : tr('From {0}', html(w.tribes[c.parent].name))
 function tribeView() {
   const family = familyStats(w, tribe)
   const offspring = w.tribes.filter((c) => c.parent === tribe)
@@ -787,45 +836,50 @@ function tribeView() {
   return (
     sub(html(c.name) + ' · ' + originName(c)) +
     (!lab && !timeline.reviewing && c.size
-      ? btn('rename', 'Rename this camp', 'Rename camp', 'wide')
+      ? btn('rename', tr('Rename this camp'), tr('Rename camp'), 'wide')
       : '') +
-    line('Founded', date(c.founded)) +
-    (w.setup?.region ? line('Location', formatPoint(coordinates(w.setup.region, c.x, c.z))) : '') +
-    (c.closed != null ? line('Abandoned', date(c.closed)) : '') +
+    line(tr('Founded'), date(c.founded)) +
+    (w.setup?.region
+      ? line(tr('Location'), formatPoint(coordinates(w.setup.region, c.x, c.z)))
+      : '') +
+    (c.closed != null ? line(tr('Abandoned'), date(c.closed)) : '') +
     (c.parent != null
       ? btn(
           'camp:' + c.parent,
-          'Visit parent camp',
-          'Parent camp · ' + html(w.tribes[c.parent].name),
+          tr('Visit parent camp'),
+          tr('Parent camp') + ' · ' + html(w.tribes[c.parent].name),
           'wide',
         )
       : '') +
     pack([
-      ['People', members.length],
-      ['Food', Math.floor(c.food)],
-      ['Water', Math.floor(c.water)],
+      [tr('People'), members.length],
+      [tr('Food'), Math.floor(c.food)],
+      [tr('Water'), Math.floor(c.water)],
     ]) +
-    line('Members born elsewhere', members.filter((p) => p.birthCamp !== tribe).length) +
-    line('Hearth', c.fire > 0 ? 'Burning' : 'Out') +
-    line('Firewood', c.wood) +
-    line('Living generations', new Set(members.map((p) => p.generation)).size) +
-    line('Potential pairs in camp', family.pairs) +
-    line(c.lastBirth ? 'Years since last birth' : 'Years without births', family.years.toFixed(1)) +
+    line(tr('Members born elsewhere'), members.filter((p) => p.birthCamp !== tribe).length) +
+    line(tr('Hearth'), c.fire > 0 ? tr('Burning') : tr('Out')) +
+    line(tr('Firewood'), c.wood) +
+    line(tr('Living generations'), new Set(members.map((p) => p.generation)).size) +
+    line(tr('Potential pairs in camp'), family.pairs) +
+    line(
+      c.lastBirth ? tr('Years since last birth') : tr('Years without births'),
+      family.years.toFixed(1),
+    ) +
     offspring
       .map((a) =>
         btn(
           'camp:' + a.id,
-          'Inspect ' + html(a.name),
-          'Founded ' + html(a.name) + ' · ' + (a.size || 'Abandoned'),
+          tr('Inspect') + ' ' + html(a.name),
+          tr('Founded') + ' ' + html(a.name) + ' · ' + (a.size || tr('Abandoned')),
           'wide',
         ),
       )
       .join('') +
-    tabs(['People', 'Culture'], campTab, 'culture') +
+    tabs([tr('People'), tr('Culture')], campTab, 'culture') +
     (campTab
       ? culture(members)
-      : sub('Follow a person') +
-        (members.map((p) => personRow(p)).join('') || para('The camp is empty.')))
+      : sub(tr('Follow a person')) +
+        (members.map((p) => personRow(p)).join('') || para(tr('The camp is empty.'))))
   )
 }
 function population() {
@@ -835,27 +889,30 @@ function population() {
   const max = Math.max(20, ...all.map((a) => Math.max(...a.n)))
   return (
     pack([
-      ['People', alive.length],
-      ['Births', w.counts.births],
-      ['Deaths', w.counts.deaths],
+      [tr('People'), alive.length],
+      [tr('Births'), w.counts.births],
+      [tr('Deaths'), w.counts.deaths],
     ]) +
-    line('Rules', experiment(w)) +
-    btn('evolution', 'Evolution', 'Evolution · E', 'wide') +
-    btn('lab', 'Open the family investigation', 'Field lab · Follow a family', 'wide') +
-    sub('Population by year') +
+    line(tr('Rules'), experiment(w)) +
+    btn('evolution', tr('Evolution'), tr('Evolution · E'), 'wide') +
+    btn('lab', tr('Open the family investigation'), tr('Field lab · Follow a family'), 'wide') +
+    sub(tr('Population by year')) +
     `<svg width="100%" viewBox="0 0 300 94" class="chart"><path d="M0 30H300M0 60H300M0 90H300" stroke="#ffffff22"/>${active.map((c) => '<polyline points="' + all.map((a, j) => [(j * 300) / (all.length - 1), 90 - ((a.n[c.id] || 0) * 85) / max].join(',')).join(' ') + '" stroke="' + c.color + '" stroke-width="2.5" fill="none"/>').join('')}</svg>` +
-    line('Year ' + (1 + Math.floor(w.series[0].at / YEAR)), 'Year ' + (1 + Math.floor(w.time / YEAR))) +
-    sub(active.length + ' occupied camps') +
+    line(
+      tr('Year') + ' ' + (1 + Math.floor(w.series[0].at / YEAR)),
+      tr('Year') + ' ' + (1 + Math.floor(w.time / YEAR)),
+    ) +
+    sub(tr('{0} occupied camps', active.length)) +
     (active
       .map(
         (c) =>
           `<button class="person" style="--c:${c.color}" data-a="camp:${c.id}">${icon('camp' + dominant(c), 23)}<span>${html(c.name)}<small>${originName(c)}</small></span>${c.size}${icon('next', 16)}</button>`,
       )
-      .join('') || para('No one remains on the island.')) +
-    sub('Settlement history') +
-    line('New camps', w.tribes.filter((c) => c.parent != null).length) +
-    line('Individual moves', w.movements.filter((m) => m.kind === 'migration').length) +
-    line('Abandoned', w.tribes.filter((c) => c.closed != null).length) +
+      .join('') || para(tr('No one remains on the island.'))) +
+    sub(tr('Settlement history')) +
+    line(tr('New camps'), w.tribes.filter((c) => c.parent != null).length) +
+    line(tr('Individual moves'), w.movements.filter((m) => m.kind === 'migration').length) +
+    line(tr('Abandoned'), w.tribes.filter((c) => c.closed != null).length) +
     events(
       w.movements
         .slice(-movementLimit)
@@ -864,33 +921,46 @@ function population() {
           at: m.at,
           tribe: m.to ?? m.from,
           id: m.ids[0],
-          text:
+          display:
             m.kind === 'abandonment'
-              ? w.tribes[m.from].name + ' is empty'
+              ? tr('{0} is empty', w.tribes[m.from].name)
               : m.kind === 'migration'
-                ? w.people[m.ids[0]].name +
-                  ' joined ' +
-                  w.tribes[m.to].name +
-                  ' from ' +
-                  w.tribes[m.from].name
-                : m.ids.length + ' left ' + w.tribes[m.from].name + ' to found ' + w.tribes[m.to].name,
+                ? tr(
+                    '{0} joined {1} from {2}',
+                    w.people[m.ids[0]].name,
+                    w.tribes[m.to].name,
+                    w.tribes[m.from].name,
+                  )
+                : tr(
+                    '{0} left {1} to found {2}',
+                    m.ids.length,
+                    w.tribes[m.from].name,
+                    w.tribes[m.to].name,
+                  ),
         })),
       true,
     ) +
     (w.movements.length > movementLimit
-      ? btn('moreMoves', 'Earlier moves', 'Earlier moves', 'wide')
+      ? btn('moreMoves', tr('Earlier moves'), tr('Earlier moves'), 'wide')
       : '') +
-    btn('region', 'Regional history · 5,000 years', 'Regional history · 5,000 years', 'wide') +
-    line('Mixed ancestry', alive.filter(mixed).length) +
-    sub('Average family origins') +
-    (alive.length ? originsCard(average(alive)) : empty) +
-    para(
-      'A child takes half of each parent’s family tree. These percentages describe ancestry in the model. A person can move to another camp without changing them.',
+    btn(
+      'region',
+      tr('Regional history · 5,000 years'),
+      tr('Regional history · 5,000 years'),
+      'wide',
     ) +
-    sub('Shared knowledge') +
-    line('First contact', w.contact ? 'Yes' : 'Not yet') +
-    line('Using signals', alive.filter((p) => Object.keys(p.words).length).length) +
-    btn('ecology', 'Resources and wildlife', 'Resources and wildlife', 'wide')
+    line(tr('Mixed ancestry'), alive.filter(mixed).length) +
+    sub(tr('Average family origins')) +
+    (alive.length ? originsCard(average(alive)) : empty()) +
+    para(
+      tr(
+        'A child takes half of each parent’s family tree. These percentages describe ancestry in the model. A person can move to another camp without changing them.',
+      ),
+    ) +
+    sub(tr('Shared knowledge')) +
+    line(tr('First contact'), w.contact ? tr('Yes') : tr('Not yet')) +
+    line(tr('Using signals'), alive.filter((p) => Object.keys(p.words).length).length) +
+    btn('ecology', tr('Resources and wildlife'), tr('Resources and wildlife'), 'wide')
   )
 }
 const prefix = 'genesis-en-v7-'
@@ -939,10 +1009,10 @@ function save(slot) {
     tx.objectStore('snapshots').put(copy, slot)
     tx.oncomplete = () => {
       manual.set(slot, copy)
-      note('Snapshot saved')
+      note(tr('Snapshot saved'))
       if (mode === 'save') refresh()
     }
-    tx.onabort = () => note('Snapshot failed')
+    tx.onabort = () => note(tr('Snapshot failed'))
     return false
   }
   try {
@@ -955,7 +1025,7 @@ function save(slot) {
     }
     return true
   } catch {
-    note('Unable to save. Check the available storage in your browser.')
+    note(tr('Unable to save. Check the available storage in your browser.'))
     return false
   }
 }
@@ -975,133 +1045,175 @@ function read(slot) {
   }
 }
 function saves() {
-  if (!ready) return para('Loading snapshots…')
+  if (!ready) return para(tr('Loading snapshots…'))
   return (
     para(
-      'Snapshots keep the world and its memories in this browser. Load one to resume, or branch to explore another possible future.',
+      tr(
+        'Snapshots keep the world and its memories in this browser. Load one to resume, or branch to explore another possible future.',
+      ),
     ) +
     (timeline.reviewing
-      ? para('Saving or exporting captures the hour on screen. Autosave keeps the latest hour.')
+      ? para(tr('Saving or exporting captures the hour on screen. Autosave keeps the latest hour.'))
       : '') +
     btn(
       'fork',
-      'Explore choices',
+      tr('Explore choices'),
       timeline.origin.gameId
-        ? 'Make a decision · ◆ ' + balance(timeline)
-        : 'A/B experiment from this hour',
+        ? tr('Make a decision') + ' · ◆ ' + balance(timeline)
+        : tr('A/B experiment from this hour'),
       'wide',
     ) +
-    btn('export', 'Save world data to a file', 'Export JSON for Prometheus', 'wide') +
+    btn('export', tr('Save world data to a file'), tr('Export JSON for Prometheus'), 'wide') +
     [0, 1, 2, 3]
       .map((i) => {
         const a = read(i)
         return (
-          sub(i ? 'Snapshot ' + i : 'Autosave') +
-          line(a ? date(a.time) + ' · ' + hour(a.time) : 'Empty', a ? 'Seed ' + a.origin : '') +
+          sub(i ? tr('Snapshot') + ' ' + i : tr('Autosave')) +
+          line(
+            a ? date(a.time) + ' · ' + hour(a.time) : tr('Empty'),
+            a ? tr('Seed') + ' ' + a.origin : '',
+          ) +
           '<div class="tabs">' +
           (a
-            ? btn('load:' + i, 'Load', 'Load') +
-              (a.replay?.gameId ? '' : btn('branch:' + i, 'Change future random events', 'Branch'))
+            ? btn('load:' + i, tr('Load'), tr('Load')) +
+              (a.replay?.gameId
+                ? ''
+                : btn('branch:' + i, tr('Change future random events'), tr('Branch')))
             : '') +
-          (i ? btn('store:' + i, 'Save', a ? 'Overwrite' : 'Save') : '') +
+          (i ? btn('store:' + i, tr('Save'), a ? tr('Overwrite') : tr('Save')) : '') +
           '</div>'
         )
       })
       .join('') +
-    btn('wizard', 'Customize geography and population', 'New world wizard', 'wide') +
+    btn('wizard', tr('Customize geography and population'), tr('New world wizard'), 'wide') +
     line(
-      'Geography',
+      tr('Geography'),
       w.setup?.region
-        ? 'Earth · ' + w.setup.region.km + ' km'
-        : geographies[w.setup?.geo ?? 'rivers'][0],
+        ? tr('Earth') + ' · ' + tr('{0} km', w.setup.region.km)
+        : tr(geographies[w.setup?.geo ?? 'rivers'][0]),
     ) +
-    (w.setup?.region ? line('Center', formatPoint(w.setup.region)) : '') +
-    line('Climate', zoneFor(w).name + (w.setup?.region ? '' : ' · ' + zoneFor(w).latitude)) +
-    line('Resource abundance', supplies[w.setup?.supply ?? 'normal'][0]) +
-    sub('Matched experiments') +
-    line('Current rules', experiment(w)) +
+    (w.setup?.region ? line(tr('Center'), formatPoint(w.setup.region)) : '') +
+    line(
+      tr('Climate'),
+      tr(zoneFor(w).name) + (w.setup?.region ? '' : ' · ' + zoneFor(w).latitude),
+    ) +
+    line(tr('Resource abundance'), tr(supplies[w.setup?.supply ?? 'normal'][0])) +
+    sub(tr('Matched experiments')) +
+    line(tr('Current rules'), experiment(w)) +
     para(
-      'Restart with this seed and a fixed weather sequence. The field trial adds uphill travel, load and pregnancy costs, full feeding transfers and local soil depletion.',
+      tr(
+        'Restart with this seed and a fixed weather sequence. The field trial adds uphill travel, load and pregnancy costs, full feeding transfers and local soil depletion.',
+      ),
     ) +
     '<div class="tabs">' +
-    btn('control:' + w.origin, 'Matched control', 'Control · ' + w.origin) +
-    btn('trial:' + w.origin, 'Field trial', 'Field trial · ' + w.origin) +
+    btn('control:' + w.origin, tr('Matched control'), tr('Control') + ' · ' + w.origin) +
+    btn('trial:' + w.origin, tr('Field trial'), tr('Field trial') + ' · ' + w.origin) +
     '</div>' +
-    sub('New island') +
+    sub(tr('New island')) +
     para(
-      'Keep the terrain and start with new people and resources. Six camps begin with 12 people each.',
+      tr(
+        'Keep the terrain and start with new people and resources. Six camps begin with 12 people each.',
+      ),
     ) +
-    btn('reset', 'New world', 'Random seed', 'wide') +
+    btn('reset', tr('New world'), tr('Random seed'), 'wide') +
     '<div class="tabs">' +
-    btn('reset:731', 'Default island', 'Seed 731') +
-    btn('reset:331', 'Second island', 'Seed 331') +
+    btn('reset:731', tr('Default island'), tr('Seed') + ' 731') +
+    btn('reset:331', tr('Second island'), tr('Seed') + ' 331') +
     '</div>' +
     (confirm
       ? '<div class="confirm">' +
-        para('Replace the ' + (confirm.startsWith('store') ? 'snapshot' : 'current world') + '?') +
-        btn('yes', 'Yes', 'Confirm') +
-        btn('no', 'No', 'Cancel') +
+        para(
+          tr(confirm.startsWith('store') ? 'Replace the snapshot?' : 'Replace the current world?'),
+        ) +
+        btn('yes', tr('Yes'), tr('Confirm')) +
+        btn('no', tr('No'), tr('Cancel')) +
         '</div>'
       : '')
   )
 }
 function help() {
   return (
-    sub('Decisions · B') +
+    sub(tr('Decisions · B')) +
     para(
-      'Sandbox lets you compare two futures and keep either one. In Challenge each decision costs one of ten crystals. You see the effects as you play. Declining is free. Challenges keep a local history across saves.',
+      tr(
+        'Sandbox lets you compare two futures and keep either one. In Challenge each decision costs one of ten crystals. You see the effects as you play. Declining is free. Challenges keep a local history across saves.',
+      ),
     ) +
-    sub('Time zoom · T') +
+    sub(tr('Time zoom · T')) +
     para(
-      'Drag the speed dial from real time to years per second. Actual speed depends on the number of people and the device. Decisions occur hourly. The map animates movement between decisions.',
-    ) +
-    para(
-      'Scan recorded population, narrow the chart to a year or day, then open the selected hour. Golden marks show new camps. Follow next looks for a hunt, wood gathering or a supply run for up to one model year, then slows to real time.',
-    ) +
-    sub('Camera') +
-    para(
-      'Select a camp banner and choose a person to follow. You can also click a figure directly on the island.',
-    ) +
-    line('Zoom', 'Scroll or pinch') +
-    line('Pan', 'Drag') +
-    line('Orbit', 'Right drag or Shift + drag') +
-    line('While following', 'Drag to orbit') +
-    line('Island view', 'Esc') +
-    sub('Time') +
-    line('Pause or resume', 'Space') +
-    line('Step back or forward', '← / →') +
-    line('Jump one day', 'Shift + ← / →') +
-    line('Play backwards', 'R') +
-    line('Return to latest', 'End') +
-    para(
-      'Drag the timeline to inspect an earlier hour. Use the clock beside a chronicle entry to stop one hour before it. Replay stops at the latest hour. Press play again to continue the simulation.',
+      tr(
+        'Drag the speed dial from real time to years per second. Actual speed depends on the number of people and the device. Decisions occur hourly. The map animates movement between decisions.',
+      ),
     ) +
     para(
-      'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
+      tr(
+        'Scan recorded population, narrow the chart to a year or day, then open the selected hour. Golden marks show new camps. Follow next looks for a hunt, wood gathering or a supply run for up to one model year, then slows to real time.',
+      ),
     ) +
-    sub('Wildlife') +
+    sub(tr('Camera')) +
     para(
-      'Open the paw menu to follow an animal, inspect its breeding cycle or check remaining food, water and wood. The simulation year starts in March.',
+      tr(
+        'Select a camp banner and choose a person to follow. You can also click a figure directly on the island.',
+      ),
     ) +
-    sub('Experiment design') +
-    line('Rules', experiment(w)) +
+    line(tr('Zoom'), tr('Scroll or pinch')) +
+    line(tr('Pan'), tr('Drag')) +
+    line(tr('Orbit'), tr('Right drag or Shift + drag')) +
+    line(tr('While following'), tr('Drag to orbit')) +
+    line(tr('Island view'), 'Esc') +
+    sub(tr('Time')) +
+    line(tr('Pause or resume'), tr('Space')) +
+    line(tr('Step back or forward'), '← / →') +
+    line(tr('Jump one day'), 'Shift + ← / →') +
+    line(tr('Play backwards'), 'R') +
+    line(tr('Return to latest'), 'End') +
     para(
-      'Use Memory to compare the last three highest action scores. World snapshots offers a matched weather control and a field trial for the same seed.',
+      tr(
+        'Drag the timeline to inspect an earlier hour. Use the clock beside a chronicle entry to stop one hour before it. Replay stops at the latest hour. Press play again to continue the simulation.',
+      ),
     ) +
     para(
-      'You can choose Homo sapiens, Neanderthals and Denisovans. All start with fire, shelters, spears and shared supplies. Adults can join other camps after repeated contact. Under pressure, groups can move to a clearing they have explored. Open Population to revisit a move.',
+      tr(
+        'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
+      ),
+    ) +
+    sub(tr('Wildlife')) +
+    para(
+      tr(
+        'Open the paw menu to follow an animal, inspect its breeding cycle or check remaining food, water and wood. The simulation year starts in March.',
+      ),
+    ) +
+    sub(tr('Experiment design')) +
+    line(tr('Rules'), experiment(w)) +
+    para(
+      tr(
+        'Use Memory to compare the last three highest action scores. World snapshots offers a matched weather control and a field trial for the same seed.',
+      ),
     ) +
     para(
-      'Names are observer labels. In this experiment, people begin without a shared vocabulary. They associate sounds with situations through experience.',
+      tr(
+        'You can choose Homo sapiens, Neanderthals and Denisovans. All start with fire, shelters, spears and shared supplies. Adults can join other camps after repeated contact. Under pressure, groups can move to a clearing they have explored. Open Population to revisit a move.',
+      ),
     ) +
     para(
-      'Open Population → Regional history to compare migration scenarios across 5,000 years. The island is a separate local experiment.',
+      tr(
+        'Names are observer labels. In this experiment, people begin without a shared vocabulary. They associate sounds with situations through experience.',
+      ),
     ) +
     para(
-      'Use the paw to track wildlife, stocks and injuries. Open Encounters in the chronicle to review aid, attacks and raids. Select a person and open Memory to see their fear, anger and grievances.',
+      tr(
+        'Open Population → Regional history to compare migration scenarios across 5,000 years. The island is a separate local experiment.',
+      ),
     ) +
     para(
-      'Your observations stay on this device. This is a simplified simulation. See the README for assumptions and sources.',
+      tr(
+        'Use the paw to track wildlife, stocks and injuries. Open Encounters in the chronicle to review aid, attacks and raids. Select a person and open Memory to see their fear, anger and grievances.',
+      ),
+    ) +
+    para(
+      tr(
+        'Your observations stay on this device. This is a simplified simulation. See the README for assumptions and sources.',
+      ),
     )
   )
 }
@@ -1110,58 +1222,62 @@ function encounters() {
   return (
     btn(
       'alert',
-      'Toggle automatic pause on an attack between camps',
-      pauseOnAttack ? 'Pause on intergroup attack · On' : 'Pause on intergroup attack · Off',
+      tr('Toggle automatic pause on an attack between camps'),
+      pauseOnAttack
+        ? tr('Pause on intergroup attack · On')
+        : tr('Pause on intergroup attack · Off'),
       'wide',
     ) +
     btn(
       'danger',
-      'Pause on a predator pursuit',
-      'Pause on predator pursuit · ' + (pauseOnPredator ? 'On' : 'Off'),
+      tr('Pause on a predator pursuit'),
+      tr('Pause on predator pursuit') + ' · ' + (pauseOnPredator ? tr('On') : tr('Off')),
       'wide',
     ) +
-    sub('Predators') +
+    sub(tr('Predators')) +
     line(
-      'Pursuits',
+      tr('Pursuits'),
       w.tribes.reduce((n, c) => n + c.ledger.pursuits, 0),
     ) +
     line(
-      'Attacks on people',
+      tr('Attacks on people'),
       w.tribes.reduce((n, c) => n + c.ledger.attacks, 0),
     ) +
-    sub('Between camps') +
+    sub(tr('Between camps')) +
     pack([
-      ['Contacts', r.meetings],
-      ['Aid given', r.aid],
-      ['Attacks', r.external],
+      [tr('Contacts'), r.meetings],
+      [tr('Aid given'), r.aid],
+      [tr('Attacks'), r.external],
     ]) +
-    line('Successful raids', r.raids) +
-    line('Food taken', r.taken) +
-    sub('Across the island') +
-    line('Attacks within camps', r.internal) +
-    line('Withdrawals', r.retreats) +
+    line(tr('Successful raids'), r.raids) +
+    line(tr('Food taken'), r.taken) +
+    sub(tr('Across the island')) +
+    line(tr('Attacks within camps'), r.internal) +
+    line(tr('Withdrawals'), r.retreats) +
     para(
-      'Contacts count nearby exchanges, including repeated meetings. A raid counts when food changes hands. An attack counts even if the defender wins.',
+      tr(
+        'Contacts count nearby exchanges, including repeated meetings. A raid counts when food changes hands. An attack counts even if the defender wins.',
+      ),
     ) +
-    sub('Recent encounters') +
-    (events(r.history, true) || empty)
+    sub(tr('Recent encounters')) +
+    (events(r.history, true) || empty())
   )
 }
 function refresh() {
   if (!mode) return
   const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date })
   const title = {
-    evolution: 'Evolution',
-    lab: 'Field lab',
-    ecology: 'Ecosystem',
-    animal: 'Wildlife',
-    camp: w.tribes[tribe]?.name || 'Camp',
-    people: 'Population',
-    region: 'Regional history',
-    book: 'Island chronicle',
-    save: 'World snapshots',
-    person: 'Following',
-    help: 'Field guide',
+    evolution: tr('Evolution'),
+    lab: tr('Field lab'),
+    ecology: tr('Ecosystem'),
+    animal: tr('Wildlife'),
+    camp: w.tribes[tribe]?.name || tr('Camp'),
+    people: tr('Population'),
+    region: tr('Regional history'),
+    book: tr('Island chronicle'),
+    save: tr('World snapshots'),
+    person: tr('Following'),
+    help: tr('Field guide'),
   }[mode]
   const body = {
     evolution: () =>
@@ -1184,7 +1300,7 @@ function refresh() {
     people: population,
     region,
     book: () =>
-      tabs(['Events', 'Milestones', 'Encounters'], bookTab, 'history') +
+      tabs([tr('Events'), tr('Milestones'), tr('Encounters')], bookTab, 'history') +
       (bookTab === 2
         ? encounters()
         : events(bookTab ? w.milestones.slice().reverse() : w.events, true)),
@@ -1196,18 +1312,18 @@ function refresh() {
   panel.innerHTML =
     '<div class="ptop">' +
     (mode === 'animal'
-      ? tool('ecology', 'All species', 'back')
+      ? tool('ecology', tr('All species'), 'back')
       : mode === 'person'
         ? tool(
             w.people[selected] ? 'camp:' + w.people[selected].tribe : 'people',
-            'Back to camp',
+            tr('Back to camp'),
             'back',
           )
         : mode === 'camp'
-          ? tool('people', 'All camps', 'back')
+          ? tool('people', tr('All camps'), 'back')
           : '') +
     details.heading(title, target === mode) +
-    tool('close', 'Close') +
+    tool('close', tr('Close')) +
     '</div><div class="inner" id="panelContent">' +
     body +
     '</div>'
@@ -1220,10 +1336,11 @@ rename.innerHTML = `<form><h2 id="renameTitle">Rename camp</h2>
   <input id="campName" dir="auto" aria-label="Camp name" autocomplete="off" maxlength="${nameLimit}" required>
   <p>Earlier records keep the name used at the time.</p>
   <div class="setupFoot"><button type="button">Cancel</button><button type="submit">Save name</button></div></form>`
+const labelRename = bindLabels(rename)
 const nameInput = $('#campName')
 rename.querySelector('button').onclick = () => rename.close()
 nameInput.oninput = () =>
-  nameInput.setCustomValidity(campName(nameInput.value) ? '' : 'Enter a camp name.')
+  nameInput.setCustomValidity(campName(nameInput.value) ? '' : tr('Enter a camp name.'))
 rename.querySelector('form').onsubmit = (e) => {
   e.preventDefault()
   if (!timeline.rename(tribe, nameInput.value)) return
@@ -1247,7 +1364,7 @@ function action(a, yes = false) {
   }
   if (lab && ['save', 'wizard'].includes(a)) {
     openPanel('lab')
-    note('Return to your world to change setup or save.')
+    note(tr('Return to your world to change setup or save.'))
     return
   }
   if (a === 'realtime') {
@@ -1285,11 +1402,11 @@ function action(a, yes = false) {
       return
     case 'fork':
       if (lab) {
-        note('Return to your own world to experiment.')
+        note(tr('Return to your own world to experiment.'))
         return
       }
       if (timeline.pending) {
-        note('Finish seeking before opening a decision.')
+        note(tr('Finish seeking before opening a decision.'))
         return
       }
       paused = true
@@ -1380,7 +1497,8 @@ function action(a, yes = false) {
       const best =
         group.find((a) => a.pregnancy) ||
         group.find(
-          (a) => a.adult(w.time) && !group.some((b) => a !== b && dist(a, b) < a.profile.scale * 2.35),
+          (a) =>
+            a.adult(w.time) && !group.some((b) => a !== b && dist(a, b) < a.profile.scale * 2.35),
         ) ||
         group[0]
       observeAnimal(best, i)
@@ -1538,7 +1656,7 @@ function action(a, yes = false) {
         break
       }
       if (k === 'store') {
-        if (save(i)) note('Snapshot saved')
+        if (save(i)) note(tr('Snapshot saved'))
         refresh()
         break
       }
@@ -1553,7 +1671,7 @@ function action(a, yes = false) {
       else {
         const stored = read(i)
         if (!stored) {
-          note('Snapshot unavailable')
+          note(tr('Snapshot unavailable'))
           return
         }
         const branchSeed =
@@ -1569,7 +1687,7 @@ function action(a, yes = false) {
       paused = true
       save(0)
       action('home')
-      note(k === 'branch' ? 'New branch created' : 'World loaded')
+      note(k === 'branch' ? tr('New branch created') : tr('World loaded'))
       break
   }
   controls()
@@ -1579,7 +1697,21 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-a]')
   if (b) action(b.dataset.a)
 })
+document.addEventListener('change', (e) => {
+  if (!e.target.matches('[data-language]')) return
+  setLanguage(e.target.value)
+  labelHud()
+  labelBrand()
+  labelRename()
+  zoom.relabel()
+  wizard.relabel()
+  $('#notice').classList.remove('show')
+  controls()
+  update(true)
+  refresh()
+})
 addEventListener('keydown', (e) => {
+  if (e.target.closest('[data-language]')) return
   if (wizard.open || rename.open || experiments.open) return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
@@ -1627,7 +1759,7 @@ function update(force = false) {
       '</b><span>' +
       date(w.time) +
       '</span><em>' +
-      zoneFor(w).seasons[season(w)] +
+      tr(zoneFor(w).seasons[season(w)]) +
       '</em>'
   }
   if (!force && lastTime === w.time) return
@@ -1731,24 +1863,24 @@ function tasks() {
       }
       node.hidden = false
       node.dataset.a = 'person:' + p.id
-      node.title = p.name + ' · ' + actions[p.action]
+      node.title = p.name + ' · ' + tr(actions[p.action])
       node.style.left = x + 'px'
       node.style.top = y + 'px'
       node.style.borderColor = color(p.tribe)
       node.textContent = {
-        wood: 'Firewood',
-        hunt: 'Hunting',
-        home: 'Carrying ' + (p.cargo || 'stores'),
-        butcher: 'Butchery',
-        forage: 'Foraging',
-        fetch: 'Water',
-        fish: 'Fishing',
-        care: 'Care',
-        fire: 'Fire',
-        settle: 'Moving',
-        flee: 'Fleeing',
-        attack: 'Fighting',
-        raid: 'Raiding',
+        wood: tr('Firewood'),
+        hunt: tr('Hunting'),
+        home: tr('Carrying') + ' ' + tr(p.cargo || 'stores'),
+        butcher: tr('Butchery'),
+        forage: tr('Foraging'),
+        fetch: tr('Water'),
+        fish: tr('Fishing'),
+        care: tr('Care'),
+        fire: tr('Fire'),
+        settle: tr('Moving'),
+        flee: tr('Fleeing'),
+        attack: tr('Fighting'),
+        raid: tr('Raiding'),
       }[p.action]
       spots.push({ x, y })
       if (++count >= 22) break
@@ -1797,13 +1929,14 @@ function frame(now) {
       w = timeline.current
       acc--
       if (stopAtClue() || watchActivity()) break
-      const pursuit = pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
+      const pursuit =
+        pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
       if (pursuit) {
         paused = true
         acc = 0
         v.before(w)
         select(pursuit.id)
-        note(pursuit.text)
+        note(recordText(pursuit.text, pursuit.type))
         break
       }
       if (pauseOnAttack && w.relations?.external > previousAttacks) {
@@ -1812,7 +1945,7 @@ function frame(now) {
         v.before(w)
         const attack = w.relations.history.find((e) => e.type === 'external')
         select(attack.id)
-        note(attack.text)
+        note(recordText(attack.text, attack.type))
         break
       }
       if (reached) {
@@ -1822,7 +1955,7 @@ function frame(now) {
         controls()
         update(true)
         refresh()
-        note('Latest hour reached')
+        note(tr('Latest hour reached'))
         break
       }
       if (performance.now() - start > (fast ? 60 : 14)) {
@@ -1859,7 +1992,7 @@ if (previous) {
   w = timeline.current
   syncScene()
   paused = true
-  note('World restored · Press Space to resume')
+  note(tr('World restored · Press Space to resume'))
 }
 controls()
 update(true)

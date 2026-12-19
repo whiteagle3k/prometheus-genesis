@@ -1,3 +1,4 @@
+import { translate as tr } from './i18n.js'
 import { tick } from './world.js'
 import { hydrate } from './resources.js'
 import { clearPath, dist, returnSteps } from './island.js'
@@ -24,17 +25,24 @@ export function activity(w, p) {
   const c = w.tribes[p.tribe]
   const prey = p.action === 'hunt' && w.animals.find((a) => !a.dead && a.uid === p.hunting)
   const cargo = p.load
-    ? Math.abs(p.load) + ' × ' + (p.cargo || (p.load < 0 ? 'water' : 'food'))
-    : 'None'
+    ? Math.abs(p.load) + ' × ' + tr(p.cargo || (p.load < 0 ? 'water' : 'food'))
+    : tr('None')
   const travel = returnSteps(p, c)
   const rows = [
     ['Carrying', cargo],
-    ['Hearth', c.name + ' · ' + (Number.isFinite(travel) ? travel + ' steps' : 'no route')],
+    [
+      'Hearth',
+      c.name + ' · ' + (Number.isFinite(travel) ? tr('{0} steps', travel) : tr('no route')),
+    ],
   ]
-  if (prey) rows.unshift(['Prey', prey.profile.name + ' · ' + dist(p, prey).toFixed(1) + ' cells'])
+  if (prey)
+    rows.unshift([
+      'Prey',
+      tr(prey.profile.name) + ' · ' + tr('{0} cells', dist(p, prey).toFixed(1)),
+    ])
   else if (target && ['wood', 'fish', 'butcher', 'forage', 'fetch'].includes(p.action))
-    rows.unshift(['Task site', dist(p, target).toFixed(1) + ' cells away'])
-  if (working) rows.unshift(['Work completed', p.work.hours + ' h'])
+    rows.unshift(['Task site', tr('{0} cells away', dist(p, target).toFixed(1))])
+  if (working) rows.unshift(['Work completed', tr('{0} h', p.work.hours)])
   if (p.action === 'wood' || p.cargo === 'wood') rows.push(['Firewood in camp', String(c.wood)])
-  return rows
+  return rows.map(([k, v]) => [tr(k), v])
 }

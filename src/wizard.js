@@ -1,3 +1,4 @@
+import { translate as tr, bindLabels, languagePicker } from './i18n.js'
 import { html, nameLimit, campName } from './names.js'
 import { globe, rotate } from './globe.js'
 import { layoutFor, zoneAt, coordinates, localPoint, formatPoint, terrainFor } from './earth.js'
@@ -42,7 +43,8 @@ function paint(canvas, setup, selected) {
     const mask = setup.geo === 'earth' ? terrainFor(layout).mask : null
     const img = ctx.createImageData(cols, rows)
     for (let i = 0; i < pixels.length; i++) {
-      const bank = mask?.[Math.round(Math.floor(i / cols) / 1.5) * 281 + Math.round((i % cols) / 1.5)]
+      const bank =
+        mask?.[Math.round(Math.floor(i / cols) / 1.5) * 281 + Math.round((i % cols) / 1.5)]
       const h = bank >= 2 ? -0.8 : pixels[i],
         light = clamp(1 + 0.25 * (h - (pixels[i - cols - 1] ?? h)), 0.6, 1.42)
       const color =
@@ -113,7 +115,8 @@ export function builder(start, undo, lab) {
   const overview = () => earth() && page === 0 && atlas
   const points = () => setup.sites ?? defaults(setup)
   const label = (i) => campName(setup.bands[i].name ?? '') || names[i]
-  const title = () => (earth() ? 'Earth · ' + formatPoint(region) : geographies[setup.geo][0])
+  const title = () =>
+    earth() ? tr('Earth') + ' · ' + formatPoint(region) : tr(geographies[setup.geo][0])
   function chooseRegion(r) {
     region = r
     setup.geo = 'earth'
@@ -132,19 +135,19 @@ export function builder(start, undo, lab) {
     <label>Latitude<input aria-label="Latitude" id="lat" type="number" step="any" min="-84" max="84" required value="${region.lat}"></label>
     <label>Longitude<input aria-label="Longitude" id="lon" type="number" step="any" min="-180" max="180" required value="${region.lon}"></label>
     <label>Width<select id="widthKm">${opts(
-      [70, 140, 280].map((n) => [n, n + ' km']),
+      [70, 140, 280].map((n) => [n, tr('{0} km', n)]),
       region.km,
     )}</select></label>
     </div><div class="seedRow regionPick"><select id="locations" aria-label="Jump to"><option selected disabled>Jump to a region…</option>${opts(
       presets.map(([n], i) => [i, n]),
       -1,
     )}</select><button data-step="locate">Go</button></div>
-    <p>${zones[setup.zone].name} · ${atlas ? 'Drag to rotate, tap to center or enter coordinates.' : 'The selected window has closed borders.'} Modern terrain from NOAA and Natural Earth.</p>`
+    <p>${tr(zones[setup.zone].name)} · ${atlas ? tr('Drag to rotate, tap to center or enter coordinates.') : tr('The selected window has closed borders.')} ${tr('Modern terrain from NOAA and Natural Earth.')}</p>`
   }
   function place(p) {
     const why = issue(layoutFor(setup), points(), active, p)
     if (why) {
-      q('#feedback').textContent = why
+      q('#feedback').textContent = tr(why)
       return false
     }
     const sites = points()
@@ -159,11 +162,11 @@ export function builder(start, undo, lab) {
     if (!p) return '<p>Select a larger area or fewer camps.</p>'
     const s = nearest(layoutFor(setup), p)
     const coords = earth() ? coordinates(region, p.x, p.z) : { lat: p.x, lon: p.z }
-    return `<div class="pinRow"><strong id="pinName">${html(label(active))}</strong>
-    <input id="pinA" aria-label="${earth() ? 'Camp latitude' : 'Camp X'}" type="number" step="${earth() ? 'any' : '1'}" value="${+coords.lat.toFixed(5)}" required>
-    <input id="pinB" aria-label="${earth() ? 'Camp longitude' : 'Camp Z'}" type="number" step="${earth() ? 'any' : '1'}" value="${+coords.lon.toFixed(5)}" required>
+    return `<div class="pinRow"><strong id="pinName" translate="no">${html(label(active))}</strong>
+    <input id="pinA" aria-label="${earth() ? tr('Camp latitude') : tr('Camp X')}" type="number" step="${earth() ? 'any' : '1'}" value="${+coords.lat.toFixed(5)}" required>
+    <input id="pinB" aria-label="${earth() ? tr('Camp longitude') : tr('Camp Z')}" type="number" step="${earth() ? 'any' : '1'}" value="${+coords.lon.toFixed(5)}" required>
     <button data-step="place">Place</button></div>
-    <p>Click a camp number, then tap the map or enter ${earth() ? 'latitude and longitude' : 'X and Z'}. ${s ? 'Nearest bank · ' + Math.round(dist(p, s)) + ' cells.' : 'No mapped fresh water.'}</p>`
+    <p>${tr('Click a camp number, then tap the map or enter {0}. {1}', tr(earth() ? 'latitude and longitude' : 'X and Z'), s ? tr('Nearest bank') + ' · ' + tr('{0} cells.', Math.round(dist(p, s))) : tr('No mapped fresh water.'))}</p>`
   }
   const choices = (key, items) =>
     '<div class="picks">' +
@@ -182,10 +185,10 @@ export function builder(start, undo, lab) {
     setup.bands
       .map(
         (b, i) =>
-          `<div class="band"><div class="nameSlot"><button data-camp="${i}" aria-label="Position camp ${i + 1}" aria-pressed="${i === active}"><span><b class="kind${b.kind}">${i + 1}</b></span></button><input type="text" data-name="${i}" aria-label="Camp ${i + 1} name" maxlength="${nameLimit}" value="${html(b.name ?? '')}" placeholder="${names[i]}" autocomplete="off" dir="auto"></div><select data-kind="${i}" aria-label="Camp ${i + 1} population">${opts(
+          `<div class="band"><div class="nameSlot"><button data-camp="${i}" aria-label="${tr('Position camp {0}', i + 1)}" aria-pressed="${i === active}"><span><b class="kind${b.kind}">${i + 1}</b></span></button><input type="text" data-name="${i}" aria-label="${tr('Camp {0} name', i + 1)}" maxlength="${nameLimit}" value="${html(b.name ?? '')}" placeholder="${names[i]}" autocomplete="off" dir="auto"></div><select data-kind="${i}" aria-label="${tr('Camp {0} population', i + 1)}">${opts(
             populations.map((s, j) => [j, s]),
             b.kind,
-          )}</select><input type="number" aria-label="Camp ${i + 1} people" data-size="${i}" required min="4" max="30" value="${b.size}"></div>`,
+          )}</select><input type="number" aria-label="${tr('Camp {0} people', i + 1)}" data-size="${i}" required min="4" max="30" value="${b.size}"></div>`,
       )
       .join('')
   function fields() {
@@ -238,11 +241,14 @@ export function builder(start, undo, lab) {
       '<h3>World seed</h3><div class="seedRow"><input id="worldSeed" aria-label="World seed" type="number" min="0" max="4294967295" required value="' +
       seed +
       '"><button data-step="roll">Randomize</button></div>' +
+      '<p>' +
+      tr('A seed is a number that lets you repeat a run with the same settings.') +
+      '</p>' +
       '<h3>Play mode</h3><select id="playMode" aria-label="Play mode">' +
       opts(
         [
-          ['sandbox', 'Sandbox · Free A/B experiments'],
-          ['challenge', 'Challenge · 10 crystals'],
+          ['sandbox', tr('Sandbox · Free A/B experiments')],
+          ['challenge', tr('Challenge · 10 crystals')],
         ],
         challenge ? 'challenge' : 'sandbox',
       ) +
@@ -253,40 +259,46 @@ export function builder(start, undo, lab) {
       '<h3>Rules</h3><select aria-label="Rules" id="ruleSet">' +
       opts(
         [
-          ['forager', 'Foragers · Demography'],
-          ['combined', 'Foragers + inventions'],
-          ['standard', 'Standard island'],
-          ['control', 'Matched weather · Control'],
-          ['trial', 'Matched weather · Field trial'],
+          ['forager', tr('Foragers · Demography')],
+          ['combined', tr('Foragers + inventions')],
+          ['standard', tr('Standard island')],
+          ['control', tr('Matched weather · Control')],
+          ['trial', tr('Matched weather · Field trial')],
         ],
         rules,
       ) +
       '</select>' +
       '<p>' +
       {
-        forager:
+        forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
-        combined:
+        ),
+        combined: tr(
           'Use the same age model and let people test eight possible techniques. The costs and discovery rates are experimental.',
-        standard:
+        ),
+        standard: tr(
           'Repeat the original island experiment with 26 inherited traits and the earlier survival rules.',
-        control: 'Keep weather independent of decisions for a paired comparison.',
-        trial:
+        ),
+        control: tr('Keep weather independent of decisions for a paired comparison.'),
+        trial: tr(
           'Use matched weather with terrain costs, pregnancy, feeding transfers and local soil depletion.',
+        ),
       }[rules] +
       '</p>' +
       '<div class="review">' +
       title() +
       ' · ' +
-      zones[setup.zone].name +
+      tr(zones[setup.zone].name) +
       ' · ' +
-      supplies[setup.supply][0] +
-      ' resources<br>' +
+      tr(supplies[setup.supply][0]) +
+      ' ' +
+      tr('resources') +
+      '<br>' +
       setup.bands.map((b, i) => html(label(i)) + ' (' + b.size + ')').join(' · ') +
       '</div><p>' +
       (fresh
-        ? 'Start on the first morning.'
-        : 'Starting replaces the current autosave. Your manual snapshots stay available.') +
+        ? tr('Start on the first morning.')
+        : tr('Starting replaces the current autosave. Your manual snapshots stay available.')) +
       '</p>'
     )
   }
@@ -300,14 +312,16 @@ export function builder(start, undo, lab) {
           i +
           '">' +
           icon('camp' + i, 19) +
-          populations[i] +
+          tr(populations[i]) +
           ' <b>' +
           n +
           '</b></span>',
       )
       .join('')
     q('#mapCaption').textContent =
-      setup.bands.length + ' camps · ' + (totals[0] + totals[1] + totals[2]) + ' people'
+      tr('{0} camps', setup.bands.length) +
+      ' · ' +
+      tr('{0} people', totals[0] + totals[1] + totals[2])
     const canvas = q('canvas')
     if (overview()) {
       globe(canvas, region, zoom)
@@ -333,14 +347,15 @@ export function builder(start, undo, lab) {
     const noWater = earth() && !gridFor(layoutFor(setup)).water.length
     el.classList.toggle('placing', page === 1)
     el.classList.toggle('earth', earth())
-    el.innerHTML = `<div class="atlas"><div class="atlasHead">${logo}<span>GENESIS<small>World setup</small></span></div>
-      <div class="relief"><canvas width="840" height="624" aria-label="${overview() ? 'Rotate Earth' : 'Terrain and starting camps'}"></canvas><span>N ↑</span></div>
-      ${earth() && page === 0 ? `<div class="mapActions">${atlas ? '<button data-step="out" aria-label="Zoom out">−</button><button data-step="in" aria-label="Zoom in">+</button>' : ''}<button data-step="toggle">${atlas ? 'View terrain' : 'Show globe'}</button></div>` : ''}
+    el.innerHTML = `<div class="atlas">${languagePicker()}<div class="atlasHead">${logo}<span>GENESIS<small>World setup</small></span></div>
+      <div class="relief"><canvas width="840" height="624" aria-label="${overview() ? tr('Rotate Earth') : tr('Terrain and starting camps')}"></canvas><span>N ↑</span></div>
+      ${earth() && page === 0 ? `<div class="mapActions">${atlas ? '<button data-step="out" aria-label="Zoom out">−</button><button data-step="in" aria-label="Zoom in">+</button>' : ''}<button data-step="toggle">${atlas ? tr('View terrain') : tr('Show globe')}</button></div>` : ''}
       <div id="mapCaption"></div><div id="founderTotals"></div></div>
-      <div class="setupForm"><div class="steps">${labels.map((v, i) => `<button aria-current="${page === i ? 'step' : 'false'}" data-step="${i}">0${i + 1} ${v}</button>`).join('')}<button data-step="cancel" aria-label="Cancel">${icon('close', 18)}</button></div>
-      <div class="stepBody"><h2 id="stepTitle">${[earth() ? 'Find a territory' : 'Shape the island', 'Place the camps', 'Start a new world'][page]}</h2>${fields()}
-      <div id="feedback" role="status">${message || (!enough ? 'Room for ' + points().length + ' camps. Choose a different area or fewer camps.' : noWater ? 'No mapped fresh water. People may die of thirst.' : '')}</div></div>
-      <div class="setupFoot">${page ? '<button data-step="back">Back</button>' : fresh ? '<button data-step="quick">Quick start</button>' : '<button data-step="cancel">Cancel</button>'}<button class="launch" data-step="next">${page === 2 ? 'Start simulation' : page === 1 ? 'Review' : 'Choose camps'} ${icon('arrow', 18)}</button></div></div>`
+      <div class="setupForm"><div class="steps">${labels.map((v, i) => `<button aria-current="${page === i ? 'step' : 'false'}" data-step="${i}">0${i + 1} ${tr(v)}</button>`).join('')}<button data-step="cancel" aria-label="Cancel">${icon('close', 18)}</button></div>
+      <div class="stepBody"><h2 id="stepTitle">${[earth() ? tr('Find a territory') : tr('Shape the island'), tr('Place the camps'), tr('Start a new world')][page]}</h2>${fields()}
+      <div id="feedback" role="status">${message || (!enough ? tr('Room for {0} camps. Choose a different area or fewer camps.', points().length) : noWater ? tr('No mapped fresh water. People may die of thirst.') : '')}</div></div>
+      <div class="setupFoot">${page ? '<button data-step="back">Back</button>' : fresh ? '<button data-step="quick">Quick start</button>' : '<button data-step="cancel">Cancel</button>'}<button class="launch" data-step="next">${page === 2 ? tr('Start simulation') : page === 1 ? tr('Review') : tr('Choose camps')} ${icon('arrow', 18)}</button></div></div>`
+    bindLabels(el)
     preview()
   }
   function valid() {
@@ -362,12 +377,17 @@ export function builder(start, undo, lab) {
   }
   el.onchange = (e) => {
     const t = e.target
+    if (t.matches('[data-language]')) return
     if (t.id === 'locations') {
       const [, lat, lon] = presets[+t.value]
       return chooseRegion({ lat, lon, km: region.km })
     }
     if (t.id === 'widthKm' && valid())
-      return chooseRegion({ lat: q('#lat').valueAsNumber, lon: q('#lon').valueAsNumber, km: +t.value })
+      return chooseRegion({
+        lat: q('#lat').valueAsNumber,
+        lon: q('#lon').valueAsNumber,
+        km: +t.value,
+      })
     if (t.tagName === 'SELECT' && !valid()) {
       t.value = t.querySelector('option[selected]')?.value ?? ''
       return
@@ -429,7 +449,8 @@ export function builder(start, undo, lab) {
       const lat = q('#lat').valueAsNumber,
         lon = q('#lon').valueAsNumber,
         km = +q('#widthKm').value
-      if (lat !== region.lat || lon !== region.lon || km !== region.km) chooseRegion({ lat, lon, km })
+      if (lat !== region.lat || lon !== region.lon || km !== region.km)
+        chooseRegion({ lat, lon, km })
       if (action === 'locate') {
         atlas = false
         return render()
@@ -445,7 +466,7 @@ export function builder(start, undo, lab) {
       const x = q('#pinA').valueAsNumber,
         z = q('#pinB').valueAsNumber
       if (earth() && (Math.abs(x) > 90 || Math.abs(z) > 180)) {
-        q('#feedback').textContent = 'Enter valid latitude and longitude.'
+        q('#feedback').textContent = tr('Enter valid latitude and longitude.')
         return
       }
       const p = earth() ? localPoint(region, x, z) : { x, z }
@@ -477,6 +498,17 @@ export function builder(start, undo, lab) {
   return {
     get open() {
       return el.open
+    },
+    relabel() {
+      if (!el.open) return
+      const top = el.scrollTop
+      const inputs = [...el.querySelectorAll('input')].map((i) => i.value)
+      render()
+      el.querySelectorAll('input').forEach((i, j) => {
+        i.value = inputs[j]
+      })
+      q('[data-language]').focus({ preventScroll: true })
+      el.scrollTop = top
     },
     show(w, first = false, previous = false) {
       canUndo = previous
