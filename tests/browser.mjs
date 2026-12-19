@@ -325,7 +325,12 @@ try {
   await step('place')
   assert.match(await text('#feedback'), /dry/)
   const terrain = await map.boundingBox()
-  await map.click({ position: { x: (terrain.width * 120) / 280, y: (terrain.height * 116) / 208 } })
+  // The dialog can land between CSS pixels as its translated labels reflow.
+  // Aim for the nearest whole client pixel rather than letting Chromium floor it.
+  await page.mouse.click(
+    Math.round(terrain.x + (terrain.width * 120) / 280),
+    Math.round(terrain.y + (terrain.height * 116) / 208),
+  )
   assert.equal(await text('#feedback'), '')
   const lat = await wizard.locator('#pinA').inputValue()
   await next()
