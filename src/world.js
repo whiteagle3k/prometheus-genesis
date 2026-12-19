@@ -239,6 +239,7 @@ export function create(
       const place = network
         ? settlement(i, c, null, ancestry, 8)
         : { ...c, id: i, name: camps[ancestry].name, ancestry }
+      if (setup?.bands[i].name) place.name = setup.bands[i].name
       return { ...place, size: n, food: n * 2, water: Math.floor(n * 2.7), fire: 15 }
     }),
     firstSound: Array(sites.length).fill(false),

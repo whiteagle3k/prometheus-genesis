@@ -1385,3 +1385,84 @@ aside time {
     gap: 9px;
   }
 }
+
+.nameSlot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+}
+.nameSlot input {
+  width: 100%;
+}
+.nameSlot input::placeholder {
+  color: #c3d6d9;
+  opacity: 1;
+}
+#wizard .band {
+  grid-template-columns: 1.55fr 1.65fr 0.64fr;
+}
+#wizard [data-camp] {
+  flex-shrink: 0;
+  padding: 5px 3px;
+}
+#pinName {
+  max-width: 95px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.marker span {
+  max-width: min(23vw, 180px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+aside,
+.review {
+  overflow-wrap: anywhere;
+}
+#rename {
+  width: min(385px, 94vw);
+  padding: 24px;
+  color: var(--ivory);
+  background: var(--pane);
+  border: var(--hair);
+  border-radius: 16px;
+}
+#rename::backdrop {
+  background: #05121c99;
+  backdrop-filter: blur(4px);
+}
+#rename input {
+  margin-top: 17px;
+  width: 100%;
+  padding: 11px 9px;
+  border: var(--hair);
+  border-radius: 8px;
+  color: var(--ivory);
+  background: #0d202b;
+  font: inherit;
+}
+#rename p {
+  font-size: 13px;
+  color: var(--muted);
+}
+#rename [type='submit'] {
+  padding: 10px 15px;
+  background: var(--gold);
+  color: var(--dark);
+}
+@media (max-width: 780px) {
+  #wizard .band {
+    grid-template-columns: 1.45fr 1.55fr 0.56fr;
+  }
+  #wizard .band select {
+    padding-inline: 3px;
+  }
+  #wizard .band span b {
+    width: 18px;
+  }
+  #pinName {
+    max-width: 60px;
+  }
+}

@@ -1,3 +1,4 @@
+import { html, nameLimit, campName } from './names.js'
 import { globe, rotate } from './globe.js'
 import { layoutFor, zoneAt, coordinates, localPoint, formatPoint, terrainFor } from './earth.js'
 import { defaults, issue, nearest, suggest, randomSetup } from './placement.js'
@@ -111,6 +112,7 @@ export function builder(start, undo) {
   const earth = () => setup.geo === 'earth'
   const overview = () => earth() && page === 0 && atlas
   const points = () => setup.sites ?? defaults(setup)
+  const label = (i) => campName(setup.bands[i].name ?? '') || names[i]
   const title = () => (earth() ? 'Earth · ' + formatPoint(region) : geographies[setup.geo][0])
   function chooseRegion(r) {
     region = r
@@ -157,11 +159,11 @@ export function builder(start, undo) {
     if (!p) return '<p>Select a larger area or fewer camps.</p>'
     const s = nearest(layoutFor(setup), p)
     const coords = earth() ? coordinates(region, p.x, p.z) : { lat: p.x, lon: p.z }
-    return `<div class="pinRow"><strong>${names[active]}</strong>
+    return `<div class="pinRow"><strong id="pinName">${html(label(active))}</strong>
     <input id="pinA" aria-label="${earth() ? 'Camp latitude' : 'Camp X'}" type="number" step="${earth() ? 'any' : '1'}" value="${+coords.lat.toFixed(5)}" required>
     <input id="pinB" aria-label="${earth() ? 'Camp longitude' : 'Camp Z'}" type="number" step="${earth() ? 'any' : '1'}" value="${+coords.lon.toFixed(5)}" required>
     <button data-step="place">Place</button></div>
-    <p>Select a camp, then tap the map or enter ${earth() ? 'latitude and longitude' : 'X and Z'}. ${s ? 'Nearest bank · ' + Math.round(dist(p, s)) + ' cells.' : 'No mapped fresh water.'}</p>`
+    <p>Click a camp number, then tap the map or enter ${earth() ? 'latitude and longitude' : 'X and Z'}. ${s ? 'Nearest bank · ' + Math.round(dist(p, s)) + ' cells.' : 'No mapped fresh water.'}</p>`
   }
   const choices = (key, items) =>
     '<div class="picks">' +
@@ -180,10 +182,10 @@ export function builder(start, undo) {
     setup.bands
       .map(
         (b, i) =>
-          `<div class="band"><button data-camp="${i}" aria-pressed="${i === active}"><span><b class="kind${b.kind}">${i + 1}</b>${names[i]}</span></button><select data-kind="${i}" aria-label="${names[i]} population">${opts(
+          `<div class="band"><div class="nameSlot"><button data-camp="${i}" aria-label="Position camp ${i + 1}" aria-pressed="${i === active}"><span><b class="kind${b.kind}">${i + 1}</b></span></button><input type="text" data-name="${i}" aria-label="Camp ${i + 1} name" maxlength="${nameLimit}" value="${html(b.name ?? '')}" placeholder="${names[i]}" autocomplete="off" dir="auto"></div><select data-kind="${i}" aria-label="Camp ${i + 1} population">${opts(
             populations.map((s, j) => [j, s]),
             b.kind,
-          )}</select><input type="number" aria-label="${names[i]} people" data-size="${i}" required min="4" max="30" value="${b.size}"></div>`,
+          )}</select><input type="number" aria-label="Camp ${i + 1} people" data-size="${i}" required min="4" max="30" value="${b.size}"></div>`,
       )
       .join('')
   function fields() {
@@ -222,7 +224,7 @@ export function builder(start, undo) {
           [1, 2, 3, 4, 5, 6].map((n) => [n, n]),
           setup.bands.length,
         ) +
-        '</select></div><div class="band captions"><span>Camp</span><span>Population</span><span>People</span></div>' +
+        '</select></div><div class="band captions"><span>Camp name</span><span>Population</span><span>People</span></div>' +
         group() +
         details()
       )
@@ -254,7 +256,9 @@ export function builder(start, undo) {
       zones[setup.zone].name +
       ' · ' +
       supplies[setup.supply][0] +
-      ' resources</div><p>' +
+      ' resources<br>' +
+      setup.bands.map((b, i) => html(label(i)) + ' (' + b.size + ')').join(' · ') +
+      '</div><p>' +
       (fresh
         ? 'Start on the first morning.'
         : 'Starting replaces the current autosave. Your manual snapshots stay available.') +
@@ -320,6 +324,11 @@ export function builder(start, undo) {
   el.oninput = (e) => {
     const t = e.target
     if (!t.validity.valid) return
+    if (t.dataset.name != null) {
+      const index = +t.dataset.name
+      setup.bands[index].name = t.value
+      if (index === active && q('#pinName')) q('#pinName').textContent = label(index)
+    }
     if (t.dataset.size != null) {
       setup.bands[+t.dataset.size].size = t.valueAsNumber
       preview()

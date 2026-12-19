@@ -1,3 +1,4 @@
+import { campName } from './names.js'
 import { layoutFor, validRegion, zoneAt } from './earth.js'
 import { issue } from './placement.js'
 import { origins } from './settlements.js'
@@ -67,7 +68,15 @@ export function validateSetup(input) {
     )
   )
     throw Error('Invalid world settings')
-  const setup = { geo, zone, supply, bands: bands.map(({ kind, size }) => ({ kind, size })) }
+  const setup = {
+    geo,
+    zone,
+    supply,
+    bands: bands.map(({ kind, size, name = '' }) => {
+      const clean = campName(name)
+      return clean ? { kind, size, name: clean } : { kind, size }
+    }),
+  }
   if (geo === 'earth') {
     const { lat, lon, km } = input.region
     setup.region = { lat, lon, km }

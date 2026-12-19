@@ -1,3 +1,4 @@
+import { html, nameLimit, campName } from './names.js'
 import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder } from './wizard.js'
@@ -293,7 +294,7 @@ function events(list, full) {
   return list
     .map((e) => {
       const jump = full && e.at > timeline.start
-      const row = `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${e.text}</span></button>`
+      const row = `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${html(e.text)}</span></button>`
       return jump
         ? '<div class="logged">' +
             row +
@@ -309,7 +310,7 @@ function events(list, full) {
     .join('')
 }
 const personRow = (p, label = '') =>
-  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.name}<small>${label || actions[p.action]}</small></span><em>${age(w, p)} yr</em>${icon('next', 16)}</button>`
+  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.name}<small>${html(label || actions[p.action])}</small></span><em>${age(w, p)} yr</em>${icon('next', 16)}</button>`
 const tabs = (items, pos, key) =>
   '<div class="tabs">' +
   items.map((t, i) => btn(key + ':' + i, t, t, pos === i ? 'active' : '')).join('') +
@@ -368,12 +369,12 @@ function person() {
   )
   const opponent = clash ? w.people[clash.id === p.id ? clash.peer : clash.id] : null
   const top =
-    `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.name}</h2><small>${w.tribes[p.tribe].name} · ${age(w, p)} yr · ${p.sex ? 'F' : 'M'}</small></div></div>` +
+    `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.name}</h2><small>${html(w.tribes[p.tribe].name)} · ${age(w, p)} yr · ${p.sex ? 'F' : 'M'}</small></div></div>` +
     '<div class="focus">' +
     actions[p.action] +
     (p.died ? '' : ' · ' + mood) +
     '<small>' +
-    p.reason +
+    html(p.reason) +
     '</small></div>' +
     (opponent ? personRow(opponent, 'Other participant · ' + w.tribes[opponent.tribe].name) : '') +
     tabs(['Vitals', 'Memory', 'Kinship', 'Traits'], tab, 'tab')
@@ -400,7 +401,7 @@ function person() {
         .join('') || empty) +
       sub('Recent memories') +
       (p.memory
-        .map((e) => '<p><small>' + date(e.at) + ' · ' + hour(e.at) + '</small>' + e.text + '</p>')
+        .map((e) => '<p><small>' + date(e.at) + ' · ' + hour(e.at) + '</small>' + html(e.text) + '</p>')
         .join('') || empty)
     )
   if (tab === 2) {
@@ -408,8 +409,8 @@ function person() {
     return (
       top +
       line('Generation', p.generation) +
-      line('First camp', w.tribes[p.birthCamp].name) +
-      line(p.died ? 'Last camp' : 'Current affiliation', w.tribes[p.tribe].name) +
+      line('First camp', html(w.tribes[p.birthCamp].name)) +
+      line(p.died ? 'Last camp' : 'Current affiliation', html(w.tribes[p.tribe].name)) +
       sub('Parents') +
       (p.parents.map((i) => personRow(w.people[i])).join('') ||
         para('The founders have no recorded parents.')) +
@@ -501,19 +502,29 @@ function culture(members) {
   )
 }
 const originName = (c) =>
-  c.parent == null ? (c.ancestry ? 'Neanderthals' : 'Homo sapiens') : 'From ' + w.tribes[c.parent].name
+  c.parent == null
+    ? c.ancestry
+      ? 'Neanderthals'
+      : 'Homo sapiens'
+    : 'From ' + html(w.tribes[c.parent].name)
 function tribeView() {
   const family = familyStats(w, tribe)
   const offspring = w.tribes.filter((c) => c.parent === tribe)
   const c = w.tribes[tribe],
     members = w.people.filter((p) => p.tribe === tribe && !p.died)
   return (
-    sub(c.name + ' · ' + originName(c)) +
+    sub(html(c.name) + ' · ' + originName(c)) +
+    (!timeline.reviewing && c.size ? btn('rename', 'Rename this camp', 'Rename camp', 'wide') : '') +
     line('Founded', date(c.founded)) +
     (w.setup?.region ? line('Location', formatPoint(coordinates(w.setup.region, c.x, c.z))) : '') +
     (c.closed != null ? line('Abandoned', date(c.closed)) : '') +
     (c.parent != null
-      ? btn('camp:' + c.parent, 'Visit parent camp', 'Parent camp · ' + w.tribes[c.parent].name, 'wide')
+      ? btn(
+          'camp:' + c.parent,
+          'Visit parent camp',
+          'Parent camp · ' + html(w.tribes[c.parent].name),
+          'wide',
+        )
       : '') +
     pack([
       ['People', members.length],
@@ -530,8 +541,8 @@ function tribeView() {
       .map((a) =>
         btn(
           'camp:' + a.id,
-          'Inspect ' + a.name,
-          'Founded ' + a.name + ' · ' + (a.size || 'Abandoned'),
+          'Inspect ' + html(a.name),
+          'Founded ' + html(a.name) + ' · ' + (a.size || 'Abandoned'),
           'wide',
         ),
       )
@@ -562,7 +573,7 @@ function population() {
     (active
       .map(
         (c) =>
-          `<button class="person" style="--c:${c.color}" data-a="camp:${c.id}">${icon('camp' + Math.round(c.ancestry), 23)}<span>${c.name}<small>${originName(c)}</small></span>${c.size}${icon('next', 16)}</button>`,
+          `<button class="person" style="--c:${c.color}" data-a="camp:${c.id}">${icon('camp' + Math.round(c.ancestry), 23)}<span>${html(c.name)}<small>${originName(c)}</small></span>${c.size}${icon('next', 16)}</button>`,
       )
       .join('') || para('No one remains on the island.')) +
     sub('Settlement history') +
@@ -870,7 +881,7 @@ function refresh() {
           ? tool('people', 'All camps', 'back')
           : '') +
     '<h2>' +
-    title +
+    html(title) +
     '</h2>' +
     tool('close', 'Close') +
     '</div><div class="inner">' +
@@ -878,10 +889,36 @@ function refresh() {
     '</div>'
   panel.scrollTop = scroll
 }
+const rename = document.body.appendChild(document.createElement('dialog'))
+rename.id = 'rename'
+rename.setAttribute('aria-labelledby', 'renameTitle')
+rename.innerHTML = `<form><h2 id="renameTitle">Rename camp</h2>
+  <input id="campName" dir="auto" aria-label="Camp name" autocomplete="off" maxlength="${nameLimit}" required>
+  <p>Earlier records keep the name used at the time.</p>
+  <div class="setupFoot"><button type="button">Cancel</button><button type="submit">Save name</button></div></form>`
+const nameInput = $('#campName')
+rename.querySelector('button').onclick = () => rename.close()
+nameInput.oninput = () =>
+  nameInput.setCustomValidity(campName(nameInput.value) ? '' : 'Enter a camp name.')
+rename.querySelector('form').onsubmit = (e) => {
+  e.preventDefault()
+  if (!timeline.rename(tribe, nameInput.value)) return
+  rename.close()
+  update(true)
+  refresh()
+  save(0)
+}
 function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'rename':
+      if (timeline.reviewing || timeline.pending) return
+      nameInput.value = w.tribes[tribe].name
+      nameInput.setCustomValidity('')
+      rename.showModal()
+      nameInput.select()
+      return
     case 'wizard':
       wizard.show(w, false, !!beforeRandom)
       return
@@ -1107,7 +1144,7 @@ document.addEventListener('click', (e) => {
   if (b) action(b.dataset.a)
 })
 addEventListener('keydown', (e) => {
-  if (wizard.open) return
+  if (wizard.open || rename.open) return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (
     e.target === $('#seek') &&
@@ -1151,13 +1188,13 @@ function update(force = false) {
   $('#recent').innerHTML = events(w.events.slice(0, 3))
   const active = w.tribes.filter((c) => c.size)
   const markers = $('#markers'),
-    key = active.map((c) => c.id).join(',')
+    key = JSON.stringify(active.map((c) => [c.id, c.name]))
   if (markers.dataset.key !== key || force) {
     markers.dataset.key = key
     markers.innerHTML = active
       .map(
         (c) =>
-          `<button class="marker" id="camp${c.id}" style="--c:${c.color}" data-a="camp:${c.id}" title="${c.name} · ${originName(c)}"><strong>${icon('camp' + Math.round(c.ancestry), 21)}</strong><span>${c.name}</span><b></b></button>`,
+          `<button class="marker" id="camp${c.id}" style="--c:${c.color}" data-a="camp:${c.id}" title="${html(c.name)} · ${originName(c)}"><strong>${icon('camp' + Math.round(c.ancestry), 21)}</strong><span>${html(c.name)}</span><b></b></button>`,
       )
       .join('')
   }
@@ -1204,7 +1241,7 @@ function markers() {
 let last = performance.now(),
   lastHUD = 0
 function frame(now) {
-  if (wizard.open) {
+  if (wizard.open || rename.open) {
     last = now
     requestAnimationFrame(frame)
     return

@@ -1,3 +1,4 @@
+import { html } from './names.js'
 import { species, month, monthNames, windowOf, YEAR } from './species.js'
 import { icon } from './icons.js'
 import { dist } from './island.js'
@@ -103,7 +104,7 @@ export function ecologyPanels(w, ui) {
           const nearby = w.groves.filter((g) => dist(c, g) <= 14)
           const spring = c.spring && w.springs.find((s) => s.x === c.spring.x && s.z === c.spring.z)
           return (
-            sub(c.name) +
+            sub(html(c.name)) +
             pack([
               ['Food', Math.floor(c.food)],
               ['Water', Math.floor(c.water)],
@@ -136,7 +137,7 @@ export function ecologyPanels(w, ui) {
         .map((c) => {
           const l = c.ledger
           return (
-            sub(c.name) +
+            sub(html(c.name)) +
             pack([
               ['Attempts', l.attempts],
               ['Escapes', l.escapes],

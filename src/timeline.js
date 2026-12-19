@@ -1,3 +1,4 @@
+import { campName } from './names.js'
 import { create, tick, DAY } from './world.js'
 import { hydrate } from './resources.js'
 
@@ -63,6 +64,13 @@ export class Timeline {
   snapshot(manual = false) {
     const world = manual ? this.current : this.latest
     const snapshot = { ...world, replay: this.origin }
+    if (manual && this.reviewing && this.origin.renames) {
+      // A manual snapshot of the past cannot inherit later edits.
+      const renames = Object.fromEntries(
+        Object.entries(this.origin.renames).filter(([at]) => Number(at) <= world.time),
+      )
+      snapshot.replay = { ...this.origin, renames }
+    }
     let best = Infinity,
       checkpoint
     for (const frames of [this.points, this.local]) {
@@ -78,6 +86,20 @@ export class Timeline {
     return snapshot
   }
 
+  rename(id, value) {
+    const c = this.current.tribes[id]
+    const name = campName(value)
+    if (!name || !c || this.pending || this.reviewing) return false
+    const changes = (this.origin.renames ??= {})
+    const at = this.current.time
+    ;(changes[at] ??= {})[id] = name
+    c.name = name
+    return true
+  }
+  applyNames(world) {
+    const changes = this.origin.renames?.[world.time]
+    if (changes) for (const [id, name] of Object.entries(changes)) world.tribes[id].name = name
+  }
   get reviewing() {
     return this.current !== this.latest
   }
@@ -117,6 +139,7 @@ export class Timeline {
       return true
     }
     tick(this.current)
+    this.applyNames(this.current)
     this.cache(this.current, !this.reviewing)
     return false
   }
@@ -141,6 +164,7 @@ export class Timeline {
     // A drag can change its destination while an old interval is rebuilding.
     let world = this.pending?.world
     if (!world || world.time > target || world.time < from) world = decode(data)
+    this.applyNames(world)
     this.pending = { world, target, from: world.time }
   }
 
@@ -151,6 +175,7 @@ export class Timeline {
     const stop = performance.now() + budgetMs
     while (world.time < target) {
       tick(world)
+      this.applyNames(world)
       this.cache(world, false)
       if (world.time < target && performance.now() >= stop) return false
     }
