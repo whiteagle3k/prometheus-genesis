@@ -1,5 +1,7 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Play against the bot": ["Играть против бота","挑战对手","봇과 대결"],
+  "Pause": ["Пауза","暂停","일시 정지"],
   "Foragers · Wolf packs": ["Собиратели · Волчьи стаи","采集者 · 狼群","채집인 · 늑대 무리"],
   "Experimental. Wolves hunt together and share kills. Track shared prey and meat taken at carcasses under Resources.": ["Эксперимент. Волки охотятся стаей и делят добычу. В «Ресурсах» видно, как люди и волки конкурируют за дичь и мясо.","实验模式。狼群合作捕猎并分享猎物。在资源中查看人狼对猎物和肉的争夺。","실험 모드입니다. 늑대가 무리로 사냥하고 먹이를 나눕니다. 자원에서 사람과 늑대가 먹잇감과 고기를 어떻게 나누는지 확인하세요."],
   "Who got the meat?": ["Кому досталось мясо?","谁得到了肉？","고기는 누가 차지했을까요?"],

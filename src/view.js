@@ -2,7 +2,7 @@ import * as T from 'three'
 import { appearance, physique } from './appearance.js'
 import { portraits } from './portrait.js'
 import { figures } from './figure.js'
-import { choreograph, between, ease, storeSite } from './staging.js'
+import { choreograph, between, ease, storeSite, shelterCount } from './staging.js'
 import { supplyRack, bundle } from './props.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
@@ -341,11 +341,22 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     frameHour
   const duels = new Map(),
     avatars = new WeakMap()
+  const covered = new Set()
   function places(w) {
     if (w !== posesWorld || posesAt !== w.time) {
       posesWorld = w
       posesAt = w.time
       poses = choreograph(w, layout)
+      covered.clear()
+      for (const c of w.tribes) {
+        if (!c.size) continue
+        const plan = layout(c).slice(0, shelterCount(c.size))
+        for (const g of w.groves) {
+          if (Math.abs(g.x - c.x) > 20 || Math.abs(g.z - c.z) > 20) continue
+          if (plan.some((h) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2 < 2.1 ** 2))
+            covered.add(g)
+        }
+      }
     }
     return poses
   }
@@ -1018,16 +1029,17 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
       }
     for (const g of w.groves) {
+      if (covered.has(g)) continue
       if (camps.some((c) => Math.abs(g.x - c.x) < 1.94 && Math.abs(g.z - c.z - 3.45) < 0.96)) continue
       if (
         follow &&
         distance < 38 &&
-        follow.action !== 'forage' &&
+        (follow.action !== 'forage' || follow.load) &&
         Math.hypot(tx - g.x, tz - g.z) < 1.23
       )
         continue
       const h = height(g.x, g.z)
-      if (obstructs(g.x, h + 0.39, g.z, 0.52) && follow?.action !== 'forage') continue
+      if (obstructs(g.x, h + 0.39, g.z, 0.52) && (follow?.action !== 'forage' || follow.load)) continue
       const growth = g.mature > w.time ? 0.42 : 1
       put(
         round,

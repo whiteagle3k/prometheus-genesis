@@ -3,6 +3,7 @@
 import { clamp, dist } from './island.js'
 const { cos, sin, PI } = Math
 const TAU = 2 * PI
+export const shelterCount = (size) => Math.max(4, Math.ceil(size / 3))
 export function shelters(c, height) {
   const huts = []
   for (let ring = 0; ring < 4; ring++) {
@@ -133,6 +134,10 @@ export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
 // Move through the opening, crouch and settle onto a mat. Reverse that
 // path on departure. A person heading home has not gone to sleep yet.
 export function between(a, b, t) {
+  // The next decision can be sleep. Finish putting the parcel down before
+  // starting the walk through the doorway, even on this direct transition.
+  if (a.delivery && b.hut)
+    return between({ ...a, delivery: false }, b, clamp((t - 0.56) / 0.44))
   const entering = b.hut && !a.hut,
     leaving = a.hut && !b.hut
   let u = t,

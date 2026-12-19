@@ -2483,3 +2483,107 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
     display: none;
   }
 }
+
+/* Race to dusk. Keep the centre of the frame clear for the two competitors. */
+#wizard [data-step=race], #liveJobs #playRace {
+  background: linear-gradient(110deg,#ffdaa0,#eeb567);
+  color:#251805;
+  font-weight:750;
+}
+#wizard [data-step=race] {padding:10px 14px; margin:4px 0 8px; width:100%}
+#race {
+  position:fixed; inset:0; width:100vw; height:100dvh; max-width:none; max-height:none;
+  padding:0; border:0; overflow:hidden; background:#0a1a1f; color:var(--ivory);
+  --teal:#8ef0d2; --orange:#ffaf8a;
+}
+#race canvas {width:100%;height:100%;display:block;touch-action:none}
+#race .glass, .raceNews span, .raceNews>b {
+  background:linear-gradient(145deg,#132b34f5,#06141df5);
+}
+#race .side0, #race .raceRow {--c:var(--teal)}
+#race .side1 {--c:var(--orange)}
+#race button { font-weight:600; padding:9px 14px; min-height:40px; background:#cee8e610; border:1px solid #ffffff22 }
+#race button:hover {background:#fff1cf22}
+#race button[aria-pressed=true] {border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:#82d8c21e}
+.raceHead,.raceNews,.raceFoot { position:absolute; left:50%; transform:translateX(-50%) }
+.raceHead { top:max(12px,env(safe-area-inset-top)); width:min(740px,98vw); display:flex; justify-content:center; align-items:center }
+.raceHead>strong {color:var(--gold);gap:8px; font-size:19px; padding:10px 20px}
+#race .raceExit {position:absolute;right:4px;top:0;padding:9px;background:#0a171fec; border-radius:50%}
+.versus {position:relative; overflow:hidden; padding:5px 5px 8px; width:min(610px,calc(100% - 104px)); font-variant-numeric:tabular-nums}
+.versus>div { text-align:center; min-width:72px; color:var(--gold) }
+.versus>i { position:absolute; bottom:0;left:0; height:3px; background:var(--gold); transition:width .3s }
+#race .versus button { width:calc(50% - 36px); gap:8px; padding:4px 10px; text-align:left }
+.versus button.side1 {flex-direction:row-reverse;text-align:right}
+.versus button span:not(.raceFace){ flex:1; font-size:12px; color:var(--c) }
+.versus button b {display:block;color:white;font-size:15px}
+.versus strong {font-weight:750;font-size:30px;color:var(--c)}
+.raceFace {display:inline-flex; flex:none; width:45px;height:45px;align-items:end;justify-content:center; background:#223b43; border:1px solid var(--c); border-radius:50%; overflow:hidden}
+.raceFace svg {width:100%;height:100%}
+.raceNews {top:98px;display:grid;justify-items:center;gap:3px;pointer-events:none;width:max-content;max-width:98vw}
+.raceNews span,.raceNews>b { border-radius:18px;padding:5px 15px; color:var(--c); font-size:14px; animation:racePoint .35s ease-out }
+.raceNews>b {color:var(--gold)}
+@keyframes racePoint {from{opacity:0;transform:translateY(12px) scale(.93)}}
+.raceFoot {
+  bottom:max(14px,env(safe-area-inset-bottom)); width:min(650px,96vw); padding:14px;
+  max-height:55dvh; overflow:auto; flex-direction:column; gap:9px; text-align:center;
+}
+#race .raceFoot h2 {margin:0;color:var(--gold);font:600 23px/1.2 Georgia,serif}
+#race .raceFoot p {margin:0;font-size:14px;line-height:1.4;color:#daebec}
+.raceRow {display:flex; width:100%; align-items:stretch; justify-content:center; gap:9px}
+.raceRow button,.raceRow>span {flex:1;min-width:0}
+.raceRow button span:not(.raceFace) {text-align:left}
+.raceRow b {font-weight:700;font-size:16px}
+.raceRow small {color:#bacbd0;line-height:1.35}
+#race .racePlay {color:#221a0d;background:var(--gold);font-size:16px}
+#race .racePlay:hover {background:#ffdfaa}
+#race [data-race=boost], #race [data-race=pause], #race [data-race=speed] {flex:0 0 auto;color:var(--gold);font-size:16px}
+#race [data-race=boost][aria-pressed=true]{--c:var(--gold);background:#ffad5729}
+#race[data-phase=play] .raceFoot {width:min(490px,96vw);padding:10px}
+.raceRounds>span {background:#ffffff09; border-radius:8px; padding:6px}
+@media(max-width:650px){
+  #race button {padding:6px;gap:4px}
+  .raceHead {top:6px;justify-content:flex-start;padding:0 3px}
+  .versus {width:calc(100% - 46px);padding:3px 3px 6px}
+  .versus>div {min-width:52px;font-size:13px}
+  #race .versus button {width:calc(50% - 26px);padding:4px;gap:2px}
+  .versus .raceFace{display:none}
+  .versus button span:not(.raceFace){font-size:10px}
+  .versus button b {font-size:12px}
+  .versus strong {font-size:21px}
+  .raceNews {top:75px}
+  .raceFoot {bottom:6px;padding:8px;gap:6px}
+  #race .raceFoot h2 {font-size:18px}
+  #race .raceFoot p, .raceNews span {font-size:12px}
+  .raceRow {gap:4px}
+  .raceRow button:has(.raceFace) {flex-direction:column}
+  .raceRow button span:not(.raceFace) {text-align:center}
+  .raceRow b {font-size:14px}
+  .raceFace {width:34px;height:34px}
+  .raceRow small {font-size:11px}
+}
+@media(max-height:500px){
+  .raceHead {top:4px}
+  .raceFoot {padding:6px;gap:4px;bottom:4px}
+  .raceNews {top:75px;left:auto;right:6px; transform:none;justify-items:end}
+  .raceNews span, .raceNews>b {font-size:11px;padding:2px 6px}
+  #race .raceFoot h2 {font-size:16px}
+  #race .raceFoot p {font-size:12px}
+  .raceRow small {font-size:10px}
+  #race .raceRow button {padding:3px 6px; min-height:32px}
+  .raceRow button:has(.raceFace) {flex-direction:row}
+  .raceFace {width:32px;height:32px}
+  .raceRow b {font-size:13px}
+}
+@media(max-width:370px){ #liveJobs #playRace {padding:4px} }
+@media(prefers-reduced-motion:reduce){.raceNews span,.raceNews>b{animation:none}}
+
+@media (min-width:700px) {
+  .raceNews {left:16px;transform:none;justify-items:start}
+}
+@media (max-width:699px) and (min-height:501px) {
+  .raceNews {display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw}
+  .raceNews span,.raceNews>b {padding:3px 7px;font-size:11px}
+}
+@media (max-height:500px) {
+  .raceNews {left:auto;right:6px;justify-items:end}
+}

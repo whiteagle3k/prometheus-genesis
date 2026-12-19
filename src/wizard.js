@@ -1,3 +1,4 @@
+import { raceTitle } from './racePanel.js'
 import { translate as tr, bindLabels, languagePicker } from './i18n.js'
 import { html, nameLimit, campName } from './names.js'
 import { globe, rotate } from './globe.js'
@@ -102,7 +103,7 @@ const presets = [
   ['Tenerife', 28.3, -16.55],
   ['Rift Valley', -0.8, 36.3],
 ]
-export function builder(start, undo, lab) {
+export function builder(start, undo, lab, race) {
   const el = document.body.appendChild(document.createElement('dialog'))
   el.id = 'wizard'
   el.setAttribute('aria-labelledby', 'stepTitle')
@@ -353,7 +354,7 @@ export function builder(start, undo, lab) {
       ${earth() && page === 0 ? `<div class="mapActions">${atlas ? '<button data-step="out" aria-label="Zoom out">−</button><button data-step="in" aria-label="Zoom in">+</button>' : ''}<button data-step="toggle">${atlas ? tr('View terrain') : tr('Show globe')}</button></div>` : ''}
       <div id="mapCaption"></div><div id="founderTotals"></div></div>
       <div class="setupForm"><div class="steps">${labels.map((v, i) => `<button aria-current="${page === i ? 'step' : 'false'}" data-step="${i}">0${i + 1} ${tr(v)}</button>`).join('')}<button data-step="cancel" aria-label="Cancel">${icon('close', 18)}</button></div>
-      <div class="stepBody"><h2 id="stepTitle">${[earth() ? tr('Find a territory') : tr('Shape the island'), tr('Place the camps'), tr('Start a new world')][page]}</h2>${fields()}
+      <div class="stepBody">${page === 0 ? `<button data-step="race">${icon('fire', 18)} ${raceTitle()} · ${tr('Play against the bot')} ${icon('arrow', 16)}</button>` : ''}<h2 id="stepTitle">${[earth() ? tr('Find a territory') : tr('Shape the island'), tr('Place the camps'), tr('Start a new world')][page]}</h2>${fields()}
       <div id="feedback" role="status">${message || (!enough ? tr('Room for {0} camps. Choose a different area or fewer camps.', points().length) : noWater ? tr('No mapped fresh water. People may die of thirst.') : '')}</div></div>
       <div class="setupFoot">${page ? '<button data-step="back">Back</button>' : fresh ? '<button data-step="quick">Quick start</button>' : '<button data-step="cancel">Cancel</button>'}<button class="launch" data-step="next">${page === 2 ? tr('Start simulation') : page === 1 ? tr('Review') : tr('Choose camps')} ${icon('arrow', 18)}</button></div></div>`
     bindLabels(el)
@@ -421,6 +422,11 @@ export function builder(start, undo, lab) {
     if (action === 'undo') {
       el.close()
       undo()
+      return
+    }
+    if (action === 'race') {
+      el.close()
+      race(() => el.showModal())
       return
     }
     if (action === 'lab') {

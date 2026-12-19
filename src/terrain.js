@@ -1,4 +1,4 @@
-import { shelters } from './staging.js'
+import { shelters, shelterCount } from './staging.js'
 import * as T from 'three'
 import { clamp, height as elevation, rand, dist, bounds } from './island.js'
 
@@ -317,7 +317,7 @@ export function island(scene, camps, earth) {
     group.add(hearth)
     group.visible = false
     group.populate = (size) => {
-      const n = Math.min(plan.length, Math.max(4, Math.ceil(size / 3)))
+      const n = Math.min(plan.length, shelterCount(size))
       while (group.children.length <= n) addRoof(group.children.length - 1)
       for (let i = 1; i < group.children.length; i++) group.children[i].visible = i <= n
     }

@@ -1,10 +1,26 @@
 # Genesis
 
-Six bands of hunter-gatherers share a river island. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
+[Play Race to dusk](Play.html) · [Watch the hunt and delivery](docs/first-hunt.mp4)
+
+Who gets dinner home first? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
+
+![Picking a player in the opening match](docs/race.jpg)
+
+## Race to dusk
+
+Open **Play.html** beside Genesis.html or choose **Race to dusk** in the setup screen or activity list. Pick a camp. Your opponent takes the other one. Each portion of food added to the camp's stores earns one point. Choose someone at 08:00, 12:00 and 16:00. Their deliveries score double until the end of the round. Both sides can choose triple once per match. A delivery at exactly 12:00, 16:00 or 20:00 belongs to the round that just ended.
+
+Look at what the candidates are doing and how far they are from home in a straight line. The one who lands the spear may leave the carrying to someone else. Tap a score to switch cameras. The rival picks by load, distance and current activity. Neither side gives orders. The match has its own island and leaves your saved world untouched.
+
+The higher score at 20:00 wins. The two sides can tie. Replay the winner's highest-scoring delivery, or **New match** for a fresh draw. The opening pairing uses seed 731. Later pairings use two busy camps at dawn and may be uneven. The streak lasts until you lose, draw or leave. This is a local game against a rules-based bot.
+
+## How we design a new activity
+
+Start with the view a player gets on a phone. Make it possible to spot a goal, follow a named person, see the work up close and recognize success or failure in the world. Check the hands, tools, load, destination and camera through a whole attempt. Give the player a reason to care about the outcome. Keep evidence one tap away and the long-term charts optional. The simulation decides what happens. The camera, score and replay must leave that history intact.
+
+Run `node --test tests/race.test.mjs` to check the score against the stores and the untouched simulation. Run `node tests/race.mjs` with Chrome to play a match and check replay, mobile controls and camera restoration.
 
 [Open the offline build](Genesis.html) · [Faces and evidence](docs/art.md) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md)
-
-![An island with six camps, three rivers and forested slopes](docs/island.jpg)
 
 ## Watch a story
 

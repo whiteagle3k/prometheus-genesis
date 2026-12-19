@@ -1,3 +1,4 @@
+import { raceTitle, racePanel } from './racePanel.js'
 import { followJob, prepareJob, followResult, jobButtons, activities } from './storyline.js'
 import { sleeping } from './staging.js'
 import { displayBust } from './bust.js'
@@ -156,6 +157,29 @@ const showJobs = jobButtons($('#liveJobs'), (kind) => {
   openPanel('')
   changeSpeed(1)
 })
+let raceFrame = null
+const playRace = document.createElement('button')
+playRace.id = 'playRace'
+playRace.onclick = () => enterRace()
+$('#liveJobs').prepend(playRace)
+function enterRace(onExit) {
+  if (raceFrame || lab || timeline.pending) return
+  zoom.close()
+  const resume = () => {
+    raceFrame = null
+    activate(layoutFor(w.setup))
+    onExit?.()
+    last = performance.now()
+    update(true)
+  }
+  try {
+    raceFrame = racePanel(resume)
+  } catch (error) {
+    document.getElementById('race')?.remove()
+    resume()
+    throw error
+  }
+}
 function followActor(p) {
   selected = p.id
   tribe = p.tribe
@@ -187,6 +211,8 @@ function watchPerson(start = false) {
   if (start && paused) changeSpeed(0.5)
 }
 function caption() {
+  const title = raceTitle()
+  if (playRace.textContent !== title) playRace.innerHTML = icon('fire', 15) + title
   showJobs(
     w,
     !!mode || !!lab || !!timeline.pending || reverse || !!watching || !!(target && target !== 'person'),
@@ -374,6 +400,7 @@ const wizard = builder(
     note(tr('Previous world restored'))
   },
   openLab,
+  enterRace,
 )
 function restoreSession(data, branchSeed) {
   const restored = Timeline.restore(data, branchSeed)
@@ -1803,7 +1830,7 @@ document.addEventListener('change', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.target.closest('[data-language]')) return
-  if (wizard.open || rename.open || experiments.open || story.reading) return
+  if (raceFrame || wizard.open || rename.open || experiments.open || story.reading) return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
     zoom.close()
@@ -1992,6 +2019,12 @@ function frame(now) {
     return
   }
   const dt = clamp((now - last) / 1000, 0, speed < 0.25 ? 2 : 0.18)
+  if (raceFrame) {
+    last = now
+    raceFrame(dt)
+    requestAnimationFrame(frame)
+    return
+  }
   zoom.update(now, dt)
   last = now
   if (timeline.pending) {
@@ -2090,13 +2123,15 @@ if (previous) {
 }
 controls()
 update(true)
-if (new URLSearchParams(location.search).get('launch') === 'watch') {
+const launch = new URLSearchParams(location.search).get('launch')
+if (launch === 'race') enterRace()
+else if (launch === 'watch') {
   watchPerson()
   changeSpeed(0.5)
 } else if (!previous) wizard.show(w, true)
 requestAnimationFrame(frame)
 setInterval(() => {
-  if (!paused && !wizard.open) save(0)
+  if (!raceFrame && !paused && !wizard.open) save(0)
 }, 30000)
 addEventListener('pagehide', () => {
   if (!wizard.open || previous || w.time > 8) save(0)
