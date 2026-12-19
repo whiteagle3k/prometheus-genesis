@@ -1,6 +1,15 @@
 import { earthHeight, isEarth, terrainFor } from './earth.js'
 export const clamp = (n, l = 0, h = 1) => Math.max(l, Math.min(n, h))
-export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+// Math.hypot rounds differently across JS engines. Match the scaled
+// two-dimensional calculation used for the reference Node runs.
+export function hypot(x, z) {
+  const m = Math.max(Math.abs(x), Math.abs(z))
+  if (m === 0) return 0
+  const a = x / m,
+    b = z / m
+  return m * Math.sqrt(a * a + b * b)
+}
+export const dist = (a, b) => hypot(a.x - b.x, a.z - b.z)
 export function rand(s) {
   s.seed = (Math.imul(1664525, s.seed) + 1013904223) >>> 0
   return s.seed / 4294967296
@@ -9,12 +18,7 @@ export const camps = [
   { x: -51, z: 11, name: 'Homo sapiens', color: '#ffad61' },
   { x: 60, z: 5, name: 'Neanderthals', color: '#64e5d6' },
 ]
-export const sources = [
-  { x: -62, z: 24 },
-  { x: 26, z: 36 },
-  { x: 65, z: -11 },
-]
-const { sin, cos, hypot, min, max, exp, abs } = Math
+const { sin, cos, min, max, exp, abs } = Math
 const peaks = [
   [-10, -23, 18, 16],
   [4, -23, 12, 13],
@@ -72,10 +76,10 @@ function relief(X, Z, bank = false, layout = geography) {
   if (layout === 'inlets') {
     edge = Math.min(
       edge,
-      Math.hypot((x - 55) / 22, (z + 6) / 7) - 1,
-      Math.hypot((x + 55) / 21, (z - 9) / 6) - 1,
-      Math.hypot((x + 10) / 9, (z + 42) / 21) - 1,
-      Math.hypot((x - 8) / 7, (z - 46) / 17) - 1,
+      hypot((x - 55) / 22, (z + 6) / 7) - 1,
+      hypot((x + 55) / 21, (z - 9) / 6) - 1,
+      hypot((x + 10) / 9, (z + 42) / 21) - 1,
+      hypot((x - 8) / 7, (z - 46) / 17) - 1,
     )
   } else if (layout === 'ridge') {
     edge += 0.06 * Math.sin(t * 2 + 0.4)

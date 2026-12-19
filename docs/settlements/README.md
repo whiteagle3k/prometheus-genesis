@@ -4,7 +4,7 @@
 
 ## What changes on the island
 
-Each scenario starts with 72 people in six groups. Flint, Pine and Reed are Homo sapiens camps. Cedar, Lake and Heron are Neanderthal camps. Each begins with 12 members, 24 food portions, 32 water units, 8 units of firewood and a lit hearth. The camps occupy both sides of the island near fresh water. The terrain, starting ages, seed 731 and initial resource stocks match across scenarios. Magic is off. The island receives no immigrants and no external supplies.
+Each scenario starts with 72 people in six groups. Flint, Pine and Reed are Homo sapiens camps. Cedar, Lake and Heron are Neanderthal camps. Each begins with 12 members, 24 food portions, 32 water units, 8 units of firewood and a lit hearth. The camps occupy both sides of the island near fresh water. The terrain, starting ages, seed 731 and initial resource stocks match across scenarios. These runs predate the new invention rules. The island receives no immigrants and no external supplies.
 
 - A traveler can discover a clearing within nine map units and with a direct route. There are 20 possible sites including the six original locations. Scouting expands shared camp knowledge.
 - Every six model days a camp above 15 residents can try to split. Two consecutive low-stock days lower that threshold to 12. New camps and parents that just sent out a group wait one year. An expedition needs able adults at home, social bonds, provisions and a known destination. The algorithm ranks nearby plant food, bank water and travel distance. It requires at least 19 map units between occupied sites and a walk of at most 45 grid steps from the parent.

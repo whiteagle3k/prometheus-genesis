@@ -1,3 +1,4 @@
+import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
 import { layoutFor } from './earth.js'
 import { nearest } from './placement.js'
@@ -7,7 +8,6 @@ import {
   dist,
   camps,
   rand,
-  sources,
   water,
   spot,
   move,
@@ -27,6 +27,8 @@ import {
 import { encounter, feelings, depart, travel, relations } from './encounters.js'
 import { zoneFor, validateSetup, abundance } from './scenarios.js'
 import { fieldTrial, fieldCost, feed, decay } from './field.js'
+import { mortality } from './demography.js'
+import { workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
 import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
@@ -55,16 +57,11 @@ export const actions = {
   fire: 'Tending the fire',
   fetch: 'Fetching water',
   explore: 'Exploring the island',
-  study: 'Testing a crystal',
+  invent: 'Trying a new technique',
   care: 'Helping someone',
   play: 'Exploring camp',
   flee: 'Fleeing a predator',
   dead: 'Deceased',
-}
-export const effects = ['Sparks from impact', 'Light from friction', 'Heat from water']
-export function discharge(w, i, method) {
-  if (!w.magic) return false
-  return w.deposits[i].release(w, method)
 }
 export const plants =
   'Raspberry Blackberry Strawberry Tubers Pear Hazel Rowan Sloe Acorn Apple Roots Bilberry Rhizomes Seeds Walnut'.split(
@@ -126,7 +123,6 @@ function birth(w, tribe, mother, father, years = 0) {
       fire: adult ? 0.56 : 0,
       gather: adult ? 0.45 : 0.06,
     },
-    methods: [],
     load: 0,
     action: 'play',
     reason: 'Getting oriented',
@@ -140,7 +136,6 @@ function birth(w, tribe, mother, father, years = 0) {
     dest: null,
     died: null,
     due: null,
-    ember: false,
     fatal: null,
     flask: 0,
     grudges: null,
@@ -149,7 +144,6 @@ function birth(w, tribe, mother, father, years = 0) {
     lastIll: 0,
     lastX: null,
     lastZ: null,
-    lit: 0,
     mate: null,
     patch: null,
     path: null,
@@ -164,7 +158,6 @@ function birth(w, tribe, mother, father, years = 0) {
     trek: null,
     until: 0,
     untilTrek: 0,
-    warm: 0,
     work: null,
     wound: 0,
   }
@@ -187,7 +180,10 @@ export function create(
   seed = 731,
   size = 12,
   {
-    magic = false,
+    innovation = false,
+    demography = false,
+    fertility = demography ? 0.024 : 0.009,
+    trace = false,
     swap = false,
     equalCosts = false,
     founders = 'base',
@@ -204,6 +200,8 @@ export function create(
     throw Error('Founder comparisons use two groups of 15')
   if (!(Number.isFinite(mutation) && mutation >= 0 && mutation <= 1))
     throw Error('Invalid inheritance rate')
+  if (!Number.isFinite(fertility) || fertility < 0 || fertility > 1)
+    throw Error('Invalid conception rate')
   if (setup) {
     if (!network || founders !== 'base') throw Error('Custom worlds require network founders')
     setup = validateSetup(setup)
@@ -221,13 +219,17 @@ export function create(
     field: field ? fieldTrial() : null,
     climate: climate ? { seed: seed ^ 0x26bd4709 } : null,
     audit,
-    genetics: extended ? { seed: seed ^ 0x4ab127d, rate: mutation } : null,
+    genetics: extended
+      ? { seed: seed ^ 0x4ab127d, rate: mutation, ...(trace ? { trace: true } : {}) }
+      : null,
     founders,
     network,
     movements: [],
     initialSize: size,
     origin: seed,
-    magic,
+    fertility,
+    ...(demography ? { demography: { seed: seed ^ 0x61547c13 } } : {}),
+    ...(innovation ? { innovation: workshop(seed) } : {}),
     swap,
     equalCosts,
     harvest: 1,
@@ -253,8 +255,6 @@ export function create(
     groves: [],
     series: [],
     counts: { births: 0, deaths: 0, hunts: 0, illness: 0 },
-    charge: magic ? [0.5, 0.5, 0.5] : [],
-    pulse: magic ? [-10, -10, -10] : [],
   }
   const founderSkills = { seed: seed ^ 0x632db0 }
   // Match age-draw counts and the island across founder comparisons.
@@ -396,14 +396,7 @@ function social(w, p, alive) {
       if (other.skills[skill] > p.skills[skill])
         p.skills[skill] = Math.min(other.skills[skill], p.skills[skill] + 0.012)
     }
-    if (w.magic && other.methods.length && other.site != null && rand(w) < 0.013) {
-      p.site = other.site
-      for (const s of other.methods)
-        if (s === other.site && !p.methods.includes(s)) {
-          p.methods.push(s)
-          remember(w, p, other.name + ' demonstrated “' + effects[s] + '”', 0.5)
-        }
-    }
+    if (w.innovation) teach(w, p, other, log)
   }
   const subject =
     p.load < 0
@@ -412,17 +405,15 @@ function social(w, p, alive) {
           p.action === 'hunt' ||
           p.action === 'fish'
         ? 'prey'
-        : p.site != null && rand(w) < 0.12
-          ? 'stone'
-          : p.ill
-            ? 'pain'
-            : p.action === 'fetch' || p.action === 'drink'
-              ? 'water'
-              : p.action === 'fire'
-                ? 'fire'
-                : p.hunger > 48
-                  ? 'food'
-                  : 'greeting'
+        : p.ill
+          ? 'pain'
+          : p.action === 'fetch' || p.action === 'drink'
+            ? 'water'
+            : p.action === 'fire'
+              ? 'fire'
+              : p.hunger > 48
+                ? 'food'
+                : 'greeting'
   speak(w, p, other, subject, log)
 }
 function sicken(w, p) {
@@ -467,7 +458,11 @@ function family(w, p, alive) {
   )
     return
   const c = w.tribes[p.tribe]
-  if (c.food < 10 || rand(w) > 0.009 * clamp(c.food / (c.size * 1.6)) * clamp(2.4 - c.size / 40)) return
+  if (
+    c.food < 10 ||
+    rand(w) > (w.fertility ?? 0.009) * clamp(c.food / (c.size * 1.6)) * clamp(2.4 - c.size / 40)
+  )
+    return
   const q = near(p, alive, 6, (v) => compatible(w, p, v) && (p.bonds[v.id] || 0) > 5)
   if (q) {
     p.due = w.time + Math.round(0.75 * YEAR)
@@ -475,41 +470,10 @@ function family(w, p, alive) {
     remember(w, p, 'Expecting a child with · ' + q.name, 0.5)
   }
 }
-function study(w, p) {
-  const s = p.site
-  if (!move(p, sources[s], 2.8)) return
-  if (w.charge[s] < 0.36 || p.energy < 33) return
-  const known = p.methods.includes(s)
-  const method = known ? [2, 0, 1][s] : Math.floor(rand(w) * 3)
-  if (method === 1 && p.thirst > 55) return
-  p.energy -= 7
-  if (!discharge(w, s, method)) return
-  if (s === 0) {
-    p.ember = true
-    p.load = 1
-  }
-  if (s === 1) p.lit = w.time + 9
-  if (s === 2) {
-    p.warm = w.time + 12
-    p.thirst += 6
-  }
-  if (!known) {
-    if (rand(w) > 0.075 + p.genes.learn * 0.18) {
-      if (s !== 1 && rand(w) > p.genes.dexterity) {
-        p.hp -= 6
-        remember(w, p, 'Burned by a mineral', -0.35)
-      }
-      return
-    }
-    p.methods.push(s)
-    remember(w, p, 'Discovery · ' + effects[s], 0.9)
-    log(w, p, p.name + ' · ' + effects[s].toLowerCase(), 'mineral')
-  }
-}
 // Rank visible patches by the food a person can bring home per hour.
 export function foragingChoice(p, c, patches, visibility) {
   const pace = p.body?.pace ?? 2.55 + p.genes.strength * 0.65
-  const load = 3 + Math.floor(3 * p.skills.gather)
+  const load = 3 + Math.floor(3 * p.skills.gather) + (p.know?.sling ? 2 : 0)
   let best = null,
     rate = 0
   for (const g of patches) {
@@ -586,7 +550,7 @@ function act(w, p, alive) {
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
   }
-  const visibility = p.lit > w.time ? 14 : night ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
+  const visibility = night ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
   const prey =
     child || p.load || p.energy < 26 || p.wound > w.time
       ? null
@@ -602,11 +566,6 @@ function act(w, p, alive) {
       ? { x: grove.x, z: grove.z, until: w.time + Math.round(6 + 42 * p.genes.spatial) }
       : { x: grove.x, z: grove.z }
   else if (p.patch && (w.time > p.patch.until || dist(p, p.patch) < 1)) p.patch = null
-  const site = w.magic ? sources.findIndex((a) => dist(a, p) < 5.5) : -1
-  if (site !== -1 && p.site !== site) {
-    p.site = site
-    remember(w, p, 'Spotted a glowing crystal', 0.4)
-  }
   if (!p.dest || dist(p, p.dest) < 1 || p.until < w.time) {
     p.dest = spot(w, c, child ? 6 : 21 + 54 * p.genes.curious, child ? 1 : 7)
     p.until = w.time + 17
@@ -710,23 +669,15 @@ function act(w, p, alive) {
         grove ? 'Plant food · ' + plants[grove.kind].toLowerCase() : 'Remembers a foraging spot',
         grove || p.patch,
       ])
-    if (
-      w.magic &&
-      p.site != null &&
-      p.energy > 42 &&
-      w.deposits[p.site].available &&
-      w.charge[p.site] >= 0.36 &&
-      (p.action === 'study' || rand(w) < 0.12)
-    )
-      options.push(['study', 0.4 + p.genes.curious * 0.5, 'Drawn to the glow', sources[p.site]])
+    if (w.innovation && atHome && !night) propose(w, p, c, options)
     if (p.genes.empathy > 0.5 && rand(w) < 0.24) {
       const weak = near(p, alive, 6, (a) => !a.died && a.hp > 0 && a.hp < 78)
       if (weak) options.push(['care', 0.8, 'Injured nearby · ' + weak.name, weak])
     }
   }
   const target = decide(w, p, options)
-  if (p.action === 'study') {
-    study(w, p)
+  if (p.action === 'invent') {
+    tryIdea(w, p, c, target.idea, log)
     return
   }
   p.hunting = p.action === 'hunt' ? target.uid : null
@@ -749,7 +700,10 @@ function act(w, p, alive) {
       p.thirst = 0
       break
     case 'fire':
-      tendFire(c, p)
+      if (tendFire(c, p)) {
+        practice(w, p, 'fire')
+        if (use(w, p, 'ash')) c.fire += 3
+      }
       break
     case 'fetch':
     case 'wood':
@@ -816,7 +770,12 @@ export function tick(w) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
     if (day) {
-      const spoiled = Math.floor(c.food * zone.spoil[season(w)] * (w.conditions?.spoil ?? 1))
+      const spoiled = protectFood(
+        w,
+        c,
+        alive,
+        Math.floor(c.food * zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)),
+      )
       c.food -= spoiled
       c.ledger.spoiled += spoiled
       if (w.field && spoiled) decay(w, c, spoiled)
@@ -833,10 +792,6 @@ export function tick(w) {
     }
   }
   if (w.time % YEAR === 0) record(w)
-  for (let i = 0; i < w.deposits.length; i++)
-    w.charge[i] = w.deposits[i].available
-      ? clamp(w.charge[i] + (w.time % 24 >= 7 && w.time % 24 < 18 ? (w.weather ? 0.005 : 0.024) : 0))
-      : 0
   if (day) w.weather = rand(w.climate ?? w) < zone.rain[season(w)] ? 1 : 0
   if (w.time % YEAR === 0) w.harvest = 0.72 + 0.48 * rand(w.climate ?? w)
   wildlifeStep(w, day, patches, near, alive, log)
@@ -844,7 +799,7 @@ export function tick(w) {
   for (const p of alive) {
     if (day && p.body) develop(w, p)
     // A small travel cost only for adults who walked during the preceding hour.
-    const distance = p.lastX == null ? 0 : Math.min(3, Math.hypot(p.x - p.lastX, p.z - p.lastZ))
+    const distance = p.lastX == null ? 0 : Math.min(3, hypot(p.x - p.lastX, p.z - p.lastZ))
     const extra = w.field ? fieldCost(w, p, distance) : 0
     p.lastX = p.x
     p.lastZ = p.z
@@ -858,25 +813,29 @@ export function tick(w) {
         extra,
     )
     p.thirst = Math.min(110, p.thirst + (p.body?.water ?? 1) * zone.thirst[season(w)])
-    p.energy = Math.max(0, p.energy - (p.body?.fatigue ?? 1) * (p.load ? 4.1 : 3.2))
+    p.energy = Math.max(
+      0,
+      p.energy - (p.body?.fatigue ?? 1) * (p.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
+    )
     const c = w.tribes[p.tribe]
     if (day && rand(w) < 0.0025 * (1.3 - p.genes.immune) && !p.ill) sicken(w, p)
     if (p.ill) {
       p.ill--
       p.hp -= 0.57 * (1.2 - p.genes.immune)
     }
-    if (season(w) === 3 && !(p.warm > w.time) && c.fire <= 0 && w.time % 24 < 7)
-      p.hp -= (p.body?.chill ?? 0.58) * zone.chill
+    if (season(w) === 3 && c.fire <= 0 && w.time % 24 < 7) p.hp -= (p.body?.chill ?? 0.58) * zone.chill
     // A missed water supply has a faster effect than a food deficit.
     if (p.thirst > 95) p.hp -= 1.9
     else if (p.hunger > 95) p.hp -= 0.32
     else if (p.hp > 0 && !p.ill && p.energy > 20) p.hp = Math.min(100, p.hp + (p.body?.repair ?? 0.27))
-    if (p.hp <= 0 || (day && age(w, p) > 46 && rand(w) < (age(w, p) - 46) * 0.00023)) {
+    if (p.hp <= 0 || (day && mortality(w, p))) {
       p.died = w.time
       p.reason =
         p.fatal ||
         (p.hp > 0
-          ? 'Old age'
+          ? w.demography
+            ? 'Background mortality'
+            : 'Old age'
           : p.thirst > 95
             ? 'Thirst'
             : p.hunger > 95

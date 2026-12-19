@@ -6,6 +6,8 @@
 
 ## The local island
 
+This section records an earlier two-camp experiment. The [current observer](calibration.md) starts with six camps and draws stature and build from shared founder distributions. The two-camp results remain here for comparison.
+
 Each cell is an abstract unit. Dry, traversable cells increased from 13,492 to 23,757. Each hearth has a direct 7.62-cell path to a fresh bank, compared with 10.63 and 10.77 before the change. Walkers retain their detour while crossing a valley. Visible plants are ranked by portable yield over travel, collection and an estimated return time. The return estimate counts shortest walkable grid steps to the hearth, including fords. Local agents still have limited memory and can change goals.
 
 The two populations use the same distributions for learning, strength, dexterity, curiosity, empathy and immunity. Both can make fire, hunt, fish and share skills. The [Smithsonian account](https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis) informs the shorter, broader Neanderthal representation. A [walking-cost reconstruction](https://pubmed.ncbi.nlm.nih.gov/24485350/) motivates a small, uncertain difference in absolute locomotion cost. A fully Neanderthal adult incurs an extra 0.010 hunger units per map unit walked for males or 0.003 for females, with distance capped at three units per hour. This is a sensitivity assumption in arbitrary units. The equal-cost control removes it. No population has a built-in fertility, cognition, aggression or survival bonus.

@@ -36,7 +36,10 @@ export class Timeline {
           network: world.network,
           extended: !!world.genetics,
           mutation: world.genetics?.rate,
-          magic: world.magic,
+          trace: !!world.genetics?.trace,
+          innovation: !!world.innovation,
+          demography: !!world.demography,
+          fertility: world.fertility,
           swap: world.swap,
           equalCosts: world.equalCosts,
         },
@@ -50,6 +53,8 @@ export class Timeline {
     if (branchSeed !== undefined) {
       world.seed = branchSeed
       if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d
+      if (world.demography) world.demography.seed = branchSeed ^ 0x61547c13
+      if (world.innovation) world.innovation.seed = branchSeed ^ 0x7d3bcd
     }
     const compatible = branchSeed === undefined && replay?.version === version
     if (replay?.gameId && branchSeed !== undefined)

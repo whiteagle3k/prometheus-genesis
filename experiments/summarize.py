@@ -12,7 +12,7 @@ YEAR = 1152
 NAMES = ['Sapiens', 'Neanderthals']
 SPECIES = 'deer boar hare bison ibex moose fox wolf bear elephant'.split()
 TRAITS = 'strength learn dexterity curious empathy immune'.split()
-CONTEXT = 'greeting food water fire prey stone pain'.split()
+CONTEXT = 'greeting food water fire prey pain'.split()
 
 
 def rows(path):
@@ -72,12 +72,10 @@ def summarize(prefix, trace):
             fields.update(zip(['food', 'water', 'wood'], g['stores']))
             fields.update({k: None if v is None else round(v, 5)
                            for k, v in (g['genes'] | g['skills']).items()})
-            fields.update(zip(['spark', 'light', 'heat'], g['methods']))
             fields.update({'signal_' + k: dominant(g, k) for k in CONTEXT})
             row.update({('s_' if i == 0 else 'n_') + k: v for k, v in fields.items()})
             graph.extend((g['n'], g['generation'], g['kills']))
         row.update(zip(SPECIES, [a[0] for a in r['animals']]))
-        row.update(zip(['spark_left', 'light_left', 'heat_left'], r['minerals']))
         by_year.append(row)
         chart.append(graph + [r['births'], r['deaths'], r['external'], sum(a[0] for a in r['animals'])])
     write(f'annual-{seed}.csv', by_year)

@@ -4,7 +4,7 @@ import { figures } from './figure.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
 import { island } from './terrain.js'
-import { clamp, sources, rand, bounds, scale as terrainScale } from './island.js'
+import { clamp, rand, bounds, scale as terrainScale } from './island.js'
 import { age, season } from './world.js'
 const { cos, sin, PI } = Math
 export function view(canvas, onSelect, onPan, sites, earth = false) {
@@ -95,7 +95,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     1200,
     new T.MeshBasicMaterial({ transparent: true, opacity: 0.27, depthWrite: false }),
   )
-  const figure = figures(mesh, { round, light, point })
+  const figure = figures(mesh, { round, point })
   function put(m, x, y, z, w, h, d, c, a = 0, b = 0, f = 0) {
     if (m.count >= m.instanceMatrix.count) return
     transform.position.set(x, y, z)
@@ -122,13 +122,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 96, 96)
   const texture = new T.CanvasTexture(sprite)
-  for (let i = 0; i < sites.length + sources.length; i++) {
+  for (let i = 0; i < sites.length; i++) {
     const h = new T.Sprite(
       new T.SpriteMaterial({
         map: texture,
         blending: T.AdditiveBlending,
         depthWrite: false,
-        color: i < sites.length ? 0xff7c28 : 0xbb81ff,
+        color: 0xff7c28,
       }),
     )
     scene.add(h)
@@ -626,15 +626,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     ring.visible = false
     ring.scale.setScalar(1)
     for (const halo of halos) halo.visible = false
-    for (const [i, p] of [...camps, ...(w.magic ? sources : [])].entries()) {
-      const ore = i - camps.length
-      const halo = halos[ore < 0 ? i : sites.length + ore]
+    for (const [i, p] of camps.entries()) {
+      const halo = halos[i]
       const h = height(p.x, p.z)
       halo.position.set(p.x, h + 1.5, p.z)
       halo.scale.setScalar((follow && distance < 20 ? 2.45 : 4.3) + 0.28 * sin(clock * 2))
-      halo.visible = ore >= 0 ? !!w.deposits[ore].available : p.fire > 0
-      if (ore >= 0) halo.scale.setScalar(1 + 4 * w.charge[ore] + (w.time - w.pulse[ore] < 2 ? 5 : 0))
-      if (ore < 0 && halo.visible) {
+      halo.visible = p.fire > 0
+      if (halo.visible) {
         for (let j = 0; j < 6; j++) {
           const u = clock * 3 + j
           put(
@@ -662,32 +660,6 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             0xf5ebd7,
           )
         }
-      } else if (i > 1 && halo.visible) {
-        for (let j = -1; j < 2; j++)
-          put(
-            light,
-            p.x + j * 0.57,
-            h + 1 - Math.abs(j) * 0.42,
-            p.z,
-            0.83,
-            2.6 - Math.abs(j),
-            0.84,
-            j ? 0xb173ee : 0xe9bbff,
-            0,
-            0,
-            -j * 0.36,
-          )
-        for (let j = 0; j < 9; j++)
-          put(
-            light,
-            p.x + 1.15 * cos(j + clock),
-            h + ((j + clock) % 3),
-            p.z + 1.15 * sin(j + clock),
-            0.11,
-            0.16,
-            0.11,
-            0xf6e6ff,
-          )
       }
     }
     if (rain)

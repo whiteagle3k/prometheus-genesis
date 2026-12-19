@@ -2,9 +2,19 @@
 
 Six bands of hunter-gatherers share a river island. Follow a person, watch a convention spread, and branch a snapshot to see which outcomes depend on chance.
 
-[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md) · [Archived five millennia](docs/evolution/index.html) · [Archived first prototype](docs/experiment.md)
+[Open the offline build](Genesis.html) · [A closer look](docs/follow.jpg) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md)
 
 ![An island with six camps, three rivers and forested slopes](docs/island.jpg)
+
+## Observe change over generations
+
+Press **E** or open **Population → Evolution**. **Quick start** and **Random** use **Foragers · Demography** on a fresh install. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
+
+- **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
+- **Evidence** compares survival to ages 15 and 45 and the ages of parents at birth with published observations. The denominator excludes founders and anyone whose birth is too recent. [Read the calibration results and limitations](docs/calibration.md).
+- **Inventions** is an optional experiment. Select **Foragers + inventions** under Launch. People try new uses for materials, spend fuel and energy, fail, learn by contact and sometimes lose techniques. Follow a first discovery or a teaching event. The eight possible techniques, their effects and their discovery rates are assumptions.
+
+![A birth with a changed copy and the population history](docs/inheritance.jpg)
 
 ## Set up a world
 
@@ -112,7 +122,7 @@ The browser stores one autosave and three manual snapshots. IndexedDB holds manu
 - Ten terrestrial species breed through local encounters, seasonal mating, pregnancy and dependent young. Finite resources include harvestable plants, fresh water, trout, fuel and carcasses. See [species references, model limits and results](docs/ecology.md).
 - Scouts can offer aid, retreat, fight or raid a known camp. Grievances, hunger, fear, kinship and trust influence decisions. The chronicle separates attacks within groups from attacks between groups.
 - The model supplies **situations**, including water, prey and fire. People can invent one- or two-syllable signals in these situations. Nearby listeners can adopt a sound or retain a competing one. Agreement facilitates a joint hunt and can transmit a remembered location. Vocabulary can diverge or disappear. This is a model of conventions with a finite set of meanings, without syntax or full language acquisition.
-- The default world has no fictional minerals or magical effects. The previous behavior is retained for headless comparisons via `create(731, 15, { magic: true })`.
+- Use the reference rules to reproduce the five-millennium comparison.
 - One hour is one decision step. Motion is interpolated. The chronicle retains 160 recent events, the population plot up to 240 annual records, and each individual eight recent memories. Family records persist after death.
 
 ## Evidence and assumptions
@@ -121,7 +131,7 @@ The island uses a simplified Late Pleistocene tool set. The separate European de
 
 The starting size of 12 is a scenario choice motivated by [evidence from Chagyrskaya Cave](https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x). A single community cannot establish a universal band size. [Ethnographic work on sharing and mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/) informs questions about local cooperation. Present-day groups have their own histories. Their practices cannot be directly projected onto the Paleolithic.
 
-[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. Settlements occupy fixed clearings, with simplified kinship and local access to stores. New bands can split off and reuse deserted sites. The [26-trait inheritance experiment](docs/inheritance.md) includes illustrative growth curves and mutation rates. Long-term population growth slows according to a programmed density penalty. The model has no calibration against historical census data. Numerical results describe this implementation only.
+[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. Settlements occupy fixed clearings, with simplified kinship and local access to stores. New bands can split off and reuse deserted sites. The [26-trait inheritance experiment](docs/inheritance.md) includes illustrative growth curves and mutation rates. Long-term population growth slows according to a programmed density penalty. The age model has a preliminary comparison with recent foragers. The island has no historical census or archaeological validation. Numerical results describe this implementation only.
 
 ## Development
 
@@ -137,7 +147,7 @@ npm run test:browser
 node run.mjs 10 731
 ```
 
-Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate). An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone) or `combined` (age model plus inventions). An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
 
 From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
 

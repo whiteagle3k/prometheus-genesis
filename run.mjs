@@ -3,14 +3,20 @@ import { writeFileSync, readFileSync, renameSync } from 'node:fs'
 import { hydrate } from './src/resources.js'
 import assert from 'node:assert/strict'
 const [years = '10', seed = '731', output, mode = 'extended', resume] = process.argv.slice(2)
-if (!['extended', 'six', 'no-mutations', 'control', 'field'].includes(mode))
-  throw Error('Use extended, six, no-mutations, control or field')
+if (
+  !['extended', 'six', 'no-mutations', 'control', 'field', 'culture', 'forager', 'combined'].includes(
+    mode,
+  )
+)
+  throw Error('Use extended, six, no-mutations, control, field, culture, forager or combined')
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
       extended: mode !== 'six',
+      innovation: mode === 'culture' || mode === 'combined',
+      demography: mode === 'forager' || mode === 'combined',
       field: mode === 'field',
-      climate: mode === 'field' || mode === 'control',
+      climate: ['field', 'control', 'culture', 'forager', 'combined'].includes(mode),
       mutation: mode === 'no-mutations' ? 0 : undefined,
     })
 assert.equal(w.origin, Number(seed))
@@ -38,7 +44,16 @@ for (let y = start + 1; y <= Number(years); y++) {
       raids: w.relations.raids,
       aid: w.relations.aid,
       ...w.counts,
-      techniques: alive.filter((p) => p.methods.length).length,
+      techniques: alive.filter((p) => p.know).length,
+      ...(w.innovation
+        ? {
+            discoveries: w.innovation.discoveries,
+            unique: Object.keys(w.innovation.first).length,
+            lessons: w.innovation.lessons,
+            uses: w.innovation.uses,
+            crossings: w.innovation.crossings,
+          }
+        : {}),
       contact: w.contact,
       generation: Math.max(0, ...alive.map((p) => p.generation)),
     }),

@@ -75,8 +75,8 @@ test('Hares can have a second litter but no third in the same year', () => {
   }
   assert.equal(dam.canMate(w.time), false)
 })
-test('Stocks cannot go negative or generate free fuel. Meat expires and mineral depletion persists', () => {
-  const w = create(731, 15, { magic: true }),
+test('Stocks cannot go negative or generate free fuel. Meat expires', () => {
+  const w = create(731, 15),
     c = w.tribes[0]
   for (const r of [...w.springs, ...w.wood, ...w.groves]) {
     assert.ok(r instanceof Resource)
@@ -96,16 +96,10 @@ test('Stocks cannot go negative or generate free fuel. Meat expires and mineral 
   c.wood = 1
   assert.ok(tendFire(c, w.people[5]))
   assert.equal(c.wood, 0)
-  const ore = w.deposits[0]
-  ore.amount = 1
-  assert.ok(ore.release(w, 2))
-  w.charge[0] = 1
-  assert.equal(ore.release(w, 2), false)
   const meat = new Carcass(w, w.animals[0], 10)
   meat.expires = w.time + 1
   w.carcasses.push(meat)
   tick(w)
-  assert.equal(w.charge[0], 0)
   assert.equal(w.carcasses.length, 0)
 })
 test('One hunter cannot bring down an elephant. Large game requires a sustained joint stalk', () => {

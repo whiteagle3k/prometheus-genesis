@@ -1,3 +1,6 @@
+import { evolution, knowHow } from './evolutionPanel.js'
+let evolutionTab = 0,
+  focusScore = null
 import { experimentPanel } from './experimentPanel.js'
 import { balance, beginGame, reconnect } from './experiments.js'
 import { populations, mixed, shares, average, dominant } from './ancestry.js'
@@ -53,12 +56,23 @@ const newWorld = (seed, kind, setup = null) =>
       audit: true,
       setup,
       field: kind === 'trial',
-      climate: kind === 'trial' || kind === 'control',
+      trace: true,
+      demography: kind === 'forager' || kind === 'combined',
+      innovation: kind === 'combined',
+      climate: ['trial', 'control', 'forager', 'combined'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.field ? 'Field trial' : world.climate ? 'Matched control' : 'Standard island'
-let timeline = newWorld(731),
+  world.innovation
+    ? 'Foragers + inventions'
+    : world.demography
+      ? 'Foragers · Demography'
+      : world.field
+        ? 'Field trial'
+        : world.climate
+          ? 'Matched control'
+          : 'Standard island'
+let timeline = newWorld(731, 'forager'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -277,6 +291,34 @@ function changeSpeed(value) {
 }
 function watchActivity() {
   if (!watching) return false
+  if (watching.kind === 'mutation' || watching.kind === 'invention') {
+    let p
+    if (watching.kind === 'mutation') {
+      while (watching.initial < w.people.length) {
+        const child = w.people[watching.initial++]
+        if (child.mutations?.length) {
+          p = child
+          break
+        }
+      }
+    } else {
+      const discovery = Object.values(w.innovation?.first ?? {}).find((e) => e.at === w.time)
+      if (discovery) p = w.people[discovery.id]
+    }
+    if (!p && w.time < watching.until) return false
+    const kind = watching.kind
+    watching = null
+    paused = true
+    speed = 1
+    acc = 0
+    v.before(w)
+    if (p) v.focus(p)
+    controls()
+    update(true)
+    refresh()
+    note(p ? p.name + ' · New ' + kind : 'No new ' + kind + ' in 20 years')
+    return true
+  }
   const p = findActivity(w, watching.kind)
   if (p) {
     watching = null
@@ -607,6 +649,8 @@ function person() {
     const parents = p.parents.map((i) => w.people[i])
     return (
       top +
+      btn('evolution', 'Evolution', 'Evolution · E', 'wide') +
+      (p.know ? sub('Learned techniques') + para(knowHow(p).join(' · ')) : '') +
       sub('Inherited variation') +
       (parents.length === 2
         ? para(
@@ -684,6 +728,10 @@ function culture(members) {
     sub('Subsistence skills') +
     line('Spear users', members.filter((p) => p.skills.spear > 0.08).length) +
     line('Fire keepers', members.filter((p) => p.skills.fire > 0.1).length) +
+    (w.innovation
+      ? line('Practitioners', members.filter((p) => p.know).length) +
+        btn('inventions', 'Inventions', 'Inventions', 'wide')
+      : '') +
     sub('Signals and speakers') +
     (rows.map(([t, n]) => line(t, n + ' / ' + members.length)).join('') || empty)
   )
@@ -751,6 +799,7 @@ function population() {
       ['Deaths', w.counts.deaths],
     ]) +
     line('Rules', experiment(w)) +
+    btn('evolution', 'Evolution', 'Evolution · E', 'wide') +
     btn('lab', 'Open the family investigation', 'Field lab · Follow a family', 'wide') +
     sub('Population by year') +
     `<svg width="100%" viewBox="0 0 300 94" class="chart"><path d="M0 30H300M0 60H300M0 90H300" stroke="#ffffff22"/>${active.map((c) => '<polyline points="' + all.map((a, j) => [(j * 300) / (all.length - 1), 90 - ((a.n[c.id] || 0) * 85) / max].join(',')).join(' ') + '" stroke="' + c.color + '" stroke-width="2.5" fill="none"/>').join('')}</svg>` +
@@ -1061,6 +1110,7 @@ function refresh() {
   if (!mode) return
   const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date })
   const title = {
+    evolution: 'Evolution',
     lab: 'Field lab',
     ecology: 'Ecosystem',
     animal: 'Wildlife',
@@ -1073,6 +1123,19 @@ function refresh() {
     help: 'Field guide',
   }[mode]
   const body = {
+    evolution: () =>
+      evolution(w, evolutionTab, focusScore, watching, {
+        line,
+        para,
+        btn,
+        tabs,
+        sub,
+        pack,
+        date,
+        hour,
+        start: timeline.start,
+        training: !!lab,
+      }),
     lab: () => lesson(timeline.latest, lab, { btn, line, para, date, hour, sub }),
     ecology: () => eco.overview(ecoTab),
     animal: () => eco.detail(kind, animalId),
@@ -1157,6 +1220,30 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'inspect':
+      speed = 1
+      seek(i, Number(personId))
+      return
+    case 'evo':
+      evolutionTab = i
+      panel.scrollTop = 0
+      refresh()
+      return
+    case 'inventions':
+      evolutionTab = 1
+      openPanel('evolution')
+      return
+    case 'score':
+      focusScore = n
+      panel.scrollTop = 0
+      refresh()
+      return
+    case 'watchEvolution':
+      if (lab || timeline.pending) return
+      changeSpeed(3456)
+      watching = { kind: n, until: w.time + 20 * YEAR, initial: w.people.length }
+      refresh()
+      return
     case 'fork':
       if (lab) {
         note('Return to your own world to experiment.')
@@ -1303,6 +1390,7 @@ function action(a, yes = false) {
       openPanel('')
       break
     case 'region':
+    case 'evolution':
     case 'people':
     case 'book':
     case 'save':
@@ -1459,6 +1547,7 @@ addEventListener('keydown', (e) => {
     return
   const a = {
     KeyT: 'zoomTime',
+    KeyE: 'evolution',
     KeyL: 'lab',
     KeyB: 'fork',
     Space: 'pause',

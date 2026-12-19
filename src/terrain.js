@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { clamp, height as elevation, rand, dist, sources, bounds } from './island.js'
+import { clamp, height as elevation, rand, dist, bounds } from './island.js'
 
 const { sin, cos, abs, PI } = Math
 const TAU = 2 * PI
@@ -133,12 +133,7 @@ export function island(scene, camps, earth) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
-    if (
-      y < 0.12 ||
-      camps.some((c) => dist(c, { x, z }) < 8) ||
-      sources.some((c) => dist(c, { x, z }) < 2.2)
-    )
-      continue
+    if (y < 0.12 || camps.some((c) => dist(c, { x, z }) < 8)) continue
     if (y < 1.17 || y > 6.8 || r() < 0.21) {
       const k = (y < 1.17 ? 0.55 : 1.04) * (0.13 + r() ** 3)
       rock(x, y - 0.07, z, k * 1.24, k * 0.95, k, [0x948878, 0x776b62, 0xa7a291, 0x716d65][i % 4])

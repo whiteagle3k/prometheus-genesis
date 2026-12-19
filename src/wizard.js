@@ -253,6 +253,8 @@ export function builder(start, undo, lab) {
       '<h3>Rules</h3><select aria-label="Rules" id="ruleSet">' +
       opts(
         [
+          ['forager', 'Foragers · Demography'],
+          ['combined', 'Foragers + inventions'],
           ['standard', 'Standard island'],
           ['control', 'Matched weather · Control'],
           ['trial', 'Matched weather · Field trial'],
@@ -262,7 +264,12 @@ export function builder(start, undo, lab) {
       '</select>' +
       '<p>' +
       {
-        standard: 'Use the standard model with 26 inherited traits, mutation and no magic.',
+        forager:
+          'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
+        combined:
+          'Use the same age model and let people test eight possible techniques. The costs and discovery rates are experimental.',
+        standard:
+          'Repeat the original island experiment with 26 inherited traits and the earlier survival rules.',
         control: 'Keep weather independent of decisions for a paired comparison.',
         trial:
           'Use matched weather with terrain costs, pregnancy, feeding transfers and local soil depletion.',
@@ -402,7 +409,7 @@ export function builder(start, undo, lab) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'standard', true)
+      start(randomSetup(id), id, 'forager', true)
       el.close()
       return
     }
@@ -482,7 +489,15 @@ export function builder(start, undo, lab) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = w.field ? 'trial' : w.climate ? 'control' : 'standard'
+      rules = w.innovation
+        ? 'combined'
+        : w.demography
+          ? 'forager'
+          : w.field
+            ? 'trial'
+            : w.climate
+              ? 'control'
+              : 'standard'
       page = 0
       render()
       el.showModal()

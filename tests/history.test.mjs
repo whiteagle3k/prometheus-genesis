@@ -1,17 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { create, tick, YEAR, discharge, familyStats, foragingChoice } from '../src/world.js'
+import { create, tick, YEAR, familyStats, foragingChoice } from '../src/world.js'
 import { predatorStep } from '../src/predators.js'
 import { regionalRun, scenarios } from '../src/region.js'
 import { Timeline } from '../src/timeline.js'
 import { camps, returnSteps, dist } from '../src/island.js'
 
-test('Default island cannot charge or activate minerals. Exchanging labels at equal travel cost preserves local results', () => {
+test('Exchanging labels at equal travel cost preserves local results', () => {
   const a = create(731, 15, { equalCosts: true }),
     b = create(731, 15, { equalCosts: true, swap: true })
-  assert.equal(a.magic, false)
-  assert.deepEqual(a.deposits, [])
-  assert.equal(discharge(a, 0, 2), false)
   assert.equal(a.tribes[0].ancestry, b.tribes[1].ancestry)
   for (let i = 0; i < 200; i++) {
     tick(a)
@@ -23,7 +20,6 @@ test('Default island cannot charge or activate minerals. Exchanging labels at eq
     a.tribes.map((c) => c.ledger),
     b.tribes.map((c) => c.ledger),
   )
-  assert.ok(a.people.every((p) => !p.methods.length && p.action !== 'study'))
   const timeline = Timeline.fresh(create(331, 15, { swap: true }))
   timeline.advance()
   const restored = Timeline.restore(timeline.snapshot())

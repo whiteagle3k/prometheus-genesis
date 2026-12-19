@@ -1,0 +1,198 @@
+import { rand, dist } from './island.js'
+import { remember } from './mind.js'
+import { DAY, YEAR } from './species.js'
+
+// Possible techniques and their physical effects are authored hypotheses.
+// A culture is the set of living practitioners, never an island-wide unlock.
+export const techniques = {
+  cord: {
+    name: 'Twisted bark cord',
+    task: 'wood',
+    practice: 3,
+    needs: [],
+    effect: 'Bind one more branch per trip.',
+  },
+  ash: {
+    name: 'Banked embers',
+    task: 'fire',
+    practice: 6,
+    needs: [],
+    effect: 'Keep a hearth burning three hours longer per log.',
+  },
+  sling: {
+    name: 'Carrying sling',
+    task: 'forage',
+    practice: 10,
+    needs: ['cord'],
+    effect: 'Bring back up to two extra plant portions per trip.',
+  },
+  tine: {
+    name: 'Fire-shaped digging stick',
+    task: 'forage',
+    practice: 12,
+    needs: ['ash'],
+    effect: 'Spend one less energy per hour of gathering.',
+  },
+  barb: {
+    name: 'Bound spear point',
+    task: 'hunt',
+    practice: 2,
+    needs: ['cord'],
+    effect: 'Improve the hunting party’s chance of a hit.',
+  },
+  line: {
+    name: 'Baited line',
+    task: 'fish',
+    practice: 3,
+    needs: ['cord'],
+    effect: 'Improve catch chances while fishing.',
+  },
+  rack: {
+    name: 'Raised drying rack',
+    task: 'forage',
+    practice: 20,
+    needs: ['sling', 'ash'],
+    effect: 'Spend one wood when enough food is stored to reduce daily spoilage.',
+  },
+  carrier: {
+    name: 'Frame pack',
+    task: 'wood',
+    practice: 8,
+    needs: ['sling', 'tine'],
+    effect: 'Reduce fatigue when carrying a load.',
+  },
+}
+const keys = Object.keys(techniques)
+export const workshop = (seed) => ({
+  seed: seed ^ 0x7d3bcd,
+  attempts: 0,
+  failures: 0,
+  discoveries: 0,
+  lessons: 0,
+  uses: 0,
+  history: [],
+  first: {},
+  stats: {},
+  crossings: 0,
+})
+export function practice(w, p, task) {
+  if (!w.innovation) return
+  const work = (p.practice ??= {})
+  work[task] = (work[task] ?? 0) + 1
+}
+function eligible(p, id) {
+  const r = techniques[id]
+  return !p.know?.[id] && r.needs.every((k) => p.know?.[k])
+}
+function conditions(w, p, c) {
+  return (
+    p.practice &&
+    p.energy >= 40 &&
+    p.hunger < 53 &&
+    p.thirst < 52 &&
+    !p.ill &&
+    !p.load &&
+    p.wound <= w.time &&
+    c.wood >= 2 &&
+    c.fire > 0 &&
+    (!p.nextTrial || p.nextTrial <= w.time)
+  )
+}
+// A few hours after a successful trip there may be time to try another
+// approach. Competes with sleep, gathering, care and other utility goals.
+export function propose(w, p, c, options) {
+  if (!conditions(w, p, c) || (w.time + p.id) % 13 !== 0) return
+  const ids = keys.filter(
+    (id) => eligible(p, id) && p.practice[techniques[id].task] >= techniques[id].practice,
+  )
+  if (!ids.length) return
+  const stream = w.innovation
+  if (rand(stream) > 0.15 + 0.36 * p.genes.curious) return
+  const id = ids[Math.floor(rand(stream) * ids.length)]
+  options.push([
+    'invent',
+    0.48 + 0.38 * p.genes.curious + 0.1 * p.genes.learn,
+    'Trying a new technique · ' + techniques[id].name,
+    { x: p.x, z: p.z, idea: id },
+  ])
+}
+function acquire(w, p, id, log, teacher) {
+  const lab = w.innovation
+  const event = { at: w.time, id: p.id, tribe: p.tribe, tech: id, teacher: teacher?.id ?? null }
+  const stats = (lab.stats[id] ??= { discoveries: 0, lessons: 0, uses: 0 })
+  const known = (p.know ??= {})
+  known[id] = { at: w.time, teacher: event.teacher, uses: 0 }
+  const field = teacher ? 'lessons' : 'discoveries'
+  lab[field]++
+  stats[field]++
+  if (teacher && teacher.tribe !== p.tribe) lab.crossings++
+  const first = !lab.first[id]
+  if (first) lab.first[id] = event
+  if (!teacher || !stats.firstLesson) {
+    if (teacher) stats.firstLesson = event
+    lab.history.unshift(event)
+    if (lab.history.length > 60) lab.history.pop()
+  }
+  const text = (teacher ? 'Learned from ' + teacher.name : 'Invented') + ' · ' + techniques[id].name
+  remember(w, p, text, 0.52)
+  if (first || stats.firstLesson === event)
+    log(w, p, p.name + ' · ' + text, first ? 'invention-' + id : 'teaching-' + id)
+}
+export function tryIdea(w, p, c, id, log) {
+  const r = techniques[id]
+  if (
+    !r ||
+    !conditions(w, p, c) ||
+    !eligible(p, id) ||
+    !(p.practice[r.task] >= r.practice) ||
+    dist(p, c) >= 5
+  )
+    return
+  const lab = w.innovation
+  lab.attempts++
+  c.wood--
+  p.energy -= 7
+  p.nextTrial = w.time + DAY * 3
+  const ability =
+    0.04 +
+    0.14 * p.genes.learn +
+    0.13 * p.genes.dexterity +
+    0.036 * Math.min(3, p.practice[r.task] / r.practice)
+  if (rand(lab) < ability / (9 + 36 * r.needs.length)) {
+    acquire(w, p, id, log)
+  } else {
+    lab.failures++
+    remember(w, p, 'A trial failed · ' + r.name, -0.08)
+  }
+}
+export function use(w, p, id) {
+  const k = p.know?.[id]
+  if (!w.innovation || !k) return false
+  k.uses++
+  w.innovation.stats[id].uses++
+  w.innovation.uses++
+  p.demonstration = { id, at: w.time }
+  return true
+}
+// Contact is already checked by the social routine. Copy a recent demonstration,
+// or practice together at a hearth. A learner must know the prerequisite steps.
+export function teach(w, p, other, log) {
+  if (!other.know || w.time - p.born < 6 * YEAR || rand(w.innovation) > 0.025) return
+  const aroundFire = dist(p, w.tribes[p.tribe]) < 5 && w.tribes[p.tribe].fire > 0
+  const keys = Object.keys(other.know).filter(
+    (id) =>
+      eligible(p, id) &&
+      other.know[id].uses &&
+      (aroundFire || (other.demonstration?.id === id && w.time - other.demonstration.at < DAY)),
+  )
+  if (keys.length) acquire(w, p, keys[Math.floor(rand(w.innovation) * keys.length)], log, other)
+}
+export function protectFood(w, c, alive, spoil) {
+  if (!w.innovation || spoil < 2 || c.wood < 2 || c.fire <= 0) return spoil
+  const keeper = alive.find((p) => p.tribe === c.id && p.know?.rack && p.energy >= 10 && dist(p, c) < 5)
+  if (!keeper) return spoil
+  c.wood--
+  keeper.energy -= 3
+  use(w, keeper, 'rack')
+  return Math.ceil(spoil * 0.65)
+}

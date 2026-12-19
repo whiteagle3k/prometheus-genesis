@@ -28,7 +28,6 @@ function group(people) {
     generation: Math.max(0, ...people.map((p) => p.generation)),
     genes: Object.fromEntries(traits.map((key) => [key, mean((p) => p.genes[key])])),
     skills: Object.fromEntries(['fire', 'spear', 'gather'].map((k) => [k, mean((p) => p.skills[k])])),
-    methods: w.deposits.map((_, k) => people.filter((p) => p.methods.includes(k)).length),
     sounds,
   }
 }
@@ -56,7 +55,6 @@ function record(year) {
     ...w.counts,
     ...encounters,
     animals,
-    minerals: w.deposits.map((a) => a.available),
     plants: new Set(w.groves.map((g) => g.kind)).size,
   }
   appendFileSync(out + '.ndjson', JSON.stringify(row) + '\n')

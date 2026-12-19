@@ -1,22 +1,11 @@
+import { hypot } from './island.js'
 import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
 import { zoneFor, abundance } from './scenarios.js'
 import { initialSites } from './settlements.js'
 import { layoutFor } from './earth.js'
 import { activate } from './island.js'
 import { predatorStep } from './predators.js'
-import {
-  clamp,
-  dist,
-  rand,
-  spot,
-  sources,
-  water,
-  move,
-  land,
-  poolAt,
-  clearPath,
-  basin,
-} from './island.js'
+import { clamp, dist, rand, spot, water, move, land, poolAt, clearPath, basin } from './island.js'
 import { species, season, YEAR, DAY, daysToHours, month, breedingYear } from './species.js'
 
 const between = (w, min, max) => min + Math.floor(rand(w) * (max - min + 1))
@@ -82,19 +71,6 @@ export class Deadwood extends Resource {
   }
   daily(w) {
     this.replenish(w.weather ? 0.17 : 0.09)
-  }
-}
-export class Deposit extends Resource {
-  constructor(w, pos, i) {
-    super(w, 'mineral', pos, 2400)
-    this.kind = i
-  }
-  release(w, method) {
-    const k = this.kind
-    if (method !== [2, 0, 1][k] || w.charge[k] < 0.36 || !this.take(1)) return false
-    w.charge[k] = this.available ? w.charge[k] - 0.36 : 0
-    w.pulse[k] = w.time
-    return true
   }
 }
 export class Carcass extends Resource {
@@ -274,7 +250,6 @@ const collections = {
   springs: Spring,
   fish: TroutReach,
   wood: Deadwood,
-  deposits: Deposit,
   carcasses: Carcass,
 }
 const restored = new WeakSet()
@@ -295,7 +270,6 @@ export function hydrate(w) {
       if (w.springs.every((s) => dist(s, pos) > 12)) w.springs.push(new Spring(w, pos))
     w.fish = w.springs.map((s) => new TroutReach(w, s))
     w.wood = w.groves.filter((g, i) => i % 5 === 0).map((g) => new Deadwood(w, g))
-    w.deposits = (w.magic ? sources : []).map((p, i) => new Deposit(w, p, i))
     w.carcasses = []
     const sex = species.map(() => 0)
     w.animals = w.animals
@@ -447,7 +421,7 @@ function separate(w, passes) {
           dz = a.z - b.z
         if (Math.abs(dx) > 6 || Math.abs(dz) > 6) continue
         const gap = (a.profile.scale * a.body + b.profile.scale * b.body) * 0.81
-        const d = Math.hypot(dx, dz)
+        const d = hypot(dx, dz)
         if (d >= gap) continue
         const f = d ? ((gap - d) * 0.51) / d : 0
         const u = d ? dx * f : Math.sin(a.uid),

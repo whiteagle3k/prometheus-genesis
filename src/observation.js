@@ -23,11 +23,9 @@ export function activity(w, p) {
   const working = p.work?.at === w.time && p.work.action === p.action
   const c = w.tribes[p.tribe]
   const prey = p.action === 'hunt' && w.animals.find((a) => !a.dead && a.uid === p.hunting)
-  const cargo = p.ember
-    ? 'Ember'
-    : p.load
-      ? Math.abs(p.load) + ' × ' + (p.cargo || (p.load < 0 ? 'water' : 'food'))
-      : 'None'
+  const cargo = p.load
+    ? Math.abs(p.load) + ' × ' + (p.cargo || (p.load < 0 ? 'water' : 'food'))
+    : 'None'
   const travel = returnSteps(p, c)
   const rows = [
     ['Carrying', cargo],

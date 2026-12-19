@@ -2003,3 +2003,34 @@ aside,
   font-size: 13px;
   color: #b4cccf;
 }
+
+.evoChart {
+  display: block;
+  width: 100%;
+  margin: 12px 0 6px;
+}
+.rankScore {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.rankScore.active,
+.rankScore:hover {
+  background: #83e5cd1f;
+  color: #96ecd8;
+}
+.discovery {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #ffffff25;
+  background: #18333166;
+  border-radius: 12px;
+}
+.discovery h3:first-child {
+  margin-top: 4px;
+}

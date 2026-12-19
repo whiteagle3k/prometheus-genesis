@@ -28,7 +28,7 @@ function surface(rings, n = 10) {
   g.computeVertexNormals()
   return g
 }
-export function figures(mesh, { round, light, point }) {
+export function figures(mesh, { round, point }) {
   const head = mesh(
     surface(
       [
@@ -388,8 +388,6 @@ export function figures(mesh, { round, light, point }) {
         part(shaft, -0.276, 0.249, 0.735, 0.085, 0.497, 0.085, leather, 0, 0.8)
       }
     }
-    if (p.lit > w.time || p.ember)
-      part(light, 0.39, top - 0.263, 0.14, 0.33, 0.4, 0.33, p.ember ? 0xff8024 : 0xfedfff)
     if (p.cargo === 'wood') {
       for (let j = 0; j < 3; j++)
         part(
@@ -406,7 +404,7 @@ export function figures(mesh, { round, light, point }) {
         )
       for (const j of [-1, 1])
         part(shaft, 0.247 * j, 1.01 + bob - j * 0.059, -0.326, 0.054, 0.43, 0.173, bone, 0, -0.22)
-    } else if (p.load && !p.ember) {
+    } else if (p.load) {
       part(hide, 0, 0.987 + bob, -0.306, 0.49, 0.512, 0.347, leather)
       part(
         round,

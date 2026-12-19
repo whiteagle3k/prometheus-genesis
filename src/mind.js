@@ -27,7 +27,7 @@ export function decide(w, p, options) {
     chosen
   for (const option of options) {
     let [goal, score] = option
-    if (goal === 'hunt' || goal === 'study') score *= 0.45 + 0.5 * m.confidence + 0.4 * m.focus
+    if (goal === 'hunt' || goal === 'invent') score *= 0.45 + 0.5 * m.confidence + 0.4 * m.focus
     if (goal === 'eat' || goal === 'drink') score *= 0.85 + 0.3 * m.arousal
     if (goal === p.action) score += p.body ? 0.08 + 0.16 * p.genes.persistence : 0.16
     score += rand(w) * (0.13 + 0.28 * m.cognitive_noise)
@@ -68,7 +68,6 @@ export function speak(w, p, peer, context, log) {
     word.count++
     peer.bonds[p.id] = Math.min(100, (peer.bonds[p.id] || 0) + 2)
     if (context === 'prey' && p.patch) peer.patch = p.patch
-    if (context === 'stone' && p.site != null) peer.site = p.site
   } else if (!heard || rand(w) < 0.45 / (1 + heard.count)) {
     peer.words[context] = { form: word.form, count: 1 }
     remember(w, peer, p.name + ' · “' + word.form + '” (' + context + ')', 0.04)

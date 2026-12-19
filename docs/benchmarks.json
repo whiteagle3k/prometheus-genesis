@@ -1,0 +1,2477 @@
+[
+  {
+    "model": "control",
+    "seed": 731,
+    "years": 100,
+    "living": 295,
+    "births": 474,
+    "age1": {
+      "n": 468,
+      "survived": 468,
+      "share": 1
+    },
+    "age15": {
+      "n": 376,
+      "survived": 372,
+      "share": 0.98936
+    },
+    "age45": {
+      "n": 198,
+      "survived": 164,
+      "share": 0.82828
+    },
+    "mother": 28.7209,
+    "father": 33.80267,
+    "spacing": 5.98191,
+    "intervals": 289,
+    "mutations": 180,
+    "species": 4,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "sleep",
+        "start": 57.775,
+        "current": 66.86869,
+        "change": 9.09369
+      },
+      {
+        "key": "sight",
+        "start": 58.76667,
+        "current": 49.94496,
+        "change": -8.82171
+      },
+      {
+        "key": "cold",
+        "start": 61.63333,
+        "current": 69.98835,
+        "change": 8.35501
+      },
+      {
+        "key": "metabolism",
+        "start": 54.89861,
+        "current": 46.7136,
+        "change": -8.18501
+      },
+      {
+        "key": "persistence",
+        "start": 64.20694,
+        "current": 56.37119,
+        "change": -7.83576
+      },
+      {
+        "key": "learn",
+        "start": 58.23611,
+        "current": 53.52559,
+        "change": -4.71052
+      },
+      {
+        "key": "empathy",
+        "start": 59.36944,
+        "current": 63.92627,
+        "change": 4.55683
+      },
+      {
+        "key": "aim",
+        "start": 54.57222,
+        "current": 58.96004,
+        "change": 4.38782
+      },
+      {
+        "key": "endurance",
+        "start": 56.47639,
+        "current": 52.13369,
+        "change": -4.3427
+      },
+      {
+        "key": "curious",
+        "start": 62.86667,
+        "current": 58.76,
+        "change": -4.10667
+      },
+      {
+        "key": "nightVision",
+        "start": 58.66389,
+        "current": 62.65284,
+        "change": 3.98895
+      },
+      {
+        "key": "spatial",
+        "start": 60.25,
+        "current": 57.83191,
+        "change": -2.41809
+      },
+      {
+        "key": "caution",
+        "start": 55.39722,
+        "current": 57.31953,
+        "change": 1.92231
+      },
+      {
+        "key": "strength",
+        "start": 57.40972,
+        "current": 55.66347,
+        "change": -1.74625
+      },
+      {
+        "key": "healing",
+        "start": 61.35278,
+        "current": 59.81458,
+        "change": -1.5382
+      },
+      {
+        "key": "balance",
+        "start": 54.9625,
+        "current": 56.1114,
+        "change": 1.1489
+      },
+      {
+        "key": "frame",
+        "start": 56.80417,
+        "current": 57.8653,
+        "change": 1.06113
+      },
+      {
+        "key": "social",
+        "start": 58.08611,
+        "current": 57.15182,
+        "change": -0.93429
+      },
+      {
+        "key": "dexterity",
+        "start": 55.57361,
+        "current": 54.75686,
+        "change": -0.81675
+      },
+      {
+        "key": "immune",
+        "start": 56.79028,
+        "current": 57.57695,
+        "change": 0.78667
+      },
+      {
+        "key": "carry",
+        "start": 58.87639,
+        "current": 58.10606,
+        "change": -0.77033
+      },
+      {
+        "key": "composure",
+        "start": 56.18611,
+        "current": 55.57831,
+        "change": -0.60781
+      },
+      {
+        "key": "vigilance",
+        "start": 58.02917,
+        "current": 57.5014,
+        "change": -0.52777
+      },
+      {
+        "key": "hydration",
+        "start": 54.98611,
+        "current": 55.5028,
+        "change": 0.51669
+      },
+      {
+        "key": "stride",
+        "start": 57.57361,
+        "current": 57.84945,
+        "change": 0.27584
+      },
+      {
+        "key": "stature",
+        "start": 58.16528,
+        "current": 58.31665,
+        "change": 0.15137
+      }
+    ]
+  },
+  {
+    "model": "control",
+    "seed": 331,
+    "years": 100,
+    "living": 240,
+    "births": 396,
+    "age1": {
+      "n": 391,
+      "survived": 391,
+      "share": 1
+    },
+    "age15": {
+      "n": 324,
+      "survived": 322,
+      "share": 0.99383
+    },
+    "age45": {
+      "n": 180,
+      "survived": 165,
+      "share": 0.91667
+    },
+    "mother": 28.67305,
+    "father": 35.45784,
+    "spacing": 5.74607,
+    "intervals": 244,
+    "mutations": 152,
+    "species": 6,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "dexterity",
+        "start": 58.38889,
+        "current": 50.9938,
+        "change": -7.39509
+      },
+      {
+        "key": "empathy",
+        "start": 55.20417,
+        "current": 60.11073,
+        "change": 4.90656
+      },
+      {
+        "key": "strength",
+        "start": 53.25833,
+        "current": 48.61703,
+        "change": -4.6413
+      },
+      {
+        "key": "social",
+        "start": 54.70278,
+        "current": 50.18688,
+        "change": -4.5159
+      },
+      {
+        "key": "hydration",
+        "start": 58.43611,
+        "current": 55.08911,
+        "change": -3.347
+      },
+      {
+        "key": "endurance",
+        "start": 60.06667,
+        "current": 63.24458,
+        "change": 3.17792
+      },
+      {
+        "key": "frame",
+        "start": 58.37778,
+        "current": 61.33896,
+        "change": 2.96118
+      },
+      {
+        "key": "spatial",
+        "start": 57.75417,
+        "current": 54.92031,
+        "change": -2.83385
+      },
+      {
+        "key": "stride",
+        "start": 57.24583,
+        "current": 59.67391,
+        "change": 2.42807
+      },
+      {
+        "key": "healing",
+        "start": 57.9125,
+        "current": 55.49333,
+        "change": -2.41917
+      },
+      {
+        "key": "cold",
+        "start": 57.23194,
+        "current": 59.59854,
+        "change": 2.3666
+      },
+      {
+        "key": "aim",
+        "start": 59.5,
+        "current": 61.35917,
+        "change": 1.85917
+      },
+      {
+        "key": "persistence",
+        "start": 58.09444,
+        "current": 56.34172,
+        "change": -1.75273
+      },
+      {
+        "key": "stature",
+        "start": 61.64028,
+        "current": 63.08594,
+        "change": 1.44566
+      },
+      {
+        "key": "caution",
+        "start": 65.11528,
+        "current": 63.77401,
+        "change": -1.34127
+      },
+      {
+        "key": "balance",
+        "start": 58.36667,
+        "current": 57.16052,
+        "change": -1.20615
+      },
+      {
+        "key": "curious",
+        "start": 61.325,
+        "current": 60.27599,
+        "change": -1.04901
+      },
+      {
+        "key": "sleep",
+        "start": 60.20556,
+        "current": 61.09167,
+        "change": 0.88611
+      },
+      {
+        "key": "composure",
+        "start": 56.58472,
+        "current": 57.34641,
+        "change": 0.76168
+      },
+      {
+        "key": "sight",
+        "start": 52.05417,
+        "current": 51.46687,
+        "change": -0.58729
+      },
+      {
+        "key": "learn",
+        "start": 60.26944,
+        "current": 60.84234,
+        "change": 0.5729
+      },
+      {
+        "key": "metabolism",
+        "start": 60.00556,
+        "current": 59.5476,
+        "change": -0.45795
+      },
+      {
+        "key": "immune",
+        "start": 52.72361,
+        "current": 52.85745,
+        "change": 0.13384
+      },
+      {
+        "key": "carry",
+        "start": 54.83889,
+        "current": 54.76349,
+        "change": -0.0754
+      },
+      {
+        "key": "nightVision",
+        "start": 59.19861,
+        "current": 59.27026,
+        "change": 0.07165
+      },
+      {
+        "key": "vigilance",
+        "start": 55.77639,
+        "current": 55.7175,
+        "change": -0.05889
+      }
+    ]
+  },
+  {
+    "model": "control",
+    "seed": 6908,
+    "years": 100,
+    "living": 294,
+    "births": 475,
+    "age1": {
+      "n": 465,
+      "survived": 465,
+      "share": 1
+    },
+    "age15": {
+      "n": 377,
+      "survived": 372,
+      "share": 0.98674
+    },
+    "age45": {
+      "n": 191,
+      "survived": 173,
+      "share": 0.90576
+    },
+    "mother": 29.11149,
+    "father": 35.67187,
+    "spacing": 5.84635,
+    "intervals": 296,
+    "mutations": 204,
+    "species": 6,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "stature",
+        "start": 58.5875,
+        "current": 63.77997,
+        "change": 5.19247
+      },
+      {
+        "key": "aim",
+        "start": 56.64583,
+        "current": 60.14464,
+        "change": 3.49881
+      },
+      {
+        "key": "dexterity",
+        "start": 58.63194,
+        "current": 55.42258,
+        "change": -3.20937
+      },
+      {
+        "key": "immune",
+        "start": 60.32639,
+        "current": 63.53435,
+        "change": 3.20796
+      },
+      {
+        "key": "social",
+        "start": 55.70417,
+        "current": 58.76458,
+        "change": 3.06042
+      },
+      {
+        "key": "caution",
+        "start": 57.0875,
+        "current": 54.12245,
+        "change": -2.96505
+      },
+      {
+        "key": "nightVision",
+        "start": 57.06944,
+        "current": 59.798,
+        "change": 2.72856
+      },
+      {
+        "key": "frame",
+        "start": 53.66389,
+        "current": 56.28933,
+        "change": 2.62544
+      },
+      {
+        "key": "composure",
+        "start": 59.825,
+        "current": 62.30995,
+        "change": 2.48495
+      },
+      {
+        "key": "cold",
+        "start": 57.20972,
+        "current": 59.67713,
+        "change": 2.4674
+      },
+      {
+        "key": "vigilance",
+        "start": 54.26528,
+        "current": 52.05,
+        "change": -2.21528
+      },
+      {
+        "key": "empathy",
+        "start": 53.82917,
+        "current": 51.63873,
+        "change": -2.19043
+      },
+      {
+        "key": "balance",
+        "start": 59.61111,
+        "current": 61.70731,
+        "change": 2.0962
+      },
+      {
+        "key": "spatial",
+        "start": 58.87639,
+        "current": 60.86722,
+        "change": 1.99083
+      },
+      {
+        "key": "sleep",
+        "start": 55.15,
+        "current": 57.00225,
+        "change": 1.85225
+      },
+      {
+        "key": "strength",
+        "start": 56.02083,
+        "current": 54.18044,
+        "change": -1.84039
+      },
+      {
+        "key": "sight",
+        "start": 52.77083,
+        "current": 54.23295,
+        "change": 1.46212
+      },
+      {
+        "key": "persistence",
+        "start": 59.18472,
+        "current": 58.08423,
+        "change": -1.1005
+      },
+      {
+        "key": "healing",
+        "start": 57.26667,
+        "current": 56.26373,
+        "change": -1.00293
+      },
+      {
+        "key": "stride",
+        "start": 53.38056,
+        "current": 54.07406,
+        "change": 0.69351
+      },
+      {
+        "key": "metabolism",
+        "start": 60.09861,
+        "current": 59.40829,
+        "change": -0.69032
+      },
+      {
+        "key": "hydration",
+        "start": 57.20417,
+        "current": 57.86616,
+        "change": 0.66199
+      },
+      {
+        "key": "endurance",
+        "start": 55,
+        "current": 55.47338,
+        "change": 0.47338
+      },
+      {
+        "key": "curious",
+        "start": 54.20278,
+        "current": 54.51892,
+        "change": 0.31614
+      },
+      {
+        "key": "carry",
+        "start": 54.25278,
+        "current": 54.47509,
+        "change": 0.22231
+      },
+      {
+        "key": "learn",
+        "start": 54.95694,
+        "current": 54.84375,
+        "change": -0.11319
+      }
+    ]
+  },
+  {
+    "model": "mortality",
+    "seed": 731,
+    "years": 100,
+    "living": 45,
+    "births": 184,
+    "age1": {
+      "n": 183,
+      "survived": 148,
+      "share": 0.80874
+    },
+    "age15": {
+      "n": 176,
+      "survived": 93,
+      "share": 0.52841
+    },
+    "age45": {
+      "n": 134,
+      "survived": 56,
+      "share": 0.41791
+    },
+    "mother": 29.33518,
+    "father": 36.36877,
+    "spacing": 6.22191,
+    "intervals": 112,
+    "mutations": 61,
+    "species": 7,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "aim",
+        "start": 54.57222,
+        "current": 64.51083,
+        "change": 9.93861
+      },
+      {
+        "key": "spatial",
+        "start": 60.25,
+        "current": 51.53861,
+        "change": -8.71139
+      },
+      {
+        "key": "curious",
+        "start": 62.86667,
+        "current": 55.18472,
+        "change": -7.68194
+      },
+      {
+        "key": "healing",
+        "start": 61.35278,
+        "current": 53.97333,
+        "change": -7.37944
+      },
+      {
+        "key": "sleep",
+        "start": 57.775,
+        "current": 64.17583,
+        "change": 6.40083
+      },
+      {
+        "key": "empathy",
+        "start": 59.36944,
+        "current": 53.81917,
+        "change": -5.55028
+      },
+      {
+        "key": "learn",
+        "start": 58.23611,
+        "current": 52.77417,
+        "change": -5.46194
+      },
+      {
+        "key": "carry",
+        "start": 58.87639,
+        "current": 54.02444,
+        "change": -4.85194
+      },
+      {
+        "key": "social",
+        "start": 58.08611,
+        "current": 62.29194,
+        "change": 4.20583
+      },
+      {
+        "key": "balance",
+        "start": 54.9625,
+        "current": 58.97,
+        "change": 4.0075
+      },
+      {
+        "key": "immune",
+        "start": 56.79028,
+        "current": 60.44583,
+        "change": 3.65556
+      },
+      {
+        "key": "strength",
+        "start": 57.40972,
+        "current": 53.78278,
+        "change": -3.62694
+      },
+      {
+        "key": "frame",
+        "start": 56.80417,
+        "current": 53.74528,
+        "change": -3.05889
+      },
+      {
+        "key": "composure",
+        "start": 56.18611,
+        "current": 59.13944,
+        "change": 2.95333
+      },
+      {
+        "key": "dexterity",
+        "start": 55.57361,
+        "current": 58.43389,
+        "change": 2.86028
+      },
+      {
+        "key": "stature",
+        "start": 58.16528,
+        "current": 55.59167,
+        "change": -2.57361
+      },
+      {
+        "key": "cold",
+        "start": 61.63333,
+        "current": 64.01444,
+        "change": 2.38111
+      },
+      {
+        "key": "caution",
+        "start": 55.39722,
+        "current": 53.36944,
+        "change": -2.02778
+      },
+      {
+        "key": "stride",
+        "start": 57.57361,
+        "current": 56.58083,
+        "change": -0.99278
+      },
+      {
+        "key": "endurance",
+        "start": 56.47639,
+        "current": 55.53944,
+        "change": -0.93694
+      },
+      {
+        "key": "persistence",
+        "start": 64.20694,
+        "current": 65.06389,
+        "change": 0.85694
+      },
+      {
+        "key": "metabolism",
+        "start": 54.89861,
+        "current": 55.60694,
+        "change": 0.70833
+      },
+      {
+        "key": "hydration",
+        "start": 54.98611,
+        "current": 55.61194,
+        "change": 0.62583
+      },
+      {
+        "key": "nightVision",
+        "start": 58.66389,
+        "current": 58.10722,
+        "change": -0.55667
+      },
+      {
+        "key": "sight",
+        "start": 58.76667,
+        "current": 58.90417,
+        "change": 0.1375
+      },
+      {
+        "key": "vigilance",
+        "start": 58.02917,
+        "current": 58.00667,
+        "change": -0.0225
+      }
+    ]
+  },
+  {
+    "model": "mortality",
+    "seed": 331,
+    "years": 100,
+    "living": 59,
+    "births": 177,
+    "age1": {
+      "n": 177,
+      "survived": 144,
+      "share": 0.81356
+    },
+    "age15": {
+      "n": 162,
+      "survived": 95,
+      "share": 0.58642
+    },
+    "age45": {
+      "n": 121,
+      "survived": 54,
+      "share": 0.44628
+    },
+    "mother": 30.03437,
+    "father": 36.28625,
+    "spacing": 5.17788,
+    "intervals": 117,
+    "mutations": 76,
+    "species": 3,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "composure",
+        "start": 56.58472,
+        "current": 68.6678,
+        "change": 12.08307
+      },
+      {
+        "key": "social",
+        "start": 54.70278,
+        "current": 47.20763,
+        "change": -7.49515
+      },
+      {
+        "key": "nightVision",
+        "start": 59.19861,
+        "current": 52.32055,
+        "change": -6.87806
+      },
+      {
+        "key": "cold",
+        "start": 57.23194,
+        "current": 63.63623,
+        "change": 6.40428
+      },
+      {
+        "key": "empathy",
+        "start": 55.20417,
+        "current": 49.0822,
+        "change": -6.12196
+      },
+      {
+        "key": "balance",
+        "start": 58.36667,
+        "current": 64.00318,
+        "change": 5.63651
+      },
+      {
+        "key": "sight",
+        "start": 52.05417,
+        "current": 46.46504,
+        "change": -5.58912
+      },
+      {
+        "key": "carry",
+        "start": 54.83889,
+        "current": 59.29576,
+        "change": 4.45687
+      },
+      {
+        "key": "endurance",
+        "start": 60.06667,
+        "current": 55.82394,
+        "change": -4.24273
+      },
+      {
+        "key": "strength",
+        "start": 53.25833,
+        "current": 50.12034,
+        "change": -3.13799
+      },
+      {
+        "key": "stature",
+        "start": 61.64028,
+        "current": 64.7339,
+        "change": 3.09362
+      },
+      {
+        "key": "curious",
+        "start": 61.325,
+        "current": 58.80381,
+        "change": -2.52119
+      },
+      {
+        "key": "caution",
+        "start": 65.11528,
+        "current": 67.58771,
+        "change": 2.47243
+      },
+      {
+        "key": "healing",
+        "start": 57.9125,
+        "current": 55.57648,
+        "change": -2.33602
+      },
+      {
+        "key": "frame",
+        "start": 58.37778,
+        "current": 60.63877,
+        "change": 2.26099
+      },
+      {
+        "key": "hydration",
+        "start": 58.43611,
+        "current": 56.34555,
+        "change": -2.09056
+      },
+      {
+        "key": "sleep",
+        "start": 60.20556,
+        "current": 61.56822,
+        "change": 1.36266
+      },
+      {
+        "key": "vigilance",
+        "start": 55.77639,
+        "current": 54.65318,
+        "change": -1.12321
+      },
+      {
+        "key": "metabolism",
+        "start": 60.00556,
+        "current": 58.89809,
+        "change": -1.10746
+      },
+      {
+        "key": "dexterity",
+        "start": 58.38889,
+        "current": 57.51398,
+        "change": -0.87491
+      },
+      {
+        "key": "aim",
+        "start": 59.5,
+        "current": 58.68983,
+        "change": -0.81017
+      },
+      {
+        "key": "spatial",
+        "start": 57.75417,
+        "current": 58.37585,
+        "change": 0.62168
+      },
+      {
+        "key": "persistence",
+        "start": 58.09444,
+        "current": 58.66525,
+        "change": 0.57081
+      },
+      {
+        "key": "stride",
+        "start": 57.24583,
+        "current": 57.60424,
+        "change": 0.3584
+      },
+      {
+        "key": "immune",
+        "start": 52.72361,
+        "current": 52.88347,
+        "change": 0.15986
+      },
+      {
+        "key": "learn",
+        "start": 60.26944,
+        "current": 60.27415,
+        "change": 0.00471
+      }
+    ]
+  },
+  {
+    "model": "mortality",
+    "seed": 6908,
+    "years": 100,
+    "living": 96,
+    "births": 262,
+    "age1": {
+      "n": 262,
+      "survived": 199,
+      "share": 0.75954
+    },
+    "age15": {
+      "n": 231,
+      "survived": 140,
+      "share": 0.60606
+    },
+    "age45": {
+      "n": 153,
+      "survived": 81,
+      "share": 0.52941
+    },
+    "mother": 29.83866,
+    "father": 36.2496,
+    "spacing": 5.63256,
+    "intervals": 168,
+    "mutations": 105,
+    "species": 3,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "curious",
+        "start": 54.20278,
+        "current": 45.19792,
+        "change": -9.00486
+      },
+      {
+        "key": "immune",
+        "start": 60.32639,
+        "current": 67.07695,
+        "change": 6.75056
+      },
+      {
+        "key": "dexterity",
+        "start": 58.63194,
+        "current": 65.07109,
+        "change": 6.43915
+      },
+      {
+        "key": "empathy",
+        "start": 53.82917,
+        "current": 59.91966,
+        "change": 6.09049
+      },
+      {
+        "key": "social",
+        "start": 55.70417,
+        "current": 60.28164,
+        "change": 4.57747
+      },
+      {
+        "key": "sight",
+        "start": 52.77083,
+        "current": 56.7944,
+        "change": 4.02357
+      },
+      {
+        "key": "spatial",
+        "start": 58.87639,
+        "current": 54.88542,
+        "change": -3.99097
+      },
+      {
+        "key": "carry",
+        "start": 54.25278,
+        "current": 58.04805,
+        "change": 3.79527
+      },
+      {
+        "key": "metabolism",
+        "start": 60.09861,
+        "current": 56.32083,
+        "change": -3.77778
+      },
+      {
+        "key": "sleep",
+        "start": 55.15,
+        "current": 51.7293,
+        "change": -3.4207
+      },
+      {
+        "key": "endurance",
+        "start": 55,
+        "current": 52.65417,
+        "change": -2.34583
+      },
+      {
+        "key": "persistence",
+        "start": 59.18472,
+        "current": 56.99987,
+        "change": -2.18485
+      },
+      {
+        "key": "composure",
+        "start": 59.825,
+        "current": 57.68229,
+        "change": -2.14271
+      },
+      {
+        "key": "stature",
+        "start": 58.5875,
+        "current": 59.88385,
+        "change": 1.29635
+      },
+      {
+        "key": "stride",
+        "start": 53.38056,
+        "current": 52.14271,
+        "change": -1.23785
+      },
+      {
+        "key": "balance",
+        "start": 59.61111,
+        "current": 58.38906,
+        "change": -1.22205
+      },
+      {
+        "key": "caution",
+        "start": 57.0875,
+        "current": 55.90755,
+        "change": -1.17995
+      },
+      {
+        "key": "learn",
+        "start": 54.95694,
+        "current": 53.97018,
+        "change": -0.98676
+      },
+      {
+        "key": "nightVision",
+        "start": 57.06944,
+        "current": 56.1668,
+        "change": -0.90265
+      },
+      {
+        "key": "cold",
+        "start": 57.20972,
+        "current": 58.07396,
+        "change": 0.86424
+      },
+      {
+        "key": "strength",
+        "start": 56.02083,
+        "current": 56.8237,
+        "change": 0.80286
+      },
+      {
+        "key": "aim",
+        "start": 56.64583,
+        "current": 56.25091,
+        "change": -0.39492
+      },
+      {
+        "key": "frame",
+        "start": 53.66389,
+        "current": 53.98086,
+        "change": 0.31697
+      },
+      {
+        "key": "hydration",
+        "start": 57.20417,
+        "current": 57.42305,
+        "change": 0.21888
+      },
+      {
+        "key": "healing",
+        "start": 57.26667,
+        "current": 57.46888,
+        "change": 0.20221
+      },
+      {
+        "key": "vigilance",
+        "start": 54.26528,
+        "current": 54.17565,
+        "change": -0.08963
+      }
+    ]
+  },
+  {
+    "model": "forager",
+    "seed": 731,
+    "years": 100,
+    "living": 226,
+    "births": 587,
+    "age1": {
+      "n": 580,
+      "survived": 450,
+      "share": 0.77586
+    },
+    "age15": {
+      "n": 467,
+      "survived": 260,
+      "share": 0.55675
+    },
+    "age45": {
+      "n": 263,
+      "survived": 117,
+      "share": 0.44487
+    },
+    "mother": 28.87013,
+    "father": 35.78654,
+    "spacing": 4.28271,
+    "intervals": 435,
+    "mutations": 223,
+    "species": 5,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "healing",
+        "start": 61.35278,
+        "current": 54.94469,
+        "change": -6.40809
+      },
+      {
+        "key": "immune",
+        "start": 56.79028,
+        "current": 50.99231,
+        "change": -5.79797
+      },
+      {
+        "key": "caution",
+        "start": 55.39722,
+        "current": 59.80376,
+        "change": 4.40654
+      },
+      {
+        "key": "carry",
+        "start": 58.87639,
+        "current": 62.55072,
+        "change": 3.67433
+      },
+      {
+        "key": "strength",
+        "start": 57.40972,
+        "current": 53.99226,
+        "change": -3.41747
+      },
+      {
+        "key": "spatial",
+        "start": 60.25,
+        "current": 56.99618,
+        "change": -3.25382
+      },
+      {
+        "key": "curious",
+        "start": 62.86667,
+        "current": 59.77306,
+        "change": -3.0936
+      },
+      {
+        "key": "endurance",
+        "start": 56.47639,
+        "current": 59.54923,
+        "change": 3.07284
+      },
+      {
+        "key": "cold",
+        "start": 61.63333,
+        "current": 64.40332,
+        "change": 2.76999
+      },
+      {
+        "key": "sight",
+        "start": 58.76667,
+        "current": 56.12207,
+        "change": -2.6446
+      },
+      {
+        "key": "dexterity",
+        "start": 55.57361,
+        "current": 57.95232,
+        "change": 2.37871
+      },
+      {
+        "key": "learn",
+        "start": 58.23611,
+        "current": 60.55874,
+        "change": 2.32263
+      },
+      {
+        "key": "balance",
+        "start": 54.9625,
+        "current": 52.98628,
+        "change": -1.97622
+      },
+      {
+        "key": "frame",
+        "start": 56.80417,
+        "current": 55.20713,
+        "change": -1.59703
+      },
+      {
+        "key": "hydration",
+        "start": 54.98611,
+        "current": 56.48551,
+        "change": 1.4994
+      },
+      {
+        "key": "social",
+        "start": 58.08611,
+        "current": 56.59884,
+        "change": -1.48727
+      },
+      {
+        "key": "stature",
+        "start": 58.16528,
+        "current": 56.79928,
+        "change": -1.366
+      },
+      {
+        "key": "vigilance",
+        "start": 58.02917,
+        "current": 56.99618,
+        "change": -1.03298
+      },
+      {
+        "key": "sleep",
+        "start": 57.775,
+        "current": 56.88639,
+        "change": -0.88861
+      },
+      {
+        "key": "composure",
+        "start": 56.18611,
+        "current": 56.94497,
+        "change": 0.75886
+      },
+      {
+        "key": "empathy",
+        "start": 59.36944,
+        "current": 58.64524,
+        "change": -0.7242
+      },
+      {
+        "key": "nightVision",
+        "start": 58.66389,
+        "current": 59.21272,
+        "change": 0.54883
+      },
+      {
+        "key": "stride",
+        "start": 57.57361,
+        "current": 57.11742,
+        "change": -0.45619
+      },
+      {
+        "key": "metabolism",
+        "start": 54.89861,
+        "current": 55.0182,
+        "change": 0.11959
+      },
+      {
+        "key": "aim",
+        "start": 54.57222,
+        "current": 54.61892,
+        "change": 0.04669
+      },
+      {
+        "key": "persistence",
+        "start": 64.20694,
+        "current": 64.18595,
+        "change": -0.02099
+      }
+    ]
+  },
+  {
+    "model": "forager",
+    "seed": 331,
+    "years": 100,
+    "living": 113,
+    "births": 302,
+    "age1": {
+      "n": 298,
+      "survived": 231,
+      "share": 0.77517
+    },
+    "age15": {
+      "n": 249,
+      "survived": 136,
+      "share": 0.54618
+    },
+    "age45": {
+      "n": 164,
+      "survived": 75,
+      "share": 0.45732
+    },
+    "mother": 29.2612,
+    "father": 36.98335,
+    "spacing": 4.56764,
+    "intervals": 219,
+    "mutations": 123,
+    "species": 1,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "composure",
+        "start": 56.58472,
+        "current": 67.61372,
+        "change": 11.02899
+      },
+      {
+        "key": "spatial",
+        "start": 57.75417,
+        "current": 65.66604,
+        "change": 7.91187
+      },
+      {
+        "key": "healing",
+        "start": 57.9125,
+        "current": 50.68827,
+        "change": -7.22423
+      },
+      {
+        "key": "balance",
+        "start": 58.36667,
+        "current": 65.30332,
+        "change": 6.93665
+      },
+      {
+        "key": "nightVision",
+        "start": 59.19861,
+        "current": 65.83352,
+        "change": 6.63491
+      },
+      {
+        "key": "frame",
+        "start": 58.37778,
+        "current": 64.86283,
+        "change": 6.48505
+      },
+      {
+        "key": "vigilance",
+        "start": 55.77639,
+        "current": 49.75409,
+        "change": -6.0223
+      },
+      {
+        "key": "stature",
+        "start": 61.64028,
+        "current": 67.10442,
+        "change": 5.46415
+      },
+      {
+        "key": "stride",
+        "start": 57.24583,
+        "current": 62.02489,
+        "change": 4.77906
+      },
+      {
+        "key": "persistence",
+        "start": 58.09444,
+        "current": 54.1469,
+        "change": -3.94754
+      },
+      {
+        "key": "sleep",
+        "start": 60.20556,
+        "current": 57.22799,
+        "change": -2.97757
+      },
+      {
+        "key": "sight",
+        "start": 52.05417,
+        "current": 49.85509,
+        "change": -2.19908
+      },
+      {
+        "key": "social",
+        "start": 54.70278,
+        "current": 56.87312,
+        "change": 2.17034
+      },
+      {
+        "key": "aim",
+        "start": 59.5,
+        "current": 61.58518,
+        "change": 2.08518
+      },
+      {
+        "key": "learn",
+        "start": 60.26944,
+        "current": 58.53296,
+        "change": -1.73648
+      },
+      {
+        "key": "cold",
+        "start": 57.23194,
+        "current": 58.94812,
+        "change": 1.71618
+      },
+      {
+        "key": "endurance",
+        "start": 60.06667,
+        "current": 58.67909,
+        "change": -1.38757
+      },
+      {
+        "key": "metabolism",
+        "start": 60.00556,
+        "current": 61.34325,
+        "change": 1.3377
+      },
+      {
+        "key": "carry",
+        "start": 54.83889,
+        "current": 53.55055,
+        "change": -1.28834
+      },
+      {
+        "key": "empathy",
+        "start": 55.20417,
+        "current": 56.37157,
+        "change": 1.1674
+      },
+      {
+        "key": "dexterity",
+        "start": 58.38889,
+        "current": 59.31681,
+        "change": 0.92793
+      },
+      {
+        "key": "strength",
+        "start": 53.25833,
+        "current": 53.98186,
+        "change": 0.72353
+      },
+      {
+        "key": "curious",
+        "start": 61.325,
+        "current": 61.84436,
+        "change": 0.51936
+      },
+      {
+        "key": "caution",
+        "start": 65.11528,
+        "current": 64.86361,
+        "change": -0.25167
+      },
+      {
+        "key": "immune",
+        "start": 52.72361,
+        "current": 52.47976,
+        "change": -0.24385
+      },
+      {
+        "key": "hydration",
+        "start": 58.43611,
+        "current": 58.32124,
+        "change": -0.11487
+      }
+    ]
+  },
+  {
+    "model": "forager",
+    "seed": 6908,
+    "years": 100,
+    "living": 248,
+    "births": 608,
+    "age1": {
+      "n": 599,
+      "survived": 462,
+      "share": 0.77129
+    },
+    "age15": {
+      "n": 473,
+      "survived": 267,
+      "share": 0.56448
+    },
+    "age45": {
+      "n": 252,
+      "survived": 117,
+      "share": 0.46429
+    },
+    "mother": 28.55469,
+    "father": 35.69809,
+    "spacing": 4.24316,
+    "intervals": 451,
+    "mutations": 275,
+    "species": 4,
+    "innovations": [],
+    "retained": 0,
+    "attempts": 0,
+    "failures": 0,
+    "discoveries": 0,
+    "lessons": 0,
+    "crossings": 0,
+    "uses": 0,
+    "traits": [
+      {
+        "key": "learn",
+        "start": 54.95694,
+        "current": 63.82455,
+        "change": 8.8676
+      },
+      {
+        "key": "persistence",
+        "start": 59.18472,
+        "current": 54.47616,
+        "change": -4.70856
+      },
+      {
+        "key": "empathy",
+        "start": 53.82917,
+        "current": 58.01134,
+        "change": 4.18217
+      },
+      {
+        "key": "curious",
+        "start": 54.20278,
+        "current": 50.34123,
+        "change": -3.86155
+      },
+      {
+        "key": "stature",
+        "start": 58.5875,
+        "current": 62.34108,
+        "change": 3.75358
+      },
+      {
+        "key": "immune",
+        "start": 60.32639,
+        "current": 63.66079,
+        "change": 3.3344
+      },
+      {
+        "key": "caution",
+        "start": 57.0875,
+        "current": 60.18538,
+        "change": 3.09788
+      },
+      {
+        "key": "social",
+        "start": 55.70417,
+        "current": 58.67082,
+        "change": 2.96665
+      },
+      {
+        "key": "vigilance",
+        "start": 54.26528,
+        "current": 51.35222,
+        "change": -2.91306
+      },
+      {
+        "key": "strength",
+        "start": 56.02083,
+        "current": 53.5503,
+        "change": -2.47053
+      },
+      {
+        "key": "aim",
+        "start": 56.64583,
+        "current": 58.94546,
+        "change": 2.29963
+      },
+      {
+        "key": "balance",
+        "start": 59.61111,
+        "current": 57.34068,
+        "change": -2.27044
+      },
+      {
+        "key": "hydration",
+        "start": 57.20417,
+        "current": 55.04763,
+        "change": -2.15654
+      },
+      {
+        "key": "frame",
+        "start": 53.66389,
+        "current": 55.72369,
+        "change": 2.0598
+      },
+      {
+        "key": "healing",
+        "start": 57.26667,
+        "current": 55.66825,
+        "change": -1.59842
+      },
+      {
+        "key": "sleep",
+        "start": 55.15,
+        "current": 56.66915,
+        "change": 1.51915
+      },
+      {
+        "key": "cold",
+        "start": 57.20972,
+        "current": 58.59526,
+        "change": 1.38554
+      },
+      {
+        "key": "nightVision",
+        "start": 57.06944,
+        "current": 55.89934,
+        "change": -1.1701
+      },
+      {
+        "key": "dexterity",
+        "start": 58.63194,
+        "current": 57.70887,
+        "change": -0.92307
+      },
+      {
+        "key": "spatial",
+        "start": 58.87639,
+        "current": 58.21552,
+        "change": -0.66086
+      },
+      {
+        "key": "sight",
+        "start": 52.77083,
+        "current": 52.18604,
+        "change": -0.5848
+      },
+      {
+        "key": "stride",
+        "start": 53.38056,
+        "current": 52.89168,
+        "change": -0.48887
+      },
+      {
+        "key": "carry",
+        "start": 54.25278,
+        "current": 53.77293,
+        "change": -0.47984
+      },
+      {
+        "key": "composure",
+        "start": 59.825,
+        "current": 60.03634,
+        "change": 0.21134
+      },
+      {
+        "key": "endurance",
+        "start": 55,
+        "current": 55.11986,
+        "change": 0.11986
+      },
+      {
+        "key": "metabolism",
+        "start": 60.09861,
+        "current": 60.20912,
+        "change": 0.11051
+      }
+    ]
+  },
+  {
+    "model": "combined",
+    "seed": 731,
+    "years": 100,
+    "living": 257,
+    "births": 717,
+    "age1": {
+      "n": 703,
+      "survived": 554,
+      "share": 0.78805
+    },
+    "age15": {
+      "n": 575,
+      "survived": 323,
+      "share": 0.56174
+    },
+    "age45": {
+      "n": 310,
+      "survived": 131,
+      "share": 0.42258
+    },
+    "mother": 28.41808,
+    "father": 35.0881,
+    "spacing": 4.24747,
+    "intervals": 528,
+    "mutations": 271,
+    "species": 4,
+    "innovations": [
+      {
+        "year": 0.93837,
+        "tech": "cord",
+        "person": "Veya",
+        "camp": "Flint"
+      },
+      {
+        "year": 2.62326,
+        "tech": "ash",
+        "person": "Tara",
+        "camp": "Reed"
+      },
+      {
+        "year": 13.28993,
+        "tech": "line",
+        "person": "Miden",
+        "camp": "Reed"
+      },
+      {
+        "year": 22.73351,
+        "tech": "tine",
+        "person": "Eial",
+        "camp": "Birch"
+      },
+      {
+        "year": 33.34375,
+        "tech": "sling",
+        "person": "Aimar",
+        "camp": "Alder"
+      },
+      {
+        "year": 41.62934,
+        "tech": "barb",
+        "person": "Sonar",
+        "camp": "Cedar"
+      },
+      {
+        "year": 55.71181,
+        "tech": "rack",
+        "person": "Meito",
+        "camp": "Cedar"
+      },
+      {
+        "year": 58.65538,
+        "tech": "carrier",
+        "person": "Daden",
+        "camp": "Cedar"
+      }
+    ],
+    "retained": 8,
+    "attempts": 6498,
+    "failures": 6438,
+    "discoveries": 60,
+    "lessons": 2213,
+    "crossings": 111,
+    "uses": 963328,
+    "traits": [
+      {
+        "key": "immune",
+        "start": 56.79028,
+        "current": 64.77218,
+        "change": 7.9819
+      },
+      {
+        "key": "dexterity",
+        "start": 55.57361,
+        "current": 50.17991,
+        "change": -5.3937
+      },
+      {
+        "key": "frame",
+        "start": 56.80417,
+        "current": 61.92388,
+        "change": 5.11971
+      },
+      {
+        "key": "empathy",
+        "start": 59.36944,
+        "current": 54.25929,
+        "change": -5.11015
+      },
+      {
+        "key": "vigilance",
+        "start": 58.02917,
+        "current": 53.05554,
+        "change": -4.97362
+      },
+      {
+        "key": "cold",
+        "start": 61.63333,
+        "current": 57.44499,
+        "change": -4.18834
+      },
+      {
+        "key": "sight",
+        "start": 58.76667,
+        "current": 55.10963,
+        "change": -3.65704
+      },
+      {
+        "key": "healing",
+        "start": 61.35278,
+        "current": 58.2357,
+        "change": -3.11708
+      },
+      {
+        "key": "caution",
+        "start": 55.39722,
+        "current": 58.50924,
+        "change": 3.11202
+      },
+      {
+        "key": "endurance",
+        "start": 56.47639,
+        "current": 53.43599,
+        "change": -3.0404
+      },
+      {
+        "key": "aim",
+        "start": 54.57222,
+        "current": 51.83531,
+        "change": -2.73691
+      },
+      {
+        "key": "balance",
+        "start": 54.9625,
+        "current": 52.71109,
+        "change": -2.25141
+      },
+      {
+        "key": "persistence",
+        "start": 64.20694,
+        "current": 66.33804,
+        "change": 2.13109
+      },
+      {
+        "key": "metabolism",
+        "start": 54.89861,
+        "current": 56.91158,
+        "change": 2.01296
+      },
+      {
+        "key": "nightVision",
+        "start": 58.66389,
+        "current": 60.50229,
+        "change": 1.8384
+      },
+      {
+        "key": "learn",
+        "start": 58.23611,
+        "current": 56.50034,
+        "change": -1.73577
+      },
+      {
+        "key": "social",
+        "start": 58.08611,
+        "current": 56.36586,
+        "change": -1.72026
+      },
+      {
+        "key": "curious",
+        "start": 62.86667,
+        "current": 61.28925,
+        "change": -1.57742
+      },
+      {
+        "key": "hydration",
+        "start": 54.98611,
+        "current": 53.41498,
+        "change": -1.57113
+      },
+      {
+        "key": "stature",
+        "start": 58.16528,
+        "current": 59.6001,
+        "change": 1.43482
+      },
+      {
+        "key": "stride",
+        "start": 57.57361,
+        "current": 58.84689,
+        "change": 1.27328
+      },
+      {
+        "key": "strength",
+        "start": 57.40972,
+        "current": 58.27043,
+        "change": 0.86071
+      },
+      {
+        "key": "sleep",
+        "start": 57.775,
+        "current": 58.32485,
+        "change": 0.54985
+      },
+      {
+        "key": "spatial",
+        "start": 60.25,
+        "current": 59.96119,
+        "change": -0.28881
+      },
+      {
+        "key": "composure",
+        "start": 56.18611,
+        "current": 56.02743,
+        "change": -0.15868
+      },
+      {
+        "key": "carry",
+        "start": 58.87639,
+        "current": 58.81255,
+        "change": -0.06384
+      }
+    ]
+  },
+  {
+    "model": "combined",
+    "seed": 331,
+    "years": 100,
+    "living": 167,
+    "births": 460,
+    "age1": {
+      "n": 457,
+      "survived": 366,
+      "share": 0.80088
+    },
+    "age15": {
+      "n": 385,
+      "survived": 212,
+      "share": 0.55065
+    },
+    "age45": {
+      "n": 243,
+      "survived": 106,
+      "share": 0.43621
+    },
+    "mother": 28.83317,
+    "father": 35.73579,
+    "spacing": 4.42277,
+    "intervals": 338,
+    "mutations": 169,
+    "species": 5,
+    "innovations": [
+      {
+        "year": 0.73524,
+        "tech": "ash",
+        "person": "Ruta",
+        "camp": "Lake"
+      },
+      {
+        "year": 1.72743,
+        "tech": "cord",
+        "person": "Vakas",
+        "camp": "Reed"
+      },
+      {
+        "year": 4.77517,
+        "tech": "barb",
+        "person": "Tasha",
+        "camp": "Reed"
+      },
+      {
+        "year": 18.12674,
+        "tech": "sling",
+        "person": "Ilan",
+        "camp": "Cedar"
+      },
+      {
+        "year": 18.81337,
+        "tech": "tine",
+        "person": "Veya",
+        "camp": "Flint"
+      },
+      {
+        "year": 21.06163,
+        "tech": "line",
+        "person": "Kina",
+        "camp": "Cedar"
+      },
+      {
+        "year": 39.27865,
+        "tech": "rack",
+        "person": "Loan",
+        "camp": "Birch"
+      },
+      {
+        "year": 41.54427,
+        "tech": "carrier",
+        "person": "Kirek",
+        "camp": "Birch"
+      }
+    ],
+    "retained": 8,
+    "attempts": 5218,
+    "failures": 5169,
+    "discoveries": 49,
+    "lessons": 1574,
+    "crossings": 61,
+    "uses": 873290,
+    "traits": [
+      {
+        "key": "sleep",
+        "start": 60.20556,
+        "current": 53.11377,
+        "change": -7.09178
+      },
+      {
+        "key": "strength",
+        "start": 53.25833,
+        "current": 47.17275,
+        "change": -6.08558
+      },
+      {
+        "key": "caution",
+        "start": 65.11528,
+        "current": 70.60509,
+        "change": 5.48981
+      },
+      {
+        "key": "curious",
+        "start": 61.325,
+        "current": 56.13129,
+        "change": -5.19371
+      },
+      {
+        "key": "carry",
+        "start": 54.83889,
+        "current": 50.54573,
+        "change": -4.29316
+      },
+      {
+        "key": "healing",
+        "start": 57.9125,
+        "current": 54.12747,
+        "change": -3.78503
+      },
+      {
+        "key": "learn",
+        "start": 60.26944,
+        "current": 56.53578,
+        "change": -3.73367
+      },
+      {
+        "key": "aim",
+        "start": 59.5,
+        "current": 55.84641,
+        "change": -3.65359
+      },
+      {
+        "key": "composure",
+        "start": 56.58472,
+        "current": 59.88263,
+        "change": 3.29791
+      },
+      {
+        "key": "nightVision",
+        "start": 59.19861,
+        "current": 62.17073,
+        "change": 2.97212
+      },
+      {
+        "key": "stride",
+        "start": 57.24583,
+        "current": 59.41939,
+        "change": 2.17355
+      },
+      {
+        "key": "dexterity",
+        "start": 58.38889,
+        "current": 56.39783,
+        "change": -1.99106
+      },
+      {
+        "key": "cold",
+        "start": 57.23194,
+        "current": 59.05644,
+        "change": 1.82449
+      },
+      {
+        "key": "frame",
+        "start": 58.37778,
+        "current": 59.94439,
+        "change": 1.56661
+      },
+      {
+        "key": "stature",
+        "start": 61.64028,
+        "current": 63.0863,
+        "change": 1.44602
+      },
+      {
+        "key": "social",
+        "start": 54.70278,
+        "current": 55.85659,
+        "change": 1.15381
+      },
+      {
+        "key": "spatial",
+        "start": 57.75417,
+        "current": 58.86534,
+        "change": 1.11118
+      },
+      {
+        "key": "empathy",
+        "start": 55.20417,
+        "current": 55.88286,
+        "change": 0.67869
+      },
+      {
+        "key": "sight",
+        "start": 52.05417,
+        "current": 51.4232,
+        "change": -0.63096
+      },
+      {
+        "key": "vigilance",
+        "start": 55.77639,
+        "current": 55.1771,
+        "change": -0.59929
+      },
+      {
+        "key": "endurance",
+        "start": 60.06667,
+        "current": 60.53091,
+        "change": 0.46425
+      },
+      {
+        "key": "hydration",
+        "start": 58.43611,
+        "current": 58.01819,
+        "change": -0.41792
+      },
+      {
+        "key": "immune",
+        "start": 52.72361,
+        "current": 52.43406,
+        "change": -0.28955
+      },
+      {
+        "key": "metabolism",
+        "start": 60.00556,
+        "current": 59.82874,
+        "change": -0.17681
+      },
+      {
+        "key": "persistence",
+        "start": 58.09444,
+        "current": 57.97769,
+        "change": -0.11675
+      },
+      {
+        "key": "balance",
+        "start": 58.36667,
+        "current": 58.43533,
+        "change": 0.06866
+      }
+    ]
+  },
+  {
+    "model": "combined",
+    "seed": 6908,
+    "years": 100,
+    "living": 241,
+    "births": 668,
+    "age1": {
+      "n": 661,
+      "survived": 528,
+      "share": 0.79879
+    },
+    "age15": {
+      "n": 547,
+      "survived": 320,
+      "share": 0.58501
+    },
+    "age45": {
+      "n": 332,
+      "survived": 153,
+      "share": 0.46084
+    },
+    "mother": 28.9722,
+    "father": 34.53285,
+    "spacing": 4.22321,
+    "intervals": 500,
+    "mutations": 305,
+    "species": 4,
+    "innovations": [
+      {
+        "year": 0.31858,
+        "tech": "cord",
+        "person": "Tam",
+        "camp": "Lake"
+      },
+      {
+        "year": 0.64497,
+        "tech": "ash",
+        "person": "Ungir",
+        "camp": "Cedar"
+      },
+      {
+        "year": 10.4592,
+        "tech": "tine",
+        "person": "Igas",
+        "camp": "Cedar"
+      },
+      {
+        "year": 14.86285,
+        "tech": "barb",
+        "person": "Rae",
+        "camp": "Cedar"
+      },
+      {
+        "year": 20.18576,
+        "tech": "line",
+        "person": "Vala",
+        "camp": "Cedar"
+      },
+      {
+        "year": 21.02865,
+        "tech": "sling",
+        "person": "Kaden",
+        "camp": "Cedar"
+      },
+      {
+        "year": 47.84288,
+        "tech": "rack",
+        "person": "Sola",
+        "camp": "Lake"
+      },
+      {
+        "year": 50.21528,
+        "tech": "carrier",
+        "person": "Sanar",
+        "camp": "Fox"
+      }
+    ],
+    "retained": 8,
+    "attempts": 7546,
+    "failures": 7467,
+    "discoveries": 79,
+    "lessons": 2494,
+    "crossings": 135,
+    "uses": 1301447,
+    "traits": [
+      {
+        "key": "sleep",
+        "start": 55.15,
+        "current": 61.93226,
+        "change": 6.78226
+      },
+      {
+        "key": "vigilance",
+        "start": 54.26528,
+        "current": 48.23356,
+        "change": -6.03172
+      },
+      {
+        "key": "persistence",
+        "start": 59.18472,
+        "current": 54.10114,
+        "change": -5.08358
+      },
+      {
+        "key": "immune",
+        "start": 60.32639,
+        "current": 65.36271,
+        "change": 5.03632
+      },
+      {
+        "key": "endurance",
+        "start": 55,
+        "current": 59.97261,
+        "change": 4.97261
+      },
+      {
+        "key": "nightVision",
+        "start": 57.06944,
+        "current": 52.71126,
+        "change": -4.35819
+      },
+      {
+        "key": "carry",
+        "start": 54.25278,
+        "current": 50.393,
+        "change": -3.85978
+      },
+      {
+        "key": "dexterity",
+        "start": 58.63194,
+        "current": 54.98485,
+        "change": -3.64709
+      },
+      {
+        "key": "learn",
+        "start": 54.95694,
+        "current": 58.0459,
+        "change": 3.08896
+      },
+      {
+        "key": "hydration",
+        "start": 57.20417,
+        "current": 60.11203,
+        "change": 2.90787
+      },
+      {
+        "key": "empathy",
+        "start": 53.82917,
+        "current": 56.42459,
+        "change": 2.59542
+      },
+      {
+        "key": "social",
+        "start": 55.70417,
+        "current": 58.09658,
+        "change": 2.39241
+      },
+      {
+        "key": "aim",
+        "start": 56.64583,
+        "current": 58.81162,
+        "change": 2.16578
+      },
+      {
+        "key": "metabolism",
+        "start": 60.09861,
+        "current": 62.03584,
+        "change": 1.93723
+      },
+      {
+        "key": "frame",
+        "start": 53.66389,
+        "current": 55.5499,
+        "change": 1.88601
+      },
+      {
+        "key": "spatial",
+        "start": 58.87639,
+        "current": 60.69321,
+        "change": 1.81682
+      },
+      {
+        "key": "cold",
+        "start": 57.20972,
+        "current": 55.57562,
+        "change": -1.6341
+      },
+      {
+        "key": "curious",
+        "start": 54.20278,
+        "current": 52.64658,
+        "change": -1.5562
+      },
+      {
+        "key": "stride",
+        "start": 53.38056,
+        "current": 54.63594,
+        "change": 1.25539
+      },
+      {
+        "key": "balance",
+        "start": 59.61111,
+        "current": 60.48034,
+        "change": 0.86923
+      },
+      {
+        "key": "composure",
+        "start": 59.825,
+        "current": 60.67749,
+        "change": 0.85249
+      },
+      {
+        "key": "healing",
+        "start": 57.26667,
+        "current": 56.73247,
+        "change": -0.5342
+      },
+      {
+        "key": "sight",
+        "start": 52.77083,
+        "current": 52.37287,
+        "change": -0.39796
+      },
+      {
+        "key": "stature",
+        "start": 58.5875,
+        "current": 58.21769,
+        "change": -0.36981
+      },
+      {
+        "key": "strength",
+        "start": 56.02083,
+        "current": 55.84637,
+        "change": -0.17446
+      },
+      {
+        "key": "caution",
+        "start": 57.0875,
+        "current": 57.14155,
+        "change": 0.05405
+      }
+    ]
+  }
+]

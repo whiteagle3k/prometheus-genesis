@@ -84,7 +84,7 @@ const $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US'), pct=n
 $('intro').before(Object.assign(document.createElement('a'),{href:summary.traits===6?'../settlements/index.html':'../settlements-six/index.html',textContent:summary.traits===6?'Compare with 26 traits →':'Compare with six traits →'}))
 const end=rows.length-1, slider=$('seek'), chart=$('plot'), ctx=$('map').getContext('2d')
 let selected=null, tick=end
-$('intro').textContent='72 people in six camps · '+num(end)+' years · Seed '+summary.seed+' · '+summary.traits+' traits · No immigration, restocking or magic'
+$('intro').textContent='72 people in six camps · '+num(end)+' years · Seed '+summary.seed+' · '+summary.traits+' traits · No immigration or restocking'
 $('limits').innerHTML='<span>Start</span><span>'+num(end)+' years</span>'
 slider.max=end
 $('mutations').hidden=!summary.mutationRate

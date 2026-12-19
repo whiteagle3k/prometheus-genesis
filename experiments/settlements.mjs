@@ -17,7 +17,7 @@ const annual = read(log, 'utf8')
 const initial = create(w.origin, 12, { extended: !!w.genetics })
 const keys = Object.keys(w.people[0].genes)
 const { born, survived, comparisons, mutations, cohortYears } = outcomes(w, keys)
-assert.ok(w.network && !w.magic && !w.swap)
+assert.ok(w.network && !w.innovation && !w.swap)
 assert.equal(w.time, initial.time + annual.length * YEAR)
 const camps = w.tribes.map(({ name, color, parent, founded, closed, x, z }) => ({
   name,

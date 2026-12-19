@@ -1,21 +1,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { create, tick, YEAR, age, discharge } from '../src/world.js'
-import { land, camps, dist, sources } from '../src/island.js'
+import { create, tick, YEAR, age } from '../src/world.js'
+import { land, camps, dist } from '../src/island.js'
 import { speak, mood } from '../src/mind.js'
 const advance = (w, t) => {
   for (let i = 0; i < t; i++) tick(w)
 }
-test('Six groups of 12. Empty vocabulary, no inherited mineral skills or prior contact', () => {
+test('Six groups of 12. Empty vocabulary, no inherited techniques or prior contact', () => {
   const w = create()
   assert.equal(w.people.length, 72)
   assert.ok(dist(...camps) > 70)
-  assert.ok([...camps, ...sources].every((p) => land(p.x, p.z)))
+  assert.ok(camps.every((p) => land(p.x, p.z)))
   for (const c of w.tribes) assert.ok(c.spring && dist(c, c.spring) < 20)
   for (const p of w.people) {
     assert.deepEqual(p.words, {})
-    assert.deepEqual(p.methods, [])
-    assert.equal(p.site, undefined)
+    assert.equal(p.know, undefined)
     if (age(w, p) >= 16) assert.ok(p.skills.spear && p.skills.fire)
   }
   assert.equal(w.contact, false)
@@ -42,22 +41,6 @@ test('Portable MoodState decay matches Prometheus defaults', () => {
   assert.ok(Math.abs(p.mood.arousal - 0.86) < 1e-8)
   assert.equal(p.mood.confidence, 0.25)
 })
-test('Material behavior is independent of the person. No energy from incorrect trigger or darkness', () => {
-  const w = create(731, 15, { magic: true })
-  w.time = 23
-  w.charge.fill(0.4)
-  for (let i = 0; i < 3; i++) {
-    assert.equal(discharge(w, i, i), false)
-    assert.equal(w.charge[i], 0.4)
-    assert.equal(discharge(w, i, [2, 0, 1][i]), true)
-    assert.equal(discharge(w, i, [2, 0, 1][i]), false)
-  }
-  const prev = w.charge.slice()
-  tick(w)
-  assert.deepEqual(w.charge, prev)
-  advance(w, 8)
-  assert.ok(w.charge[0] > prev[0])
-})
 test('JSON snapshot is reproducible and branches can diverge', () => {
   const w = create(28)
   advance(w, 120)
@@ -78,7 +61,7 @@ test('Births, health, skills, fishing, resource and population accounting across
     assert.equal(w.counts.deaths, w.people.filter((p) => p.died).length)
     assert.ok(w.counts.births > 0 && w.counts.hunts > 0 && w.counts.illness > 0)
     assert.ok(w.firstSound.slice(0, 6).every(Boolean))
-    assert.ok(w.people.every((p) => !p.methods.length && p.site == null))
+    assert.ok(w.people.every((p) => !p.know))
     assert.ok(w.tribes.some((c) => c.ledger.fish > 0))
     assert.ok(w.groves.every((g) => g.amount >= 0 && g.amount <= 9))
     assert.ok(w.tribes.every((c) => c.food >= 0 && c.water >= 0))

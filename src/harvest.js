@@ -1,4 +1,5 @@
 import { clamp, dist, rand, spot } from './island.js'
+import { practice, use } from './innovation.js'
 import { remember } from './mind.js'
 import { Carcass } from './resources.js'
 
@@ -15,7 +16,7 @@ function effort(w, p, target, hours) {
     p.work = { uid: target.uid, action: p.action, hours: 0 }
   p.work.at = w.time
   p.work.hours++
-  p.energy = Math.max(0, p.energy - 2)
+  p.energy = Math.max(0, p.energy - (p.action === 'forage' && use(w, p, 'tine') ? 1 : 2))
   if (p.work.hours < hours) return false
   p.work = null
   return true
@@ -52,37 +53,37 @@ export function collect(w, p, target, log) {
     )
     return
   }
+  practice(w, p, p.action)
   const limit = water
     ? 12
     : wood
-      ? 5
+      ? use(w, p, 'cord')
+        ? 6
+        : 5
       : meat
         ? 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
-        : 3 + Math.floor(3 * p.skills.gather)
+        : 3 + Math.floor(3 * p.skills.gather) + (use(w, p, 'sling') ? 2 : 0)
   p.load = p.action === 'forage' ? target.harvest(w, limit) : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
   if (water) p.load = -p.load
   if (p.action === 'forage') p.skills.gather = clamp(p.skills.gather + 0.012)
 }
 export function unload(c, p) {
-  const kind = p.ember ? 'ember' : p.cargo || (p.load < 0 ? 'water' : 'fruit')
-  if (kind === 'ember') c.fire = Math.max(c.fire, 6)
-  else {
-    const store = kind === 'wood' || kind === 'water' ? kind : 'food'
-    const cap = store === 'wood' ? 30 : store === 'water' ? 110 : 180
-    const kept = Math.max(0, Math.min(cap - c[store], Math.abs(p.load)))
-    c[store] += kept
-    c.ledger[kind] = (c.ledger[kind] || 0) + kept
-    if (store === 'food') c.ledger.spoiled += Math.abs(p.load) - kept
-  }
+  const kind = p.cargo || (p.load < 0 ? 'water' : 'fruit')
+  const store = kind === 'wood' || kind === 'water' ? kind : 'food'
+  const cap = store === 'wood' ? 30 : store === 'water' ? 110 : 180
+  const kept = Math.max(0, Math.min(cap - c[store], Math.abs(p.load)))
+  c[store] += kept
+  c.ledger[kind] = (c.ledger[kind] || 0) + kept
+  if (store === 'food') c.ledger.spoiled += Math.abs(p.load) - kept
   p.load = 0
-  p.ember = false
   p.cargo = null
 }
 export function fish(w, p, reach, log) {
   if (p.load || !reach.available || dist(p, reach) > 0.7 || !effort(w, p, reach, 2)) return
   const l = w.tribes[p.tribe].ledger
   l.casts++
+  practice(w, p, 'fish')
   p.angle = Math.atan2(reach.pool.x - p.x, reach.pool.z - p.z)
   if (rand(w) < (w.weather ? 0.025 : 0.007) * (1 - 0.5 * p.genes.dexterity)) {
     injure(w, p, 10, 'Slip while fishing', log)
@@ -93,7 +94,10 @@ export function fish(w, p, reach, log) {
     0.35 * p.skills.spear +
     0.28 * p.genes.dexterity +
     (p.body ? 0.16 * (p.genes.aim - 0.525) : 0)
-  const chance = skill * Math.sqrt(reach.available / reach.capacity) * (w.weather ? 0.7 : 1)
+  const chance =
+    (skill + (use(w, p, 'line') ? 0.1 : 0)) *
+    Math.sqrt(reach.available / reach.capacity) *
+    (w.weather ? 0.7 : 1)
   if (rand(w) >= chance || !reach.take(1)) return
   l.caught++
   p.cargo = 'fish'
@@ -132,6 +136,7 @@ export function hunt(w, p, target, alive, log) {
   const skill = mean(
     (q) =>
       q.skills.spear * 0.43 +
+      (use(w, q, 'barb') ? 0.075 : 0) +
       (q.body?.power ?? q.genes.strength) * 0.19 +
       (q.body ? 0.22 * (q.body.power - 0.525) + 0.22 * (q.genes.aim - 0.525) : 0) +
       q.energy * 0.002,
@@ -148,6 +153,7 @@ export function hunt(w, p, target, alive, log) {
     0.84,
   )
   for (const q of party) {
+    practice(w, q, 'hunt')
     q.energy = Math.max(0, q.energy - 8)
     q.skills.spear = clamp(q.skills.spear + 0.018)
   }
