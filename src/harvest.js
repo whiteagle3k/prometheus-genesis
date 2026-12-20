@@ -3,6 +3,7 @@ import { practice, use } from './innovation.js'
 import { thrust } from './subsistence.js'
 import { remember } from './mind.js'
 import { claim, takeMeat } from './wolves.js'
+import { edible } from './foodWeb.js'
 import { Carcass } from './resources.js'
 
 export function injure(w, p, damage, cause, log) {
@@ -182,7 +183,7 @@ export function hunt(w, p, target, alive, log) {
   if (rand(w) < chance) {
     target.take(1)
     claim(w, 'human', target)
-    w.carcasses.push(new Carcass(w, target, Math.round(s.meat * target.body)))
+    w.carcasses.push(new Carcass(w, target, edible(w, target)))
     ledger.kills++
     w.wildlife[target.kind].hunted++
     w.counts.hunts++

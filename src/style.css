@@ -2721,3 +2721,7 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
 @media(max-width:760px){#ideaCard{top:116px;font-size:13px;padding:10px}#ideaCard strong{font-size:19px}}
 @media(max-height:610px){#ideaCard{top:60px;font-size:12px;padding:7px 9px}#ideaCard strong{font-size:17px}#ideaCard footer{margin-top:5px}}
 @media(max-height:510px) and (min-width:560px){#ideaCard{left:8px;transform:none;width:min(35vw,275px)}#ideaCard button{font-size:11px;padding:5px}}
+
+#liveJobs:has(#wildActions:not([hidden])) > button { display: none }
+#wildActions:not([hidden]) { display: contents }
+#liveJobs [data-a="watchWild:wolf"] { color: #ffcd91 }

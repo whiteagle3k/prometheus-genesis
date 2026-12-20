@@ -1,3 +1,4 @@
+import { chased } from './wolves.js'
 import * as T from 'three'
 import { appearance, physique } from './appearance.js'
 import { portraits } from './portrait.js'
@@ -872,8 +873,21 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             ? null
             : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
           : w.people[following]
+    let framing = zoom
     if (follow) {
       ;[tx, tz] = position(follow, t)
+      if (w.foodWeb && follow.type === 'animal' && follow.kind === 7) {
+        const prey = chased(w, follow)
+        if (prey) {
+          const [px, pz] = position(prey, t)
+          const gap = Math.hypot(px - tx, pz - tz)
+          if (gap < 16) {
+            framing = Math.max(zoom, (gap + 3) * Math.max(1.6, 1.48 / camera.aspect))
+            tx += (px - tx) * 0.5
+            tz += (pz - tz) * 0.5
+          }
+        }
+      }
       const spot = follow.type === 'animal' ? null : poses.get(follow.id)
       if (autoAngle && spot) {
         let dir
@@ -930,7 +944,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     z += (tz - z) * a
     angle += (aimAngle - angle) * a
     pitch += (aimPitch - pitch) * a
-    distance += (zoom - distance) * a
+    distance += (framing - distance) * a
     y += ((Math.max(0, height(x, z)) + focalHeight) * clamp((115 - distance) / 74) - y) * a
     camera.position.set(
       x + sin(angle) * cos(pitch) * distance,

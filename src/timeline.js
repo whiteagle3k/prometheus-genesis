@@ -31,6 +31,7 @@ export class Timeline {
           founders: world.founders,
           ...(world.census ? { census: world.census } : {}),
           ...(world.coast ? { shoreRate: world.coast.rate } : {}),
+          ...(world.foodWeb ? { foodWeb: world.foodWeb.mode } : {}),
           ...(world.packs ? { packs: true } : {}),
           ...(world.specialize ? { specialize: true } : {}),
           setup: world.setup,

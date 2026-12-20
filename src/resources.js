@@ -9,6 +9,16 @@ import {
   huntTogether,
   pupLoss,
 } from './wolves.js'
+import {
+  browseIndex,
+  alertPrey,
+  edible,
+  yieldOf,
+  migrate,
+  ripening,
+  graze as grazePlant,
+  growBrowse,
+} from './foodWeb.js'
 import { hypot } from './island.js'
 import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
 import { zoneFor, abundance } from './scenarios.js'
@@ -129,6 +139,7 @@ export class Grove extends LivingResource {
   }
   daily(w) {
     if (w.field) addSoil(w, this, w.weather ? 0.24 : 0.12, 'weathering')
+    if (w.foodWeb) growBrowse(w, this)
     if (w.time < this.mature || w.time < this.rest) return
     const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1) * (w.conditions?.growth ?? 1)
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
@@ -136,7 +147,8 @@ export class Grove extends LivingResource {
       if (w.field) addSoil(w, this, Math.min(this.amount, 0.24) * 0.1, 'decay')
       this.amount = Math.max(0, this.amount - 0.24)
     }
-    const potential = yieldRate * moisture * (0.65 + 0.7 * this.genes.growth)
+    const potential =
+      yieldRate * moisture * (0.65 + 0.7 * this.genes.growth) * (w.foodWeb ? ripening(w, this) : 1)
     if (w.field) growFromSoil(w, this, potential)
     else this.replenish(potential)
   }
@@ -384,6 +396,7 @@ export function grow(w) {
     if (!donor) continue
     donor.take(1)
     w.groves[index] = new Grove(w, old, donor.kind, 0, [donor])
+    if (w.foodWeb) w.groves[index].browse = old.browse
     w.patchRevision = (w.patchRevision || 0) + 1
   }
 }
@@ -394,14 +407,15 @@ export function breed(w) {
     if (w.packs && a.kind === WOLF) a.approach = null
     if (!a.dead) groups[a.kind].push(a)
   }
+  const foliage = w.foodWeb ? browseIndex(w) : 0
   for (const [k, group] of groups.entries()) {
     const profile = species[k]
     if (w.packs && k === WOLF) {
       breedPacks(w, group)
       continue
     }
-    let pressure =
-      (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / profile.capacity
+    const capacity = profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
+    let pressure = (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
     if (pressure >= 1) continue
     if (k === 7) {
       // The pack's reproduction also depends on the surviving prey base.
@@ -424,7 +438,7 @@ export function breed(w) {
         }
       if (!male) continue
       dam.mate = male.uid
-      pressure += (profile.minYoung + profile.maxYoung) / 2 / profile.capacity
+      pressure += (profile.minYoung + profile.maxYoung) / 2 / capacity
       if (k === 7 || pressure >= 1) break
     }
   }
@@ -463,6 +477,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     breed(w)
   }
   const herd = new Map(w.animals.map((a) => [a.uid, a]))
+  if (w.foodWeb) alertPrey(w, herd, people)
   if (w.packs) w.packs.targets = {}
   const parties = w.packs ? huntingParties(w, herd) : null
   const births = []
@@ -486,9 +501,18 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         w.packs.pupLosses++
       } else if (young && (!mother || mother.dead)) a.condition -= 0.28
       else if (!young) {
-        const patch = near(a, patches(w, a), 7, (g) => g.available > 0)
+        const local = patches(w, a)
+        const intake = w.foodWeb && (a.kind < 6 || a.kind === 9) ? grazePlant(w, a, local) : 0
+        const patch =
+          intake >= 1
+            ? null
+            : near(a, local, 7, (g) => g.available > 0 && (!w.foodWeb || clearPath(a, g)))
         const graze = a.kind !== 7 && (a.kind !== 6 || (!(a.fedUntil > w.time) && a.condition < 0.65))
-        if (graze && patch) patch.harvest(w, a.kind === 9 ? 3 : 1)
+        let ration = intake
+        if (graze && patch) {
+          const need = a.kind === 9 ? 3 : 1
+          ration += patch.harvest(w, Math.ceil(need * (1 - intake))) / need
+        }
         // Carnivores eat from a kill or scavenge a finite carcass.
         if (!graze && !(a.fedUntil > w.time)) {
           const meat = near(
@@ -501,17 +525,15 @@ export function wildlifeStep(w, day, patches, near, people, log) {
             a.fedUntil =
               w.time + DAY * takeMeat(w, meat, a.kind === 7 ? 2 : 1, a.kind === WOLF ? 'wolf' : 'fox')
         }
-        const fed = graze ? !!patch : a.fedUntil > w.time
-        a.condition = clamp(a.condition + (fed ? 0.14 : -0.095 + 0.045 * a.genes.stamina))
+        const fed = graze ? (w.foodWeb ? ration >= 1 : !!patch) : a.fedUntil > w.time
+        const deficit = -0.095 + 0.045 * a.genes.stamina
+        a.condition = clamp(
+          a.condition + (fed ? 0.14 : ration ? 0.14 * ration + deficit * (1 - ration) : deficit),
+        )
       }
       if (a.condition <= 0 || w.time >= a.end) {
         if (w.packs && a.kind < 6 && a.adult(w.time) && a.condition > 0) {
-          const remains = new Carcass(
-            w,
-            a,
-            Math.max(1, Math.floor(a.profile.meat * a.body * 0.5)),
-            'natural',
-          )
+          const remains = new Carcass(w, a, Math.max(1, Math.floor(yieldOf(w, a) * 0.5)), 'natural')
           w.carcasses.push(remains)
         }
         a.take(1)
@@ -525,10 +547,20 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         w.packs.litters++
         for (const pup of litter) pup.pack = a.pack
       }
+      if (a.range)
+        for (const calf of litter) {
+          calf.range = a.range
+          calf.rangeName = a.rangeName ?? 'winter'
+          calf.home = { ...a.home }
+        }
       births.push(...litter)
       w.wildlife[a.kind].born += litter.length
     }
     if (young && mother && !mother.dead) {
+      if (mother.range && a.rangeName !== mother.rangeName && mother.rangeName) {
+        a.rangeName = mother.rangeName
+        a.home = { ...mother.home }
+      }
       if (dist(a, mother) > Math.max(1.4, 1.9 * a.profile.scale)) move(a, mother, mother.pace * 1.35)
       continue
     }
@@ -545,7 +577,12 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         continue
       }
     }
-    if ((a.kind === 7 || a.kind === 8) && predatorStep(w, a, people, log)) continue
+    // Diagnostic control only. Keep hunting, carcass competition and bear encounters.
+    if (
+      (a.kind === 8 || (a.kind === WOLF && !w.foodWeb?.skipWolfEncounters)) &&
+      predatorStep(w, a, people, log)
+    )
+      continue
     if (a.flee > w.time && a.dest && (a.kind === 7 || a.kind === 8)) {
       move(a, a.dest, a.pace * 1.55)
       continue
@@ -554,6 +591,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       if (travel(w, a, herd) || pairWolves(w, a, herd)) continue
       const party = parties?.get(a.uid)
       if (party) huntTogether(w, a, party, near, Carcass, people)
+      continue
+    }
+    if (w.foodWeb && a.flee > w.time && a.dest && dist(a, a.dest) > 1) {
+      move(a, a.dest, a.pace * 1.55)
       continue
     }
     if (a.mate && !(a.flee > w.time)) {
@@ -567,6 +608,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       }
       a.mate = null
     }
+    if (a.range && migrate(w, a)) continue
     // Stagger visits to nearby water. Calves follow their mothers above.
     if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
       const bank = near(a, w.springs, 12, (s) => s.available && clearPath(a, s))
@@ -614,7 +656,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       // hungry pack members. Large kills also leave scavengable remains.
       const origin = a.kind === WOLF ? 'wolf' : 'fox'
       claim(w, origin, prey, people)
-      const meat = new Carcass(w, prey, Math.max(1, Math.round(prey.profile.meat * prey.body)), origin)
+      const meat = new Carcass(w, prey, edible(w, prey), origin)
       const pack = [a]
       if (a.kind === 7)
         for (const b of w.animals) {

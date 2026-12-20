@@ -2,6 +2,7 @@ import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { species, month, monthNames, windowOf, YEAR } from './species.js'
 import { icon } from './icons.js'
+import { browseIndex } from './foodWeb.js'
 import { dist } from './island.js'
 
 const range = (min, max) => (min === max ? min : min + '–' + max)
@@ -21,6 +22,7 @@ export function ecologyPanels(w, ui) {
         [tr('Young'), living.filter((a) => !a.adult(w.time)).length],
         [tr('Expecting'), living.filter((a) => a.pregnancy).length],
       ]) +
+      (w.foodWeb ? movements() : '') +
       sub(tr('Species') + ' · ' + tr(monthNames[month(w.time) - 1])) +
       [2, 6, 4, 7, 0, 1, 5, 8, 3, 9]
         .map((k) => {
@@ -50,6 +52,28 @@ export function ecologyPanels(w, ui) {
         })
         .join('')
     )
+  }
+  function movements() {
+    const deer = herd(0).filter((a) => a.range)
+    const { trips, arrivals } = w.foodWeb
+    return sub(tr('Foragers · Food web')) +
+      (deer.length ? btn('watchWild:deer', tr('Deer migration'), tr('Deer migration'), 'wide') : '') +
+      (herd(7).length ? btn('watchWild:wolf', tr('Wolf chase'), tr('Wolf chase'), 'wide') : '') +
+      para(tr('If the scene is missing, time speeds up for up to one year.')) +
+      line(tr('Deer on the move'), deer.filter((a) => a.migrating).length) +
+      line(tr('Arrivals / departures'), arrivals + ' / ' + trips) +
+      line(tr('Early escapes'), w.foodWeb.flights)
+  }
+  function food() {
+    const sum = (k) => w.tribes.reduce((n, c) => n + c.ledger[k], 0)
+    const total = sum('fruit') + sum('meat') + sum('fish')
+    const share = (k) => sum(k) + (total ? ' · ' + (100 * sum(k) / total).toFixed(1) + '%' : '')
+    return sub(tr('Delivered to all camps')) +
+      line(tr('Plant food delivered'), share('fruit')) +
+      line(tr('Meat delivered'), share('meat')) +
+      line(tr('Fish portions delivered'), share('fish')) +
+      gauge(tr('Foliage left for herbivores'), 100 * browseIndex(w), '#83cbb0') +
+      line(tr('Young prey killed by wolves'), w.foodWeb.juvenileKills)
   }
   function competition() {
     if (!w.packs) return ''
@@ -82,6 +106,7 @@ export function ecologyPanels(w, ui) {
       return gauge(name + ' · ' + n + ' / ' + cap, cap ? (100 * n) / cap : 0, '#83cbb0')
     }
     return (
+      (w.foodWeb ? food() : '') +
       competition() +
       (w.field
         ? sub(tr('Field trial')) +

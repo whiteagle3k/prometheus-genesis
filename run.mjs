@@ -13,21 +13,23 @@ if (
     'culture',
     'forager',
     'combined',
+    'wildlife',
     'packs',
     'specialized',
   ].includes(mode)
 )
-  throw Error('Use extended, six, no-mutations, control, field, culture, forager, combined, packs or specialized')
+  throw Error('Use extended, six, no-mutations, control, field, culture, forager, combined, packs, wildlife or specialized')
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
       extended: mode !== 'six',
-      innovation: ['culture', 'combined', 'specialized'].includes(mode),
-      specialize: mode === 'specialized',
+      innovation: ['culture', 'combined', 'specialized', 'wildlife'].includes(mode),
+      specialize: mode === 'specialized' || mode === 'wildlife',
+      foodWeb: mode === 'wildlife' && 'seasonal',
       packs: mode === 'packs',
-      demography: ['forager', 'combined', 'packs', 'specialized'].includes(mode),
+      demography: ['forager', 'combined', 'packs', 'specialized', 'wildlife'].includes(mode),
       field: mode === 'field',
-      climate: ['field', 'control', 'culture', 'forager', 'combined', 'packs', 'specialized'].includes(mode),
+      climate: ['field', 'control', 'culture', 'forager', 'combined', 'packs', 'specialized', 'wildlife'].includes(mode),
       mutation: mode === 'no-mutations' ? 0 : undefined,
     })
 assert.equal(w.origin, Number(seed))

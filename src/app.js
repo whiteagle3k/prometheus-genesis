@@ -1,3 +1,4 @@
+import { chased } from './wolves.js'
 import { ideaPanel, moments } from './ideas.js'
 import { localForm } from './localForm.js'
 import { rewards } from './rewards.js'
@@ -72,15 +73,16 @@ const newWorld = (seed, kind, setup = null) =>
       setup,
       field: kind === 'trial',
       trace: true,
+      foodWeb: kind === 'wildlife' && 'seasonal',
       packs: kind === 'packs',
-      demography: ['forager', 'combined', 'packs'].includes(kind),
-      specialize: ['forager', 'combined', 'packs'].includes(kind),
-      innovation: kind === 'combined',
-      climate: ['trial', 'control', 'forager', 'combined', 'packs'].includes(kind),
+      demography: ['forager', 'combined', 'packs', 'wildlife'].includes(kind),
+      specialize: ['forager', 'combined', 'packs', 'wildlife'].includes(kind),
+      innovation: kind === 'combined' || kind === 'wildlife',
+      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.packs
+  world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')
     : world.innovation
       ? tr('Foragers + inventions')
@@ -190,6 +192,11 @@ const playRace = document.createElement('button')
 playRace.id = 'playRace'
 playRace.onclick = () => enterRace()
 $('#liveJobs').prepend(playRace)
+const wildActions = document.createElement('div')
+wildActions.id = 'wildActions'
+wildActions.hidden = true
+wildActions.innerHTML = '<button data-a="watchWild:deer"></button><button data-a="watchWild:wolf"></button><button data-a="eco:1"></button>'
+$('#liveJobs').append(wildActions)
 function enterRace(onExit) {
   if (raceFrame || lab || timeline.pending) return
   zoom.close()
@@ -282,6 +289,17 @@ function caption() {
     w,
     scene || !!mode || !!lab || !!timeline.pending || reverse || !!watching || !!(target && target !== 'person'),
   )
+  const wildlife = w.foodWeb && target === 'animal' && !mode && !lab && !timeline.pending && !reverse && !watching
+  wildActions.hidden = !wildlife
+  if (wildlife) {
+    $('#liveJobs').hidden = false
+    const [deer, wolf, stocks] = wildActions.children
+    deer.hidden = !w.animals.some((a) => a.range && !a.dead)
+    wolf.hidden = !w.animals.some((a) => a.kind === 7 && !a.dead)
+    deer.textContent = tr('Deer migration')
+    wolf.textContent = tr('Wolf chase')
+    stocks.textContent = tr('Resources')
+  }
   story.show(
     w,
     target === 'person' ? w.people[selected] : null,
@@ -318,7 +336,8 @@ function track() {
     const animal = w.animals.find((a) => a.uid === animalId && !a.dead)
     if (animal) {
       v.track('wild:' + animalId)
-      details.describe(tr(species[kind].name), '#' + animalId)
+      const state = w.foodWeb && wildState(animal)
+      details.describe(tr(species[kind].name) + (state ? ' #' + animalId : ''), state || '#' + animalId)
       return
     }
   } else if (w.tribes[tribe]) {
@@ -537,8 +556,71 @@ function runIdeas(tech){
   watching={kind:'ideas',tech,until:w.time+20*YEAR}
   controls()
 }
+function wildState(a) {
+  if (a.flee > w.time) return tr('Fleeing')
+  if (a.migrating) {
+    const gap = Math.ceil(dist(a, a.range[a.migrating]))
+    return tr(a.migrating === 'summer' ? 'Uphill · {0} left' : 'Downhill · {0} left', gap)
+  }
+  if (a.range) return tr(a.rangeName === 'summer' ? 'Summer range' : 'Winter range')
+  if (a.kind !== 7) return ''
+  const prey = chased(w, a)
+  if (prey) return tr('Pack chasing {0}', tr(species[prey.kind].name))
+  const last = w.foodWeb.outcomes?.[a.pack]
+  if (last && w.time - last.at < 4)
+    return tr(last.caught ? 'Pack caught {0}' : '{0} escaped', tr(species[last.kind].name))
+  return tr(a.fedUntil > w.time ? 'Fed' : 'Hungry')
+}
+function watchWild(who, searching = false) {
+  if (!w.foodWeb || timeline.pending || lab) return false
+  let subject
+  if (who === 'deer') {
+    const moving = w.animals.filter((a) => !a.dead && a.migrating && !(a.flee > w.time))
+    const index = moving.findIndex((a) => target === 'animal' && a.uid === animalId)
+    subject = moving[index + 1] || moving[0]
+  } else {
+    let nearest = Infinity
+    for (const wolf of w.animals) {
+      if (wolf.dead || wolf.kind !== 7 || !wolf.adult(w.time)) continue
+      const prey = chased(w, wolf)
+      if (prey && dist(wolf, prey) < nearest) {
+        subject = wolf
+        nearest = dist(wolf, prey)
+      }
+    }
+  }
+  if (subject) {
+    if (searching) $('#notice').classList.remove('show')
+    job = null
+    acc = 0
+    v.before(w)
+    observeAnimal(subject, subject.kind)
+    openPanel('')
+    changeSpeed(who === 'deer' ? 5 : 1)
+    return true
+  }
+  if (!searching) {
+    openPanel('')
+    changeSpeed(1000)
+    watching = { kind: 'wild', who, until: w.time + YEAR }
+    controls()
+    note(tr('Finding the next scene · up to one year'))
+  }
+  return false
+}
 function watchActivity() {
   if (!watching) return false
+  if (watching.kind === 'wild') {
+    if (watchWild(watching.who, true)) return true
+    if (w.time < watching.until) return false
+    watching = null
+    acc = 0
+    speed = 1
+    paused = true
+    controls()
+    note(tr('No matching scene in one year'))
+    return true
+  }
   if(watching.kind==='ideas'){
     const event=moments(w).find(e=>e.at===w.time && (!watching.tech || (e.type==='teach'&&e.tech===watching.tech)))
     if(event){
@@ -1232,8 +1314,9 @@ function population() {
 const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
-const storageName = ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const wildlifeLaunch = launch === 'wildlife' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
+const storageName = wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -1273,6 +1356,8 @@ function save(slot) {
   const snapshot = timeline.snapshot(!!slot)
   if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
     snapshot.playback = { fraction: clamp(acc, 0, 0.999999999), speed }
+  if (w.foodWeb && target === 'animal' && (slot || !timeline.reviewing))
+    snapshot.playback = { ...snapshot.playback, animal: animalId }
   if (timeline.origin.gameId && target === 'person' && snapshot.people[selected]?.star &&
       !snapshot.people[selected].died && (slot || !timeline.reviewing)) {
     snapshot.playback = { ...snapshot.playback, person: selected }
@@ -1311,6 +1396,17 @@ function readClock(stored) {
   }
 }
 function resumeHero(stored) {
+  if (w.foodWeb && Number.isInteger(stored?.playback?.animal)) {
+    const subject = w.animals.find((a) => !a.dead && a.uid === stored.playback.animal)
+    if (subject) {
+      kind = subject.kind
+      animalId = subject.uid
+      target = 'animal'
+      v.focus(subject, true)
+      track()
+      return
+    }
+  }
   const id = stored?.playback?.person
   if (!timeline.origin.gameId || !Number.isInteger(id)) return
   const p = w.people[id]
@@ -1635,6 +1731,14 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if (watching?.kind === 'wild' && !['plus', 'minus', 'north'].includes(a)) {
+    watching = null
+    paused = true
+    speed = 1
+    acc = 0
+    controls()
+    if (a === 'pause') return
+  }
   if(idea && !['ideaLesson','nextIdea','plus','minus','north'].includes(a))idea=null
   if(watching?.kind==='ideas' && !['plus','minus','north'].includes(a)){
     endIdeas()
@@ -1830,6 +1934,9 @@ function action(a, yes = false) {
       }
       panel.scrollTop = 0
       refresh()
+      break
+    case 'watchWild':
+      watchWild(n)
       break
     case 'species': {
       const group = w.animals.filter((a) => a.kind === i && !a.dead)
@@ -2174,7 +2281,26 @@ function markers() {
   $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
 }
 const taskNodes = []
+const preyTag = document.createElement('button')
+preyTag.hidden = true
+preyTag.id = 'preyTag'
+$('#tasks').append(preyTag)
 function tasks() {
+  preyTag.hidden = true
+  if (target === 'animal' && kind === 7 && w.foodWeb && !mode) {
+    const wolf = w.animals.find((a) => a.uid === animalId && !a.dead)
+    const prey = wolf && chased(w, wolf)
+    if (prey) {
+      const [x, y, visible] = v.locate(prey, clamp(acc), 1.65 * prey.profile.scale)
+      if (visible && y >= 105 && y < innerHeight - 125 && x >= 0 && x <= innerWidth) {
+        preyTag.hidden = false
+        preyTag.dataset.a = 'animal:' + prey.uid
+        preyTag.textContent = tr(species[prey.kind].name)
+        preyTag.style.left = clamp(x, 65, innerWidth - 65) + 'px'
+        preyTag.style.top = y + 'px'
+      }
+    }
+  }
   const show = $('#showTasks').checked
   const spots = show
     ? Array.from(document.querySelectorAll('.marker:not([hidden])'), (el) => {
@@ -2384,6 +2510,13 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
+if (wildlifeLaunch && !previous) {
+  timeline = newWorld(731, 'wildlife')
+  while (timeline.latest.time < 56) timeline.advance()
+  w = timeline.current
+  syncScene()
+  v.before(w)
+}
 if(research && !previous){
   timeline=newWorld(1131,'combined',defaultSetup())
   while(timeline.latest.time<128)timeline.advance()
@@ -2403,7 +2536,9 @@ if (previous) {
 }
 controls()
 update(true)
-if (ideaLaunch) {
+if (wildlifeLaunch) {
+  if (!previous) watchWild('deer')
+} else if (ideaLaunch) {
   const present=moments(w).find(e=>e.at===w.time)
   if(present)showIdea(present)
   else if(!previous)runIdeas()

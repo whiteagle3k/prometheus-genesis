@@ -1,5 +1,7 @@
 # Who gets the meat?
 
+Follow-up experiment · [Seasonal migration, prey age and direct encounters](food-web.md) · [Explore 63 histories](food-web.html)
+
 [Explore nine paired islands](competition.html) · [Annual observations](wolf-trials.ndjson) · [Earlier breeding census](ecology-controls.md) · [Reproductive calendar](ecology.md) · [Open Genesis](../Genesis.html)
 
 **On seven of nine islands, people delivered less meat when wolves started on the island.** The most visible events were rare. Across 225 island-years with wolves at the start, the simulation recorded just four kills in which both sides were targeting the same animal. Much of the competition appears to happen out of sight, as prey populations change. These are experimental model results. We have no historical estimate of the size of the effect.

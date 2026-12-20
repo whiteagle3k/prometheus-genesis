@@ -260,6 +260,7 @@ export function builder(start, undo, lab, race) {
       opts(
         [
           ['forager', tr('Foragers · Demography')],
+          ['wildlife', tr('Foragers · Food web')],
           ['packs', tr('Foragers · Wolf packs')],
           ['combined', tr('Foragers + inventions')],
           ['standard', tr('Standard island')],
@@ -274,6 +275,7 @@ export function builder(start, undo, lab, race) {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
         ),
+        wildlife: tr('Experimental. Follow seasonal deer migrations and wolf chases. Track what reaches camp. Includes inventions.'),
         packs: tr(
           'Experimental. Wolves hunt together and share kills. Track shared prey and meat taken at carcasses under Resources.',
         ),
@@ -289,7 +291,7 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
-      (['forager', 'combined', 'packs'].includes(rules)
+      (['forager', 'combined', 'packs', 'wildlife'].includes(rules)
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
@@ -539,7 +541,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = w.packs
+      rules = w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'

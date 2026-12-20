@@ -1,0 +1,160 @@
+import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
+import { DAY, YEAR, season } from './species.js'
+import { zoneFor } from './scenarios.js'
+
+// Scenario portions per mature animal. These are shared by all consumers.
+// There is no conversion from compressed game days to real kilograms.
+const portions = [48, 36, 2, 135, 23, 100, 0, 0, 0, 320]
+export function yieldOf(w, a) {
+  if (!w.foodWeb) return a.profile.meat * a.body
+  const growth = clamp((w.time - a.born) / a.maturity)
+  return portions[a.kind] * a.body * (0.12 + 0.88 * growth)
+}
+export const edible = (w, a) => Math.max(1, Math.round(yieldOf(w, a)))
+
+// Browse is vegetation people cannot gather. Roots and fruit remain a shared
+// fallback when grazing fails. Spring and summer replenish the same stores.
+export function growBrowse(w, patch) {
+  const warmth = zoneFor(w).growth[season(w)]
+  const moisture = w.weather ? 1.2 : 0.85
+  patch.browse = Math.min(
+    7,
+    (patch.browse ?? 0) +
+      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.conditions?.growth ?? 1),
+  )
+}
+
+export function graze(w, a, patches) {
+  const demand = [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
+  let best,
+    value = 0
+  for (const g of patches) {
+    if (!g.browse) continue
+    const d = dist(a, g)
+    if (d >= 7) continue
+    const score = Math.min(g.browse, demand) / (1 + d)
+    if (score <= value || !clearPath(a, g)) continue
+    value = score
+    best = g
+  }
+  if (!best) return 0
+  const n = Math.min(best.browse, demand)
+  best.browse -= n
+  w.foodWeb.grazed += n
+  return n / demand
+}
+
+// Temperate fruit ripens at different times. Underground storage organs are
+// available longer. The tropical calendar retains the local wet/dry regime.
+export function ripening(w, g) {
+  if (w.setup?.zone === 'tropics' || [3, 10, 12].includes(g.kind)) return 1
+  const berries = [0, 1, 2, 11].includes(g.kind)
+  return (berries ? [0.35, 1, 0.18, 0] : [0.08, 0.28, 1, 0])[season(w)]
+}
+
+// Density signal at the start of the breeding day. Abundant foliage can
+// support more young, but every animal must still find its own food.
+export function browseIndex(w) {
+  return w.groves.reduce((sum, g) => sum + g.browse, 0) / (7 * Math.max(1, w.groves.length))
+}
+
+// A pursued animal can detect an approaching hunter before contact. Roll
+// once per encounter window, then choose a walkable route away from danger.
+export function alertPrey(w, herd, people) {
+  function warn(id, hunter) {
+    const a = herd.get(id)
+    if (!a || a.dead || a.flee > w.time || a.alertUntil > w.time || a.dependent(w.time)) return
+    const d = dist(a, hunter)
+    if (d < 1 || d > 9 || !clearPath(a, hunter)) return
+    a.alertUntil = w.time + 12
+    if (rand(w.packs) > 0.18 + 0.38 * a.genes.agility) return
+    let best = d
+    for (let i = 0; i < 6; i++) {
+      const exit = spot(w.packs, a, 15, 7)
+      const gap = dist(exit, hunter)
+      if (gap <= best || !clearPath(a, exit)) continue
+      best = gap
+      a.dest = exit
+    }
+    if (best === d) return
+    a.waterhole = null
+    a.flee = a.evade = w.time + 8
+    w.foodWeb.flights++
+  }
+  for (const p of people) if (p.action === 'hunt' && p.hunting) warn(p.hunting, p)
+  for (const wolf of w.animals)
+    if (wolf.kind === 7 && w.packs.targets[wolf.pack]) warn(w.packs.targets[wolf.pack], wolf)
+}
+
+export function startFoodWeb(w, mode) {
+  w.foodWeb = { mode, trips: 0, arrivals: 0, grazed: 0, juvenileKills: 0, flights: 0 }
+  for (const g of w.groves) g.browse = 3.5
+  if (mode !== 'seasonal' || w.setup?.zone === 'tropics') return
+  const stream = { seed: w.origin ^ 0x234d93a }
+  let range
+  for (const [i, a] of w.animals.filter((a) => a.kind === 0).entries()) {
+    if (i % 4 === 0) {
+      range = null
+      // Candidate ranges within a walkable valley. Some herds stay resident.
+      if (rand(stream) > 0.65) continue
+      const winter = { ...a.home }
+      const h = height(winter.x, winter.z)
+      let best = -Infinity
+      for (const patch of w.groves) {
+        const d = dist(winter, patch)
+        if (d < 21 || d > 52 || !land(patch.x, patch.z)) continue
+        const rise = height(patch.x, patch.z) - h
+        const score = rise + patch.genes.growth
+        if (rise < 0.5 || score <= best || !clearPath(winter, patch)) continue
+        best = score
+        range = { winter, summer: { x: patch.x, z: patch.z } }
+      }
+    }
+    if (range) a.range = range
+  }
+}
+
+export function migrate(w, a) {
+  if (!a.range || a.dependent(w.time)) return false
+  const day = Math.floor((w.time % YEAR) / DAY)
+  const destination = day >= 2 && day < 32 ? 'summer' : 'winter'
+  if (destination !== (a.rangeName ?? 'winter') && !a.migrating) {
+    a.migrating = destination
+    a.waterhole = null
+    w.foodWeb.trips++
+  }
+  if (!a.migrating || a.flee > w.time) return false
+  if (a.migrating !== destination) {
+    a.migrating = null
+    return false
+  }
+  const goal = a.range[destination]
+  if (dist(a, goal) > 4) move(a, goal, a.pace * 0.8)
+  if (dist(a, goal) <= 4) {
+    a.rangeName = destination
+    a.home = { ...goal }
+    a.dest = a.migrating = null
+    w.foodWeb.arrivals++
+  }
+  return true
+}
+
+// Compare attainable food with travel and handling. Small prey remain a
+// fallback. Visibility and an unbroken path constrain the pack's final rush.
+export function quarry(w, leader, number) {
+  let best,
+    score = 0
+  for (const a of w.animals) {
+    if (a.dead || a.kind >= 6 || a.kind === 3 || a.evade > w.time) continue
+    const d = dist(leader, a)
+    if (d >= 13) continue
+    const food = Math.min(yieldOf(w, a), 6 * number)
+    const risk = a.kind === 5 && number < 2 ? 3 : 1
+    const value = food / ((3 + d) * risk)
+    if (value > score && clearPath(leader, a)) {
+      score = value
+      best = a
+    }
+  }
+  return best
+}

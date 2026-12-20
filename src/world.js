@@ -33,6 +33,7 @@ import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
 import { DAY, YEAR, season, beasts } from './species.js'
+import { startFoodWeb, yieldOf } from './foodWeb.js'
 import { startPacks } from './wolves.js'
 import { hydrate, wildlifeStep } from './resources.js'
 import { collect, unload, fish, hunt, tendFire, injure } from './harvest.js'
@@ -185,6 +186,7 @@ export function create(
   {
     innovation = false,
     packs = false,
+    foodWeb = false,
     demography = false,
     census = null,
     shoreRate = 0,
@@ -331,7 +333,9 @@ export function create(
         available: shoreRate,
       })),
     }
-  if (packs) startPacks(w)
+  if (foodWeb && !['seasonal', 'resident'].includes(foodWeb)) throw Error('Invalid food web mode')
+  if (packs || foodWeb) startPacks(w)
+  if (foodWeb) startFoodWeb(w, foodWeb)
   if (network)
     w.sites = clearings(w.springs, setup?.sites ? sites : undefined).map((s, index) => ({
       ...s,
@@ -699,14 +703,14 @@ function act(w, p, alive) {
         options.push(['fish', value, 'Brown trout in the shallows', reach])
       }
     }
-    const meat = near(p, w.carcasses, visibility, (t) => t.available)
+    const meat = near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
     if (meat) options.push(['butcher', 0.45 + need * 1.04, 'Fresh kill · ' + beasts[meat.kind], meat])
     if ((need > 0.34 || p.action === 'hunt') && prey && p.skills.spear > 0.08) {
       const s = prey.profile
       const value =
         need *
         (0.54 +
-          Math.min(0.38, s.meat / 50) +
+          Math.min(0.38, (w.foodWeb ? yieldOf(w, prey) : s.meat) / 50) +
           thrust(w, p) * 0.64 +
           p.skills.spear * 0.42 -
           s.risk * (p.body ? 0.1 + 0.3 * p.genes.caution : 0.25))

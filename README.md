@@ -1,5 +1,7 @@
 # Genesis
 
+[Follow a deer herd in 3D](Wildlife.html) · [Where did the wolves go?](docs/food-web.html) · [Food web methods](docs/food-web.md)
+
 [Watch the first signal and invention](Discoveries.html) · [A century of living knowledge](docs/living-knowledge.html) · [Historical counts](docs/communities.html) · [Methods](docs/communities.md)
 
 [Start a Fate game](Fate.html) · [Play Race to dusk](Play.html) · [Run a paired study](Research.html) · [Study notes and data](docs/paired-research.md) · [Watch the hunt and delivery](docs/first-hunt.mp4)
@@ -7,6 +9,10 @@
 Who will bring home the most food by dusk? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
 
 ![Picking a player in the opening match](docs/race.jpg)
+
+## Follow the herd
+
+Open **Wildlife.html** for an experimental world with its own local save, or choose **World setup → Launch → Foragers · Food web**. Start in the spring migration, select **Wolf chase** to follow a pack and click the prey label to switch sides. In **Ecosystem → Wildlife**, either scene button can advance the simulation by up to a year if the action is missing. **Resources** shows what reached camp and who scavenged another hunter’s kill. The experiment retains inventions and the regular replay controls. The original modes keep their existing rules.
 
 ## Watch an idea spread
 

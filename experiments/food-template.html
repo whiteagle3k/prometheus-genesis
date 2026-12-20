@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoSim · Where did the wolves go?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e4ede6;background:radial-gradient(ellipse at 75% -10%,#214842,transparent 58%),#0c1d21;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:auto;padding:32px 0 56px}
+header,nav,.legend,.controls,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #ffffff25;padding-bottom:18px}strong{font-size:.77rem;letter-spacing:.18em;color:#eac383}
+h1,h2{font:normal clamp(36px,6vw,64px)/1.07 Georgia,serif;margin:30px 0 12px;color:#ffedc8}
+h2{font-size:26px;margin-top:8px}p,small,footer,th{color:#aac4c2}p{margin:10px 0 22px;max-width:75ch}a{color:#f6cb83}
+select{font:inherit;background:#162e33;color:#fff4d8;border:1px solid #79999188;padding:9px 14px;border-radius:8px;max-width:100%}
+label{display:grid;gap:4px;color:#afd2c7;font-size:14px;flex:auto}
+section{margin:18px 0;padding:clamp(12px,3vw,26px);border:1px solid #fff2;background:#10252aec;border-radius:18px}
+.legend{justify-content:flex-start;font-size:14px;gap:9px 21px}.legend span:before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block;margin-right:6px}
+svg{display:block;width:100%;margin:12px 0 4px;overflow:visible}svg text{fill:#b4cfcb;font:15px system-ui}
+input{width:100%;accent-color:#ffc37f;cursor:ew-resize}
+table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 4px;border-bottom:1px solid #ffffff18}th{font-weight:500}th:first-child,td:first-child{text-align:left}
+#diet{display:grid;gap:12px;margin:12px 0}.band{height:11px;display:flex;overflow:hidden;border-radius:5px;margin:4px 0}
+#diet div{font-size:14px}small{display:block;font-size:13px;margin-top:8px}
+@media(max-width:600px){main{padding-top:16px}th,td{font-size:12px;padding:8px 2px}svg text{font-size:18px}.legend{font-size:12px}label{max-width:100%}select{width:100%}}
+</style></head>
+<body><main>
+<header><strong>EVOSIM &nbsp; / &nbsp; FIELD NOTES</strong><a href="../Wildlife.html">Follow a herd in 3D ↗</a></header>
+<h1>Where did the wolves go?</h1>
+<p>Eight wolves start on each island. Follow the same nine starting worlds through 25 years of hunting, births and winters. Change the animal or remove the camps to see what else changes.</p>
+<div class="controls">
+<label>Population<select id="people"><option value="72">Six camps of twelve</option><option value="0">No people</option></select></label>
+<label>Animal<select id="species"></select></label>
+<label>View<select id="seed"><option value="all">All nine islands</option></select></label>
+</div>
+<section>
+<h2 id="heading"></h2>
+<div class="legend" id="legend"></div>
+<svg id="plot" role="img"></svg>
+<nav><label for="year" style="display:inline">Year <b id="stamp"></b></label><small>Move through the annual counts</small></nav>
+<input id="year" type="range" min="0" max="25" value="25">
+<table><thead><tr><th>Rules</th><th id="alive">Islands</th><th>Animals</th><th>Wolf kills</th><th>Human kills</th></tr></thead><tbody id="counts"></tbody></table>
+<small>The animal count covers the selected species. Kills cover all prey since the start. At least one survivor counts as presence, even if no breeding pair remains.</small>
+</section>
+<section id="camps">
+<h2>What reached the hearth?</h2>
+<div class="legend"><span style="color:#86d3ac">Plants</span><span style="color:#fa9b76">Meat</span><span style="color:#7ac4ed">Fish</span></div>
+<div id="diet"></div>
+<small>Shares use cumulative portions delivered to camps, pooled across the selected worlds. They do not measure calories or what people ate.</small>
+</section>
+<section><h2>Reading the experiment</h2>
+<p><b>Original packs</b> uses the earlier hunting rules with inventions and work specialization enabled. <b>Resident deer</b> adds foliage, seasonal fruit, age-dependent yields, prey vigilance and new rules for pack hunting and reproduction. <b>Migrating deer</b> also lets some herds move between summer and winter ranges.</p>
+<p><b>No encounters</b> keeps migrating deer, human hunting and shared carcasses. It switches off direct wolf responses to people and campfires. This extra control is available only with people.</p>
+<small>Exploratory simulation · 63 histories · identical weather within each seed. The first three seeds helped develop the model. The same seeds recur across comparisons.</small>
+</section>
+<footer><a href="food-web.md">Methods and field studies</a><a href="food-web.ndjson">Annual data</a><a href="competition.html">Earlier wolf study</a></footer>
+</main>
+<script>
+const {seeds,data,names}=/*DATA*/null
+const lookup=id=>document.getElementById(id)
+const pick=lookup('seed'),people=lookup('people'),animal=lookup('species'),year=lookup('year')
+for(const seed of seeds)pick.add(new Option('Island '+seed,seed))
+for(const [i,name] of names.entries())animal.add(new Option(name,i+1))
+animal.value=8
+const modes=[['packs','Original packs','#c2bfdc'],['resident','Resident deer','#70c1e6'],['seasonal','Migrating deer','#f7be78'],['indirect','No encounters','#85d7ad']]
+const sum=(list,f)=>list.reduce((v,a)=>v+f(a),0)
+function draw(){
+ const all=pick.value==='all', t=+year.value, k=+animal.value, human=+people.value
+ const selected=data.filter(a=>a.founders===human&&(all||a.seed===+pick.value))
+ const groups=modes.slice(0,human?4:3).map(([id,title,color])=>{
+ const runs=selected.filter(a=>a.mode===id)
+ const total=i=>sum(runs,a=>a.series[t][i])
+ const points=runs[0].series.map((_,y)=>sum(runs,a=>all?Number(a.series[y][k]>0):a.series[y][k]))
+ return {title,color,points,total}
+ })
+ lookup('camps').hidden=!human
+ lookup('stamp').textContent=t
+ lookup('heading').textContent=(all?'Islands with survivors':'Animals remaining')+' · '+names[k-1]
+ lookup('legend').innerHTML=groups.map(g=>'<span style="color:'+g.color+'">'+g.title+'</span>').join('')
+ const width=innerWidth<600?460:880
+ const max=all?9:Math.max(3,...groups.flatMap(g=>g.points))
+ const x=i=>44+(width-60)*i/25,y=n=>239-n/max*218
+ let plot=''
+ for(let i=0;i<4;i++){
+ const n=Math.round(max*i/3)
+ plot+='<path stroke="#ffffff1f" d="M44 '+y(n)+'H'+(width-16)+'"/><text x="34" y="'+(y(n)+5)+'" text-anchor="end">'+n+'</text>'
+ }
+ for(let i=0;i<=25;i+=5)plot+='<text x="'+x(i)+'" y="266" text-anchor="middle">'+i+'</text>'
+ plot+='<path stroke="#fff9" stroke-dasharray="3 4" d="M'+x(t)+' 9V239"/>'
+ groups.forEach(({color,points},j)=>{
+ const path=points.map((n,i)=>x(i)+','+y(n)).join(' ')
+ plot+='<polyline stroke="'+color+'" stroke-width="3" stroke-linejoin="round" fill="none" points="'+path+'"/><circle cx="'+x(t)+'" cy="'+y(points[t])+'" r="'+(8-j)+'" fill="'+color+'" stroke="#132229"/>'
+ })
+ lookup('plot').setAttribute('viewBox','0 0 '+width+' 276')
+ lookup('plot').setAttribute('aria-label',lookup('heading').textContent+' · '+groups.map(g=>g.title+' '+g.points[t]).join(', '))
+ lookup('plot').innerHTML=plot
+ lookup('alive').textContent=all?'Islands':'Present'
+ lookup('counts').innerHTML=groups.map(({title,color,total,points})=>'<tr><td style="color:'+color+'">'+title+'</td><td>'+(all?points[t]+'/9':points[t]?'Yes':'No')+'</td><td>'+total(k)+'</td><td>'+total(15)+'</td><td>'+total(14)+'</td></tr>').join('')
+ lookup('diet').innerHTML=groups.map(({title,total})=>{
+ const amounts=[total(11),total(12),total(13)],n=sum(amounts,v=>v)
+ if(!n)return '<div>'+title+' · No deliveries yet</div>'
+ const shares=amounts.map(v=>100*v/n)
+ return '<div>'+title+' · '+shares.map(v=>v.toFixed(1)+'%').join(' / ')+'<div class="band">'+shares.map((v,i)=>'<i style="background:'+['#86d3ac','#fa9b76','#7ac4ed'][i]+';width:'+v+'%"></i>').join('')+'</div></div>'
+ }).join('')
+}
+for(const input of [pick,animal,year,people])input.oninput=draw
+window.onresize=draw
+draw()
+</script></body></html>

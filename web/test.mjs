@@ -287,7 +287,8 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-test('Keep the previous release’s active saves and options through the census update', async () => {
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b'])
+test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })
   const {blob} = advance(JSON.parse(options))
@@ -296,7 +297,7 @@ test('Keep the previous release’s active saves and options through the census 
     db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
     db.prepare(`INSERT INTO games
       (id,owner,title,config,state,elapsed,target,series,checkpoint,release,updated,created)
-      VALUES ('paused',1,'Test',?,'paused',1,2,'[]',?,'166ffcd35db8e69d',0,0)`).run(options, blob)
+      VALUES ('paused',1,'Test',?,'paused',1,2,'[]',?,?,0,0)`).run(options, blob, previous)
     worker = scheduler(db)
     const row = db.prepare("SELECT * FROM games WHERE id='paused'").get()
     assert.equal(row.state, 'paused')

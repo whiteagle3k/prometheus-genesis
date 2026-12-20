@@ -1,6 +1,8 @@
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { DAY, YEAR, breedingYear, month, species } from './species.js'
 
+import { edible, yieldOf, quarry } from './foodWeb.js'
+
 export const WOLF = 7
 const game = (a) => !a.dead && a.kind < 6 && a.kind !== 3
 
@@ -35,6 +37,7 @@ export function claim(w, origin, animal, hunters = []) {
   if (!w.packs) return
   if (origin === 'wolf') {
     w.packs.kills[animal.kind]++
+    if (w.foodWeb && !animal.adult(w.time)) w.foodWeb.juvenileKills++
     if (hunters.some((p) => !p.died && p.action === 'hunt' && p.hunting === animal.uid))
       w.packs.wolfFirst++
   } else if (origin === 'human' && Object.values(w.packs.targets).includes(animal.uid))
@@ -55,12 +58,12 @@ export function balance(w, source) {
 
 // Use the same portions as the carcass ledger. Local prey count fully,
 // distant prey receive less weight. These are scenario units, not kilograms.
-export function preyStock(center, animals) {
+export function preyStock(center, animals, w = {}) {
   let total = 0
   for (const a of animals) {
     if (!game(a)) continue
     const radius = dist(center, a) / 36
-    total += (a.profile.meat * a.body) / (1 + radius * radius)
+    total += yieldOf(w, a) / (1 + radius * radius)
   }
   return total
 }
@@ -178,7 +181,7 @@ export function breedPacks(w, wolves) {
     }
     if (!best) continue
     const { dam, sire } = best
-    const food = preyStock(dam, w.animals)
+    const food = preyStock(dam, w.animals, w)
     const expected =
       wolves.reduce((n, a) => n + (a.pregnancy?.count || 0), 0) + reserved.size * species[WOLF].minYoung
     const pressure = clamp((wolves.length + expected) / species[WOLF].capacity)
@@ -230,6 +233,12 @@ export function huntingParties(w, herd) {
   return parties
 }
 
+// A target can remain in the hourly ledger after a failed rush.
+export function chased(w, wolf) {
+  const id = w.packs.targets[wolf.pack]
+  return id && w.animals.find((a) => a.uid === id && !a.dead && !(a.evade > w.time))
+}
+
 export function huntTogether(w, a, party, near, Carcass, people) {
   const { leader, group } = party
   if (!leader || leader.dead || leader.pack !== a.pack) return
@@ -264,7 +273,10 @@ export function huntTogether(w, a, party, near, Carcass, people) {
     a.dest = spot(w.packs, a.home, trail ? 8 : 25)
   }
   const prey =
-    hungry && near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b))
+    hungry &&
+    (w.foodWeb
+      ? quarry(w, a, nearby.length)
+      : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
   if (prey) w.packs.targets[a.pack] = prey.uid
   if (!move(a, prey || a.dest, prey ? 2.45 : a.pace * 0.56) || !prey) return
   const present = group.filter(
@@ -275,7 +287,12 @@ export function huntTogether(w, a, party, near, Carcass, people) {
   w.packs.rest ??= {}
   w.packs.rest[a.pack] = w.time + 4
   const chance = 0.205 + 0.064 * clamp(hunters - 1, 0, 3)
-  if (rand(w.packs) >= chance / (prey.kind === 5 && hunters < 2 ? 3 : 1)) {
+  const miss = rand(w.packs) >= chance / (prey.kind === 5 && hunters < 2 ? 3 : 1)
+  if (w.foodWeb) {
+    w.foodWeb.outcomes ??= {}
+    w.foodWeb.outcomes[a.pack] = { at: w.time, kind: prey.kind, caught: !miss }
+  }
+  if (miss) {
     prey.evade = w.time + DAY
     prey.flee = w.time + 8
     prey.dest = spot(w.packs, prey, 15, 7)
@@ -284,7 +301,7 @@ export function huntTogether(w, a, party, near, Carcass, people) {
   prey.take(1)
   w.wildlife[prey.kind].lost++
   claim(w, 'wolf', prey, people)
-  const meat = new Carcass(w, prey, Math.max(1, Math.round(prey.profile.meat * prey.body)), 'wolf')
+  const meat = new Carcass(w, prey, edible(w, prey), 'wolf')
   if (feedPack(w, present, meat) > 1) w.packs.shared++
   if (meat.available) w.carcasses.push(meat)
 }
