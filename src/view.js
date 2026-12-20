@@ -341,7 +341,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
   }
   const wildlifeDetail = fauna(scene, uniforms.grain, height)
-  const closeups = portraits(scene, wildlife)
+  const closeups = portraits(scene, wildlife, height)
   const figure = figures(mesh, { round, point })
   function put(m, x, y, z, w, h, d, c, a = 0, b = 0, f = 0) {
     if (m.count >= m.instanceMatrix.count) return
@@ -558,6 +558,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (!avatars.has(p)) avatars.set(p, Object.create(p))
     p = avatars.get(p)
     p.frame = frame
+    p.strideSpeed = v
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
     const resting = frame?.sleep > 0.52
     const part = resting
@@ -572,9 +573,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     if (distance < 29 && p.action === 'fish' && p.work?.at === w.time && !v) {
       const splash = (gesture * (2.65 + (p.id % 5) * 0.16) + p.id * 2.4) / (2 * PI)
-      const phase = (splash + 0.29) % 1
-      const u = x + sin(facing) * 1.61 * k,
-        r = z + cos(facing) * 1.61 * k
+      const phase = (splash + 0.274) % 1
+      const u = x + (sin(facing) * 1.38 + cos(facing) * 0.115) * k,
+        r = z + (cos(facing) * 1.38 - sin(facing) * 0.115) * k
       if (phase < 0.56 && height(u, r) < 0) {
         const diameter = 0.13 + phase * 2.9
         put(wave, u, 0.023, r, diameter, 1, diameter, 0xacebda)

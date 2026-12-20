@@ -19,6 +19,14 @@ Skin tone, hair, beard, eyes, marks, wraps, pendants, footwear and clothing colo
 
 The same 18-joint character drives the close-up and the portrait. The portrait has additional hair strands and a neutral light rig. Each character has individual variation in the jaw, cheeks, chin, lips, nose and eyebrows. The game uses one juvenile template, two adult templates and a simplified progression with age. The first eight nearby characters in draw order can use detailed meshes, starting with the selected person. Distant figures and the small roster icons retain simpler forms. The underlying choices and time steps remain independent of drawing.
 
+## Expressions and movement
+
+The portrait reads the same actor as the island camera. Blinks, glances and breathing use an individual timing offset. The renderer moves the brows, lids, cheeks, mouth and beard in response to activity, fear, energy, illness and injury. These are artistic interpretations. A smile during care does not indicate a measured emotion or a separate social decision.
+
+The island uses the playback clock. Opening a portrait lets the face move independently while you inspect it, even with playback paused. The system preference for reduced motion stops this automatic portrait animation. You can still rotate the face. The inspection clock ends when you close the card.
+
+Close-up legs use a two-segment solver with bounded terrain samples under each foot. The arms use the same solver with elbow targets and a shared spear axis. A load shortens the stride, and the hands lower the bundle together at the rack. Extreme slopes and crowded scenes can still cause visible intersections.
+
 ## From the island to the riverbank
 
 The land, shallows and vegetation share a local noise texture. The ground darkens under trees and changes around shelters. A fish school represents the local food supply. Individual fish in the water are visual cues, so counting fins will not measure the remaining stock. The shelter stitching, pigments, trim and clothing details are artistic choices.
@@ -42,7 +50,7 @@ ROOT="$PWD"
 (cd "$WORK" && shasum -a 256 -c "$ROOT/tools/people.sha256" && python3 "$ROOT/tools/people.py" > people.js)
 cmp "$WORK/people.js" src/hm08.js
 npm ci
-node --test tests/portraits.mjs tests/fauna.mjs
+node --test tests/portraits.mjs tests/fauna.mjs tests/performance.mjs
 npm run build
 node tests/mobile.mjs
 node tests/jobs.mjs

@@ -23,6 +23,14 @@ try {
   await page.addInitScript(() => {
     const gl = WebGL2RenderingContext.prototype
     const names = new WeakMap()
+    const portraits = new WeakSet()
+    const draw = gl.drawElements
+    window.portraitDraws = 0
+    gl.drawElements = function (...args) {
+      if (this.canvas.matches('#fact canvas')) portraits.add(this.canvas)
+      if (portraits.has(this.canvas)) window.portraitDraws++
+      return draw.apply(this, args)
+    }
     const { getUniformLocation, uniformMatrix4fv } = gl
     gl.getUniformLocation = function (program, name) {
       const loc = getUniformLocation.call(this, program, name)
@@ -103,6 +111,15 @@ try {
   assert.match(await page.locator('#follow').innerText(), /Shamar/)
   const before = await camera()
   const time = await page.locator('#calendar b').innerText()
+  const checkStopped = async () => {
+    const draws = await page.evaluate(() => window.portraitDraws)
+    await page.evaluate(() => new Promise(resolve => {
+      const start = performance.now()
+      const next = t => t - start > 170 ? resolve() : requestAnimationFrame(next)
+      requestAnimationFrame(next)
+    }))
+    assert.equal(await page.evaluate(() => window.portraitDraws), draws)
+  }
   for (const [lang, word] of [['ru','Портрет'],['ko','초상화'],['zh','肖像'],['en','Portrait']]) {
     await page.locator('nav [data-language]').selectOption(lang)
     const button = page.locator('#portrait')
@@ -111,12 +128,24 @@ try {
     const bust = page.locator('#fact canvas')
     await bust.focus()
     assert.match(await page.locator('#fact cite').innerText(),/Skhūl V/)
+    if (lang === 'ru') {
+      const start = await page.evaluate(() => window.portraitDraws)
+      await page.waitForFunction((n) => window.portraitDraws > n + 1, start)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
     const first = await bust.screenshot()
+    await checkStopped()
     await page.keyboard.press('ArrowRight')
     assert.notDeepEqual(await bust.screenshot(),first)
+    if (lang === 'en') {
+      const count = await page.evaluate(() => window.portraitDraws)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.waitForFunction((n) => window.portraitDraws > n + 1, count)
+    }
     await page.locator('#fact button').tap()
     await bust.waitFor({state:'detached'})
   }
+  await checkStopped()
   unchanged(before, await camera())
   assert.equal(await page.locator('#calendar b').innerText(),time)
   await tap('home')

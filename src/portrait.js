@@ -3,6 +3,7 @@ import data from './hm08.js'
 import { appearance } from './appearance.js'
 import { shares } from './ancestry.js'
 import { bundle, craft } from './props.js'
+import { expression, facialRig } from './expression.js'
 import { pose } from './motion.js'
 import { clamp } from './island.js'
 
@@ -170,7 +171,11 @@ function sculpt(p, years, portrait) {
       const eyes = gauss(ax - eye.x, 0.027) * gauss(dy, 0.014)
       const lips = gauss(x, 0.023) * gauss(dy + 0.073, 0.008) * front
       const blush = gauss(ax - 0.046, 0.023) * gauss(dy + 0.029, 0.023) * front
-      rgb.lerp(faceTint, 0.43 * blush).lerp(lipTint, 0.77 * lips)
+      rgb.lerp(faceTint, 0.46 * blush).lerp(lipTint, 0.94 * lips)
+      const lipLine =
+        gauss(y - (original[523 * 3 + 1] + original[474 * 3 + 1]) / 20000, 0.0026) *
+        gauss(ax, 0.022)
+      rgb.multiplyScalar(1 - 0.79 * front * lipLine)
       const nostril = gauss(ax - 0.011, 0.0056) * gauss(dy + 0.045, 0.006) * front
       const temple = gauss(dy + 0.012, 0.004) * gauss(ax - 0.046, 0.018)
       const crease = gauss(dy + 0.068 - (ax - 0.028) * 1.6, 0.005) * gauss(ax - 0.026, 0.013)
@@ -217,6 +222,9 @@ function sculpt(p, years, portrait) {
       influence.push(weights[k] / 255)
     }
   }
+  const ranges = [['skin', 0, positions.length]]
+  const lipY = (positions[474 * 3 + 1] + positions[523 * 3 + 1]) * 0.5
+  const lidY = (positions[6785 * 3 + 1] + positions[6828 * 3 + 1]) * 0.5
   // Project features onto each individual's actual triangulated brow.
   for (let i = 0; i < baseIndices.length; i += 3) {
     const a = baseIndices[i] * 3,
@@ -273,7 +281,8 @@ function sculpt(p, years, portrait) {
         const w = 1 + (y < 1 ? 0.051 : 0.029) * cos(11 * a + 0.38 * i) + 0.036 * wave
         const x = sin(a) * rx * w
         const rise = y < 0.85 ? 0.045 * sin(a) + wave : wave
-        const leg = clamp((0.98 - y) * 2.12) * (0.44 + 0.56 * abs(sin(a)))
+        const leg =
+          clamp((0.99 - y) * 5.8) * (0.62 + 0.38 * abs(sin(a))) * (0.64 + 0.36 * clamp(1 + cos(a)))
         const spine = clamp((y - 0.99) / 0.21)
         point(
           x,
@@ -293,7 +302,7 @@ function sculpt(p, years, portrait) {
     [hem, 0.277, 0.224, 0.036, 0.69, seam, 0.083],
     [hem + 0.026, 0.277, 0.224, 0.036, 0.97, trim, 0.083],
     [hem + 0.046, 0.274, 0.221, 0.036, 0.97, coat, 0.083],
-    [0.876, 0.231, 0.187, 0.035, 0.94, coat, 0.018],
+    [0.876, 0.25, 0.2, 0.035, 0.94, coat, 0.018],
     [0.988, 0.206, 0.164, 0.035, 0.84, coat],
     [1.084, waist, 0.148, 0.037, 0.77, coat],
     [1.148, waist * 0.97, 0.144, 0.037, 0.87, coat],
@@ -413,7 +422,10 @@ function sculpt(p, years, portrait) {
     ez = 0.05 + (eye.z - 0.05) * P.head + 0.004 * P.n
   for (const s of [-1, 1]) {
     const x = s * ex
+    let start = positions.length
     oval(x, bridge, ez, 0.0156, 0.0145, 0.0149, pigment(0xdac6a1), 3, 18, 12)
+    ranges.push(['white', start, positions.length])
+    start = positions.length
     oval(x, bridge, ez + 0.014, 0.0067, 0.0069, 0.0026, iris, 3, 14, 9)
     oval(x, bridge, ez + 0.016, 0.0034, 0.0036, 0.001, pigment(0x140e0b), 3)
     oval(
@@ -428,12 +440,14 @@ function sculpt(p, years, portrait) {
       6,
       4,
     )
+    ranges.push(['iris', start, positions.length])
+    start = positions.length
     if (portrait) {
       const nodes = []
       for (let i = 0; i <= 16; i++) {
         const t = i / 16,
           px = x + s * (t - 0.5) * 0.032,
-          py = bridge + 0.001 + 0.0051 * sin(t * PI)
+          py = lidY + 0.0004 + 0.0047 * sin(t * PI)
         const d = surface(px, py)
         nodes.push([
           px,
@@ -441,12 +455,14 @@ function sculpt(p, years, portrait) {
           Math.max(
             d,
             ez + Math.sqrt(Math.max(0, 0.015 ** 2 - (px - x) ** 2 - (py - bridge) ** 2)),
-          ) + 0.0001,
+          ) + 0.00066,
           0.00085 * sin(t * PI) ** 0.52,
         ])
       }
       cord(nodes, hairTone, 3)
     }
+    ranges.push(['lash', start, positions.length])
+    start = positions.length
     const curve = (t) => bridge + 0.014 + 0.007 * sin(t * PI) + 0.004 * arch * t - 0.005 * t * t
     const nodes = []
     for (let i = 0; i <= 16; i++) {
@@ -477,6 +493,7 @@ function sculpt(p, years, portrait) {
         4,
       )
     }
+    ranges.push(['brow', start, positions.length])
   }
   // Locks grow over the elongated vault. The open part of the hairline
   // preserves the shape of the forehead in profile.
@@ -541,6 +558,26 @@ function sculpt(p, years, portrait) {
       }
     }
   }
+  // Taper individual strands onto the forehead and temples.
+  for (let i = 0; i < (portrait ? 104 : 32); i++) {
+    const s = i % 2 ? 1 : -1
+    const a = 0.04 + noise(i + 310) * 1.25
+    const u = s * sin(a)
+    const v = cos(a)
+    const fringe = style === 0 || style === 2
+    const sweep = (0.019 + noise(i + 121) * 0.012) * (tied ? 0.35 : 1)
+    const len = (0.023 + 0.026 * noise(i + 234)) * (fringe ? 1 : 0.69) + 0.027 * u * u
+    const strand = []
+    for (let j = 0; j <= 7; j++) {
+      const t = j / 7
+      const x = u * r * (0.78 + 0.24 * t) + sweep * (t - 0.46) + 0.003 * sin(t * 5 + i)
+      const y = crown + 0.044 - len * t + 0.007 * noise(i + 410)
+      const z = hz + v * depth * (0.9 + 0.13 * sin(t * 2.7)) + 0.006 * noise(i + 18)
+      strand.push([x, y, z, (0.0014 + 0.0023 * noise(i + 445)) * (1 - t * t)])
+    }
+    cord(strand, hairTone.clone().multiplyScalar(0.82 + 0.96 * noise(i + 811)), 3, 4)
+  }
+  const beardStart = positions.length
   if (beard) {
     for (let i = 0; i < 100; i++) {
       const a = (i / 99 - 0.5) * 3
@@ -562,6 +599,7 @@ function sculpt(p, years, portrait) {
       )
     }
   }
+  ranges.push(['beard', beardStart, positions.length])
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
@@ -569,7 +607,11 @@ function sculpt(p, years, portrait) {
   geometry.setAttribute('skinWeight', new T.Float32BufferAttribute(influence, 4))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
-  return { geometry, jointsAt }
+  return {
+    geometry,
+    jointsAt,
+    deform: facialRig(geometry.attributes.position, ranges, ex, bridge, lipY, lidY),
+  }
 }
 
 function hideMaterial() {
@@ -606,7 +648,7 @@ function hideMaterial() {
   return material
 }
 export function actorModel(p, years, material = hideMaterial(), portrait = false) {
-  const { geometry, jointsAt: j } = sculpt(p, years, portrait)
+  const { geometry, jointsAt: j, deform } = sculpt(p, years, portrait)
   const mesh = new T.SkinnedMesh(geometry, material)
   const bones = parents.map(() => new T.Bone())
   const rotations = bones.map(() => new T.Quaternion())
@@ -628,47 +670,130 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
     rotations[i].setFromUnitVectors(axes[i], dir.set(x, y, z).normalize())
     bones[i].quaternion.copy(rotations[parents[i]]).invert().multiply(rotations[i])
   }
-  function animate(p, seconds, step, g, armed) {
-    const { bob, bend, right, left } = g
-    const breath = sin(seconds * 2.1 + p.id) * 0.018
-    bones[0].position.y = j[0].y + bob
-    bones[0].rotation.set(0, 0.11 * step, 0.026 * step)
+  function express(p, seconds, g) {
+    const f = expression(p, seconds, g)
+    deform(f)
+    bones[1].rotation.x = 0.012 * f.breath
+    bones[2].rotation.set(f.nod * 0.36, f.turn * 0.35, 0)
+    bones[3].rotation.set(f.nod * 0.64, f.turn * 0.65, f.roll)
+    return f
+  }
+  // Resolve a two-link chain in model coordinates. A pole in front of the
+  // knee or behind the elbow keeps the joint on the same side of the limb.
+  const lengths = axes.map((_, i) => j[i].distanceTo(j[i + 1]))
+  const grip = vec(),
+    target = vec(),
+    pole = vec(),
+    hinge = vec(),
+    joint = vec(),
+    shoulder = vec()
+  const offset = j.map((v, i) => (parents[i] >= 0 ? v.clone().sub(j[parents[i]]) : v.clone()))
+  function solve(i, a, b, px, py, pz) {
+    const delta = target.sub(joint)
+    const length = clamp(delta.length(), Math.abs(a - b) + 0.001, a + b - 0.0007)
+    delta.normalize()
+    pole.set(px, py, pz).addScaledVector(delta, -pole.dot(delta)).normalize()
+    const along = (length * length + a * a - b * b) / (2 * length)
+    hinge
+      .copy(delta)
+      .multiplyScalar(along)
+      .addScaledVector(pole, Math.sqrt(Math.max(0, a * a - along * along)))
+    delta.multiplyScalar(length).sub(hinge)
+    aim(i, hinge.x, hinge.y, hinge.z)
+    aim(i + 1, delta.x, delta.y, delta.z)
+  }
+  function animate(p, seconds, step, g, armed, ground, width = 1) {
+    const face = express(p, seconds, g)
+    const { bend, right, left, walk, pass, rest, tired, strain, task } = g
+    const carry = p.load || p.frame?.drop
+    const spear = armed && (task === 'fish' || task === 'hunt')
+    const working = ['wood', 'butcher', 'forage'].includes(task)
+    const twist = spear ? 0.28 - 0.48 * strain : working ? 0.22 * (g.swing - 0.5) : 0
+    const sway = -0.035 * pass + 0.012 * sin(seconds * 1.13 + p.id) * (1 - walk) * (1 - rest)
+    const settle = 0.013 + 0.041 * step * step + (carry ? 0.035 : 0) + tired * 0.018
+    const lean = 0.08 * walk + 0.12 * tired + (carry ? 0.07 : 0)
+    const bob = -bend - settle + 0.003 * face.breath
+    bones[0].position.set(sway, j[0].y + bob, j[0].z - 0.29 * bend + 0.08 * strain)
+    bones[0].rotation.set(0, -0.13 * step + 0.27 * twist, -0.036 * pass)
     rotations[0].copy(bones[0].quaternion)
-    bones[1].rotation.set(bend * 1.72 + breath, -0.23 * step + 0.08 * (right - left), -0.043 * step)
-    rotations[1].copy(rotations[0]).multiply(bones[1].quaternion)
-    bones[2].rotation.set(-bend * 0.41 - breath, 0.053 * sin(seconds * 1.41 + p.id), 0)
-    bones[3].rotation.set(
-      -bend * 0.39 + 0.021 * sin(seconds * 2.56),
-      0.086 * sin(seconds * 0.97 + p.id),
-      breath,
+    bones[1].rotation.set(
+      bend * 1.74 + lean + face.breath * 0.016,
+      0.27 * step + twist,
+      0.071 * pass - 0.025 * strain,
     )
-    const knee = Math.sqrt(Math.max(0.003, -bob * 2.3))
+    rotations[1].copy(rotations[0]).multiply(bones[1].quaternion)
+    bones[2].rotation.x += -bend * 0.43 - lean * 0.44
+    bones[3].rotation.x += -bend * 0.47 + (task === 'hunt' ? -0.16 : 0.14 * g.focus) - lean * 0.32
+    bones[3].rotation.y -= twist * 1.1 + 0.1 * step
+    bones[3].rotation.z -= 0.037 * pass
+    shoulder.copy(offset[1]).applyQuaternion(rotations[0]).add(bones[0].position)
     for (const s of [1, -1]) {
       const leg = s === 1 ? 4 : 11,
         arm = leg + 3
-      const stride = 0.42 * s * step
-      aim(leg, s * 0.09, -1, knee + stride)
-      aim(leg + 1, s * 0.041, -1, -knee + stride)
-      bones[leg + 2].quaternion.copy(rotations[leg + 1]).invert()
       const lift = s === 1 ? right : left
-      const hold = s === 1 && armed
-      const up = lift ? 0.73 * lift : -stride * 0.8
-      const reach = lift ? lift * 1.05 + 0.28 : hold ? 1.44 : 0.34 - stride
-      const carry = p.load || p.frame?.drop
-      const handWork = ['wood', 'butcher', 'forage'].includes(g.task)
-      const reachDown = handWork ? 0.29 + 0.33 * lift : reach
-      aim(
-        arm,
-        s * (carry ? 0.23 : 0.19 + 0.078 * cos(up)),
-        -cos(handWork ? lift * 0.45 : up),
-        sin(handWork ? lift * 0.45 : up),
+      const up = Math.max(0, pass * s)
+      const reach = 0.283 * (1 - 0.24 * tired) * (carry ? 0.75 : 1)
+      const side = s * (0.133 + 0.07 * bend + (spear ? 0.039 : 0))
+      const advance = step * s * reach - (spear ? 0.178 * s : 0) + 0.03
+      const surface = ground ? ground(side, advance) * (1 - rest) : 0
+      joint.copy(offset[leg]).applyQuaternion(rotations[0]).add(bones[0].position)
+      target.set(
+        side,
+        j[leg + 2].y + surface + 0.109 * up + rest * (s === 1 ? 0.093 : 0.038),
+        advance,
       )
-      aim(arm + 1, -s * (carry ? 0.32 : lift ? 0.12 : 0.032), -cos(reachDown), sin(reachDown))
-      aim(arm + 2, -s * 0.13, -cos(reachDown), sin(reachDown))
-      bones[arm + 3].rotation.x = hold ? -1.26 : -0.27
+      solve(leg, lengths[leg], lengths[leg + 1], s * (0.12 + 0.48 * bend), 0, 1)
+      bones[leg + 2].quaternion.copy(rotations[leg + 1]).invert()
+      bones[leg + 2].rotateX(up * (0.22 - 0.43 * s * step) - 0.07 * s * step)
+      bones[leg + 2].rotateY(s * 0.112)
+      joint.copy(offset[arm]).applyQuaternion(rotations[1]).add(shoulder)
+      const handLength = lengths[arm + 1] + lengths[arm + 2]
+      const held = s === 1 && armed
+      if (spear) {
+        // Rear hand drives the shaft. The forward hand guides it through the strike.
+        const fish = task === 'fish'
+        if (s === 1) {
+          grip.set(
+            0.115,
+            joint.y + (fish ? 0.012 - 0.264 * strain : -0.117),
+            shoulder.z + (fish ? 0.232 + 0.167 * strain : 0.156 + 0.281 * strain),
+          )
+          target.copy(grip)
+        } else {
+          const guide = 0.253 - 0.113 * strain
+          target.copy(grip)
+          target.y += guide * cos(g.spear)
+          target.z += (guide * sin(g.spear)) / width
+        }
+      } else if (carry) {
+        target.set(s * 0.211, shoulder.y - 0.143 - 0.18 * (p.frame?.lower || 0), shoulder.z + 0.413)
+      } else if (working) {
+        const high = task === 'forage' ? 0.28 : 0.51
+        target.set(s * 0.166, joint.y - 0.571 + high * lift * 0.57, joint.z + 0.29 + lift * 0.092)
+      } else if (g.meal && s === 1) {
+        const sip = g.swing * g.swing * (3 - 2 * g.swing)
+        target.set(0.19 - 0.175 * sip, joint.y - 0.332 + 0.43 * sip, joint.z + 0.415 - 0.184 * sip)
+      } else if (rest > 0.52) {
+        target.set(s * 0.111, 1.083 + (s === 1 ? 0.096 : 0), 0.237)
+      } else if (lift) {
+        target.set(s * 0.148, joint.y - 0.54 + 0.33 * lift, joint.z + 0.32 + 0.085 * lift)
+      } else {
+        const swing = step * s * (1 - 0.31 * tired)
+        target.set(
+          s * (0.29 + 0.021 * pass),
+          joint.y - (held ? 0.332 : 0.604) + 0.076 * swing * swing,
+          joint.z + (held ? 0.4 : 0.078) - (held ? 0.074 : 0.258) * swing,
+        )
+      }
+      solve(arm, lengths[arm], handLength, s * 0.49, -0.9, -1)
+      aim(arm + 2, target.x, target.y, target.z)
+      const grasp = held || spear || carry || working || g.meal
+      bones[arm + 3].rotation.set(grasp ? -1.19 : -0.32, 0, grasp ? -s * 0.68 : 0)
+      bones[arm + 3].scale.setScalar(grasp ? 0.77 : 1)
     }
+
     mesh.updateMatrixWorld(true)
-    if (p.action === 'invent') {
+    if (p.action === 'invent' || spear || carry) {
       otherHand.setFromMatrixPosition(bones[17].matrixWorld)
       mesh.worldToLocal(otherHand)
     }
@@ -678,6 +803,7 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
   return {
     mesh,
     otherHand,
+    express,
     animate,
     dispose() {
       mesh.removeFromParent()
@@ -687,7 +813,7 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
   }
 }
 
-export function portraits(scene, { shaft, round, point }) {
+export function portraits(scene, { shaft, round, point }, height) {
   const material = hideMaterial(),
     cache = new Map()
   let seen = 0
@@ -730,7 +856,11 @@ export function portraits(scene, { shaft, round, point }) {
     mesh.scale.set(k * b, k, k * b)
     const g = pose(p, w.time, seconds, step, resting)
     const armed = years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !g.handsFree
-    const hand = model.animate(p, seconds, step, g, armed)
+    const c = cos(facing) * k * b,
+      s = sin(facing) * k * b
+    const ground = (u, f) =>
+      clamp((height(x + c * u + s * f, z + c * f - s * u) - y) / k, -0.12, 0.18)
+    const hand = model.animate(p, seconds, step, g, armed, ground, b)
     const u = hand.x * b,
       h = hand.y,
       f = hand.z * b
@@ -755,12 +885,12 @@ export function portraits(scene, { shaft, round, point }) {
         part,
         { shaft, round, point },
         p.cargo || p.frame.drop.cargo,
-        h + 0.119,
-        f + 0.025,
+        (h + model.otherHand.y) * 0.5 + 0.119,
+        (f + model.otherHand.z * b) * 0.5 + 0.025,
         Math.abs(p.load || p.frame.drop.load),
       )
     }
-    if (g.task === 'forage' && !step) {
+    if (g.task === 'forage' && !g.walk) {
       part(round, -0.41, 0.148, 0.36, 0.38, 0.26, 0.38, 0x71452a)
       part(shaft, -0.41, 0.242, 0.36, 0.368, 0.037, 0.368, 0xcc965c)
       for (let j = 0; j < 5; j++)
@@ -776,7 +906,7 @@ export function portraits(scene, { shaft, round, point }) {
         )
       if (g.right > 0.59) part(round, u, h + 0.023, f, 0.103, 0.119, 0.101, 0xd64623)
     }
-    if (!p.load && !resting && ['eat', 'drink', 'fetch'].includes(p.action) && !step) {
+    if (!p.load && !resting && ['eat', 'drink', 'fetch'].includes(p.action) && !g.walk) {
       if (p.action === 'eat') part(round, u, h + 0.045, f, 0.139, 0.161, 0.148, 0xe29d49)
       else {
         part(round, u, h + 0.043, f, 0.217, 0.19, 0.199, 0x89502d)

@@ -270,7 +270,7 @@ export function spotlight(hud, handle, next, displayBust, pin) {
       prediction = { actor, guess, prey: actor.hunting }
       for (const b of [yes, no]) b.setAttribute('aria-pressed', String(b === button))
     }
-  let years, release
+  let years, release, hour
   fact.onclose = () => {
     release?.()
     release = null
@@ -294,7 +294,7 @@ export function spotlight(hud, handle, next, displayBust, pin) {
         '发型、肤色和服装是艺术想象。',
         '머리 모양과 피부색, 옷은 상상해서 표현했어요.',
       )
-    release = displayBust(canvas, actor, years)
+    release = displayBust(canvas, actor, years, hour)
   }
   more.onclick = () =>
     openCard(
@@ -356,6 +356,7 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     }
     topic = key
     actor = p
+    hour = w.time
     years = age(w, p)
     portrait.querySelector('span').textContent = say('Portrait', 'Портрет', '肖像', '초상화')
     if (prediction?.actor !== p || (prediction.resolvedAt != null && prediction.resolvedAt !== w.time))

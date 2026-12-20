@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { actorModel } from './portrait.js'
+import { pose } from './motion.js'
+import { sleeping } from './staging.js'
 
 // Keep the island camera intact while the visitor turns a bust in neutral light.
-export function displayBust(canvas, p, years) {
+export function displayBust(canvas, p, years, hour) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)))
   const scene = new T.Scene(),
@@ -18,10 +20,20 @@ export function displayBust(canvas, p, years) {
   light(0xffe6c6, -2, 2, 2, 2.4)
   light(0xa6cde2, 2, 0, 1, 0.83)
   light(0xffc583, 1, 1, -1.7, 3.8)
-  camera.position.set(0, 1.64, 0.97)
-  camera.lookAt(0, 1.617, 0)
-  let yaw = 0.43,
-    start
+  camera.position.set(0, 1.65, 0.917)
+  camera.lookAt(0, 1.632, 0)
+  let yaw = 0.31,
+    start,
+    frame,
+    last = 0
+  const resting = sleeping(p)
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const origin = performance.now()
+  const perform = (now) => {
+    const seconds = (now - origin) / 1000
+    model.express(p, seconds, pose(p, hour, seconds, 0, resting))
+  }
+  perform(origin)
   const draw = () => {
     mesh.rotation.y = yaw
     renderer.render(scene, camera)
@@ -55,8 +67,26 @@ export function displayBust(canvas, p, years) {
       draw()
     }
   }
+  // The inspection light and short portrait loop have their own clock.
+  // Turning a portrait never advances the island's paused simulation.
+  function play(now) {
+    if (!document.hidden && now - last >= 1000 / 30) {
+      perform(now)
+      draw()
+      last = now
+    }
+    frame = requestAnimationFrame(play)
+  }
+  function motion() {
+    cancelAnimationFrame(frame)
+    if (!still.matches) frame = requestAnimationFrame(play)
+  }
+  still.addEventListener('change', motion)
+  motion()
   resize()
   return () => {
+    still.removeEventListener('change', motion)
+    cancelAnimationFrame(frame)
     observer.disconnect()
     canvas.onpointerdown = canvas.onpointermove = canvas.onkeydown = null
     model.dispose()

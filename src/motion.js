@@ -1,12 +1,30 @@
 // Visual poses only. A goal can include a long walk to a site. Do not start
 // the repeated work gesture until the simulation records work at that site.
 export function pose(p, hour, seconds, step, resting) {
+  const rest = p.frame?.sleep ?? (resting ? 1 : 0)
+  const tired =
+    Math.max(
+      0,
+      Math.min(1, (42 - (p.energy ?? 90)) / 36),
+      p.ill ? 0.72 : 0,
+      p.wound > hour ? 0.54 : 0,
+    ) *
+    (1 - rest)
+  const fear = Math.max(p.fear || 0, p.action === 'flee' ? 0.82 : 0)
+  const walk = resting ? 0 : (p.strideSpeed ?? Math.abs(step))
+  const moving = walk > 0.001
   const working = p.work?.at === hour && p.work.action === p.action
-  const task = working && (!step || p.action === 'hunt' || p.action === 'butcher') ? p.action : ''
+  const task =
+    working && !resting && (!moving || p.action === 'hunt' || p.action === 'butcher')
+      ? p.action
+      : ''
   const phase = seconds * (2.65 + (p.id % 5) * 0.16) + p.id * 2.4
   const swing = 0.5 + 0.5 * Math.sin(phase)
   const reach = 1 - swing
-  const strike = reach ** 4
+  // Prepare gradually, accelerate into the water and recover more slowly.
+  const cycle = (phase / (2 * Math.PI) + 0.25) % 1
+  const peak = Math.min(cycle / 0.32, (1 - cycle) / 0.139, 1)
+  const strike = task === 'fish' ? 1 - peak * peak * (3 - 2 * peak) : reach ** 4
   let bend = 0,
     right = 0,
     left = 0,
@@ -33,17 +51,17 @@ export function pose(p, hour, seconds, step, resting) {
     bend = 0.28 * (1 - (frame?.phase || 0))
     right = left = 0.55
   } else if (task === 'fish') {
-    bend = 0.17 + 0.223 * strike
-    right = 1.45 - 0.85 * strike
+    bend = 0.142 + 0.218 * strike + 0.027 * swing
+    right = 1.39 + 0.093 * swing - 0.85 * strike
     left = 0.81 + 0.32 * swing
-    spear = 1.98 + 0.57 * strike
+    spear = 2.05 + 0.53 * strike - 0.111 * swing
   } else if (task === 'wood' || task === 'butcher' || task === 'forage') {
     handsFree = true
     const gathering = task === 'forage'
     bend = (gathering ? 0.31 : 0.42) + reach * 0.148
     right = 0.29 + (gathering ? 0.93 : 1.34) * swing
     left = gathering ? 1.05 - 0.71 * swing : 0.42
-  } else if (!resting && !step) {
+  } else if (!resting && !moving) {
     if (p.action === 'drink' || p.action === 'eat') {
       handsFree = true
       right = 1.1 + swing * 0.91
@@ -60,5 +78,42 @@ export function pose(p, hour, seconds, step, resting) {
     handsFree = true
   }
   const bob = resting ? 0 : 0.024 * Math.abs(step) + 0.013 * Math.sin(phase * 0.66) - bend
-  return { bend, bob, right, left, spear, handsFree, task }
+  const meal = !moving && (p.action === 'eat' || p.action === 'drink')
+  const chew = meal && p.action === 'eat' ? (0.5 + 0.5 * Math.sin(phase * 3)) * reach : 0
+  const focus =
+    ['forage', 'fish', 'hunt', 'wood', 'butcher'].includes(task) ||
+    (!moving && ['fire', 'invent', 'care', 'fetch'].includes(p.action))
+      ? 1
+      : 0
+  const friendly = !moving && !carrying && ['care', 'eat', 'home'].includes(p.action) ? 1 : 0
+  const strain = carrying
+    ? 0.55
+    : task === 'hunt'
+      ? (frame?.thrust ?? strike)
+      : task === 'fish'
+        ? strike
+        : ['wood', 'butcher'].includes(task)
+          ? reach
+          : 0
+  const pass = Math.cos(seconds * 6 + p.id) * walk
+  return {
+    bend,
+    bob,
+    right,
+    left,
+    spear,
+    handsFree,
+    task,
+    rest,
+    tired,
+    fear,
+    chew,
+    focus,
+    friendly,
+    strain,
+    swing,
+    meal,
+    walk,
+    pass,
+  }
 }
