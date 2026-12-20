@@ -294,6 +294,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
       400,
     )
     assert.equal((await http('/api/worlds', { ...config, nutrition: 'false' }, one.cookie)).status, 400)
+    assert.equal((await http('/api/worlds', { ...config, magic: 'false' }, one.cookie)).status, 400)
     const { id } = (await http('/api/worlds', config, one.cookie)).data
     assert.ok(id)
     const path = '/api/worlds/' + id
@@ -326,6 +327,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
       if (game.state !== 'running') break
     }
     assert.equal(game.state, 'finished')
+    assert.equal(game.config.magic, true)
     assert.equal(game.config.nutrition, true)
     assert.equal(game.config.calibration, 'combined')
     assert.equal(game.config.cycle,'full')
@@ -334,6 +336,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(game.series.at(-1).every(l=>l.crossBirths>=0 && l.visits>=0 && l.wolfHunger>=0 && l.wolfKm>=0 && l.revisits>=l.misses))
     assert.ok(game.series.at(-1).every(l=>l.cachedKcal>=0 && l.campMoves>=0))
     for (const lane of game.series.at(-1)) {
+      assert.ok(lane.pulses > 0 && lane.mineralStock + lane.pulses === 6 * 2400)
       assert.ok(lane.scouts>0 && lane.reunions<=lane.scouts && lane.resettled>=0)
       assert.ok(lane.plantKcal > 0 && lane.spentKcal > 0 && lane.patrols > 0)
       assert.ok(Number.isInteger(lane.storedKcal) && lane.food === undefined)
@@ -357,7 +360,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

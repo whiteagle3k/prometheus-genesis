@@ -41,6 +41,7 @@ export class Timeline {
           ...(world.packs ? { packs: true } : {}),
           ...(world.specialize ? { specialize: true } : {}),
           setup: world.setup,
+          ...(world.magic ? { magic: true } : {}),
           field: !!world.field,
           climate: !!world.climate,
           audit: world.audit,
@@ -63,6 +64,7 @@ export class Timeline {
     const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
+      if (world.magic) world.magic.seed = branchSeed ^ 0x2410ab71
       if (world.dynamics) world.dynamics.seed = branchSeed ^ 0x763ab5
       if (world.herds) world.herds.seed = branchSeed ^ 0x17472ea
       if (world.region) world.region.seed = branchSeed ^ 0x116c0ae

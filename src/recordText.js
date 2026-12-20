@@ -20,6 +20,8 @@ function term(s) {
 export function recordText(s, type) {
   if (language === 'en' || !s) return s
   let m
+  if ((type === 'mineral' || type === 'mineralLesson') && (m = /^(.+) · (.+)$/.exec(s)))
+    return m[1] + ' · ' + t(m[2])
   if(type==='migration' && (m=/^(.+) · seasonal move · ([0-9.]+) km$/.exec(s)))
     return t('{0} moved {1} km',m[1],m[2])
   if (type === 'camp' && (m = /^(.+) · at the hearth · (\d+) people$/.exec(s)))

@@ -1,3 +1,4 @@
+import { seedMinerals, proposeStudy, study, teachMineral } from './magic.js'
 import { accessStudy, patchChoice } from './access.js'
 import {relatives,meet} from './networks.js'
 import {budget} from './reserves.js'
@@ -68,6 +69,8 @@ export const actions = {
   forage: 'Gathering plants',
   home: 'Carrying supplies',
   fire: 'Tending the fire',
+  study: 'Testing a crystal',
+  kindle: 'Carrying a spark',
   fetch: 'Fetching water',
   explore: 'Exploring the island',
   invent: 'Trying a new technique',
@@ -195,6 +198,7 @@ export function create(
   seed = 731,
   size = 12,
   {
+    magic = false,
     innovation = false,
     packs = false,
     cycle = false,
@@ -222,6 +226,7 @@ export function create(
     audit = false,
   } = {},
 ) {
+  if (typeof magic !== 'boolean') throw Error('Invalid magic setting')
   if (founders !== 'base' && (size !== 15 || !['adults', 'families'].includes(founders)))
     throw Error('Founder comparisons use two groups of 15')
   if (!(Number.isFinite(mutation) && mutation >= 0 && mutation <= 1))
@@ -402,6 +407,8 @@ export function create(
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
   for (const p of w.people) act(w, p, w.people)
   w.predators = null
+  // Finish the common starting hour before introducing any experimental rules.
+  if (magic) seedMinerals(w)
   record(w)
   return w
 }
@@ -497,6 +504,7 @@ function social(w, p, alive) {
         p.skills[skill] = Math.min(other.skills[skill], p.skills[skill] + 0.012)
     }
     if (w.innovation) teach(w, p, other, log)
+    if (w.magic) teachMineral(w, p, other, log)
   }
   const subject =
     p.load < 0
@@ -655,7 +663,7 @@ function act(w, p, alive) {
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
   }
-  const visibility = night ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
+  const visibility = night && !(w.magic && p.lit > w.time) ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
   const prey =
     child || p.load || p.energy < 26 || p.wound > w.time
       ? null
@@ -798,6 +806,7 @@ function act(w, p, alive) {
         grove && !grove.seen ? 'Plant food · ' + plants[grove.kind].toLowerCase() : 'Remembers a foraging spot',
         grove || p.patch,
       ])
+    if (w.magic) proposeStudy(w, p, c, options, season(w) === 3)
     if (w.innovation && atHome && !night) propose(w, p, c, options)
     if (p.genes.empathy > 0.5 && rand(w) < 0.24) {
       const weak = near(p, alive, 6, (a) => !a.died && a.hp > 0 && a.hp < 78)
@@ -806,6 +815,7 @@ function act(w, p, alive) {
   }
   if (c.diet) prefer(c, options)
   const target = decide(w, p, options)
+  if (p.action === 'study') p.mineral = target.uid
   if(w.access?.people)p.recall=p.action==='forage'&&target.seen?target.uid:null
   if (p.action === 'invent') {
     tryIdea(w, p, c, target.idea, log)
@@ -846,6 +856,17 @@ function act(w, p, alive) {
       if (target === c) c.water--
       else if (!target.take(1)) break
       p.thirst = 0
+      break
+    case 'study':
+      study(w, p, target, log)
+      break
+    case 'kindle':
+      // A spark sustains live embers. A cold hearth still needs fuel.
+      if (p.ember > w.time && c.fire < 16 && (c.fire > 0 || tendFire(c, p))) {
+        c.fire += 5
+        p.ember = 0
+        w.magic.ignitions++
+      }
       break
     case 'fire':
       if (tendFire(c, p)) {
@@ -973,6 +994,8 @@ export function tick(w) {
     for (const site of w.coast.sites)
       site.available = Math.min(site.capacity, site.available + arrivals)
   }
+  if (w.magic && w.time % 24 >= 7 && w.time % 24 < 18)
+    for (const d of w.deposits) d.absorb(w.weather)
   wildlifeStep(w, day, patches, near, alive, log)
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
   for (const p of alive) {
@@ -1006,7 +1029,7 @@ export function tick(w) {
       p.ill--
       p.hp -= 0.57 * (1.2 - p.genes.immune)
     }
-    if (season(w) === 3 && c.fire <= 0 && w.time % 24 < 7) p.hp -= (p.body?.chill ?? 0.58) * zone.chill
+    if (season(w) === 3 && c.fire <= 0 && w.time % 24 < 7 && !(w.magic && p.warm > w.time)) p.hp -= (p.body?.chill ?? 0.58) * zone.chill
     // A missed water supply has a faster effect than a food deficit.
     if (p.thirst > 95) p.hp -= 1.9
     else if (p.hunger > 95) p.hp -= 0.32

@@ -94,6 +94,14 @@ export function choreograph(w, layout) {
       continue
     }
     if (p.action === 'infant') continue
+    if (p.action === 'study' && w.magic) {
+      const d = w.deposits.find(item => item.uid === p.mineral)
+      if (d && dist(p, d) < 0.1) {
+        const a = p.angle ?? 0
+        Object.assign(pos, { x: d.x - 1.12 * sin(a), z: d.z - 1.12 * cos(a), a })
+      }
+      continue
+    }
     const working = atWork(w, p)
     if (working && p.action === 'fish') {
       const pool = w.fish.find((a) => a.uid === p.work.uid)?.pool

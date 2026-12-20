@@ -39,6 +39,7 @@ function validate(data) {
       seed >= 0 &&
       seed <= 4294967295 &&
       typeof innovation === 'boolean' &&
+      (data.magic === undefined || typeof data.magic === 'boolean') &&
       (data.nutrition === undefined || typeof data.nutrition === 'boolean'),
   )
   check(
@@ -67,6 +68,7 @@ function validate(data) {
       mode,
       seed,
       innovation,
+      magic: data.magic !== false,
       yearDays:365,
       nutrition: data.nutrition !== false,
       ...(data.nutrition === false ? {} : { calibration: 'combined', cycle:'full', adaptation:'regional', connections:'wildlands' }),

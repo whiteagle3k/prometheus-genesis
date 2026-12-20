@@ -176,6 +176,14 @@ Energy spent (kcal)|Расход энергии (ккал)|消耗能量（千卡
 Living wolves|Живые волки|存活的狼|생존한 늑대
 Wolf patrols|Обходы территории|狼群巡逻次数|늑대 순찰 횟수
 Retreats from rival scent|Отступления от чужих меток|因对手气味而撤退|다른 무리의 냄새로 인한 후퇴
+Magic|Магия|魔法|마법
+Magic on|Магия включена|魔法已开启|마법 켜짐
+Magic off|Магия отключена|魔法已关闭|마법 꺼짐
+Crystals store sunlight. People can learn to release sparks, light and heat.|Кристаллы запасают солнечную энергию. Люди могут научиться получать из них искры, свет и тепло.|晶体储存太阳能。人们可以学会利用它产生火花、光和热。|결정은 햇빛을 저장합니다. 사람들은 결정에서 불꽃과 빛, 열을 얻는 법을 배울 수 있습니다.
+Crystal pulses|Разряды кристаллов|晶体放能次数|결정 방출 횟수
+People with crystal skills|Знатоки кристаллов|掌握晶体技能的人|결정 기술 보유자
+Mineral stock|Запас минерала|矿物储量|광물 매장량
+Turn off magic for historical comparisons.|Для сравнения с историческими данными отключите магию.|与历史数据比较时，请关闭魔法。|역사 자료와 비교할 때는 마법을 끄세요.
 Enable experimental inventions|Включить экспериментальные изобретения|启用实验性发明|실험적 발명 활성화
 All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.|Во всех мирах включены экспериментальная демография и отслеживание наследования. Для повтора сохраните зерно.|所有世界均采用实验人口模型和遗传追踪。保留种子即可重复模拟。|모든 세계에서 실험적 인구 모형과 유전 추적을 사용합니다. 반복하려면 시드를 기록하세요.
 Founding groups|Группы основателей|初始群体|초기 집단

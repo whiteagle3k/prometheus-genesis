@@ -1,3 +1,4 @@
+import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
 import * as T from 'three'
 import { appearance, physique } from './appearance.js'
@@ -380,6 +381,83 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   ctx.fillRect(0, 0, 96, 96)
   const texture = new T.CanvasTexture(sprite)
   smoke.material.map = dust.material.map = texture
+  const glint = mesh(
+    new T.PlaneGeometry(1, 1),
+    128,
+    new T.MeshBasicMaterial({
+      transparent: true,
+      depthWrite: false,
+      map: texture,
+      blending: T.AdditiveBlending,
+      opacity: 0.66,
+    }),
+  )
+  const crystal = mesh(
+    new T.OctahedronGeometry(0.5),
+    160,
+    new T.MeshPhongMaterial({
+      flatShading: true,
+      shininess: 42,
+      specular: 0xf4faff,
+    }),
+  )
+  function mineral(d, hour, clock, follow) {
+    const { x: u, z: v } = d
+    const h = height(u, v)
+    const active =
+      following === 'mineral:' + d.uid || (follow?.action === 'study' && follow.mineral === d.uid)
+    if (!active && obstructs(u, h + 0.6, v, 0.75)) return
+    const [sx, sy, visible] = project(u, h + 0.86, v)
+    if (!visible) return
+    clickable.push([sx, sy, 'mineral:' + d.uid])
+    const charge = d.charge / 1000
+    const color = colors[d.kind]
+    const pulse = d.pulse === hour ? 1 : 0
+    const size = d.available ? 0.64 + (0.36 * d.available) / d.capacity : 0.2
+    for (let j = 0; j < 7; j++) {
+      const a = j * 2.4 + d.uid
+      const r = j ? 0.27 + 0.062 * j : 0
+      const x = u + r * cos(a),
+        z = v + r * sin(a)
+      const y = height(x, z)
+      put(round, x, y + 0.04, z, 0.64, 0.43, 0.58, j % 2 ? 0x48495b : 0x353c4e, a)
+      const length = size * (j ? 0.72 + (j % 3) * 0.27 : 2.16)
+      put(
+        crystal,
+        x,
+        y + length * 0.39,
+        z,
+        0.54 * size,
+        length,
+        0.51 * size,
+        d.available ? color : 0x646472,
+        -a,
+        0,
+        j ? -0.44 : 0.09,
+      )
+      if (charge && j < 4) put(light, x, y + length * 0.54, z, 0.11, 0.25, 0.11, color)
+    }
+    if (!charge && !pulse) return
+    const radius = 1.1 + 1.8 * charge + 0.24 * sin(clock * 2 + d.uid) + pulse
+    put(glint, u, h + 0.96, v, radius, radius, 1, color, angle, -pitch)
+    if (distance > 68) return
+    for (let i = 0; i < 8 + pulse * 12; i++) {
+      const t = (clock * 0.31 + i * 0.393 + (d.uid % 7)) % 1
+      const a = i * 2.39 + clock * 0.72
+      const r = 0.38 + t * (0.66 + pulse)
+      const k = (0.036 + 0.052 * charge) * sin(t * PI)
+      put(
+        light,
+        u + cos(a) * r,
+        h + 0.43 + t * (1.9 + pulse),
+        v + sin(a) * r,
+        k,
+        k * 1.5,
+        k,
+        i % 3 ? color : 0xffffff,
+      )
+    }
+  }
   for (let i = 0; i < sites.length; i++) {
     const h = new T.Sprite(
       new T.SpriteMaterial({
@@ -469,9 +547,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         !to.hut &&
         !from.delivery &&
         !to.delivery &&
-        p.work?.at === posesAt &&
-        p.work.action === p.action &&
-        ['fish', 'wood', 'forage', 'butcher'].includes(p.action) &&
+        ((from.action === 'study' && from.a != null) ||
+          (p.work?.at === posesAt &&
+            p.work.action === p.action &&
+            ['fish', 'wood', 'forage', 'butcher'].includes(p.action))) &&
         !to.item
       ) {
         const leave = ease(t * 2.35 - 1.35)
@@ -661,6 +740,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           else base(m, u, 0.34 - f, h - 0.85, w, l, d, c, PI / 2 + tilt, roll)
         }
       : base
+    if (w.magic && distance < 45 && !resting) {
+      const power = p.ember > w.time ? 0 : p.lit > w.time ? 1 : p.warm > w.time ? 2 : -1
+      if (power >= 0) {
+        const color = colors[power]
+        const glowSize = (power === 1 ? 2.15 : 0.87) + 0.09 * sin(gesture * 4)
+        put(glint, x, y + k, z, glowSize, glowSize, 1, color, angle, -pitch)
+        base(light, 0.32, 1, 0.3, 0.1, 0.13, 0.1, color)
+      }
+    }
     if (resting && frame.sleep > 0.93 && distance < 38) {
       base(round, 0, 0.383, 0.18, 0.695, 0.443, 1.37, p.id % 2 ? 0x98603c : 0x694331)
       base(round, 0, 0.392, -0.256, 0.687, 0.41, 0.243, 0xcfab81)
@@ -924,6 +1012,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   let manualZoom = false
   function focus(p, follow = false) {
     manualZoom = false
+    if (p.type === 'mineral') {
+      autoAngle = false
+      tx = p.x
+      tz = p.z
+      following = 'mineral:' + p.uid
+      zoom = camera.aspect < 0.93 ? 11 : 7
+      aimPitch = 0.39
+      return
+    }
     autoAngle = follow && p.type !== 'animal'
     tx = p.x
     tz = p.z
@@ -1092,16 +1189,21 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const a = 1 - Math.exp(-dt * 10.5),
       follow =
         typeof following === 'string'
-          ? following.startsWith('camp:')
-            ? null
-            : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
+          ? following.startsWith('mineral:')
+            ? w.deposits?.find((d) => 'mineral:' + d.uid === following)
+            : following.startsWith('camp:')
+              ? null
+              : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
           : w.people[following]
     let framing = zoom,
       chaseWidth = 0
     quarry = null
     chaseLane = null
     wet = !!w.weather
-    if (follow) {
+    if (follow?.type === 'mineral') {
+      tx = follow.x
+      tz = follow.z
+    } else if (follow) {
       ;[tx, tz] = position(follow, t)
       const spot = follow.type === 'animal' ? poses.wild.get(follow.uid) : poses.get(follow.id)
       const other = spot?.quarry || spot?.threat || spot?.other
@@ -1142,7 +1244,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
       if (autoAngle && spot) {
         let dir
-        if (spot.delivery) {
+        if (follow.action === 'study' && spot.a != null) {
+          aimPitch = 0.39
+          dir = spot.a + 1.24
+        } else if (spot.delivery) {
           dir = 1.3
           aimPitch = 0.55
         } else if (follow.load) {
@@ -1164,6 +1269,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           dir = 0.08
         }
         if (dir != null) aimAngle += Math.atan2(sin(dir - aimAngle), cos(dir - aimAngle))
+      }
+      if (follow.action === 'study' && spot?.a != null) {
+        tx += 0.55 * sin(spot.a)
+        tz += 0.55 * cos(spot.a)
       }
       if (follow.action === 'fish' && spot?.a != null) {
         tx += 0.75 * sin(spot.a)
@@ -1244,6 +1353,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     clickable.length = 0
     ring.visible = false
     ring.scale.setScalar(1)
+    if (w.magic) for (const d of w.deposits) mineral(d, w.time, clock, follow)
     fire.start()
     for (const halo of halos) halo.visible = false
     for (const [i, p] of camps.entries()) {

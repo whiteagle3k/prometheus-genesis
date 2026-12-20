@@ -130,7 +130,7 @@ async function datasets() {
 function methods() {
   return `<article><div class="kicker">Model notes / ${release}</div><h1>Inside a run</h1>
  <p>Every hour each living person weighs options such as collecting water, resting or hunting. Decisions use local observations and changing needs. There is no language model in the loop.</p>
- <h2>Repeat an experiment</h2><ol><li>In <a href="#new">New world</a>, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.</li><li>Run five years. A year is 365 days of 24 hourly decisions. Export the census and the checkpoint.</li><li>Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.</li></ol>
+ <h2>Repeat an experiment</h2><p>Turn off magic for historical comparisons.</p><ol><li>In <a href="#new">New world</a>, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.</li><li>Run five years. A year is 365 days of 24 hourly decisions. Export the census and the checkpoint.</li><li>Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.</li></ol>
  <h2>What is controlled?</h2><p>Server worlds use matched weather, experimental demography and inheritance tracking. Inventions are optional. A bot picks founding groups once. Both sides simulate independently on the same terrain with the same weather sequence. Their later decisions can consume different random draws.</p>
  <p>Twenty-six trait scores summarize inherited variation. They are abstract model values. Group membership, ancestry and learned behavior are different quantities. Survival in a run cannot establish what happened in prehistory.</p>
  <div class="notes">${resources()}</div></article>`
@@ -181,6 +181,8 @@ function editor(match) {
  ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years' }, 5)}
  <label>Seed<input name="seed" required type="number" min="0" max="4294967295" value="${seed}"></label>
  ${select('count', 'Founding camps', { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, 6)}</div>
+ <label class="check"><input name="magic" type="checkbox" checked> Magic</label>
+ <small>Crystals store sunlight. People can learn to release sparks, light and heat.</small>
  <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
@@ -234,6 +236,9 @@ function dashboard(items) {
  ${items.length ? '<p>Runs continue on the server while you are away. Keep up to 12 worlds and run three at once.</p>' : '<section class="empty"><img src="/island.svg" alt=""><h3>Your first island awaits.</h3><p>Start a solo study or prepare a fair match against a bot.</p></section>'}`
 }
 const metrics = {
+  pulses: 'Crystal pulses',
+  practitioners: 'People with crystal skills',
+  mineralStock: 'Mineral stock',
   population: 'Population',
   camps: 'Occupied camps',
   births: 'Births',
@@ -318,7 +323,7 @@ function result(g) {
      : '<h3>Preparing the first season…</h3><p>Each sample covers a quarter of a year.</p>'
  }
  </div><aside class="sheet">
- <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>${c.magic ? 'Magic on' : 'Magic off'}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
@@ -442,6 +447,7 @@ root.addEventListener('submit', async (e) => {
         geo,
         supply,
         innovation: !!innovation,
+        magic: !!values.magic,
         nutrition: !!values.nutrition,
         camps: camps(form),
       })

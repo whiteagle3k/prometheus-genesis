@@ -108,7 +108,7 @@ export function builder(start, undo, lab, race) {
   el.id = 'wizard'
   el.setAttribute('aria-labelledby', 'stepTitle')
   const q = (s) => el.querySelector(s)
-  let setup, seed, rules, page, fresh, challenge
+  let setup, seed, rules, page, fresh, challenge, magic = true
   let active, zoom, atlas, region, canUndo, message
   const labels = ['World', 'Camps', 'Launch']
   const earth = () => setup.geo === 'earth'
@@ -195,6 +195,8 @@ export function builder(start, undo, lab, race) {
     if (page === 0)
       return (
         `<div class="picks modes"><button data-step="island" aria-pressed="${!earth()}">Island</button><button data-step="earth" aria-pressed="${earth()}">Earth</button><button data-step="random" title="Start a random world immediately">⚄ Random</button></div>` +
+        `<label class="magicSwitch"><input type="checkbox" role="switch" id="magic" ${magic ? 'checked' : ''}>
+          <span><b>Magic</b><small>Crystals store sunlight. People can learn to release sparks, light and heat.</small></span></label>` +
         (earth()
           ? location()
           : '<h3>Geography</h3>' +
@@ -313,6 +315,7 @@ export function builder(start, undo, lab, race) {
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
+      tr(magic ? 'Magic on' : 'Magic off') + ' · ' +
       title() +
       ' · ' +
       tr(zones[setup.zone].name) +
@@ -403,6 +406,10 @@ export function builder(start, undo, lab, race) {
   el.onchange = (e) => {
     const t = e.target
     if (t.matches('[data-language]')) return
+    if (t.id === 'magic') {
+      magic = t.checked
+      return
+    }
     if (t.id === 'locations') {
       const [, lat, lon] = presets[+t.value]
       return chooseRegion({ lat, lon, km: region.km })
@@ -430,7 +437,7 @@ export function builder(start, undo, lab, race) {
     render()
   }
   function startFate() {
-    if (start(validateSetup(defaultSetup()), 6648, 'combined', false, true, true) !== false) el.close()
+    if (start(validateSetup(defaultSetup()), 6648, 'combined', false, true, true, magic) !== false) el.close()
   }
   el.onclick = (e) => {
     const b = e.target.closest('button')
@@ -466,7 +473,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'wildlands', true)
+      start(randomSetup(id), id, 'wildlands', true, false, false, magic)
       el.close()
       return
     }
@@ -522,7 +529,7 @@ export function builder(start, undo, lab, race) {
     )
       return
     else if (action === 'quick' || (action === 'next' && page === 2)) {
-      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick') === false)
+      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick', magic) === false)
         return
       el.close()
       return
@@ -556,6 +563,7 @@ export function builder(start, undo, lab, race) {
       zoom = 1
       atlas = true
       fresh = first
+      magic = first || !!w.magic
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin

@@ -1,3 +1,4 @@
+import { effects } from './magic.js'
 import { atBed, atWork, sleeping } from './staging.js'
 import { stageLabel, deliveryLabel } from './storyline.js'
 import { language, translate as tr } from './i18n.js'
@@ -13,7 +14,9 @@ export function subjects(w) {
   for (const p of w.people) {
     if (p.died) continue
     const site =
-      p.work?.at === w.time && p.work.action === p.action && (p.action !== 'hunt' || p.hunting != null)
+      p.work?.at === w.time &&
+      p.work.action === p.action &&
+      (p.action !== 'hunt' || p.hunting != null)
     const rank = site ? priorities.indexOf(p.action) : -1
     groups[
       rank >= 0
@@ -39,6 +42,13 @@ const say = (en, ru, zh, ko) => ({ en, ru, zh, ko })[language]
 // Each card also carries a printable reference for offline and sandbox viewers.
 const museum = 'https://humanorigins.si.edu/'
 const facts = {
+  magic: [
+    'These minerals are fictional. Each pulse spends one shard and part of the stored sunlight. A person may learn the method, teach a neighbour or get burned trying.',
+    'Эти минералы вымышлены. При каждом разряде расходуется один осколок и часть накопленной солнечной энергии. Можно освоить приём, передать его соседу или обжечься во время опыта.',
+    '这些矿物是虚构的。每次放能都消耗一片碎晶和部分储存的太阳能。人们可以掌握方法、教给邻居，也可能在尝试时被烫伤。',
+    '이 광물은 가상입니다. 방출할 때마다 조각 하나와 저장된 태양 에너지 일부를 씁니다. 방법을 배워 이웃에게 가르치거나 실험 중에 화상을 입을 수도 있습니다.',
+    'EvoSim · Magic',
+  ],
   sapiens: [
     'Look at the forehead. Skhūl V, an early Homo sapiens, had a high forehead and a rounded skull, with strong brow ridges.',
     'Посмотри на лоб. У раннего сапиенса Схул V высокий лоб и округлый череп сочетаются с заметными надбровными дугами.',
@@ -113,6 +123,10 @@ const facts = {
   ],
 }
 export function moment(w, p) {
+  if (w.magic && (p.action === 'study' || p.action === 'kindle')) {
+    const source = w.deposits.find((d) => d.lastUser === p.id && d.pulse === w.time)
+    return ['magic', source ? tr(effects[source.kind]) : tr(actions[p.action])]
+  }
   const memory = p.memory?.filter((e) => e.at === w.time) ?? []
   if (memory.some((e) => e.text.startsWith('Successful hunt · ')))
     return [
@@ -299,7 +313,9 @@ export function spotlight(hud, handle, next, displayBust, pin) {
   more.onclick = () =>
     openCard(
       facts[topic],
-      say('What survived?', 'Что сохранилось?', '留下了什么？', '무엇이 남았을까요?'),
+      topic === 'magic'
+        ? tr('Magic')
+        : say('What survived?', 'Что сохранилось?', '留下了什么？', '무엇이 남았을까요?'),
     )
   function openCard(source, title) {
     fact.querySelector('h2').textContent = title
@@ -307,7 +323,7 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     const cite = fact.querySelector('cite')
     cite.textContent = source[4]
     // The hosted frame is sandboxed. Keep its references readable as text.
-    if (window.self === window.top) {
+    if (source[5] && window.self === window.top) {
       const link = document.createElement('a')
       link.href = source[5]
       link.target = '_blank'
@@ -359,7 +375,10 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     hour = w.time
     years = age(w, p)
     portrait.querySelector('span').textContent = say('Portrait', 'Портрет', '肖像', '초상화')
-    if (prediction?.actor !== p || (prediction.resolvedAt != null && prediction.resolvedAt !== w.time))
+    if (
+      prediction?.actor !== p ||
+      (prediction.resolvedAt != null && prediction.resolvedAt !== w.time)
+    )
       prediction = null
     if (prediction && (!stage || (stage === 'guess' && prediction.prey !== p.hunting))) {
       interrupted = { actor: p, at: w.time, switched: stage === 'guess' }
@@ -384,7 +403,8 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     no.textContent = say('Escape', 'Сбежит', '逃走', '도망간다')
     yes.setAttribute('aria-pressed', String(prediction?.guess === 'caught'))
     no.setAttribute('aria-pressed', String(prediction?.guess === 'escaped'))
-    more.querySelector('span').textContent = say('Real finds', 'Находки', '考古发现', '실제 유물')
+    more.querySelector('span').textContent =
+      topic === 'magic' ? tr('Magic') : say('Real finds', 'Находки', '考古发现', '실제 유물')
     another.title = tr('Next person')
     another.setAttribute('aria-label', another.title)
   }

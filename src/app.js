@@ -1,3 +1,4 @@
+import { effects, colors } from './magic.js'
 import { hungerKcal, totalKcal } from './nutrition.js'
 import { campDiet, kcal } from './nutritionPanel.js'
 import { huntingKey } from './dynamics.js'
@@ -53,6 +54,7 @@ function region() {
 }
 let pauseOnAttack = false,
   pauseOnPredator = false
+let mineralIndex = 0
 let ecoTab = 0,
   animalId = null,
   kind = 0
@@ -70,13 +72,14 @@ const speeds = [0.25, 1, 5, 25, 100, 1000]
 let movementLimit = 12,
   bookTab = 0,
   campTab = 0
-const newWorld = (seed, preset, setup = null) => {
+const newWorld = (seed, preset, setup = null, magic = false) => {
   const connections = ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
   const kind = connections ? 'regional' : preset
   return Timeline.fresh(
     create(seed, 12, {
       audit: true,
       connections,
+      magic,
       setup,
       field: kind === 'trial',
       trace: true,
@@ -109,7 +112,8 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = newWorld(6648, 'combined'),
+const launch = new URLSearchParams(location.search).get('launch')
+let timeline = newWorld(6648, 'combined', null, launch === 'watch'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -359,6 +363,13 @@ function track() {
       details.describe(tr(species[kind].name) + (state ? ' #' + animalId : ''), state || '#' + animalId)
       return
     }
+  } else if (target === 'magic') {
+    const d = w.deposits?.[mineralIndex]
+    if (d) {
+      v.track('mineral:' + d.uid)
+      details.describe(tr(effects[d.kind]), tr('Charge') + ' · ' + Math.floor(d.charge / 10) + '%')
+      return
+    }
   } else if (w.tribes[tribe]) {
     const c = w.tribes[tribe]
     v.track('camp:' + tribe)
@@ -453,9 +464,9 @@ function stopAtClue() {
   return true
 }
 const wizard = builder(
-  (setup, seed, rules, random = false, challenge = false, quick = false) => {
+  (setup, seed, rules, random = false, challenge = false, quick = false, magic = true) => {
     if (random) beforeRandom = timeline
-    const next = newWorld(seed, rules, setup)
+    const next = newWorld(seed, rules, setup, magic)
     if (challenge) {
       try {
         beginGame(next, crypto.randomUUID(), localStorage)
@@ -652,6 +663,27 @@ function watchWild(who, searching = false) {
 }
 function watchActivity() {
   if (!watching) return false
+  if (watching.kind === 'pulse') {
+    const d = w.deposits.find(d => d.pulse === w.time)
+    if (!d && w.time < watching.until) return false
+    watching = null
+    acc = 0
+    v.before(w)
+    if (d) {
+      const actor = w.people[d.lastUser]
+      if (actor && !actor.died) followActor(actor)
+      else inspectMineral(w.deposits.indexOf(d))
+      changeSpeed(0.25)
+      $('#notice').classList.remove('show')
+      save(0)
+    } else {
+      paused = true
+      speed = 1
+      controls()
+      note(tr('No crystal pulse in seven days'))
+    }
+    return true
+  }
   if (watching.kind === 'visit') {
     // Plans are made at midnight. Follow the actual walk once the visitor is awake.
     const visitor = w.people.find(
@@ -934,9 +966,18 @@ function observeAnimal(animal, k) {
   } else release()
   openPanel('animal')
 }
+function inspectMineral(i) {
+  const d = w.deposits?.[i]
+  if (!d) return
+  mineralIndex = i
+  target = 'magic'
+  v.focus(d, true)
+  openPanel('magic')
+}
 function select(id) {
   job = null
   if (typeof id === 'string') {
+    if (id.startsWith('mineral:')) return inspectMineral(w.deposits.findIndex(d => 'mineral:' + d.uid === id))
     const animal = w.animals.find((b) => !b.dead && 'wild:' + b.uid === id)
     if (animal) observeAnimal(animal, animal.kind)
     return
@@ -1194,6 +1235,12 @@ function person() {
         line(tr('Strength for hunting'), Math.round(100 * thrust(w, p)) + ' / 100') +
         line(tr('Base food demand'), tr('{0}% of reference', (100 * p.body.demand).toFixed(0)))
       : '') +
+    (w.magic ? effects.map((effect, k) => {
+      const until = [p.ember, p.lit, p.warm][k]
+      return p.methods?.includes(k) || until > w.time
+        ? line(tr(effect), (p.methods?.includes(k) ? '✓ ' : '') + (until > w.time ? tr('{0} h', until - w.time) : ''))
+        : ''
+    }).join('') : '') +
     sub(tr('Skills')) +
     Object.entries({ spear: tr('Spear hunting'), fire: tr('Fire making'), gather: tr('Foraging') })
       .map(([k, v]) => line(tr(v), Math.round(p.skills[k] * 100) + '%'))
@@ -1207,6 +1254,36 @@ function person() {
       'wide',
     )
   )
+}
+function mineralPanel() {
+  const d = w.deposits?.[mineralIndex]
+  if (!d) return empty()
+  const labels = ['A spark feeds embers for five extra hours. A cold hearth still needs wood.',
+    'Light gives the carrier daytime sight at night for nine hours.',
+    'Water releases twelve hours of warmth against winter cold. The carrier grows thirstier.']
+  const carriers = w.people.filter(p => !p.died && p.methods?.includes(d.kind))
+  const testers = w.people.filter(p => !p.died && p.action === 'study' && p.mineral === d.uid)
+  return '<div class="mineralList">' + w.deposits.map((s, j) =>
+    `<button data-a="mineral:${j}" aria-pressed="${j === mineralIndex}" title="${tr(effects[s.kind])}" style="--ore:#${colors[s.kind].toString(16)}">◆ ${j+1}</button>`
+  ).join('') + '</div>' +
+    (w.deposits.some(s => s.available) ? btn('watchPulse', tr('Watch the next pulse'), tr('Watch the next pulse') + ' →', 'wide mineralLink') : '') +
+    sub(tr(effects[d.kind])) + para(tr(labels[d.kind])) +
+    gauge(tr('Charge'), d.charge / 10, '#' + colors[d.kind].toString(16)) +
+    line(tr('Mineral stock'), d.available + ' / ' + d.capacity) +
+    line(tr('Last pulse'), d.pulse == null ? '—' : date(d.pulse) + ' · ' + hour(d.pulse)) +
+    (w.people[d.lastUser] ? personRow(w.people[d.lastUser], tr(effects[d.kind])) : '') +
+    para(tr('Each pulse costs one shard and 36% charge. Sunlight restores charge. Rain slows it down.')) +
+    (testers.length ? sub(tr('Testing a crystal')) + testers.map(p => personRow(p)).join('') : '') +
+    sub(tr('Across the island')) +
+    pack([[tr('Crystal pulses'), w.magic.pulses], [tr('Lessons'), w.magic.lessons], [tr('Burns'), w.magic.burns]]) +
+    line(tr('Sparks used at hearths'), w.magic.ignitions) +
+    sub(tr('People with crystal skills') + ' · ' + carriers.length) +
+    carriers.map(p => personRow(p)).join('')
+}
+function mineralLink(c) {
+  if (!w.magic || !w.deposits.length) return ''
+  const index = c ? w.deposits.reduce((best,d,i) => dist(c,d)<dist(c,w.deposits[best]) ? i : best, 0) : 0
+  return btn('mineral:' + index, tr('Magic'), '✦ ' + tr('Explore crystals'), 'wide mineralLink')
 }
 function culture(members) {
   const usage = new Map()
@@ -1264,6 +1341,7 @@ function tribeView() {
     line(tr('Members born elsewhere'), members.filter((p) => p.birthCamp !== tribe).length) +
     line(tr('Hearth'), c.fire > 0 ? tr('Burning') : tr('Out')) +
     line(tr('Firewood'), c.wood) +
+    mineralLink(c) +
     line(tr('Living generations'), new Set(members.map((p) => p.generation)).size) +
     line(tr('Potential pairs in camp'), family.pairs) +
     line(
@@ -1408,7 +1486,6 @@ function population() {
     btn('ecology', tr('Resources and wildlife'), tr('Resources and wildlife'), 'wide')
   )
 }
-const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
@@ -1578,6 +1655,7 @@ function saves() {
       tr('Climate'),
       tr(zoneFor(w).name) + (w.setup?.region ? '' : ' · ' + zoneFor(w).latitude),
     ) +
+    line(tr('Magic'), tr(w.magic ? 'Magic on' : 'Magic off')) +
     line(tr('Resource abundance'), tr(supplies[w.setup?.supply ?? 'normal'][0])) +
     sub(tr('Matched experiments')) +
     line(tr('Current rules'), experiment(w)) +
@@ -1753,6 +1831,7 @@ function refresh() {
   const title = {
     evolution: tr('Evolution'),
     lab: tr('Field lab'),
+    magic: tr('Magic'),
     ecology: tr('Ecosystem'),
     animal: tr('Wildlife'),
     camp: w.tribes[tribe]?.name || tr('Camp'),
@@ -1778,7 +1857,8 @@ function refresh() {
         training: !!lab,
       }),
     lab: () => lesson(timeline.latest, lab, { btn, line, para, date, hour, sub }),
-    ecology: () => eco.overview(ecoTab),
+    magic: mineralPanel,
+    ecology: () => mineralLink() + eco.overview(ecoTab),
     animal: () => eco.detail(kind, animalId),
     camp: tribeView,
     people: population,
@@ -1833,7 +1913,7 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
-  if (['wild', 'move', 'visit'].includes(watching?.kind) && !['plus', 'minus', 'north'].includes(a)) {
+  if (['wild', 'move', 'visit', 'pulse'].includes(watching?.kind) && !['plus', 'minus', 'north'].includes(a)) {
     watching = null
     paused = true
     speed = 1
@@ -2037,6 +2117,15 @@ function action(a, yes = false) {
       panel.scrollTop = 0
       refresh()
       break
+    case 'watchPulse':
+      if (w.magic && w.deposits.some(d => d.available)) {
+        release()
+        openPanel('')
+        changeSpeed(300)
+        watching = {kind: 'pulse', until: w.time + 7 * DAY}
+        note(tr('Looking for a pulse · up to seven days'))
+      }
+      break
     case 'watchVisit':
     case 'watchMove':
       if(a==='watchVisit'?w.links?.visits:w.region?.mobile){
@@ -2067,6 +2156,9 @@ function action(a, yes = false) {
       if (a) observeAnimal(a, a.kind)
       break
     }
+    case 'mineral':
+      inspectMineral(i)
+      break
     case 'ecology':
       ecoTab = w.nutrition ? 3 : 0
       openPanel(mode === 'ecology' ? '' : 'ecology')
@@ -2243,6 +2335,7 @@ function action(a, yes = false) {
           Number.isFinite(i) ? i : Math.floor(Math.random() * 999999),
           k,
           k === 'reset' ? null : w.setup,
+          !!w.magic,
         )
       else {
         const stored = read(i)

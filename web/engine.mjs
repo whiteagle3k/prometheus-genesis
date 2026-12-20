@@ -14,6 +14,8 @@ function launch(config, rival) {
   const bands = rival ? strategy(mode) : camps.map(({ kind, size }) => ({ kind, size }))
   return create(seed, 12, {
     climate: true,
+    // Legacy queued worlds have no flag and keep their original physics.
+    magic: config.magic === true,
     demography: true,
     specialize: config.specialize !== false,
     nutrition: config.nutrition === true,
@@ -39,6 +41,11 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.magic ? {
+      pulses: w.magic.pulses,
+      practitioners: alive.filter(p => p.methods?.length).length,
+      mineralStock: w.deposits.reduce((n, d) => n + d.available, 0),
+    } : {}),
     ...(w.dynamics ? {
       scouts:w.dynamics.events.scouts, reunions:w.dynamics.events.rejoined,
       resettled:w.dynamics.events.relocated.reduce((s,n)=>s+n,0),

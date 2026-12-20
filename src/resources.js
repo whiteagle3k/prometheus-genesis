@@ -111,6 +111,24 @@ export class Deadwood extends Resource {
     this.replenish(w.weather ? 0.17 : 0.09)
   }
 }
+// A pulse takes both a chip of rock and stored sunlight. Only light renews.
+export class Deposit extends Resource {
+  constructor(w, pos, kind) {
+    super(w, 'mineral', pos, 2400)
+    this.kind = kind
+    this.charge = 500
+    this.pulse = null
+  }
+  absorb(rain) {
+    if (this.available) this.charge = Math.min(1000, this.charge + (rain ? 5 : 24))
+  }
+  release(time, method) {
+    if (method !== [2, 0, 1][this.kind] || this.charge < 360 || !this.take(1)) return false
+    this.charge = this.available ? this.charge - 360 : 0
+    this.pulse = time
+    return true
+  }
+}
 export class Carcass extends Resource {
   constructor(w, animal, amount, origin = 'human') {
     super(w, 'carcass', animal, amount)
@@ -413,6 +431,7 @@ export function hydrate(w) {
     for (const [key, Type] of Object.entries(collections))
       for (const item of w[key]) Object.setPrototypeOf(item, Type.prototype)
   }
+  if (w.magic) for (const d of w.deposits) Object.setPrototypeOf(d, Deposit.prototype)
   restored.add(w)
   return w
 }

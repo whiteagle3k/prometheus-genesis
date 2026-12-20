@@ -67,7 +67,7 @@ export function pose(p, hour, seconds, step, resting) {
       handsFree = true
       right = 1.1 + swing * 0.91
       bend = 0.04 * swing
-    } else if (['fire', 'care', 'invent', 'fetch'].includes(p.action)) {
+    } else if (['fire', 'care', 'invent', 'fetch', 'study', 'kindle'].includes(p.action)) {
       handsFree = true
       bend = 0.16 + 0.1 * reach
       right = 0.62 + swing * 0.62
@@ -85,7 +85,7 @@ export function pose(p, hour, seconds, step, resting) {
   const chew = meal && p.action === 'eat' ? (0.5 + 0.5 * Math.sin(phase * 3)) * reach : 0
   const focus =
     ['forage', 'fish', 'hunt', 'wood', 'butcher'].includes(task) ||
-    (!moving && ['fire', 'invent', 'care', 'fetch'].includes(p.action))
+    (!moving && ['fire', 'invent', 'care', 'fetch', 'study', 'kindle'].includes(p.action))
       ? 1
       : 0
   const friendly = !moving && !carrying && ['care', 'eat', 'home'].includes(p.action) ? 1 : 0
