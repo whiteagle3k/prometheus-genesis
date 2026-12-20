@@ -81,6 +81,13 @@ export function edibleKg(w, a) {
       age < yearHours(w)
         ? 8 + (59 * age) / yearHours(w)
         : 67 + (mature[0] - 67) * clamp((age - yearHours(w)) / (a.maturity - yearHours(w)))
+  // Sensitivity study only. Approximate age-class means as growth knots.
+  if (a.kind === 1 && ['growth', 'provision'].includes(w.links?.mode)) {
+    const years = clamp(age / yearHours(w), 0, 3)
+    const knots = a.sex ? [1.5, 30.45, 60.63, 79.17] : [1.5, 27.24, 49.4, 81.28]
+    const i = Math.min(2, Math.floor(years))
+    kg = knots[i] + (years - i) * (knots[i + 1] - knots[i])
+  }
   kg *= a.body
   return kg * (kg > 65 ? 0.65 : kg >= 20 ? 0.75 : 0.9)
 }

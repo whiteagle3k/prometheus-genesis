@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { csv, repeat } from '../src/study.js'
 import assert from 'node:assert/strict'
@@ -42,10 +43,8 @@ try {
     const ready = page.waitForEvent('download')
     await q('[data-fork=' + k + ']').click()
     const file = await ready
-    const chunks = []
     assert.ok(file.suggestedFilename().endsWith('-1152h-5.' + k))
-    for await (const chunk of await file.createReadStream()) chunks.push(chunk)
-    files[k] = Buffer.concat(chunks).toString()
+    files[k] = await readFile(await file.path(), 'utf8')
   }
   const record = JSON.parse(files.json)
   assert.equal(csv(repeat(record)), files.csv)
@@ -74,7 +73,7 @@ try {
   await q('[data-size="0"]').fill('10')
   await next()
   await q('#worldSeed').fill('7802')
-  assert.equal(await q('#ruleSet').inputValue(), 'regional')
+  assert.equal(await q('#ruleSet').inputValue(), 'linked')
   await q('#ruleSet').selectOption('combined')
   await next()
   await act('pause')

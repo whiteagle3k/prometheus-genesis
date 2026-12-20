@@ -2,6 +2,7 @@ import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
 
 import { fieldMeatKcal, wolfMean } from './calibration.js'
+import {canEat,consume} from './reserves.js'
 import { meatKcal } from './nutrition.js'
 import { rangeMove, rememberKill, wolfHours, wolfDailyKcal } from './territory.js'
 import { edible, yieldOf, quarry } from './foodWeb.js'
@@ -342,7 +343,18 @@ export function huntTogether(w, a, party, near, Carcass, people) {
     return
   }
   const nearby = group.filter((b) => !b.dead && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b))
-  const hungry = nearby.some((b) => b.fedUntil <= w.time)
+  const hungry = w.links?.wolves
+    ? nearby.some(b=>canEat(b)&&b.fedUntil<=w.time+6)
+    : nearby.some((b) => b.fedUntil <= w.time)
+  // Stay at a large kill while it can sustain the group. Other scavengers
+  // can still remove portions and the ordinary spoilage clock keeps running.
+  if (w.links?.wolves) {
+    const kill=near(a,w.carcasses,4,c=>c.available&&c.expires>w.time&&clearPath(a,c))
+    if(kill){
+      if(move(a,kill,a.pace))feedPack(w,nearby.filter(b=>dist(b,kill)<5&&clearPath(b,kill)),kill)
+      return
+    }
+  }
   if (hungry) {
     const remains = near(
       a,
@@ -411,10 +423,14 @@ export function feedPack(w, present, meat) {
   let served = 0
   for (let turn = 0; turn < (w.nutrition ? 10 : 4) && meat.available; turn++) {
     for (const a of eaters) {
-      if (a.dead || a.fedUntil > w.time + 3 * DAY || !meat.available) continue
+      if (a.dead || !meat.available || (w.links?.wolves ? !canEat(a) : a.fedUntil > w.time + 3 * DAY)) continue
+      // Sensitivity study. When food is scarce, attending adults feed first.
+      if (w.links?.mode === 'provision' && w.time-a.born < yearHours(w) &&
+          eaters.some(b=>!b.dead && w.time-b.born>=yearHours(w) && b.condition<0.6 && canEat(b)))continue
       const n = takeMeat(w, meat, 1, 'wolf')
       if (turn === 0) served++
-      a.fedUntil = Math.max(a.fedUntil, w.time) + wolfHours(w, a) * n
+      if(w.links?.wolves)consume(w,a,n)
+      else a.fedUntil = Math.max(a.fedUntil, w.time) + wolfHours(w, a) * n
     }
   }
   return served

@@ -1,3 +1,5 @@
+import {relatives,meet} from './networks.js'
+import {budget} from './reserves.js'
 import { regionalRules, weatherCaches, preserve, gatherNeed, scout } from './seasons.js'
 import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } from './annual.js'
 import { fieldData, cropYear } from './calibration.js'
@@ -180,6 +182,7 @@ function birth(w, tribe, mother, father, years = 0) {
       remember(w, a, 'New child · ' + name, 0.8)
     }
     log(w, p, mother.name + ' and ' + father.name + ' · welcomed ' + name, 'birth')
+    if(w.links&&mother.birthCamp!==father.birthCamp)w.links.crossBirths++
     w.counts.births++
     w.tribes[tribe].lastBirth = w.time
   }
@@ -193,6 +196,7 @@ export function create(
     packs = false,
     cycle = false,
     adaptation = false,
+    connections = false,
     yearDays = cycle ? 365 : 48,
     calibration = cycle ? 'combined' : false,
     nutrition = !!calibration,
@@ -248,7 +252,9 @@ export function create(
   if (cycle && (!['calendar','winter','hunt','haul','packs','full'].includes(cycle) || calibration !== 'combined'))
     throw Error('Invalid annual scenario')
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
+  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision'].includes(connections))) throw Error('Invalid connections scenario')
   const w = {
+    ...(connections ? {links:{mode:connections,visits:connections!=='packs',wolves:connections==='visits'?null:budget(),trips:0,settled:0,crossBirths:0}} : {}),
     ...(adaptation ? {region:regionalRules(adaptation,layout,seed)} : {}),
     ...(yearDays===365 ? {yearDays} : {}),
     ...(cycle ? {cycle, fieldwork:annualStudy(cycle)} : {}),
@@ -296,6 +302,12 @@ export function create(
     series: [],
     counts: { births: 0, deaths: 0, hunts: 0, illness: 0 },
   }
+  if (connections==='forest' || connections==='valley' || connections==='growth' || connections==='provision') {
+    // Sensitivity study doubling the high-productivity ungulate habitat.
+    w.region.herds=w.region.herds.map(n=>2*n)
+    w.region.woodland=2
+  }
+  if (connections==='browse' || connections==='valley' || connections==='growth' || connections==='provision')w.region.browseTrips=0
   const founderSkills = { seed: seed ^ 0x632db0 }
   // Match age-draw counts and the island across founder comparisons.
   for (let t = 0; t < w.tribes.length; t++) {
@@ -450,6 +462,7 @@ function social(w, p, alive) {
   if (!other) return
   if (encounter(w, p, other, log)) return true
   p.bonds[other.id] = Math.min(100, (p.bonds[other.id] || 0) + 1)
+  if(w.links?.visits)meet(w,p,other)
   if (p.tribe !== other.tribe && join(w, p, other, log)) return true
   if (other.ill && !p.ill && rand(w) < 0.024 * (1 - p.genes.immune)) sicken(w, p)
   if (rand(w) < p.genes.learn * 0.55) {
@@ -503,6 +516,7 @@ function compatible(w, p, q) {
     age(w, q) >= 18 &&
     age(w, q) < 54 &&
     q.hp > 60 &&
+    (!w.links?.visits || !relatives(w.people,p,q)) &&
     !q.parents.includes(p.id) &&
     !p.parents.includes(q.id) &&
     !q.parents.some((id) => p.parents.includes(id))
@@ -601,6 +615,7 @@ function act(w, p, alive) {
     if(w.region?.mobile)scout(w,p,c)
   }
   if (!child) travel(w, p, c, atHome, log)
+  if (p.visit!=null&&!p.trek)p.visit=null
   if (p.retreat > w.time) {
     p.action = 'withdraw'
     move(p, atHome ? p.bed || c : c, 2.7)
@@ -680,10 +695,11 @@ function act(w, p, alive) {
     options.push([
       p.raiding ? 'raid' : 'explore',
       1.22,
-      p.raiding ? 'Seeking food at a known hearth' : 'Scouting beyond camp',
+      p.visit!=null ? 'Visiting another camp' : p.raiding ? 'Seeking food at a known hearth' : 'Scouting beyond camp',
       p.trek,
     ])
-    if (!p.raiding && dist(p, p.trek) < 3) {
+    if (p.visit!=null && dist(p,p.trek)<3) p.arrived??=w.time
+    if (!p.raiding && dist(p, p.trek) < 3 && (p.visit==null || w.time-p.arrived>=18)) {
       p.trek = null
       p.returning = true
     }
@@ -742,7 +758,8 @@ function act(w, p, alive) {
     const recalled=w.fieldwork?.logistics && recallKill(w,p,c,visibility)
     const meat = recalled || near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
     if (meat) options.push(['butcher', 0.45 + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
-    if ((need > 0.34 || p.action === 'hunt') && prey && p.skills.spear > 0.08) {
+    const huntNeeded = !w.links?.wolves || (!meat && (c.food<c.size*1.5 || p.action==='hunt'))
+    if (huntNeeded && (need > 0.34 || p.action === 'hunt') && prey && p.skills.spear > 0.08) {
       const s = prey.profile
       const value =
         need *

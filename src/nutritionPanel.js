@@ -162,6 +162,9 @@ export function territories(w, { btn, sub, para }) {
     '</svg>' +
     para(tr('Triangles mark camps. Dots show wolves. Fading patches show scent left over four days.')) +
     (w.region ? para(tr('Rings show food caches. Dashed lines link recent camp locations.')) : '') +
+    (w.links?.visits
+      ? btn('watchVisit', tr('Follow the next visitor'), tr('Follow the next visitor'), 'wide')
+      : '') +
     (w.region?.mobile
       ? btn('watchMove', tr('Follow the next camp move'), tr('Follow the next camp move'), 'wide')
       : '') +
@@ -272,7 +275,14 @@ function regionalPanel(w, sub) {
   )
   return (
     '<div class="seasonStats">' +
-    sub(tr('Seasonal camps')) +
+    sub(tr(w.links?'Connected camps':'Seasonal camps')) +
+    (w.links?.visits?
+      row(tr('Visits started'),number(w.links.trips)) +
+      row(tr('Visitors who stayed'),number(w.links.settled)) +
+      row(tr('Parents born in different camps'),number(w.links.crossBirths)+' / '+number(w.counts.births)) : '') +
+    (w.links?.wolves?
+      row(tr('Wolf deaths from hunger'),number(w.links.wolves.starved)) +
+      row(tr('Pups reaching one year'),number(w.links.wolves.yearlings)+' / '+number(w.wildlife[7].born)) : '') +
     row(tr('Foraging area'), number(f.area) + ' km²') +
     row(tr('People per km²'), (population / f.area).toFixed(3)) +
     row(tr('Camp moves'), number(f.moves)) +

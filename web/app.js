@@ -116,6 +116,7 @@ async function datasets() {
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
  <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
  <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
+ <a class="btn" href="/docs/networks/index.html">Connected camps</a>
  <a class="btn" href="/docs/seasons/index.html">Seasonal camps</a>
  <a class="btn" href="/docs/annual/index.html">The first winter · 365 days</a>
  <a class="btn" href="/docs/field-data/index.html">Compare field studies and island diets</a>
@@ -238,6 +239,9 @@ const metrics = {
   food: 'Stored food',
   storedKcal: 'Stored food (kcal)',
   cachedKcal: 'Food in caches (kcal)',
+  crossBirths: 'Parents born in different camps',
+  visits: 'Visits started',
+  wolfHunger: 'Wolf deaths from hunger',
   campMoves: 'Camp moves',
   defused: 'Disputes defused',
   plantKcal: 'Plants eaten (kcal)',

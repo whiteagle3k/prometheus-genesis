@@ -11,6 +11,7 @@ import {
 } from './wolves.js'
 import {
   browseIndex,
+  seekBrowse,
   alertPrey,
   edible,
   yieldOf,
@@ -20,6 +21,7 @@ import {
   growBrowse,
 } from './foodWeb.js'
 import { winterStock, growCrop, cropYear } from './calibration.js'
+import {metabolicHour, wolfDeath} from './reserves.js'
 import { wolfHours } from './territory.js'
 import { hypot } from './island.js'
 import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
@@ -115,7 +117,8 @@ export class Carcass extends Resource {
     }
     this.kind = animal.kind
     this.source = animal.uid
-    this.expires = w.time + [32, 18, 38, 64][season(w)]
+    const hours = w.links?.wolves && amount >= 20 ? [60, 30, 72, 120] : [32, 18, 38, 64]
+    this.expires = w.time + hours[season(w)]
   }
 }
 export class LivingResource extends Resource {
@@ -528,6 +531,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     breed(w)
   }
   const herd = new Map(w.animals.map((a) => [a.uid, a]))
+  if(w.links?.wolves){
+    const pack=w.animals.filter(a=>a.kind===WOLF&&!a.dead)
+    for(const a of pack) metabolicHour(w,a,herd.get(a.parents[0]),pack)
+  }
   if (w.foodWeb) alertPrey(w, herd, people)
   if (w.packs) w.packs.targets = {}
   const parties = w.packs ? huntingParties(w, herd) : null
@@ -539,7 +546,16 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if (w.calibration && a.kind === WOLF) w.calibration.wolfHours++
     const young = a.dependent(w.time)
     const mother = young ? herd.get(a.parents[0]) : null
-    if (day) {
+    if (w.links?.wolves && a.kind===WOLF) {
+      const early=day && young && pupLoss(w,a,mother,w.animals.filter(b=>b.kind===WOLF&&!b.dead&&b.pack===a.pack).length)
+      if (early || a.kcal<=0 || w.time>=a.end) {
+        if(early)w.packs.pupLosses++
+        wolfDeath(w,a,mother,early)
+        a.take(1)
+        w.wildlife[a.kind].lost++
+        continue
+      }
+    } else if (day) {
       if (
         young &&
         w.packs &&
@@ -581,6 +597,9 @@ export function wildlifeStep(w, day, patches, near, people, log) {
               (a.kind === WOLF && w.nutrition ? wolfHours(w, a) : DAY) *
                 takeMeat(w, meat, a.kind === 7 ? 2 : 1, a.kind === WOLF ? 'wolf' : 'fox')
         }
+        if(w.region?.browseTrips!=null && a.kind<2 && graze && ration<1) {
+          seekBrowse(w,a,local)
+        }
         const fed = graze ? (w.foodWeb ? ration >= 1 : !!patch) : a.fedUntil > w.time
         const deficit = -0.095 + 0.045 * a.genes.stamina
         a.condition = clamp(
@@ -588,8 +607,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         )
       }
       if (a.condition <= 0 || w.time >= a.end) {
-        if (w.packs && a.kind < 6 && a.adult(w.time) && a.condition > 0) {
-          const remains = new Carcass(w, a, Math.max(1, Math.floor(yieldOf(w, a) * 0.5)), 'natural')
+        if (w.packs && a.kind < 6 && (w.links?.wolves || (a.adult(w.time) && a.condition > 0))) {
+          // A winter death leaves lean carrion. The remainder is inaccessible.
+          const fraction=a.condition>0?0.5:0.25
+          const remains = new Carcass(w, a, Math.max(1, Math.floor(yieldOf(w, a) * fraction)), 'natural')
           w.carcasses.push(remains)
         }
         a.take(1)

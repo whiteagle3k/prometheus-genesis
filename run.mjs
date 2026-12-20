@@ -3,8 +3,9 @@ import { create, tick } from './src/world.js'
 import { writeFileSync, readFileSync, renameSync } from 'node:fs'
 import { hydrate } from './src/resources.js'
 import assert from 'node:assert/strict'
-const [years = '10', seed = '731', output, preset = 'regional', resume] = process.argv.slice(2)
-const mode = preset === 'regional' ? 'annual' : preset
+const [years = '10', seed = '731', output, preset = 'linked', resume] = process.argv.slice(2)
+const connected = ['linked','valley'].includes(preset)
+const mode = connected || preset === 'regional' ? 'annual' : preset
 if (
   ![
     'annual',
@@ -23,12 +24,13 @@ if (
   ].includes(mode)
 )
   throw Error(
-    'Use regional, annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
+    'Use linked, valley, regional, annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
   )
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
-      adaptation: preset === 'regional' && 'regional',
+      adaptation: (connected || preset === 'regional') && 'regional',
+      connections: connected && preset,
       extended: mode !== 'six',
       innovation: ['culture', 'combined', 'specialized', 'wildlife', 'calories', 'annual'].includes(
         mode,
@@ -78,6 +80,7 @@ for (let y = start + 1; y <= Number(years); y++) {
   console.log(
     JSON.stringify({
       year: y,
+      ...(w.links ? {visits:w.links.trips, settled:w.links.settled, crossBirths:w.links.crossBirths, wolfBudget:w.links.wolves} : {}),
       ...(w.region
         ? {
             campMoves: w.region.moves,

@@ -260,6 +260,8 @@ export function builder(start, undo, lab, race) {
       opts(
         [
           ['forager', tr('Foragers · Demography')],
+          ['linked', tr('Connected camps')],
+          ['valley', tr('Wooded valleys')],
           ['regional', tr('Seasonal camps')],
           ['annual', tr('Foragers · 365 days')],
           ['calibrated', tr('Foragers · Field data')],
@@ -279,6 +281,8 @@ export function builder(start, undo, lab, race) {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
         ),
+        linked: tr('Camp visits, family ties and hourly energy use in wolf packs.'),
+        valley: tr('Connected camps with twice the herd habitat and active searches for browse.'),
         regional: tr('A 365-day year with mobile camps, food caches and conflict resolution.'),
         annual: tr('A full year with tracking, group hunts, food preservation and wolf families.'),
         calibrated: tr('Uses measured adult energy costs and prey mass. Temperate islands also model forest yields and local prey density.'),
@@ -299,7 +303,7 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
-      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(rules)
+      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional','linked','valley'].includes(rules)
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
@@ -456,7 +460,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'regional', true)
+      start(randomSetup(id), id, 'linked', true)
       el.close()
       return
     }
@@ -549,7 +553,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = first || w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
+      rules = first ? 'linked' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'

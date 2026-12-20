@@ -12,7 +12,9 @@ New worlds use Seasonal camps with 365 days per year, a larger foraging area, re
 
 ## Guest modes
 
-On the game site, #seasons follows a hunter in the new world. The study at /docs/seasons/index.html compares population, wildlife, camp movements and food reserves. #annual opens the 365-day hunt and /docs/annual/index.html opens its study. #watch opens a live scene, #play opens setup and #race starts Race to dusk. The #fate trial starts with 10 crystals and awards more for completing goals. A separate in-memory ledger for each guest iframe lasts only until reload or exit. Crystals and progress never transfer to a server world. After activation verify /health on both hosts and check #seasons, #watch, #race, #play and #fate on the game site. The research site does not offer a Fate trial.
+New full simulations use Connected camps. The background charts track visits, births with parents from different camps and wolf starvation. The interactive study at /docs/networks/index.html includes raw observations, methods and a year 50 save. Existing games retain their original rules.
+
+On the game site, #seasons follows a hunter in the previous seasonal model. The study at /docs/seasons/index.html compares population, wildlife, camp movements and food reserves. #annual opens the 365-day hunt and /docs/annual/index.html opens its study. #watch opens a live scene, #play opens setup and #race starts Race to dusk. The #fate trial starts with 10 crystals and awards more for completing goals. A separate in-memory ledger for each guest iframe lasts only until reload or exit. Crystals and progress never transfer to a server world. After activation verify /health on both hosts and check #seasons, #watch, #race, #play and #fate on the game site. The research site does not offer a Fate trial.
 
 ## Accounts
 

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How small is too small? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102224;color:#f6f0dc;font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:970px;margin:auto;padding:36px 22px 60px}a{color:#f3c788;text-underline-offset:4px}nav,footer,.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between}nav,footer{font-size:14px}h1,h2{font:normal clamp(38px,6.8vw,72px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:40px 0 12px}h2{font-size:32px;margin:6px 0 12px}p{color:#c3d6cf;margin-top:8px;max-width:76ch}section{padding:26px;background:#183133;border:1px solid #365053;border-radius:20px;margin:26px 0}small,label{color:#9edac4;font-size:13px;font-weight:600}select{font:inherit;background:#0d2224;color:#fff;padding:9px 10px;border:1px solid #5b7876;border-radius:10px;display:block;margin:4px 0;max-width:100%}table{width:100%;margin:16px 0;border-spacing:5px;text-align:center;table-layout:fixed}td,th{padding:7px 3px;border-radius:7px}th{font-size:14px;color:#c3d6cf;font-weight:500}th:first-child{text-align:left}td{background:#122929;font-weight:600}strong{color:#ffcf84}input{width:100%;accent-color:#eebe77}output{color:#ffd096}#herds{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:14px 0}#herds div{background:#112525;padding:10px 0;text-align:center;border-radius:8px}#herds b{display:block;color:#9edac4;font-size:23px}#herds .none{color:#a7aeab}#trajectory{width:100%;height:auto;display:block;margin:14px 0 0}.hint{font-size:14px;color:#acc3bb;margin-bottom:0}footer{justify-content:flex-start}@media(max-width:620px){main{padding:20px 10px}section{padding:14px 10px}td,th{font-size:13px}table{border-spacing:3px}#herds{grid-template-columns:repeat(3,1fr)}h2{font-size:27px}.row{gap:6px}label{max-width:100%}}
+</style></head>
+<body><main>
+<nav><b>EvoSim &nbsp; / &nbsp; Field notes</b><a href="README.md">Methods &amp; papers ↗</a></nav>
+<h1>How small is too small?</h1>
+<p>Imagine 72 people in six camps. What happens if each camp only knows its own families? Change how often people meet and follow the same founding groups across generations.</p>
+<section><small>01 &nbsp; / &nbsp; Annual population model</small>
+<h2>Who can meet?</h2>
+<p>Each cell counts how many of 100 simulated populations still meet the chosen condition. Read across a row to compare chances to look for a partner in one other camp each year.</p>
+<div class="row">
+<label>Years elapsed<select id="years"><option>25</option><option>50</option><option>100</option><option>200</option><option selected>400</option></select></label>
+<label>Birth probability ceiling<select id="rate"><option value=".65">65%</option><option value=".5">50%</option></select></label>
+<label>Count populations with<select id="metric"><option value="alive">Anyone alive</option><option value="young">Children under 15</option></select></label>
+</div>
+<table><thead><tr><th>Founders</th><th>Local only</th><th>50% chance</th><th>100% chance</th></tr></thead><tbody id="grid"></tbody></table>
+<p id="result" aria-live="polite"></p>
+<p class="hint">A meeting can fail. The population has no outside arrivals. This projection assumes an age-specific mortality schedule and density-dependent births. It excludes terrain, weather and food production.</p></section>
+<section><small>02 &nbsp; / &nbsp; Hourly island model</small>
+<h2>Families across camps</h2>
+<p>Here people must walk to a known hearth with food and water. A visitor can settle or leave. The control keeps spontaneous encounters and the earlier kinship rules.</p>
+<div class="row"><label>Compare nine islands after<select id="period"><option>1</option><option>2</option><option selected>5</option><option>10</option></select></label><small>Population medians · Births pooled</small></div>
+<table><thead><tr><th>Rules</th><th>People</th><th>Births</th><th>Mixed origins¹</th></tr></thead><tbody id="bands"></tbody></table>
+<p class="hint">¹ Children whose parents were born in different camps. Both parents can now live at the same hearth. This measure does not establish genetic diversity.</p>
+</section>
+<section><small>03 &nbsp; / &nbsp; Hourly island model</small>
+<h2>Where did the packs go?</h2>
+<p>Each island starts with eight wolves. Compare the number remaining on each island as the prey habitat and feeding rules change.</p>
+<div class="row">
+<label>Scenario<select id="scenario"><option value="linked">People present</option><option value="valley">People in wooded valleys</option><option value="wild">No people</option><option value="graze">No people · Forage search</option><option value="reserve">No people · More habitat</option><option value="valleys" selected>No people · Both changes</option><option value="growthWild">Both + heavier boar</option><option value="priorityWild">Heavier boar + adult priority</option></select></label>
+<label>Year <output id="year"></output><input type="range" min="1" max="10" value="5" id="wolfYear"></label>
+</div>
+<div id="herds"></div><p id="wolfnote" aria-live="polite"></p>
+<p class="hint">Each tile shows the island number and wolf count. The last two experiments use wooded valleys without humans. Short scenarios stop after year five.</p>
+</section>
+<section><small>Final 14 days &nbsp; / &nbsp; No people on the island</small><h2>Food out of reach</h2>
+<p>In nine baseline runs the last pack ate a median of {{wild.intake}} kg per wolf per day. The median pack went {{wild.empty}} of its last 14 days without a meal. On the final morning, the island still held a median of {{wild.prey}} deer and boar. {{wild.far}} of nine packs had none within 13 map units of the sampled wolf.</p>
+<p>With richer valleys and faster boar growth, intake rose to {{growthWild.intake}} kg and the median time to wolf extinction rose from {{wild.days}} to {{growthWild.days}} days. The adult reference budget is about 3.4 kg per day. Pack averages include pups. A morning count cannot tell us whether a hunt could have succeeded.</p>
+<p>Hourly checks found deer or boar within the search radius during {{wild.range}}% of sampled baseline hours and {{growthWild.range}}% in the richer habitat. Across those nine final fortnights per scenario, the packs recorded {{wild.kills}} kills in {{wild.attempts}} attempts and {{growthWild.kills}} in {{growthWild.attempts}}. These totals include small prey. Hovering near a herd and feeding the whole pack are separate steps.</p></section>
+<section><small>04 &nbsp; / &nbsp; Island 731 alone</small><h2>Fifty years together</h2>
+<p>Slide through one history. The green line tracks residents and the gold line tracks children under 15.</p>
+<svg id="trajectory" viewBox="0 0 620 180" role="img" aria-label="Residents and children on island 731"></svg>
+<label>Year <output id="when"></output><input type="range" min="1" max="50" value="25" id="time"></label>
+<p id="snapshot"></p><p class="hint">Potential pairs pass age and pedigree checks only. They may never meet.</p></section>
+<footer><a href="README.md">Methods and papers</a><a href="isolates.ndjson" download>3,600 projections ↓</a><a href="islands.ndjson" download>81 island histories ↓</a><a href="last-packs.ndjson" download>Pack diaries ↓</a><a href="year50.json" download>Year 50 save ↓</a><a href="../seasons/index.html">Previous study</a></footer>
+</main><script>
+const {cells,rows}=/*DATA*/ null
+const $=id=>document.getElementById(id)
+function grid(){
+ const age=+$('years').value, key=$('metric').value
+ const a=cells.filter(c=>c.rate===+$('rate').value&&c.y===age)
+ $('grid').innerHTML=[24,48,72,108,150,216].map(n=>'<tr><th>'+n+'</th>'+a.filter(c=>c.n===n).map(c=>'<td style="background:rgba(95,210,168,'+(.03+c[key]*.007)+');color:'+(c[key]>60?'#0c2621':'#fff')+'">'+c[key]+'</td>').join('')+'</tr>').join('')
+ $('result').innerHTML='With <strong>72 founders</strong>, the counts after '+age+' years were <strong>'+a.filter(c=>c.n===72).map(c=>c[key]).join(' / ')+'</strong> out of 100. These are scenario results. No universal cutoff follows from them.'
+}
+const at=(mode,y)=>rows.filter(r=>r.mode===mode&&r.y===+y)
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0)
+const median=(a,k)=>a.map(r=>r[k]).sort((a,b)=>a-b)[4]
+function camps(){
+ $('bands').innerHTML=['linked','packs'].map((m,i)=>{
+ const a=at(m,$('period').value)
+ return '<tr><th>'+(i?'Control':'Visits')+'</th><td>'+median(a,'pop')+'</td><td>'+sum(a,'births')+'</td><td>'+sum(a,'cross')+'</td></tr>'}).join('')
+}
+function wolf(){
+ const m=$('scenario').value,t=$('wolfYear')
+ t.max=Math.max(...rows.filter(r=>r.mode===m).map(r=>r.y))
+ $('year').textContent=t.value
+ const a=at(m,t.value)
+ $('herds').innerHTML=a.map(r=>'<div><small>'+r.seed+'</small><b class="'+(r.wolves?'':'none')+'">'+r.wolves+'</b></div>').join('')
+ $('wolfnote').innerHTML='<strong>'+a.filter(r=>r.wolves).length+' of 9</strong> islands still have wolves. Median prey counts are '+median(a,'deer')+' deer and '+median(a,'boar')+' boar. The model attributes '+sum(a,'starved')+' wolf deaths to hunger across these runs.'
+}
+const run=rows.filter(r=>r.mode==='linked'&&r.seed===731)
+function timeline(){
+ const r=run[+$('time').value-1]
+ $('when').textContent=r.y
+ const x=y=>30+11.5*y, h=n=>155-n*1.4
+ $('trajectory').innerHTML=[0,50,100].map(n=>'<path stroke="#446162" d="M37 '+h(n)+'H605"/><text fill="#c3d6cf" y="'+(h(n)+5)+'">'+n+'</text>').join('')+['pop','children'].map((k,i)=>'<polyline stroke="'+(i?'#ffd096':'#82deb7')+'" stroke-width="3" fill="none" points="'+run.map(p=>x(p.y)+','+h(p[k])).join(' ')+'"/>').join('')+'<path stroke="white" d="M'+x(r.y)+' 7V158"/><text fill="#c3d6cf" x="30" y="176">Year 1</text><text x="605" y="176" text-anchor="end" fill="#c3d6cf">Year 50</text>'
+ $('snapshot').innerHTML='<strong>'+r.pop+' people</strong> in '+r.camps+' camps, including '+r.children+' children. There are '+r.local+' potential pairs within camps and '+r.away+' across camps. Since launch, '+r.hunger+' people have died of hunger.'
+}
+for(const id of ['years','rate','metric'])$(id).onchange=grid
+$('period').onchange=camps
+$('scenario').onchange=$('wolfYear').oninput=wolf
+$('time').oninput=timeline
+grid();camps();wolf();timeline()
+</script></body></html>

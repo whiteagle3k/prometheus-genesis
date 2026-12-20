@@ -23,10 +23,11 @@ export function growBrowse(w, patch) {
   if (w.fieldwork?.winter && w.setup?.zone !== 'tropics') {
     const growth =
       warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1)
-    const reserve = Math.min(36 - (patch.dormant || 0), growth * 0.27)
+    const habitat=w.region?.woodland??1
+    const reserve = Math.min(36*habitat - (patch.dormant || 0), growth * habitat * 0.27)
     patch.dormant = (patch.dormant || 0) + reserve
     w.fieldwork.winterGrowth += reserve
-    patch.browse = Math.min(7, (patch.browse ?? 0) + growth - reserve)
+    patch.browse = Math.min(7, (patch.browse ?? 0) + growth * habitat - reserve)
     return
   }
   patch.browse = Math.min(
@@ -62,6 +63,29 @@ export function graze(w, a, patches) {
   }
   w.foodWeb.grazed += n
   return n / demand
+}
+
+// After a shortage the animal searches visible neighbouring forage, then
+// walks there through the normal movement loop. Never eat the target remotely.
+export function seekBrowse(w,a,local){
+  const winter=season(w)===3
+  let best,score=0
+  for(const g of local){
+    const food=g.browse+(winter?g.dormant||0:0)
+    if(food<1)continue
+    const d=dist(a,g)
+    if(d>14)continue
+    const value=Math.min(food,8)/(d+2)
+    if(value>score&&clearPath(a,g)){
+      best=g
+      score=value
+    }
+  }
+  if(best&&!(a.flee>w.time)){
+    a.dest={x:best.x,z:best.z}
+    a.home={...a.dest}
+    w.region.browseTrips++
+  }
 }
 
 // Temperate fruit ripens at different times. Underground storage organs are
@@ -169,7 +193,10 @@ export function quarry(w, leader, number) {
     if (a.dead || a.kind >= 6 || a.kind === 3 || a.evade > w.time) continue
     const d = dist(leader, a)
     if (d >= 13) continue
-    const food = Math.min(yieldOf(w, a), 6 * number)
+    // A group cannot cover its daily needs by repeatedly pursuing hares.
+    // Take small prey opportunistically rather than abandoning a search route.
+    if (w.links?.wolves && a.kind===2 && d>2.5) continue
+    const food = Math.min(yieldOf(w, a), (w.links?.wolves ? 12 : 6) * number)
     const risk = a.kind === 5 && number < 2 ? 3 : 1
     const value = (food * preyWeight(w, a.kind)) / ((3 + d) * risk)
     if (value > score && clearPath(leader, a)) {

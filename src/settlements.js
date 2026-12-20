@@ -1,3 +1,4 @@
+import { visit,relatives,mature } from './networks.js'
 import { migrateCamp } from './seasons.js'
 import { divideFood, spoil } from './nutrition.js'
 import { clearPath, dist, height, land, rand, returnSteps, water } from './island.js'
@@ -145,6 +146,10 @@ export function join(w, p, host, log) {
     (from.ledger.leanStreak > 1 ? 0.15 : 0) +
     Math.min(0.25, p.bonds[host.id] / 100)
   if (rand(w) > chance) return false
+  if(w.links?.visits && p.visit===to.id){
+    if(p.sex===host.sex||!mature(w,host)||relatives(w.people,p,host)||!(host.bonds[p.id]>2))return false
+    w.links.settled++
+  }
   changeHome(w, p, to)
   p.returning = true
   announce(
@@ -207,6 +212,7 @@ export function splitBand(w, c, members, log) {
   const partner = allies.find(
     (p) =>
       p.sex !== leader.sex &&
+      (!w.links?.visits || !relatives(w.people,p,leader)) &&
       !p.parents.includes(leader.id) &&
       !leader.parents.includes(p.id) &&
       !leader.parents.some((id) => p.parents.includes(id)),
@@ -266,6 +272,9 @@ export function settlements(w, living, log) {
       c.closed = w.time
       c.fire = 0
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])
-    } else if (!(w.region && migrateCamp(w,c,members,log)) && w.time % (6 * DAY) === 0) splitBand(w, c, members, log)
+    } else if (!(w.region && migrateCamp(w,c,members,log))) {
+      if (w.time % (6 * DAY) === 0 && splitBand(w,c,members,log)) continue
+      if(w.links?.visits && w.time%(7*DAY)===0)visit(w,c,members)
+    }
   }
 }

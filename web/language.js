@@ -141,6 +141,10 @@ Duration|Длительность|时长|기간
 Seed|Зерно|种子|시드
 Founding camps|Число стоянок|初始营地|초기 야영지
 Compare field studies and island diets|Сопоставить полевые данные и рацион островитян|比较实地研究与岛民饮食|현장 연구와 섬 식단 비교
+Connected camps|Связи между стоянками|营地间联系|야영지 간 교류
+Visits started|Походы в гости|出发拜访次数|방문 출발 횟수
+Parents born in different camps|Рождения у родителей из разных стоянок|父母出生在不同营地的孩子|부모의 출생 야영지가 다른 아이
+Wolf deaths from hunger|Волки, погибшие от голода|饿死的狼|굶어 죽은 늑대
 Seasonal camps|Сезонные стоянки|季节性营地|계절 야영지
 The first winter · 365 days|Первая зима · 365 дней|第一个冬天 · 365天|첫 겨울 · 365일
 Each sample covers a quarter of a year.|Каждый срез охватывает четверть года.|每次采样涵盖四分之一年。|각 표본은 1년의 4분의 1에 해당합니다.

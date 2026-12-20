@@ -18,6 +18,7 @@ function launch(config, rival) {
     specialize: config.specialize !== false,
     nutrition: config.nutrition === true,
     yearDays: config.yearDays ?? 48,
+    connections: config.connections ?? false,
     adaptation: config.adaptation ?? false,
     cycle: config.cycle ?? false,
     calibration: config.calibration === 'combined' && 'combined',
@@ -38,6 +39,7 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.links?{crossBirths:w.links.crossBirths,visits:w.links.trips,wolfHunger:w.links.wolves.starved}:{}),
     camps: living.size,
     ...(w.nutrition
       ? {

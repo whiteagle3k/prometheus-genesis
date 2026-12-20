@@ -30,6 +30,7 @@ export class Timeline {
         rules: {
           founders: world.founders,
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
+          ...(world.links ? {connections:world.links.mode} : {}),
           ...(world.region ? {adaptation:world.region.mode} : {}),
           ...(world.cycle ? {cycle:world.cycle} : {}),
           ...(world.census ? { census: world.census } : {}),

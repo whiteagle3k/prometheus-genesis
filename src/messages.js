@@ -1,5 +1,16 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Connected camps": ["Связи между стоянками","营地间联系","야영지 간 교류"],
+  "Wooded valleys": ["Лесные долины","森林河谷","숲이 우거진 계곡"],
+  "Camp visits, family ties and hourly energy use in wolf packs.": ["Визиты в соседние стоянки, родственные связи и почасовой расход энергии волков.","营地互访、亲属关系和狼群每小时的能量消耗。","야영지 방문, 친족 관계와 늑대 무리의 시간당 에너지 소비를 살펴봅니다."],
+  "Connected camps with twice the herd habitat and active searches for browse.": ["Связанные стоянки. Площадь угодий для стад удвоена, животные ищут новые кормовые участки.","营地互访，兽群栖息地加倍，动物会主动寻找食物。","야영지 간 교류에 두 배의 서식지와 초식 동물의 먹이 탐색을 더합니다."],
+  "Visiting another camp": ["В гостях у соседей","拜访其他营地","다른 야영지 방문 중"],
+  "Follow the next visitor": ["Следить за следующим гостем","跟随下一位访客","다음 방문자 따라가기"],
+  "Visits started": ["Походы в гости","出发拜访次数","방문 출발 횟수"],
+  "Visitors who stayed": ["Гости, оставшиеся жить","留下定居的访客","정착한 방문자"],
+  "Parents born in different camps": ["Рождения у родителей из разных стоянок","父母出生在不同营地的孩子","부모의 출생 야영지가 다른 아이"],
+  "Wolf deaths from hunger": ["Волки, погибшие от голода","饿死的狼","굶어 죽은 늑대"],
+  "Pups reaching one year": ["Волчата, дожившие до года","存活到一岁的幼狼","한 살까지 생존한 새끼 늑대"],
   "Seasonal camps": ["Сезонные стоянки","季节性营地","계절 야영지"],
   "A 365-day year with mobile camps, food caches and conflict resolution.": ["365 дней в году. Группы меняют стоянки, делают запасы и разрешают споры.","一年365天。族群迁营、储藏食物并化解冲突。","365일 동안 야영지를 옮기고 식량을 비축하며 갈등을 해결합니다."],
   "Camp moves": ["Переезды стоянок","营地迁移次数","야영지 이동 횟수"],

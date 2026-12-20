@@ -225,6 +225,8 @@ export function moment(w, p) {
         : say('Resting on the trail', 'Привал в пути', '途中休息', '길에서 휴식 중'),
     ]
   }
+  if (p.action === 'explore' && p.visit != null)
+    return ['camp', w.tribes[p.tribe].name + ' → ' + w.tribes[p.visit].name]
   return ['camp', w.tribes[p.tribe].name + ' · ' + tr(actions[p.action])]
 }
 

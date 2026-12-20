@@ -69,10 +69,13 @@ const speeds = [0.25, 1, 5, 25, 100, 1000]
 let movementLimit = 12,
   bookTab = 0,
   campTab = 0
-const newWorld = (seed, kind, setup = null) =>
-  Timeline.fresh(
+const newWorld = (seed, preset, setup = null) => {
+  const connections = ['linked','valley'].includes(preset) ? preset : false
+  const kind = connections ? 'regional' : preset
+  return Timeline.fresh(
     create(seed, 12, {
       audit: true,
+      connections,
       setup,
       field: kind === 'trial',
       trace: true,
@@ -88,7 +91,9 @@ const newWorld = (seed, kind, setup = null) =>
       climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
     }),
   )
+}
 const experiment = (world) =>
+  world.links ? tr(world.links.mode==='valley'?'Wooded valleys':'Connected camps') :
   world.region ? tr('Seasonal camps') : world.cycle ? tr('Foragers · 365 days') : world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')
     : world.innovation
@@ -336,7 +341,9 @@ function track() {
             ? tr('Returning to camp')
             : p.load
               ? tr('Carrying') + ' ' + tr(p.cargo || 'stores')
-              : tr(actions[p.action])
+              : p.action === 'explore' && p.visit != null
+                ? tr('Visiting another camp') + ' · ' + w.tribes[p.visit].name
+                : tr(actions[p.action])
       details.describe((p.star ? '★ ' : '') + p.name, doing)
       return
     }
@@ -623,6 +630,30 @@ function watchWild(who, searching = false) {
 }
 function watchActivity() {
   if (!watching) return false
+  if (watching.kind === 'visit') {
+    // Plans are made at midnight. Follow the actual walk once the visitor is awake.
+    const visitor = w.people.find(
+      (p) => p.visit != null && p.trek && !p.died && p.visited > watching.initial &&
+        p.action === 'explore' && dist(p, w.tribes[p.tribe]) > 7,
+    )
+    if(visitor){
+      watching=null
+      acc=0
+      v.before(w)
+      followActor(visitor)
+      changeSpeed(1)
+      save(0)
+      return true
+    }
+    if(w.time<watching.until)return false
+    watching=null
+    paused=true
+    speed=1
+    acc=0
+    controls()
+    note(tr('No matching scene in one year'))
+    return true
+  }
   if (watching.kind === 'move') {
     const event=w.movements.at(-1)
     if(event?.at===w.time && w.region.moves>watching.initial){
@@ -1780,7 +1811,7 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
-  if ((watching?.kind === 'wild'||watching?.kind==='move') && !['plus', 'minus', 'north'].includes(a)) {
+  if (['wild', 'move', 'visit'].includes(watching?.kind) && !['plus', 'minus', 'north'].includes(a)) {
     watching = null
     paused = true
     speed = 1
@@ -1984,12 +2015,13 @@ function action(a, yes = false) {
       panel.scrollTop = 0
       refresh()
       break
+    case 'watchVisit':
     case 'watchMove':
-      if(w.region?.mobile){
+      if(a==='watchVisit'?w.links?.visits:w.region?.mobile){
         job=null
         openPanel('')
         changeSpeed(3*yearHours(w))
-        watching={kind:'move',initial:w.region.moves,until:w.time+yearHours(w)}
+        watching=a==='watchVisit'?{kind:'visit',initial:w.time,until:w.time+yearHours(w)}:{kind:'move',initial:w.region.moves,until:w.time+yearHours(w)}
         note(tr('Finding the next scene · up to one year'))
       }
       break

@@ -11,7 +11,7 @@ export function predatorStep(w, a, people, log) {
   const retreat = () => {
     a.pursuit = null
     a.waterhole = null
-    a.flee = w.time + 12
+    a.flee = w.time + (wolf && w.links?.wolves ? 3 : 12)
     a.dest = spot(w, a, 18, 10)
     if (home) for (let i = 0; i < 8 && dist(a.dest, home) < 12; i++) a.dest = spot(w, a, 18, 10)
     if (home && dist(a.home, home) < 12) a.home = { ...a.dest }
@@ -87,7 +87,7 @@ export function predatorStep(w, a, people, log) {
     if (target.hp <= 0) {
       target.fatal = cause
       ledger.predatorDeaths++
-      if (wolf) {
+      if (wolf && !w.links?.wolves) {
         a.condition = 1
         a.fedUntil = w.time + 72
       }

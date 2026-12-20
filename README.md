@@ -1,8 +1,14 @@
 # Genesis
 
+[Explore Connected camps in 3D](Genesis.html) · [How small is too small?](docs/networks/index.html) · [Methods, data and sources](docs/networks/README.md)
+
+Quick start, Random and new manual worlds default to **Connected camps**. Follow Shamar spearfishing in Quick start, then open **Food & packs → Follow the next visitor** to watch someone travel between camps. Each trip uses supplies. A visitor can return, stay or fail to make contact. **Wooded valleys** adds productive herbivore habitat and movement towards visible forage.
+
+The study compares 81 island histories and 3,600 annual population projections. After ten years, 174 of 409 births in Connected camps had parents born in different camps. Median population fell from 72 to 62. Wolves still disappeared even on islands without people.
+
 [Follow a camp in 3D](Seasons.html) · [Beyond the first winter](docs/seasons/index.html) · [Methods, evidence and paired comparisons](docs/seasons/README.md)
 
-Quick start, Random and fresh manual worlds now use **Seasonal camps** with 365 days per year. Open **Food & packs → Follow the next camp move** to watch the group leave. Rings mark food caches and dashed lines trace recent moves. The new study compares 63 histories. People survived ten years on all nine islands. At year 100 the only island followed that far had one family left.
+The previous study used **Seasonal camps** with 365 days per year. Open **Food & packs → Follow the next camp move** to watch the group leave. Rings mark food caches and dashed lines trace recent moves. That study compares 63 histories. People survived ten years on all nine islands. At year 100 the only island followed that far had one family left.
 
 ![Flint leaves camp on day 99](docs/seasons/first-move.jpg)
 
@@ -267,6 +273,7 @@ npm ci
 npm test
 npm run build
 npm run test:browser
+node tests/networks.mjs
 node tests/research.mjs
 node tests/race.mjs
 node tests/fate.mjs
@@ -279,7 +286,7 @@ node run.mjs 10 731
 node run.mjs 5 6648 first-five-years.json specialized
 ```
 
-Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `regional` (default, seasonal camps), `annual` (previous 365-day model), `calories`, `wildlife`, `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `linked` (default, connected camps), `valley` (wooded valleys), `regional` (seasonal camps), `annual` (previous 365-day model), `calories`, `wildlife`, `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
 
 From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
 
