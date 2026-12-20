@@ -53,7 +53,7 @@ More to try|Что ещё попробовать|更多探索|더 알아보기
 Press|Нажмите|按|단축키
 to change the pace,|для изменения скорости,|调整速度，按|속도 조절,
 to inspect evolution or|для изучения эволюции или|查看演化，按|진화 관찰,
-to try two futures in Sandbox. Challenge gives you ten decision points without a preview. Changes to a browser copy last only while the explorer stays open.|для сравнения двух вариантов в песочнице. В режиме испытания есть десять решений без предпросмотра. Изменения копии хранятся до выхода из просмотра.|在沙盒中比较两种未来。挑战模式提供十次决策，无法预览后果。浏览器内的修改只保留到退出探索器。|샌드박스에서 두 미래를 비교합니다. 도전에서는 미리 보기 없이 열 번 결정할 수 있습니다. 탐험 화면을 닫으면 변경 사항은 사라집니다.
+to compare two futures in Sandbox. In the Fate guest trial you start with 10 crystals. Earn more by completing goals and spend them on decisions without a preview. Leaving or reloading resets your progress and crystals.|для сравнения двух вариантов в песочнице. В гостевой игре «Судьба» вы начинаете с 10 кристаллов. Выполняйте задания, чтобы заработать ещё, и тратьте их на решения без предпросмотра. При выходе или перезагрузке страницы прогресс и кристаллы сбрасываются.|在沙盒中比较两种未来。在「命运」访客试玩中，你开始时有 10 颗水晶。完成目标可以获得更多水晶，消耗水晶就能做出无法预览后果的决定。离开或刷新页面会重置进度和水晶。|샌드박스에서 두 미래를 비교합니다. 운명 게스트 체험에서는 수정 10개로 시작합니다. 목표를 달성해 수정을 더 얻고 결과를 미리 볼 수 없는 결정에 사용하세요. 나가거나 새로고침하면 진행 상황과 수정이 초기화됩니다.
 EvoSim / Methods & data|EvoSim / Методы и данные|EvoSim / 方法与数据|EvoSim / 방법과 데이터
 Test the|Проверьте|检验|모델을
 model.|модель.|模型。|검증하세요.

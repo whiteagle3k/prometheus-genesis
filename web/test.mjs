@@ -31,6 +31,7 @@ test('Locale allowlist and parametrized labels', () => {
       '03 Guest trial',
       'Fate · 10 crystals',
       'Choose who to protect. Leaving or reloading resets your progress and crystals.',
+      'to compare two futures in Sandbox. In the Fate guest trial you start with 10 crystals. Earn more by completing goals and spend them on decisions without a preview. Leaving or reloading resets your progress and crystals.',
       '＋ New world',
     ]) {
       assert.doesNotMatch(tr(input), /[A-Za-z]/)

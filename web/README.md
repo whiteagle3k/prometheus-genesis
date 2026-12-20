@@ -4,11 +4,15 @@ Run one Node.js 22.13+ process from the repository root with `node web/server.mj
 
 ## Operations
 
-Deploy a verified immutable checkout using a read-only deploy key. Keep secrets and state outside the checkout. The sample service in deploy/ expects a current symlink and one writable state directory. Caddy supplies HTTPS, preserves the Host and sets X-Real-IP. Production rejects missing HTTPS forwarding or a different host. Check /health and the returned model identifier after each restart. Use a single application process per database. Preserve the prior release for rollback. Back up the database with SQLite online backup or stop the service before copying the entire database directory, including WAL files. A change to simulation code archives unfinished worlds from older engines. Existing results remain downloadable. Deploy UI changes independently of rule changes.
+Deploy a verified immutable checkout using a read-only deploy key. Keep secrets and state outside the checkout. The sample service in deploy/ expects a current symlink and one writable state directory. Caddy supplies HTTPS, preserves the Host and sets X-Real-IP. Production rejects missing HTTPS forwarding or a different host. Check /health and the returned model identifier after each restart. Use a single application process per database. Preserve the prior release for rollback. Back up the database with SQLite online backup or stop the service before copying the entire database directory, including WAL files. Before activation, run `node --test web/test.mjs tests/race.test.mjs` on the fetched revision and verify that the standalone build includes the current observer, race and Fate interfaces. Confirm that the live model matches the target or one of its two compatible predecessors. Unfinished worlds from b2340f9c71d9a0e6 and b350ca331c070c6b resume without packs or specialization. Other unknown models are archived. Existing results remain downloadable. Rollback across a change in simulation rules requires a matching database backup to keep active jobs compatible.
 
 ## Simulation
 
 Worker turns commit one season at a time. Restart requeues running jobs. Pausing discards any uncommitted turn. The challenge here compares two starting distributions on separate islands. Balance uses six groups of twelve. Frontier uses 15, 15, 12, 10, 10, 10. The player distributes the same 72 people over six groups. Both simulations use the same terrain and matched weather. Highest final living population wins. Server jobs have no player actions after launch. The 3D explorer gets an isolated temporary copy of a checkpoint. Changing a browser copy cannot affect a server run.
+
+## Guest modes
+
+On the game site, #watch opens a live scene, #play opens setup and #race starts Race to dusk. The #fate trial starts with 10 crystals and awards more for completing goals. A separate in-memory ledger for each guest iframe lasts only until reload or exit. Crystals and progress never transfer to a server world. After activation verify /health on both hosts and check #watch, #race, #play and #fate on the game site. The research site does not offer a Fate trial.
 
 ## Accounts
 

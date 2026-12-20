@@ -66,7 +66,7 @@ function guide() {
  <img class="photo" src="/docs/camp.jpg" alt="Camp with shelters and a fire">
  <ol><li>Open the 3D explorer. Select <strong>Field lab</strong> in setup, or press <kbd>L</kbd> in a world.</li><li>Predict the family's origins, then compare your guess with the family tree. The lesson uses a seed selected for these events.</li><li>Try another seed in your private workspace. Check whether every world follows the same path.</li></ol>
  <p>One real child had a Neanderthal mother and a Denisovan father. <a href="https://www.nature.com/articles/s41586-018-0455-x">Read the study</a>. Our island is an imagined meeting place. The simulation cannot show where the child lived.</p>
- ${action('#play', 'Open field lab in 3D →')}<h2>More to try</h2><p>Press <kbd>T</kbd> to change the pace, <kbd>E</kbd> to inspect evolution or <kbd>B</kbd> to try two futures in Sandbox. Challenge gives you ten decision points without a preview. Changes to a browser copy last only while the explorer stays open.</p></article>`
+ ${action('#play', 'Open field lab in 3D →')}<h2>More to try</h2><p>Press <kbd>T</kbd> to change the pace, <kbd>E</kbd> to inspect evolution or <kbd>B</kbd> to compare two futures in Sandbox. In the Fate guest trial you start with 10 crystals. Earn more by completing goals and spend them on decisions without a preview. Leaving or reloading resets your progress and crystals.</p></article>`
 }
 function chart(rows, labels = ['People', 'Rival']) {
   const max = Math.max(1, ...rows.flat())
