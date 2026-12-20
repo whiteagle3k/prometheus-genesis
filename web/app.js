@@ -52,7 +52,7 @@ function landing() {
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
  <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
- <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
+ <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#calories', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
@@ -116,6 +116,7 @@ async function datasets() {
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
  <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
  <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
+ <a class="btn" href="/docs/calories/index.html">Explore 5,000 years of island life</a>
  <a download class="btn" href="/docs/island-controls.csv">Download island records ↓ CSV</a>
  <h2>Demography</h2><p>Read the calibration notes before comparing survival rates across models.</p><a download class="btn" href="/docs/benchmarks.json">Download benchmarks ↓ JSON</a><div class="notes">${resources()}</div></article>`
 }
@@ -173,6 +174,7 @@ function editor(match) {
  ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years' }, 5)}
  <label>Seed<input name="seed" required type="number" min="0" max="4294967295" value="${seed}"></label>
  ${select('count', 'Founding camps', { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, 6)}</div>
+ <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
  <p id="rules"></p></div>
@@ -231,6 +233,14 @@ const metrics = {
   deaths: 'Deaths',
   hunts: 'Successful hunts',
   food: 'Stored food',
+  storedKcal: 'Stored food (kcal)',
+  plantKcal: 'Plants eaten (kcal)',
+  meatKcal: 'Meat eaten (kcal)',
+  fishKcal: 'Fish eaten (kcal)',
+  spentKcal: 'Energy spent (kcal)',
+  wolves: 'Living wolves',
+  patrols: 'Wolf patrols',
+  retreats: 'Retreats from rival scent',
   species: 'Land species',
   mutations: 'Mutations',
   generation: 'Deepest generation',
@@ -287,7 +297,7 @@ function result(g) {
      : '<h3>Preparing the first season…</h3><p>Each sample includes 288 hourly decisions per survivor.</p>'
  }
  </div><aside class="sheet">
- <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}</p>
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.nutrition ? '<br>Calories and territories' : ''}</p>
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
@@ -326,7 +336,7 @@ async function render(poll = false) {
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
-    else if (!dev && ['watch', 'race', 'fate', 'ideas'].includes(path)) html = play('demo', path)
+    else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')
@@ -411,6 +421,7 @@ root.addEventListener('submit', async (e) => {
         geo,
         supply,
         innovation: !!innovation,
+        nutrition: !!values.nutrition,
         camps: camps(form),
       })
       location.hash = 'world/' + id

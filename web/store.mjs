@@ -7,7 +7,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(ancestry|atlas-data|demography|earth|encounters|field|foodWeb|harvest|innovation|island|mind|names|placement|predators|resources|scenarios|settlements|species|subsistence|timeline|traits|wolves|world)\.js$/.test(
+    /^(ancestry|atlas-data|demography|earth|encounters|field|foodWeb|harvest|innovation|island|mind|names|nutrition|placement|predators|resources|scenarios|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -54,10 +54,11 @@ const beforePacks = 'b2340f9c71d9a0e6'
 const beforeSpecialization = 'b350ca331c070c6b'
 function upgradeCompatibleWorlds(db) {
   // The research census and new food web both require opt-in rules.
-  db.prepare(`UPDATE games SET release=? WHERE release IN (?,?) AND state IN ('running','paused')`).run(
+  db.prepare(`UPDATE games SET release=? WHERE release IN (?,?,?) AND state IN ('running','paused')`).run(
     release,
     '166ffcd35db8e69d',
     '9accd343d3d7303b',
+    'c6be8014e44b22f0',
   )
   db.prepare(
     `UPDATE games SET release=?,

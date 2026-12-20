@@ -1,0 +1,622 @@
+{
+  "seed": 731,
+  "years": 5000,
+  "steps": 5760000,
+  "firstAbsent": 172,
+  "latestBirth": {
+    "name": "Ruya",
+    "year": 112,
+    "age": 45,
+    "died": 157,
+    "reason": "Hunger"
+  },
+  "lastResident": {
+    "name": "Tane",
+    "year": 172,
+    "camp": "Pine",
+    "reason": "Background mortality",
+    "age": 77
+  },
+  "births": 103,
+  "deaths": {
+    "Hunger": 62,
+    "Clash": 35,
+    "Gray wolf attack": 3,
+    "Background mortality": 66,
+    "Thirst": 1,
+    "Brown bear attack": 5,
+    "Fever": 3
+  },
+  "ages": [
+    30,
+    11,
+    84,
+    50
+  ],
+  "mutations": 25,
+  "peakGeneration": 6,
+  "peakSignals": 52,
+  "lessons": 244,
+  "inventions": [
+    {
+      "name": "Banked embers",
+      "year": 1,
+      "inventor": "Rugir",
+      "camp": "Reed"
+    },
+    {
+      "name": "Twisted bark cord",
+      "year": 3,
+      "inventor": "Rugir",
+      "camp": "Reed"
+    },
+    {
+      "name": "Carrying sling",
+      "year": 16,
+      "inventor": "Kata",
+      "camp": "Birch"
+    },
+    {
+      "name": "Fire-shaped digging stick",
+      "year": 22,
+      "inventor": "Nora",
+      "camp": "Heron"
+    },
+    {
+      "name": "Baited line",
+      "year": 38,
+      "inventor": "Tara",
+      "camp": "Ember"
+    },
+    {
+      "name": "Raised drying rack",
+      "year": 156,
+      "inventor": "Meiur",
+      "camp": "Birch"
+    }
+  ],
+  "energy": {
+    "initial": 345600,
+    "accepted": 504660080,
+    "meals": [
+      455742143,
+      6935929,
+      13861000
+    ],
+    "spent": 492939635,
+    "waste": 28466608,
+    "overflow": 0,
+    "severe": 3276,
+    "days": 40365
+  },
+  "hunger": {
+    "n": 62,
+    "age16to44": 43,
+    "empty": 56,
+    "away": 27,
+    "emptyAllDay": 18,
+    "medianHoursEmpty": 23,
+    "noMealNearHome": 52,
+    "medianHoursAway": 9
+  },
+  "packs": {
+    "births": 37,
+    "litters": 5,
+    "patrols": 923,
+    "marks": 4572,
+    "turns": 0,
+    "kills": 650
+  },
+  "wildlife": [
+    {
+      "name": "Red deer",
+      "initial": 39,
+      "births": 6,
+      "killedByPeople": 27,
+      "killedByWolves": 15,
+      "otherLosses": 3,
+      "firstAbsent": 5,
+      "final": 0
+    },
+    {
+      "name": "Wild boar",
+      "initial": 28,
+      "births": 52328,
+      "killedByPeople": 19,
+      "killedByWolves": 195,
+      "otherLosses": 52069,
+      "firstAbsent": null,
+      "final": 73
+    },
+    {
+      "name": "Mountain hare",
+      "initial": 56,
+      "births": 101384,
+      "killedByPeople": 35,
+      "killedByWolves": 361,
+      "otherLosses": 100921,
+      "firstAbsent": null,
+      "final": 123
+    },
+    {
+      "name": "European bison",
+      "initial": 28,
+      "births": 12641,
+      "killedByPeople": 22,
+      "killedByWolves": 0,
+      "otherLosses": 12613,
+      "firstAbsent": null,
+      "final": 34
+    },
+    {
+      "name": "Alpine ibex",
+      "initial": 35,
+      "births": 33604,
+      "killedByPeople": 9,
+      "killedByWolves": 49,
+      "otherLosses": 33508,
+      "firstAbsent": null,
+      "final": 73
+    },
+    {
+      "name": "Moose",
+      "initial": 28,
+      "births": 26,
+      "killedByPeople": 15,
+      "killedByWolves": 30,
+      "otherLosses": 9,
+      "firstAbsent": 11,
+      "final": 0
+    },
+    {
+      "name": "Red fox",
+      "initial": 10,
+      "births": 16,
+      "killedByPeople": 0,
+      "killedByWolves": 0,
+      "otherLosses": 26,
+      "firstAbsent": 15,
+      "final": 0
+    },
+    {
+      "name": "Gray wolf",
+      "initial": 8,
+      "births": 37,
+      "killedByPeople": 0,
+      "killedByWolves": 0,
+      "otherLosses": 45,
+      "firstAbsent": 20,
+      "final": 0
+    },
+    {
+      "name": "Brown bear",
+      "initial": 6,
+      "births": 16,
+      "killedByPeople": 0,
+      "killedByWolves": 0,
+      "otherLosses": 22,
+      "firstAbsent": 44,
+      "final": 0
+    },
+    {
+      "name": "Straight-tusked elephant",
+      "initial": 10,
+      "births": 1577,
+      "killedByPeople": 0,
+      "killedByWolves": 0,
+      "otherLosses": 1573,
+      "firstAbsent": null,
+      "final": 14
+    }
+  ],
+  "islands": [
+    {
+      "seed": 731,
+      "people25": 49,
+      "people100": 12,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 172,
+      "wolvesLost": 20,
+      "generation": 6,
+      "turns": 0
+    },
+    {
+      "seed": 331,
+      "people25": 31,
+      "people100": 2,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 142,
+      "wolvesLost": 7,
+      "generation": 4,
+      "turns": 2
+    },
+    {
+      "seed": 6908,
+      "people25": 53,
+      "people100": 6,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 140,
+      "wolvesLost": 23,
+      "generation": 5,
+      "turns": 0
+    },
+    {
+      "seed": 19,
+      "people25": 27,
+      "people100": 5,
+      "people200": 0,
+      "wolves25": 2,
+      "wolves200": 0,
+      "peopleLost": 143,
+      "wolvesLost": 28,
+      "generation": 5,
+      "turns": 2
+    },
+    {
+      "seed": 41,
+      "people25": 22,
+      "people100": 3,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 122,
+      "wolvesLost": 13,
+      "generation": 4,
+      "turns": 0
+    },
+    {
+      "seed": 83,
+      "people25": 29,
+      "people100": 2,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 117,
+      "wolvesLost": 8,
+      "generation": 3,
+      "turns": 0
+    },
+    {
+      "seed": 157,
+      "people25": 31,
+      "people100": 7,
+      "people200": 0,
+      "wolves25": 13,
+      "wolves200": 0,
+      "peopleLost": 130,
+      "wolvesLost": 51,
+      "generation": 5,
+      "turns": 0
+    },
+    {
+      "seed": 307,
+      "people25": 41,
+      "people100": 2,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 109,
+      "wolvesLost": 6,
+      "generation": 4,
+      "turns": 0
+    },
+    {
+      "seed": 601,
+      "people25": 34,
+      "people100": 3,
+      "people200": 0,
+      "wolves25": 0,
+      "wolves200": 0,
+      "peopleLost": 148,
+      "wolvesLost": 14,
+      "generation": 5,
+      "turns": 5
+    }
+  ],
+  "comparison": {
+    "calories": {
+      "medianPeople": 21,
+      "islandsWithWolves": 0,
+      "hungerDeaths": 335,
+      "clashDeaths": 232,
+      "retreats": 0,
+      "patrols": 0,
+      "kcalSpentPerPersonDay": 2396,
+      "focusDays": [
+        0,
+        0,
+        0,
+        46685
+      ],
+      "eaten": [
+        796215094,
+        50938974,
+        31291006
+      ],
+      "people": [
+        39,
+        17,
+        21,
+        14,
+        34,
+        15,
+        22,
+        22,
+        21
+      ],
+      "wolves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "learning": {
+      "medianPeople": 32,
+      "islandsWithWolves": 0,
+      "hungerDeaths": 304,
+      "clashDeaths": 220,
+      "retreats": 0,
+      "patrols": 0,
+      "kcalSpentPerPersonDay": 2397,
+      "focusDays": [
+        35871,
+        7290,
+        2327,
+        10834
+      ],
+      "eaten": [
+        1004466261,
+        46342816,
+        27282812
+      ],
+      "people": [
+        59,
+        38,
+        32,
+        13,
+        35,
+        23,
+        28,
+        40,
+        21
+      ],
+      "wolves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "territories": {
+      "medianPeople": 26,
+      "islandsWithWolves": 0,
+      "hungerDeaths": 304,
+      "clashDeaths": 232,
+      "retreats": 62,
+      "patrols": 5848,
+      "kcalSpentPerPersonDay": 2418,
+      "focusDays": [
+        0,
+        0,
+        0,
+        57390
+      ],
+      "eaten": [
+        866735535,
+        50206698,
+        35481036
+      ],
+      "people": [
+        34,
+        13,
+        36,
+        26,
+        40,
+        18,
+        25,
+        15,
+        27
+      ],
+      "wolves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "both": {
+      "medianPeople": 31,
+      "islandsWithWolves": 2,
+      "hungerDeaths": 260,
+      "clashDeaths": 221,
+      "retreats": 9,
+      "patrols": 6394,
+      "kcalSpentPerPersonDay": 2424,
+      "focusDays": [
+        42050,
+        6446,
+        2864,
+        11561
+      ],
+      "eaten": [
+        1124166935,
+        45672698,
+        31140975
+      ],
+      "people": [
+        49,
+        31,
+        53,
+        27,
+        22,
+        29,
+        31,
+        41,
+        34
+      ],
+      "wolves": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        13,
+        0,
+        0
+      ]
+    },
+    "empty": {
+      "medianPeople": 0,
+      "islandsWithWolves": 4,
+      "hungerDeaths": 0,
+      "clashDeaths": 0,
+      "retreats": 48,
+      "patrols": 9659,
+      "kcalSpentPerPersonDay": null,
+      "focusDays": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "eaten": [
+        0,
+        0,
+        0
+      ],
+      "people": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "wolves": [
+        13,
+        2,
+        2,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "less": {
+      "medianPeople": 11,
+      "islandsWithWolves": 1,
+      "hungerDeaths": 347,
+      "clashDeaths": 248,
+      "retreats": 37,
+      "patrols": 5262,
+      "kcalSpentPerPersonDay": 2398,
+      "focusDays": [
+        19881,
+        4928,
+        1896,
+        8179
+      ],
+      "eaten": [
+        449897458,
+        34359745,
+        15726290
+      ],
+      "people": [
+        27,
+        8,
+        21,
+        5,
+        11,
+        14,
+        15,
+        7,
+        9
+      ],
+      "wolves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0
+      ]
+    },
+    "more": {
+      "medianPeople": 54,
+      "islandsWithWolves": 0,
+      "hungerDeaths": 199,
+      "clashDeaths": 177,
+      "retreats": 42,
+      "patrols": 3585,
+      "kcalSpentPerPersonDay": 2440,
+      "focusDays": [
+        55633,
+        8164,
+        2486,
+        10358
+      ],
+      "eaten": [
+        1558530380,
+        71471576,
+        37774615
+      ],
+      "people": [
+        68,
+        54,
+        52,
+        60,
+        73,
+        53,
+        60,
+        53,
+        43
+      ],
+      "wolves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "portions": {
+      "medianPeople": 122,
+      "islandsWithWolves": 1
+    }
+  }
+}

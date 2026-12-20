@@ -167,6 +167,7 @@ try {
   const free = await camera()
   unchanged(still.slice(0, 12), free.slice(0, 12))
   await tap('ecology')
+  await tap('eco:0')
   await tap('species:9')
   const animal = await camera()
   await check(true, 'animal')

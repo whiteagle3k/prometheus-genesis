@@ -33,6 +33,8 @@ import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
 import { DAY, YEAR, season, beasts } from './species.js'
+import { startNutrition, spend, prefer, learnDiet, eat, plantKcal, spoil, abandonFood } from './nutrition.js'
+import { startRanges } from './territory.js'
 import { startFoodWeb, yieldOf } from './foodWeb.js'
 import { startPacks } from './wolves.js'
 import { hydrate, wildlifeStep } from './resources.js'
@@ -186,7 +188,8 @@ export function create(
   {
     innovation = false,
     packs = false,
-    foodWeb = false,
+    nutrition = false,
+    foodWeb = nutrition ? 'seasonal' : false,
     demography = false,
     census = null,
     shoreRate = 0,
@@ -334,8 +337,13 @@ export function create(
       })),
     }
   if (foodWeb && !['seasonal', 'resident'].includes(foodWeb)) throw Error('Invalid food web mode')
+  if (nutrition && !foodWeb) throw Error('Nutrition requires a food web')
   if (packs || foodWeb) startPacks(w)
   if (foodWeb) startFoodWeb(w, foodWeb)
+  if (nutrition) {
+    startNutrition(w)
+    startRanges(w)
+  }
   if (network)
     w.sites = clearings(w.springs, setup?.sites ? sites : undefined).map((s, index) => ({
       ...s,
@@ -525,7 +533,7 @@ export function foragingChoice(p, c, patches, visibility) {
     const out = dist(p, g)
     if (out >= visibility || !clearPath(p, g)) continue
     const hours = 2 + out / pace + returnSteps(g, c) / (pace * (p.body?.loaded ?? 0.86))
-    const value = Math.min(g.available, load) / hours
+    const value = Math.min(g.available, load) * (c.diet ? plantKcal(g.kind) : 1) / hours
     if (value > rate) {
       best = g
       rate = value
@@ -657,7 +665,9 @@ function act(w, p, alive) {
     }
   }
   if (p.returning && !atHome) options.push(['return', 1.3, 'Returning to camp', c])
-  if (c.food >= 1 && p.hunger > 47 && !p.rations) options.push(['eat', p.hunger / 48, 'Hunger', c])
+  const minimumMeal = c.diet ? (p.hunger > 90 ? 0.05 : 0.45) : 1
+  if (c.food >= minimumMeal && p.hunger > 47 && !p.rations)
+    options.push(['eat', p.hunger / 48, 'Hunger', c])
   if (p.thirst > 46 && !p.flask) {
     const bank = near(
       p,
@@ -734,6 +744,7 @@ function act(w, p, alive) {
       if (weak) options.push(['care', 0.8, 'Injured nearby · ' + weak.name, weak])
     }
   }
+  if (c.diet) prefer(c, options)
   const target = decide(w, p, options)
   if (p.action === 'invent') {
     tryIdea(w, p, c, target.idea, log)
@@ -750,8 +761,11 @@ function act(w, p, alive) {
       p.energy = Math.min(100, p.energy + (p.body?.recovery ?? 19))
       break
     case 'eat':
-      p.hunger = Math.max(0, p.hunger - 62)
-      c.food--
+      if (c.diet) eat(c, p)
+      else {
+        p.hunger = Math.max(0, p.hunger - 62)
+        c.food--
+      }
       break
     case 'drink':
       if (target === c) c.water--
@@ -835,7 +849,10 @@ export function tick(w) {
         alive,
         Math.floor(c.food * zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)),
       )
-      c.food -= spoiled
+      if (c.diet) {
+        if (!w.nutrition.fixed) learnDiet(c)
+        spoil(c, spoiled)
+      } else c.food -= spoiled
       c.ledger.spoiled += spoiled
       if (w.field && spoiled) decay(w, c, spoiled)
       if (c.size) {
@@ -865,20 +882,18 @@ export function tick(w) {
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
   for (const p of alive) {
     if (day && p.body) develop(w, p)
-    // A small travel cost only for adults who walked during the preceding hour.
+    // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
     const distance = p.lastX == null ? 0 : Math.min(3, hypot(p.x - p.lastX, p.z - p.lastZ))
     const extra = w.field ? fieldCost(w, p, distance) : 0
     p.lastX = p.x
     p.lastZ = p.z
     const travelCost =
       w.equalCosts || age(w, p) < 16 ? 0 : p.ancestry * distance * (p.sex ? 0.003 : 0.01)
-    p.hunger = Math.min(
-      110,
-      p.hunger +
-        1.92 * (p.body?.demand ?? 1) * (season(w) === 3 ? zone.winter : 1) +
-        travelCost +
-        extra,
-    )
+    const winter = season(w) === 3 ? zone.winter : 1
+    const demand = w.nutrition
+      ? spend(w, w.tribes[p.tribe], p, distance, winter)
+      : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
+    p.hunger = Math.min(110, p.hunger + demand)
     p.thirst = Math.min(110, p.thirst + (p.body?.water ?? 1) * zone.thirst[season(w)])
     p.energy = Math.max(
       0,
@@ -896,6 +911,7 @@ export function tick(w) {
     else if (p.hunger > 95) p.hp -= 0.32
     else if (p.hp > 0 && !p.ill && p.energy > 20) p.hp = Math.min(100, p.hp + (p.body?.repair ?? 0.27))
     if (p.hp <= 0 || (day && mortality(w, p))) {
+      if (c.diet) abandonFood(c, p)
       p.died = w.time
       p.reason =
         p.fatal ||

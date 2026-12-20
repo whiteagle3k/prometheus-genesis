@@ -30,7 +30,8 @@ const metrics = {
 }
 const period = ['One day', 'One season', 'One year', 'Five years']
 const number = (n) => n.toLocaleString(language)
-function graph(pair, duration, metric) {
+const metricName = (k, w) => tr(metrics[k]) + (w.nutrition && ['food', 'meat'].includes(k) ? ' · kcal' : '')
+function graph(pair, duration, metric, w) {
   const rows = pair.samples.map((row) => row.values),
     values = rows.flatMap((row) => row.map((c) => c[metric]))
   const min = Math.min(...values),
@@ -46,7 +47,7 @@ function graph(pair, duration, metric) {
       .join(' ')
   return (
     '<svg viewBox="0 0 560 110" role="img" aria-label="' +
-    tr('{0} over time', tr(metrics[metric])) +
+    tr('{0} over time', metricName(metric, w)) +
     '"><path d="M8 11H552 M8 55H552 M8 99H552" stroke="#ffffff1e"/>' +
     [1, 0]
       .map(
@@ -183,7 +184,7 @@ export function experimentPanel(stamp, onKeep) {
         : '') +
       '<div class="forkStats">' +
       ['people', 'hungry', 'food', 'water']
-        .map((k) => '<div><b>' + number(c[k]) + '</b><small>' + metrics[k] + '</small></div>')
+        .map((k) => '<div><b>' + number(c[k]) + '</b><small>' + metricName(k, w) + '</small></div>')
         .join('') +
       '</div>' +
       (active && active.until > w.time
@@ -331,7 +332,7 @@ export function experimentPanel(stamp, onKeep) {
       const [a, b] = batch.pairs[selected].samples.at(-1).values.map((v) => v[k])
       return (
         '<tr><td>' +
-        tr(metrics[k]) +
+        metricName(k, source.current) +
         '</td><td>' +
         number(a) +
         '</td><td>' +
@@ -351,8 +352,8 @@ export function experimentPanel(stamp, onKeep) {
       ' · ' +
       tr('Trend') +
       '</span><select id="metric">' +
-      Object.entries(metrics)
-        .map(([k, v]) => '<option value="' + k + '">' + v + '</option>')
+      Object.keys(metrics)
+        .map((k) => '<option value="' + k + '">' + metricName(k, source.current) + '</option>')
         .join('') +
       '</select></label><div id="trend"></div>' +
       '<div id="pairSummary"></div>' +
@@ -402,7 +403,7 @@ export function experimentPanel(stamp, onKeep) {
       for (const id of ['a', 'b']) q('[data-fork=' + id + ']').hidden = selected !== 0
       q('[data-fork=primary]').hidden = selected === 0
       q('#trend').innerHTML =
-        graph(pair, trial.duration, metric.value) +
+        graph(pair, trial.duration, metric.value,source.current) +
         '<div class="studyReading"><b class="pathA">A　' +
         number(a[metric.value]) +
         '</b><b class="pathB">B　' +

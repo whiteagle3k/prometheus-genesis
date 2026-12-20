@@ -1,3 +1,4 @@
+import { divideFood, spoil } from './nutrition.js'
 import { clearPath, dist, height, land, rand, returnSteps, water } from './island.js'
 import { YEAR, DAY } from './species.js'
 import { remember } from './mind.js'
@@ -230,7 +231,8 @@ export function splitBand(w, c, members, log) {
   )
   const d = group.reduce((sum, p) => sum + (p.denisovan ?? 0), 0) / group.length
   if (d) dest.denisovan = d
-  for (const k of ['water', 'food', 'wood']) {
+  if (c.diet) divideFood(c, dest, share)
+  for (const k of c.diet ? ['water', 'wood'] : ['water', 'food', 'wood']) {
     dest[k] = Math.floor(c[k] * share)
     c[k] -= dest[k]
   }
@@ -259,6 +261,7 @@ export function settlements(w, living, log) {
     const members = living.filter((p) => !p.died && p.tribe === c.id)
     c.size = members.length
     if (!c.size) {
+      if (c.diet) spoil(c, c.food)
       c.closed = w.time
       c.fire = 0
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])

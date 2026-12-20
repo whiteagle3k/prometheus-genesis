@@ -1,3 +1,4 @@
+import { spoil, totalKcal, dayFood } from './nutrition.js'
 import { age } from './world.js'
 import { dist } from './island.js'
 
@@ -83,11 +84,16 @@ function applyFate(w, choice) {
   if (id === 'ashfall') {
     const c = w.tribes[target]
     c.ashAt = w.time
-    const spoiled = Math.ceil(c.food * 0.5)
-    c.food -= spoiled
-    c.ledger.spoiled += spoiled
+    if (c.diet) {
+      c.ashLost = Math.ceil(totalKcal(c.diet.stock) / 2)
+      spoil(c, c.ashLost / dayFood)
+      c.ledger.spoiled += c.ashLost / dayFood
+    } else {
+      c.ashLost = Math.ceil(c.food * 0.5)
+      c.food -= c.ashLost
+      c.ledger.spoiled += c.ashLost
+    }
     c.fire = 0
-    c.ashLost = spoiled
     for (const g of w.groves) if (dist(g, c) <= 9) g.take(Math.ceil(g.available / 2))
   } else {
     if (id === 'rescue') {

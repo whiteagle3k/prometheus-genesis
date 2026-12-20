@@ -1,3 +1,4 @@
+import { totalKcal } from './nutrition.js'
 import { cycle, capacity, inspect, eligible, rewards } from './rewards.js'
 import { attachHistory, fates, price, proposal } from './heroes.js'
 import { Timeline } from './timeline.js'
@@ -155,7 +156,7 @@ export function census(w) {
     people: alive.length,
     camps: occupied.size,
     hungry: alive.filter((p) => p.hunger > 95).length,
-    food: Math.floor(active.reduce((sum, c) => sum + c.food, 0)),
+    food: Math.floor(active.reduce((sum, c) => sum + (c.diet ? totalKcal(c.diet.stock) : c.food), 0)),
     water: Math.floor(active.reduce((sum, c) => sum + c.water, 0)),
     animals: w.animals.filter((a) => !a.dead).length,
     births: w.counts.births,
@@ -163,7 +164,7 @@ export function census(w) {
     hunts: w.counts.hunts,
     hungryDays: w.tribes.reduce((sum, c) => sum + c.ledger.hungryDays, 0),
     campDays: w.tribes.reduce((sum, c) => sum + c.ledger.monitored, 0),
-    meat: w.tribes.reduce((sum, c) => sum + c.ledger.meat, 0),
+    meat: w.tribes.reduce((sum, c) => sum + (c.diet ? c.diet.delivered[1] : c.ledger.meat), 0),
   }
 }
 

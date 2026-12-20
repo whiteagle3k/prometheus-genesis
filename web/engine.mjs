@@ -1,4 +1,5 @@
 import { create, tick, YEAR } from '../src/world.js'
+import { totalKcal } from '../src/nutrition.js'
 import { hydrate } from '../src/resources.js'
 import { Timeline } from '../src/timeline.js'
 import { gzipSync, gunzipSync } from 'node:zlib'
@@ -13,6 +14,7 @@ function launch(config, rival) {
     climate: true,
     demography: true,
     specialize: config.specialize !== false,
+    nutrition: config.nutrition === true,
     trace: true,
     innovation,
     audit: true,
@@ -31,7 +33,18 @@ function measure(w) {
   return {
     population: alive.length,
     camps: living.size,
-    food: Math.floor(w.tribes.reduce((sum, c) => sum + c.food, 0)),
+    ...(w.nutrition
+      ? {
+          storedKcal: w.tribes.reduce((s, c) => s + totalKcal(c.diet.stock), 0),
+          plantKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[0], 0),
+          meatKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[1], 0),
+          fishKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[2], 0),
+          spentKcal: w.tribes.reduce((s, c) => s + c.diet.expense, 0),
+          wolves: w.animals.filter((a) => !a.dead && a.kind === 7).length,
+          patrols: w.ranges.patrols,
+          retreats: w.ranges.turns,
+        }
+      : { food: Math.floor(w.tribes.reduce((sum, c) => sum + c.food, 0)) }),
     species: new Set(w.animals.filter((a) => !a.dead).map((a) => a.kind)).size,
     generation: Math.max(0, ...alive.map((p) => p.generation)),
     mutations: w.people.reduce((sum, p) => sum + (p.mutations?.length || 0), 0),

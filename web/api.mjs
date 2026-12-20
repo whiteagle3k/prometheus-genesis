@@ -38,7 +38,8 @@ function validate(data) {
       Number.isInteger(seed) &&
       seed >= 0 &&
       seed <= 4294967295 &&
-      typeof innovation === 'boolean',
+      typeof innovation === 'boolean' &&
+      (data.nutrition === undefined || typeof data.nutrition === 'boolean'),
   )
   check(
     Array.isArray(camps) &&
@@ -66,6 +67,7 @@ function validate(data) {
       mode,
       seed,
       innovation,
+      nutrition: data.nutrition !== false,
       camps: camps.map(({ kind, size }) => ({ kind, size })),
     },
   }

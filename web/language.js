@@ -140,6 +140,18 @@ Resources|Ресурсы|资源|자원
 Duration|Длительность|时长|기간
 Seed|Зерно|种子|시드
 Founding camps|Число стоянок|初始营地|초기 야영지
+Food and wolf packs|Еда и волчьи стаи|食物与狼群|먹거리와 늑대 무리
+Explore 5,000 years of island life|5 000 лет жизни острова|探索岛上的五千年|섬의 5천 년 살펴보기
+Track calories, camp diets and wolf territories|Учитывать килокалории, рационы стоянок и территории стай|追踪热量、营地饮食和狼群领地|열량, 야영지 식단 및 늑대 무리 영역 추적
+Calories and territories|Килокалории и территории стай|热量和狼群领地|열량과 늑대 영역
+Stored food (kcal)|Запас пищи (ккал)|食物储备（千卡）|저장 식량 (kcal)
+Plants eaten (kcal)|Съедено растений (ккал)|摄入植物（千卡）|식물 섭취량 (kcal)
+Meat eaten (kcal)|Съедено мяса (ккал)|摄入肉类（千卡）|육류 섭취량 (kcal)
+Fish eaten (kcal)|Съедено рыбы (ккал)|摄入鱼类（千卡）|생선 섭취량 (kcal)
+Energy spent (kcal)|Расход энергии (ккал)|消耗能量（千卡）|에너지 소비량 (kcal)
+Living wolves|Живые волки|存活的狼|생존한 늑대
+Wolf patrols|Обходы территории|狼群巡逻次数|늑대 순찰 횟수
+Retreats from rival scent|Отступления от чужих меток|因对手气味而撤退|다른 무리의 냄새로 인한 후퇴
 Enable experimental inventions|Включить экспериментальные изобретения|启用实验性发明|실험적 발명 활성화
 All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.|Во всех мирах включены экспериментальная демография и отслеживание наследования. Для повтора сохраните зерно.|所有世界均采用实验人口模型和遗传追踪。保留种子即可重复模拟。|모든 세계에서 실험적 인구 모형과 유전 추적을 사용합니다. 반복하려면 시드를 기록하세요.
 Founding groups|Группы основателей|初始群体|초기 집단

@@ -213,6 +213,14 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(ideas.status, 200)
     assert.equal(ideas.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
+    const calories = await http('/view/demo?launch=calories')
+    assert.equal(calories.status, 200)
+    assert.ok(calories.data.includes('!/^genesis-calories-v1-[0-3]$/'))
+    const record = await http('/docs/calories/index.html')
+    assert.equal(record.status, 200)
+    assert.equal(record.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
+    assert.ok(record.data.includes('/view/demo?launch=calories'))
+    assert.equal((await http('/docs/calories/summary.json')).data.years, 5000)
     const report = await http('/docs/communities.html')
     assert.equal(report.status, 200)
     assert.ok(report.data.includes('/view/demo?launch=ideas'))
@@ -242,6 +250,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
       (await http('/api/worlds', { ...config, camps: config.camps.slice(1) }, one.cookie)).status,
       400,
     )
+    assert.equal((await http('/api/worlds', { ...config, nutrition: 'false' }, one.cookie)).status, 400)
     const { id } = (await http('/api/worlds', config, one.cookie)).data
     assert.ok(id)
     const path = '/api/worlds/' + id
@@ -271,10 +280,16 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
       if (game.state === 'finished') break
     }
     assert.equal(game.state, 'finished')
+    assert.equal(game.config.nutrition, true)
+    for (const lane of game.series.at(-1)) {
+      assert.ok(lane.plantKcal > 0 && lane.spentKcal > 0 && lane.patrols > 0)
+      assert.ok(Number.isInteger(lane.storedKcal) && lane.food === undefined)
+    }
     assert.equal(game.series.length, 5)
     assert.equal(game.series.at(-1).length, 2)
     assert.equal((await http(path + '/snapshot', null, one.cookie)).data.time, 8 + YEAR)
     assert.match((await http('/view/' + id + '/snapshot', null, one.cookie)).data, /const checkpoint=/)
+    assert.equal((await http('/view/' + id + '/snapshot?launch=calories', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=ideas', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=fate', null, one.cookie)).status, 404)
     assert.equal((await http('/api/logout', {}, one.cookie)).status, 200)
@@ -287,7 +302,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

@@ -1,3 +1,4 @@
+import { eat, provisions, returnRations, withdraw, dayFood } from './nutrition.js'
 import { clamp, dist, rand, move } from './island.js'
 import { YEAR } from './species.js'
 import { remember } from './mind.js'
@@ -102,9 +103,12 @@ export function encounter(w, p, q, log) {
   if (foreign && home && !threat && Math.max(q.hunger, q.thirst) > 51) {
     const key = q.thirst > q.hunger ? 'water' : 'food'
     if (c[key] > c.size && rand(w) < p.genes.empathy * (1 - grudge)) {
-      c[key]--
-      if (key === 'water') q.thirst = 0
-      else q.hunger = Math.max(0, q.hunger - 62)
+      if (key === 'food' && c.diet) eat(c, q)
+      else {
+        c[key]--
+        if (key === 'water') q.thirst = 0
+        else q.hunger = Math.max(0, q.hunger - 62)
+      }
       q.bonds[p.id] = Math.min(100, (q.bonds[p.id] || 0) + 30)
       if (q.grudges) delete q.grudges[p.id]
       remember(w, q, p.name + ' shared ' + key, 0.5)
@@ -174,7 +178,8 @@ export function encounter(w, p, q, log) {
 // Scouts take finite provisions. Only someone who has seen a second hearth can seek it out.
 export function travel(w, p, c, atHome, log) {
   if (atHome && p.returning) {
-    c.food = Math.min(180, c.food + (p.rations || 0))
+    if (c.diet) returnRations(c, p)
+    else c.food = Math.min(180, c.food + (p.rations || 0))
     c.water = Math.min(110, c.water + (p.flask || 0))
     p.rations = p.flask = 0
     p.returning = false
@@ -192,8 +197,11 @@ export function travel(w, p, c, atHome, log) {
       p.flask--
     }
     if (p.hunger > 53 && p.rations) {
-      p.hunger = 0
-      p.rations--
+      if (c.diet) eat(c, p, true)
+      else {
+        p.hunger = 0
+        p.rations--
+      }
     }
     const other = p.raiding
       ? w.tribes[p.raidTarget]
@@ -209,7 +217,8 @@ export function travel(w, p, c, atHome, log) {
         if (w.time - p.arrived < 2) return
         const portions = Math.min(5, Math.floor(other.food))
         if (portions) {
-          other.food -= portions
+          if (c.diet) p.loot = withdraw(other, portions * dayFood)
+          else other.food -= portions
           p.load = portions
           p.cargo = 'stolen'
           relations(w).taken += portions
@@ -224,9 +233,12 @@ export function travel(w, p, c, atHome, log) {
 }
 export function depart(w, p, c, goal, raid) {
   if (p.returning || p.trek || c.food < 2 || c.water < 3 || (raid && !p.sawCamp)) return
-  c.food -= 2
+  if (c.diet) provisions(c, p)
+  else {
+    c.food -= 2
+    p.rations = 2
+  }
   c.water -= 3
-  p.rations = 2
   p.flask = 3
   p.trek = { x: goal.x, z: goal.z }
   p.arrived = null

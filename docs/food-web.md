@@ -1,5 +1,7 @@
 # Where did the wolves go?
 
+[Follow-up study of food energy, territories and camp diets](calories/README.md) · [Interactive 5,000-year record](calories/index.html)
+
 [Watch a migration](../Wildlife.html) · [Compare the histories](food-web.html) · [Annual counts](food-web.ndjson) · [Earlier pack study](wolves.md)
 
 On island 731 a wolf pack starts chasing a mountain hare at hour 70. The pack changes targets and the hare escapes at hour 74. Rewind to hour 56 for deer moving uphill. There is no scripted rescue if the herd or pack disappears.

@@ -1,3 +1,4 @@
+import { deliver } from './nutrition.js'
 import { clamp, dist, rand, spot } from './island.js'
 import { practice, use } from './innovation.js'
 import { thrust } from './subsistence.js'
@@ -73,12 +74,14 @@ export function collect(w, p, target, log) {
         ? takeMeat(w, target, limit, 'human')
         : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
+  if (w.nutrition && p.cargo === 'fruit') p.plant = target.kind
   if (water) p.load = -p.load
   if (p.action === 'forage') p.skills.gather = clamp(p.skills.gather + 0.012)
 }
 export function unload(c, p) {
   const kind = p.cargo || (p.load < 0 ? 'water' : 'fruit')
   const store = kind === 'wood' || kind === 'water' ? kind : 'food'
+  if (c.diet && store === 'food') return deliver(c, p)
   const cap = store === 'wood' ? 30 : store === 'water' ? 110 : 180
   const kept = Math.max(0, Math.min(cap - c[store], Math.abs(p.load)))
   c[store] += kept

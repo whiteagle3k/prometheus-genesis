@@ -45,7 +45,7 @@ export function fieldCost(w, p, distance) {
 }
 export function feed(w, carer, child) {
   // Count the transfer only once. Baseline uses a flat caregiver charge.
-  const cost = w.field ? child.hunger : 14
+  const cost = w.field || w.nutrition ? child.hunger : 14
   if (w.field) w.field.feeding += cost
   carer.hunger += cost
   child.hunger = 0

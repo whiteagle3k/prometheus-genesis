@@ -3,6 +3,8 @@ import { html } from './names.js'
 import { species, month, monthNames, windowOf, YEAR } from './species.js'
 import { icon } from './icons.js'
 import { browseIndex } from './foodWeb.js'
+import { foodPanel, kcal, territories } from './nutritionPanel.js'
+import { totalKcal, meatKcal } from './nutrition.js'
 import { dist } from './island.js'
 
 const range = (min, max) => (min === max ? min : min + '–' + max)
@@ -11,7 +13,10 @@ export function ecologyPanels(w, ui) {
   const herd = (k) => w.animals.filter((a) => a.kind === k && !a.dead)
   const jump = (a, t) => btn('animal:' + a.uid, t, t, 'choice')
   function overview(index) {
-    const menu = tabs([tr('Wildlife'), tr('Resources'), tr('Risks')], index, 'eco')
+    const items = [tr('Wildlife'), tr('Resources'), tr('Risks')]
+    if (w.nutrition) items.push('kcal')
+    const menu = tabs(items, index, 'eco')
+    if (index === 3 && w.nutrition) return menu + foodPanel(w, ui)
     if (index === 1) return menu + stores()
     if (index === 2) return menu + hazards()
     const living = w.animals.filter((a) => !a.dead)
@@ -56,28 +61,39 @@ export function ecologyPanels(w, ui) {
   function movements() {
     const deer = herd(0).filter((a) => a.range)
     const { trips, arrivals } = w.foodWeb
-    return sub(tr('Foragers · Food web')) +
+    return (
+      sub(tr('Foragers · Food web')) +
       (deer.length ? btn('watchWild:deer', tr('Deer migration'), tr('Deer migration'), 'wide') : '') +
       (herd(7).length ? btn('watchWild:wolf', tr('Wolf chase'), tr('Wolf chase'), 'wide') : '') +
       para(tr('If the scene is missing, time speeds up for up to one year.')) +
       line(tr('Deer on the move'), deer.filter((a) => a.migrating).length) +
       line(tr('Arrivals / departures'), arrivals + ' / ' + trips) +
       line(tr('Early escapes'), w.foodWeb.flights)
+    )
   }
   function food() {
-    const sum = (k) => w.tribes.reduce((n, c) => n + c.ledger[k], 0)
+    const sum = (k) =>
+      w.tribes.reduce(
+        (n, c) => n + (c.diet ? c.diet.delivered[{ fruit: 0, meat: 1, fish: 2 }[k]] : c.ledger[k]),
+        0,
+      )
     const total = sum('fruit') + sum('meat') + sum('fish')
-    const share = (k) => sum(k) + (total ? ' · ' + (100 * sum(k) / total).toFixed(1) + '%' : '')
-    return sub(tr('Delivered to all camps')) +
+    const share = (k) =>
+      (w.nutrition ? kcal(sum(k)) : sum(k)) +
+      (total ? ' · ' + ((100 * sum(k)) / total).toFixed(1) + '%' : '')
+    return (
+      sub(tr('Delivered to all camps')) +
       line(tr('Plant food delivered'), share('fruit')) +
       line(tr('Meat delivered'), share('meat')) +
-      line(tr('Fish portions delivered'), share('fish')) +
+      line(tr(w.nutrition ? 'Fish catch' : 'Fish portions delivered'), share('fish')) +
       gauge(tr('Foliage left for herbivores'), 100 * browseIndex(w), '#83cbb0') +
       line(tr('Young prey killed by wolves'), w.foodWeb.juvenileKills)
+    )
   }
   function competition() {
     if (!w.packs) return ''
     const { meat, kills, wolfFirst, humanFirst } = w.packs
+    const taken = (n) => w.nutrition ? kcal(n * meatKcal) : n
     return (
       sub(tr('Who got the meat?')) +
       line(tr('Kills by people'), w.counts.hunts) +
@@ -87,13 +103,15 @@ export function ecologyPanels(w, ui) {
       ) +
       line(tr('Same target · wolves first'), wolfFirst) +
       line(tr('Same target · people first'), humanFirst) +
-      line(tr('People took from wolf kills'), meat.wolf.human) +
-      line(tr('Wolves took from human kills'), meat.human.wolf) +
-      line(tr('Foxes took from human kills'), meat.human.fox) +
-      line(tr('People took from natural deaths'), meat.natural.human) +
+      line(tr('People took from wolf kills'), taken(meat.wolf.human)) +
+      line(tr('Wolves took from human kills'), taken(meat.human.wolf)) +
+      line(tr('Foxes took from human kills'), taken(meat.human.fox)) +
+      line(tr('People took from natural deaths'), taken(meat.natural.human)) +
       para(
         tr(
-          'A kill counts once. Meat counts in portions taken in the field. Some may never reach camp.',
+          w.nutrition
+            ? 'Meat taken in the field is measured before transport and storage losses.'
+            : 'A kill counts once. Meat counts in portions taken in the field. Some may never reach camp.',
         ),
       ) +
       btn('species:7', tr('Gray wolf'), tr('Gray wolf'), 'wide')
@@ -141,18 +159,24 @@ export function ecologyPanels(w, ui) {
       ) +
       para(
         tr(
-          'Trout spawn in November. Fry hatch in February and mature three years later. Fishing takes two hours and a catch yields two portions.',
+          w.nutrition
+            ? 'A trout catch brings 3,100 kcal before storage losses.'
+            : 'Trout spawn in November. Fry hatch in February and mature three years later. Fishing takes two hours and a catch yields two portions.',
         ),
       ) +
       gaugeFor(tr('Deadwood'), w.wood) +
       line(
         tr('Meat left in the field'),
-        w.carcasses.reduce((n, a) => n + a.available, 0),
+        w.nutrition
+          ? kcal(w.carcasses.reduce((n, a) => n + a.available * meatKcal, 0))
+          : w.carcasses.reduce((n, a) => n + a.available, 0),
       ) +
       line(tr('Young plants'), w.groves.filter((g) => g.mature > w.time).length) +
       para(
         tr(
-          'Water refills with runoff and rain. Winter stops plant growth and raises food needs. Daily checks use one portion per resident as a low-stock threshold.',
+          w.nutrition
+            ? 'Low stock means fewer than 2,400 kcal per resident. Actual demand varies with body size and activity.'
+            : 'Water refills with runoff and rain. Winter stops plant growth and raises food needs. Daily checks use one portion per resident as a low-stock threshold.',
         ),
       ) +
       w.tribes
@@ -163,7 +187,7 @@ export function ecologyPanels(w, ui) {
           return (
             sub(html(c.name)) +
             pack([
-              [tr('Food'), Math.floor(c.food)],
+              c.diet ? ['kcal', totalKcal(c.diet.stock)] : [tr('Food'), Math.floor(c.food)],
               [tr('Water'), Math.floor(c.water)],
               [tr('Firewood'), c.wood],
             ]) +
@@ -175,15 +199,24 @@ export function ecologyPanels(w, ui) {
               tr('Trout near camp'),
               w.fish.filter((r) => dist(c, r) <= 14),
             ) +
-            line(tr('Fish portions delivered'), c.ledger.fish) +
-            line(tr('Days under one portion each'), c.ledger.leanDays + ' / ' + c.ledger.monitored) +
+            line(
+              tr(c.diet ? 'Fish catch' : 'Fish portions delivered'),
+              c.diet ? kcal(c.diet.delivered[2]) : c.ledger.fish,
+            ) +
+            line(
+              tr(c.diet ? 'Days under 2,400 kcal each' : 'Days under one portion each'),
+              c.ledger.leanDays + ' / ' + c.ledger.monitored,
+            ) +
             line(tr('Longest low-stock spell'), c.ledger.longestLean + ' ' + tr('days')) +
             line(tr('Days with severe hunger'), c.ledger.hungryDays) +
             line(
               tr('Empty patches'),
               nearby.filter((g) => !g.available).length + ' / ' + nearby.length,
             ) +
-            line(tr('Food spoiled or wasted'), c.ledger.spoiled) +
+            line(
+              tr('Food spoiled or wasted'),
+              c.diet ? kcal(totalKcal(c.diet.waste) + c.diet.spill) : c.ledger.spoiled,
+            ) +
             line(tr('Days short of food or water'), c.ledger.shortages)
           )
         })
@@ -213,11 +246,14 @@ export function ecologyPanels(w, ui) {
             line(tr('Wounds from predators'), l.maulings) +
             line(tr('Deaths from attacks'), l.predatorDeaths) +
             line(tr('Injuries'), l.injuries) +
-            line(tr('Meat delivered'), l.meat) +
+            line(tr('Meat delivered'), c.diet ? kcal(c.diet.delivered[1]) : l.meat) +
             line(tr('Spearfishing attempts'), l.casts) +
             line(tr('Trout caught'), l.caught) +
-            line(tr('Fish portions delivered'), l.fish) +
-            line(tr('Plant food delivered'), l.fruit) +
+            line(
+              tr(c.diet ? 'Fish catch' : 'Fish portions delivered'),
+              c.diet ? kcal(c.diet.delivered[2]) : l.fish,
+            ) +
+            line(tr('Plant food delivered'), c.diet ? kcal(c.diet.delivered[0]) : l.fruit) +
             line(tr('Water delivered'), l.water) +
             line(tr('Wood delivered'), l.wood)
           )
@@ -308,6 +344,7 @@ export function ecologyPanels(w, ui) {
                 '#' + (a.pack + 1) + ' · ' + group.filter((b) => b.pack === a.pack).length,
               )
             : '') +
+          (w.ranges ? territories(w, ui) : '') +
           line(tr('Litters born'), w.packs.litters) +
           line(tr('Moves between packs'), w.packs.dispersals) +
           line(tr('Kills shared at once'), w.packs.shared) +

@@ -1,6 +1,8 @@
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { DAY, YEAR, breedingYear, month, species } from './species.js'
 
+import { meatKcal } from './nutrition.js'
+import { rangeMove, rememberKill, wolfHours, wolfDailyKcal } from './territory.js'
 import { edible, yieldOf, quarry } from './foodWeb.js'
 
 export const WOLF = 7
@@ -185,7 +187,8 @@ export function breedPacks(w, wolves) {
     const expected =
       wolves.reduce((n, a) => n + (a.pregnancy?.count || 0), 0) + reserved.size * species[WOLF].minYoung
     const pressure = clamp((wolves.length + expected) / species[WOLF].capacity)
-    const feed = food / (food + (group.length * YEAR) / DAY)
+    const portionsPerDay = w.nutrition ? wolfDailyKcal / meatKcal : 1
+    const feed = food / (food + ((group.length * YEAR) / DAY) * portionsPerDay)
     if (rand(w.packs) >= 0.25 * dam.condition * feed * (1 - pressure ** 2)) continue
     reserved.add(sire.uid)
     dam.mate = sire.uid
@@ -266,7 +269,9 @@ export function huntTogether(w, a, party, near, Carcass, people) {
     }
     if ((w.packs.rest?.[a.pack] ?? 0) > w.time) return
   }
-  if (!a.dest || dist(a, a.dest) < 1 || rand(w.packs) < 0.026) {
+  if (w.ranges) {
+    if (rangeMove(w, a, hungry)) return
+  } else if (!a.dest || dist(a, a.dest) < 1 || rand(w.packs) < 0.026) {
     const trail = hungry ? near(a, w.animals, 48, (b) => game(b) && !(b.evade > w.time)) : null
     if (trail) a.home = { x: trail.x, z: trail.z }
     else if (hungry) a.home = spot(w.packs, a, 60, 30)
@@ -300,6 +305,7 @@ export function huntTogether(w, a, party, near, Carcass, people) {
   }
   prey.take(1)
   w.wildlife[prey.kind].lost++
+  if (w.ranges) rememberKill(w, a)
   claim(w, 'wolf', prey, people)
   const meat = new Carcass(w, prey, edible(w, prey), 'wolf')
   if (feedPack(w, present, meat) > 1) w.packs.shared++
@@ -311,12 +317,12 @@ export function feedPack(w, present, meat) {
   // what remains rather than leaving a large kill after one portion.
   const eaters = [...present].sort((a, b) => a.fedUntil - b.fedUntil || a.condition - b.condition)
   let served = 0
-  for (let turn = 0; turn < 4 && meat.available; turn++) {
+  for (let turn = 0; turn < (w.nutrition ? 10 : 4) && meat.available; turn++) {
     for (const a of eaters) {
       if (a.dead || a.fedUntil > w.time + 3 * DAY || !meat.available) continue
       const n = takeMeat(w, meat, 1, 'wolf')
       if (turn === 0) served++
-      a.fedUntil = Math.max(a.fedUntil, w.time) + (w.time - a.born < YEAR ? 2 : 1) * DAY * n
+      a.fedUntil = Math.max(a.fedUntil, w.time) + wolfHours(w, a) * n
     }
   }
   return served

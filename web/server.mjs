@@ -21,6 +21,11 @@ const whitelist = new Map([
     'text/plain',
   ]),
   ['docs/communities.html', 'text/html'],
+  ['docs/calories/index.html', 'text/html'],
+  ['docs/calories/summary.json', 'application/json'],
+  ['docs/calories/README.md', 'text/plain'],
+  ['docs/calories/controls.ndjson', 'application/x-ndjson'],
+  ...['annual', 'camps', 'islands', 'hunger'].map(n => ['docs/calories/' + n + '.csv', 'text/csv']),
   ['docs/living-knowledge.html', 'text/html'],
   ['docs/living-knowledge.ndjson', 'application/x-ndjson'],
   ['docs/work-century.html', 'text/html'],
@@ -55,14 +60,15 @@ async function payload(req) {
 
 // A copy can run freely, but cannot spend server resources, overwrite a
 // background run or leak a previous player's browser saves to a new login.
-function viewer(copy, language, guestFate = false, guestIdeas = false) {
+function viewer(copy, language, guestFate = false, guestIdeas = false, guestCalories = false) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   // The isolated guest trial can hold its own slots and decision log only
   // until the iframe loads another page. No browser storage is shared.
   const allowed = guestFate
     ? /^(?:genesis-fate-v1-[0-3]|genesis-challenge-v1-[0-9a-f-]{36})$/
-    : guestIdeas ? /^genesis-ideas-v1-[0-3]$/ : /^genesis-en-v7-[0-3]$/
+    : guestIdeas ? /^genesis-ideas-v1-[0-3]$/
+    : guestCalories ? /^genesis-calories-v1-[0-3]$/ : /^genesis-en-v7-[0-3]$/
   const start = `<script>(()=>{const memory=new Map(),localStorage={
     getItem:k=>memory.get(k)??null,
     setItem:(k,v)=>{
@@ -165,6 +171,7 @@ export function application({ dir, production = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           const html = read(name).toString()
             .replace('../Discoveries.html', '/view/demo?launch=ideas')
+            .replace('../../Calories.html', '/view/demo?launch=calories')
             .replace('../Research.html', '/')
           return send(200, html, 'text/html')
         }
@@ -184,11 +191,12 @@ export function application({ dir, production = false } = {}) {
         }
         const params = new URLSearchParams(req.url.slice(req.url.indexOf('?') + 1))
         const guestIdeas = params.get('launch') === 'ideas'
-        if (guestIdeas && show) throw new RequestError(404, 'Page not found.')
+        const guestCalories = params.get('launch') === 'calories'
+        if ((guestCalories || guestIdeas) && show) throw new RequestError(404, 'Page not found.')
         const guestFate = params.get('launch') === 'fate'
         if (guestFate && (show || host === 'evosim.dev')) throw new RequestError(404, 'Page not found.')
         res.setHeader('Content-Security-Policy', sandboxPolicy)
-        return send(200, viewer(copy, params.get('lang'), guestFate, guestIdeas), 'text/html')
+        return send(200, viewer(copy, params.get('lang'), guestFate, guestIdeas, guestCalories), 'text/html')
       }
       throw new RequestError(404, 'Page not found.')
     } catch (error) {

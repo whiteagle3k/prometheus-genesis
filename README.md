@@ -1,5 +1,7 @@
 # Genesis
 
+[Follow the wolf hunt in 3D](Calories.html) · [The last hearth — 5,000 years](docs/calories/index.html) · [Calorie model, controls and data](docs/calories/README.md)
+
 [Follow a deer herd in 3D](Wildlife.html) · [Where did the wolves go?](docs/food-web.html) · [Food web methods](docs/food-web.md)
 
 [Watch the first signal and invention](Discoveries.html) · [A century of living knowledge](docs/living-knowledge.html) · [Historical counts](docs/communities.html) · [Methods](docs/communities.md)
@@ -9,6 +11,12 @@
 Who will bring home the most food by dusk? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
 
 ![Picking a player in the opening match](docs/race.jpg)
+
+## Where did the food go?
+
+Open **Calories.html** to follow a wolf chase on island 731 on the ninth morning. This shortcut has independent local saves. Open **Food & packs** or the paw menu for the island diet, then select a camp for its actual meals and recent food returns per hour of work. The map shows fading scent marks, current pack locations and camps. Select a pack to follow it. Click a person to see the current food deficit and last hour’s energy expenditure. Rewind to compare the changes.
+
+The [annual record](docs/calories/index.html) follows the entire island for 5,000 model years. The last person died in year 172. Explore the final 24 hours of hunger cases, select a discovery or compare nine islands under different plant yields. The [methods](docs/calories/README.md) explain why this version still needs calibration.
 
 ## Follow the herd
 
@@ -84,7 +92,7 @@ Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The 
 
 ![A group hunting a wild boar](docs/watch.jpg)
 
-Follow the same animal from the stalk to the hearth. The camera can switch from a hunter to the person who actually cut a load from that carcass. **Stay with** pins the current person. In the opening example, Yaram carries seven portions to Heron. In Fate you can mark Meiron with a star to find out what happens on his next day. A failed strike, an interrupted task or an empty carcass can end a story early. Selecting **Hunting**, **Deliveries**, **At work** or **Shelters** follows someone doing that activity now at 1×. The counts come from the current world.
+Follow the same animal from the stalk to the hearth. The camera can switch from a hunter to the person who actually cut a load from that carcass. **Stay with** pins the current person. In the original Watch example, Yaram carries seven portions to Heron. The calorie scenario can have a different outcome. In Fate you can mark Meiron with a star to find out what happens on his next day. A failed strike, an interrupted task or an empty carcass can end a story early. Selecting **Hunting**, **Deliveries**, **At work** or **Shelters** follows someone doing that activity now at 1×. The counts come from the current world.
 
 ![Yaram taking meat to Heron](docs/carry.jpg)
 
@@ -100,7 +108,7 @@ The viewer can switch between English, Russian, Simplified Chinese and Korean wi
 
 ## Observe change over generations
 
-Press **E** or open **Population → Evolution**. **Quick start** and **Random** use **Foragers + inventions** on a fresh install. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
+Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Foragers · Calories**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
 
 - **Foragers · Wolf packs** adds joint hunts, dispersal and competition at carcasses. Open **Ecosystem → Resources** to see who took the meat. [Compare nine paired islands](docs/competition.html) or [read the study notes and limitations](docs/wolves.md).
 - **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
@@ -127,7 +135,7 @@ In **World snapshots** you can repeat a custom setup with the same seed or draw 
 2. **Latitude** selects an illustrative tropical, temperate or subarctic seasonal cycle. Each controls rainfall, water demand, plant growth, spoilage, cold exposure and winter food demand. These are presets, with approximate latitude labels. Day length and the species roster remain fixed. A tropical scenario with northern animals is an ecological experiment.
 3. **Resource abundance** scales plant patch and deadwood counts, initial wildlife and fish stocks and the rate at which drinking water refills. Stocks remain finite and subject to capacity limits. Starting camp provisions still scale with residents.
 4. **Camps** allows one to six starting groups of 4–30 people each. Type a hometown in **Camp name** or leave the field blank for the suggested name. Select the numbered button to position the camp. Choose Homo sapiens, Neanderthals or Denisovans independently. The default experiment uses three Homo sapiens and three Neanderthal camps of 12 people each. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
-5. **Launch** sets the seed, play mode and rules. Pick Standard island with seed 731 to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
+5. **Launch** sets the seed, play mode and rules. Pick Foragers · Calories with seed 731 for the new long experiment. Standard island reproduces the older baseline. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
 
 ## One island, two ways to decide
 

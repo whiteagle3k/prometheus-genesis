@@ -1,0 +1,176 @@
+import { translate as tr } from './i18n.js'
+import { html } from './names.js'
+import { gridFor, bounds } from './island.js'
+import { layoutFor } from './earth.js'
+import { totalKcal } from './nutrition.js'
+import { scentLife } from './territory.js'
+
+const number = (n) => Math.round(n).toLocaleString('en-US')
+export const kcal = (n) => number(n) + ' kcal'
+const row = (label, n) => '<div class="line"><span>' + label + '</span><b>' + n + '</b></div>'
+const work = (i) => tr(['Foraging', 'Hunting', 'Fishing'][i] ?? 'Mixed strategy')
+const food = (i) => tr(['Plant foods', 'Game meat', 'Fish catch'][i])
+const colors = ['#92d597', '#f4ac81', '#81ccf4']
+function shares(data) {
+  const sum = totalKcal(data)
+  if (!sum) return ''
+  return (
+    '<div class="dietBar">' +
+    data
+      .map((v, i) => '<i style="background:' + colors[i] + ';width:' + (v / sum) * 100 + '%"></i>')
+      .join('') +
+    '</div>' +
+    '<div class="dietLegend">' +
+    data
+      .map(
+        (v, i) =>
+          '<span style="color:' +
+          colors[i] +
+          '">' +
+          food(i) +
+          ' ' +
+          ((v / sum) * 100).toFixed(1) +
+          '%</span>',
+      )
+      .join('') +
+    '</div>'
+  )
+}
+
+export function campDiet(c) {
+  const d = c.diet
+  return (
+    '<div class="campDiet">' +
+    row(tr('Current focus'), work(d.focus)) +
+    row(tr('In storage'), kcal(totalKcal(d.stock))) +
+    shares(d.eaten) +
+    row(tr('Eaten since founding'), kcal(totalKcal(d.eaten))) +
+    row(tr('Energy spent'), kcal(d.expense)) +
+    row(tr('Food spoiled or wasted'), kcal(totalKcal(d.waste) + d.spill)) +
+    '<p>' +
+    tr('Recent returns per hour of work') +
+    '</p>' +
+    d.hours.map((hours, i) => row(work(i), hours >= 1 ? kcal(d.returns[i] / hours) : '—')).join('') +
+    '</div>'
+  )
+}
+
+const maps = new WeakMap()
+function island(w) {
+  const grid = gridFor(layoutFor(w.setup))
+  if (maps.has(grid)) return maps.get(grid)
+  let path = ''
+  const step = 2
+  for (let z = -bounds.z; z < bounds.z; z += step) {
+    let start
+    for (let x = -bounds.x; x <= bounds.x; x += step) {
+      const land = x < bounds.x && grid.dry[(z + bounds.z) * (2 * bounds.x + 1) + x + bounds.x]
+      if (land && start == null) start = x
+      if (!land && start != null) {
+        path += 'M' + start + ' ' + z + 'H' + x + 'v' + step + 'H' + start + 'Z'
+        start = null
+      }
+    }
+  }
+  maps.set(grid, path)
+  return path
+}
+export function territories(w, { btn, sub, para }) {
+  const wolves = w.animals.filter((a) => a.kind === 7 && !a.dead)
+  let shapes = '<path fill="#2c5146" d="' + island(w) + '"/>'
+  for (const c of w.tribes)
+    if (c.size) shapes += '<path d="M' + c.x + ' ' + (c.z - 3) + 'l3 6h-6Z" fill="#ffe2a5"/>'
+  let buttons = ''
+  for (const [id, r] of Object.entries(w.ranges.packs)) {
+    const group = wolves.filter((a) => a.pack === +id)
+    const color = +id % 2 ? '#f89978' : '#80dff3'
+    for (const m of r.trail) {
+      const weight = 1 - (w.time - m.at) / scentLife
+      if (weight > 0)
+        shapes +=
+          '<circle fill="' +
+          color +
+          '" opacity="' +
+          weight * 0.32 +
+          '" cx="' +
+          m.x +
+          '" cy="' +
+          m.z +
+          '" r="14"/>'
+    }
+    if (!group.length) continue
+    shapes +=
+      '<circle stroke="' +
+      color +
+      '" fill="none" stroke-dasharray="2 2" cx="' +
+      r.center.x +
+      '" cy="' +
+      r.center.z +
+      '" r="6"/>'
+    for (const a of group)
+      shapes +=
+        '<circle fill="' +
+        color +
+        '" stroke="#0d181b" stroke-width=".6" cx="' +
+        a.x +
+        '" cy="' +
+        a.z +
+        '" r="2.4"/>'
+    const subject = group.find((a) => a.adult(w.time)) ?? group[0]
+    const title = tr('Pack') + ' ' + (+id + 1) + ' · ' + group.length
+    buttons +=
+      '<button class="wide" data-a="animal:' +
+      subject.uid +
+      '" style="color:' +
+      color +
+      '">' +
+      title +
+      ' ↗</button>'
+  }
+  return (
+    sub(tr('Wolf territories')) +
+    '<svg class="scentMap" viewBox="-140 -104 280 208" role="img" aria-label="' +
+    tr('Wolf territories') +
+    '">' +
+    shapes +
+    '</svg>' +
+    para(tr('Triangles mark camps. Dots show wolves. Fading patches show scent left over four days.')) +
+    (buttons || para(tr('Locally extinct'))) +
+    row(tr('Patrol routes started'), w.ranges.patrols) +
+    row(tr('Retreats from rival scent'), w.ranges.turns) +
+    (wolves.length ? btn('watchWild:wolf', tr('Wolf chase'), tr('Wolf chase'), 'wide') : '')
+  )
+}
+
+export function foodPanel(w, ui) {
+  const { sub, para } = ui
+  const eaten = [0, 1, 2].map((i) => w.tribes.reduce((s, c) => s + c.diet.eaten[i], 0))
+  return (
+    sub(tr('Energy from meals')) +
+    shares(eaten) +
+    row(tr('All camps'), kcal(totalKcal(eaten))) +
+    '<div class="campDiets">' +
+    w.tribes
+      .filter((c) => c.size)
+      .map(
+        (c) =>
+          '<button data-a="camp:' +
+          c.id +
+          '"><b>' +
+          html(c.name) +
+          '</b><span>' +
+          work(c.diet.focus) +
+          '</span><small>' +
+          kcal(totalKcal(c.diet.stock)) +
+          '</small></button>',
+      )
+      .join('') +
+    '</div>' +
+    para(
+      tr(
+        'Select a camp for its diet. The focus reflects recent returns relative to each task’s benchmark.',
+      ),
+    ) +
+    territories(w, ui)
+  )
+}

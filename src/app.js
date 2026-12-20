@@ -1,3 +1,5 @@
+import { hungerKcal, totalKcal } from './nutrition.js'
+import { campDiet, kcal } from './nutritionPanel.js'
 import { chased } from './wolves.js'
 import { ideaPanel, moments } from './ideas.js'
 import { localForm } from './localForm.js'
@@ -73,16 +75,17 @@ const newWorld = (seed, kind, setup = null) =>
       setup,
       field: kind === 'trial',
       trace: true,
-      foodWeb: kind === 'wildlife' && 'seasonal',
+      nutrition: kind === 'calories',
+      foodWeb: ['wildlife', 'calories'].includes(kind) && 'seasonal',
       packs: kind === 'packs',
-      demography: ['forager', 'combined', 'packs', 'wildlife'].includes(kind),
-      specialize: ['forager', 'combined', 'packs', 'wildlife'].includes(kind),
-      innovation: kind === 'combined' || kind === 'wildlife',
-      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife'].includes(kind),
+      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories'].includes(kind),
+      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories'].includes(kind),
+      innovation: ['combined', 'wildlife', 'calories'].includes(kind),
+      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.foodWeb ? tr('Foragers · Food web') : world.packs
+  world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')
     : world.innovation
       ? tr('Foragers + inventions')
@@ -298,7 +301,8 @@ function caption() {
     wolf.hidden = !w.animals.some((a) => a.kind === 7 && !a.dead)
     deer.textContent = tr('Deer migration')
     wolf.textContent = tr('Wolf chase')
-    stocks.textContent = tr('Resources')
+    stocks.dataset.a = w.nutrition ? 'eco:3' : 'eco:1'
+    stocks.textContent = w.nutrition ? tr('Food & packs') : tr('Resources')
   }
   story.show(
     w,
@@ -569,6 +573,11 @@ function wildState(a) {
   const last = w.foodWeb.outcomes?.[a.pack]
   if (last && w.time - last.at < 4)
     return tr(last.caught ? 'Pack caught {0}' : '{0} escaped', tr(species[last.kind].name))
+  if (w.ranges) {
+    const range = w.ranges.packs[a.pack]
+    if (range.avoidUntil > w.time) return tr('Avoiding a rival pack')
+    if (a.fedUntil > w.time && a.dest && !a.searching) return tr('Patrolling')
+  }
   return tr(a.fedUntil > w.time ? 'Fed' : 'Hungry')
 }
 function watchWild(who, searching = false) {
@@ -1088,6 +1097,8 @@ function person() {
           .join('')) +
     gauge(tr('Health'), p.hp, '#7fc893') +
     gauge(tr('Fullness'), Math.max(0, 100 - p.hunger), '#f1b572') +
+    (w.nutrition && !p.died ? line(tr('Food deficit'), kcal(p.hunger * hungerKcal)) +
+      (p.lastKcal ? line(tr('Spent last hour'), kcal(p.lastKcal)) : '') : '') +
     gauge(tr('Hydration'), Math.max(0, 100 - p.thirst), '#7cbce0') +
     gauge(tr('Energy'), p.energy, '#b6a3dd') +
     (p.due ? para(tr('Expecting a child')) : '') +
@@ -1149,7 +1160,7 @@ function tribeView() {
       : '') +
     (!lab && c.size ? fateActions(timeline, c.id, true) : '') +
     (c.ashAt
-      ? line(tr('Volcanic ashfall'), date(c.ashAt) + ' · ' + tr('Food lost') + ' ' + c.ashLost)
+      ? line(tr('Volcanic ashfall'), date(c.ashAt) + ' · ' + tr('Food lost') + ' ' + (c.diet ? kcal(c.ashLost) : c.ashLost))
       : '') +
     line(tr('Founded'), date(c.founded)) +
     (w.setup?.region ? line(tr('Location'), formatPoint(coordinates(w.setup.region, c.x, c.z))) : '') +
@@ -1164,9 +1175,10 @@ function tribeView() {
       : '') +
     pack([
       [tr('People'), members.length],
-      [tr('Food'), Math.floor(c.food)],
+      c.diet ? ['kcal', totalKcal(c.diet.stock)] : [tr('Food'), Math.floor(c.food)],
       [tr('Water'), Math.floor(c.water)],
     ]) +
+    (c.diet ? campDiet(c) + btn('eco:3', tr('Food & packs'), tr('Food & packs'), 'wide') : '') +
     line(tr('Members born elsewhere'), members.filter((p) => p.birthCamp !== tribe).length) +
     line(tr('Hearth'), c.fire > 0 ? tr('Burning') : tr('Out')) +
     line(tr('Firewood'), c.wood) +
@@ -1314,9 +1326,11 @@ function population() {
 const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
-const wildlifeLaunch = launch === 'wildlife' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
-const storageName = wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
+const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
+const wildlifeLaunch = launch === 'wildlife' && localGame
+const storageName = calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -1956,7 +1970,7 @@ function action(a, yes = false) {
       break
     }
     case 'ecology':
-      ecoTab = 0
+      ecoTab = w.nutrition ? 3 : 0
       openPanel(mode === 'ecology' ? '' : 'ecology')
       break
     case 'person':
@@ -2510,9 +2524,9 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
-if (wildlifeLaunch && !previous) {
-  timeline = newWorld(731, 'wildlife')
-  while (timeline.latest.time < 56) timeline.advance()
+if ((wildlifeLaunch || calorieLaunch) && !previous) {
+  timeline = newWorld(731, calorieLaunch ? 'calories' : 'wildlife')
+  while (timeline.latest.time < (calorieLaunch ? 201 : 56)) timeline.advance()
   w = timeline.current
   syncScene()
   v.before(w)
@@ -2536,7 +2550,9 @@ if (previous) {
 }
 controls()
 update(true)
-if (wildlifeLaunch) {
+if (calorieLaunch) {
+  if (!previous) watchWild('wolf')
+} else if (wildlifeLaunch) {
   if (!previous) watchWild('deer')
 } else if (ideaLaunch) {
   const present=moments(w).find(e=>e.at===w.time)

@@ -2725,3 +2725,12 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
 #liveJobs:has(#wildActions:not([hidden])) > button { display: none }
 #wildActions:not([hidden]) { display: contents }
 #liveJobs [data-a="watchWild:wolf"] { color: #ffcd91 }
+.dietBar { display:flex; background:#17272d; border-radius:6px; height:10px; overflow:hidden; margin:12px 0 6px }
+.dietLegend { display:flex; gap:4px 11px; flex-wrap:wrap; font-size:12px; margin-bottom:9px }
+.campDiets { display:grid; gap:4px; margin:12px 0 }
+.campDiets button { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:6px; text-align:left; font-size:12px; padding:9px; background:#bdeaff0b; overflow-wrap:anywhere }
+.campDiets span { color:var(--gold) }
+.campDiets small { text-align:right; color:#98d7ce; font-size:12px }
+.campDiets button:hover { background:#bdeaff18 }
+.campDiet { border-block:1px solid #fff2; padding:6px 0; margin:12px 0 }
+.scentMap { width:100%; display:block; background:#0b1c28; border-radius:12px }

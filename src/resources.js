@@ -19,6 +19,7 @@ import {
   graze as grazePlant,
   growBrowse,
 } from './foodWeb.js'
+import { wolfHours } from './territory.js'
 import { hypot } from './island.js'
 import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
 import { zoneFor, abundance } from './scenarios.js'
@@ -523,7 +524,9 @@ export function wildlifeStep(w, day, patches, near, people, log) {
           )
           if (meat)
             a.fedUntil =
-              w.time + DAY * takeMeat(w, meat, a.kind === 7 ? 2 : 1, a.kind === WOLF ? 'wolf' : 'fox')
+              w.time +
+              (a.kind === WOLF && w.nutrition ? wolfHours(w, a) : DAY) *
+                takeMeat(w, meat, a.kind === 7 ? 2 : 1, a.kind === WOLF ? 'wolf' : 'fox')
         }
         const fed = graze ? (w.foodWeb ? ration >= 1 : !!patch) : a.fedUntil > w.time
         const deficit = -0.095 + 0.045 * a.genes.stamina

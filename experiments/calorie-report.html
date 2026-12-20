@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The last hearth · EvoSim</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1e21;--box:#162c30;--edge:#375055;--muted:#aac3c2;--ink:#f3f5ed;--gold:#ffcf85;--green:#99dca1;--meat:#ff9b76;--blue:#85ceff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 82% 0,#223e3a 0,transparent 36rem),var(--bg);color:var(--ink);font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,94%);margin:auto;padding:20px 10px 60px}
+header,.row,.tabs,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding-bottom:18px}
+.eyebrow,header{font:600 12px/1.4 system-ui;text-transform:uppercase;letter-spacing:.13em;color:var(--gold)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04}
+h1{font-size:clamp(44px,6.6vw,82px);letter-spacing:-.043em;margin:12px 0}
+h2{font-size:clamp(28px,4.2vw,44px);margin:8px 0 15px;letter-spacing:-.025em}
+h3{font-size:17px}p{color:var(--muted);max-width:76ch}p+p{margin-top:12px}
+a{color:var(--gold);text-underline-offset:4px}small,.small{font-size:13px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:18px;padding:32px 0}
+.hero svg{width:100%;max-height:200px}strong{color:var(--ink)}
+button,select{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--edge);background:#102225;color:inherit;border-radius:8px;padding:9px 13px}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{color:#102225;background:var(--gold);border-color:var(--gold);font-weight:600}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+section{margin:25px 0 44px}
+.box{padding:clamp(14px,2.2vw,27px);border:1px solid var(--edge);border-radius:16px;background:var(--box);min-width:0}
+.tabs,.links{justify-content:flex-start;gap:6px}
+#date{font:normal clamp(27px,4vw,36px)/1.1 Georgia,serif;color:var(--gold)}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+#chart{display:block;width:100%;height:220px;touch-action:pan-y;cursor:crosshair;margin-top:8px}
+input{display:block;width:calc(100% - 44px);margin:0 6px 12px 38px;accent-color:var(--gold)}
+.legend{margin-top:15px;display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+.legend span:before{content:'●';color:var(--c);padding-right:7px}
+#note{margin-top:18px;min-height:3em}
+#facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+#facts div{display:grid;border-top:1px solid var(--edge);padding-top:7px}b{font-size:24px;font-weight:500;line-height:1.3}
+.bar{display:flex;background:#0a1a1b;overflow:hidden;height:11px;border-radius:5px;margin:9px 0}
+.diet{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px;color:var(--muted);font-size:13px}
+.camps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.camps article{border:1px solid var(--edge);padding:16px;background:#152a2c;border-radius:12px}
+.camps h3{margin-bottom:5px}.camps small{display:block;margin-top:12px}
+#life{display:grid;gap:6px;margin-top:12px}#life div{display:flex;justify-content:space-between;gap:8px}
+#life span{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:right;border-bottom:1px solid var(--edge);padding:9px 5px}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:500;color:var(--muted);font-size:13px}
+tr.on td{color:var(--gold)}
+#story{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+#story button{text-align:left;padding:15px;background:var(--box)}
+#story strong{display:block;color:var(--gold);margin:4px 0}
+footer{padding-top:20px;border-top:1px solid var(--edge)}
+.links{gap:16px;margin-top:14px;font-size:14px}
+@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.hero svg{display:none}.camps,#story{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){main{width:96%;padding:14px 6px 40px}.camps,#story{grid-template-columns:1fr}.tabs button,select{font-size:13px;padding:8px}header{font-size:10px}.hero{padding:23px 0 10px}#chart{height:185px}section{margin:18px 0 32px}.legend{gap:10px}td,th{font-size:12px;padding:9px 2px}.box{padding:13px}#note{min-height:0}body{font-size:15px}#story button{padding:10px 14px}#story strong{display:inline;margin-right:6px}#story small{display:block}.row{gap:8px}}
+</style>
+<main>
+<header><span>EVOSIM &nbsp; / &nbsp; FIELD NOTES</span><a href="../../Calories.html">Watch the hunt in 3D ↗</a></header>
+<div class="hero">
+<div><div class="eyebrow" id="intro"></div><h1>The last hearth</h1>
+<p>Six camps shared an island with two wolf packs. In the first year, Lake got more than half its food energy from meat. Follow the herds, the changing diet and the people who kept the fires burning.</p></div>
+<svg viewBox="0 0 420 184" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdf95"/><stop offset="1" stop-color="#ea875b"/></linearGradient></defs>
+<circle cx="275" cy="82" r="67" fill="url(#sun)"/>
+<path fill="#497267" d="M0 128 44 108 88 102 145 64 175 80 192 75 230 104 267 95 306 109 366 60 390 71 420 53V164H0Z"/>
+<path fill="#285052" d="M0 106 71 137 151 115 207 126 237 112 273 121 359 93 420 123V164H0Z"/>
+<path fill="#102326" d="M0 151Q90 120 183 141T420 131V163H0Z"/>
+<g fill="#102326" id="firs"></g>
+<path stroke="#fdd490" stroke-width="2" fill="none" d="M174 141l13-21 12 22M198 141l-11-18 17 2 9 16M183 115l18 27M191 114l-17 27"/>
+<path fill="#ff9562" d="M218 146q-9-5-3-13l3 5q4-6 2-12 12 17-2 20"/>
+<path fill="#ffdf95" d="M218 146q-4-4 2-10 3 10-2 10"/>
+<path stroke="#648c84" d="M39 170h157m18 0h138m-235 7h86m25 0h137m-175 5h60"/><path stroke="#ffb872" d="M207 169h20m-16 5h14m-12 6h9"/>
+</svg></div>
+<div class="grid">
+<div class="box">
+<div class="row"><output id="date" for="slider"></output><div class="tabs"><button id="early" aria-pressed="true">First 200 years</button><button id="all" aria-pressed="false">Full record</button></div></div>
+<div class="legend" id="legend"></div>
+<svg id="chart" role="img" aria-label="Annual census by year"></svg>
+<input type="range" min="0" max="200" value="1" aria-label="Observation year" id="slider">
+<div class="tabs" id="jump"></div>
+<p id="note"></p>
+</div>
+<aside class="box">
+<div class="eyebrow" id="kind"></div>
+<div id="facts"></div><div id="meal"></div><div id="life"></div>
+</aside>
+</div>
+<section id="local">
+<div class="row"><h2>At each hearth</h2><select aria-label="Camp census" id="campYear"></select></div>
+<p>Compare the work each camp now favours with the calories it has eaten since its founding. Hunting includes butchery. Shared meals count at the camp that served them.</p>
+<div class="camps" id="camps"></div>
+</section>
+<section class="grid">
+<div class="box">
+<div class="eyebrow">Island 731 · Last 24 hours</div><h2>Where was the food?</h2><p id="hunger"></p><p id="last"></p><div class="links"><a href="hunger.csv">Inspect each case ↓</a></div>
+</div>
+<div class="box"><div class="eyebrow">Recorded causes of death</div><table><thead><tr><th>Cause</th><th>People</th></tr></thead><tbody id="deaths"></tbody></table><p class="small">Each death receives one label. Injury, illness and hunger can overlap.</p></div>
+</section>
+<section><div class="eyebrow">Island 731 · Living knowledge</div><h2>What did the islanders invent?</h2>
+<p id="learning"></p><div id="story"></div></section>
+<section><div class="eyebrow">Nine seeds · Same starting conditions within each pair</div><h2>Did learning help?</h2>
+<div class="grid">
+<div class="box"><h3>Who was still there after 25 years?</h3>
+<table><thead><tr><th>Rules</th><th>Median people</th><th>Islands with wolves</th></tr></thead><tbody id="control"></tbody></table>
+<p class="small" style="margin-top:14px">All inhabited islands started with 72 people. The earlier scenario measured portions. Four calorie runs per seed isolate the switches for local learning and territory. A fifth removes the people. Even one wolf counts as presence.</p></div>
+<div class="box"><h3>Both switches on</h3><table><thead><tr><th>Island</th><th>Year 25</th><th>Year 100</th><th>First empty census</th></tr></thead><tbody id="islands"></tbody></table><p class="small">Annual human counts through year 200.</p></div></div>
+<p id="compare" style="margin-top:20px"></p><h3 style="margin:22px 0 8px">How much food fits in a load?</h3><p id="sensitivity"></p></section>
+<footer><p>One model year has 48 days. These closed islands test assumptions about survival. They cannot establish prehistoric diets, speech or the causes of a real population decline.</p>
+<div class="links"><a href="README.md">Methods &amp; sources</a><a href="annual.csv">Annual census</a><a href="camps.csv">Camps</a><a href="islands.csv">Nine islands</a><a href="controls.ndjson">Controls</a><a href="summary.json">Summary</a></div></footer>
+</main>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+const num=x=>x.toLocaleString('en-US')
+const pct=(x,y)=>(100*x/y).toFixed(1)+'%'
+const colors=['#ffcf85','#8ed8eb','#f49375','#9addaa','#cbafe7']
+const foods=['Plants','Meat','Fish'],inks=['var(--green)','var(--meat)','var(--blue)']
+const years=[...new Set(data.camps.map(c=>c.year)), data.firstAbsent]
+const loss=data.wildlife[7].firstAbsent
+const deer=data.wildlife[0]
+const annual=data.humans.map(a=>Object.fromEntries(data.humanKeys.map((k,i)=>[k,a[i]])))
+const slider=$('slider')
+let full=false, year=1
+$('firs').innerHTML=[12,25,48,57,79,98,105,135,150,258,294,310,318,362,378,394,411].map((x,i)=>{
+ const h=14+((i*41)%43)
+ return '<path transform="translate('+x+' 149) scale('+(h/36)+')" d="M-1 0v-6h-9l5-10h-3l5-9h-2l5-13 5 13h-2l5 9h-3l5 10H1v6z"/>'
+}).join('')
+$('intro').textContent='Island 731  /  '+num(data.years)+' model years'
+function diet(a){
+ const total=a.reduce((s,n)=>s+n,0)
+ if(!total)return '<p>No meals recorded.</p>'
+ return '<div class="bar">'+a.map((v,i)=>'<i style="background:'+inks[i]+';width:'+100*v/total+'%"></i>').join('')+'</div><div class="diet">'+a.map((v,i)=>'<span style="color:'+inks[i]+'">'+foods[i]+' '+pct(v,total)+'</span>').join('')+'</div>'
+}
+function showCamps(t){
+ $('campYear').value=t
+ if(t===data.firstAbsent){$('camps').innerHTML='<p>No occupied camps remain. Select an earlier census above.</p>';return}
+ $('camps').innerHTML=data.camps.filter(c=>c.year===t).map(c=>'<article><div class="row"><h3>'+c.camp+'</h3><span>'+c.population+' people</span></div><div class="small">'+(['Gathering','Hunting','Fishing'][c.focus]||'Mixed work')+' · '+num(c.store)+' kcal stored</div>'+diet([c.plantKcal,c.meatKcal,c.fishKcal])+'<small>'+num(c.hungryDays)+' days with severe hunger out of '+num(c.days)+'</small></article>').join('')
+}
+$('campYear').innerHTML=years.map(t=>'<option value="'+t+'">Camp census · Year '+t+'</option>').join('')
+$('campYear').onchange=()=>showCamps(+$('campYear').value)
+const survivors=data.wildlife.flatMap((s,i)=>s.final?[i]:[])
+function draw(){
+ const target=$('chart'),w=target.clientWidth,h=target.clientHeight
+ const n=full?data.years:200
+ const series=full?survivors.map(i=>[data.wildlife[i].name,t=>data.animals[t][i]]):[['People',t=>annual[t].people],['Red deer',t=>data.animals[t][0]],['Wolves',t=>data.animals[t][7]]]
+ const max=full?160:100
+ const x=t=>38+t*(w-48)/n,y=v=>h-26-v*(h-40)/max
+ let svg=''
+ for(let i=0;i<5;i++){
+  const t=i*n/4,v=i*max/4
+  svg+='<path d="M38 '+y(v)+'H'+(w-10)+'" stroke="#375055"/><g fill="#abc3c4" font-size="11"><text x="26" text-anchor="end" y="'+(y(v)+4)+'">'+v+'</text><text x="'+x(t)+'" y="'+(h-5)+'" text-anchor="'+(i===4?'end':i===0?'start':'middle')+'">'+num(t)+'</text></g>'
+ }
+ series.forEach(([label,fn],i)=>{
+  let d=''
+  for(let j=0;j<=n;j++)d+=(j?'L':'M')+x(j).toFixed(2)+' '+y(fn(j)).toFixed(2)
+  svg+='<path stroke="'+colors[i]+'" stroke-width="'+(full?1.1:2.4)+'" fill="none" d="'+d+'"/>'
+ })
+ target.innerHTML=svg+'<g id="mark"></g>'
+ $('legend').innerHTML=series.map(([k],i)=>'<span style="--c:'+colors[i]+'">'+k+'</span>').join('')
+ $('jump').innerHTML=(full?[0,200,1000,Math.floor(n/2),n]:[0,1,deer.firstAbsent,loss,50,data.latestBirth.year,data.firstAbsent]).map(t=>'<button data-year="'+t+'">'+(t===0?'Start':'Y '+num(t))+'</button>').join('')
+ slider.max=n
+ $('early').setAttribute('aria-pressed',!full)
+ $('all').setAttribute('aria-pressed',full)
+ return t=>{
+   $('mark').innerHTML='<path d="M'+x(t)+' 9V'+(h-23)+'" stroke="#f5fff7" stroke-dasharray="3 3"/>'+series.map(([k,fn],i)=>'<circle cx="'+x(t)+'" cy="'+y(fn(t))+'" r="4" fill="'+colors[i]+'" stroke="#15272b"/>').join('')
+ }
+}
+let paint=draw()
+function select(t){
+ year=t;slider.value=t;paint(t)
+ $('date').textContent='Year '+num(t)
+ $('jump').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.year===t))
+ const a=annual[t]??annual.at(-1),b=annual[t-1]??a
+ const beasts=data.animals[t]
+ const facts=full?[[a.people,'People'],[beasts.filter(Boolean).length,'Land species']]:[[a.people,'People'],[a.occupied,'Occupied camps'],[beasts[7],'Wolves'],[beasts[0],'Red deer'],[a.techniques,'Techniques known'],[a.signals,'Signal variants']]
+ $('facts').innerHTML=facts.map(([v,k])=>'<div><b>'+num(v)+'</b><small>'+k+'</small></div>').join('')
+ $('kind').textContent=full?'Island census':'At this census'
+ $('meal').innerHTML=full?'':'<h3>Meals this year</h3>'+diet(['plantKcal','meatKcal','fishKcal'].map(k=>a[k]-b[k]))+'<br><p class="small">'+num(a.stock)+' kcal in camp stores · '+num(a.patrols)+' patrols since founding</p>'
+ $('life').innerHTML=full?data.wildlife.map((s,i)=>'<div><span>'+s.name+'</span>'+beasts[i]+'</div>').join(''):''
+ const event=data.inventions.find(f=>f.year===t)
+ $('note').textContent=full?'Lines follow the species present at the final census. The counts include every land species at the selected year.':t===0?'Six camps begin with two reference days of food per person.':t===deer.firstAbsent?'No red deer remain. Of '+(deer.initial+deer.births)+' deer, people killed '+deer.killedByPeople+', wolves killed '+deer.killedByWolves+' and '+deer.otherLosses+' died of other causes.':t===loss?'The first census without wolves. The packs took '+data.packs.kills+' animals over their lifetime.':t===data.latestBirth.year?data.latestBirth.name+' is the last child born on the island.':t>=data.firstAbsent?'The last hearth went cold in year '+data.firstAbsent+'. Wildlife continues to reproduce.':event?event.inventor+' discovers a technique in '+event.camp+' — '+event.name.toLowerCase()+'.':(a.births-b.births)+' births and '+(a.deaths-b.deaths)+' deaths this year. '+(a.gathering)+' camps favour gathering, '+a.hunting+' hunting, '+a.fishing+' fishing and '+a.mixed+' a mix.'
+ showCamps(years.filter(v=>v<=t).at(-1))
+}
+function change(toFull,t){full=toFull;paint=draw();select(t)}
+$('early').onclick=()=>change(false,year<=200?year:1)
+$('all').onclick=()=>change(true,data.years)
+slider.oninput=()=>select(+slider.value)
+$('chart').onclick=e=>select(Math.round(Math.min(1,Math.max(0,(e.clientX-e.currentTarget.getBoundingClientRect().left-38)/(e.currentTarget.clientWidth-48)))*slider.max))
+$('jump').onclick=e=>{if(e.target.dataset.year)select(+e.target.dataset.year)}
+addEventListener('resize',()=>{paint=draw();select(year)})
+select(1)
+const h=data.hunger,l=data.lastResident
+$('hunger').innerHTML='For <strong>'+h.empty+' of the '+h.n+' deaths attributed to hunger</strong>, there was no food in the home camp just before death. Over the preceding day, the median time with an empty store was '+h.medianHoursEmpty+' hours. In '+h.emptyAllDay+' cases the store was empty at every hourly check.'
+$('last').textContent=data.latestBirth.name+', the last child born, died at '+data.latestBirth.age+'. '+l.name+' lived until year '+l.year+'. She was '+l.age+' when she died as a member of '+l.camp+', the last occupied camp.'
+$('deaths').innerHTML=Object.entries(data.deaths).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')
+$('learning').textContent='Across '+data.peakGeneration+' generations, the islanders discovered '+data.inventions.length+' techniques and taught '+data.lessons+' lessons. Select a discovery to see its year. Signal variants count distinct sounds paired with a context in living memory.'
+$('story').innerHTML=data.inventions.map(f=>'<button data-year="'+f.year+'"><small>Year '+f.year+' · '+f.camp+'</small><strong>'+f.name+'</strong> '+f.inventor+' ↗</button>').join('')
+$('story').onclick=e=>{const b=e.target.closest('button');if(b){change(false,+b.dataset.year);$('date').scrollIntoView({block:'center'})}}
+const c=data.comparison
+$('sensitivity').textContent='When the same plant deliveries yield 20% fewer calories per unit, the median population at year 25 is '+c.less.medianPeople+'. With the original values it is '+c.both.medianPeople+'. With 20% more energy it is '+c.more.medianPeople+'. These trials test one assumption about edible yield. The long run uses the original values.'
+$('control').innerHTML=Object.entries({portions:'Earlier portions',calories:'Calories alone',learning:'+ Learning',territories:'+ Territories',both:'+ Both',empty:'No people'}).map(([k,v])=>'<tr class="'+(k==='both'?'on':'')+'"><td>'+v+'</td><td>'+(k==='empty'?'—':c[k].medianPeople)+'</td><td>'+c[k].islandsWithWolves+' / 9</td></tr>').join('')
+$('islands').innerHTML=data.islands.map(v=>'<tr class="'+(v.seed===731?'on':'')+'"><td>'+v.seed+'</td><td>'+v.people25+'</td><td>'+v.people100+'</td><td>'+(v.peopleLost??'After 200')+'</td></tr>').join('')
+$('compare').textContent='With both switches on, '+c.both.people.filter((v,i)=>v>c.calories.people[i]).length+' of nine islands had more people at year 25 than with calories alone. At year 200, '+data.islands.filter(v=>v.people200).length+' islands still had people and '+data.islands.filter(v=>v.wolves200).length+' still had wolves. The weather stream matched across conditions. Different decisions change later random draws, so nine pairs give only a preliminary comparison.'
+</script>
+</html>

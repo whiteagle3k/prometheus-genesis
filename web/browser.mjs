@@ -93,6 +93,14 @@ try {
   await click('.play a')
   await page.locator('h1').waitFor()
   assert.equal(await page.inputValue('#language'), 'ko')
+  await click('a[href="#calories"]')
+  await viewer.locator('#follow').waitFor()
+  assert.equal((await source()).get('launch'), 'calories')
+  await viewer.locator('[data-a="eco:3"]:visible').first().click()
+  await viewer.locator('.scentMap').waitFor()
+  assert.equal(await viewer.locator('.campDiets button').count(), 6)
+  await shot('packsKo')
+  await click('.play a')
   await click('a[href="#ideas"]')
   await viewer.locator('#ideaCard[data-stage=signal]').waitFor()
   assert.equal((await source()).get('launch'), 'ideas')
@@ -232,7 +240,7 @@ try {
   await open(url)
   await page.locator('.state.finished').waitFor({ timeout: 90000 })
   await shot('results')
-  for (const k of ['lessons','techniques','known','signalUsers']) {
+  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols']) {
     await page.selectOption('#censusMetric', k)
     assert.equal(await page.inputValue('#censusMetric'),k)
     assert.equal(await page.locator('.chart polyline').count(),2)
