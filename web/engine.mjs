@@ -1,5 +1,6 @@
 import { create, tick, YEAR } from '../src/world.js'
 import { yearHours } from '../src/species.js'
+import { cached } from '../src/seasons.js'
 import { totalKcal } from '../src/nutrition.js'
 import { hydrate } from '../src/resources.js'
 import { Timeline } from '../src/timeline.js'
@@ -17,6 +18,7 @@ function launch(config, rival) {
     specialize: config.specialize !== false,
     nutrition: config.nutrition === true,
     yearDays: config.yearDays ?? 48,
+    adaptation: config.adaptation ?? false,
     cycle: config.cycle ?? false,
     calibration: config.calibration === 'combined' && 'combined',
     trace: true,
@@ -39,6 +41,9 @@ function measure(w) {
     camps: living.size,
     ...(w.nutrition
       ? {
+          ...(w.region
+            ? { cachedKcal: cached(w), campMoves: w.region.moves, defused: w.region.defused }
+            : {}),
           storedKcal: w.tribes.reduce((s, c) => s + totalKcal(c.diet.stock), 0),
           plantKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[0], 0),
           meatKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[1], 0),

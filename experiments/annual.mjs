@@ -1,22 +1,29 @@
+import { cached } from '../src/seasons.js'
 import { create, tick, DAY } from '../src/world.js'
 import { balance } from '../src/wolves.js'
 import { energyBalance, pantry } from '../src/nutrition.js'
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { hydrate } from '../src/resources.js'
+import { readFileSync, writeFileSync } from 'node:fs'
 
-const [mode, input, limit = '10', checkpoint] = process.argv.slice(2)
+const [mode, input, limit = '10', checkpoint, resume, prior] = process.argv.slice(2)
 const seed = Number(input),
   years = Number(limit)
 assert.ok(Number.isInteger(seed) && Number.isInteger(years) && years > 0)
-const empty = mode === 'empty'
-const w = create(seed, 12, {
-  cycle: empty ? 'full' : mode,
-  demography: true,
-  climate: true,
-  specialize: true,
-  innovation: true,
-})
-if (empty) {
+const empty = mode === 'empty' || mode === 'wild'
+const regional = ['regional', 'compact', 'settled', 'fresh', 'hostile', 'wild'].includes(mode)
+const adaptation = regional && (empty ? 'regional' : mode)
+const w = resume
+  ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
+  : create(seed, 12, {
+      cycle: empty || regional ? 'full' : mode,
+      adaptation,
+      demography: true,
+      climate: true,
+      specialize: true,
+      innovation: true,
+    })
+if (empty && !resume) {
   w.people = []
   w.nutrition.initial = 0
   for (const c of w.tribes) {
@@ -26,9 +33,20 @@ if (empty) {
 }
 const sum = (list, fn) => list.reduce((s, x) => s + fn(x), 0)
 const f = w.fieldwork
-let wolfZero = null,
-  humanZero = null
-for (let d = 1; d <= 365 * years; d++) {
+const start = (w.time - 8) / DAY
+const end = resume ? JSON.parse(readFileSync(prior, 'utf8').trim().split('\n').at(-1)) : null
+if (resume) {
+  assert.deepEqual([end.seed, end.mode, end.day, end.weather], [seed, mode, start, w.climate.seed])
+  assert.equal(w.origin, seed)
+  assert.equal(w.region?.mode ?? false, adaptation)
+  assert.equal(w.cycle, empty || regional ? 'full' : mode)
+  assert.equal(w.counts.births, end.births)
+  assert.equal(w.people.length - w.counts.deaths, end.pop)
+  assert.ok(start % 365 === 0 && start < 365 * years)
+}
+let wolfZero = end?.wolfZero ?? null,
+  humanZero = end?.humanZero ?? null
+for (let d = start + 1; d <= 365 * years; d++) {
   for (let i = 0; i < DAY; i++) tick(w)
   const pop = w.people.length - w.counts.deaths
   const wolves = w.animals.filter((a) => a.kind === 7 && !a.dead)
@@ -55,6 +73,10 @@ for (let d = 1; d <= 365 * years; d++) {
   assert.ok(w.tribes.every((c) => (c.diet.dried ?? 0) <= c.diet.stock[1]))
   const dormant = sum(w.groves, (g) => g.dormant || 0)
   assert.ok(Math.abs(f.winterGrowth - f.winterGrazed - dormant) < 1e-4)
+  if (w.region) {
+    assert.equal(w.region.saved, w.region.retrieved + cached(w) + w.region.rot)
+    assert.ok(w.region.caches.every((a) => a.stock.every((k) => Number.isSafeInteger(k) && k >= 0)))
+  }
   const deaths = {}
   for (const p of w.people)
     if (p.died) {
@@ -64,6 +86,20 @@ for (let d = 1; d <= 365 * years; d++) {
   console.log(
     JSON.stringify({
       mode,
+      ...(w.region
+        ? {
+            region: {
+              ...w.region,
+              caches: undefined,
+              seed: undefined,
+              cached: cached(w),
+              internal: w.relations.internal,
+              external: w.relations.external,
+              raids: w.relations.raids,
+              aid: w.relations.aid,
+            },
+          }
+        : {}),
       seed,
       day: d,
       weather: w.climate.seed,

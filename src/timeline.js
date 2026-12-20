@@ -30,6 +30,7 @@ export class Timeline {
         rules: {
           founders: world.founders,
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
+          ...(world.region ? {adaptation:world.region.mode} : {}),
           ...(world.cycle ? {cycle:world.cycle} : {}),
           ...(world.census ? { census: world.census } : {}),
           ...(world.coast ? { shoreRate: world.coast.rate } : {}),
@@ -61,6 +62,7 @@ export class Timeline {
     const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
+      if (world.region) world.region.seed = branchSeed ^ 0x116c0ae
       if (world.packs) world.packs.seed = branchSeed ^ 0x7538c981
       if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d
       if (world.demography) world.demography.seed = branchSeed ^ 0x61547c13

@@ -52,7 +52,7 @@ function landing() {
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
  <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
- <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
+ <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#seasons', 'Seasonal camps', 'link setup')+action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
@@ -116,6 +116,7 @@ async function datasets() {
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
  <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
  <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
+ <a class="btn" href="/docs/seasons/index.html">Seasonal camps</a>
  <a class="btn" href="/docs/annual/index.html">The first winter · 365 days</a>
  <a class="btn" href="/docs/field-data/index.html">Compare field studies and island diets</a>
  <a class="btn" href="/docs/calories/index.html">Explore 5,000 years of island life</a>
@@ -236,6 +237,9 @@ const metrics = {
   hunts: 'Successful hunts',
   food: 'Stored food',
   storedKcal: 'Stored food (kcal)',
+  cachedKcal: 'Food in caches (kcal)',
+  campMoves: 'Camp moves',
+  defused: 'Disputes defused',
   plantKcal: 'Plants eaten (kcal)',
   meatKcal: 'Meat eaten (kcal)',
   fishKcal: 'Fish eaten (kcal)',
@@ -299,7 +303,7 @@ function result(g) {
      : '<h3>Preparing the first season…</h3><p>Each sample covers a quarter of a year.</p>'
  }
  </div><aside class="sheet">
- <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
@@ -338,7 +342,7 @@ async function render(poll = false) {
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
-    else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual'].includes(path)) html = play('demo', path)
+    else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual', 'seasons'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')

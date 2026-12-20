@@ -1,5 +1,7 @@
 # The first winter
 
+This archived study uses the earlier calendar. [The next study](../seasons/README.md) compares it with seasonal camps.
+
 [Explore the censuses](index.html) · [Watch the pack in 3D](../../Annual.html) · [Raw records](observations.ndjson) · [Island 731 at 100 years](year100.json)
 
 ## Where did the people go?

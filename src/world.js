@@ -1,3 +1,4 @@
+import { regionalRules, weatherCaches, preserve, gatherNeed, scout } from './seasons.js'
 import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } from './annual.js'
 import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
@@ -191,6 +192,7 @@ export function create(
     innovation = false,
     packs = false,
     cycle = false,
+    adaptation = false,
     yearDays = cycle ? 365 : 48,
     calibration = cycle ? 'combined' : false,
     nutrition = !!calibration,
@@ -245,7 +247,9 @@ export function create(
   if (![48,365].includes(yearDays) || (cycle && yearDays!==365)) throw Error('Unsupported calendar')
   if (cycle && (!['calendar','winter','hunt','haul','packs','full'].includes(cycle) || calibration !== 'combined'))
     throw Error('Invalid annual scenario')
+  if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
   const w = {
+    ...(adaptation ? {region:regionalRules(adaptation,layout,seed)} : {}),
     ...(yearDays===365 ? {yearDays} : {}),
     ...(cycle ? {cycle, fieldwork:annualStudy(cycle)} : {}),
     seed,
@@ -333,6 +337,7 @@ export function create(
   if (calibration) {
     if (!nutrition || field) throw Error('Field data requires the calorie scenario')
     w.calibration = fieldData(seed, calibration, setup?.zone)
+    if(w.region)w.calibration.habitat*=w.region.strip
     if (w.calibration.forest) cropYear(w)
   }
   hydrate(w)
@@ -591,7 +596,10 @@ function act(w, p, alive) {
     }
     p.settling = false
   }
-  if (!child && !atHome && (w.time + p.id) % 3 === 0) observe(w, p, c)
+  if (!child && !atHome && (w.time + p.id) % 3 === 0) {
+    observe(w,p,c)
+    if(w.region?.mobile)scout(w,p,c)
+  }
   if (!child) travel(w, p, c, atHome, log)
   if (p.retreat > w.time) {
     p.action = 'withdraw'
@@ -711,7 +719,7 @@ function act(w, p, alive) {
     }
     if (c.fire < 6 && c.wood > 0 && p.skills.fire > 0.1)
       options.push(['fire', 1.25, 'The embers are cooling', c])
-    const need = clamp(1 - c.food / (c.size * 3.5 || 90)) + 0.12
+    const need = gatherNeed(w,c,clamp(1 - c.food / (c.size * 3.5 || 90)) + 0.12)
     if (!night && p.skills.spear > 0.08 && p.energy > 20 && !(p.wound > w.time)) {
       if (w.coast && years >= 16) {
         const site = near(p, w.coast.sites, visibility, (s) => s.available && clearPath(p, s))
@@ -871,6 +879,10 @@ export function tick(w) {
   const day = w.time % 24 === 0,
     initialCount = w.people.length,
     alive = roster(w)
+  if (w.region) {
+    w.region.personHours+=alive.length
+    if(day)weatherCaches(w)
+  }
   for (const c of w.tribes) c.chopping = c.fetching = c.size = 0
   for (const p of alive) {
     const c = w.tribes[p.tribe]
@@ -882,6 +894,10 @@ export function tick(w) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
     if (day) {
+      if(w.region&&c.size){
+        w.region.campDays++
+        preserve(w,c,alive)
+      }
       const lossRate=zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)
       let spoiled = w.fieldwork?.logistics ? 0 : protectFood(
         w,
@@ -928,6 +944,7 @@ export function tick(w) {
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
     const distance = p.lastX == null ? 0 : Math.min(3, hypot(p.x - p.lastX, p.z - p.lastZ))
+    if(w.region)w.region.walkKm+=distance*w.region.km
     if(w.fieldwork?.logistics)checkLoad(w,p)
     if(w.fieldwork && p.cargo==='meat'){
       w.fieldwork.carryHours++

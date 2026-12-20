@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the first winter · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ebeee4;background:radial-gradient(ellipse at 75% 0%,#22433d,transparent 58%),#0b1919;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1060px;padding:24px clamp(16px,4vw,48px) 55px;margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}nav,footer{font-size:14px}nav{padding-bottom:18px;border-bottom:1px solid #426059}strong,small{font-size:12px;letter-spacing:1.75px;text-transform:uppercase;color:#b1dacf}a{color:#92ddc6;text-underline-offset:4px}nav a,.gold{color:#ffce86}
+h1,h2{font:normal clamp(39px,6.3vw,72px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:28px 0 12px}h2{font-size:30px;margin:0}p{color:#bbcec5;max-width:72ch;margin:0 0 24px}select,button{background:#102523;border:1px solid #4d7066;padding:10px 12px;color:inherit;border-radius:8px;font:inherit;cursor:pointer;max-width:100%}select{margin-left:7px}section{padding:22px;border:1px solid #36544d;border-radius:16px;background:#102420de;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}button{text-align:left;line-height:1.35;color:#c7d7cd}button[aria-pressed=true],button:hover{background:#25453d;border-color:#95d6be}b{display:block;font:normal 34px Georgia,serif;color:#f8cb88}em{font:13px system-ui;color:#b4c9bd}.row{font-size:14px;color:#c7d7cd}#chart{display:block;width:100%;height:220px;cursor:crosshair;touch-action:pan-y}#cursor{width:100%;margin:12px 0;accent-color:#f8cb88;cursor:pointer}#compare{color:#ffce86}.mint{color:#99d9c6}section p{font-size:14px;margin:8px 0}footer{justify-content:flex-start}label{max-width:100%}.balance{display:flex;overflow:hidden;border-radius:6px;margin:18px 0 8px;height:12px;background:#2c4741}.balance i:nth-child(1){background:#93d9bf}.balance i:nth-child(2){background:#e99672}.balance i:nth-child(3){background:#f8cb88}#ledger b{font-size:25px}#ledger div:first-child b{color:#93d9bf}#ledger div:nth-child(2) b{color:#e99672}#horizon{color:#fff}
+@media(max-width:670px){main{padding-top:16px}section{padding:14px}.grid{grid-template-columns:1fr 1fr}select{display:block;margin:4px 0}button{padding:8px;font-size:14px}b{font-size:28px}em{font-size:12px}#chart{height:180px}nav{gap:6px}nav strong,small{font-size:10px}.row{gap:7px}#ledger b{font-size:21px}}
+</style></head>
+<body><main>
+<nav><strong>EvoSim &nbsp; / &nbsp; Field notes</strong><a href="../../Seasons.html">Follow a hunter in 3D →</a></nav>
+<h1>Beyond the first winter</h1>
+<p>Six camps set out with two days of food. The old model lost every person in the first year. With seasonal camps, people survived five winters on all nine islands. Wolves disappeared from every one.</p>
+<div class="row">
+<label>Compare with <select id="control"><option value="full">Previous model</option><option value="compact">Smaller territory</option><option value="settled">Fixed camps</option><option value="fresh">No seasonal caches</option><option value="hostile">Old conflict rules</option><option value="wild">No humans</option></select></label>
+<label>Island <select id="island"><option value="all">All nine</option></select></label>
+<label>Time span <select id="horizon"></select></label>
+</div>
+<section>
+<div class="row"><small id="sample"></small><span class="mint">━━ &nbsp; Seasonal camps</span><span id="compare"></span></div>
+<div class="grid" id="stats"></div>
+<svg id="chart" role="img"></svg>
+<input type="range" min="0" step="1" id="cursor" aria-label="Census">
+<div class="row"><strong class="gold" id="stamp"></strong><span id="comparison"></span></div>
+<p id="note"></p>
+</section>
+<section>
+<div class="row"><h2>Where did the food go?</h2><small id="scope"></small></div>
+<p>Food stored in caches stays at the original camp. A group must return to use it. The bar accounts for every calorie after processing.</p>
+<div class="balance"><i></i><i></i><i></i></div>
+<div class="grid" id="ledger"></div>
+<p id="events"></p>
+</section>
+<section>
+<h2>One family left</h2>
+<p>On island 731, all six survivors in year 100 belong to a single family at Lake. Eikas and Oisha live with their four adult children. The last birth was over 20 years ago. Under the age and kinship rules, no pair can have another child. This is one island’s history.</p>
+<button id="century">Show island 731 over 100 years</button>
+</section>
+<footer><a href="README.md">Methods &amp; papers</a><a href="observations.ndjson" download>Raw observations ↓</a><a href="year100.json" download>Year 100 save ↓</a><a href="../annual/index.html">Previous study</a></footer>
+</main><script>
+const data=/*CENSUS*/ null
+const $=s=>document.getElementById(s)
+const control=$('control'),island=$('island'),horizon=$('horizon'),cursor=$('cursor'),chart=$('chart')
+const names={people:'People',wolves:'Wolves',deer:'Red deer',boar:'Wild boar'}
+const start={people:72,wolves:8,deer:294,boar:315}
+const fmt=n=>n.toLocaleString('en-US')
+for(const seed of new Set(data.map(r=>r.seed)))island.add(new Option(seed,seed))
+let metric='people',steps=[]
+const stamp=d=>d%365?'Day '+d:'Year '+d/365
+for(const k in names){
+ const b=document.createElement('button')
+ b.onclick=()=>{metric=k;draw()}
+ b.id=k
+ $('stats').append(b)
+}
+function update(){
+ const t=+horizon.value||5
+ horizon.replaceChildren()
+ for(const n of [1,2,5,10,25,50,100])if(n<=10||island.value==='731')horizon.add(new Option(n+(n===1?' year':' years'),n))
+ horizon.value=Math.min(t,island.value==='731'?100:10)
+ const rows=data.filter(a=>(island.value==='all'||a.seed===+island.value)&&a.day<=365*horizon.value)
+ steps=Array.from(new Set(rows.map(r=>r.day)),day=>{
+  const group=m=>rows.filter(r=>r.day===day&&r.mode===m)
+  return {day,a:group('regional'),b:group(control.value)}
+ })
+ cursor.max=steps.length-1
+ cursor.value=cursor.max
+ draw()
+}
+const median=(a,k)=>a.map(r=>r[k]).sort((a,b)=>a-b)[Math.floor(a.length/2)]
+function draw(){
+ const {day,a,b}=steps[cursor.value]
+ const sum=k=>a.reduce((n,r)=>n+r[k],0)
+ const label=control.selectedOptions[0].text
+ $('sample').textContent=a.length===1?'Island '+island.value:'Median of nine islands'
+ $('compare').textContent='┄┄  '+label
+ $('stamp').textContent=stamp(day)+' · '+names[metric]
+ cursor.setAttribute('aria-valuetext',stamp(day))
+ for(const k in names){
+  $(k).setAttribute('aria-pressed',k===metric)
+  $(k).innerHTML=names[k]+'<b>'+median(a,k)+'</b><em>'+a.filter(r=>r[k]>0).length+' of '+a.length+' present</em>'
+ }
+ const w=chart.clientWidth,h=chart.clientHeight,pad=30,right=w-12
+ const x=d=>pad+(right-pad)*d/steps.at(-1).day
+ const initial={...start}
+ if(['full','compact'].includes(control.value))Object.assign(initial,{deer:166,boar:178})
+ if(control.value==='wild')initial.people=0
+ const max=Math.ceil(Math.max(2,start[metric],initial[metric],...steps.flatMap(s=>[...s.a,...s.b].map(r=>r[metric])))/2)*2
+ const y=v=>h-26-(h-40)*v/max
+ const line=(u,v,i,j,c)=>'<line x1="'+u+'" x2="'+i+'" y1="'+v+'" y2="'+j+'" stroke="'+c+'"/>'
+ const text=(u,v,s,t)=>'<text fill="#b9cdc3" font-size="12" x="'+u+'" y="'+v+'" text-anchor="'+t+'">'+s+'</text>'
+ let svg=''
+ for(const n of [0,max/2,max])svg+=line(pad,y(n),right,y(n),'#34504b')+text(pad-6,y(n)+4,n,'end')
+ for(const d of [0,Math.floor(steps.at(-1).day/2),steps.at(-1).day])svg+=text(x(d),h-4,d===0?'Start':d>=365?'Y '+(d/365).toFixed(1).replace(/\.0$/,''):'D '+d,d===0?'start':d===steps.at(-1).day?'end':'middle')
+ for(const k of ['a','b']){
+  const points=[pad+','+y((k==='a'?start:initial)[metric]),...steps.filter(s=>s[k].length).map(s=>x(s.day)+','+y(median(s[k],metric)))]
+  svg+='<polyline stroke="'+(k==='a'?'#95e4c4':'#ffce86')+'" stroke-width="2.6" '+(k==='a'?'':'stroke-dasharray="6 5"')+' fill="none" points="'+points.join(' ')+'"/>'
+ }
+ svg+=line(x(day),8,x(day),h-26,'#e1ece0')+'<circle cx="'+x(day)+'" cy="'+y(median(a,metric))+'" r="5" fill="#95e4c4"/>'
+ chart.innerHTML=svg
+ $('comparison').textContent=median(a,metric)+(b.length?' vs '+median(b,metric)+' · '+label:' · comparison ends in year 5')
+ chart.setAttribute('aria-label',$('stamp').textContent+' '+$('comparison').textContent)
+ const diff=b.length?a.map(r=>r[metric]-b.find(q=>q.seed===r.seed)[metric]):[]
+ $('note').textContent=!b.length?'All controls end after five years. '+(island.value==='731'?'The series after year ten represents this island alone.':'Choose island 731 to follow a single run to year 100.'):(a.length===1?'Both scenarios share a weather seed.':'Seasonal camps had higher counts on '+diff.filter(v=>v>0).length+' islands, equal counts on '+diff.filter(v=>v===0).length+' and lower counts on '+diff.filter(v=>v<0).length+'.')+' Select a species or move the slider to inspect another census.'
+ $('scope').textContent=stamp(day)+' · '+(a.length===1?'Island '+island.value:'Nine islands combined')
+ const parts=['retrieved','rot','cached','saved']
+ $('ledger').innerHTML=parts.map((k,i)=>'<div><em>'+['Recovered','Spoiled','Still cached','Total stored'][i]+'</em><b>'+fmt(sum(k))+'</b></div>').join('')
+ document.querySelectorAll('.balance i').forEach((el,i)=>el.style.width=(sum(parts[i])*100/Math.max(1,sum('saved')))+'%')
+ $('events').textContent='Cumulative kcal in the seasonal model. Camps moved '+fmt(sum('moves'))+' times. There were '+fmt(sum('births'))+' births, '+fmt(sum('hunger'))+' deaths from hunger and '+fmt(sum('clash'))+' from clashes.'
+}
+chart.onclick=e=>{
+ const day=(e.clientX-chart.getBoundingClientRect().left-30)/(chart.clientWidth-42)*steps.at(-1).day
+ cursor.value=steps.reduce((j,r,i)=>Math.abs(r.day-day)<Math.abs(steps[j].day-day)?i:j,0)
+ draw()
+}
+$('century').onclick=()=>{
+ metric='people'
+ island.value='731'
+ update()
+ horizon.value='100'
+ update()
+ $('sample').scrollIntoView({block:'start'})
+}
+island.onchange=horizon.onchange=update
+control.onchange=()=>{const v=cursor.value;update();cursor.value=v;draw()}
+cursor.oninput=draw
+window.onresize=draw
+update()
+</script></body></html>

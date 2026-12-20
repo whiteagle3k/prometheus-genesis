@@ -141,6 +141,7 @@ Duration|Длительность|时长|기간
 Seed|Зерно|种子|시드
 Founding camps|Число стоянок|初始营地|초기 야영지
 Compare field studies and island diets|Сопоставить полевые данные и рацион островитян|比较实地研究与岛民饮食|현장 연구와 섬 식단 비교
+Seasonal camps|Сезонные стоянки|季节性营地|계절 야영지
 The first winter · 365 days|Первая зима · 365 дней|第一个冬天 · 365天|첫 겨울 · 365일
 Each sample covers a quarter of a year.|Каждый срез охватывает четверть года.|每次采样涵盖四分之一年。|각 표본은 1년의 4분의 1에 해당합니다.
 Foragers · 365 days|Собиратели · 365 дней|采集者 · 365天|채집인 · 365일
@@ -149,6 +150,9 @@ Food and wolf packs|Еда и волчьи стаи|食物与狼群|먹거리와
 Explore 5,000 years of island life|5 000 лет жизни острова|探索岛上的五千年|섬의 5천 년 살펴보기
 Track calories, camp diets and wolf territories|Учитывать килокалории, рационы стоянок и территории стай|追踪热量、营地饮食和狼群领地|열량, 야영지 식단 및 늑대 무리 영역 추적
 Calories and territories|Килокалории и территории стай|热量和狼群领地|열량과 늑대 영역
+Food in caches (kcal)|В тайниках (ккал)|储藏点食物（千卡）|비축 식량 (kcal)
+Camp moves|Переезды стоянок|营地迁移次数|야영지 이동 횟수
+Disputes defused|Споры без драки|化解的争端|중재한 분쟁
 Stored food (kcal)|Запас пищи (ккал)|食物储备（千卡）|저장 식량 (kcal)
 Plants eaten (kcal)|Съедено растений (ккал)|摄入植物（千卡）|식물 섭취량 (kcal)
 Meat eaten (kcal)|Съедено мяса (ккал)|摄入肉类（千卡）|육류 섭취량 (kcal)

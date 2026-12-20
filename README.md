@@ -1,8 +1,14 @@
 # Genesis
 
+[Follow a camp in 3D](Seasons.html) · [Beyond the first winter](docs/seasons/index.html) · [Methods, evidence and paired comparisons](docs/seasons/README.md)
+
+Quick start, Random and fresh manual worlds now use **Seasonal camps** with 365 days per year. Open **Food & packs → Follow the next camp move** to watch the group leave. Rings mark food caches and dashed lines trace recent moves. The new study compares 63 histories. People survived ten years on all nine islands. At year 100 the only island followed that far had one family left.
+
+![Flint leaves camp on day 99](docs/seasons/first-move.jpg)
+
 [Watch the pack in 3D](Annual.html) · [The first winter](docs/annual/index.html) · [365-day methods, data and controls](docs/annual/README.md)
 
-Quick start, Random and new manual worlds use **Foragers · 365 days**. In **Food & packs**, inspect tracks, group hunts, carcass deliveries, spoilage, drying and wolf families. The first 63 runs cover 975 island-years. All nine islands with the full rules lost their people in the first winter. The historical examples below keep their earlier time scales.
+The earlier calendar study uses **Foragers · 365 days**. In **Food & packs**, inspect tracks, group hunts, carcass deliveries, spoilage, drying and wolf families. The first 63 runs cover 975 island-years. All nine islands with the full rules lost their people in the first winter. The historical examples below keep their earlier time scales.
 
 [Follow the field model in 3D](Fieldwork.html) · [Where did the meat go?](docs/field-data/index.html) · [Field studies, calibration and replication](docs/field-data/README.md)
 
@@ -98,7 +104,7 @@ Run `node --test tests/race.test.mjs` to check the score against the stores and 
 
 ## Watch a story
 
-Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. Quick start opens with Soli on a hunt. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. If the hunter changes prey or abandons the hunt, the prediction ends without a score.
+Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. Quick start opens with Ilan on a hunt. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. If the hunter changes prey or abandons the hunt, the prediction ends without a score.
 
 ![A group hunting a wild boar](docs/watch.jpg)
 
@@ -118,7 +124,7 @@ The viewer can switch between English, Russian, Simplified Chinese and Korean wi
 
 ## Observe change over generations
 
-Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Foragers · 365 days**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
+Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Seasonal camps**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
 
 - **Foragers · Wolf packs** adds joint hunts, dispersal and competition at carcasses. Open **Ecosystem → Resources** to see who took the meat. [Compare nine paired islands](docs/competition.html) or [read the study notes and limitations](docs/wolves.md).
 - **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
@@ -268,11 +274,12 @@ node tests/ideas.mjs
 node tests/field-notes.mjs
 node experiments/reproduce.mjs docs/storage-study.json | cmp - docs/storage-study.csv
 node tests/annual.mjs
+node tests/seasons.mjs
 node run.mjs 10 731
 node run.mjs 5 6648 first-five-years.json specialized
 ```
 
-Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `annual` (default, 365 days), `calories`, `wildlife`, `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `regional` (default, seasonal camps), `annual` (previous 365-day model), `calories`, `wildlife`, `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
 
 From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
 

@@ -76,19 +76,20 @@ const newWorld = (seed, kind, setup = null) =>
       setup,
       field: kind === 'trial',
       trace: true,
-      cycle: kind === 'annual' && 'full',
-      calibration: ['annual','calibrated'].includes(kind) && 'combined',
-      nutrition: ['calories','calibrated','annual'].includes(kind),
-      foodWeb: ['wildlife', 'calories', 'calibrated','annual'].includes(kind) && 'seasonal',
+      cycle: ['annual','regional'].includes(kind) && 'full',
+      adaptation: kind==='regional' && 'regional',
+      calibration: ['annual','calibrated','regional'].includes(kind) && 'combined',
+      nutrition: ['calories','calibrated','annual','regional'].includes(kind),
+      foodWeb: ['wildlife', 'calories', 'calibrated','annual','regional'].includes(kind) && 'seasonal',
       packs: kind === 'packs',
-      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
-      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
-      innovation: ['combined', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
-      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
+      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
+      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
+      innovation: ['combined', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
+      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.cycle ? tr('Foragers · 365 days') : world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
+  world.region ? tr('Seasonal camps') : world.cycle ? tr('Foragers · 365 days') : world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')
     : world.innovation
       ? tr('Foragers + inventions')
@@ -622,6 +623,31 @@ function watchWild(who, searching = false) {
 }
 function watchActivity() {
   if (!watching) return false
+  if (watching.kind === 'move') {
+    const event=w.movements.at(-1)
+    if(event?.at===w.time && w.region.moves>watching.initial){
+      const m=w.movements.findLast(e=>e.at===w.time && e.kind==='seasonal')
+      const walker=m?.ids.map(id=>w.people[id]).find(p=>p.settling&&!p.died)
+      if(walker){
+        watching=null
+        acc=0
+        v.before(w)
+        followActor(walker)
+        changeSpeed(1)
+        note(tr('{0} moved {1} km', w.tribes[m.from].name,m.km.toFixed(1)))
+        save(0)
+        return true
+      }
+    }
+    if(w.time<watching.until)return false
+    watching=null
+    paused=true
+    speed=1
+    acc=0
+    controls()
+    note(tr('No matching scene in one year'))
+    return true
+  }
   if (watching.kind === 'wild') {
     if (watchWild(watching.who, true)) return true
     if (w.time < watching.until) return false
@@ -1274,6 +1300,7 @@ function population() {
       .join('') || para(tr('No one remains on the island.'))) +
     sub(tr('Settlement history')) +
     line(tr('New camps'), w.tribes.filter((c) => c.parent != null).length) +
+    (w.region?line(tr('Camp moves'), w.region.moves):'') +
     line(tr('Individual moves'), w.movements.filter((m) => m.kind === 'migration').length) +
     line(tr('Abandoned'), w.tribes.filter((c) => c.closed != null).length) +
     events(
@@ -1285,7 +1312,9 @@ function population() {
           tribe: m.to ?? m.from,
           id: m.ids[0],
           display:
-            m.kind === 'abandonment'
+            m.kind==='seasonal'
+              ? tr('{0} moved {1} km', w.tribes[m.from].name, m.km.toFixed(1))
+              : m.kind === 'abandonment'
               ? tr('{0} is empty', w.tribes[m.from].name)
               : m.kind === 'migration'
                 ? tr(
@@ -1330,12 +1359,13 @@ const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
+const seasonLaunch = launch === 'seasons' && (localGame || location.pathname === '/view/demo')
 const annualLaunch = launch === 'annual' && (localGame || location.pathname === '/view/demo')
 const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname === '/view/demo')
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
-const storageName = annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = annualLaunch ? 'genesis-annual-v1-' : fieldLaunch ? 'genesis-fieldwork-v1-' : calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const storageName = seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = seasonLaunch ? 'genesis-seasons-v1-' : annualLaunch ? 'genesis-annual-v1-' : fieldLaunch ? 'genesis-fieldwork-v1-' : calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -1750,7 +1780,7 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
-  if (watching?.kind === 'wild' && !['plus', 'minus', 'north'].includes(a)) {
+  if ((watching?.kind === 'wild'||watching?.kind==='move') && !['plus', 'minus', 'north'].includes(a)) {
     watching = null
     paused = true
     speed = 1
@@ -1953,6 +1983,15 @@ function action(a, yes = false) {
       }
       panel.scrollTop = 0
       refresh()
+      break
+    case 'watchMove':
+      if(w.region?.mobile){
+        job=null
+        openPanel('')
+        changeSpeed(3*yearHours(w))
+        watching={kind:'move',initial:w.region.moves,until:w.time+yearHours(w)}
+        note(tr('Finding the next scene · up to one year'))
+      }
       break
     case 'watchWild':
       watchWild(n)
@@ -2536,6 +2575,12 @@ if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previou
   syncScene()
   v.before(w)
 }
+if(seasonLaunch && !previous){
+  timeline=newWorld(731,'regional')
+  w=timeline.current
+  syncScene()
+  v.before(w)
+}
 if(research && !previous){
   timeline=newWorld(1131,'combined',defaultSetup())
   while(timeline.latest.time<128)timeline.advance()
@@ -2555,7 +2600,9 @@ if (previous) {
 }
 controls()
 update(true)
-if (annualLaunch || calorieLaunch || fieldLaunch) {
+if(seasonLaunch){
+  if(!previous){watchPerson();changeSpeed(.5)}
+} else if (annualLaunch || calorieLaunch || fieldLaunch) {
   if (!previous) watchWild('wolf')
 } else if (wildlifeLaunch) {
   if (!previous) watchWild('deer')

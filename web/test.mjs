@@ -213,6 +213,13 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(ideas.status, 200)
     assert.equal(ideas.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
+    const seasons = await http('/view/demo?launch=seasons')
+    assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
+    const study = await http('/docs/seasons/index.html')
+    assert.ok(study.data.includes('/view/demo?launch=seasons'))
+    const saved = await http('/docs/seasons/year100.json')
+    assert.equal(saved.data.time, 100 * 365 * 24 + 8)
+    assert.equal(saved.data.people.filter(p => !p.died).length, 6)
     const annual = await http('/view/demo?launch=annual')
     assert.ok(annual.data.includes('!/^genesis-annual-v1-[0-3]$/'))
     const field = await http('/view/demo?launch=fieldwork')
@@ -292,6 +299,8 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(game.config.nutrition, true)
     assert.equal(game.config.calibration, 'combined')
     assert.equal(game.config.cycle,'full')
+    assert.equal(game.config.adaptation,'regional')
+    assert.ok(game.series.at(-1).every(l=>l.cachedKcal>=0 && l.campMoves>=0))
     for (const lane of game.series.at(-1)) {
       assert.ok(lane.plantKcal > 0 && lane.spentKcal > 0 && lane.patrols > 0)
       assert.ok(Number.isInteger(lane.storedKcal) && lane.food === undefined)
@@ -315,7 +324,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

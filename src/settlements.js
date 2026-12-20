@@ -1,3 +1,4 @@
+import { migrateCamp } from './seasons.js'
 import { divideFood, spoil } from './nutrition.js'
 import { clearPath, dist, height, land, rand, returnSteps, water } from './island.js'
 import { yearHours, DAY } from './species.js'
@@ -265,6 +266,6 @@ export function settlements(w, living, log) {
       c.closed = w.time
       c.fire = 0
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])
-    } else if (w.time % (6 * DAY) === 0) splitBand(w, c, members, log)
+    } else if (!(w.region && migrateCamp(w,c,members,log)) && w.time % (6 * DAY) === 0) splitBand(w, c, members, log)
   }
 }

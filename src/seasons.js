@@ -1,0 +1,229 @@
+// Scenario assumptions and comparisons are documented in docs/seasons/README.md.
+import { dist, gridFor, returnSteps, clearPath, rand, clamp } from './island.js'
+import { catchment, winterStock } from './calibration.js'
+import { DAY, season, yearHours } from './species.js'
+import { dayFood, totalKcal, withdraw, deposit, draw } from './nutrition.js'
+
+export function regionalRules(mode, layout, seed) {
+  if (!['regional', 'compact', 'settled', 'fresh', 'hostile'].includes(mode))
+    throw Error('Unknown regional model')
+  const cells = gridFor(layout).cells.length
+  const area = mode === 'compact' ? catchment : 72 / 0.11
+  // The grid is a projection. Valley strips grow with length, not total area.
+  const strip = Math.sqrt(area / catchment)
+  return {
+    mode,
+    area,
+    km: Math.sqrt(area / Math.max(1, cells)),
+    strip,
+    herds: winterStock.map((n) => Math.round(n * Math.max(1, 0.1 * strip * strip))),
+    mobile: mode !== 'settled',
+    storage: mode !== 'fresh',
+    restraint: mode !== 'hostile',
+    seed: seed ^ 0x116c0ae,
+    personHours: 0,
+    campDays: 0,
+    walkKm: 0,
+    moves: 0,
+    moveKm: 0,
+    moveDays: [0, 0, 0, 0],
+    caches: [],
+    saved: 0,
+    retrieved: 0,
+    rot: 0,
+    processed: 0,
+    disputes: 0,
+    defused: 0,
+  }
+}
+export const cached = (w) => w.region?.caches.reduce((n, a) => n + totalKcal(a.stock), 0) ?? 0
+const here = (a, c) => a.x === c.x && a.z === c.z && a.owner === c.id
+const local = (w, c) => w.region.caches.find((a) => here(a, c))
+export function weatherCaches(w) {
+  const f = w.region
+  for (const a of f.caches) {
+    for (let i = 0; i < 3; i++) {
+      const lost = Math.ceil(
+        a.stock[i] * (season(w) === 3 ? 0.001 : 0.0025) * (w.conditions?.spoil ?? 1),
+      )
+      a.stock[i] -= lost
+      f.rot += lost
+    }
+  }
+  f.caches = f.caches.filter((a) => totalKcal(a.stock))
+}
+export function preserve(w, c, alive) {
+  const f = w.region
+  if (!f.storage || !c.size) return
+  let a = local(w, c)
+  const daily = c.size * dayFood
+  const stock = totalKcal(c.diet.stock)
+  const keeper = alive.find(
+    (p) =>
+      p.tribe === c.id &&
+      !p.died &&
+      w.time - p.born >= 14 * yearHours(w) &&
+      dist(p, c) < 6 &&
+      p.energy >= 10,
+  )
+  if (!keeper) return
+  const stored = a ? totalKcal(a.stock) : 0
+  if (stored && stock < daily) {
+    const food = draw(a.stock, Math.min(stored, daily - stock, 180 * dayFood - stock))
+    deposit(c, food)
+    f.retrieved += stored - totalKcal(a.stock)
+    keeper.energy -= 1
+    return
+  }
+  if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
+  const batch = Math.floor(
+    Math.min(stock - daily * 1.5, 60 * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
+  )
+  if (batch < dayFood) return
+  if (!a) {
+    a = { owner: c.id, x: c.x, z: c.z, stock: [0, 0, 0] }
+    f.caches.push(a)
+  }
+  const food = withdraw(c, batch)
+  for (let i = 0; i < 3; i++) {
+    const loss = Math.ceil(food[i] * 0.1)
+    a.stock[i] += food[i] - loss
+    c.diet.waste[i] += loss
+    f.saved += food[i] - loss
+    f.processed += loss
+  }
+  c.wood--
+  keeper.energy -= 5
+}
+export function gatherNeed(w, c, need) {
+  if (!w.region?.storage || season(w) === 3 || !c.size) return need
+  const a = local(w, c)
+  const days = a ? totalKcal(a.stock) / (c.size * dayFood) : 0
+  if (days >= 60 || c.food >= 3.5 * c.size) return need
+  return Math.max(need, season(w) === 2 ? 0.94 : 0.78)
+}
+
+// Nearby scouts remember a snapshot. Later decisions cannot see the current
+// state of a distant clearing. Only the camp's own caches have known locations.
+function survey(w, s) {
+  let value = 0,
+    hardy = 0
+  for (const g of w.groves) {
+    if (Math.abs(g.x - s.x) > 11 || dist(g, s) > 11 || !clearPath(s, g)) continue
+    value += g.available
+    if ([3, 5, 8, 10, 12, 13, 14].includes(g.kind)) hardy += g.available
+  }
+  for (const a of w.animals)
+    if (a.kind <= 2 && !a.dead && dist(a, s) < 11) value += a.kind === 2 ? 2 : 7
+  for (const r of w.fish) if (dist(r, s) < 11) value += r.available * 0.5
+  const bank = w.springs.find((r) => s.spring && r.x === s.spring.x && r.z === s.spring.z)
+  return { at: w.time, value, hardy, water: bank?.available || 0 }
+}
+export function scout(w, p, c) {
+  if ((c.scanned ?? 0) > w.time) return
+  for (const index of c.known) {
+    const s = w.sites[index]
+    if (dist(s, p) > 9 || !clearPath(p, s)) continue
+    if (c.reports?.[index]?.at > w.time - 7 * DAY) continue
+    ;(c.reports ??= {})[index] = survey(w, s)
+    c.scanned = w.time + 12
+    break
+  }
+}
+export function migrateCamp(w, c, members, log) {
+  const f = w.region
+  if (
+    !f.mobile ||
+    !members.length ||
+    !c.reports ||
+    members.some((p) => p.settling && w.time - p.born >= 3 * yearHours(w))
+  )
+    return
+  const age = (w.time - (c.relocated ?? c.founded)) / DAY
+  const urgent = c.ledger.leanStreak >= 2
+  if (age < (urgent ? 18 : 55) || w.time % (7 * DAY)) return
+  const carrying = members.filter(
+    (p) => w.time - p.born >= 14 * yearHours(w) && p.hp > 30 && !p.load && dist(p, c) < 7,
+  )
+  if (!carrying.length || carrying.length < Math.ceil(c.size / 4)) return
+  const portable = carrying.length * 4 * dayFood
+  if (totalKcal(c.diet.stock) > portable) return
+  const cacheAt = (s) =>
+    Math.min(180, ((local(w, { ...s, id: c.id })?.stock.reduce((a, b) => a + b, 0) || 0) / dayFood) * 2)
+  const winter = season(w) === 3
+  const late = season(w) === 2 || winter
+  const worth = (r) => (late ? r.value * (winter ? 0.25 : 0.75) + r.hardy : r.value)
+  let score = worth(survey(w, c)) * (urgent ? 0.8 : 1.15) + cacheAt(c)
+  let best
+  for (const [id, r] of Object.entries(c.reports)) {
+    const s = w.sites[id]
+    if (!s || r.water < c.size || dist(c, s) < 14) continue
+    const recent = w.time - r.at <= 90 * DAY
+    if (!recent && (!winter || !cacheAt(s))) continue
+    if (w.tribes.some((other) => other !== c && other.size && dist(other, s) < 17)) continue
+    const path = returnSteps(s, c)
+    if (path > 44) continue
+    const value =
+      (recent ? worth(r) * (1 - (w.time - r.at) / (360 * DAY)) : 0) + cacheAt(s) - path * f.km * 2
+    if (value > score) {
+      best = s
+      score = value
+    }
+  }
+  if (!best) return
+  // The departure site remains known, including its buried supplies.
+  const previous = w.sites.findIndex((s) => s.x === c.x && s.z === c.z)
+  if (previous >= 0) c.reports[previous] = survey(w, c)
+  const from = { x: c.x, z: c.z },
+    to = { x: best.x, z: best.z }
+  const km = returnSteps(best, c) * f.km
+  f.moves++
+  f.moveDays[season(w)]++
+  f.moveKm += km
+  w.movements.push({
+    at: w.time,
+    kind: 'seasonal',
+    from: c.id,
+    to: c.id,
+    origin: from,
+    destination: to,
+    km,
+    ids: members.map((p) => p.id),
+  })
+  Object.assign(c, to, {
+    spring: { ...best.spring },
+    relocated: w.time,
+    fire: 0,
+    wood: Math.min(c.wood, carrying.length),
+    water: Math.min(c.water, 2 * carrying.length),
+  })
+  for (const p of members) {
+    p.settling = w.time - p.born >= 3 * yearHours(w)
+    p.dest = p.bed = p.patch = p.path = p.work = p.trek = p.trail = p.killSite = p.hunting = null
+    p.raiding = false
+    if (p.provisions || p.flask) p.returning = true
+    if (carrying.includes(p)) p.energy = Math.max(0, p.energy - 6)
+  }
+  log(w, carrying[0], c.name + ' · seasonal move · ' + km.toFixed(1) + ' km', 'migration')
+  return true
+}
+
+// Distinguish a stressful encounter from an attack. A dispute is a single
+// episode, even when both people continue working next to each other.
+export function defuse(w, p, q, threat, grudge, aggression, kin, bond) {
+  const r = w.region
+  if (!r?.restraint) return false
+  if (p.truce > w.time || q.truce > w.time) return true
+  r.disputes++
+  const odds =
+    (threat ? 0.14 : grudge ? 0.025 : 0.004) *
+    clamp(aggression, 0.15, 1.5) *
+    (kin ? 0.25 : 1) *
+    (1 - 0.65 * bond)
+  p.truce = q.truce = w.time + (threat ? 12 : 3 * DAY)
+  if (rand(r) < odds) return false
+  r.defused++
+  p.anger = (p.anger || 0) * 0.4
+  if (p.grudges && rand(r) < 0.5) delete p.grudges[q.id]
+  return true
+}

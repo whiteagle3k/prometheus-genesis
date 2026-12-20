@@ -78,18 +78,18 @@ export class Spring extends Resource {
 // Each February moves one cohort into the next age class. Only adults can be caught.
 export class TroutReach extends Resource {
   constructor(w, bank) {
-    super(w, 'trout', bank, 36, between(w, 21, 30))
+    super(w, 'trout', bank, Math.round(36*(w.region?.strip??1)), Math.round(between(w, 21, 30)*(w.region?.strip??1)))
     this.pool = poolAt(bank)
     this.river = basin(bank.x)
     this.eggs = 0
-    this.young = [12, 10, 8]
+    this.young = [12, 10, 8].map(n=>Math.round(n*(w.region?.strip??1)))
   }
   daily(w) {
     if (!firstOfMonth(w)) return
     const m = month(w.time, w)
     if (m === 11) this.eggs = Math.floor(this.available / 2) * 1000
     if (m === 2) {
-      const fry = Math.min(18, Math.floor(this.eggs * 0.003))
+      const fry = Math.min(Math.floor(this.capacity/2), Math.floor(this.eggs * 0.003))
       this.eggs = 0
       this.take(Math.ceil(this.available * 0.25))
       this.replenish(this.young.pop())
@@ -135,7 +135,7 @@ export class LivingResource extends Resource {
 }
 export class Grove extends LivingResource {
   constructor(w, pos, kind, amount, parents = []) {
-    super(w, 'grove', pos, 9, amount, parents, ['growth', 'hardiness'])
+    super(w, 'grove', pos, 9*(w.region?.strip??1), amount, parents, ['growth', 'hardiness'])
     this.kind = kind
     if (w.field) {
       this.soil = pos.soil ?? soilCapacity
@@ -165,7 +165,7 @@ export class Grove extends LivingResource {
     const potential =
       yieldRate * moisture * (0.65 + 0.7 * this.genes.growth) * (w.foodWeb ? ripening(w, this) : 1)
     if (w.field) growFromSoil(w, this, potential)
-    else this.replenish(potential)
+    else this.replenish(potential*(w.region?.strip??1))
   }
 }
 export class Animal extends LivingResource {
@@ -354,7 +354,7 @@ export function hydrate(w) {
       // Draw the extra herds separately, retaining the original founders and map.
       const saved = w.seed
       w.seed = w.origin ^ 0x791a27a
-      for (const [kind, density] of winterStock.entries()) {
+      for (const [kind, density] of (w.region?.herds??winterStock).entries()) {
         const original = w.animals.filter((a) => a.kind === kind)
         const target = Math.round(density * abundance(w))
         let home
@@ -461,7 +461,7 @@ export function breed(w) {
     }
     const capacity =
       w.calibration?.prey && k < 2
-        ? winterStock[k] * abundance(w) * (1 + 0.8 * foliage)
+        ? (w.region?.herds??winterStock)[k] * abundance(w) * (1 + 0.8 * foliage)
         : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
     let pressure = (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
     if (pressure >= 1) continue

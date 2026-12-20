@@ -22,7 +22,7 @@ export function growBrowse(w, patch) {
   // Never create a new food pulse when the growing season ends.
   if (w.fieldwork?.winter && w.setup?.zone !== 'tropics') {
     const growth =
-      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.conditions?.growth ?? 1)
+      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1)
     const reserve = Math.min(36 - (patch.dormant || 0), growth * 0.27)
     patch.dormant = (patch.dormant || 0) + reserve
     w.fieldwork.winterGrowth += reserve
@@ -32,7 +32,7 @@ export function growBrowse(w, patch) {
   patch.browse = Math.min(
     7,
     (patch.browse ?? 0) +
-      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.conditions?.growth ?? 1),
+      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1),
   )
 }
 

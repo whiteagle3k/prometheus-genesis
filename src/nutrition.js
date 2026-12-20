@@ -50,7 +50,7 @@ export function startNutrition(w) {
   }
 }
 // Split a mixed ration without duplicating calories or introducing rounding debt.
-function draw(stock, amount) {
+export function draw(stock, amount) {
   let left = totalKcal(stock),
     need = clamp(Math.round(amount), 0, left)
   const result = empty()
@@ -187,7 +187,7 @@ export function expenditure(w, p, distance, winter) {
     age < 3
       ? 0
       : distance *
-        14 *
+        (14 + (w.region ? 36 * w.region.km * (1-1/w.region.strip) : 0)) *
         ((p.body?.mass ?? 60) / 60) *
         (w.fieldwork?.logistics && p.cargo === 'meat'
           ? 1 + (1.6 * p.load) / (p.body?.mass ?? 60)
@@ -239,6 +239,10 @@ export function prefer(c, options) {
 // losses before delivery. Transfers, raids and provisions are internal.
 export function energyBalance(w) {
   let kcal = w.nutrition.initial
+  if (w.region) {
+    kcal -= w.region.rot
+    for (const a of w.region.caches) kcal -= totalKcal(a.stock)
+  }
   for (const { diet: d } of w.tribes)
     kcal += totalKcal(d.delivered) - totalKcal(d.eaten) - totalKcal(d.stock) - totalKcal(d.waste)
   for (const p of w.people) {

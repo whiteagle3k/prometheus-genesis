@@ -1,3 +1,4 @@
+import { defuse } from './seasons.js'
 import { eat, provisions, returnRations, withdraw, dayFood } from './nutrition.js'
 import { clamp, dist, rand, move } from './island.js'
 import { yearHours } from './species.js'
@@ -124,6 +125,7 @@ export function encounter(w, p, q, log) {
     return true
   }
   if (aggression + rand(w) * 0.33 < 0.71 || p.energy < 16 || p.wound > w.time || p.load) return false
+  if (defuse(w, p, q, threat, grudge, aggression, kin, bond)) return false
   const cause = threat
     ? 'camp defence'
     : grudge
@@ -166,7 +168,9 @@ export function encounter(w, p, q, log) {
   injure(
     w,
     loser,
-    Math.round(9 + rand(w) * 33 + 13 * (winner.body?.power ?? winner.genes.strength)),
+    w.region?.restraint && rand(w.region) < (threat ? 0.12 : 0.025)
+      ? 110
+      : Math.round(9 + rand(w) * 33 + 13 * (winner.body?.power ?? winner.genes.strength)),
     'Clash with ' + winner.name,
     log,
   )

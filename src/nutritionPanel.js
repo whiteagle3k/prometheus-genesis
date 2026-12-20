@@ -3,6 +3,7 @@ import { html } from './names.js'
 import { gridFor, bounds } from './island.js'
 import { layoutFor } from './earth.js'
 import { fieldMeatKcal, wolfMean, berryLoad, nutLoad } from './calibration.js'
+import { cached } from './seasons.js'
 import { totalKcal } from './nutrition.js'
 import { scentLife } from './territory.js'
 
@@ -79,6 +80,30 @@ function island(w) {
 export function territories(w, { btn, sub, para }) {
   const wolves = w.animals.filter((a) => a.kind === 7 && !a.dead)
   let shapes = '<path fill="#2c5146" d="' + island(w) + '"/>'
+  if (w.region) {
+    for (const m of w.movements.slice(-40)) {
+      if (m.kind !== 'seasonal' || w.time - m.at > 24 * 92) continue
+      shapes +=
+        '<line class="campMove" x1="' +
+        Number(m.origin.x) +
+        '" y1="' +
+        Number(m.origin.z) +
+        '" x2="' +
+        Number(m.destination.x) +
+        '" y2="' +
+        Number(m.destination.z) +
+        '" stroke="#ffe2a5" stroke-dasharray="2 2" opacity=".8"/>'
+    }
+    for (const a of w.region.caches) {
+      if (totalKcal(a.stock))
+        shapes +=
+          '<circle class="cache" cx="' +
+          Number(a.x) +
+          '" cy="' +
+          Number(a.z) +
+          '" r="4.3" stroke="#bcebdd" fill="none" stroke-width="1.2"/>'
+    }
+  }
   for (const c of w.tribes)
     if (c.size) shapes += '<path d="M' + c.x + ' ' + (c.z - 3) + 'l3 6h-6Z" fill="#ffe2a5"/>'
   let buttons = ''
@@ -136,6 +161,10 @@ export function territories(w, { btn, sub, para }) {
     shapes +
     '</svg>' +
     para(tr('Triangles mark camps. Dots show wolves. Fading patches show scent left over four days.')) +
+    (w.region ? para(tr('Rings show food caches. Dashed lines link recent camp locations.')) : '') +
+    (w.region?.mobile
+      ? btn('watchMove', tr('Follow the next camp move'), tr('Follow the next camp move'), 'wide')
+      : '') +
     (buttons || para(tr('Locally extinct'))) +
     row(tr('Patrol routes started'), w.ranges.patrols) +
     row(tr('Retreats from rival scent'), w.ranges.turns) +
@@ -192,6 +221,7 @@ function fieldPanel(w, { sub, para }) {
           : 'Cumulative island observations. Model years have 48 days.',
       ),
     ) +
+    (w.region ? regionalPanel(w, sub) : '') +
     (w.fieldwork ? annualPanel(w, sub) : '') +
     row(
       tr('Daily energy per adult'),
@@ -230,6 +260,28 @@ function annualPanel(w, sub) {
     row(tr('Wolf pairs'), pairs.length) +
     row(tr('New packs'), f.newPacks) +
     row(tr('Pups born'), w.wildlife[7].born) +
+    '</div>'
+  )
+}
+
+function regionalPanel(w, sub) {
+  const f = w.region
+  const population = w.people.length - w.counts.deaths
+  const stocked = f.caches.filter((a) =>
+    w.tribes.some((c) => c.id === a.owner && c.size && c.x === a.x && c.z === a.z),
+  )
+  return (
+    '<div class="seasonStats">' +
+    sub(tr('Seasonal camps')) +
+    row(tr('Foraging area'), number(f.area) + ' km²') +
+    row(tr('People per km²'), (population / f.area).toFixed(3)) +
+    row(tr('Camp moves'), number(f.moves)) +
+    row(tr('Total distance moved'), f.moveKm.toFixed(1) + ' km') +
+    row(tr('All food caches'), kcal(cached(w))) +
+    row(tr('At occupied sites'), kcal(stocked.reduce((n, a) => n + totalKcal(a.stock), 0))) +
+    row(tr('Recovered from caches'), kcal(f.retrieved)) +
+    row(tr('Spoiled in caches'), kcal(f.rot)) +
+    row(tr('Disputes defused'), number(f.defused) + ' / ' + number(f.disputes)) +
     '</div>'
   )
 }

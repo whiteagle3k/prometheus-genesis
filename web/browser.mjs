@@ -46,8 +46,12 @@ try {
   const post = async (path, data, c = ctx) =>
     c.request.post(host + '/api/' + path, { headers: { Origin: host }, data })
   if (!live) {
+    await open(host + '/docs/seasons/index.html')
+    await page.locator('#chart polyline').first().waitFor()
+    assert.equal(await page.locator('nav a').getAttribute('href'), '/view/demo?launch=seasons')
+    await page.close()
     await open(host + '/docs/annual/index.html')
-    await page.locator('#chart polyline').waitFor()
+    await page.locator('#chart polyline').first().waitFor()
     assert.equal(await page.locator('nav a').getAttribute('href'), '/view/demo?launch=annual')
     await page.close()
   }
@@ -99,6 +103,13 @@ try {
   await click('.play a')
   await page.locator('h1').waitFor()
   assert.equal(await page.inputValue('#language'), 'ko')
+  await click('a[href="#seasons"]')
+  await viewer.locator('#follow').waitFor()
+  assert.equal((await source()).get('launch'), 'seasons')
+  await viewer.locator('[data-a="ecology"]:visible').first().click()
+  await viewer.locator('[data-a="eco:3"]:visible').first().click()
+  await viewer.locator('.seasonStats').waitFor()
+  await click('.play a')
   await click('a[href="#annual"]')
   await viewer.locator('#follow').waitFor()
   assert.equal((await source()).get('launch'), 'annual')
@@ -247,7 +258,7 @@ try {
   await open(url)
   await page.locator('.state.finished').waitFor({ timeout: 90000 })
   await shot('results')
-  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols']) {
+  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols','cachedKcal','campMoves']) {
     await page.selectOption('#censusMetric', k)
     assert.equal(await page.inputValue('#censusMetric'),k)
     assert.equal(await page.locator('.chart polyline').count(),2)

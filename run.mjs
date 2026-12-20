@@ -3,7 +3,8 @@ import { create, tick } from './src/world.js'
 import { writeFileSync, readFileSync, renameSync } from 'node:fs'
 import { hydrate } from './src/resources.js'
 import assert from 'node:assert/strict'
-const [years = '10', seed = '731', output, mode = 'annual', resume] = process.argv.slice(2)
+const [years = '10', seed = '731', output, preset = 'regional', resume] = process.argv.slice(2)
+const mode = preset === 'regional' ? 'annual' : preset
 if (
   ![
     'annual',
@@ -22,11 +23,12 @@ if (
   ].includes(mode)
 )
   throw Error(
-    'Use annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
+    'Use regional, annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
   )
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
+      adaptation: preset === 'regional' && 'regional',
       extended: mode !== 'six',
       innovation: ['culture', 'combined', 'specialized', 'wildlife', 'calories', 'annual'].includes(
         mode,
@@ -76,6 +78,13 @@ for (let y = start + 1; y <= Number(years); y++) {
   console.log(
     JSON.stringify({
       year: y,
+      ...(w.region
+        ? {
+            campMoves: w.region.moves,
+            cacheRecovered: w.region.retrieved,
+            disputesDefused: w.region.defused,
+          }
+        : {}),
       groups: w.tribes.map((c, i) => alive.filter((p) => p.tribe === i).length),
       animals: w.animals.filter((a) => !a.dead).length,
       species: w.wildlife.map((s) => s.initial + s.born - s.hunted - s.lost),

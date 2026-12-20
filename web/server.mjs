@@ -21,6 +21,10 @@ const whitelist = new Map([
     'text/plain',
   ]),
   ['docs/communities.html', 'text/html'],
+  ['docs/seasons/index.html','text/html'],
+  ['docs/seasons/README.md','text/plain'],
+  ['docs/seasons/year100.json','application/json'],
+  ['docs/seasons/observations.ndjson','application/x-ndjson'],
   ['docs/annual/index.html','text/html'],
   ['docs/annual/year100.json', 'application/json'],
   ['docs/annual/README.md','text/plain'],
@@ -69,7 +73,7 @@ async function payload(req) {
 
 // A copy can run freely, but cannot spend server resources, overwrite a
 // background run or leak a previous player's browser saves to a new login.
-function viewer(copy, language, guestFate = false, guestIdeas = false, guestCalories = false, guestField = false, guestAnnual = false) {
+function viewer(copy, language, guestFate = false, guestIdeas = false, guestCalories = false, guestField = false, guestAnnual = false, guestSeasons = false) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   // The isolated guest trial can hold its own slots and decision log only
@@ -77,6 +81,7 @@ function viewer(copy, language, guestFate = false, guestIdeas = false, guestCalo
   const allowed = guestFate
     ? /^(?:genesis-fate-v1-[0-3]|genesis-challenge-v1-[0-9a-f-]{36})$/
     : guestIdeas ? /^genesis-ideas-v1-[0-3]$/
+    : guestSeasons ? /^genesis-seasons-v1-[0-3]$/
     : guestAnnual ? /^genesis-annual-v1-[0-3]$/
     : guestField ? /^genesis-fieldwork-v1-[0-3]$/
     : guestCalories ? /^genesis-calories-v1-[0-3]$/ : /^genesis-en-v7-[0-3]$/
@@ -182,6 +187,7 @@ export function application({ dir, production = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           const html = read(name).toString()
             .replace('../Discoveries.html', '/view/demo?launch=ideas')
+            .replace('../../Seasons.html', '/view/demo?launch=seasons')
             .replace('../../Annual.html', '/view/demo?launch=annual')
             .replace('../../Fieldwork.html', '/view/demo?launch=fieldwork')
             .replace('../../Calories.html', '/view/demo?launch=calories')
@@ -207,11 +213,12 @@ export function application({ dir, production = false } = {}) {
         const guestCalories = params.get('launch') === 'calories'
         const guestField = params.get('launch') === 'fieldwork'
         const guestAnnual = params.get('launch') === 'annual'
-        if ((guestAnnual || guestField || guestCalories || guestIdeas) && show) throw new RequestError(404, 'Page not found.')
+        const guestSeasons = params.get('launch') === 'seasons'
+        if ((guestSeasons || guestAnnual || guestField || guestCalories || guestIdeas) && show) throw new RequestError(404, 'Page not found.')
         const guestFate = params.get('launch') === 'fate'
         if (guestFate && (show || host === 'evosim.dev')) throw new RequestError(404, 'Page not found.')
         res.setHeader('Content-Security-Policy', sandboxPolicy)
-        return send(200, viewer(copy, params.get('lang'), guestFate, guestIdeas, guestCalories, guestField, guestAnnual), 'text/html')
+        return send(200, viewer(copy, params.get('lang'), guestFate, guestIdeas, guestCalories, guestField, guestAnnual, guestSeasons), 'text/html')
       }
       throw new RequestError(404, 'Page not found.')
     } catch (error) {

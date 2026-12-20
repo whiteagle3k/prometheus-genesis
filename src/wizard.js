@@ -260,6 +260,7 @@ export function builder(start, undo, lab, race) {
       opts(
         [
           ['forager', tr('Foragers · Demography')],
+          ['regional', tr('Seasonal camps')],
           ['annual', tr('Foragers · 365 days')],
           ['calibrated', tr('Foragers · Field data')],
           ['calories', tr('Foragers · Calories')],
@@ -278,6 +279,7 @@ export function builder(start, undo, lab, race) {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
         ),
+        regional: tr('A 365-day year with mobile camps, food caches and conflict resolution.'),
         annual: tr('A full year with tracking, group hunts, food preservation and wolf families.'),
         calibrated: tr('Uses measured adult energy costs and prey mass. Temperate islands also model forest yields and local prey density.'),
         calories: tr('Track calories, local diets and wolf territories. Includes seasonal deer, inventions and learned food preferences.'),
@@ -297,7 +299,7 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
-      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(rules)
+      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(rules)
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
@@ -454,7 +456,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'annual', true)
+      start(randomSetup(id), id, 'regional', true)
       el.close()
       return
     }
@@ -547,7 +549,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = first || w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
+      rules = first || w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'
