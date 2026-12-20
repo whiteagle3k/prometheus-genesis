@@ -12,7 +12,7 @@ New worlds use Seasonal camps with 365 days per year, a larger foraging area, re
 
 ## Optional mineral physics
 
-New world requests accept a boolean `magic` field that defaults to true. Use `false` for historical comparisons. Both lanes of a match receive the same setting. The server records pulses, remaining shards and living practitioners in the quarterly series of enabled worlds. Checkpoints include the charge, effects, knowledge and random stream. Jobs created before this field existed, including queued jobs on release `46d86da17988b024`, continue without minerals. The guest Watch preview includes them. Reference scenarios retain their original rules.
+New world requests accept a boolean `magic` field that defaults to true. Use `false` for historical comparisons. Both lanes of a match receive the same setting. The server records pulses, remaining shards and living practitioners in the quarterly series of enabled worlds. A practitioner has successfully repeated a learned technique at least once. Checkpoints include inherited sensitivities, mutations, mentors, practice, charge, active effects and random streams. Older magic checkpoints resume with deterministic sensitivities and a new replay base. Jobs created before this field existed, including queued jobs on release `46d86da17988b024`, continue without minerals. The guest Watch preview includes them. Reference scenarios retain their original rules.
 
 ## Guest modes
 

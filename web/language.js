@@ -179,7 +179,7 @@ Retreats from rival scent|Отступления от чужих меток|因�
 Magic|Магия|魔法|마법
 Magic on|Магия включена|魔法已开启|마법 켜짐
 Magic off|Магия отключена|魔法已关闭|마법 꺼짐
-Crystals store sunlight. People can learn to release sparks, light and heat.|Кристаллы запасают солнечную энергию. Люди могут научиться получать из них искры, свет и тепло.|晶体储存太阳能。人们可以学会利用它产生火花、光和热。|결정은 햇빛을 저장합니다. 사람들은 결정에서 불꽃과 빛, 열을 얻는 법을 배울 수 있습니다.
+Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.|Кристаллы запасают солнечную энергию. Врождённая чувствительность определяет, кто может получить искру, свет или тепло.|晶体储存太阳能。遗传的感应能力决定谁能释放火花、光或热。|결정은 햇빛을 저장합니다. 타고난 감응력에 따라 불꽃, 빛, 열을 끌어낼 수 있습니다.
 Crystal pulses|Разряды кристаллов|晶体放能次数|결정 방출 횟수
 People with crystal skills|Знатоки кристаллов|掌握晶体技能的人|결정 기술 보유자
 Mineral stock|Запас минерала|矿物储量|광물 매장량

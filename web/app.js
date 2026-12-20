@@ -182,7 +182,7 @@ function editor(match) {
  <label>Seed<input name="seed" required type="number" min="0" max="4294967295" value="${seed}"></label>
  ${select('count', 'Founding camps', { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, 6)}</div>
  <label class="check"><input name="magic" type="checkbox" checked> Magic</label>
- <small>Crystals store sunlight. People can learn to release sparks, light and heat.</small>
+ <small>Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.</small>
  <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>

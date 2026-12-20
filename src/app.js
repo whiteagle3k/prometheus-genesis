@@ -1,4 +1,5 @@
-import { effects, colors } from './magic.js'
+import { affinity, receptive, threshold } from './affinity.js'
+import { effects, colors, specialistUses, uses } from './magic.js'
 import { hungerKcal, totalKcal } from './nutrition.js'
 import { campDiet, kcal } from './nutritionPanel.js'
 import { huntingKey } from './dynamics.js'
@@ -1170,6 +1171,7 @@ function person() {
               .join(' · '),
           )
         : '') +
+      crystalProfile(p, true) +
       sub(tr('Inherited variation')) +
       (parents.length === 2
         ? para(
@@ -1235,12 +1237,7 @@ function person() {
         line(tr('Strength for hunting'), Math.round(100 * thrust(w, p)) + ' / 100') +
         line(tr('Base food demand'), tr('{0}% of reference', (100 * p.body.demand).toFixed(0)))
       : '') +
-    (w.magic ? effects.map((effect, k) => {
-      const until = [p.ember, p.lit, p.warm][k]
-      return p.methods?.includes(k) || until > w.time
-        ? line(tr(effect), (p.methods?.includes(k) ? '✓ ' : '') + (until > w.time ? tr('{0} h', until - w.time) : ''))
-        : ''
-    }).join('') : '') +
+    crystalProfile(p) +
     sub(tr('Skills')) +
     Object.entries({ spear: tr('Spear hunting'), fire: tr('Fire making'), gather: tr('Foraging') })
       .map(([k, v]) => line(tr(v), Math.round(p.skills[k] * 100) + '%'))
@@ -1255,6 +1252,41 @@ function person() {
     )
   )
 }
+function mineralStatus(p, k) {
+  const count = uses(p, k)
+  if (count) return tr(count >= specialistUses ? 'Specialist · {0} uses' : 'Practiced · {0} uses', count)
+  const known = p.methods?.includes(k)
+  if (!receptive(w, p, k)) return tr(known ? 'Theory only' : 'Below threshold')
+  return tr(known ? 'Learned · 0 uses' : 'Potential')
+}
+
+function crystalProfile(p, family = false) {
+  if (!w.magic) return ''
+  const genome = w.magic.inheritance
+  return sub(tr('Inherited sensitivity')) +
+    para(tr('Each crystal needs {0} out of 100. Lessons teach the method. Only practice improves control.', threshold)) +
+    effects.map((effect, k) => {
+      const value = affinity(w, p, k)
+      const mentor = w.people[p.crystalMentors?.[k]]
+      const until = [p.ember, p.lit, p.warm][k]
+      const tint = '#' + colors[k].toString(16)
+      const status = mineralStatus(p, k)
+      const bar = '<div class="crystalTrait" style="--ore:' + tint + '">' +
+        line('◆ ' + tr(effect), value + ' / 100') +
+        '<div class="bar"><i style="width:' + value + '%"></i><b style="left:' + threshold + '%"></b></div>' +
+        '<small>' + status + (until > w.time ? ' · ' + tr('{0} h', until - w.time) : '') + '</small></div>'
+      if (family && p.parents.length) {
+        const pair = genome.alleles[p.id].slice(2 * k, 2 * k + 2)
+        return bar + line(tr('Mother') + ' + ' + tr('Father'), pair.map((v, i) => {
+          const change = genome.mutations.find(m => m.id === p.id && m.copy === 2 * k + i)
+          return (change ? change.before + ' → ' : '') + v
+        }).join(' + '))
+      }
+      return bar + (!family && mentor ? personRow(mentor, tr('Taught this method')) : '')
+    }).join('')
+}
+
+
 function mineralPanel() {
   const d = w.deposits?.[mineralIndex]
   if (!d) return empty()
@@ -1262,6 +1294,8 @@ function mineralPanel() {
     'Light gives the carrier daytime sight at night for nine hours.',
     'Water releases twelve hours of warmth against winter cold. The carrier grows thirstier.']
   const carriers = w.people.filter(p => !p.died && p.methods?.includes(d.kind))
+  carriers.sort((a,b) => uses(b, d.kind) - uses(a, d.kind))
+  const practitioners = carriers.filter(p => uses(p, d.kind))
   const testers = w.people.filter(p => !p.died && p.action === 'study' && p.mineral === d.uid)
   return '<div class="mineralList">' + w.deposits.map((s, j) =>
     `<button data-a="mineral:${j}" aria-pressed="${j === mineralIndex}" title="${tr(effects[s.kind])}" style="--ore:#${colors[s.kind].toString(16)}">◆ ${j+1}</button>`
@@ -1277,8 +1311,12 @@ function mineralPanel() {
     sub(tr('Across the island')) +
     pack([[tr('Crystal pulses'), w.magic.pulses], [tr('Lessons'), w.magic.lessons], [tr('Burns'), w.magic.burns]]) +
     line(tr('Sparks used at hearths'), w.magic.ignitions) +
-    sub(tr('People with crystal skills') + ' · ' + carriers.length) +
-    carriers.map(p => personRow(p)).join('')
+    sub(tr('People with crystal skills') + ' · ' + practitioners.length) +
+    pack([[tr('Know the method'), carriers.length],
+      [tr('Theory only'), carriers.filter(p => !receptive(w, p, d.kind)).length],
+      [tr('Specialists'), practitioners.filter(p => uses(p, d.kind) >= specialistUses).length]]) +
+    para(tr('Specialists have repeated this method at least {0} times. Below {1}, knowledge stays theoretical.', specialistUses, threshold)) +
+    carriers.map(p => personRow(p, mineralStatus(p, d.kind))).join('')
 }
 function mineralLink(c) {
   if (!w.magic || !w.deposits.length) return ''

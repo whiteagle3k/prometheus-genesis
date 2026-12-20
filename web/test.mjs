@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -55,6 +56,24 @@ const config = {
   innovation: true,
   camps: [0, 1, 1, 2, 0, 1].map((kind) => ({ kind, size: 12 })),
 }
+
+test('An older mineral checkpoint keeps its knowledge and gets a new replay base', () => {
+  const w = create(6648, 12, { magic: true })
+  tick(w)
+  delete w.magic.inheritance
+  w.people[2].methods = [1]
+  const blob = gzipSync(JSON.stringify([w]))
+  const restored = snapshot(blob)
+  assert.deepEqual(restored.people[2].methods, [1])
+  assert.equal(restored.magic.migratedAt, w.time)
+  assert.equal(JSON.parse(restored.replay.base).time, w.time)
+  const { before, after, blob: next } = advance({ ...config, mode: 'solo', magic: true }, blob)
+  assert.equal(before[0].practitioners, 0)
+  const resumed = snapshot(next)
+  assert.deepEqual(resumed.magic.inheritance.alleles[2], restored.magic.inheritance.alleles[2])
+  assert.equal(after[0].practitioners,
+    resumed.people.filter(p => !p.died && p.crystalUses?.some(Boolean)).length)
+})
 
 test('A checkpoint resumed across seasons equals uninterrupted Genesis', () => {
   const { blob } = advance(config)
@@ -360,7 +379,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','f62952c1ab5ebab3'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

@@ -115,7 +115,7 @@ function applyFate(w, choice) {
 }
 export function injuryReason(p) {
   const injury = p.memory?.find((e) =>
-    /^(Clash with |Slip at the waterline$|Slip while fishing$|Fall while collecting wood$|Cut during butchery$|Fall while gathering$)| (strike|attack)$/.test(
+    /^(Clash with |Burned by a mineral$|Slip at the waterline$|Slip while fishing$|Fall while collecting wood$|Cut during butchery$|Fall while gathering$)| (strike|attack)$/.test(
       e.text,
     ),
   )

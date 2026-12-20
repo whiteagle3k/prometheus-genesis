@@ -196,7 +196,7 @@ export function builder(start, undo, lab, race) {
       return (
         `<div class="picks modes"><button data-step="island" aria-pressed="${!earth()}">Island</button><button data-step="earth" aria-pressed="${earth()}">Earth</button><button data-step="random" title="Start a random world immediately">⚄ Random</button></div>` +
         `<label class="magicSwitch"><input type="checkbox" role="switch" id="magic" ${magic ? 'checked' : ''}>
-          <span><b>Magic</b><small>Crystals store sunlight. People can learn to release sparks, light and heat.</small></span></label>` +
+          <span><b>Magic</b><small>Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.</small></span></label>` +
         (earth()
           ? location()
           : '<h3>Geography</h3>' +

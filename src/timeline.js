@@ -1,9 +1,10 @@
+import { inheritanceSalt } from './affinity.js'
 import { campName } from './names.js'
 import { create, tick, DAY } from './world.js'
 import { hydrate } from './resources.js'
 
 // Bump for simulation changes. Terrain changes also require separate app storage.
-const version = 7
+const version = 8
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 
@@ -47,7 +48,7 @@ export class Timeline {
           audit: world.audit,
           network: world.network,
           extended: !!world.genetics,
-          mutation: world.genetics?.rate,
+          mutation: world.genetics?.rate ?? world.magic?.inheritance.rate,
           trace: !!world.genetics?.trace,
           innovation: !!world.innovation,
           demography: !!world.demography,
@@ -64,6 +65,7 @@ export class Timeline {
     const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
+      if (world.magic?.inheritance) world.magic.inheritance.seed = branchSeed ^ inheritanceSalt
       if (world.magic) world.magic.seed = branchSeed ^ 0x2410ab71
       if (world.dynamics) world.dynamics.seed = branchSeed ^ 0x763ab5
       if (world.herds) world.herds.seed = branchSeed ^ 0x17472ea
@@ -73,10 +75,17 @@ export class Timeline {
       if (world.demography) world.demography.seed = branchSeed ^ 0x61547c13
       if (world.innovation) world.innovation.seed = branchSeed ^ 0x7d3bcd
     }
-    const compatible = branchSeed === undefined && replay?.version === version
+    const compatible = branchSeed === undefined &&
+      (replay?.version === version || (replay?.version === 7 && !world.magic))
     if (replay?.gameId && branchSeed !== undefined)
       throw new Error('Challenge saves cannot reroll the future.')
     const history = new Timeline(world, compatible ? replay : undefined)
+    // Older mineral worlds resume at the saved hour. Replaying earlier hours
+    // under different physics would invent history. Keep challenge ledgers.
+    if (!compatible && replay?.gameId) {
+      for (const key of ['gameId', 'choices', 'income', 'heroes'])
+        if (replay[key] != null) history.origin[key] = replay[key]
+    }
     if (compatible && replayPoint?.time > history.start && replayPoint.time < world.time) {
       history.points.set(replayPoint.time, JSON.stringify(replayPoint))
     }

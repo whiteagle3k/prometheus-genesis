@@ -80,7 +80,19 @@ Each person can learn one form for each of six contexts. People coin sounds from
 
 Open the paw menu, choose **Explore crystals**, then **Watch the next pulse**. This advances the current world for up to seven days. The observer follows whoever actually triggers the next pulse and slows the clock. Select a numbered deposit to see its remaining stock, last user and people who know that technique. Select a glowing outcrop directly in the 3D view to return to its record.
 
-These are fictional material properties. An outcrop starts with 2,400 shards and half a charge. An activation consumes a shard and 36% of full capacity. Daylight from 07:00 through 17:00 adds 2.4 percentage points per hour, or 0.5 in rain. Exhausted rock stays exhausted. Each trial costs seven energy points. Testing with water also increases thirst. Unskilled attempts can cause burns. A successful discharge does not guarantee learning. People can learn from someone they actually meet.
+These are fictional material properties. An outcrop starts with 2,400 shards and half a charge. An activation consumes a shard and 36% of full capacity. Daylight from 07:00 through 17:00 adds 2.4 percentage points per hour, or 0.5 in rain. Exhausted rock stays exhausted. Each trial costs seven energy points. Testing with water also increases thirst. Experimenters remember which stimuli failed. Rain hinders friction and helps water release heat. Poor control of a highly charged spark or heat deposit can cause a burn, drain charge and slow the experimenter for eight hours. A successful discharge does not guarantee learning.
+
+### Inherited sensitivity
+
+Open a person's **Vitals** to see inherited sensitivity, teachers and successful repeats. **Traits** shows the two inherited values for each effect. The pale mark on each bar is the activation threshold. These fictional scores are separate from the 26 historical traits and draw from an independent random stream.
+
+- A founder gets two independent values from 0 to 100 for each effect. A child gets one randomly selected copy from each parent. Each transmitted value can mutate by 1–12 points, with the simulation's mutation rate (default 0.2% per copy). Neither methods nor practice pass to newborns.
+- A mean below 55 makes activation impossible for that effect, even after a lesson. At or above the threshold, the correct stimulus can still fail. Control depends on sensitivity, dexterity, weather and practice.
+- Experimentation and instruction start at age 12. A teacher needs two successful repetitions after learning. Teaching requires an encounter and is less likely between camps. Losing the last practiced teacher ends instruction until someone develops the skill again.
+- Eight successful repeats of the same technique mark a specialist. Experienced users range farther to reach a suitable deposit and handle it more reliably. Known heat techniques are reserved for winter evenings and nights.
+- Earlier magic saves keep their knowledge and resume at the loaded hour with deterministic sensitivities. That hour becomes the earliest rewind point. Historical worlds keep their existing replay.
+
+Run `node experiments/affinity.mjs temperate 6648` or `node experiments/affinity.mjs subarctic 6648` to trace a full year of learning and check inheritance and resource accounting. The thresholds are game settings. [See the two first-year runs](docs/affinity.md).
 
 | Stimulus | Effect in this model |
 | --- | --- |

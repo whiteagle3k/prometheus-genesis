@@ -43,7 +43,7 @@ function measure(w) {
     population: alive.length,
     ...(w.magic ? {
       pulses: w.magic.pulses,
-      practitioners: alive.filter(p => p.methods?.length).length,
+      practitioners: alive.filter(p => p.crystalUses?.some(n => n > 0)).length,
       mineralStock: w.deposits.reduce((n, d) => n + d.available, 0),
     } : {}),
     ...(w.dynamics ? {
@@ -95,7 +95,7 @@ export function advance(config, blob) {
 
 export function snapshot(blob, lane = 0) {
   const w = hydrate(JSON.parse(gunzipSync(blob))[lane])
-  return Timeline.fresh(w).snapshot()
+  return (w.magic?.migratedAt ? new Timeline(w) : Timeline.fresh(w)).snapshot()
 }
 
 parentPort?.on('message', ({ config, blob }) => {

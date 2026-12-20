@@ -1,3 +1,4 @@
+import { inheritAffinity } from './affinity.js'
 import { seedMinerals, proposeStudy, study, teachMineral } from './magic.js'
 import { accessStudy, patchChoice } from './access.js'
 import {relatives,meet} from './networks.js'
@@ -178,6 +179,7 @@ function birth(w, tribe, mother, father, years = 0) {
     wound: 0,
   }
   develop(w, p)
+  if (w.magic) inheritAffinity(w, p)
   w.people.push(p)
   if (mother) {
     if (w.specialize) mother.youngest = p.id
@@ -408,7 +410,7 @@ export function create(
   for (const p of w.people) act(w, p, w.people)
   w.predators = null
   // Finish the common starting hour before introducing any experimental rules.
-  if (magic) seedMinerals(w)
+  if (magic) seedMinerals(w, mutation)
   record(w)
   return w
 }
