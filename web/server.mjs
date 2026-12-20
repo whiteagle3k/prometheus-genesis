@@ -21,6 +21,12 @@ const whitelist = new Map([
     'text/plain',
   ]),
   ['docs/communities.html', 'text/html'],
+  ['docs/herds/index.html','text/html'],
+  ['docs/herds/README.md','text/plain'],
+  ['docs/herds/census.ndjson','application/x-ndjson'],
+  ['docs/herds/validation.ndjson','application/x-ndjson'],
+  ['docs/herds/windows.ndjson','application/x-ndjson'],
+  ['docs/herds/year25.json','application/json'],
   ['docs/access/index.html','text/html'],
   ['docs/access/README.md','text/plain'],
   ['docs/access/census.ndjson','application/x-ndjson'],
@@ -199,6 +205,7 @@ export function application({ dir, production = false } = {}) {
         if (name.endsWith('.html')) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           const html = read(name).toString()
+            .replace('../../Genesis.html', '/view/demo')
             .replace('../Discoveries.html', '/view/demo?launch=ideas')
             .replace('../../Seasons.html', '/view/demo?launch=seasons')
             .replace('../../Annual.html', '/view/demo?launch=annual')

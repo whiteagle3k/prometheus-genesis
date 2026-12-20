@@ -20,6 +20,7 @@ try {
   await act('pause')
   await act('ecology')
   await act('eco:3')
+  assert.match(await q('.seasonStats').innerText(), /Herds and wolves/i)
   assert.match(await q('.seasonStats').innerText(), /Visits started/)
   assert.match(await q('.seasonStats').innerText(), /Travel per wolf aged 1/)
   assert.match(await q('.seasonStats').innerText(), /Successful attacks · hunters/)

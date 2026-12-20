@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Herds and wolves · EvoSim</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f5ee;
+        color: #153a34;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header > div {
+        max-width: 1060px;
+        margin: auto;
+        padding: 28px 5%;
+      }
+      header {
+        background: #123d37;
+        color: #f5f2df;
+      }
+      nav,
+      section,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      nav,
+      small {
+        font-size: 0.77rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+      nav a {
+        letter-spacing: 0.04em;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      nav a,
+      .gold {
+        color: #fac98a;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        text-wrap: balance;
+        line-height: 1.04;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 6.1vw, 4.7rem);
+        margin: 38px 0 15px;
+      }
+      h2 {
+        font-size: 2rem;
+        margin: 0 0 14px;
+      }
+      h3 {
+        font-size: 1.55rem;
+        margin: 0 0 12px;
+      }
+      p {
+        max-width: 74ch;
+        margin: 9px 0 17px;
+      }
+      header p {
+        color: #c7ded4;
+        font-size: 1.08rem;
+      }
+      .tools,
+      article,
+      footer {
+        margin: 0 0 22px;
+        padding: 22px;
+        border: 1px solid #d5dad0;
+        background: #fffefa;
+        border-radius: 16px;
+        min-width: 0;
+      }
+      .tools {
+        background: #e5ebe0;
+      }
+      label {
+        font-weight: 600;
+      }
+      select {
+        font: inherit;
+        border: 1px solid #95afa3;
+        border-radius: 9px;
+        padding: 7px;
+        background: white;
+        color: inherit;
+        max-width: 100%;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+      td,
+      th {
+        padding: 9px 4px;
+        border-bottom: 1px solid #dfe5df;
+        text-align: right;
+      }
+      th {
+        font-weight: 600;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td:last-child {
+        font-weight: 650;
+        color: #106457;
+      }
+      .note,
+      footer {
+        font-size: 0.89rem;
+        color: #436058;
+      }
+      #caption {
+        font-size: 1.13rem;
+      }
+      #year {
+        width: 100%;
+      }
+      input {
+        accent-color: #147461;
+      }
+      .bar {
+        margin: 12px 0;
+        background: #f0ede4;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar b {
+        display: block;
+        height: 8px;
+        background: #d4833c;
+      }
+      .bar:last-child b {
+        background: #13786a;
+      }
+      .key {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .key strong {
+        font-size: 1.25rem;
+      }
+      #trend {
+        width: 100%;
+        display: block;
+        margin: 10px 0;
+      }
+      #trend text {
+        fill: #4a665a;
+        font-size: 14px;
+      }
+      #long {
+        width: 100%;
+      }
+      .muted {
+        color: #95602c;
+      }
+      footer a {
+        display: inline-block;
+        margin: 4px 14px 4px 0;
+      }
+      @media (max-width: 735px) {
+        .grid {
+          display: block;
+        }
+        main,
+        header > div {
+          padding: 20px 4%;
+        }
+        article,
+        footer,
+        .tools {
+          padding: 15px;
+          margin-bottom: 14px;
+        }
+        table {
+          font-size: 0.84rem;
+        }
+        h2 {
+          font-size: 1.6rem;
+        }
+        .tools label {
+          width: 100%;
+        }
+        select {
+          width: 100%;
+          margin-top: 4px;
+        }
+      }
+      @media (max-width: 390px) {
+        td,
+        th {
+          padding: 7px 2px;
+          font-size: 0.77rem;
+        }
+        article {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <nav>
+          <span>EVOSIM &nbsp; / &nbsp; FIELD NOTES</span
+          ><a href="../../Genesis.html">Open the island ↗</a>
+        </nav>
+        <h1>Herds and wolves</h1>
+        <p>
+          Can a warning save a calf? Does a larger herd feed more wolves? Follow nine islands that
+          start with eight wolves, 294 deer and 315 boar each.
+        </p>
+        <small class="gold"
+          >365 days per year &nbsp; · &nbsp; hourly steps &nbsp; · &nbsp; no restocking</small
+        >
+      </div>
+    </header>
+    <main>
+      <div class="tools">
+        <label
+          >Experiment &nbsp;
+          <select id="mode">
+            <option value="">Six camps · 72 people</option>
+            <option value="Wild">No people</option>
+          </select></label
+        >
+        <label>End of year &nbsp; <output id="when">5</output></label>
+        <input aria-label="Census year" type="range" min="1" max="10" value="5" id="year" />
+      </div>
+      <article>
+        <section>
+          <h2>Deer and boar left alive</h2>
+          <small>Median of nine islands</small>
+        </section>
+        <div id="stocks"></div>
+        <p id="caption" aria-live="polite"></p>
+        <table id="compare"></table>
+        <p class="note">
+          Population counts and cumulative hunger deaths are medians. Strike success pools kills and
+          contact attempts across all prey. Wolves may detect a herd and give up before a strike.
+          Earlier rules have five years of data without people.
+        </p>
+      </article>
+      <div class="grid">
+        <article>
+          <h3>Safety in numbers</h3>
+          <div id="groups"></div>
+          <p class="note">
+            Mean weekly group size including single animals. The comparison comes from Białowieża.
+            Spring and summer are pooled, as are autumn and winter.
+          </p>
+          <div id="signals"></div>
+        </article>
+        <article>
+          <h3>Where can prey escape?</h3>
+          <div id="sites"></div>
+          <p class="note">
+            A refuge has several escape paths and uneven ground. A nearly blocked exit can be a
+            trap. The numbers show the outcomes of a model with terrain effects built in.
+          </p>
+          <h3>Return journeys</h3>
+          <div id="memory"></div>
+        </article>
+      </div>
+      <article>
+        <h2>Which animals are caught?</h2>
+        <p>
+          Count a sighting every time an animal is an eligible candidate. The same animal can appear
+          repeatedly. Rates use only strikes that reached contact.
+        </p>
+        <table id="age"></table>
+        <p class="note">
+          The youngest class is under one year. Older means at least 75% of the species reference
+          lifespan. Founders are mature. A dash means no observations.
+        </p>
+      </article>
+      <article>
+        <h2>Where did the winter losses go?</h2>
+        <p class="note">
+          Nine islands combined, December through February of the selected year. The winter count
+          closes just before the March update.
+        </p>
+        <div id="winter"></div>
+      </article>
+      <article>
+        <h2>When the last wolf disappears</h2>
+        <p id="deaths"></p>
+        <table id="windows"></table>
+        <p class="note">
+          Fixed comparison for the selected experiment. Each island contributes its first 30 days
+          and its final 30 days with wolves. Proximity counts clear routes to deer or boar before
+          each hourly step. The energy ratio includes all ages and excludes milk transfers within
+          packs.
+        </p>
+      </article>
+      <article>
+        <h2>Switch off one mechanism</h2>
+        <p class="note">
+          Fixed at year three. Three inhabited islands per row, matched by seed. The samples are too
+          small to rank the treatments reliably.
+        </p>
+        <table id="controls"></table>
+        <h3 style="margin-top: 24px">Nine fresh pairs</h3>
+        <p id="validation" class="note"></p>
+      </article>
+      <article>
+        <section>
+          <h2>One island over 25 years</h2>
+          <small>Seed 731 · six founding camps</small>
+        </section>
+        <p><strong>People</strong> &nbsp; <strong class="muted">Deer and boar combined</strong></p>
+        <svg
+          id="trend"
+          viewBox="0 0 660 200"
+          role="img"
+          aria-label="Island 731. People and ungulates from years one to twenty-five"
+        ></svg>
+        <input type="range" aria-label="Year on island 731" min="1" max="25" value="25" id="long" />
+        <p id="island" aria-live="polite"></p>
+        <a href="year25.json" download>Download the year 25 world</a>
+      </article>
+      <footer>
+        <a href="README.md">Methods and papers</a
+        ><a href="census.ndjson" download>Annual censuses</a>
+        <a href="windows.ndjson" download>Wolf records</a
+        ><a href="validation.ndjson" download>Additional pairs</a
+        ><a href="../access/index.html">Previous study</a>
+        <p>
+          This is an island experiment. Field observations inform some rules. These results do not
+          reconstruct a particular prehistoric community.
+        </p>
+      </footer>
+    </main>
+    <script>
+      const data = {"windows":{"herds":{"stock":["597.6","92.1"],"near":["98.2%","35.1%"],"intake":["102.9%","55.7%"],"kills":["22","17"]},"herdsWild":{"stock":["597.8","55.8"],"near":["97.7%","29.8%"],"intake":["104.0%","62.2%"],"kills":["21","23"]}},"validation":{"spatial":{"prey":88,"pop":88,"wolves":0},"herds":{"prey":181,"pop":84,"wolves":1}},"herds":[{"pop":73,"prey":378,"wolves":9,"hunger":0,"wolfDay":365,"pups":50,"yearlings":0,"starved":6,"attempts":18180,"kills":2746,"winter":{"start":5480,"end":3378,"births":589,"losses":2557,"kills":612,"hunted":134},"deer":130,"boar":237,"groups":[2.4237210655363004,3.5117760455955076,2.2362184686833984,2.767064922682716],"age":[{"seen":0,"attacks":0,"kills":0},{"seen":74892,"attacks":7186,"kills":1031},{"seen":0,"attacks":0,"kills":0},{"seen":41193,"attacks":2536,"kills":806},{"seen":86753,"attacks":6285,"kills":540},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":4868,"kills":601},{"attacks":10920,"kills":1731},{"attacks":219,"kills":45}],"shared":1944,"alarms":4822,"returns":1058,"revisits":1054,"spring":47.94733333333333},{"pop":80,"prey":224,"wolves":7,"hunger":0,"wolfDay":730,"pups":107,"yearlings":11,"starved":49,"attempts":37858,"kills":6381,"winter":{"start":2625,"end":1942,"births":533,"losses":1134,"kills":632,"hunted":82},"deer":55,"boar":164,"groups":[2.4712503197567006,3.573799856699307,2.3801731078904993,2.924037310660778],"age":[{"seen":9619,"attacks":1182,"kills":253},{"seen":111117,"attacks":12314,"kills":1741},{"seen":0,"attacks":0,"kills":0},{"seen":111040,"attacks":7692,"kills":2543},{"seen":148074,"attacks":12624,"kills":1139},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":11869,"kills":1596},{"attacks":21640,"kills":4011},{"attacks":303,"kills":69}],"shared":3935,"alarms":9773,"returns":2054,"revisits":2048,"spring":47.77736202057998},{"pop":81,"prey":154,"wolves":2,"hunger":0,"wolfDay":947,"pups":122,"yearlings":29,"starved":105,"attempts":46742,"kills":8026,"winter":{"start":1924,"end":1393,"births":445,"losses":926,"kills":161,"hunted":50},"deer":25,"boar":122,"groups":[2.464683826509931,3.536605875860619,2.6184395719930134,3.0763430884709453],"age":[{"seen":11175,"attacks":1541,"kills":333},{"seen":119793,"attacks":14056,"kills":1975},{"seen":0,"attacks":0,"kills":0},{"seen":154976,"attacks":11091,"kills":3508},{"seen":178641,"attacks":15023,"kills":1344},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15067,"kills":2062},{"attacks":26323,"kills":5027},{"attacks":321,"kills":71}],"shared":4907,"alarms":11899,"returns":2414,"revisits":2406,"spring":47.85305263157895},{"pop":81,"prey":138,"wolves":0,"hunger":0,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":2450,"end":1420,"births":412,"losses":1397,"kills":0,"hunted":45},"deer":14,"boar":107,"groups":[2.4746662873129903,3.550622426279169,2.8268922662274463,3.268792170858194],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":2666,"revisits":2658,"spring":47.84170653907496},{"pop":83,"prey":178,"wolves":0,"hunger":1,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":2719,"end":1712,"births":537,"losses":1486,"kills":0,"hunted":58},"deer":17,"boar":142,"groups":[2.492596709648733,3.5967506232270265,2.9801305216896337,3.3711770264352716],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":2960,"revisits":2952,"spring":47.87748966553927},{"pop":84,"prey":181,"wolves":0,"hunger":3,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":3158,"end":1832,"births":568,"losses":1836,"kills":0,"hunted":58},"deer":21,"boar":141,"groups":[2.5058346333853354,3.656910185294465,3.126803402866799,3.461331921855452],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":3297,"revisits":3289,"spring":47.86358829749736},{"pop":87,"prey":147,"wolves":0,"hunger":3,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":3500,"end":1642,"births":488,"losses":2265,"kills":0,"hunted":81},"deer":23,"boar":146,"groups":[2.5317831268988082,3.7397485563920765,3.239696378490428,3.535682290767726],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":3642,"revisits":3634,"spring":47.83377571333776},{"pop":86,"prey":165,"wolves":0,"hunger":7,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":3078,"end":1746,"births":492,"losses":1738,"kills":0,"hunted":86},"deer":32,"boar":133,"groups":[2.559175981997475,3.840452261306533,3.314366722695284,3.5614647472031913],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":4029,"revisits":4021,"spring":47.82420659614188},{"pop":82,"prey":145,"wolves":0,"hunger":11,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":3089,"end":1759,"births":469,"losses":1709,"kills":0,"hunted":90},"deer":45,"boar":124,"groups":[2.594136920158648,3.948066753222078,3.3882489258770594,3.5709309648976233],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":4420,"revisits":4412,"spring":47.857811585722644},{"pop":79,"prey":181,"wolves":0,"hunger":18,"wolfDay":947,"pups":130,"yearlings":31,"starved":119,"attempts":48424,"kills":8307,"winter":{"start":3009,"end":1903,"births":555,"losses":1566,"kills":0,"hunted":95},"deer":48,"boar":142,"groups":[2.6255562099201675,4.021722357409935,3.4393682540670003,3.5802745120750563],"age":[{"seen":11290,"attacks":1580,"kills":340},{"seen":120399,"attacks":14231,"kills":1990},{"seen":0,"attacks":0,"kills":0},{"seen":161615,"attacks":11766,"kills":3689},{"seen":183735,"attacks":15493,"kills":1380},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":15592,"kills":2121},{"attacks":27153,"kills":5207},{"attacks":325,"kills":71}],"shared":5065,"alarms":12275,"returns":4776,"revisits":4767,"spring":47.86252771618625}],"spatial":[{"pop":73,"prey":301,"wolves":9,"hunger":0,"wolfDay":365,"pups":50,"yearlings":0,"starved":0,"attempts":14518,"kills":2704,"winter":{"start":5069,"end":2803,"births":596,"losses":2743,"kills":459,"hunted":119},"deer":88,"boar":224},{"pop":78,"prey":25,"wolves":5,"hunger":0,"wolfDay":730,"pups":68,"yearlings":29,"starved":92,"attempts":32948,"kills":6207,"winter":{"start":778,"end":343,"births":106,"losses":524,"kills":355,"hunted":17},"deer":5,"boar":18},{"pop":79,"prey":25,"wolves":0,"hunger":0,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":79,"prey":34,"wolves":0,"hunger":0,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":82,"prey":36,"wolves":0,"hunger":2,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":83,"prey":34,"wolves":0,"hunger":4,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":82,"prey":22,"wolves":0,"hunger":6,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":82,"prey":27,"wolves":0,"hunger":11,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":75,"prey":28,"wolves":0,"hunger":15,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381},{"pop":74,"prey":30,"wolves":0,"hunger":19,"wolfDay":743,"pups":80,"yearlings":29,"starved":113,"attempts":33959,"kills":6381}],"herdsWild":[{"pop":0,"prey":388,"wolves":9,"hunger":0,"wolfDay":365,"pups":25,"yearlings":0,"starved":1,"attempts":16955,"kills":2717,"winter":{"start":5555,"end":3636,"births":534,"losses":2453,"kills":577,"hunted":0},"deer":154,"boar":255,"groups":[2.4479145514356495,3.532319391634981,2.2321789686552074,2.712565615824906],"age":[{"seen":0,"attacks":0,"kills":0},{"seen":69078,"attacks":6980,"kills":1040},{"seen":0,"attacks":0,"kills":0},{"seen":43192,"attacks":2200,"kills":751},{"seen":84644,"attacks":5724,"kills":580},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":4849,"kills":593},{"attacks":9844,"kills":1730},{"attacks":211,"kills":48}],"shared":1824,"alarms":4261,"returns":1101,"revisits":1097,"spring":47.92781456953642},{"pop":0,"prey":245,"wolves":9,"hunger":0,"wolfDay":730,"pups":83,"yearlings":11,"starved":8,"attempts":38400,"kills":6889,"winter":{"start":3084,"end":2312,"births":794,"losses":1566,"kills":963,"hunted":0},"deer":68,"boar":174,"groups":[2.5057492581602374,3.529437206033411,2.3832870798643233,2.896662288495712],"age":[{"seen":11545,"attacks":1095,"kills":318},{"seen":110230,"attacks":13076,"kills":1935},{"seen":0,"attacks":0,"kills":0},{"seen":132937,"attacks":7467,"kills":2645},{"seen":159004,"attacks":12731,"kills":1245},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":11692,"kills":1589},{"attacks":22306,"kills":4461},{"attacks":371,"kills":93}],"shared":4053,"alarms":9782,"returns":2267,"revisits":2261,"spring":47.71899736147757},{"pop":0,"prey":93,"wolves":3,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":111,"attempts":54015,"kills":10046,"winter":{"start":932,"end":889,"births":225,"losses":268,"kills":211,"hunted":0},"deer":6,"boar":87,"groups":[2.470571401316417,3.4342444298489365,2.527866803410038,2.912643834683734],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123798,"attacks":16228,"kills":2351},{"seen":0,"attacks":0,"kills":0},{"seen":190108,"attacks":12259,"kills":4364},{"seen":204383,"attacks":17890,"kills":1720},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":16946,"kills":2328},{"attacks":30688,"kills":6465},{"attacks":443,"kills":110}],"shared":5464,"alarms":13415,"returns":2552,"revisits":2543,"spring":47.81192842942346},{"pop":0,"prey":122,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":1617,"end":1153,"births":329,"losses":793,"kills":0,"hunted":0},"deer":8,"boar":111,"groups":[2.456531813337041,3.386547773143487,2.6499077825701796,3.058603271563243],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":2638,"revisits":2629,"spring":47.8046875},{"pop":0,"prey":170,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":2419,"end":1537,"births":584,"losses":1466,"kills":0,"hunted":0},"deer":9,"boar":151,"groups":[2.4462032421752213,3.3640049196009656,2.849046700520936,3.2432100735140708],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":2746,"revisits":2737,"spring":47.828429499426825},{"pop":0,"prey":191,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3122,"end":1629,"births":566,"losses":2059,"kills":0,"hunted":0},"deer":10,"boar":169,"groups":[2.4415995833966195,3.3634753305106715,3.0576012471932335,3.3887022280870935],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":2886,"revisits":2877,"spring":47.8275092936803},{"pop":0,"prey":192,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3261,"end":1648,"births":592,"losses":2205,"kills":0,"hunted":0},"deer":11,"boar":154,"groups":[2.450036469730124,3.3789782928023504,3.1818680871828238,3.4456815230022557],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":3074,"revisits":3065,"spring":47.818442770003585},{"pop":0,"prey":158,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3037,"end":1665,"births":560,"losses":1932,"kills":0,"hunted":0},"deer":14,"boar":158,"groups":[2.46733025524175,3.4517872307573536,3.2655506123010594,3.468052393483339],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":3305,"revisits":3296,"spring":47.8088690271571},{"pop":0,"prey":211,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3151,"end":1878,"births":556,"losses":1829,"kills":0,"hunted":0},"deer":17,"boar":181,"groups":[2.4972666146021827,3.5447178002894355,3.3154402644000633,3.477682915753007],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":3619,"revisits":3610,"spring":47.82270657124268},{"pop":0,"prey":177,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3366,"end":1566,"births":547,"losses":2347,"kills":0,"hunted":0},"deer":14,"boar":126,"groups":[2.534546375343655,3.6554035752979415,3.3723239100636886,3.4812763879713935],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":3979,"revisits":3970,"spring":47.80245022970904},{"pop":0,"prey":183,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":2887,"end":1784,"births":539,"losses":1642,"kills":0,"hunted":0},"deer":11,"boar":157,"groups":[2.579743008314437,3.7675155200810844,3.368674799815537,3.4730982817797607],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":4399,"revisits":4390,"spring":47.79271788990825},{"pop":0,"prey":167,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3315,"end":1654,"births":522,"losses":2183,"kills":0,"hunted":0},"deer":10,"boar":143,"groups":[2.6160060301178167,3.8608726859467057,3.391657993138275,3.4759491630678507],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":4806,"revisits":4797,"spring":47.81113212645231},{"pop":0,"prey":218,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3152,"end":1819,"births":575,"losses":1908,"kills":0,"hunted":0},"deer":11,"boar":153,"groups":[2.655217425493434,3.956679828423714,3.400724268997097,3.4826845110946425],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":5179,"revisits":5170,"spring":47.8185318275154},{"pop":0,"prey":144,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3168,"end":1611,"births":545,"losses":2102,"kills":0,"hunted":0},"deer":13,"boar":129,"groups":[2.688380097268986,4.042815186053405,3.4122550485748784,3.4864089765473945],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":5578,"revisits":5569,"spring":47.826468437728494},{"pop":0,"prey":195,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3029,"end":1949,"births":613,"losses":1693,"kills":0,"hunted":0},"deer":16,"boar":187,"groups":[2.7236563750714695,4.114929391445697,3.4384209311112044,3.4888318909669205],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":6000,"revisits":5991,"spring":47.84602917341977},{"pop":0,"prey":203,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3633,"end":1805,"births":654,"losses":2482,"kills":0,"hunted":0},"deer":18,"boar":133,"groups":[2.7595797365144943,4.181720043181,3.4638751446225045,3.4969894736842106],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":6426,"revisits":6417,"spring":47.799383395727816},{"pop":0,"prey":199,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3253,"end":1918,"births":509,"losses":1844,"kills":0,"hunted":0},"deer":21,"boar":173,"groups":[2.7858863892308094,4.245988574549924,3.489900782899531,3.513140426543728],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":6818,"revisits":6809,"spring":47.778597008637036},{"pop":0,"prey":188,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3642,"end":1792,"births":506,"losses":2356,"kills":0,"hunted":0},"deer":27,"boar":151,"groups":[2.817616437670496,4.321332327260968,3.5239933444259566,3.5311247662302967],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":7271,"revisits":7262,"spring":47.79406456787648},{"pop":0,"prey":266,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3215,"end":2088,"births":520,"losses":1647,"kills":0,"hunted":0},"deer":17,"boar":166,"groups":[2.848079954148159,4.385982432184564,3.541202133844868,3.5416586787316438],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":7746,"revisits":7737,"spring":47.826967150496564},{"pop":0,"prey":241,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3571,"end":1952,"births":415,"losses":2034,"kills":0,"hunted":0},"deer":20,"boar":199,"groups":[2.868841423062002,4.414969391290956,3.563633136190161,3.54078655716459],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":8188,"revisits":8179,"spring":47.81254572055596},{"pop":0,"prey":197,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3525,"end":1899,"births":456,"losses":2082,"kills":0,"hunted":0},"deer":19,"boar":153,"groups":[2.885452213793553,4.456308543984749,3.555857894676584,3.536582023993655],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":8632,"revisits":8623,"spring":47.809122807017545},{"pop":0,"prey":217,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3351,"end":2109,"births":477,"losses":1719,"kills":0,"hunted":0},"deer":14,"boar":166,"groups":[2.9031888406204747,4.47454649807816,3.5505261010230553,3.530220103651862],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":9112,"revisits":9103,"spring":47.83165322580645},{"pop":0,"prey":279,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3571,"end":2019,"births":464,"losses":2016,"kills":0,"hunted":0},"deer":12,"boar":181,"groups":[2.917041504292684,4.476716131804211,3.5498668275833367,3.5204301126383615],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":9551,"revisits":9542,"spring":47.80715673575129},{"pop":0,"prey":228,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3530,"end":1800,"births":496,"losses":2226,"kills":0,"hunted":0},"deer":12,"boar":106,"groups":[2.929072802861839,4.494203357617992,3.5447191293538918,3.5064198227690917],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":9932,"revisits":9923,"spring":47.82912286207438},{"pop":0,"prey":221,"wolves":0,"hunger":0,"wolfDay":973,"pups":110,"yearlings":38,"starved":123,"attempts":55134,"kills":10283,"winter":{"start":3156,"end":2047,"births":444,"losses":1553,"kills":0,"hunted":0},"deer":13,"boar":194,"groups":[2.9407491996929815,4.51820818070818,3.5375508999330325,3.5045231527392247],"age":[{"seen":15155,"attacks":1700,"kills":468},{"seen":123940,"attacks":16302,"kills":2357},{"seen":0,"attacks":0,"kills":0},{"seen":193807,"attacks":12638,"kills":4504},{"seen":206556,"attacks":18309,"kills":1757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":17263,"kills":2385},{"attacks":31235,"kills":6589},{"attacks":451,"kills":112}],"shared":5545,"alarms":13635,"returns":10283,"revisits":10274,"spring":47.820622330689446}],"spatialWild":[{"pop":0,"prey":346,"wolves":9,"hunger":0,"wolfDay":365,"pups":37,"yearlings":0,"starved":0,"attempts":12093,"kills":2409},{"pop":0,"prey":92,"wolves":8,"hunger":0,"wolfDay":730,"pups":67,"yearlings":19,"starved":23,"attempts":30343,"kills":5957},{"pop":0,"prey":16,"wolves":0,"hunger":0,"wolfDay":830,"pups":80,"yearlings":31,"starved":118,"attempts":36394,"kills":7106},{"pop":0,"prey":22,"wolves":0,"hunger":0,"wolfDay":830,"pups":80,"yearlings":31,"starved":118,"attempts":36394,"kills":7106},{"pop":0,"prey":22,"wolves":0,"hunger":0,"wolfDay":830,"pups":80,"yearlings":31,"starved":118,"attempts":36394,"kills":7106}],"controls":[{"pop":81,"prey":163,"wolves":0,"hunger":0,"wolfDay":783,"pups":29,"yearlings":10,"starved":40,"attempts":12610,"kills":2175,"winter":{"start":774,"end":600,"births":189,"losses":344,"kills":0,"hunted":19},"deer":32,"boar":131,"groups":[2.4413608562691134,3.5770877944325483,2.5678175755620094,3.030072554415812],"age":[{"seen":2605,"attacks":339,"kills":77},{"seen":33862,"attacks":3952,"kills":597},{"seen":0,"attacks":0,"kills":0},{"seen":35707,"attacks":2616,"kills":861},{"seen":48492,"attacks":4385,"kills":382},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":3868,"kills":568},{"attacks":7335,"kills":1326},{"attacks":89,"kills":23}],"shared":1320,"alarms":3267,"returns":780,"revisits":778,"spring":47.84947643979058},{"pop":84,"prey":65,"wolves":0,"hunger":0,"wolfDay":832,"pups":33,"yearlings":9,"starved":35,"attempts":14065,"kills":2362,"winter":{"start":160,"end":192,"births":45,"losses":7,"kills":0,"hunted":6},"deer":3,"boar":60,"groups":[1.0423567743687212,1.0186046511627906,1.1325495013307596,1.2098169322827181],"age":[{"seen":1695,"attacks":356,"kills":85},{"seen":25693,"attacks":4665,"kills":617},{"seen":0,"attacks":0,"kills":0},{"seen":27736,"attacks":2900,"kills":947},{"seen":42450,"attacks":4709,"kills":461},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":3970,"kills":501},{"attacks":8558,"kills":1585},{"attacks":102,"kills":24}],"shared":0,"alarms":2206,"returns":630,"revisits":627,"spring":47.8972503617945},{"pop":81,"prey":219,"wolves":1,"hunger":0,"wolfDay":829,"pups":22,"yearlings":6,"starved":26,"attempts":14011,"kills":2277,"winter":{"start":942,"end":577,"births":193,"losses":531,"kills":74,"hunted":27},"deer":63,"boar":100,"groups":[2.422360678435445,3.3725875845113706,2.6419418689446816,3.092838458121514],"age":[{"seen":2187,"attacks":359,"kills":66},{"seen":33891,"attacks":4261,"kills":557},{"seen":0,"attacks":0,"kills":0},{"seen":46611,"attacks":3664,"kills":1069},{"seen":55632,"attacks":4609,"kills":385},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":4850,"kills":574},{"attacks":7955,"kills":1484},{"attacks":88,"kills":19}],"shared":1566,"alarms":3770,"returns":0,"revisits":0,"spring":15},{"pop":83,"prey":101,"wolves":1,"hunger":0,"wolfDay":979,"pups":36,"yearlings":7,"starved":32,"attempts":15318,"kills":2823,"winter":{"start":338,"end":319,"births":99,"losses":113,"kills":47,"hunted":5},"deer":3,"boar":100,"groups":[2.3535878643258905,3.2279521674140508,2.5219367797864467,3.0073029891304346],"age":[{"seen":2076,"attacks":335,"kills":95},{"seen":31122,"attacks":4123,"kills":674},{"seen":0,"attacks":0,"kills":0},{"seen":47317,"attacks":3812,"kills":1284},{"seen":54648,"attacks":5147,"kills":461},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":0,"kills":0},{"attacks":13417,"kills":2514},{"attacks":0,"kills":0}],"shared":1542,"alarms":3758,"returns":617,"revisits":614,"spring":47.80571428571429},{"pop":86,"prey":106,"wolves":0,"hunger":0,"wolfDay":880,"pups":18,"yearlings":9,"starved":36,"attempts":13530,"kills":2240,"winter":{"start":317,"end":312,"births":107,"losses":106,"kills":25,"hunted":6},"deer":12,"boar":94,"groups":[2.411505147899984,3.424066690830011,2.773366105754081,3.307384430658395],"age":[{"seen":5004,"attacks":381,"kills":67},{"seen":34182,"attacks":4372,"kills":696},{"seen":0,"attacks":0,"kills":0},{"seen":61465,"attacks":2358,"kills":424},{"seen":34711,"attacks":4791,"kills":757},{"seen":0,"attacks":0,"kills":0}],"sites":[{"attacks":4251,"kills":552},{"attacks":7567,"kills":1372},{"attacks":84,"kills":20}],"shared":1506,"alarms":3724,"returns":709,"revisits":701,"spring":47.76549865229111}],"single":[{"y":1,"pop":73,"deer":110,"boar":211,"wolves":8,"hunger":0},{"y":2,"pop":80,"deer":75,"boar":97,"wolves":5,"hunger":0},{"y":3,"pop":81,"deer":32,"boar":122,"wolves":0,"hunger":0},{"y":4,"pop":81,"deer":39,"boar":74,"wolves":0,"hunger":0},{"y":5,"pop":81,"deer":44,"boar":142,"wolves":0,"hunger":0},{"y":6,"pop":88,"deer":40,"boar":141,"wolves":0,"hunger":0},{"y":7,"pop":89,"deer":46,"boar":66,"wolves":0,"hunger":0},{"y":8,"pop":83,"deer":42,"boar":46,"wolves":0,"hunger":7},{"y":9,"pop":83,"deer":49,"boar":62,"wolves":0,"hunger":7},{"y":10,"pop":84,"deer":48,"boar":65,"wolves":0,"hunger":7},{"y":11,"pop":83,"deer":46,"boar":15,"wolves":0,"hunger":8},{"y":12,"pop":85,"deer":56,"boar":16,"wolves":0,"hunger":10},{"y":13,"pop":85,"deer":48,"boar":18,"wolves":0,"hunger":11},{"y":14,"pop":88,"deer":57,"boar":28,"wolves":0,"hunger":11},{"y":15,"pop":88,"deer":59,"boar":30,"wolves":0,"hunger":11},{"y":16,"pop":80,"deer":70,"boar":15,"wolves":0,"hunger":18},{"y":17,"pop":77,"deer":80,"boar":6,"wolves":0,"hunger":19},{"y":18,"pop":77,"deer":76,"boar":1,"wolves":0,"hunger":24},{"y":19,"pop":71,"deer":60,"boar":0,"wolves":0,"hunger":31},{"y":20,"pop":66,"deer":68,"boar":0,"wolves":0,"hunger":35},{"y":21,"pop":62,"deer":56,"boar":0,"wolves":0,"hunger":37},{"y":22,"pop":59,"deer":52,"boar":0,"wolves":0,"hunger":40},{"y":23,"pop":57,"deer":57,"boar":0,"wolves":0,"hunger":41},{"y":24,"pop":58,"deer":62,"boar":0,"wolves":0,"hunger":41},{"y":25,"pop":58,"deer":74,"boar":0,"wolves":0,"hunger":43}]}
+      const el = (id) => document.getElementById(id)
+      const num = (x) => (x == null ? '—' : x.toLocaleString('en-US'))
+      const rate = (a, b) => (b ? ((a * 100) / b).toFixed(1) + '%' : '—')
+      const table = (head, rows) =>
+        '<thead><tr>' +
+        head.map((h) => '<th scope="col">' + h + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        rows.map((r) => '<tr>' + r.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('') +
+        '</tbody>'
+      function update() {
+        const m = el('mode').value,
+          series = data['herds' + m]
+        el('year').max = series.length
+        const y = +el('year').value,
+          h = series[y - 1],
+          prev = data['spatial' + m][y - 1]
+        el('when').textContent = y
+        const bar = (title, n) =>
+          '<div class="key"><span>' +
+          title +
+          '</span><strong>' +
+          num(n) +
+          '</strong></div><div class="bar"><b style="width:' +
+          (100 * n) / Math.max(609, h.prey, prev?.prey || 0) +
+          '%"></b></div>'
+        el('stocks').innerHTML =
+          (prev ? bar('Earlier rules', prev.prey) : '') + bar('Herds and wolves', h.prey)
+        el('caption').textContent =
+          'Wolves remain on ' +
+          h.wolves +
+          ' of 9 islands.' +
+          (prev ? ' Under the earlier rules they remain on ' + prev.wolves + ' of 9.' : '')
+        const compare = (label, f) => [label, prev ? f(prev) : '—', f(h)]
+        el('compare').innerHTML = table(
+          ['Census', 'Earlier', 'Herds'],
+          [
+            ...(!m
+              ? [compare('People', (r) => r.pop), compare('Deaths from hunger', (r) => r.hunger)]
+              : []),
+            compare('Pups born', (r) => num(r.pups)),
+            compare('Reached one year so far', (r) => num(r.yearlings)),
+            compare('Wolf strike success', (r) => rate(r.kills, r.attempts)),
+          ],
+        )
+        el('groups').innerHTML =
+          '<table>' +
+          table(
+            ['Species · season', 'Field', 'Model'],
+            ['Deer · warm', 'Deer · cold', 'Boar · warm', 'Boar · cold'].map((s, i) => [
+              s,
+              [2.7, 6.9, 6.8, 5.7][i],
+              h.groups[i].toFixed(2),
+            ]),
+          ) +
+          '</table>'
+        el('signals').textContent =
+          num(h.shared) +
+          ' of ' +
+          num(h.alarms) +
+          ' alarms depended on another animal noticing the wolf.'
+        el('sites').innerHTML =
+          '<table>' +
+          table(
+            ['Terrain', 'Strikes', 'Success'],
+            h.sites.map((s, i) => [
+              ['Refuge', 'Open', 'Bottleneck'][i],
+              num(s.attacks),
+              rate(s.kills, s.attacks),
+            ]),
+          ) +
+          '</table>'
+        el('memory').textContent =
+          'Mean spring departure on day ' +
+          h.spring.toFixed(1) +
+          ' from March 1. Deer completed ' +
+          num(h.revisits) +
+          ' of ' +
+          num(h.returns) +
+          ' trips to a remembered pasture.'
+        el('age').innerHTML = table(
+          ['Prey', 'Sightings', 'Strikes', 'Kills', 'Success'],
+          h.age.map((a, i) => [
+            ['Calf', 'Deer 1–<12', 'Older deer', 'Piglet', 'Boar 1–<7.5', 'Older boar'][i],
+            num(a.seen),
+            num(a.attacks),
+            num(a.kills),
+            rate(a.kills, a.attacks),
+          ]),
+        )
+        const w = h.winter
+        el('winter').textContent =
+          num(w.start) +
+          ' animals + ' +
+          num(w.births) +
+          ' births − ' +
+          num(w.kills) +
+          ' taken by wolves − ' +
+          num(w.hunted) +
+          ' taken by people − ' +
+          num(w.losses - w.kills) +
+          ' other losses = ' +
+          num(w.end) +
+          ' survivors.'
+        const end = series.at(-1),
+          v = data.windows['herds' + m]
+        el('deaths').textContent =
+          'Median last day with wolves · ' +
+          end.wolfDay +
+          '. Across nine islands, ' +
+          end.starved +
+          ' wolves died of hunger and ' +
+          end.yearlings +
+          ' of ' +
+          end.pups +
+          ' pups reached their first birthday.'
+        el('windows').innerHTML = table(
+          ['Median per island', 'First', 'Last'],
+          [
+            ['Deer and boar', ...v.stock],
+            ['Adult hours near prey', ...v.near],
+            ['Energy intake / spending', ...v.intake],
+            ['Wolf kills', ...v.kills],
+          ],
+        )
+      }
+      el('controls').innerHTML = table(
+        ['Rules', 'Deer + boar', 'People', 'Wolves present'],
+        data.controls.map((r, i) => [
+          [
+            'All four',
+            'No banding',
+            'Fixed routes',
+            'No terrain effect',
+            'No age or condition effect',
+          ][i],
+          r.prey,
+          r.pop,
+          r.wolves + ' / 3',
+        ]),
+      )
+      const v = data.validation
+      el('validation').textContent =
+        'Five years after starting the additional inhabited islands, median deer and boar counts were ' +
+        v.spatial.prey +
+        ' with earlier rules and ' +
+        v.herds.prey +
+        ' with herd behaviour. The corresponding human counts were ' +
+        v.spatial.pop +
+        ' and ' +
+        v.herds.pop +
+        '. Wolves remained on ' +
+        v.spatial.wolves +
+        ' and ' +
+        v.herds.wolves +
+        ' islands respectively.'
+      function timeline() {
+        const t = +el('long').value,
+          r = data.single[t - 1],
+          max =
+            Math.ceil(Math.max(...data.single.map((a) => Math.max(a.deer + a.boar, a.pop))) / 50) *
+            50
+        const x = (i) => 45 + 25 * i
+        const path = (f, c) =>
+          '<polyline stroke="' +
+          c +
+          '" stroke-width="3" fill="none" points="' +
+          data.single.map((a, i) => x(i) + ',' + (170 - (150 * f(a)) / max)).join(' ') +
+          '"/>'
+        el('trend').innerHTML =
+          '<path d="M45 20H645 M45 170H645" stroke="#bbccc4"/><text x="0" y="24">' +
+          max +
+          '</text><text x="20" y="170">0</text><text x="42" y="193">1</text><text x="630" y="193">25</text>' +
+          path((a) => a.deer + a.boar, '#ae6325') +
+          path((a) => a.pop, '#146651') +
+          '<path stroke="#44685b" stroke-dasharray="4 3" d="M' +
+          x(t - 1) +
+          ' 15v155"/>'
+        el('island').textContent =
+          'Year ' +
+          t +
+          ' · ' +
+          r.pop +
+          ' people · ' +
+          r.deer +
+          ' deer · ' +
+          r.boar +
+          ' boar · ' +
+          r.wolves +
+          ' wolves · ' +
+          r.hunger +
+          ' human deaths from hunger so far'
+      }
+      el('mode').onchange = el('year').oninput = update
+      el('long').oninput = timeline
+      update()
+      timeline()
+    </script>
+  </body>
+</html>

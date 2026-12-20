@@ -260,9 +260,11 @@ try {
   assert.equal((await post('worlds/' + id + '/delete', {}, other)).status(), 404)
   assert.equal((await other.request.get(host + '/view/' + id + '/snapshot')).status(), 404)
   await open(url)
-  await page.locator('.state.finished').waitFor({ timeout: 90000 })
+  // Two full hourly worlds run sequentially in the worker.
+  await page.locator('.state.finished, .state.failed').waitFor({ timeout: 180000 })
+  assert.equal(await page.locator('.state.finished').count(), 1)
   await shot('results')
-  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols','cachedKcal','campMoves']) {
+  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols','cachedKcal','campMoves','sharedAlarms','pastureReturns']) {
     await page.selectOption('#censusMetric', k)
     assert.equal(await page.inputValue('#censusMetric'),k)
     assert.equal(await page.locator('.chart polyline').count(),2)

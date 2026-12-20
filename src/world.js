@@ -41,6 +41,7 @@ import { mood, remember, decide, speak } from './mind.js'
 import { dailyChance, DAY, YEAR, yearHours, season, beasts } from './species.js'
 import { startNutrition, spend, prefer, learnDiet, eat, plantKcal, spoil, storeFood, abandonFood } from './nutrition.js'
 import { startRanges } from './territory.js'
+import { herdModes, herdStudy } from './herds.js'
 import { startFoodWeb, yieldOf } from './foodWeb.js'
 import { startPacks } from './wolves.js'
 import { hydrate, wildlifeStep } from './resources.js'
@@ -253,9 +254,10 @@ export function create(
   if (cycle && (!['calendar','winter','hunt','haul','packs','full'].includes(cycle) || calibration !== 'combined'))
     throw Error('Invalid annual scenario')
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
-  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths'].includes(connections))) throw Error('Invalid connections scenario')
+  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes].includes(connections))) throw Error('Invalid connections scenario')
   const w = {
-    ...(['range','paths','spatial','woodland','basin','winterPaths'].includes(connections) ? {access:accessStudy(connections)} : {}),
+    ...(herdModes.includes(connections) ? {herds:herdStudy(seed)} : {}),
+    ...(['range','paths','spatial','woodland','basin','winterPaths',...herdModes].includes(connections) ? {access:accessStudy(connections)} : {}),
     ...(connections ? {links:{mode:connections,visits:connections!=='packs',wolves:connections==='visits'?null:budget(),trips:0,settled:0,crossBirths:0}} : {}),
     ...(adaptation ? {region:regionalRules(adaptation,layout,seed)} : {}),
     ...(yearDays===365 ? {yearDays} : {}),

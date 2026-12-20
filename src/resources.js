@@ -1,3 +1,4 @@
+import { regroup, followBand } from './herds.js'
 import { recordWalk, wolfStride } from './access.js'
 import {
   WOLF,
@@ -537,6 +538,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if(w.access)recordWalk(w,pack)
     for(const a of pack) metabolicHour(w,a,herd.get(a.parents[0]),pack)
   }
+  if(w.herds && (!w.herds.grouped || (day && w.time % (7*DAY) === 0))) regroup(w,herd)
   if (w.foodWeb) alertPrey(w, herd, people)
   if (w.packs) w.packs.targets = {}
   const parties = w.packs ? huntingParties(w, herd) : null
@@ -669,7 +671,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if (w.packs && a.kind === WOLF) {
       if (travel(w, a, herd) || pairWolves(w, a, herd)) continue
       const party = parties?.get(a.uid)
-      if (party) huntTogether(w, a, party, near, Carcass, people)
+      if (party) huntTogether(w, a, party, near, Carcass, people, herd)
       continue
     }
     if (w.foodWeb && a.flee > w.time && a.dest && dist(a, a.dest) > 1) {
@@ -687,7 +689,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       }
       a.mate = null
     }
-    if (a.range && migrate(w, a)) continue
+    if (a.range && migrate(w, a, patches, herd)) continue
     // Stagger visits to nearby water. Calves follow their mothers above.
     if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
       const bank = near(a, w.springs, 12, (s) => s.available && clearPath(a, s))
@@ -701,6 +703,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       }
       a.waterhole = null
     }
+    if(w.herds && a.kind<2 && followBand(w,a,herd)) continue
     // Experimental contrast. Search before the next grazing period rather
     // than after going hungry. Do not interrupt flight or migration.
     if (w.links?.mode === 'winterPaths' && a.kind < 2 && season(w) === 3 &&

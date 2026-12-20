@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Herds and wolves · EvoSim</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f5ee;
+        color: #153a34;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header > div {
+        max-width: 1060px;
+        margin: auto;
+        padding: 28px 5%;
+      }
+      header {
+        background: #123d37;
+        color: #f5f2df;
+      }
+      nav,
+      section,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      nav,
+      small {
+        font-size: 0.77rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+      nav a {
+        letter-spacing: 0.04em;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      nav a,
+      .gold {
+        color: #fac98a;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        text-wrap: balance;
+        line-height: 1.04;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 6.1vw, 4.7rem);
+        margin: 38px 0 15px;
+      }
+      h2 {
+        font-size: 2rem;
+        margin: 0 0 14px;
+      }
+      h3 {
+        font-size: 1.55rem;
+        margin: 0 0 12px;
+      }
+      p {
+        max-width: 74ch;
+        margin: 9px 0 17px;
+      }
+      header p {
+        color: #c7ded4;
+        font-size: 1.08rem;
+      }
+      .tools,
+      article,
+      footer {
+        margin: 0 0 22px;
+        padding: 22px;
+        border: 1px solid #d5dad0;
+        background: #fffefa;
+        border-radius: 16px;
+        min-width: 0;
+      }
+      .tools {
+        background: #e5ebe0;
+      }
+      label {
+        font-weight: 600;
+      }
+      select {
+        font: inherit;
+        border: 1px solid #95afa3;
+        border-radius: 9px;
+        padding: 7px;
+        background: white;
+        color: inherit;
+        max-width: 100%;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+      td,
+      th {
+        padding: 9px 4px;
+        border-bottom: 1px solid #dfe5df;
+        text-align: right;
+      }
+      th {
+        font-weight: 600;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td:last-child {
+        font-weight: 650;
+        color: #106457;
+      }
+      .note,
+      footer {
+        font-size: 0.89rem;
+        color: #436058;
+      }
+      #caption {
+        font-size: 1.13rem;
+      }
+      #year {
+        width: 100%;
+      }
+      input {
+        accent-color: #147461;
+      }
+      .bar {
+        margin: 12px 0;
+        background: #f0ede4;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar b {
+        display: block;
+        height: 8px;
+        background: #d4833c;
+      }
+      .bar:last-child b {
+        background: #13786a;
+      }
+      .key {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .key strong {
+        font-size: 1.25rem;
+      }
+      #trend {
+        width: 100%;
+        display: block;
+        margin: 10px 0;
+      }
+      #trend text {
+        fill: #4a665a;
+        font-size: 14px;
+      }
+      #long {
+        width: 100%;
+      }
+      .muted {
+        color: #95602c;
+      }
+      footer a {
+        display: inline-block;
+        margin: 4px 14px 4px 0;
+      }
+      @media (max-width: 735px) {
+        .grid {
+          display: block;
+        }
+        main,
+        header > div {
+          padding: 20px 4%;
+        }
+        article,
+        footer,
+        .tools {
+          padding: 15px;
+          margin-bottom: 14px;
+        }
+        table {
+          font-size: 0.84rem;
+        }
+        h2 {
+          font-size: 1.6rem;
+        }
+        .tools label {
+          width: 100%;
+        }
+        select {
+          width: 100%;
+          margin-top: 4px;
+        }
+      }
+      @media (max-width: 390px) {
+        td,
+        th {
+          padding: 7px 2px;
+          font-size: 0.77rem;
+        }
+        article {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <nav>
+          <span>EVOSIM &nbsp; / &nbsp; FIELD NOTES</span
+          ><a href="../../Genesis.html">Open the island ↗</a>
+        </nav>
+        <h1>Herds and wolves</h1>
+        <p>
+          Can a warning save a calf? Does a larger herd feed more wolves? Follow nine islands that
+          start with eight wolves, 294 deer and 315 boar each.
+        </p>
+        <small class="gold"
+          >365 days per year &nbsp; · &nbsp; hourly steps &nbsp; · &nbsp; no restocking</small
+        >
+      </div>
+    </header>
+    <main>
+      <div class="tools">
+        <label
+          >Experiment &nbsp;
+          <select id="mode">
+            <option value="">Six camps · 72 people</option>
+            <option value="Wild">No people</option>
+          </select></label
+        >
+        <label>End of year &nbsp; <output id="when">5</output></label>
+        <input aria-label="Census year" type="range" min="1" max="10" value="5" id="year" />
+      </div>
+      <article>
+        <section>
+          <h2>Deer and boar left alive</h2>
+          <small>Median of nine islands</small>
+        </section>
+        <div id="stocks"></div>
+        <p id="caption" aria-live="polite"></p>
+        <table id="compare"></table>
+        <p class="note">
+          Population counts and cumulative hunger deaths are medians. Strike success pools kills and
+          contact attempts across all prey. Wolves may detect a herd and give up before a strike.
+          Earlier rules have five years of data without people.
+        </p>
+      </article>
+      <div class="grid">
+        <article>
+          <h3>Safety in numbers</h3>
+          <div id="groups"></div>
+          <p class="note">
+            Mean weekly group size including single animals. The comparison comes from Białowieża.
+            Spring and summer are pooled, as are autumn and winter.
+          </p>
+          <div id="signals"></div>
+        </article>
+        <article>
+          <h3>Where can prey escape?</h3>
+          <div id="sites"></div>
+          <p class="note">
+            A refuge has several escape paths and uneven ground. A nearly blocked exit can be a
+            trap. The numbers show the outcomes of a model with terrain effects built in.
+          </p>
+          <h3>Return journeys</h3>
+          <div id="memory"></div>
+        </article>
+      </div>
+      <article>
+        <h2>Which animals are caught?</h2>
+        <p>
+          Count a sighting every time an animal is an eligible candidate. The same animal can appear
+          repeatedly. Rates use only strikes that reached contact.
+        </p>
+        <table id="age"></table>
+        <p class="note">
+          The youngest class is under one year. Older means at least 75% of the species reference
+          lifespan. Founders are mature. A dash means no observations.
+        </p>
+      </article>
+      <article>
+        <h2>Where did the winter losses go?</h2>
+        <p class="note">
+          Nine islands combined, December through February of the selected year. The winter count
+          closes just before the March update.
+        </p>
+        <div id="winter"></div>
+      </article>
+      <article>
+        <h2>When the last wolf disappears</h2>
+        <p id="deaths"></p>
+        <table id="windows"></table>
+        <p class="note">
+          Fixed comparison for the selected experiment. Each island contributes its first 30 days
+          and its final 30 days with wolves. Proximity counts clear routes to deer or boar before
+          each hourly step. The energy ratio includes all ages and excludes milk transfers within
+          packs.
+        </p>
+      </article>
+      <article>
+        <h2>Switch off one mechanism</h2>
+        <p class="note">
+          Fixed at year three. Three inhabited islands per row, matched by seed. The samples are too
+          small to rank the treatments reliably.
+        </p>
+        <table id="controls"></table>
+        <h3 style="margin-top: 24px">Nine fresh pairs</h3>
+        <p id="validation" class="note"></p>
+      </article>
+      <article>
+        <section>
+          <h2>One island over 25 years</h2>
+          <small>Seed 731 · six founding camps</small>
+        </section>
+        <p><strong>People</strong> &nbsp; <strong class="muted">Deer and boar combined</strong></p>
+        <svg
+          id="trend"
+          viewBox="0 0 660 200"
+          role="img"
+          aria-label="Island 731. People and ungulates from years one to twenty-five"
+        ></svg>
+        <input type="range" aria-label="Year on island 731" min="1" max="25" value="25" id="long" />
+        <p id="island" aria-live="polite"></p>
+        <a href="year25.json" download>Download the year 25 world</a>
+      </article>
+      <footer>
+        <a href="README.md">Methods and papers</a
+        ><a href="census.ndjson" download>Annual censuses</a>
+        <a href="windows.ndjson" download>Wolf records</a
+        ><a href="validation.ndjson" download>Additional pairs</a
+        ><a href="../access/index.html">Previous study</a>
+        <p>
+          This is an island experiment. Field observations inform some rules. These results do not
+          reconstruct a particular prehistoric community.
+        </p>
+      </footer>
+    </main>
+    <script>
+      const data = /*DATA*/ null
+      const el = (id) => document.getElementById(id)
+      const num = (x) => (x == null ? '—' : x.toLocaleString('en-US'))
+      const rate = (a, b) => (b ? ((a * 100) / b).toFixed(1) + '%' : '—')
+      const table = (head, rows) =>
+        '<thead><tr>' +
+        head.map((h) => '<th scope="col">' + h + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        rows.map((r) => '<tr>' + r.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('') +
+        '</tbody>'
+      function update() {
+        const m = el('mode').value,
+          series = data['herds' + m]
+        el('year').max = series.length
+        const y = +el('year').value,
+          h = series[y - 1],
+          prev = data['spatial' + m][y - 1]
+        el('when').textContent = y
+        const bar = (title, n) =>
+          '<div class="key"><span>' +
+          title +
+          '</span><strong>' +
+          num(n) +
+          '</strong></div><div class="bar"><b style="width:' +
+          (100 * n) / Math.max(609, h.prey, prev?.prey || 0) +
+          '%"></b></div>'
+        el('stocks').innerHTML =
+          (prev ? bar('Earlier rules', prev.prey) : '') + bar('Herds and wolves', h.prey)
+        el('caption').textContent =
+          'Wolves remain on ' +
+          h.wolves +
+          ' of 9 islands.' +
+          (prev ? ' Under the earlier rules they remain on ' + prev.wolves + ' of 9.' : '')
+        const compare = (label, f) => [label, prev ? f(prev) : '—', f(h)]
+        el('compare').innerHTML = table(
+          ['Census', 'Earlier', 'Herds'],
+          [
+            ...(!m
+              ? [compare('People', (r) => r.pop), compare('Deaths from hunger', (r) => r.hunger)]
+              : []),
+            compare('Pups born', (r) => num(r.pups)),
+            compare('Reached one year so far', (r) => num(r.yearlings)),
+            compare('Wolf strike success', (r) => rate(r.kills, r.attempts)),
+          ],
+        )
+        el('groups').innerHTML =
+          '<table>' +
+          table(
+            ['Species · season', 'Field', 'Model'],
+            ['Deer · warm', 'Deer · cold', 'Boar · warm', 'Boar · cold'].map((s, i) => [
+              s,
+              [2.7, 6.9, 6.8, 5.7][i],
+              h.groups[i].toFixed(2),
+            ]),
+          ) +
+          '</table>'
+        el('signals').textContent =
+          num(h.shared) +
+          ' of ' +
+          num(h.alarms) +
+          ' alarms depended on another animal noticing the wolf.'
+        el('sites').innerHTML =
+          '<table>' +
+          table(
+            ['Terrain', 'Strikes', 'Success'],
+            h.sites.map((s, i) => [
+              ['Refuge', 'Open', 'Bottleneck'][i],
+              num(s.attacks),
+              rate(s.kills, s.attacks),
+            ]),
+          ) +
+          '</table>'
+        el('memory').textContent =
+          'Mean spring departure on day ' +
+          h.spring.toFixed(1) +
+          ' from March 1. Deer completed ' +
+          num(h.revisits) +
+          ' of ' +
+          num(h.returns) +
+          ' trips to a remembered pasture.'
+        el('age').innerHTML = table(
+          ['Prey', 'Sightings', 'Strikes', 'Kills', 'Success'],
+          h.age.map((a, i) => [
+            ['Calf', 'Deer 1–<12', 'Older deer', 'Piglet', 'Boar 1–<7.5', 'Older boar'][i],
+            num(a.seen),
+            num(a.attacks),
+            num(a.kills),
+            rate(a.kills, a.attacks),
+          ]),
+        )
+        const w = h.winter
+        el('winter').textContent =
+          num(w.start) +
+          ' animals + ' +
+          num(w.births) +
+          ' births − ' +
+          num(w.kills) +
+          ' taken by wolves − ' +
+          num(w.hunted) +
+          ' taken by people − ' +
+          num(w.losses - w.kills) +
+          ' other losses = ' +
+          num(w.end) +
+          ' survivors.'
+        const end = series.at(-1),
+          v = data.windows['herds' + m]
+        el('deaths').textContent =
+          'Median last day with wolves · ' +
+          end.wolfDay +
+          '. Across nine islands, ' +
+          end.starved +
+          ' wolves died of hunger and ' +
+          end.yearlings +
+          ' of ' +
+          end.pups +
+          ' pups reached their first birthday.'
+        el('windows').innerHTML = table(
+          ['Median per island', 'First', 'Last'],
+          [
+            ['Deer and boar', ...v.stock],
+            ['Adult hours near prey', ...v.near],
+            ['Energy intake / spending', ...v.intake],
+            ['Wolf kills', ...v.kills],
+          ],
+        )
+      }
+      el('controls').innerHTML = table(
+        ['Rules', 'Deer + boar', 'People', 'Wolves present'],
+        data.controls.map((r, i) => [
+          [
+            'All four',
+            'No banding',
+            'Fixed routes',
+            'No terrain effect',
+            'No age or condition effect',
+          ][i],
+          r.prey,
+          r.pop,
+          r.wolves + ' / 3',
+        ]),
+      )
+      const v = data.validation
+      el('validation').textContent =
+        'Five years after starting the additional inhabited islands, median deer and boar counts were ' +
+        v.spatial.prey +
+        ' with earlier rules and ' +
+        v.herds.prey +
+        ' with herd behaviour. The corresponding human counts were ' +
+        v.spatial.pop +
+        ' and ' +
+        v.herds.pop +
+        '. Wolves remained on ' +
+        v.spatial.wolves +
+        ' and ' +
+        v.herds.wolves +
+        ' islands respectively.'
+      function timeline() {
+        const t = +el('long').value,
+          r = data.single[t - 1],
+          max =
+            Math.ceil(Math.max(...data.single.map((a) => Math.max(a.deer + a.boar, a.pop))) / 50) *
+            50
+        const x = (i) => 45 + 25 * i
+        const path = (f, c) =>
+          '<polyline stroke="' +
+          c +
+          '" stroke-width="3" fill="none" points="' +
+          data.single.map((a, i) => x(i) + ',' + (170 - (150 * f(a)) / max)).join(' ') +
+          '"/>'
+        el('trend').innerHTML =
+          '<path d="M45 20H645 M45 170H645" stroke="#bbccc4"/><text x="0" y="24">' +
+          max +
+          '</text><text x="20" y="170">0</text><text x="42" y="193">1</text><text x="630" y="193">25</text>' +
+          path((a) => a.deer + a.boar, '#ae6325') +
+          path((a) => a.pop, '#146651') +
+          '<path stroke="#44685b" stroke-dasharray="4 3" d="M' +
+          x(t - 1) +
+          ' 15v155"/>'
+        el('island').textContent =
+          'Year ' +
+          t +
+          ' · ' +
+          r.pop +
+          ' people · ' +
+          r.deer +
+          ' deer · ' +
+          r.boar +
+          ' boar · ' +
+          r.wolves +
+          ' wolves · ' +
+          r.hunger +
+          ' human deaths from hunger so far'
+      }
+      el('mode').onchange = el('year').oninput = update
+      el('long').oninput = timeline
+      update()
+      timeline()
+    </script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { migrationSeason, rememberPasture, selectivity } from './herds.js'
 import { edibleKg, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
 import { DAY, yearHours, season } from './species.js'
@@ -23,6 +24,8 @@ export function growBrowse(w, patch) {
   if (w.fieldwork?.winter && w.setup?.zone !== 'tropics') {
     const growth =
       warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1)
+    // Phenology uses production per unit area, before grazing or storage caps.
+    if (w.herds && season(w)===0) patch.flushRate=growth/(w.region?.strip??1)
     const habitat=w.region?.woodland??1
     const reserve = Math.min(36*habitat - (patch.dormant || 0), growth * habitat * 0.27)
     patch.dormant = (patch.dormant || 0) + reserve
@@ -53,6 +56,7 @@ export function graze(w, a, patches) {
     best = g
   }
   if (!best) return 0
+  if(w.herds && a.kind===0) rememberPasture(w,a,best,best.browse+(winter?best.dormant||0:0))
   let n = Math.min(best.browse, demand)
   best.browse -= n
   if (winter && n < demand && best.dormant) {
@@ -128,7 +132,10 @@ export function alertPrey(w, herd, people) {
   }
   for (const p of people) if (p.action === 'hunt' && p.hunting) warn(p.hunting, p)
   for (const wolf of w.animals)
-    if (wolf.kind === 7 && w.packs.targets[wolf.pack]) warn(w.packs.targets[wolf.pack], wolf)
+    if (wolf.kind === 7 && w.packs.targets[wolf.pack]) {
+      const id=w.packs.targets[wolf.pack]
+      if(!w.herds || herd.get(id)?.kind>=2) warn(id, wolf)
+    }
 }
 
 export function startFoodWeb(w, mode) {
@@ -159,26 +166,39 @@ export function startFoodWeb(w, mode) {
   }
 }
 
-export function migrate(w, a) {
+export function migrate(w, a, patches, byId) {
   if (!a.range || a.dependent(w.time)) return false
   const day = Math.floor((w.time % yearHours(w)) / DAY)
-  const destination =
+  const adaptive=w.herds && w.links.mode!=='fixedRange'
+  const destination = adaptive ? migrationSeason(w,a,day,patches,byId) :
     day >= (w.yearDays ? 15 : 2) && day < (w.yearDays ? 245 : 32) ? 'summer' : 'winter'
   if (destination !== (a.rangeName ?? 'winter') && !a.migrating) {
     a.migrating = destination
     a.waterhole = null
     w.foodWeb.trips++
+    if(w.herds){
+      if(destination==='summer'){
+        w.herds.departures++
+        w.herds.springDays+=day
+      }
+      a.recalled=adaptive&&!!a.pastures?.[destination]
+      if(a.recalled)w.herds.returns++
+    }
   }
   if (!a.migrating || a.flee > w.time) return false
   if (a.migrating !== destination) {
     a.migrating = null
     return false
   }
-  const goal = a.range[destination]
+  const goal = adaptive&&a.recalled ? a.pastures[destination] : a.range[destination]
   if (dist(a, goal) > 4) move(a, goal, a.pace * 0.8)
   if (dist(a, goal) <= 4) {
     a.rangeName = destination
-    a.home = { ...goal }
+    if(w.herds){
+      w.herds.arrivals++
+      if(a.recalled)w.herds.revisits++
+    }
+    a.home = { x:goal.x, z:goal.z }
     a.dest = a.migrating = null
     w.foodWeb.arrivals++
   }
@@ -199,8 +219,11 @@ export function quarry(w, leader, number) {
     if (w.links?.wolves && a.kind===2 && d>2.5) continue
     const food = Math.min(yieldOf(w, a), (w.links?.wolves ? 12 : 6) * number)
     const risk = a.kind === 5 && number < 2 ? 3 : 1
-    const value = (food * preyWeight(w, a.kind)) / ((3 + d) * risk)
-    if (value > score && clearPath(leader, a)) {
+    if(w.herds&&!clearPath(leader,a))continue
+    // Diminishing benefit of a large carcass when a pack may lose the surplus.
+    const reward = w.herds && w.links.mode!=='neutral' && a.kind<2 ? Math.sqrt(food*12*number) : food
+    const value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a)
+    if (value > score && (w.herds || clearPath(leader, a))) {
       score = value
       best = a
     }

@@ -63,6 +63,7 @@ export class Timeline {
     const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
+      if (world.herds) world.herds.seed = branchSeed ^ 0x17472ea
       if (world.region) world.region.seed = branchSeed ^ 0x116c0ae
       if (world.packs) world.packs.seed = branchSeed ^ 0x7538c981
       if (world.genetics) world.genetics.seed = branchSeed ^ 0x4ab127d

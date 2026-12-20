@@ -1,8 +1,12 @@
 # Genesis
 
+[Watch a herd alarm in 3D](Genesis.html) · [Herds and wolves](docs/herds/index.html) · [Methods, data and papers](docs/herds/README.md)
+
+New worlds default to **Herds and wolves**. Choose **Quick start → Food & packs → Follow a herd alarm** to follow a real escape. The seasonal counts compare red deer groups in warm and cold months. Select **Foraging routes** in the wizard to use the previous ecology. Existing saves keep their original rules.
+
 [Follow foraging routes in 3D](Genesis.html) · [Can they reach the food?](docs/access/index.html) · [Methods, data and papers](docs/access/README.md)
 
-New worlds default to **Foraging routes**. Look under **Food & packs** for daily wolf travel, attack success and return visits to remembered food patches. In nine paired histories, wolves travelled farther and the prey population fell faster. More people survived to year ten on seven islands. See the report for the costs and the limits of these comparisons.
+The earlier experiment used **Foraging routes**. Look under **Food & packs** for daily wolf travel, attack success and return visits to remembered food patches. In nine paired histories, wolves travelled farther and the prey population fell faster. More people survived to year ten on seven islands. See the report for the costs and the limits of these comparisons.
 
 [Explore Connected camps in 3D](Genesis.html) · [How small is too small?](docs/networks/index.html) · [Methods, data and sources](docs/networks/README.md)
 
@@ -277,6 +281,8 @@ npm ci
 npm test
 npm run build
 npm run test:browser
+node tests/herd-view.mjs
+node tests/herd-report.mjs
 node tests/access.mjs
 node tests/networks.mjs
 node tests/research.mjs

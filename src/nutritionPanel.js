@@ -163,6 +163,9 @@ export function territories(w, { btn, sub, para }) {
     '</svg>' +
     para(tr('Triangles mark camps. Dots show wolves. Fading patches show scent left over four days.')) +
     (w.region ? para(tr('Rings show food caches. Dashed lines link recent camp locations.')) : '') +
+    (w.herds && wolves.length
+      ? btn('watchWild:alarm', tr('Follow a herd alarm'), tr('Follow a herd alarm'), 'wide')
+      : '') +
     (w.links?.visits
       ? btn('watchVisit', tr('Follow the next visitor'), tr('Follow the next visitor'), 'wide')
       : '') +
@@ -276,7 +279,19 @@ function accessPanel(w, sub) {
     row(tr('Successful attacks · wolves'), percent(rates.wolfSuccess)) +
     row(tr('Successful attacks · hunters'), percent(rates.huntSuccess)) +
     row(tr('Patch revisits'), number(w.access.patchVisits)) +
-    row(tr('Empty or replaced patches'), percent(rates.patchMiss))
+    row(tr('Empty or replaced patches'), percent(rates.patchMiss)) +
+    (w.herds ? herdPanel(w.herds, sub) : '')
+}
+
+function herdPanel(h, sub) {
+  const size = s => s.groups ? (s.animals / s.groups).toFixed(1) : '—'
+  return sub(tr('Herds and wolves')) +
+    row(tr('Deer per group · spring and summer'), size(h.groups[0])) +
+    row(tr('Deer per group · autumn and winter'), size(h.groups[1])) +
+    row(tr('Warnings from neighbours'), number(h.shared)) +
+    row(tr('Returns to pastures'), number(h.revisits)) +
+    row(tr('Wolf strikes in refuges'), number(h.sites[0].attacks)) +
+    row(tr('Calves and piglets taken'), number(h.age[0].kills+h.age[3].kills))
 }
 function regionalPanel(w, sub) {
   const f = w.region

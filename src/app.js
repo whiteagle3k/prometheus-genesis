@@ -70,7 +70,7 @@ let movementLimit = 12,
   bookTab = 0,
   campTab = 0
 const newWorld = (seed, preset, setup = null) => {
-  const connections = ['spatial','linked','valley'].includes(preset) ? preset : false
+  const connections = ['herds','spatial','linked','valley'].includes(preset) ? preset : false
   const kind = connections ? 'regional' : preset
   return Timeline.fresh(
     create(seed, 12, {
@@ -93,6 +93,7 @@ const newWorld = (seed, preset, setup = null) => {
   )
 }
 const experiment = (world) =>
+  world.herds ? tr('Herds and wolves') :
   world.access ? tr('Foraging routes') :
   world.links ? tr(world.links.mode==='valley'?'Wooded valleys':'Connected camps') :
   world.region ? tr('Seasonal camps') : world.cycle ? tr('Foragers · 365 days') : world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
@@ -572,10 +573,20 @@ function runIdeas(tech){
   watching={kind:'ideas',tech,until:w.time+20*yearHours(w)}
   controls()
 }
+// Collective flight has one escape point and one expiry for all runners.
+// A wolf miss sends one animal away with a different evasion interval.
+function herdFlight(a) {
+  return w.herds && !a.dead && a.kind<2 && a.flee>w.time && a.evade===a.flee && a.dest &&
+    w.animals.some(b => b!==a && !b.dead && b.kind===a.kind && b.flee===a.flee &&
+      b.evade===a.evade && b.dest?.x===a.dest.x && b.dest.z===a.dest.z)
+}
 function wildState(a) {
+  if (herdFlight(a)) return tr('Herd alarm · fleeing together')
   if (a.flee > w.time) return tr('Fleeing')
   if (a.migrating) {
-    const gap = Math.ceil(dist(a, a.range[a.migrating]))
+    const destination = a.recalled ? a.pastures[a.migrating] : a.range[a.migrating]
+    const gap = Math.ceil(dist(a, destination))
+    if (a.recalled) return tr('Returning to pasture · {0} left', gap)
     return tr(a.migrating === 'summer' ? 'Uphill · {0} left' : 'Downhill · {0} left', gap)
   }
   if (a.range) return tr(a.rangeName === 'summer' ? 'Summer range' : 'Winter range')
@@ -595,7 +606,9 @@ function wildState(a) {
 function watchWild(who, searching = false) {
   if (!w.foodWeb || timeline.pending || lab) return false
   let subject
-  if (who === 'deer') {
+  if (who === 'alarm') {
+    subject = w.animals.find(herdFlight)
+  } else if (who === 'deer') {
     const moving = w.animals.filter((a) => !a.dead && a.migrating && !(a.flee > w.time))
     const index = moving.findIndex((a) => target === 'animal' && a.uid === animalId)
     subject = moving[index + 1] || moving[0]

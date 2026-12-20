@@ -1,5 +1,16 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Follow a herd alarm": ["Увидеть тревогу в стаде","跟踪兽群预警","무리 경보 따라가기"],
+  "Herd alarm · fleeing together": ["Тревога · стадо спасается бегством","兽群预警 · 集体逃离","무리 경보 · 함께 도주 중"],
+  "Returning to pasture · {0} left": ["Возврат на пастбище · осталось {0}","返回草场 · 剩余 {0}","풀밭으로 복귀 · {0} 남음"],
+  "Herds and wolves": ["Стада и волки","兽群与狼","초식 동물 무리와 늑대"],
+  "Warnings from neighbours": ["Тревога от соседей","同伴预警","동료의 경고"],
+  "Returns to pastures": ["Возвраты на пастбища","重返牧场","방목지 재방문"],
+  "Wolf strikes in refuges": ["Атаки в убежищах","庇护地攻击次数","피난처 내 공격 횟수"],
+  "Calves and piglets taken": ["Добыто телят и поросят","捕获的幼鹿和小野猪","잡힌 새끼 사슴과 멧돼지"],
+  "Deer remember pastures. Watch for warning signals and see where wolves catch their prey.": ["Олени запоминают пастбища. Следите за сигналами тревоги и местами удачных атак волков.","鹿会记住草场。观察预警信号，看看狼在哪里捕获猎物。","사슴은 풀밭을 기억합니다. 경고 신호와 늑대가 사냥에 성공한 곳을 살펴보세요."],
+  "Deer per group · spring and summer": ["Оленей в группе весной и летом","每群鹿数量 · 春夏","봄·여름 무리당 사슴 수"],
+  "Deer per group · autumn and winter": ["Оленей в группе осенью и зимой","每群鹿数量 · 秋冬","가을·겨울 무리당 사슴 수"],
   "Foraging routes": ["Маршруты добычи пищи","觅食路线","먹이 탐색 경로"],
   "People remember food patches and weigh the trip home. Wolves patrol and revisit kills.": ["Люди запоминают места сбора и учитывают обратный путь. Волки патрулируют территорию и возвращаются к добыче.","人们记住采集点并考虑回程。狼群巡视领地并返回猎物所在处。","사람들은 채집지를 기억하고 돌아올 길을 고려합니다. 늑대는 순찰하고 사냥한 곳으로 돌아옵니다."],
   "Travel per wolf aged 1+ (km/day)": ["Путь волка от года (км/сутки)","一岁以上狼的日均行程（公里）","한 살 이상 늑대의 하루 이동 거리(km)"],

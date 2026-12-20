@@ -1,3 +1,4 @@
+import { ageBin, alarm, terrain, terrainRisk, vulnerability } from './herds.js'
 import { revisit, strikeChance, wolfStride } from './access.js'
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
@@ -336,7 +337,7 @@ export function chased(w, wolf) {
   return id && w.animals.find((a) => a.uid === id && !a.dead && !(a.evade > w.time))
 }
 
-export function huntTogether(w, a, party, near, Carcass, people) {
+export function huntTogether(w, a, party, near, Carcass, people, herd) {
   const { leader, group } = party
   if (!leader || leader.dead || leader.pack !== a.pack) return
   if (a !== leader) {
@@ -397,6 +398,10 @@ export function huntTogether(w, a, party, near, Carcass, people) {
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
   if (prey) w.packs.targets[a.pack] = prey.uid
   if(spatial)w.access[prey?'pursuits':'search']++
+  if(prey && w.herds && alarm(w,prey,a,herd)) {
+    move(a,prey,stride)
+    return
+  }
   if (!move(a, prey || a.dest, spatial ? stride : prey ? 2.45 : a.pace * 0.56) || !prey) return
   const present = group.filter(
     (b) => !b.dead && b.pack === a.pack && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b),
@@ -406,7 +411,15 @@ export function huntTogether(w, a, party, near, Carcass, people) {
   w.packs.rest ??= {}
   w.packs.rest[a.pack] = w.time + (spatial ? 2 : 4)
   const chance = spatial ? strikeChance(hunters) : 0.205 + 0.064 * clamp(hunters - 1, 0, 3)
-  const miss = rand(w.packs) >= chance / (prey.kind === 5 && hunters < 2 ? 3 : 1)
+  const site=w.herds && prey.kind<2 ? terrain(w,prey) : null
+  const probability=site===null ? chance : clamp(chance*vulnerability(w,prey)*terrainRisk[site])
+  const miss = rand(w.packs) >= probability / (prey.kind === 5 && hunters < 2 ? 3 : 1)
+  if(site!==null) {
+    for(const row of [w.herds.age[ageBin(w,prey)],w.herds.sites[site]]){
+      row.attacks++
+      if(!miss)row.kills++
+    }
+  }
   if (w.foodWeb) {
     w.foodWeb.outcomes ??= {}
     w.foodWeb.outcomes[a.pack] = { at: w.time, kind: prey.kind, caught: !miss }

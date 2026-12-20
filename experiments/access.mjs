@@ -1,6 +1,7 @@
-import { create, tick } from '../src/world.js'
+import { accessWorld } from './access-world.mjs'
+import { tick } from '../src/world.js'
 import { dist } from '../src/island.js'
-import { energyBalance, pantry } from '../src/nutrition.js'
+import { energyBalance } from '../src/nutrition.js'
 import { residual } from '../src/reserves.js'
 import { balance } from '../src/wolves.js'
 import { writeFileSync } from 'node:fs'
@@ -8,27 +9,7 @@ import assert from 'node:assert/strict'
 const [mode, number, limit, out] = process.argv.slice(2)
 const seed = Number(number),
   years = Number(limit)
-const empty = mode.endsWith('Wild'),
-  variant = mode.replace(/Wild$/, '')
-const connections =
-  variant === 'control' ? (empty ? 'packs' : 'linked') : variant === 'rich' ? 'growth' : variant
-const w = create(seed, 12, {
-  connections,
-  cycle: 'full',
-  adaptation: 'regional',
-  demography: true,
-  climate: true,
-  specialize: true,
-  innovation: true,
-})
-if (empty) {
-  w.people = []
-  w.nutrition.initial = 0
-  for (const c of w.tribes) {
-    c.food = c.fire = c.wood = c.water = c.size = 0
-    c.diet = pantry(c.diet)
-  }
-}
+const { w, empty } = accessWorld(mode, seed)
 const sum = (a) => a.reduce((s, n) => s + n, 0)
 const m = {
   humanKm: 0,
@@ -44,7 +25,20 @@ const loc = new Map()
 const travel = [0, 0]
 const huntingDays = new Set()
 for (let y = 1; y <= years; y++) {
+  const winter = { start: 0, end: 0, births: 0, losses: 0, kills: 0, hunted: 0 }
+  const census = () => w.wildlife.slice(0, 2).map((s) => s.initial + s.born - s.lost - s.hunted)
   for (let i = 0; i < 8760; i++) {
+    const d = w.time % 8760
+    if (d === 275 * 24 - 1 || d === 8759) {
+      const sign = d === 8759 ? 1 : -1
+      winter[sign > 0 ? 'end' : 'start'] = sum(census())
+      for (const k of [0, 1]) {
+        winter.births += sign * w.wildlife[k].born
+        winter.losses += sign * w.wildlife[k].lost
+        winter.hunted += sign * w.wildlife[k].hunted
+        winter.kills += sign * w.packs.kills[k]
+      }
+    }
     tick(w)
     const packs = new Set()
     const track = (p, k) => {
@@ -86,7 +80,15 @@ for (let y = 1; y <= years; y++) {
   for (const origin in w.packs.meat) assert.equal(balance(w, origin), 0)
   assert.equal(alive.length, (empty ? 0 : 72) + w.counts.births - w.counts.deaths)
   assert.equal(wolves + b.age + b.early + b.starved + b.orphaned, 8 + w.wildlife[7].born)
+  const [deer, boar] = census()
+  for (const [k, n] of [deer, boar].entries())
+    assert.equal(n, w.animals.filter((a) => !a.dead && a.kind === k).length)
+  assert.equal(winter.start + winter.births - winter.losses - winter.hunted, winter.end)
   const row = {
+    deer,
+    boar,
+    winter,
+    herds: w.herds,
     mode,
     seed,
     y,
