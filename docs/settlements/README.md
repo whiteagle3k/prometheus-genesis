@@ -2,6 +2,38 @@
 
 [Explore the 26-trait run](index.html) · [Compare the six-trait run](../settlements-six/index.html) · [Inheritance model](../inheritance.md) · [Open the simulation](../../Genesis.html)
 
+## Where the six groups ended up
+
+The two runs below used the original work and mortality rules. [Foragers](../foragers/README.md) repeats the longer experiment with deaths at all ages. Each column describes one history from seed 731. A change to inheritance can alter decisions and random draws from the first generation.
+
+| After 5,000 model years | Six traits | 26 traits |
+| --- | ---: | ---: |
+| Residents | 436 | 497 |
+| Peak annual census | 479 | 520 |
+| Births | 43,619 | 46,657 |
+| Deaths | 43,255 | 46,232 |
+| Deepest generation | 209 | 211 |
+| New camps / abandoned camps | 11 / 5 | 7 / 1 |
+| Final occupied camps | 12 | 12 |
+| Individual moves between camps | 4,109 | 4,390 |
+| First census with both founder populations in every living pedigree | 776 | 707 |
+| Mean pedigree contribution from Neanderthal founders | 54.81% | 47.68% |
+| Reached age 15 among births with sufficient follow-up | 91.0% | 90.9% |
+| Reached age 45 among births with sufficient follow-up | 73.0% | 74.5% |
+| Land animal species left | 1 | 1 |
+
+A move can connect several camps. Four years into the 26-trait run, Daam and six others left Lake to found Birch. Erai moved on to Reed, where he and Nona had Shaal, the first child with ancestors from both populations. Each person's camp at birth and subsequent moves remain in the data.
+
+### What changed in the 26 scores?
+
+Of 19,476 individual mutation events, 1,099 still had at least one carrier at the final census. The empathy score rose by 21.29 points, composure rose by 17.88, balance fell by 13.09 and metabolic demand fell by 15.29 on a 100-point scale. These four final means lay outside the pointwise range from 99 repeated transmissions on the same family tree. These are exploratory signals in abstract scores. The test below does not establish natural selection.
+
+The stature score rose 3.67 points, within the comparison range. Mean adult height went from 164.96 to 165.09 cm and mass from 61.95 to 63.12 kg. Age, sex and survival affect those averages. In the lower and upper quarters of the stature score, mean numbers of children were very close (2.011 and 2.008). Children surviving to 16 averaged 1.740 and 1.873 per person respectively. Family structure and local conditions could contribute to that difference.
+
+### Two problems with the reference rules
+
+All 46,641 island births with one full year of follow-up in the 26-trait run survived infancy. The [age model](../calibration.md) addresses this problem. By year 86 only European bison remained among the ten modeled land species. Plants supplied 99.26% of portions delivered over the whole run, while severe hunger occurred on 32.45% of occupied camp-days. Portions are game units. This ecosystem cannot support conclusions about historical diets or hunting pressure.
+
 ## What changes on the island
 
 Each scenario starts with 72 people in six groups. Flint, Pine and Reed are Homo sapiens camps. Cedar, Lake and Heron are Neanderthal camps. Each begins with 12 members, 24 food portions, 32 water units, 8 units of firewood and a lit hearth. The camps occupy both sides of the island near fresh water. The terrain, starting ages, seed 731 and initial resource stocks match across scenarios. These runs predate the new invention rules. The island receives no immigrants and no external supplies.

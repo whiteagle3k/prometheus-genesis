@@ -1,0 +1,1400 @@
+{
+  "rules": "Six traits",
+  "life": {
+    "births": 43619,
+    "age1": {
+      "n": 43612,
+      "survived": 43611,
+      "share": 0.9999770705310465
+    },
+    "age15": {
+      "n": 43487,
+      "survived": 39594,
+      "share": 0.9104789937222618
+    },
+    "age45": {
+      "n": 43227,
+      "survived": 31547,
+      "share": 0.7297985055636523
+    },
+    "mother": 29.098493648282844,
+    "father": 36.139089489544396,
+    "spacing": 6.533815029836988,
+    "intervals": 25751
+  },
+  "cohorts": [
+    {
+      "from": 0,
+      "until": 100,
+      "births": 453,
+      "age1": {
+        "n": 453,
+        "survived": 453,
+        "share": 1
+      },
+      "age15": {
+        "n": 453,
+        "survived": 447,
+        "share": 0.9867549668874173
+      },
+      "age45": {
+        "n": 453,
+        "survived": 349,
+        "share": 0.7704194260485652
+      },
+      "mother": 28.932088545499177,
+      "father": 35.47982585234241,
+      "spacing": 5.644651300236406,
+      "intervals": 282
+    },
+    {
+      "from": 100,
+      "until": 200,
+      "births": 721,
+      "age1": {
+        "n": 721,
+        "survived": 721,
+        "share": 1
+      },
+      "age15": {
+        "n": 721,
+        "survived": 677,
+        "share": 0.9389736477115118
+      },
+      "age45": {
+        "n": 721,
+        "survived": 471,
+        "share": 0.6532593619972261
+      },
+      "mother": 29.068799121590384,
+      "father": 34.704548081368465,
+      "spacing": 6.053448624595468,
+      "intervals": 412
+    },
+    {
+      "from": 200,
+      "until": 300,
+      "births": 793,
+      "age1": {
+        "n": 793,
+        "survived": 793,
+        "share": 1
+      },
+      "age15": {
+        "n": 793,
+        "survived": 769,
+        "share": 0.969735182849937
+      },
+      "age45": {
+        "n": 793,
+        "survived": 552,
+        "share": 0.6960907944514502
+      },
+      "mother": 29.145018915510697,
+      "father": 35.9228667507356,
+      "spacing": 6.256556919642856,
+      "intervals": 448
+    },
+    {
+      "from": 300,
+      "until": 400,
+      "births": 782,
+      "age1": {
+        "n": 782,
+        "survived": 782,
+        "share": 1
+      },
+      "age15": {
+        "n": 782,
+        "survived": 723,
+        "share": 0.9245524296675192
+      },
+      "age45": {
+        "n": 782,
+        "survived": 534,
+        "share": 0.6828644501278772
+      },
+      "mother": 28.784953111679467,
+      "father": 35.200793904518314,
+      "spacing": 6.119450714823179,
+      "intervals": 443
+    },
+    {
+      "from": 400,
+      "until": 500,
+      "births": 860,
+      "age1": {
+        "n": 860,
+        "survived": 860,
+        "share": 1
+      },
+      "age15": {
+        "n": 860,
+        "survived": 770,
+        "share": 0.8953488372093024
+      },
+      "age45": {
+        "n": 860,
+        "survived": 579,
+        "share": 0.6732558139534883
+      },
+      "mother": 29.02168120155041,
+      "father": 36.67027616279073,
+      "spacing": 6.020482456140348,
+      "intervals": 475
+    },
+    {
+      "from": 500,
+      "until": 600,
+      "births": 841,
+      "age1": {
+        "n": 841,
+        "survived": 841,
+        "share": 1
+      },
+      "age15": {
+        "n": 841,
+        "survived": 777,
+        "share": 0.9239001189060642
+      },
+      "age45": {
+        "n": 841,
+        "survived": 552,
+        "share": 0.6563614744351962
+      },
+      "mother": 28.82223543400713,
+      "father": 35.68435394371782,
+      "spacing": 6.495869644153956,
+      "intervals": 459
+    },
+    {
+      "from": 600,
+      "until": 700,
+      "births": 803,
+      "age1": {
+        "n": 803,
+        "survived": 803,
+        "share": 1
+      },
+      "age15": {
+        "n": 803,
+        "survived": 739,
+        "share": 0.9202988792029888
+      },
+      "age45": {
+        "n": 803,
+        "survived": 581,
+        "share": 0.7235367372353674
+      },
+      "mother": 28.945490867579903,
+      "father": 35.85276567040263,
+      "spacing": 6.393918161434977,
+      "intervals": 446
+    },
+    {
+      "from": 700,
+      "until": 800,
+      "births": 799,
+      "age1": {
+        "n": 799,
+        "survived": 799,
+        "share": 1
+      },
+      "age15": {
+        "n": 799,
+        "survived": 739,
+        "share": 0.9249061326658323
+      },
+      "age45": {
+        "n": 799,
+        "survived": 583,
+        "share": 0.7296620775969962
+      },
+      "mother": 29.338939299123915,
+      "father": 36.53626929495203,
+      "spacing": 6.430602477477473,
+      "intervals": 444
+    },
+    {
+      "from": 800,
+      "until": 900,
+      "births": 816,
+      "age1": {
+        "n": 816,
+        "survived": 816,
+        "share": 1
+      },
+      "age15": {
+        "n": 816,
+        "survived": 744,
+        "share": 0.9117647058823529
+      },
+      "age45": {
+        "n": 816,
+        "survived": 550,
+        "share": 0.6740196078431373
+      },
+      "mother": 28.795368668300625,
+      "father": 35.01631433823532,
+      "spacing": 6.235914855072467,
+      "intervals": 460
+    },
+    {
+      "from": 900,
+      "until": 1000,
+      "births": 835,
+      "age1": {
+        "n": 835,
+        "survived": 835,
+        "share": 1
+      },
+      "age15": {
+        "n": 835,
+        "survived": 768,
+        "share": 0.9197604790419162
+      },
+      "age45": {
+        "n": 835,
+        "survived": 597,
+        "share": 0.7149700598802395
+      },
+      "mother": 29.13193612774448,
+      "father": 35.88498003992017,
+      "spacing": 6.587084237165586,
+      "intervals": 461
+    },
+    {
+      "from": 1000,
+      "until": 1100,
+      "births": 829,
+      "age1": {
+        "n": 829,
+        "survived": 829,
+        "share": 1
+      },
+      "age15": {
+        "n": 829,
+        "survived": 772,
+        "share": 0.9312424607961399
+      },
+      "age45": {
+        "n": 829,
+        "survived": 604,
+        "share": 0.7285886610373945
+      },
+      "mother": 29.073808805790108,
+      "father": 35.978312223562526,
+      "spacing": 6.584051724137932,
+      "intervals": 464
+    },
+    {
+      "from": 1100,
+      "until": 1200,
+      "births": 810,
+      "age1": {
+        "n": 810,
+        "survived": 810,
+        "share": 1
+      },
+      "age15": {
+        "n": 810,
+        "survived": 746,
+        "share": 0.9209876543209876
+      },
+      "age45": {
+        "n": 810,
+        "survived": 608,
+        "share": 0.7506172839506173
+      },
+      "mother": 29.214454732510283,
+      "father": 35.87754629629625,
+      "spacing": 6.365978422619046,
+      "intervals": 448
+    },
+    {
+      "from": 1200,
+      "until": 1300,
+      "births": 830,
+      "age1": {
+        "n": 830,
+        "survived": 830,
+        "share": 1
+      },
+      "age15": {
+        "n": 830,
+        "survived": 761,
+        "share": 0.9168674698795181
+      },
+      "age45": {
+        "n": 830,
+        "survived": 615,
+        "share": 0.7409638554216867
+      },
+      "mother": 29.23300702811245,
+      "father": 36.25135542168673,
+      "spacing": 6.414631988676571,
+      "intervals": 471
+    },
+    {
+      "from": 1300,
+      "until": 1400,
+      "births": 863,
+      "age1": {
+        "n": 863,
+        "survived": 863,
+        "share": 1
+      },
+      "age15": {
+        "n": 863,
+        "survived": 789,
+        "share": 0.9142526071842411
+      },
+      "age45": {
+        "n": 863,
+        "survived": 641,
+        "share": 0.7427578215527231
+      },
+      "mother": 29.1584347238316,
+      "father": 36.19831498648122,
+      "spacing": 6.3054253472222195,
+      "intervals": 480
+    },
+    {
+      "from": 1400,
+      "until": 1500,
+      "births": 872,
+      "age1": {
+        "n": 872,
+        "survived": 872,
+        "share": 1
+      },
+      "age15": {
+        "n": 872,
+        "survived": 812,
+        "share": 0.9311926605504587
+      },
+      "age45": {
+        "n": 872,
+        "survived": 652,
+        "share": 0.7477064220183486
+      },
+      "mother": 29.501075114678887,
+      "father": 36.08744266055048,
+      "spacing": 6.3488520408163325,
+      "intervals": 490
+    },
+    {
+      "from": 1500,
+      "until": 1600,
+      "births": 924,
+      "age1": {
+        "n": 924,
+        "survived": 924,
+        "share": 1
+      },
+      "age15": {
+        "n": 924,
+        "survived": 833,
+        "share": 0.9015151515151515
+      },
+      "age45": {
+        "n": 924,
+        "survived": 654,
+        "share": 0.7077922077922078
+      },
+      "mother": 29.02435064935063,
+      "father": 35.87087391774893,
+      "spacing": 6.6308803763440824,
+      "intervals": 496
+    },
+    {
+      "from": 1600,
+      "until": 1700,
+      "births": 889,
+      "age1": {
+        "n": 889,
+        "survived": 889,
+        "share": 1
+      },
+      "age15": {
+        "n": 889,
+        "survived": 798,
+        "share": 0.8976377952755905
+      },
+      "age45": {
+        "n": 889,
+        "survived": 647,
+        "share": 0.7277840269966255
+      },
+      "mother": 29.180516497937752,
+      "father": 35.8750234345707,
+      "spacing": 6.534875922199864,
+      "intervals": 497
+    },
+    {
+      "from": 1700,
+      "until": 1800,
+      "births": 876,
+      "age1": {
+        "n": 876,
+        "survived": 876,
+        "share": 1
+      },
+      "age15": {
+        "n": 876,
+        "survived": 813,
+        "share": 0.928082191780822
+      },
+      "age45": {
+        "n": 876,
+        "survived": 664,
+        "share": 0.7579908675799086
+      },
+      "mother": 29.438237252663622,
+      "father": 36.29140506088283,
+      "spacing": 6.549603174603168,
+      "intervals": 483
+    },
+    {
+      "from": 1800,
+      "until": 1900,
+      "births": 927,
+      "age1": {
+        "n": 927,
+        "survived": 927,
+        "share": 1
+      },
+      "age15": {
+        "n": 927,
+        "survived": 827,
+        "share": 0.8921251348435815
+      },
+      "age45": {
+        "n": 927,
+        "survived": 638,
+        "share": 0.6882416396979504
+      },
+      "mother": 29.000044947860502,
+      "father": 35.580164509169386,
+      "spacing": 6.038395638629287,
+      "intervals": 535
+    },
+    {
+      "from": 1900,
+      "until": 2000,
+      "births": 956,
+      "age1": {
+        "n": 956,
+        "survived": 956,
+        "share": 1
+      },
+      "age15": {
+        "n": 956,
+        "survived": 853,
+        "share": 0.8922594142259415
+      },
+      "age45": {
+        "n": 956,
+        "survived": 663,
+        "share": 0.6935146443514645
+      },
+      "mother": 29.08655857740587,
+      "father": 36.740651150627606,
+      "spacing": 6.292026551503518,
+      "intervals": 521
+    },
+    {
+      "from": 2000,
+      "until": 2100,
+      "births": 876,
+      "age1": {
+        "n": 876,
+        "survived": 876,
+        "share": 1
+      },
+      "age15": {
+        "n": 876,
+        "survived": 789,
+        "share": 0.9006849315068494
+      },
+      "age45": {
+        "n": 876,
+        "survived": 662,
+        "share": 0.7557077625570776
+      },
+      "mother": 29.015601217656016,
+      "father": 36.66999619482497,
+      "spacing": 6.532774390243904,
+      "intervals": 492
+    },
+    {
+      "from": 2100,
+      "until": 2200,
+      "births": 882,
+      "age1": {
+        "n": 882,
+        "survived": 882,
+        "share": 1
+      },
+      "age15": {
+        "n": 882,
+        "survived": 809,
+        "share": 0.9172335600907029
+      },
+      "age45": {
+        "n": 882,
+        "survived": 644,
+        "share": 0.7301587301587301
+      },
+      "mother": 29.136550453514715,
+      "father": 36.187287414966,
+      "spacing": 6.521950171821305,
+      "intervals": 485
+    },
+    {
+      "from": 2200,
+      "until": 2300,
+      "births": 955,
+      "age1": {
+        "n": 955,
+        "survived": 955,
+        "share": 1
+      },
+      "age15": {
+        "n": 955,
+        "survived": 874,
+        "share": 0.9151832460732985
+      },
+      "age45": {
+        "n": 955,
+        "survived": 658,
+        "share": 0.6890052356020943
+      },
+      "mother": 28.977835951134356,
+      "father": 36.374171029668396,
+      "spacing": 6.476090879265089,
+      "intervals": 508
+    },
+    {
+      "from": 2300,
+      "until": 2400,
+      "births": 938,
+      "age1": {
+        "n": 938,
+        "survived": 938,
+        "share": 1
+      },
+      "age15": {
+        "n": 938,
+        "survived": 858,
+        "share": 0.9147121535181236
+      },
+      "age45": {
+        "n": 938,
+        "survived": 674,
+        "share": 0.7185501066098081
+      },
+      "mother": 28.572161513859257,
+      "father": 36.12193496801706,
+      "spacing": 6.3161764705882355,
+      "intervals": 510
+    },
+    {
+      "from": 2400,
+      "until": 2500,
+      "births": 889,
+      "age1": {
+        "n": 889,
+        "survived": 889,
+        "share": 1
+      },
+      "age15": {
+        "n": 889,
+        "survived": 809,
+        "share": 0.9100112485939258
+      },
+      "age45": {
+        "n": 889,
+        "survived": 674,
+        "share": 0.7581552305961755
+      },
+      "mother": 28.960629921259827,
+      "father": 35.94764716910386,
+      "spacing": 6.253938008130074,
+      "intervals": 492
+    },
+    {
+      "from": 2500,
+      "until": 2600,
+      "births": 923,
+      "age1": {
+        "n": 923,
+        "survived": 923,
+        "share": 1
+      },
+      "age15": {
+        "n": 923,
+        "survived": 848,
+        "share": 0.9187432286023836
+      },
+      "age45": {
+        "n": 923,
+        "survived": 651,
+        "share": 0.7053087757313109
+      },
+      "mother": 29.183279162152385,
+      "father": 36.384479956663085,
+      "spacing": 6.360857371794872,
+      "intervals": 520
+    },
+    {
+      "from": 2600,
+      "until": 2700,
+      "births": 901,
+      "age1": {
+        "n": 901,
+        "survived": 901,
+        "share": 1
+      },
+      "age15": {
+        "n": 901,
+        "survived": 833,
+        "share": 0.9245283018867925
+      },
+      "age45": {
+        "n": 901,
+        "survived": 667,
+        "share": 0.7402885682574917
+      },
+      "mother": 28.93997410284866,
+      "father": 36.61600536440989,
+      "spacing": 6.360193920335431,
+      "intervals": 477
+    },
+    {
+      "from": 2700,
+      "until": 2800,
+      "births": 872,
+      "age1": {
+        "n": 872,
+        "survived": 872,
+        "share": 1
+      },
+      "age15": {
+        "n": 872,
+        "survived": 804,
+        "share": 0.9220183486238532
+      },
+      "age45": {
+        "n": 872,
+        "survived": 663,
+        "share": 0.7603211009174312
+      },
+      "mother": 29.147625191131507,
+      "father": 35.87273031345569,
+      "spacing": 6.603002070393373,
+      "intervals": 483
+    },
+    {
+      "from": 2800,
+      "until": 2900,
+      "births": 888,
+      "age1": {
+        "n": 888,
+        "survived": 888,
+        "share": 1
+      },
+      "age15": {
+        "n": 888,
+        "survived": 806,
+        "share": 0.9076576576576577
+      },
+      "age45": {
+        "n": 888,
+        "survived": 654,
+        "share": 0.7364864864864865
+      },
+      "mother": 29.270880255255264,
+      "father": 35.781038851351326,
+      "spacing": 6.6670962199312696,
+      "intervals": 485
+    },
+    {
+      "from": 2900,
+      "until": 3000,
+      "births": 952,
+      "age1": {
+        "n": 952,
+        "survived": 952,
+        "share": 1
+      },
+      "age15": {
+        "n": 952,
+        "survived": 851,
+        "share": 0.8939075630252101
+      },
+      "age45": {
+        "n": 952,
+        "survived": 707,
+        "share": 0.7426470588235294
+      },
+      "mother": 29.472032563025177,
+      "father": 35.564031862745125,
+      "spacing": 6.303740097501526,
+      "intervals": 547
+    },
+    {
+      "from": 3000,
+      "until": 3100,
+      "births": 833,
+      "age1": {
+        "n": 833,
+        "survived": 833,
+        "share": 1
+      },
+      "age15": {
+        "n": 833,
+        "survived": 771,
+        "share": 0.9255702280912365
+      },
+      "age45": {
+        "n": 833,
+        "survived": 660,
+        "share": 0.7923169267707083
+      },
+      "mother": 29.129626850740312,
+      "father": 36.78431372549022,
+      "spacing": 6.1378001412429395,
+      "intervals": 472
+    },
+    {
+      "from": 3100,
+      "until": 3200,
+      "births": 912,
+      "age1": {
+        "n": 912,
+        "survived": 912,
+        "share": 1
+      },
+      "age15": {
+        "n": 912,
+        "survived": 812,
+        "share": 0.8903508771929824
+      },
+      "age45": {
+        "n": 912,
+        "survived": 674,
+        "share": 0.7390350877192983
+      },
+      "mother": 29.169704861111114,
+      "father": 36.5249451754386,
+      "spacing": 6.462194501018322,
+      "intervals": 491
+    },
+    {
+      "from": 3200,
+      "until": 3300,
+      "births": 886,
+      "age1": {
+        "n": 886,
+        "survived": 885,
+        "share": 0.9988713318284425
+      },
+      "age15": {
+        "n": 886,
+        "survived": 811,
+        "share": 0.9153498871331829
+      },
+      "age45": {
+        "n": 886,
+        "survived": 670,
+        "share": 0.7562076749435666
+      },
+      "mother": 29.1923438675696,
+      "father": 36.78520033860046,
+      "spacing": 6.5622852233677,
+      "intervals": 485
+    },
+    {
+      "from": 3300,
+      "until": 3400,
+      "births": 887,
+      "age1": {
+        "n": 887,
+        "survived": 887,
+        "share": 1
+      },
+      "age15": {
+        "n": 887,
+        "survived": 806,
+        "share": 0.9086809470124013
+      },
+      "age45": {
+        "n": 887,
+        "survived": 667,
+        "share": 0.7519729425028185
+      },
+      "mother": 28.853133220593758,
+      "father": 35.5634394964299,
+      "spacing": 6.264338731443993,
+      "intervals": 494
+    },
+    {
+      "from": 3400,
+      "until": 3500,
+      "births": 901,
+      "age1": {
+        "n": 901,
+        "survived": 901,
+        "share": 1
+      },
+      "age15": {
+        "n": 901,
+        "survived": 809,
+        "share": 0.897891231964484
+      },
+      "age45": {
+        "n": 901,
+        "survived": 644,
+        "share": 0.7147613762486127
+      },
+      "mother": 29.03061413244541,
+      "father": 36.992600813910435,
+      "spacing": 6.2607701264138385,
+      "intervals": 501
+    },
+    {
+      "from": 3500,
+      "until": 3600,
+      "births": 947,
+      "age1": {
+        "n": 947,
+        "survived": 947,
+        "share": 1
+      },
+      "age15": {
+        "n": 947,
+        "survived": 839,
+        "share": 0.8859556494192186
+      },
+      "age45": {
+        "n": 947,
+        "survived": 684,
+        "share": 0.7222808870116156
+      },
+      "mother": 29.051324357620548,
+      "father": 35.76654347060891,
+      "spacing": 6.600298194713093,
+      "intervals": 517
+    },
+    {
+      "from": 3600,
+      "until": 3700,
+      "births": 887,
+      "age1": {
+        "n": 887,
+        "survived": 887,
+        "share": 1
+      },
+      "age15": {
+        "n": 887,
+        "survived": 801,
+        "share": 0.90304396843292
+      },
+      "age45": {
+        "n": 887,
+        "survived": 661,
+        "share": 0.7452085682074409
+      },
+      "mother": 29.330538331454306,
+      "father": 35.842164599774534,
+      "spacing": 6.665946815718161,
+      "intervals": 492
+    },
+    {
+      "from": 3700,
+      "until": 3800,
+      "births": 940,
+      "age1": {
+        "n": 940,
+        "survived": 940,
+        "share": 1
+      },
+      "age15": {
+        "n": 940,
+        "survived": 840,
+        "share": 0.8936170212765957
+      },
+      "age45": {
+        "n": 940,
+        "survived": 672,
+        "share": 0.7148936170212766
+      },
+      "mother": 29.0591312056738,
+      "father": 36.25558510638295,
+      "spacing": 6.418675173282927,
+      "intervals": 529
+    },
+    {
+      "from": 3800,
+      "until": 3900,
+      "births": 938,
+      "age1": {
+        "n": 938,
+        "survived": 938,
+        "share": 1
+      },
+      "age15": {
+        "n": 938,
+        "survived": 842,
+        "share": 0.8976545842217484
+      },
+      "age45": {
+        "n": 938,
+        "survived": 671,
+        "share": 0.7153518123667377
+      },
+      "mother": 29.18858830845775,
+      "father": 36.82065120824453,
+      "spacing": 6.6815068493150624,
+      "intervals": 511
+    },
+    {
+      "from": 3900,
+      "until": 4000,
+      "births": 915,
+      "age1": {
+        "n": 915,
+        "survived": 915,
+        "share": 1
+      },
+      "age15": {
+        "n": 915,
+        "survived": 824,
+        "share": 0.9005464480874317
+      },
+      "age45": {
+        "n": 915,
+        "survived": 690,
+        "share": 0.7540983606557377
+      },
+      "mother": 28.72042349726776,
+      "father": 35.92893897996362,
+      "spacing": 6.55365913555992,
+      "intervals": 509
+    },
+    {
+      "from": 4000,
+      "until": 4100,
+      "births": 869,
+      "age1": {
+        "n": 869,
+        "survived": 869,
+        "share": 1
+      },
+      "age15": {
+        "n": 869,
+        "survived": 803,
+        "share": 0.9240506329113924
+      },
+      "age45": {
+        "n": 869,
+        "survived": 668,
+        "share": 0.7686996547756041
+      },
+      "mother": 28.952771384733374,
+      "father": 36.302119294207905,
+      "spacing": 6.777363184079596,
+      "intervals": 469
+    },
+    {
+      "from": 4100,
+      "until": 4200,
+      "births": 928,
+      "age1": {
+        "n": 928,
+        "survived": 928,
+        "share": 1
+      },
+      "age15": {
+        "n": 928,
+        "survived": 843,
+        "share": 0.9084051724137931
+      },
+      "age45": {
+        "n": 928,
+        "survived": 687,
+        "share": 0.740301724137931
+      },
+      "mother": 28.790364583333336,
+      "father": 36.52058638649426,
+      "spacing": 6.505147535667962,
+      "intervals": 514
+    },
+    {
+      "from": 4200,
+      "until": 4300,
+      "births": 936,
+      "age1": {
+        "n": 936,
+        "survived": 936,
+        "share": 1
+      },
+      "age15": {
+        "n": 936,
+        "survived": 840,
+        "share": 0.8974358974358975
+      },
+      "age45": {
+        "n": 936,
+        "survived": 700,
+        "share": 0.7478632478632479
+      },
+      "mother": 29.15622774216525,
+      "father": 36.18812321937316,
+      "spacing": 6.372794117647056,
+      "intervals": 510
+    },
+    {
+      "from": 4300,
+      "until": 4400,
+      "births": 870,
+      "age1": {
+        "n": 870,
+        "survived": 870,
+        "share": 1
+      },
+      "age15": {
+        "n": 870,
+        "survived": 780,
+        "share": 0.896551724137931
+      },
+      "age45": {
+        "n": 870,
+        "survived": 682,
+        "share": 0.7839080459770115
+      },
+      "mother": 29.397796934865855,
+      "father": 36.50524425287356,
+      "spacing": 6.522836538461531,
+      "intervals": 468
+    },
+    {
+      "from": 4400,
+      "until": 4500,
+      "births": 924,
+      "age1": {
+        "n": 924,
+        "survived": 924,
+        "share": 1
+      },
+      "age15": {
+        "n": 924,
+        "survived": 805,
+        "share": 0.8712121212121212
+      },
+      "age45": {
+        "n": 924,
+        "survived": 647,
+        "share": 0.7002164502164502
+      },
+      "mother": 29.153025793650798,
+      "father": 36.709708694083716,
+      "spacing": 6.451139387890886,
+      "intervals": 501
+    },
+    {
+      "from": 4500,
+      "until": 4600,
+      "births": 885,
+      "age1": {
+        "n": 885,
+        "survived": 885,
+        "share": 1
+      },
+      "age15": {
+        "n": 885,
+        "survived": 808,
+        "share": 0.9129943502824859
+      },
+      "age45": {
+        "n": 885,
+        "survived": 674,
+        "share": 0.7615819209039548
+      },
+      "mother": 29.131120527306937,
+      "father": 36.555484934086614,
+      "spacing": 6.450493762993766,
+      "intervals": 481
+    },
+    {
+      "from": 4600,
+      "until": 4700,
+      "births": 901,
+      "age1": {
+        "n": 901,
+        "survived": 901,
+        "share": 1
+      },
+      "age15": {
+        "n": 901,
+        "survived": 813,
+        "share": 0.902330743618202
+      },
+      "age45": {
+        "n": 901,
+        "survived": 682,
+        "share": 0.7569367369589345
+      },
+      "mother": 29.127242878283404,
+      "father": 36.45817147613766,
+      "spacing": 6.492505081300811,
+      "intervals": 492
+    },
+    {
+      "from": 4700,
+      "until": 4800,
+      "births": 889,
+      "age1": {
+        "n": 889,
+        "survived": 889,
+        "share": 1
+      },
+      "age15": {
+        "n": 889,
+        "survived": 793,
+        "share": 0.8920134983127109
+      },
+      "age45": {
+        "n": 889,
+        "survived": 679,
+        "share": 0.7637795275590551
+      },
+      "mother": 29.258225534308234,
+      "father": 36.23279902512187,
+      "spacing": 6.360150244584202,
+      "intervals": 477
+    },
+    {
+      "from": 4800,
+      "until": 4900,
+      "births": 915,
+      "age1": {
+        "n": 915,
+        "survived": 915,
+        "share": 1
+      },
+      "age15": {
+        "n": 915,
+        "survived": 831,
+        "share": 0.9081967213114754
+      },
+      "age45": {
+        "n": 915,
+        "survived": 678,
+        "share": 0.740983606557377
+      },
+      "mother": 29.205054644808786,
+      "father": 35.88672586520946,
+      "spacing": 6.31598589238845,
+      "intervals": 508
+    },
+    {
+      "from": 4900,
+      "until": 5000,
+      "births": 901,
+      "age1": {
+        "n": 894,
+        "survived": 894,
+        "share": 1
+      },
+      "age15": {
+        "n": 769,
+        "survived": 685,
+        "share": 0.8907672301690507
+      },
+      "age45": {
+        "n": 509,
+        "survived": 369,
+        "share": 0.724950884086444
+      },
+      "mother": 29.37095357010726,
+      "father": 36.23016093229746,
+      "spacing": 6.5196127946127955,
+      "intervals": 495
+    }
+  ],
+  "traits": 6,
+  "mutationRate": null,
+  "cohortYears": 4925,
+  "comparisons": [
+    [
+      "Muscle strength",
+      10586,
+      2.0205,
+      2.02957,
+      1.86104,
+      1.843,
+      0
+    ],
+    [
+      "Learning",
+      10586,
+      1.99858,
+      2.00727,
+      1.86133,
+      1.78358,
+      0
+    ],
+    [
+      "Dexterity",
+      10586,
+      2.0204,
+      2.017,
+      1.84328,
+      1.85556,
+      0
+    ],
+    [
+      "Curiosity",
+      10586,
+      2.05781,
+      1.97941,
+      1.86633,
+      1.77725,
+      0
+    ],
+    [
+      "Empathy",
+      10586,
+      1.9471,
+      2.03646,
+      1.78113,
+      1.84073,
+      0
+    ],
+    [
+      "Disease resistance",
+      10586,
+      2.00463,
+      2.00708,
+      1.85651,
+      1.79397,
+      0
+    ]
+  ],
+  "seed": 731,
+  "years": 5000,
+  "ticks": 5760000,
+  "firstMixed": {
+    "id": 99,
+    "at": 7536,
+    "camp": 8,
+    "parents": [
+      59,
+      70
+    ]
+  },
+  "firstMove": {
+    "at": 2880,
+    "kind": "founding",
+    "from": 5,
+    "to": 6,
+    "ids": [
+      70,
+      71,
+      66,
+      68,
+      64,
+      74
+    ]
+  },
+  "deaths": {
+    "Old age": 23458,
+    "Brown bear attack": 10,
+    "Hunger": 13936,
+    "Clash": 3803,
+    "Thirst": 1374,
+    "Injury or exposure": 144,
+    "Fever": 530
+  },
+  "peak": {
+    "year": 2961,
+    "population": 479
+  },
+  "firstAllMixed": 776,
+  "firstAbsence": {
+    "Red deer": 3,
+    "Wild boar": 7,
+    "Mountain hare": 9,
+    "European bison": null,
+    "Alpine ibex": 8,
+    "Moose": 8,
+    "Red fox": 153,
+    "Gray wolf": 9,
+    "Brown bear": 42,
+    "Straight-tusked elephant": 55
+  },
+  "stores": {
+    "monitored": 2876458,
+    "leanDays": 1614376,
+    "hungryDays": 925065,
+    "shortages": 1015882,
+    "fruit": 77066083,
+    "meat": 223723,
+    "fish": 304565,
+    "attacks": 93,
+    "pursuits": 99
+  },
+  "final": {
+    "year": 5000,
+    "alive": 436,
+    "occupied": 12,
+    "new_camps": 11,
+    "abandoned": 5,
+    "solo_moves": 4109,
+    "mixed_pedigrees": 436,
+    "mean_neanderthal_share": 0.5480509,
+    "births": 43619,
+    "deaths": 43255,
+    "meetings": 29195471,
+    "aid": 212748,
+    "attacks_between": 224471,
+    "attacks_within": 55049,
+    "raids": 1884,
+    "hunts": 6563,
+    "illness": 199468,
+    "deepest_generation": 209,
+    "Flint_share": 0.1484878,
+    "Cedar_share": 0.1891563,
+    "Lake_share": 0.2367427,
+    "Pine_share": 0.0982073,
+    "Reed_share": 0.2052539,
+    "Heron_share": 0.122152,
+    "Red deer": 0,
+    "Wild boar": 0,
+    "Mountain hare": 0,
+    "European bison": 37,
+    "Alpine ibex": 0,
+    "Moose": 0,
+    "Red fox": 0,
+    "Gray wolf": 0,
+    "Brown bear": 0,
+    "Straight-tusked elephant": 0,
+    "mutations": null,
+    "adult_height_cm": null,
+    "adult_mass_kg": null,
+    "strength_mean": 0.5609574,
+    "learn_mean": 0.5834268,
+    "dexterity_mean": 0.5033064,
+    "curious_mean": 0.3484845,
+    "empathy_mean": 0.8240411,
+    "immune_mean": 0.6555571,
+    "strength_sd": 0.1936571,
+    "learn_sd": 0.1201242,
+    "dexterity_sd": 0.1508046,
+    "curious_sd": 0.1357526,
+    "empathy_sd": 0.106333,
+    "immune_sd": 0.1529437
+  }
+}

@@ -82,7 +82,7 @@ thead{position:sticky;top:0;background:#152b34}
 <p class="muted" id="compare"></p>
 <div id="traits"></div>
 </section>
-<footer><div class="links"><a href="annual.csv">Annual census</a><a href="moves.csv">Movements</a><a href="lineage.csv">Pedigrees</a><a href="camps.csv">Camps</a><a href="traits.csv">Trait comparisons</a><a id="mutations" href="mutations.csv">Mutation log</a><a href="summary.json">Run summary</a></div>
+<footer><div class="links"><a href="annual.csv">Annual census</a><a href="moves.csv">Movements</a><a href="lineage.csv">Pedigrees</a><a href="camps.csv">Camps</a><a href="traits.csv">Trait comparisons</a><a id="mutations" hidden>Mutation log</a><a href="summary.json">Run summary</a></div>
 <p>Year 0 is the initial state. Each later observation covers one more 48-day model year. A mixed pedigree includes ancestors from both populations at any depth. Origin labels refer to the first residents. A single scenario gives no historical odds of survival.</p></footer>
 <script>
 const {rows,camps,summary,map,year,species,ancestry}=/*DATA*/null
@@ -97,7 +97,7 @@ let selected=null, tick=end
 $('intro').textContent=summary.rules+' · 72 people in six camps · '+num(end)+' years · Seed '+summary.seed+' · '+summary.traits+' traits · No immigration or restocking'
 $('limits').innerHTML='<span>Start</span><span>'+num(end)+' years</span>'
 slider.max=end
-$('mutations').hidden=!summary.mutationRate
+if(summary.mutationRate)Object.assign($('mutations'),{href:'mutations.csv',hidden:false})
 if(summary.mutationRate)$('heredity').before(Object.assign(document.createElement('a'),{href:'drift.html',textContent:'Could chance explain these changes? →'}))
 $('heredity').textContent=summary.traits===6?'Baseline model. Each child inherits the parental mean plus a random change of up to 12 points per trait.':'Each trait averages four inherited pairs. Each copied value has an experimental '+(summary.mutationRate*100)+'% chance of mutation. Select any trait to chart its mean across the living population.'
 $('compare').textContent='The first two columns follow the selected year. Lifetime outcomes use the entire run for people born in the first '+summary.cohortYears+' years. Low and high refer to the bottom and top quarters within each sex and 25-year birth cohort. A difference can also reflect shared environments, chance or correlated traits.'

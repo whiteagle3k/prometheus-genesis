@@ -372,6 +372,6 @@ const data = {
 const template = read(new URL('./settlements.html', import.meta.url), 'utf8')
 save(
   'index.html',
-  template.replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('<', '\\u003c')),
+  template.trimEnd().replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('<', '\\u003c')),
 )
 console.log('Verified', annual.length, 'annual observations and', w.people.length, 'people')

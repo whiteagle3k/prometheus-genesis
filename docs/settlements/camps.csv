@@ -1,0 +1,14 @@
+id,name,color,parent,founded,closed,x,z
+0,Flint,#ffad61,,8,,-51,11
+1,Cedar,#64e5d6,,8,,60,5
+2,Lake,#78bdff,,8,,-17,-9
+3,Pine,#ffd06b,,8,,26,-9
+4,Reed,#ff9477,,8,,-11,37
+5,Heron,#a6dfaa,,8,,26,38
+6,Birch,#cdacff,2,4608,,-34,27
+7,Ember,#f2a0cf,4,5040,,-13,62
+8,Alder,#e4df99,5,6048,,20,57
+9,Moss,#8cdce9,0,14976,,-42,-10
+10,Otter,#ffad61,6,38880,61248,-61,42
+11,Ash,#64e5d6,9,57168,,-64,-19
+12,Raven,#78bdff,6,61344,,-61,42

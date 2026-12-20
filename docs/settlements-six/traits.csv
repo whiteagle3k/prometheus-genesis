@@ -1,0 +1,7 @@
+trait,people_per_quartile,children_lower,children_upper,reached_16_lower,reached_16_upper,new_mutations
+Muscle strength,10586,2.0205,2.02957,1.86104,1.843,0
+Learning,10586,1.99858,2.00727,1.86133,1.78358,0
+Dexterity,10586,2.0204,2.017,1.84328,1.85556,0
+Curiosity,10586,2.05781,1.97941,1.86633,1.77725,0
+Empathy,10586,1.9471,2.03646,1.78113,1.84073,0
+Disease resistance,10586,2.00463,2.00708,1.85651,1.79397,0
