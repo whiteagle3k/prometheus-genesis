@@ -1,3 +1,4 @@
+import { packDay, survey, startDispersal, relocate, recruitment, returnScout } from './dynamics.js'
 import { regroup, followBand } from './herds.js'
 import { recordWalk, wolfStride } from './access.js'
 import {
@@ -535,6 +536,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   const herd = new Map(w.animals.map((a) => [a.uid, a]))
   if(w.links?.wolves){
     const pack=w.animals.filter(a=>a.kind===WOLF&&!a.dead)
+    if(w.dynamics && day){
+      survey(w)
+      packDay(w,pack,herd)
+    }
     if(w.access)recordWalk(w,pack)
     for(const a of pack) metabolicHour(w,a,herd.get(a.parents[0]),pack)
   }
@@ -624,6 +629,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     if (a.pregnancy && w.time >= a.pregnancy.due) {
       const litter = a.deliver(w)
+      if(w.dynamics && a.kind<2 && litter.length)recruitment(w,a)
       if (w.packs && a.kind === WOLF) {
         w.packs.litters++
         for (const pup of litter) pup.pack = a.pack
@@ -670,6 +676,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     if (w.packs && a.kind === WOLF) {
       if (travel(w, a, herd) || pairWolves(w, a, herd)) continue
+      if(w.dynamics && returnScout(w,a,wolfStride(w,a)))continue
       const party = parties?.get(a.uid)
       if (party) huntTogether(w, a, party, near, Carcass, people, herd)
       continue
@@ -688,6 +695,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         a.conceive(w, mate)
       }
       a.mate = null
+    }
+    if(w.dynamics && a.kind<2){
+      if(day)startDispersal(w,a)
+      if(relocate(w,a,patches))continue
     }
     if (a.range && migrate(w, a, patches, herd)) continue
     // Stagger visits to nearby water. Calves follow their mothers above.

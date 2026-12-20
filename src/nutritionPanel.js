@@ -1,3 +1,4 @@
+import { patrolRadius } from './dynamics.js'
 import { fieldRates } from './access.js'
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
@@ -126,6 +127,9 @@ export function territories(w, { btn, sub, para }) {
           '" r="14"/>'
     }
     if (!group.length) continue
+    if (w.dynamics && r.area)
+      shapes += '<circle fill="none" stroke="'+color+'" opacity=".65" stroke-dasharray="4 3" cx="'+
+        Number(r.center.x)+'" cy="'+Number(r.center.z)+'" r="'+patrolRadius(w,r,true)+'"/>'
     shapes +=
       '<circle stroke="' +
       color +
@@ -145,13 +149,14 @@ export function territories(w, { btn, sub, para }) {
         '" r="2.4"/>'
     const subject = group.find((a) => a.adult(w.time)) ?? group[0]
     const title = tr('Pack') + ' ' + (+id + 1) + ' · ' + group.length
+    const area = w.dynamics && r.area ? ' · '+Math.round(r.area)+' km²' : ''
     buttons +=
       '<button class="wide" data-a="animal:' +
       subject.uid +
       '" style="color:' +
       color +
       '">' +
-      title +
+      title + area +
       ' ↗</button>'
   }
   return (
@@ -163,6 +168,13 @@ export function territories(w, { btn, sub, para }) {
     '</svg>' +
     para(tr('Triangles mark camps. Dots show wolves. Fading patches show scent left over four days.')) +
     (w.region ? para(tr('Rings show food caches. Dashed lines link recent camp locations.')) : '') +
+    (w.dynamics && wolves.length
+      ? para(tr('Dashed circles show search areas. Actual paths follow the terrain.')) +
+        btn('watchWild:scout', tr('Follow a lone hunter'), tr('Follow a lone hunter'), 'wide')
+      : '') +
+    (w.dynamics && w.animals.some(a => a.kind < 2 && !a.dead)
+      ? btn('watchWild:disperse', tr('Follow a young disperser'), tr('Follow a young disperser'), 'wide')
+      : '') +
     (w.herds && wolves.length
       ? btn('watchWild:alarm', tr('Follow a herd alarm'), tr('Follow a herd alarm'), 'wide')
       : '') +
@@ -280,7 +292,22 @@ function accessPanel(w, sub) {
     row(tr('Successful attacks · hunters'), percent(rates.huntSuccess)) +
     row(tr('Patch revisits'), number(w.access.patchVisits)) +
     row(tr('Empty or replaced patches'), percent(rates.patchMiss)) +
+    (w.dynamics ? dynamicsPanel(w, sub) : '') +
     (w.herds ? herdPanel(w.herds, sub) : '')
+}
+
+function dynamicsPanel(w, sub) {
+  const events = w.dynamics.events
+  const total = a => a.reduce((s,n)=>s+n,0)
+  const boar = a => total(a) ? (100*a[1]/total(a)).toFixed(1)+'%' : '—'
+  return sub(tr('Wolf territories and prey')) +
+    row(tr('Solo hunting trips'), number(events.scouts)) +
+    row(tr('Returns to the pack'), number(events.rejoined)) +
+    row(tr('Pack mergers'), number(events.mergers)) +
+    row(tr('Boar in wolf diet · May–Sep'), boar(w.wolfDiet[0])) +
+    row(tr('Boar in wolf diet · Oct–Apr'), boar(w.wolfDiet[1])) +
+    row(tr('Deer and boar resettled'), number(total(events.relocated))) +
+    row(tr('First births after return'), number(total(events.recruited)))
 }
 
 function herdPanel(h, sub) {

@@ -264,7 +264,7 @@ try {
   await page.locator('.state.finished, .state.failed').waitFor({ timeout: 180000 })
   assert.equal(await page.locator('.state.finished').count(), 1)
   await shot('results')
-  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols','cachedKcal','campMoves','sharedAlarms','pastureReturns']) {
+  for (const k of ['lessons','techniques','known','signalUsers','storedKcal','spentKcal','wolves','patrols','cachedKcal','campMoves','sharedAlarms','pastureReturns','scouts','reunions','resettled']) {
     await page.selectOption('#censusMetric', k)
     assert.equal(await page.inputValue('#censusMetric'),k)
     assert.equal(await page.locator('.chart polyline').count(),2)

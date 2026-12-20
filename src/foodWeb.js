@@ -1,3 +1,4 @@
+import { dietWeight, hareReach, huntingKey } from './dynamics.js'
 import { migrationSeason, rememberPasture, selectivity } from './herds.js'
 import { edibleKg, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
@@ -132,8 +133,8 @@ export function alertPrey(w, herd, people) {
   }
   for (const p of people) if (p.action === 'hunt' && p.hunting) warn(p.hunting, p)
   for (const wolf of w.animals)
-    if (wolf.kind === 7 && w.packs.targets[wolf.pack]) {
-      const id=w.packs.targets[wolf.pack]
+    if (wolf.kind === 7 && w.packs.targets[huntingKey(wolf)]) {
+      const id=w.packs.targets[huntingKey(wolf)]
       if(!w.herds || herd.get(id)?.kind>=2) warn(id, wolf)
     }
 }
@@ -216,13 +217,13 @@ export function quarry(w, leader, number) {
     if (d >= 13) continue
     // A group cannot cover its daily needs by repeatedly pursuing hares.
     // Take small prey opportunistically rather than abandoning a search route.
-    if (w.links?.wolves && a.kind===2 && d>2.5) continue
+    if (w.links?.wolves && a.kind===2 && d>hareReach(w,leader)) continue
     const food = Math.min(yieldOf(w, a), (w.links?.wolves ? 12 : 6) * number)
     const risk = a.kind === 5 && number < 2 ? 3 : 1
     if(w.herds&&!clearPath(leader,a))continue
     // Diminishing benefit of a large carcass when a pack may lose the surplus.
     const reward = w.herds && w.links.mode!=='neutral' && a.kind<2 ? Math.sqrt(food*12*number) : food
-    const value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a)
+    const value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a) * dietWeight(w,a.kind)
     if (value > score && (w.herds || clearPath(leader, a))) {
       score = value
       best = a

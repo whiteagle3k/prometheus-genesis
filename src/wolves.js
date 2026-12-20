@@ -1,3 +1,4 @@
+import { huntingKey, partyGroups, observeSearch } from './dynamics.js'
 import { ageBin, alarm, terrain, terrainRisk, vulnerability } from './herds.js'
 import { revisit, strikeChance, wolfStride } from './access.js'
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
@@ -53,6 +54,10 @@ export function claim(w, origin, animal, hunters = []) {
 export function takeMeat(w, carcass, n, consumer) {
   const taken = carcass.take(n)
   if (w.packs && carcass.origin) w.packs.meat[carcass.origin][consumer] += taken
+  if (consumer === 'wolf' && w.wolfDiet && taken) {
+    const m = month(w.time,w)
+    w.wolfDiet[m>=5 && m<=9 ? 0 : 1][carcass.kind] += taken
+  }
   return taken
 }
 
@@ -309,7 +314,8 @@ export function pairWolves(w, a, herd) {
 export function huntingParties(w, herd) {
   const adults = w.animals.filter((a) => a.kind === WOLF && !a.dead && !a.dependent(w.time))
   const parties = new Map()
-  for (const group of families(adults).values()) {
+  const groups=w.dynamics?partyGroups(w,adults):families(adults)
+  for (const group of groups.values()) {
     let leader
     for (const a of group) {
       if (a.partner && !herd.has(a.partner)) {
@@ -333,12 +339,13 @@ export function huntingParties(w, herd) {
 
 // A target can remain in the hourly ledger after a failed rush.
 export function chased(w, wolf) {
-  const id = w.packs.targets[wolf.pack]
+  const id = w.packs.targets[huntingKey(wolf)]
   return id && w.animals.find((a) => a.uid === id && !a.dead && !(a.evade > w.time))
 }
 
 export function huntTogether(w, a, party, near, Carcass, people, herd) {
   const { leader, group } = party
+  const key=huntingKey(a)
   if (!leader || leader.dead || leader.pack !== a.pack) return
   if (a !== leader) {
     if (dist(a, leader) > 2.6) move(a, leader, w.access?.packs ? wolfStride(w,a)*1.25 : a.pace * 1.55)
@@ -378,7 +385,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
         )
       return
     }
-    if ((w.packs.rest?.[a.pack] ?? 0) > w.time) {
+    if ((w.packs.rest?.[key] ?? 0) > w.time) {
       if(spatial)w.access.resting++
       return
     }
@@ -396,7 +403,8 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     (w.foodWeb
       ? quarry(w, a, nearby.length)
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
-  if (prey) w.packs.targets[a.pack] = prey.uid
+  if(hungry)observeSearch(w,a,prey)
+  if (prey) w.packs.targets[key] = prey.uid
   if(spatial)w.access[prey?'pursuits':'search']++
   if(prey && w.herds && alarm(w,prey,a,herd)) {
     move(a,prey,stride)
@@ -409,7 +417,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   const hunters = present.filter((b) => w.time - b.born >= yearHours(w)).length
   w.packs.attempts++
   w.packs.rest ??= {}
-  w.packs.rest[a.pack] = w.time + (spatial ? 2 : 4)
+  w.packs.rest[key] = w.time + (spatial ? 2 : 4)
   const chance = spatial ? strikeChance(hunters) : 0.205 + 0.064 * clamp(hunters - 1, 0, 3)
   const site=w.herds && prey.kind<2 ? terrain(w,prey) : null
   const probability=site===null ? chance : clamp(chance*vulnerability(w,prey)*terrainRisk[site])
@@ -422,7 +430,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   }
   if (w.foodWeb) {
     w.foodWeb.outcomes ??= {}
-    w.foodWeb.outcomes[a.pack] = { at: w.time, kind: prey.kind, caught: !miss }
+    w.foodWeb.outcomes[key] = { at: w.time, kind: prey.kind, caught: !miss }
   }
   if (miss) {
     prey.evade = w.time + DAY

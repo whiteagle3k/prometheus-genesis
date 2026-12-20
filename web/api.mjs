@@ -69,7 +69,7 @@ function validate(data) {
       innovation,
       yearDays:365,
       nutrition: data.nutrition !== false,
-      ...(data.nutrition === false ? {} : { calibration: 'combined', cycle:'full', adaptation:'regional', connections:'herds' }),
+      ...(data.nutrition === false ? {} : { calibration: 'combined', cycle:'full', adaptation:'regional', connections:'wildlands' }),
       camps: camps.map(({ kind, size }) => ({ kind, size })),
     },
   }

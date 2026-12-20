@@ -116,6 +116,7 @@ async function datasets() {
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
  <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
  <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
+ <a class="btn" href="/docs/wildlands/index.html">Wolf territories and prey</a>
  <a class="btn" href="/docs/herds/index.html">Herds and wolves</a>
  <a class="btn" href="/docs/access/index.html">Foraging routes</a>
  <a class="btn" href="/docs/networks/index.html">Connected camps</a>
@@ -242,6 +243,9 @@ const metrics = {
   storedKcal: 'Stored food (kcal)',
   cachedKcal: 'Food in caches (kcal)',
   crossBirths: 'Parents born in different camps',
+  scouts: 'Solo hunting trips',
+  reunions: 'Returns to the pack',
+  resettled: 'Deer and boar resettled',
   sharedAlarms: 'Warnings from neighbours',
   pastureReturns: 'Returns to pastures',
   wolfKm: 'Wolf travel (km)',

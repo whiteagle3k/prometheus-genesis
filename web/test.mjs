@@ -215,6 +215,14 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
     const seasons = await http('/view/demo?launch=seasons')
     assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
+    const wildPage = await http('/docs/wildlands/index.html')
+    assert.ok(wildPage.data.includes('Wolf territories and prey'))
+    assert.ok(wildPage.data.includes('href="/view/demo"'))
+    assert.equal((await http('/docs/wildlands/census.ndjson')).data.trim().split('\n').length,528)
+    assert.equal((await http('/docs/wildlands/island.json')).data.frames.length,61)
+    const wildSave = await http('/docs/wildlands/year25.json')
+    assert.equal(wildSave.data.time,25*8760+8)
+    assert.equal(wildSave.data.links.mode,'wildlands')
     const herdPage = await http('/docs/herds/index.html')
     assert.ok(herdPage.data.includes('Herds and wolves'))
     assert.ok(herdPage.data.includes('href="/view/demo"'))
@@ -309,20 +317,24 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal((await http(path, null, shared.cookie)).data.state, 'paused')
     await http(path + '/resume', {}, one.cookie)
     let game
-    for (let i = 0; i < 900; i++) {
-      await wait(100)
-      game = (await http(path, null, one.cookie)).data
-      if (game.state === 'finished') break
+    // Stay below the normal request limit while the two worlds run.
+    for (let i = 0; i < 360; i++) {
+      await wait(1000)
+      const poll = await http(path, null, one.cookie)
+      assert.equal(poll.status, 200, poll.data.error)
+      game = poll.data
+      if (game.state !== 'running') break
     }
     assert.equal(game.state, 'finished')
     assert.equal(game.config.nutrition, true)
     assert.equal(game.config.calibration, 'combined')
     assert.equal(game.config.cycle,'full')
     assert.equal(game.config.adaptation,'regional')
-    assert.equal(game.config.connections,'herds')
+    assert.equal(game.config.connections,'wildlands')
     assert.ok(game.series.at(-1).every(l=>l.crossBirths>=0 && l.visits>=0 && l.wolfHunger>=0 && l.wolfKm>=0 && l.revisits>=l.misses))
     assert.ok(game.series.at(-1).every(l=>l.cachedKcal>=0 && l.campMoves>=0))
     for (const lane of game.series.at(-1)) {
+      assert.ok(lane.scouts>0 && lane.reunions<=lane.scouts && lane.resettled>=0)
       assert.ok(lane.plantKcal > 0 && lane.spentKcal > 0 && lane.patrols > 0)
       assert.ok(Number.isInteger(lane.storedKcal) && lane.food === undefined)
     }
@@ -345,7 +357,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

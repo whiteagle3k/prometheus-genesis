@@ -39,6 +39,10 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.dynamics ? {
+      scouts:w.dynamics.events.scouts, reunions:w.dynamics.events.rejoined,
+      resettled:w.dynamics.events.relocated.reduce((s,n)=>s+n,0),
+    } : {}),
     ...(w.herds ? {sharedAlarms:w.herds.shared, pastureReturns:w.herds.revisits} : {}),
     ...(w.access ? {wolfKm:Math.round(w.access.pathKm), revisits:w.access.patchVisits, misses:w.access.misses} : {}),
     ...(w.links?{crossBirths:w.links.crossBirths,visits:w.links.trips,wolfHunger:w.links.wolves.starved}:{}),

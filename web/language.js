@@ -144,6 +144,10 @@ Compare field studies and island diets|Сопоставить полевые д�
 Wolf travel (km)|Путь волков (км)|狼群行程（公里）|늑대 이동 거리(km)
 Patch revisits|Возвраты к местам сбора|重新到访采集点|채집지 재방문
 Empty or replaced patches|Истощённые или сменившиеся участки|耗尽或更替的采集点|고갈되거나 바뀐 채집지
+Wolf territories and prey|Волчьи угодья и добыча|狼群领地与猎物|늑대의 영역과 먹이
+Solo hunting trips|Одиночные выходы на охоту|独自狩猎次数|단독 사냥 횟수
+Returns to the pack|Возвращения в стаю|归队次数|무리 복귀 횟수
+Deer and boar resettled|Олени и кабаны на новом месте|迁居的鹿和野猪|새 터에 정착한 사슴과 멧돼지
 Herds and wolves|Стада и волки|兽群与狼|초식 동물 무리와 늑대
 Warnings from neighbours|Тревога от соседей|同伴预警|동료의 경고
 Returns to pastures|Возвраты на пастбища|重返牧场|방목지 재방문

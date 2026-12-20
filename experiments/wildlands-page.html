@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wolf territories and prey · EvoSim</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1180px;
+        padding: 24px clamp(12px, 4vw, 48px) 60px;
+        background: #f4f3eb;
+        color: #153a37;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      nav,
+      footer,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      nav {
+        border-bottom: 1px solid #bec9bd;
+        padding-bottom: 15px;
+      }
+      a {
+        color: #07665a;
+        text-underline-offset: 4px;
+      }
+      small,
+      nav b {
+        font: bold 12px monospace;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(38px, 6.3vw, 74px) / 1.07 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+        margin: 28px 0 12px;
+      }
+      h2 {
+        font-size: clamp(28px, 3vw, 37px);
+        margin-top: 8px;
+      }
+      header p {
+        max-width: 780px;
+        font-size: 18px;
+        margin-top: 8px;
+      }
+      p {
+        margin: 12px 0;
+      }
+      section {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 16px;
+        margin: 20px auto;
+      }
+      article {
+        min-width: 0;
+        background: #fffefa;
+        border: 1px solid #d5dad0;
+        padding: clamp(14px, 2.1vw, 26px);
+        border-radius: 16px;
+      }
+      .map {
+        background: #123735;
+        color: white;
+        border: 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        margin: auto;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 14px;
+        font-size: 14px;
+      }
+      .legend b {
+        font-size: 18px;
+      }
+      select,
+      button {
+        background: #ecf0e5;
+        color: #164b43;
+        border: 1px solid #bec9bd;
+        border-radius: 20px;
+        padding: 8px 13px;
+        font: inherit;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      button {
+        font-size: 14px;
+        background: #26504b;
+        color: white;
+        border-color: #678e82;
+      }
+      input {
+        display: block;
+        width: 100%;
+        accent-color: #ba6525;
+        margin: 14px auto;
+        cursor: pointer;
+        min-height: 22px;
+      }
+      .map input {
+        accent-color: #ffba72;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 15px/1.3 system-ui;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid #dee4d9;
+        padding: 8px 3px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tbody tr:hover {
+        background: #edf4e9;
+      }
+      .note {
+        font-size: 14px;
+        color: #49635c;
+      }
+      .map .note {
+        color: #c3d9cf;
+      }
+      .bar {
+        display: flex;
+        height: 16px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      #readout {
+        font: 22px/1.25 Georgia;
+      }
+      footer {
+        padding-top: 20px;
+        justify-content: start;
+        gap: 10px 24px;
+      }
+      @media (max-width: 850px) {
+        section {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 480px) {
+        table {
+          font-size: 13px;
+        }
+        header p {
+          font-size: 16px;
+        }
+        article {
+          padding: 12px;
+        }
+        td,
+        th {
+          padding: 7px 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav><b>EvoSim / Field notes</b><a href="../../Genesis.html">Open simulation ↗</a></nav>
+    <header>
+      <h1>Wolf territories and prey</h1>
+      <p>
+        On all nine inhabited islands, wolves disappeared before the fifth annual census. Follow the
+        last pair on one island and see which prey returned after the crash.
+      </p>
+    </header>
+    <section>
+      <article class="map">
+        <div class="line"><small>Island 731 · monthly</small><strong id="date"></strong></div>
+        <svg
+          viewBox="-140 -104 280 208"
+          role="img"
+          aria-label="Island with wolf search areas, animal locations and camps"
+          id="map"
+        ></svg>
+        <div class="legend" id="legend"></div>
+        <input
+          aria-label="Month since founding"
+          id="month"
+          type="range"
+          min="0"
+          max="60"
+          value="12"
+        />
+        <div class="line">
+          <button id="pair">Last pair sighting</button><button id="wolf">Last wolf sighting</button>
+        </div>
+        <p class="note" id="ranges"></p>
+      </article>
+      <article>
+        <small>Matched islands · 9 seeds per group</small>
+        <h2>Annual census</h2>
+        <div class="line">
+          <select id="group" aria-label="Island group">
+            <option value="camps">Six camps</option>
+            <option value="empty">No people</option>
+            <option value="extra">Six camps · second set</option></select
+          ><strong>Year <span id="when"></span></strong>
+        </div>
+        <input type="range" id="year" min="1" value="5" max="10" aria-label="Census year" />
+        <table id="counts"></table>
+        <p class="note">
+          Population counts are medians. Deer and boar medians need not add up to the median total.
+          The last two rows count islands. A dash means the earlier run lacks this measure.
+        </p>
+        <p id="summary"></p>
+      </article>
+    </section>
+    <section>
+      <article>
+        <small class="period"></small>
+        <h2>What wolves ate</h2>
+        <div id="food"></div>
+        <p class="note">
+          Shares of edible mass consumed across all nine islands through the selected year,
+          including scavenged meat. Seasons follow the temperate study area.
+        </p>
+        <div id="pack"></div>
+      </article>
+      <article>
+        <small class="period"></small>
+        <h2>Who returned?</h2>
+        <table id="return"></table>
+        <p class="note">
+          Cumulative totals. A 4 km grid cell must be empty for two monthly checks and occupied for
+          two to register a return. A later birth in that cell can involve any member of the
+          species. Repeat visits can count as separate episodes.
+        </p>
+      </article>
+    </section>
+    <section>
+      <article>
+        <small>Six camps · fixed comparison · year 3</small>
+        <h2>One change at a time</h2>
+        <table id="controls"></table>
+        <p class="note">
+          Each row follows the same nine seeds. Days show the median last day a wolf was observed,
+          capped at day 1,095. Pairs count islands with an adult pair at the census. Prey is median
+          deer plus boar counted together.
+        </p>
+      </article>
+      <article>
+        <small>Island 731 · annual</small>
+        <h2>After the wolves</h2>
+        <p id="readout"></p>
+        <input type="range" id="long" min="1" max="25" value="25" aria-label="Year on island 731" />
+        <p class="note">
+          One 25-year trajectory with people. No restocking or outside migration. This experiment
+          tests mechanisms on a closed island. It cannot establish a typical extinction date for
+          wild wolves.
+        </p>
+      </article>
+    </section>
+    <footer>
+      <a href="README.md">Methods &amp; papers</a
+      ><a href="census.ndjson" download>528 annual records</a
+      ><a href="island.json" download>Monthly map data</a
+      ><a href="year25.json" download>Year 25 save</a>
+    </footer>
+    <script>
+      const data = /*DATA*/ null
+      const el = (id) => document.getElementById(id)
+      const num = (x) => (x == null ? '—' : x.toLocaleString('en-US', { maximumFractionDigits: 1 }))
+      const pct = (x) => (x == null ? '—' : num(x * 100) + '%')
+      function table(id, head, rows) {
+        const line = (list, tag) =>
+          '<tr>' + list.map((x) => '<' + tag + '>' + x + '</' + tag + '>').join('') + '</tr>'
+        el(id).innerHTML =
+          '<thead>' +
+          line(head, 'th') +
+          '</thead><tbody>' +
+          rows.map((r) => line(r, 'td')).join('') +
+          '</tbody>'
+      }
+      const { frames, coast } = data.island
+      function map() {
+        const i = +el('month').value,
+          f = frames[i]
+        el('date').textContent =
+          'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[f.month - 1] + ' · month ' + i
+        const dots = (animals, c) =>
+          animals
+            .map(([x, z]) => '<circle cx="' + x + '" cy="' + z + '" r="1.3" fill="' + c + '"/>')
+            .join('')
+        const marker = ([x, z], path, c) =>
+          '<path d="M' +
+          x +
+          ' ' +
+          z +
+          path +
+          '" stroke="#123735" stroke-width=".6" fill="' +
+          c +
+          '"/>'
+        el('map').innerHTML =
+          '<path fill="#407068" shape-rendering="crispEdges" d="' +
+          coast +
+          '"/>' +
+          f.territories
+            .map(
+              ([id, x, z, r]) =>
+                '<circle cx="' +
+                x +
+                '" cy="' +
+                z +
+                '" r="' +
+                r +
+                '" stroke="#aff7e2" stroke-dasharray="3 2" stroke-width=".7" fill="#a5ffd1" fill-opacity=".08"/>',
+            )
+            .join('') +
+          dots(f.deer, '#ffcb78') +
+          dots(f.boar, '#9bdefb') +
+          f.camps.map((p) => marker(p, 'm0 -4l4 7h-8Z', 'white')).join('') +
+          f.wolves
+            .map((p) => marker(p, 'm0 -4l3 4l-3 4l-3 -4Z', p[3] ? '#ffade2' : '#ff7161'))
+            .join('')
+        el('legend').innerHTML = [
+          ['●', '#ffcb78', f.deer, 'deer'],
+          ['●', '#9bdefb', f.boar, 'boar'],
+          ['▲', 'white', f.camps, 'camps'],
+          ['◆', '#ff7161', f.wolves, 'wolves'],
+          ['◆', '#ffade2', f.wolves.filter((p) => p[3]), 'of them solo'],
+        ]
+          .map(
+            ([s, c, list, l]) =>
+              '<span><b style="color:' + c + '">' + s + '</b> ' + list.length + ' ' + l + '</span>',
+          )
+          .join('')
+        el('ranges').textContent =
+          f.pairs +
+          ' adult ' +
+          (f.pairs === 1 ? 'pair' : 'pairs') +
+          '. ' +
+          (f.territories.length
+            ? 'Dashed search circles cover ' +
+              f.territories.map((t) => t[4]).join(' and ') +
+              ' km² before clipping to land.'
+            : 'No wolves observed at this census.')
+      }
+      for (const id of ['pair', 'wolf'])
+        el(id).onclick = () => {
+          el('month').value = frames.findLastIndex((f) =>
+            id === 'pair' ? f.pairs : f.wolves.length,
+          )
+          map()
+        }
+      function refresh() {
+        const group = el('group'),
+          series = data.series[group.value]
+        el('year').max = series.length
+        const y = +el('year').value,
+          { old, now } = series[y - 1]
+        el('when').textContent = y
+        document
+          .querySelectorAll('.period')
+          .forEach((n) => (n.textContent = group.selectedOptions[0].text + ' · year ' + y))
+        table(
+          'counts',
+          ['Measure', 'Earlier', 'Current'],
+          Object.entries({
+            pop: 'People',
+            hunger: 'Hunger deaths to date',
+            deer: 'Deer',
+            boar: 'Boar',
+            prey: 'Deer + boar',
+            wolves: 'With wolves',
+            pairs: 'With a pair',
+          }).map(([k, label]) => [label, num(old[k]), num(now[k])]),
+        )
+        el('summary').textContent =
+          'Median last day with a wolf by day ' +
+          num(365 * y) +
+          ' was ' +
+          num(now.last) +
+          ' in this run and ' +
+          num(old.last) +
+          ' in the earlier model.'
+        el('food').innerHTML = now.diet
+          .map((kg, i) => {
+            const shares = kg.map((v) => v / kg.reduce((s, n) => s + n, 0))
+            return (
+              '<p><b>' +
+              (i ? 'Oct – Apr' : 'May – Sep') +
+              '</b> · ' +
+              num(kg.reduce((s, n) => s + n, 0)) +
+              ' kg</p><div class="bar">' +
+              shares
+                .map(
+                  (s, k) =>
+                    '<span style="width:' +
+                    s * 100 +
+                    '%;background:' +
+                    ['#c07925', '#277899', '#669367', '#a4a7a4'][k] +
+                    '"></span>',
+                )
+                .join('') +
+              '</div><p class="note">' +
+              shares
+                .map((s, k) => ['Deer', 'Boar', 'Hare', 'Other'][k] + ' ' + pct(s))
+                .join(' · ') +
+              '</p>'
+            )
+          })
+          .join('')
+        el('pack').innerHTML =
+          '<b>' +
+          num(now.area) +
+          ' km²</b> mean search area · <b>' +
+          num(now.km) +
+          ' km</b> per wolf-day (age 1+)<p>' +
+          num(now.scouts) +
+          ' solo trips started · ' +
+          num(now.rejoined) +
+          ' returns · ' +
+          now.mergers +
+          ' mergers · ' +
+          now.newPacks +
+          ' new packs</p>'
+        table(
+          'return',
+          ['Event', 'Deer', 'Boar'],
+          Object.entries({
+            departed: 'Left natal range',
+            relocated: 'Settled elsewhere',
+            vacant: 'Local vacancies',
+            returned: 'Returns',
+            recruited: 'Returns with birth',
+          }).map(([k, label]) => [label, ...now[k].map(num)]),
+        )
+      }
+      table(
+        'controls',
+        ['Included rules', 'Days', 'Pairs', 'Prey'],
+        Object.values(data.controls).map((m, i) => [
+          [
+            'All four',
+            'Earlier patrol',
+            'No solo trips or mergers',
+            'Earlier diet',
+            'No natal dispersal',
+          ][i],
+          num(m.last),
+          m.pairs,
+          m.prey,
+        ]),
+      )
+      function trajectory() {
+        const r = data.single[el('long').value - 1]
+        el('readout').textContent =
+          'Year ' +
+          r.y +
+          ' · ' +
+          r.pop +
+          ' people, ' +
+          r.deer +
+          ' deer, ' +
+          r.boar +
+          ' boar and ' +
+          r.wolves +
+          ' wolves.'
+      }
+      el('long').oninput = trajectory
+      el('month').oninput = map
+      el('group').onchange = el('year').oninput = refresh
+      map()
+      refresh()
+      trajectory()
+    </script>
+  </body>
+</html>

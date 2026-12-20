@@ -41,6 +41,7 @@ import { mood, remember, decide, speak } from './mind.js'
 import { dailyChance, DAY, YEAR, yearHours, season, beasts } from './species.js'
 import { startNutrition, spend, prefer, learnDiet, eat, plantKcal, spoil, storeFood, abandonFood } from './nutrition.js'
 import { startRanges } from './territory.js'
+import { dynamicModes, dynamics } from './dynamics.js'
 import { herdModes, herdStudy } from './herds.js'
 import { startFoodWeb, yieldOf } from './foodWeb.js'
 import { startPacks } from './wolves.js'
@@ -254,10 +255,11 @@ export function create(
   if (cycle && (!['calendar','winter','hunt','haul','packs','full'].includes(cycle) || calibration !== 'combined'))
     throw Error('Invalid annual scenario')
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
-  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes].includes(connections))) throw Error('Invalid connections scenario')
+  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections))) throw Error('Invalid connections scenario')
   const w = {
-    ...(herdModes.includes(connections) ? {herds:herdStudy(seed)} : {}),
-    ...(['range','paths','spatial','woodland','basin','winterPaths',...herdModes].includes(connections) ? {access:accessStudy(connections)} : {}),
+    ...(dynamicModes.includes(connections) ? {dynamics:dynamics(seed),wolfDiet:[Array(10).fill(0),Array(10).fill(0)]} : {}),
+    ...([...herdModes,...dynamicModes].includes(connections) ? {herds:herdStudy(seed)} : {}),
+    ...(['range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections) ? {access:accessStudy(connections)} : {}),
     ...(connections ? {links:{mode:connections,visits:connections!=='packs',wolves:connections==='visits'?null:budget(),trips:0,settled:0,crossBirths:0}} : {}),
     ...(adaptation ? {region:regionalRules(adaptation,layout,seed)} : {}),
     ...(yearDays===365 ? {yearDays} : {}),
@@ -387,6 +389,7 @@ export function create(
   if (nutrition) {
     startNutrition(w)
     startRanges(w)
+    if(w.dynamics)w.fieldwork.nextPack=Math.max(2,...Object.keys(w.ranges.packs).map(id=>Number(id)+1))
   }
   if (network)
     w.sites = clearings(w.springs, setup?.sites ? sites : undefined).map((s, index) => ({

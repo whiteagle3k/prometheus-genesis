@@ -73,7 +73,7 @@ try {
   await q('[data-size="0"]').fill('10')
   await next()
   await q('#worldSeed').fill('7802')
-  assert.equal(await q('#ruleSet').inputValue(), 'herds')
+  assert.equal(await q('#ruleSet').inputValue(), 'wildlands')
   await q('#ruleSet').selectOption('combined')
   await next()
   await act('pause')

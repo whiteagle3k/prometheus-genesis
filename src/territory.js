@@ -1,3 +1,4 @@
+import { dietWeight, patrolRadius } from './dynamics.js'
 import { dist, spot, clearPath, move, rand, clamp } from './island.js'
 import { DAY, yearHours } from './species.js'
 import { edibleKg, wolfRequirement, fieldMeatKcal } from './calibration.js'
@@ -63,7 +64,8 @@ export function rangeMove(w, a, hungry) {
   )
     return false
   a.searching = hungry
-  const reach = hungry ? 48 + 45 * (1 - a.condition) : 34
+  const adaptive=w.dynamics && w.links.mode!=='fixedTerritory'
+  const reach = adaptive ? patrolRadius(w,r,hungry) : hungry ? 48 + 45 * (1 - a.condition) : 34
   let best = -Infinity,
     goal
   if (hungry)
@@ -72,7 +74,7 @@ export function rangeMove(w, a, hungry) {
       const d = dist(a, b)
       if(w.links?.wolves && b.kind===2)continue
       if (d > (w.access?.packs ? 18 : 45) || (!ranging && dist(r.center, b) > reach)) continue
-      const score = (w.links?.wolves ? Math.min(35,edibleKg(w,b)) : b.kind === 2 ? 0.25 : 1) / (d + 6)
+      const score = (w.links?.wolves ? Math.min(35,edibleKg(w,b)) : b.kind === 2 ? 0.25 : 1) / (d + 6) * dietWeight(w,b.kind)
       if (score <= best) continue
       const value = score * (1 - rivalScent(w, a.pack, b) * a.condition)
       if (value <= best) continue
@@ -83,7 +85,7 @@ export function rangeMove(w, a, hungry) {
   else {
     let lowest = Infinity
     for (let i = 0; i < 5; i++) {
-      const p = spot(w.packs, ranging ? a : r.center, reach, reach * 0.45)
+      const p = spot(w.packs, ranging && !adaptive ? a : r.center, reach, reach * 0.45)
       const cost = rivalScent(w, a.pack, p) * 4 + Number(r.trail.some((m) => dist(m, p) < 9))
       if (cost < lowest) {
         lowest = cost

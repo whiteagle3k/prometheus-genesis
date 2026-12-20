@@ -1,8 +1,12 @@
 # Genesis
 
+[Explore the island](Genesis.html) · [Wolf territories and prey](docs/wildlands/index.html) · [Research and reproducible runs](docs/wildlands/README.md)
+
+New simulations start with **Wolf territories and prey**. In **Food & packs**, follow a wolf hunting alone or a young animal dispersing. Search circles respond to encounters. The dashboard tracks edible kilograms by season, pack reunions and first births in recolonised areas. The previous rules remain available and saved worlds retain their original settings.
+
 [Watch a herd alarm in 3D](Genesis.html) · [Herds and wolves](docs/herds/index.html) · [Methods, data and papers](docs/herds/README.md)
 
-New worlds default to **Herds and wolves**. Choose **Quick start → Food & packs → Follow a herd alarm** to follow a real escape. The seasonal counts compare red deer groups in warm and cold months. Select **Foraging routes** in the wizard to use the previous ecology. Existing saves keep their original rules.
+The earlier experiment used **Herds and wolves**. Choose **Quick start → Food & packs → Follow a herd alarm** to follow a real escape. The seasonal counts compare red deer groups in warm and cold months. Select **Foraging routes** in the wizard to use the previous ecology. Existing saves keep their original rules.
 
 [Follow foraging routes in 3D](Genesis.html) · [Can they reach the food?](docs/access/index.html) · [Methods, data and papers](docs/access/README.md)
 
@@ -281,6 +285,8 @@ npm ci
 npm test
 npm run build
 npm run test:browser
+node tests/wildlands-view.mjs
+node tests/wildlands-report.mjs
 node tests/herd-view.mjs
 node tests/herd-report.mjs
 node tests/access.mjs

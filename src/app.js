@@ -1,5 +1,6 @@
 import { hungerKcal, totalKcal } from './nutrition.js'
 import { campDiet, kcal } from './nutritionPanel.js'
+import { huntingKey } from './dynamics.js'
 import { chased } from './wolves.js'
 import { ideaPanel, moments } from './ideas.js'
 import { localForm } from './localForm.js'
@@ -70,7 +71,7 @@ let movementLimit = 12,
   bookTab = 0,
   campTab = 0
 const newWorld = (seed, preset, setup = null) => {
-  const connections = ['herds','spatial','linked','valley'].includes(preset) ? preset : false
+  const connections = ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
   const kind = connections ? 'regional' : preset
   return Timeline.fresh(
     create(seed, 12, {
@@ -93,6 +94,7 @@ const newWorld = (seed, preset, setup = null) => {
   )
 }
 const experiment = (world) =>
+  world.dynamics ? tr('Wolf territories and prey') :
   world.herds ? tr('Herds and wolves') :
   world.access ? tr('Foraging routes') :
   world.links ? tr(world.links.mode==='valley'?'Wooded valleys':'Connected camps') :
@@ -583,6 +585,7 @@ function herdFlight(a) {
 function wildState(a) {
   if (herdFlight(a)) return tr('Herd alarm · fleeing together')
   if (a.flee > w.time) return tr('Fleeing')
+  if (a.transfer) return tr('Seeking a new home range')
   if (a.migrating) {
     const destination = a.recalled ? a.pastures[a.migrating] : a.range[a.migrating]
     const gap = Math.ceil(dist(a, destination))
@@ -593,9 +596,10 @@ function wildState(a) {
   if (a.kind !== 7) return ''
   const prey = chased(w, a)
   if (prey) return tr('Pack chasing {0}', tr(species[prey.kind].name))
-  const last = w.foodWeb.outcomes?.[a.pack]
+  const last = w.foodWeb.outcomes?.[huntingKey(a)]
   if (last && w.time - last.at < 4)
     return tr(last.caught ? 'Pack caught {0}' : '{0} escaped', tr(species[last.kind].name))
+  if (a.scoutUntil) return tr(w.time<a.scoutUntil?'Hunting alone':'Returning to the pack')
   if (w.ranges) {
     const range = w.ranges.packs[a.pack]
     if (range.avoidUntil > w.time) return tr('Avoiding a rival pack')
@@ -606,7 +610,11 @@ function wildState(a) {
 function watchWild(who, searching = false) {
   if (!w.foodWeb || timeline.pending || lab) return false
   let subject
-  if (who === 'alarm') {
+  if (who === 'scout') {
+    subject = w.animals.find(a=>!a.dead && a.scoutUntil>w.time)
+  } else if (who === 'disperse') {
+    subject = w.animals.find(a=>!a.dead && a.transfer)
+  } else if (who === 'alarm') {
     subject = w.animals.find(herdFlight)
   } else if (who === 'deer') {
     const moving = w.animals.filter((a) => !a.dead && a.migrating && !(a.flee > w.time))

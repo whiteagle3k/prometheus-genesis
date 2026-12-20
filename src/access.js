@@ -23,7 +23,7 @@ export function accessStudy(mode) {
 // Alternate feeding and short patrols around a known carcass. Memory stores a
 // position and expiry only. Another scavenger can remove the food meanwhile.
 export function revisit(w, leader, hungry, near) {
-  const range = w.ranges.packs[leader.pack]
+  const range = leader.scoutSite ?? w.ranges.packs[leader.pack]
   if (range.kill && w.time >= range.kill.expires) delete range.kill
   const fresh = near(
     leader,

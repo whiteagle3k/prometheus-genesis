@@ -260,6 +260,7 @@ export function builder(start, undo, lab, race) {
       opts(
         [
           ['forager', tr('Foragers · Demography')],
+          ['wildlands', tr('Wolf territories and prey')],
           ['herds', tr('Herds and wolves')],
           ['spatial', tr('Foraging routes')],
           ['linked', tr('Connected camps')],
@@ -283,6 +284,7 @@ export function builder(start, undo, lab, race) {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
         ),
+        wildlands: tr('Wolves adjust their patrols and hunt separately. Young deer and boar leave to find new homes.'),
         herds: tr('Deer remember pastures. Watch for warning signals and see where wolves catch their prey.'),
         spatial: tr('People remember food patches and weigh the trip home. Wolves patrol and revisit kills.'),
         linked: tr('Camp visits, family ties and hourly energy use in wolf packs.'),
@@ -307,7 +309,7 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
-      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional','herds','spatial','linked','valley'].includes(rules)
+      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional','wildlands','herds','spatial','linked','valley'].includes(rules)
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
@@ -464,7 +466,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'herds', true)
+      start(randomSetup(id), id, 'wildlands', true)
       el.close()
       return
     }
@@ -557,7 +559,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = first || w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
+      rules = first || w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'
