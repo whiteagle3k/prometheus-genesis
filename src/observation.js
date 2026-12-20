@@ -17,7 +17,13 @@ export function forecast(w, layout) {
   }
   for (const p of w.people) add(p, next.people[p.id])
   const animals = new Map(next.animals.map((a) => [a.uid, a]))
-  for (const a of w.animals) add(a, animals.get(a.uid))
+  // A quarry can travel before being caught in the same tick. The last
+  // visible leg ends at its recorded location, never at the hunter's feet.
+  const ends = new Map(next.carcasses.map((c) => [c.source, c]))
+  for (const a of w.animals) {
+    const b = animals.get(a.uid)
+    add(a, b && !b.dead ? b : ends.get(a.uid))
+  }
   if (layout) {
     tracks.poses = choreograph(next, layout)
     // A turn around an obstacle has no straight interpolation.

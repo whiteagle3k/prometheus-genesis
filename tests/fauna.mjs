@@ -65,6 +65,27 @@ test('Independent footing follows terrain, leaves simulation state alone and cle
   m.dispose()
 })
 
+test('A hare bounds with paired front feet, then plants all four paws when stopped', () => {
+  const scene = new Scene()
+  const renders = fauna(scene, { value: null }, () => 0)
+  const hare = Object.freeze({ kind: 2, uid: 3, angle: 0, sex: 0 })
+  const feet = (speed, run) => {
+    renders.begin()
+    renders.draw(hare, 0, 0, 0, 1, 0, speed, 0, 1, run)
+    renders.finish()
+    return Array.from(scene.children[0].geometry.attributes.lift.array.slice(0, 4))
+  }
+  const walk = feet(1, 0)
+  assert.ok(walk[0] > 0 && !walk[1] && !walk[2] && walk[3] > 0)
+  const leap = feet(1, 1)
+  assert.ok(leap[0] > walk[0] && leap[1] > walk[0] && !leap[2] && !leap[3])
+  assert.deepEqual(feet(0, 0), [0, 0, 0, 0])
+  assert.deepEqual(feet(1, 1), leap)
+  renders.dispose()
+  scene.children[0].geometry.dispose()
+  scene.children[0].dispose()
+})
+
 test('Fish and folded leaves use repeatable geometry', () => {
   for (const factory of [troutGeometry, shrubGeometry]) {
     const a = factory(),

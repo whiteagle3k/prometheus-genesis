@@ -27,6 +27,12 @@ The island uses the playback clock. Opening a portrait lets the face move indepe
 
 Close-up legs use a two-segment solver with bounded terrain samples under each foot. The arms use the same solver with elbow targets and a shared spear axis. A load shortens the stride, and the hands lower the bundle together at the rack. Extreme slopes and crowded scenes can still cause visible intersections.
 
+## Watching a pursuit
+
+The observer bridges hourly positions. In close playback, it advances a private copy by one hour to find the next positions. A hunter and an animal can occupy the same simulation cell. Where there is a clear approach, the viewer spreads their final strides over a short strip of dry ground. The quarry breaks first. The hunter accelerates, plants a foot and thrusts only in reach. A successful hunt ends at the recorded carcass position. If the animal escapes, it continues along its own route.
+
+Stride phase follows distance travelled. Hares bound, deer and wolves gallop, and heavier animals take shorter steps relative to their size. Pack members following the same target spread out when they overlap. The camera can hide foreground objects during a chase. Manual zoom overrides automatic framing. These distances and timings illustrate an encounter at the scale of the figures. They do not estimate historical speeds or change hunt success, energy costs, population counts or saved state.
+
 ## From the island to the riverbank
 
 The land, shallows and vegetation share a local noise texture. The ground darkens under trees and changes around shelters. A fish school represents the local food supply. Individual fish in the water are visual cues, so counting fins will not measure the remaining stock. The shelter stitching, pigments, trim and clothing details are artistic choices.
@@ -50,7 +56,7 @@ ROOT="$PWD"
 (cd "$WORK" && shasum -a 256 -c "$ROOT/tools/people.sha256" && python3 "$ROOT/tools/people.py" > people.js)
 cmp "$WORK/people.js" src/hm08.js
 npm ci
-node --test tests/portraits.mjs tests/fauna.mjs tests/performance.mjs
+node --test tests/portraits.mjs tests/fauna.mjs tests/performance.mjs tests/pursuit.test.mjs
 npm run build
 node tests/mobile.mjs
 node tests/jobs.mjs

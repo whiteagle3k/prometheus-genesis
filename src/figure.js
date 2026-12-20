@@ -153,23 +153,39 @@ export function figures(mesh, { round, point }) {
     } = appearance(p, years)
     const { width: b, head: q, hips, shoulders, waist, arm } = metrics,
       band = w.tribes[p.tribe].color
-    const { bend, bob, left, right, spear, handsFree, task } = pose(p, w.time, gesture, step, resting)
+    const { bend, bob, left, right, spear, handsFree, task, run, pass } = pose(
+      p,
+      w.time,
+      gesture,
+      step,
+      resting,
+    )
     const armed = years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !handsFree
     const top = 1.28 + bob
-    const forward = bend * 1.35
+    const forward = bend * 1.35 + run * 0.17
     const rich = detail === 2
     // Local joint coordinates. Keep the two ends of each segment anchored at its joints.
     function segment(m, x, y, z, Y, Z, width, col) {
       const angle = Math.atan2(Z - z, Y - y)
-      part(m, x, (y + Y) / 2, (z + Z) / 2, width, Math.hypot(Y - y, Z - z) + 0.045, width, col, angle)
+      part(
+        m,
+        x,
+        (y + Y) / 2,
+        (z + Z) / 2,
+        width,
+        Math.hypot(Y - y, Z - z) + 0.045,
+        width,
+        col,
+        angle,
+      )
     }
     for (const j of [-1, 1]) {
       const x = 0.127 * j * hips,
         stride = step * j
-      const ky = 0.383 + 0.044 * Math.max(0, stride) + bob * 0.5,
-        kz = 0.06 + stride * 0.138 + bend * 0.77
-      const ay = 0.111 + 0.07 * Math.max(0, stride),
-        az = stride * 0.266
+      const ky = 0.383 + (0.044 + run * 0.136) * Math.max(0, stride) + bob * 0.5,
+        kz = 0.06 + stride * (0.138 + 0.122 * run) + bend * 0.77
+      const ay = 0.111 + (0.07 + 0.167 * run) * Math.max(0, pass * j),
+        az = stride * (0.266 + 0.154 * run)
       segment(limb, x, ky, kz, 0.75 + bob, 0, 0.213, skin)
       segment(limb, x, ay, az, ky + 0.025, kz, 0.161, skin)
       part(hide, x, ay + 0.055, az, 0.181, 0.18, 0.193, leather)
@@ -177,11 +193,32 @@ export function figures(mesh, { round, point }) {
       if (rich) part(shaft, x, ay + 0.114, az, 0.191, 0.041, 0.201, accent)
     }
     const coatWidth = woman ? b : shoulders
-    part(woman ? fitted : tunic, 0, 0.647 + bob, forward * 0.44, coatWidth, 1, b, cloth, bend * 1.5)
+    part(
+      woman ? fitted : tunic,
+      0,
+      0.647 + bob,
+      forward * 0.44,
+      coatWidth,
+      1,
+      b,
+      cloth,
+      bend * 1.5 + run * 0.25,
+    )
     part(hide, 0, 0.871 + bob, forward * 0.63, 0.51 * waist, woman ? 0.087 : 0.115, 0.4 * b, cord)
     part(shaft, 0, 0.874 + bob, forward * 0.63, 0.557 * waist, 0.048, 0.447 * b, band)
     if (rich) {
-      part(hide, -0.206 * b, 0.808 + bob, 0.118 + forward * 0.6, 0.191, 0.198, 0.155, leather, 0, -0.21)
+      part(
+        hide,
+        -0.206 * b,
+        0.808 + bob,
+        0.118 + forward * 0.6,
+        0.191,
+        0.198,
+        0.155,
+        leather,
+        0,
+        -0.21,
+      )
       part(round, -0.201 * b, 0.855 + bob, 0.185 + forward * 0.6, 0.05, 0.052, 0.04, bone)
       if (woman) {
         // Front ties and a pin over the shoulder.
@@ -199,7 +236,8 @@ export function figures(mesh, { round, point }) {
             -0.14,
             j * 0.217,
           )
-      } else part(shaft, 0, top - 0.172, forward + 0.189 * b, 0.057, 0.534, 0.029, leather, 0, -0.85)
+      } else
+        part(shaft, 0, top - 0.172, forward + 0.189 * b, 0.057, 0.534, 0.029, leather, 0, -0.85)
     }
     if (rich) {
       // Stitching and a knotted cord along the belt, anchored to the waist.
@@ -286,7 +324,17 @@ export function figures(mesh, { round, point }) {
           j % 2 ? bone : accent,
         )
       }
-      part(point, 0, top - 0.085, forward + (woman ? 0.267 : 0.243) * b, 0.069, 0.159, 0.059, bone, PI)
+      part(
+        point,
+        0,
+        top - 0.085,
+        forward + (woman ? 0.267 : 0.243) * b,
+        0.069,
+        0.159,
+        0.059,
+        bone,
+        PI,
+      )
     }
     // An age-dependent head ratio gives young children a different silhouette.
     const cy = top + 0.251 * q + 0.03
@@ -383,13 +431,19 @@ export function figures(mesh, { round, point }) {
       const lift = j === 1 ? right : left
       const stride = step * j
       const elbow = top - 0.264 + 0.17 * sin(lift),
-        ez = forward + (lift ? 0.182 : -stride * 0.123)
+        ez = forward + (lift ? 0.182 : -stride * (0.123 + run * 0.13))
       const hy = lift
         ? top - 0.54 * cos(lift)
         : holds
           ? top - 0.231
-          : top - 0.522 + 0.066 * Math.abs(step)
-      const hz = forward + (lift ? 0.093 + 0.543 * sin(lift) : holds ? 0.272 : 0.076 - stride * 0.236)
+          : top - 0.522 + 0.066 * Math.abs(step) + run * (0.23 - stride * 0.16)
+      const hz =
+        forward +
+        (lift
+          ? 0.093 + 0.543 * sin(lift)
+          : holds
+            ? 0.272
+            : 0.076 - stride * 0.236 + run * (0.13 - stride * 0.125))
       segment(limb, x, top - 0.006, forward, elbow, ez, 0.176 * arm, skin)
       segment(limb, x, elbow, ez, hy, hz, 0.137 * arm, skin)
       part(round, x, hy, hz, 0.147, 0.175, 0.145, skin)
@@ -425,7 +479,8 @@ export function figures(mesh, { round, point }) {
         weapon(shaft, 0.126, 0.048, 2.1, 0.048, leather)
         weapon(shaft, 1.107, 0.071, 0.142, 0.066, cord)
         weapon(point, 1.29, 0.135, 0.311, 0.09, 0xb8bdba)
-        if (rich) for (let i = 0; i < 3; i++) weapon(shaft, 1.067 + 0.036 * i, 0.073, 0.016, 0.07, bone)
+        if (rich)
+          for (let i = 0; i < 3; i++) weapon(shaft, 1.067 + 0.036 * i, 0.073, 0.016, 0.07, bone)
       }
       if (task === 'butcher' && j === 1)
         part(point, x, hy - 0.083, hz + 0.051, 0.113, 0.242, 0.062, 0xaaa79a, PI - 0.52)

@@ -1,5 +1,6 @@
 // Resolve shared simulation cells into walkable positions at the scale of
 // the figures. Keep the simulation, its random streams and replay untouched.
+import { pursuits } from './pursuit.js'
 import { clamp, dist } from './island.js'
 const { cos, sin, PI } = Math
 const TAU = 2 * PI
@@ -34,7 +35,8 @@ export function storeSite(c) {
   return { x: c.x - 0.26, z: c.z + 3.45 }
 }
 export const atBed = (p) => !!p.bed && dist(p, p.bed) < 0.65
-export const sleeping = (p) => p.action === 'sleep' && (atBed(p) || p.reason === 'Resting on the trail')
+export const sleeping = (p) =>
+  p.action === 'sleep' && (atBed(p) || p.reason === 'Resting on the trail')
 export const atWork = (w, p) => p.work?.at === w.time && p.work.action === p.action
 export function choreograph(w, layout) {
   const scene = new Map(),
@@ -46,7 +48,14 @@ export function choreograph(w, layout) {
     const c = w.tribes[p.tribe],
       rank = ranks.get(c) || 0
     ranks.set(c, rank + 1)
-    const pos = { x: p.x, z: p.z, action: p.action, load: p.load, cargo: p.cargo, store: storeSite(c) }
+    const pos = {
+      x: p.x,
+      z: p.z,
+      action: p.action,
+      load: p.load,
+      cargo: p.cargo,
+      store: storeSite(c),
+    }
     scene.set(p.id, pos)
     const huts = layout(c)
     if (sleeping(p)) {
@@ -107,9 +116,9 @@ export function choreograph(w, layout) {
     // Stand around a single real target. Keep the side of approach stable
     // while another member is finishing work on that same animal.
     const alive = item.type === 'animal'
-    const radius = Math.max(group.length * 0.165, alive ? 1.98 : 1.17)
     const used = []
     for (const p of group) {
+      const radius = Math.max(group.length * 0.165, alive || p.action === 'hunt' ? 1.98 : 1.17)
       let a = 1.48 + (((p.id * 3) % 7) - 3) * 0.84
       for (let j = 0; j < 20 && used.some((b) => Math.cos(a - b) > 0.87); j++) a += 0.57
       used.push(a)
@@ -125,8 +134,12 @@ export function choreograph(w, layout) {
     if (p.action === 'infant') {
       const carer = scene.get(p.parents[0])
       if (carer?.asleep)
-        Object.assign(scene.get(p.id), carer, { x: carer.x + 0.2 * cos(carer.a || 0), infant: true })
+        Object.assign(scene.get(p.id), carer, {
+          x: carer.x + 0.2 * cos(carer.a || 0),
+          infant: true,
+        })
     }
+  pursuits(w, scene, animals, layout)
   return scene
 }
 
@@ -136,8 +149,7 @@ export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
 export function between(a, b, t) {
   // The next decision can be sleep. Finish putting the parcel down before
   // starting the walk through the doorway, even on this direct transition.
-  if (a.delivery && b.hut)
-    return between({ ...a, delivery: false }, b, clamp((t - 0.56) / 0.44))
+  if (a.delivery && b.hut) return between({ ...a, delivery: false }, b, clamp((t - 0.56) / 0.44))
   const entering = b.hut && !a.hut,
     leaving = a.hut && !b.hut
   let u = t,

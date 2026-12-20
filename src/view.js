@@ -1,4 +1,4 @@
-import { chased } from './wolves.js'
+import { locomotion, turn } from './pursuit.js'
 import * as T from 'three'
 import { appearance, physique } from './appearance.js'
 import { portraits } from './portrait.js'
@@ -197,6 +197,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       side: T.DoubleSide,
     }),
   )
+  const dust = mesh(
+    new T.PlaneGeometry(1, 1),
+    144,
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  )
   const drizzle = mesh(
     new T.PlaneGeometry(1, 1),
     480,
@@ -369,7 +379,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 96, 96)
   const texture = new T.CanvasTexture(sprite)
-  smoke.material.map = texture
+  smoke.material.map = dust.material.map = texture
   for (let i = 0; i < sites.length; i++) {
     const h = new T.Sprite(
       new T.SpriteMaterial({
@@ -415,19 +425,43 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   function before(w) {
     lastPos = places(w)
-    for (const p of w.animals) prev.set(p, [p.x, p.z])
+    for (const p of w.animals) prev.set(p, { x: p.x, z: p.z, a: p.angle })
+  }
+  function wildPosition(p, t) {
+    const current = poses?.wild.get(p.uid)
+    const from = tracks
+      ? current || { x: p.x, z: p.z, a: p.angle }
+      : lastPos?.wild.get(p.uid) || prev.get(p) || current || p
+    const to = tracks ? tracks.poses.wild.get(p.uid) || tracks.get(p) || p : current || p
+    if (!from.mode && to.mode && !to.rush) return locomotion({ ...from, mode: to.mode }, to, t)
+    if (from.mode) return locomotion(from, to, t)
+    // Let grazers pause independently instead of marching in lockstep.
+    const beat = t * 2 * PI + p.uid * 2.39
+    const u = t + (0.69 * (sin(beat) - sin(p.uid * 2.39))) / (2 * PI)
+    const dx = to.x - from.x,
+      dz = to.z - from.z,
+      d = Math.hypot(dx, dz)
+    return {
+      x: from.x + dx * u,
+      z: from.z + dz * u,
+      run: 0,
+      walk: clamp(d * (1 + 0.69 * cos(beat))),
+      facing: d > 0.01 ? turn(from.a ?? p.angle, Math.atan2(dx, dz), ease(t * 6)) : p.angle,
+      travelled: d * u,
+      stride: 1.32,
+    }
   }
   function position(p, t) {
-    const current = p.type === 'animal' ? null : poses?.get(p.id)
-    const b = prev.get(p),
-      next = tracks?.get(p)
+    if (p.type === 'animal') {
+      const path = wildPosition(p, t)
+      return [path.x, path.z, path.walk, path]
+    }
+    const current = poses?.get(p.id)
     const from = current ? (tracks ? current : lastPos?.get(p.id) || current) : null
     const to = current ? (tracks ? tracks.poses.get(p.id) || current : current) : null
     const frame = current ? between(from, to, t) : null
-    let x =
-      frame?.x ?? (tracks ? p.x + ((next?.x ?? p.x) - p.x) * t : b ? b[0] + (p.x - b[0]) * t : p.x)
-    let z =
-      frame?.z ?? (tracks ? p.z + ((next?.z ?? p.z) - p.z) * t : b ? b[1] + (p.z - b[1]) * t : p.z)
+    let x = frame?.x ?? p.x
+    let z = frame?.z ?? p.z
     if (frame) {
       if (!frame.walk && from.a == null && to.a == null) frame.facing = p.angle
       if (
@@ -449,14 +483,31 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         } else frame.walk = Math.min(1, Math.hypot(to.x - from.x, to.z - from.z))
       }
       frame.phase = t
-      frame.thrust = ease((t - 0.68) * 4.5) * (1 - ease((t - 0.945) * 18))
+      frame.thrust = 0
+      const rush = from.mode || (to.mode === 'escape' && !from.asleep && !from.item)
+      if (rush && !from.hut && !to.hut && !from.delivery && !to.delivery) {
+        const path = locomotion(from.mode ? from : { ...from, mode: to.mode }, to, t)
+        x = path.x
+        z = path.z
+        Object.assign(frame, path)
+        if (from.quarry && !from.quarry.dead) {
+          const prey = wildPosition(from.quarry, t)
+          const gap = Math.hypot(prey.x - x, prey.z - z)
+          const aim = Math.atan2(prey.x - x, prey.z - z)
+          if (gap < 3 || from.quarry.uid === to.quarry?.uid)
+            frame.facing = turn(path.facing, aim, ease((t - 0.67) * 5.5))
+          frame.thrust *= 1 - ease((gap - 2.1) / 0.67)
+          frame.aimDown = clamp(0.94 - 0.45 * from.quarry.profile.scale, 0.25, 0.87)
+        }
+      }
+      frame.travelled ??= Math.hypot(x - from.x, z - from.z)
       const previous = lastPos?.get(p.id)
       if (current.delivery && previous?.load) {
         if (t < 0.38) frame.drop = previous
         frame.parcel = previous
         frame.lower = 1
       } else if (p.load && to.delivery) frame.lower = ease((t - 0.76) * 4.5)
-      if (from.item && to.item && from.item.uid === to.item.uid) frame.walk *= 0.42
+      if (!from.mode && from.item && to.item && from.item.uid === to.item.uid) frame.walk *= 0.42
     }
     for (const c of camps) {
       if (Math.abs(x - c.x) > 22 || Math.abs(z - c.z) > 22) continue
@@ -474,17 +525,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     }
     x += (duels.get(p.id) || 0) * 0.93
-    return [
-      x,
-      z,
-      frame?.walk ??
-        (tracks
-          ? Math.min(1, next?.d ?? 0)
-          : b
-            ? Math.min(1, Math.hypot(b[0] - p.x, b[1] - p.z))
-            : 0),
-      frame,
-    ]
+    return [x, z, frame?.walk ?? 0, frame]
   }
   function project(x, y, z) {
     screen.set(x, y, z).project(camera)
@@ -513,10 +554,52 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       )
   }
   // Cut away just the foreground figures which would cover a close-up.
+  let quarry, chaseLane, wet
+  // Leave short puffs at the last two contacts, anchored to their world
+  // positions. They scrub with the action rather than accumulating on pause.
+  function footfalls(path, x, z, size, id) {
+    if (!path?.run || distance > 27 || Math.hypot(x - tx, z - tz) > 12) return
+    const a = path.facing,
+      s = sin(a),
+      c = cos(a)
+    const length = path.stride * size * 0.5
+    const count = path.travelled / length
+    for (let i = 0; i < 2; i++) {
+      const n = Math.floor(count) - i
+      if (n < 0) break
+      const age = count - n,
+        lateral = n % 2 ? 0.13 : -0.13
+      const u = x - age * length * s + lateral * c * size,
+        v = z - age * length * c - lateral * s * size
+      const h = height(u, v)
+      if (h <= 0.04) continue
+      const k = size * path.run * (1 - age * 0.5)
+      const radius = k * (0.34 + age * 0.56)
+      if (!wet) put(dust, u, h + 0.085 + age * 0.21, v, radius, radius * 0.76, 1, 0xdbb57d, angle)
+      for (let j = 0; j < 4; j++) {
+        const d = (age + 0.12) * size * 0.32
+        const rise = d * (1.6 - age)
+        if (rise < 0) continue
+        const q = id + j * 2.39 + n,
+          r = (0.034 + 0.016 * sin(q)) * k
+        put(
+          round,
+          u + cos(q) * d,
+          h + 0.032 + rise * (0.42 + 0.2 * sin(q)),
+          v + sin(q) * d,
+          r,
+          r * 0.65,
+          r,
+          wet ? 0x523c29 : 0x987348,
+        )
+      }
+    }
+  }
   const sight = new T.Vector3(),
     relative = new T.Vector3()
   function obstructs(x, y, z, radius) {
-    if (!cut.value || distance > 20) return false
+    if (!cut.value || (distance > 20 && !chaseLane)) return false
+    if (chaseLane && chaseLane(x, z, radius)) return true
     relative.set(x, y, z).sub(tracking.value)
     const depth = relative.dot(sight)
     return depth > 0.06 && relative.lengthSq() - depth * depth < (radius + 0.34) ** 2
@@ -540,8 +623,18 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const years = age(w, p),
       metrics = physique(p, years),
       k = metrics.scale
-    if (!select && obstructs(x, y + k, z, 0.5 * k)) return
-    const step = sin(gesture * 6 + p.id) * v
+    if (
+      !select &&
+      p !== quarry &&
+      (!quarry || poses.get(p.id)?.quarry !== quarry) &&
+      obstructs(x, y + k, z, 0.5 * k)
+    )
+      return
+    if (frame) {
+      // Worksite gestures use the running clock, feet follow the route.
+      frame.stridePhase = p.id + (2 * PI * frame.travelled) / ((frame.stride || 1.32) * k)
+    }
+    const step = sin(frame?.stridePhase ?? p.id) * v
     const facing = frame?.facing ?? p.angle
     if (frame?.parcel && t >= 0.38 && t < 0.9) {
       const bag = frame.parcel
@@ -555,6 +648,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         Math.abs(bag.load),
       )
     }
+    footfalls(frame, x, z, k, p.id)
     if (!avatars.has(p)) avatars.set(p, Object.create(p))
     p = avatars.get(p)
     p.frame = frame
@@ -637,13 +731,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   function animal(a, t, time) {
     if (a.dead) return
-    const [x, z, v] = position(a, t),
+    const [x, z, v, path] = position(a, t),
       k = a.kind
     const growth = clamp((time - a.born) / a.maturity)
     const size = (k === 9 ? 0.81 : 1) * a.profile.scale * a.body * (0.46 + 0.54 * Math.sqrt(growth))
-    const phase = tracks ? gesture * 6 + a.uid : 4 * PI * t
-    const step = sin(phase) * v
+    const phase = a.uid + (2 * PI * path.travelled) / (path.stride * Math.max(0.47, size))
+    const step = sin(phase) * v * (1 + 0.46 * path.run)
     if (
+      a !== quarry &&
+      (!quarry || poses.wild.get(a.uid)?.other !== quarry) &&
       following !== 'wild:' + a.uid &&
       (obstructs(x, height(x, z) + size, z, size * 1.02) ||
         (k === 9 &&
@@ -652,7 +748,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           Math.hypot(x - tracking.value.x, z - tracking.value.z) < size * 1.65))
     )
       return
-    const part = model(x, height(x, z), z, a.angle, size)
+    footfalls(path, x, z, size, a.uid)
+    const part = model(x, height(x, z), z, path.facing, size)
     const fur = [
       0xb56837, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938, 0xd87028, 0x72787a, 0x65402d,
       0x867b73,
@@ -666,7 +763,20 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (
       distance < 58 &&
       (following === 'wild:' + a.uid || Math.hypot(x - tx, z - tz) < 25) &&
-      wildlifeDetail.draw(a, x, height(x, z), z, size, phase, v, gesture, growth)
+      wildlifeDetail.draw(
+        a,
+        x,
+        height(x, z),
+        z,
+        size,
+        phase,
+        v,
+        gesture,
+        growth,
+        path.run,
+        path.facing,
+        poses.wild.has(a.uid),
+      )
     )
       return
     const detailed = distance < 100 || k === 9
@@ -811,7 +921,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   home()
   distance = zoom
   addEventListener('resize', resize)
+  let manualZoom = false
   function focus(p, follow = false) {
+    manualZoom = false
     autoAngle = follow && p.type !== 'animal'
     tx = p.x
     tz = p.z
@@ -844,9 +956,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       // Choose once on selection so turning prey can't spin the camera.
       aimPitch = p.kind === 9 ? 0.435 : 0.31
       const floor = height(p.x, p.z)
+      const other = poses?.wild.get(p.uid)?.other
+      const axis = other ? Math.atan2(other.x - p.x, other.z - p.z) : p.angle
+      if (other) aimPitch = 0.43
       let best = Infinity
-      for (const turn of [0.91, -0.91, 1.49, -1.49, 2.13, -2.13]) {
-        const yaw = p.angle + turn
+      for (const turn of other
+        ? [1.38, -1.38, 1.86, -1.86]
+        : [0.91, -0.91, 1.49, -1.49, 2.13, -2.13]) {
+        const yaw = axis + turn
         let score = 0.09 * Math.abs(turn)
         for (let l = 1; l < zoom; l++) {
           const hill = height(p.x + sin(yaw) * l, p.z + cos(yaw) * l) - floor
@@ -860,6 +977,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
   }
   function scale(f) {
+    manualZoom = true
     zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
   }
   let drag,
@@ -978,22 +1096,50 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             ? null
             : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
           : w.people[following]
-    let framing = zoom
+    let framing = zoom,
+      chaseWidth = 0
+    quarry = null
+    chaseLane = null
+    wet = !!w.weather
     if (follow) {
       ;[tx, tz] = position(follow, t)
-      if (w.foodWeb && follow.type === 'animal' && follow.kind === 7) {
-        const prey = chased(w, follow)
-        if (prey) {
-          const [px, pz] = position(prey, t)
-          const gap = Math.hypot(px - tx, pz - tz)
-          if (gap < 16) {
-            framing = Math.max(zoom, (gap + 3) * Math.max(1.6, 1.48 / camera.aspect))
-            tx += (px - tx) * 0.5
-            tz += (pz - tz) * 0.5
-          }
+      const spot = follow.type === 'animal' ? poses.wild.get(follow.uid) : poses.get(follow.id)
+      const other = spot?.quarry || spot?.threat || spot?.other
+      if (other && !other.dead && !other.died) quarry = other
+      if (spot?.rush && autoAngle && !manualZoom) {
+        // Keep the side-on action legible if another herd crosses the rush.
+        const s = sin(spot.a),
+          c = cos(spot.a)
+        chaseLane = (x, z, r) => {
+          const u = x - spot.x,
+            v = z - spot.z
+          const along = u * s + v * c
+          return along > -r && along < 7 + r && Math.abs(u * c - v * s) < 1.02 + r
         }
       }
-      const spot = follow.type === 'animal' ? null : poses.get(follow.id)
+      if (quarry && !manualZoom) {
+        const [px, pz] = position(other, t)
+        const gap = Math.hypot(px - tx, pz - tz)
+        const weight = 1 - ease((gap - 11) / 6)
+        framing = Math.max(zoom, weight * (gap + 2.35) * Math.max(1.34, 1.75 / camera.aspect))
+        if (follow.type === 'animal' && weight > 0) {
+          chaseWidth = Math.min(5.2, 1.26 + gap * 0.38) * weight
+          // Keep the entire stretch between the animals clear of foreground occlusion.
+          chaseLane = (x, z, r) => {
+            const u = x - tx,
+              v = z - tz
+            const depth = u * sin(angle) + v * cos(angle)
+            return (
+              depth > -0.36 &&
+              depth < 5 + r &&
+              Math.abs(u * cos(angle) - v * sin(angle)) < chaseWidth + r
+            )
+          }
+        }
+        const middle = chaseLane ? 0.555 : 0.46
+        tx += (px - tx) * middle * weight
+        tz += (pz - tz) * middle * weight
+      }
       if (autoAngle && spot) {
         let dir
         if (spot.delivery) {
@@ -1010,6 +1156,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         } else if (follow.action === 'fish' && spot.a != null) {
           dir = spot.a + 1.39
           aimPitch = 0.36
+        } else if (spot.quarry || spot.threat) {
+          aimPitch = 0.34
+          dir = (spot.a ?? follow.angle) + 1.49
         } else if (spot.item) {
           aimPitch = spot.item.type === 'animal' ? 0.39 : 0.594
           dir = 0.08
@@ -1020,7 +1169,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         tx += 0.75 * sin(spot.a)
         tz += 0.75 * cos(spot.a)
       }
-      if (spot?.item && distance > 6) {
+      if (!spot?.quarry && spot?.item && distance > 6) {
         tx += (spot.item.x - tx) * 0.41
         tz += (spot.item.z - tz) * 0.41
       }
@@ -1040,17 +1189,23 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             : 0.89
     distance += (framing - distance) * a
     cut.value =
-      follow && distance < 38
+      follow && (distance < 38 || chaseWidth > 0)
         ? follow.type !== 'animal' && poses.get(follow.id)?.asleep
           ? 0.785
           : Math.max(
               focalHeight,
-              follow.action === 'hunt' || follow.action === 'butcher' ? 2.12 : 1.28,
+              chaseWidth,
+              chaseLane
+                ? 2.89
+                : follow.action === 'hunt' || follow.action === 'butcher'
+                  ? 2.12
+                  : 1.28,
             )
         : 0
     if (follow) tracking.value.set(tx, height(tx, tz) + focalHeight, tz)
-    x += (tx - x) * a
-    z += (tz - z) * a
+    const pan = chaseLane ? 1 - Math.exp(-dt * 22) : a
+    x += (tx - x) * pan
+    z += (tz - z) * pan
     angle += (aimAngle - angle) * a
     pitch += (aimPitch - pitch) * a
     y += ((Math.max(0, height(x, z)) + focalHeight) * clamp((115 - distance) / 74) - y) * a
@@ -1363,10 +1518,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     closeups.begin()
     const subject = w.people[selected]
     if (subject && !subject.died) human(subject, w, t, true)
-    for (const p of w.people) if (!p.died && p !== subject) human(p, w, t, false)
+    const partner = quarry?.type === 'animal' ? null : quarry
+    if (partner && partner !== subject) human(partner, w, t, false)
+    for (const p of w.people) if (!p.died && p !== subject && p !== partner) human(p, w, t, false)
     wildlifeDetail.begin()
     if (follow?.type === 'animal') animal(follow, t, w.time)
-    for (const b of w.animals) if (b !== follow) animal(b, t, w.time)
+    if (quarry?.type === 'animal') animal(quarry, t, w.time)
+    for (const b of w.animals) if (b !== follow && b !== quarry) animal(b, t, w.time)
     wildlifeDetail.finish()
     for (const m of meshes) {
       if (!m.count) continue
@@ -1403,6 +1561,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     },
     invalidate() {
       frameWorld = posesWorld = null
+      lastPos = null
       tracks = null
     },
     focus,

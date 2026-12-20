@@ -31,6 +31,7 @@ export function pose(p, hour, seconds, step, resting) {
     spear = 0,
     handsFree = false
   const frame = p.frame
+  const run = frame?.run ?? 0
   const carrying = p.load || frame?.drop
   if (resting) {
     handsFree = true
@@ -42,10 +43,10 @@ export function pose(p, hour, seconds, step, resting) {
     left = right = 0.85 + 0.036 * Math.sin(phase * 1.6) - 0.28 * (frame?.lower || 0)
   } else if (task === 'hunt') {
     const thrust = frame?.thrust ?? strike
-    bend = 0.09 + 0.145 * thrust
+    bend = 0.09 + 0.145 * thrust - 0.06 * run + 0.096 * (frame?.brace ?? 0)
     right = 0.48 + 1.21 * thrust + 0.026 * Math.sin(phase)
     left = 0.74 + 0.48 * thrust
-    spear = 1.25 + 0.62 * thrust
+    spear = 1.33 + (frame?.aimDown ?? 0.54) * thrust + 0.09 * run + step * run * 0.055
   } else if (frame?.parcel) {
     handsFree = true
     bend = 0.28 * (1 - (frame?.phase || 0))
@@ -77,7 +78,9 @@ export function pose(p, hour, seconds, step, resting) {
     bend = Math.max(bend, 0.39 * frame.duck)
     handsFree = true
   }
-  const bob = resting ? 0 : 0.024 * Math.abs(step) + 0.013 * Math.sin(phase * 0.66) - bend
+  const bob = resting
+    ? 0
+    : (0.024 + 0.086 * run) * Math.abs(step) + 0.013 * Math.sin(phase * 0.66) - bend - 0.06 * run
   const meal = !moving && (p.action === 'eat' || p.action === 'drink')
   const chew = meal && p.action === 'eat' ? (0.5 + 0.5 * Math.sin(phase * 3)) * reach : 0
   const focus =
@@ -95,7 +98,8 @@ export function pose(p, hour, seconds, step, resting) {
         : ['wood', 'butcher'].includes(task)
           ? reach
           : 0
-  const pass = Math.cos(seconds * 6 + p.id) * walk
+  const pass = Math.cos(frame?.stridePhase ?? seconds * 6 + p.id) * walk
+  if (run && !carrying && !spear && !handsFree && p.action === 'hunt') spear = 1.09 + 0.08 * step
   return {
     bend,
     bob,
@@ -110,7 +114,8 @@ export function pose(p, hour, seconds, step, resting) {
     chew,
     focus,
     friendly,
-    strain,
+    strain: Math.max(strain, 0.54 * run),
+    run,
     swing,
     meal,
     walk,

@@ -524,37 +524,42 @@ const skin = `
 attribute vec2 joint;
 attribute vec4 motion;
 attribute vec4 footing;
+attribute vec4 reach;
+attribute vec4 lift;
 attribute vec2 slope;
+attribute vec2 attention;
 varying vec3 coat;
 void animateField(inout vec3 v) {
   coat=position;
   float limb=abs(joint.x);
   float phase=motion.y;
-  float stepSize=motion.x;
+  float speed=motion.x;
+  float gallop=motion.w;
   float h=motion.z;
   float lean=clamp(slope.x*v.x+slope.y*v.z,-.57,.57);
   v.y+=lean;
-  float rise=.023*sin(phase)+.055*abs(stepSize);
+  float rise=.019*sin(phase)+.032*speed+gallop*(.081+.087*cos(phase*2.)+.105*position.z*sin(phase));
   if(limb>0. && limb<2.5){
-    float side=sign(joint.x)*(limb==1.?1.:-1.);
+    int i=(limb==1.?0:2)+(joint.x>0.?0:1);
     float k=1.-smoothstep(.0,h,position.y);
-    float forward=side*stepSize;
-    float bend=sin(k*3.14159)*max(0.,forward);
-    v.z+=forward*k*.297+bend*(limb==1.?.082:-.108);
-    float ground=limb==1.?(joint.x>0.?footing.x:footing.y):(joint.x>0.?footing.z:footing.w);
-    v.y+=(ground-lean)*k;
-    v.y+=.157*max(0.,motion.w*side)*k + (1.-k)*rise;
+    float bend=sin(k*3.14159)*(.45*abs(reach[i])+lift[i]);
+    v.z+=reach[i]*k+bend*(limb==1.?.36:-.43);
+    v.y+=(footing[i]-lean+lift[i])*k+(1.-k)*rise;
   }else{
     v.y+=rise;
     if(joint.x==3.){
-      float a=joint.y*(.084*sin(phase*.68)+.078*stepSize);
-      float b=joint.y*.164*sin(phase*.453);
+      float a=joint.y*(attention.x+.078*speed*sin(phase)+.14*gallop);
+      float b=joint.y*attention.y;
       v.yz-=vec2(h,.45);
       v.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*v.yz;
       v.xz=mat2(cos(b),-sin(b),sin(b),cos(b))*v.xz;
       v.yz+=vec2(h,.45);
     }
-    if(joint.x==4.)v.x+=.216*max(0.,-v.z-.752)*sin(phase*1.86);
+    if(joint.x==4.){
+      float tail=max(0.,-v.z-.752);
+      v.x+=(.216-.148*gallop)*tail*sin(phase*1.86);
+      v.y+=tail*gallop*.24;
+    }
   }
 }`
 export function fauna(scene, grain, height) {
@@ -595,6 +600,12 @@ export function fauna(scene, grain, height) {
     const motion = new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4)
     geometry.setAttribute('motion', motion)
     geometry.setAttribute(
+      'attention',
+      new T.InstancedBufferAttribute(new Float32Array(2 * capacity), 2),
+    )
+    for (const key of ['reach', 'lift'])
+      geometry.setAttribute(key, new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4))
+    geometry.setAttribute(
       'slope',
       new T.InstancedBufferAttribute(new Float32Array(2 * capacity), 2),
     )
@@ -614,7 +625,7 @@ export function fauna(scene, grain, height) {
     begin() {
       for (const m of batches.values()) m.count = 0
     },
-    draw(a, x, y, z, size, phase, speed, time, growth) {
+    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false) {
       const k = a.kind
       const rack =
         k === 1
@@ -628,7 +639,7 @@ export function fauna(scene, grain, height) {
       if (m.count >= m.instanceMatrix.count) return false
       const i = m.count++
       obj.position.set(x, y, z)
-      obj.rotation.y = a.angle
+      obj.rotation.y = facing
       obj.scale.setScalar(size)
       obj.updateMatrix()
       m.setMatrixAt(i, obj.matrix)
@@ -636,12 +647,25 @@ export function fauna(scene, grain, height) {
       m.setColorAt(i, tint.setRGB(0.96 + 0.17 * tone, 0.94 + 0.15 * tone, 0.95 + 0.11 * tone))
       // Fit the stance to the slope and constrain the reach of each leg.
       const { hip, W, L } = m.geometry.userData.stance
-      const c = Math.cos(a.angle),
-        s = Math.sin(a.angle)
-      const stride = speed * Math.sin(phase) * 0.297
+      const c = Math.cos(facing),
+        s = Math.sin(facing)
+      // Walking alternates diagonals. In a bound the two front legs lead
+      // the hind pair. Hares land almost in unison, massive animals keep
+      // a shorter, grounded stride. Sample terrain at each extended paw.
+      const gallop = run * (k === 9 ? 0.12 : k === 3 || k === 8 ? 0.58 : 1)
+      const reach = m.geometry.attributes.reach.array
+      const lift = m.geometry.attributes.lift.array
       const offset = (side, f) => {
+        const index = i * 4 + (f === 1 ? 0 : 2) + (side === 1 ? 0 : 1)
+        const trot = side * f > 0 ? 0 : Math.PI
+        const bound = (f === 1 ? 0 : Math.PI - 0.42) + side * (k === 2 ? 0.045 : 0.385)
+        const angle =
+          phase + trot + gallop * Math.atan2(Math.sin(bound - trot), Math.cos(bound - trot))
+        const arc = Math.max(0, Math.cos(angle))
+        reach[index] = speed * Math.sin(angle) * (0.297 + gallop * 0.215) * L
+        lift[index] = speed * arc * (0.157 + 0.135 * gallop) * Math.min(1, hip / 0.8)
         const u = 0.182 * W * side,
-          v = (f === 1 ? 0.406 : -0.518) * L + stride * side * f
+          v = (f === 1 ? 0.406 : -0.518) * L + reach[index]
         const rise = (height(x + size * (c * u + s * v), z + size * (c * v - s * u)) - y) / size
         return T.MathUtils.clamp(rise, -0.74 * hip, 0.72 * hip)
       }
@@ -653,12 +677,24 @@ export function fauna(scene, grain, height) {
         angle((fr + fl - br - bl) / (1.848 * L)),
       )
       m.geometry.attributes.footing.setXYZW(i, fr, fl, br, bl)
+      // Look up during alarm. At rest an animal samples the ground or
+      // scans to one side on its own rhythm, independent of stride phase.
+      const scan = time * (0.94 + 0.08 * (a.uid % 6)) + a.uid * 2.31
+      const dip =
+        alert || k === 9 ? 0 : (1 - speed) * T.MathUtils.smoothstep(Math.sin(scan), -0.32, 0.65)
+      m.geometry.attributes.attention.setXY(
+        i,
+        (alert ? 0.11 : 0) +
+          0.054 * Math.sin(scan * 1.8) -
+          dip * (k === 0 || k === 5 ? 0.78 : 0.38),
+        Math.sin(scan * 0.79) * (alert ? 0.069 : 0.32 - 0.21 * speed),
+      )
       m.geometry.attributes.motion.setXYZW(
         i,
-        speed * Math.sin(phase),
-        time * 2.15 + a.uid,
+        speed,
+        speed > 0.01 ? phase : time * 2.15 + a.uid,
         hip,
-        speed * Math.cos(phase),
+        gallop,
       )
       return true
     },
@@ -671,6 +707,9 @@ export function fauna(scene, grain, height) {
             m.instanceColor,
             m.geometry.attributes.motion,
             m.geometry.attributes.footing,
+            m.geometry.attributes.attention,
+            m.geometry.attributes.reach,
+            m.geometry.attributes.lift,
             m.geometry.attributes.slope,
           ])
             attr.needsUpdate = true

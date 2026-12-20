@@ -704,27 +704,29 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
   }
   function animate(p, seconds, step, g, armed, ground, width = 1) {
     const face = express(p, seconds, g)
-    const { bend, right, left, walk, pass, rest, tired, strain, task } = g
+    const { bend, right, left, walk, pass, rest, tired, task, run } = g
+    const strain = task === 'hunt' ? (p.frame?.thrust ?? g.strain) : g.strain
     const carry = p.load || p.frame?.drop
     const spear = armed && (task === 'fish' || task === 'hunt')
     const working = ['wood', 'butcher', 'forage'].includes(task)
     const twist = spear ? 0.28 - 0.48 * strain : working ? 0.22 * (g.swing - 0.5) : 0
     const sway = -0.035 * pass + 0.012 * sin(seconds * 1.13 + p.id) * (1 - walk) * (1 - rest)
     const settle = 0.013 + 0.041 * step * step + (carry ? 0.035 : 0) + tired * 0.018
-    const lean = 0.08 * walk + 0.12 * tired + (carry ? 0.07 : 0)
-    const bob = -bend - settle + 0.003 * face.breath
+    const lean = 0.31 * run + 0.08 * walk + 0.12 * tired + (carry ? 0.07 : 0)
+    const bob = -bend - settle + 0.003 * face.breath + run * (0.14 * step * step - 0.058)
     bones[0].position.set(sway, j[0].y + bob, j[0].z - 0.29 * bend + 0.08 * strain)
-    bones[0].rotation.set(0, -0.13 * step + 0.27 * twist, -0.036 * pass)
+    bones[0].rotation.set(0, -(0.13 + 0.075 * run) * step + 0.27 * twist, -0.036 * pass)
     rotations[0].copy(bones[0].quaternion)
     bones[1].rotation.set(
       bend * 1.74 + lean + face.breath * 0.016,
-      0.27 * step + twist,
+      (0.27 + 0.16 * run) * step + twist,
       0.071 * pass - 0.025 * strain,
     )
     rotations[1].copy(rotations[0]).multiply(bones[1].quaternion)
     bones[2].rotation.x += -bend * 0.43 - lean * 0.44
     bones[3].rotation.x += -bend * 0.47 + (task === 'hunt' ? -0.16 : 0.14 * g.focus) - lean * 0.32
     bones[3].rotation.y -= twist * 1.1 + 0.1 * step
+    bones[3].rotation.y += run * (p.action === 'flee' ? 0.49 * sin(seconds * 2.7) : -0.105 * step)
     bones[3].rotation.z -= 0.037 * pass
     shoulder.copy(offset[1]).applyQuaternion(rotations[0]).add(bones[0].position)
     for (const s of [1, -1]) {
@@ -732,19 +734,22 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
         arm = leg + 3
       const lift = s === 1 ? right : left
       const up = Math.max(0, pass * s)
-      const reach = 0.283 * (1 - 0.24 * tired) * (carry ? 0.75 : 1)
+      const reach = (0.283 + 0.14 * run) * (1 - 0.24 * tired) * (carry ? 0.75 : 1)
       const side = s * (0.133 + 0.07 * bend + (spear ? 0.039 : 0))
-      const advance = step * s * reach - (spear ? 0.178 * s : 0) + 0.03
+      const advance = step * s * reach - (spear ? 0.178 * s * (1 - run) : 0) + 0.03
       const surface = ground ? ground(side, advance) * (1 - rest) : 0
       joint.copy(offset[leg]).applyQuaternion(rotations[0]).add(bones[0].position)
       target.set(
         side,
-        j[leg + 2].y + surface + 0.109 * up + rest * (s === 1 ? 0.093 : 0.038),
+        j[leg + 2].y +
+          surface +
+          (0.109 + run * (0.175 - 0.136 * s * step)) * up +
+          rest * (s === 1 ? 0.093 : 0.038),
         advance,
       )
       solve(leg, lengths[leg], lengths[leg + 1], s * (0.12 + 0.48 * bend), 0, 1)
       bones[leg + 2].quaternion.copy(rotations[leg + 1]).invert()
-      bones[leg + 2].rotateX(up * (0.22 - 0.43 * s * step) - 0.07 * s * step)
+      bones[leg + 2].rotateX(up * (0.22 + 0.53 * run - 0.43 * s * step) - 0.07 * s * step)
       bones[leg + 2].rotateY(s * 0.112)
       joint.copy(offset[arm]).applyQuaternion(rotations[1]).add(shoulder)
       const handLength = lengths[arm + 1] + lengths[arm + 2]
@@ -756,7 +761,8 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
           grip.set(
             0.115,
             joint.y + (fish ? 0.012 - 0.264 * strain : -0.117),
-            shoulder.z + (fish ? 0.232 + 0.167 * strain : 0.156 + 0.281 * strain),
+            shoulder.z +
+              (fish ? 0.232 + 0.167 * strain : 0.156 + 0.281 * strain - 0.082 * run * step),
           )
           target.copy(grip)
         } else {
@@ -781,8 +787,14 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
         const swing = step * s * (1 - 0.31 * tired)
         target.set(
           s * (0.29 + 0.021 * pass),
-          joint.y - (held ? 0.332 : 0.604) + 0.076 * swing * swing,
-          joint.z + (held ? 0.4 : 0.078) - (held ? 0.074 : 0.258) * swing,
+          joint.y -
+            (held ? 0.332 : 0.604) +
+            0.076 * swing * swing +
+            run * (held ? 0.12 : 0.265 - 0.228 * swing),
+          joint.z +
+            (held ? 0.4 : 0.078) -
+            (held ? 0.074 : 0.258) * swing +
+            run * (held ? -0.13 - 0.13 * swing : 0.11 - 0.16 * swing),
         )
       }
       solve(arm, lengths[arm], handLength, s * 0.49, -0.9, -1)
