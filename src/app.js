@@ -21,6 +21,7 @@ import { experimentPanel } from './experimentPanel.js'
 import { balance, beginGame, reconnect } from './experiments.js'
 import { populations, mixed, shares, average, dominant } from './ancestry.js'
 import { labSetup, labSeed, notebook, evidence, lesson, originsCard } from './fieldLab.js'
+import { yearHours } from './species.js'
 import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
 import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
@@ -54,7 +55,7 @@ let pauseOnAttack = false,
 let ecoTab = 0,
   animalId = null,
   kind = 0
-import { create, familyStats, DAY, YEAR, age, actions, season, beasts } from './world.js'
+import { create, familyStats, DAY, age, actions, season, beasts } from './world.js'
 import { view } from './view.js'
 import { observer } from './observer.js'
 import { species } from './species.js'
@@ -75,18 +76,19 @@ const newWorld = (seed, kind, setup = null) =>
       setup,
       field: kind === 'trial',
       trace: true,
-      calibration: kind === 'calibrated' && 'combined',
-      nutrition: kind === 'calories' || kind === 'calibrated',
-      foodWeb: ['wildlife', 'calories', 'calibrated'].includes(kind) && 'seasonal',
+      cycle: kind === 'annual' && 'full',
+      calibration: ['annual','calibrated'].includes(kind) && 'combined',
+      nutrition: ['calories','calibrated','annual'].includes(kind),
+      foodWeb: ['wildlife', 'calories', 'calibrated','annual'].includes(kind) && 'seasonal',
       packs: kind === 'packs',
-      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(kind),
-      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(kind),
-      innovation: ['combined', 'wildlife', 'calories', 'calibrated'].includes(kind),
-      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(kind),
+      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
+      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
+      innovation: ['combined', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
+      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
+  world.cycle ? tr('Foragers · 365 days') : world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')
     : world.innovation
       ? tr('Foragers + inventions')
@@ -116,7 +118,7 @@ const btn = (a, t, content, cls = '') =>
 const tool = (a, t, i = a) => btn(a, t, icon(i), 'tool')
 const two = (n) => String(n).padStart(2, '0')
 const date = (n) =>
-  tr('Year {0}', 1 + Math.floor(n / YEAR)) + ' · ' + tr('Day {0}', 1 + Math.floor((n % YEAR) / 24))
+  tr('Year {0}', 1 + Math.floor(n / yearHours(w))) + ' · ' + tr('Day {0}', 1 + Math.floor((n % yearHours(w)) / 24))
 const hour = (n) => two(Math.floor(n % 24)) + ':' + two(Math.floor((n % 1) * 60))
 const line = (t, n) => '<div class="line"><span>' + t + '</span><b>' + n + '</b></div>'
 const sub = (t) => '<h3>' + t + '</h3>'
@@ -557,8 +559,8 @@ function runIdeas(tech){
   idea=null
   job=null
   openPanel('')
-  changeSpeed(3456)
-  watching={kind:'ideas',tech,until:w.time+20*YEAR}
+  changeSpeed(3*yearHours(w))
+  watching={kind:'ideas',tech,until:w.time+20*yearHours(w)}
   controls()
 }
 function wildState(a) {
@@ -612,7 +614,7 @@ function watchWild(who, searching = false) {
   if (!searching) {
     openPanel('')
     changeSpeed(1000)
-    watching = { kind: 'wild', who, until: w.time + YEAR }
+    watching = { kind: 'wild', who, until: w.time + yearHours(w) }
     controls()
     note(tr('Finding the next scene · up to one year'))
   }
@@ -716,7 +718,7 @@ const zoom = timeZoom($('#timeZoom'), {
   },
   watch(kind) {
     changeSpeed(1000)
-    watching = { kind, until: w.time + YEAR }
+    watching = { kind, until: w.time + yearHours(w) }
     if (!watchActivity())
       note(
         tr(
@@ -733,7 +735,7 @@ function updateTimeline() {
     end = timeline.latest.time,
     start = timeline.start
   zoomButton.textContent =
-    speed === realTime ? tr('Real time') : speeds.includes(speed) ? tr('Time') : rate(speed / 3)
+    speed === realTime ? tr('Real time') : speeds.includes(speed) ? tr('Time') : rate(speed / 3,w)
   slider.min = start
   slider.max = end
   slider.value = target
@@ -1260,8 +1262,8 @@ function population() {
     sub(tr('Population by year')) +
     `<svg width="100%" viewBox="0 0 300 94" class="chart"><path d="M0 30H300M0 60H300M0 90H300" stroke="#ffffff22"/>${w.tribes.map((c) => '<polyline points="' + all.map((a, j) => [(j * 300) / (all.length - 1), 90 - ((a.n[c.id] || 0) * 85) / max].join(',')).join(' ') + '" stroke="' + c.color + '" stroke-width="2.5" fill="none"/>').join('')}</svg>` +
     line(
-      tr('Year') + ' ' + (1 + Math.floor(w.series[0].at / YEAR)),
-      tr('Year') + ' ' + (1 + Math.floor(w.time / YEAR)),
+      tr('Year') + ' ' + (1 + Math.floor(w.series[0].at / yearHours(w))),
+      tr('Year') + ' ' + (1 + Math.floor(w.time / yearHours(w))),
     ) +
     sub(tr('{0} occupied camps', active.length)) +
     (active
@@ -1328,11 +1330,12 @@ const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
+const annualLaunch = launch === 'annual' && (localGame || location.pathname === '/view/demo')
 const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname === '/view/demo')
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
-const storageName = fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = fieldLaunch ? 'genesis-fieldwork-v1-' : calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const storageName = annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = annualLaunch ? 'genesis-annual-v1-' : fieldLaunch ? 'genesis-fieldwork-v1-' : calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -1572,7 +1575,7 @@ function help() {
     ) +
     para(
       tr(
-        'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
+        w.yearDays ? 'A year has 365 days of 24 hours. Speed depends on your device.' : 'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
       ),
     ) +
     sub(tr('Wildlife')) +
@@ -1835,8 +1838,8 @@ function action(a, yes = false) {
       return
     case 'watchEvolution':
       if (lab || timeline.pending) return
-      changeSpeed(3456)
-      watching = { kind: n, until: w.time + 20 * YEAR, initial: w.people.length }
+      changeSpeed(3*yearHours(w))
+      watching = { kind: n, until: w.time + 20 * yearHours(w), initial: w.people.length }
       refresh()
       return
     case 'fork':
@@ -1872,7 +1875,7 @@ function action(a, yes = false) {
     case 'runLab':
       seek(timeline.latest.time)
       lab.running = true
-      changeSpeed(3456)
+      changeSpeed(3*yearHours(w))
       openPanel('lab')
       return
     case 'labPerson': {
@@ -2526,9 +2529,9 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
-if ((wildlifeLaunch || calorieLaunch || fieldLaunch) && !previous) {
-  timeline = newWorld(731, fieldLaunch ? 'calibrated' : calorieLaunch ? 'calories' : 'wildlife')
-  while (timeline.latest.time < (fieldLaunch ? 133 : calorieLaunch ? 201 : 56)) timeline.advance()
+if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previous) {
+  timeline = newWorld(731, annualLaunch ? 'annual' : fieldLaunch ? 'calibrated' : calorieLaunch ? 'calories' : 'wildlife')
+  while (timeline.latest.time < (annualLaunch ? 82 : fieldLaunch ? 133 : calorieLaunch ? 201 : 56)) timeline.advance()
   w = timeline.current
   syncScene()
   v.before(w)
@@ -2552,7 +2555,7 @@ if (previous) {
 }
 controls()
 update(true)
-if (calorieLaunch || fieldLaunch) {
+if (annualLaunch || calorieLaunch || fieldLaunch) {
   if (!previous) watchWild('wolf')
 } else if (wildlifeLaunch) {
   if (!previous) watchWild('deer')

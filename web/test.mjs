@@ -213,6 +213,8 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(ideas.status, 200)
     assert.equal(ideas.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
+    const annual = await http('/view/demo?launch=annual')
+    assert.ok(annual.data.includes('!/^genesis-annual-v1-[0-3]$/'))
     const field = await http('/view/demo?launch=fieldwork')
     assert.equal(field.status, 200)
     assert.ok(field.data.includes('!/^genesis-fieldwork-v1-[0-3]$/'))
@@ -281,7 +283,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal((await http(path, null, shared.cookie)).data.state, 'paused')
     await http(path + '/resume', {}, one.cookie)
     let game
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 900; i++) {
       await wait(100)
       game = (await http(path, null, one.cookie)).data
       if (game.state === 'finished') break
@@ -289,14 +291,16 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(game.state, 'finished')
     assert.equal(game.config.nutrition, true)
     assert.equal(game.config.calibration, 'combined')
+    assert.equal(game.config.cycle,'full')
     for (const lane of game.series.at(-1)) {
       assert.ok(lane.plantKcal > 0 && lane.spentKcal > 0 && lane.patrols > 0)
       assert.ok(Number.isInteger(lane.storedKcal) && lane.food === undefined)
     }
     assert.equal(game.series.length, 5)
     assert.equal(game.series.at(-1).length, 2)
-    assert.equal((await http(path + '/snapshot', null, one.cookie)).data.time, 8 + YEAR)
+    assert.equal((await http(path + '/snapshot', null, one.cookie)).data.time, 8 + 365*24)
     assert.match((await http('/view/' + id + '/snapshot', null, one.cookie)).data, /const checkpoint=/)
+    assert.equal((await http('/view/' + id + '/snapshot?launch=annual', null, one.cookie)).status,404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=fieldwork', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=calories', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=ideas', null, one.cookie)).status, 404)
@@ -311,7 +315,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

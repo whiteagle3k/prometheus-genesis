@@ -2,8 +2,25 @@
 // See docs/ecology.md for sources and the distinction between biology and scenario settings.
 export const DAY = 24,
   YEAR = 48 * DAY
-export const daysToHours = (days) => Math.round((days * YEAR) / 365)
-export const month = (t) => ((((Math.floor((t * 12) / YEAR) + 2) % 12) + 12) % 12) + 1
+// Read the calendar from each world (or the animal being restored).
+// Historical checkpoints omit yearDays and always use the original clock.
+export const yearHours = (w) => (w?.yearDays === 365 ? 365 * DAY : YEAR)
+export const daysToHours = (days, w) => Math.round((days * yearHours(w)) / 365)
+const monthStarts = [0, 31, 61, 92, 122, 153, 184, 214, 245, 275, 306, 337, 365]
+const dayIndex = (t) => ((Math.floor(t / DAY) % 365) + 365) % 365
+export function month(t, w) {
+  if (!w?.yearDays) return ((((Math.floor((t * 12) / YEAR) + 2) % 12) + 12) % 12) + 1
+  const day = dayIndex(t)
+  return ((monthStarts.findIndex((start) => start > day) + 1) % 12) + 1
+}
+export const firstOfMonth = (w) =>
+  w.yearDays ? monthStarts.includes(dayIndex(w.time)) : w.time % (YEAR / 12) === 0
+export const seasonDays = (w) => (w.yearDays ? [92, 92, 91, 90][season(w)] : 12)
+export const firstOfSeason = (w) =>
+  w.yearDays ? [0, 92, 184, 275].includes(dayIndex(w.time)) : w.time % (YEAR / 4) === 0
+// Preserve the cumulative chance of an event over an equal fraction of a year.
+export const dailyChance = (w, p) =>
+  w.yearDays ? -Math.expm1((Math.log1p(-Math.min(1, p)) * 48) / 365) : p
 export const species = [
   // Name, first and last mating month, breeding age in months (F,M), gestation days,
   // typical litter range, year quota, nursing days, lifespan in years, founder count,
@@ -86,8 +103,13 @@ export const species = [
   }),
 )
 export const beasts = species.map((s) => s.name)
-export const season = (w) => Math.floor(w.time / (YEAR / 4)) % 4
-export const breedingYear = (time) => Math.floor((time + YEAR / 6) / YEAR)
+export function season(w) {
+  if (!w.yearDays) return Math.floor(w.time / (YEAR / 4)) % 4
+  const d = dayIndex(w.time)
+  return d < 92 ? 0 : d < 184 ? 1 : d < 275 ? 2 : 3
+}
+export const breedingYear = (time, w) =>
+  w?.yearDays ? Math.floor((time + 59 * DAY) / yearHours(w)) : Math.floor((time + YEAR / 6) / YEAR)
 export const monthNames = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 export const windowOf = (s) =>
   s.from === 1 && s.to === 12 ? 'Year-round' : monthNames[s.from - 1] + ' – ' + monthNames[s.to - 1]

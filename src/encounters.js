@@ -1,6 +1,6 @@
 import { eat, provisions, returnRations, withdraw, dayFood } from './nutrition.js'
 import { clamp, dist, rand, move } from './island.js'
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 import { remember } from './mind.js'
 import { injure } from './harvest.js'
 
@@ -33,7 +33,7 @@ export function feelings(p) {
 }
 export function grievance(w, p, q) {
   const hurt = p.grudges?.[q.id]
-  return hurt == null ? 0 : clamp(1 - (w.time - hurt) / YEAR)
+  return hurt == null ? 0 : clamp(1 - (w.time - hurt) / yearHours(w))
 }
 function harm(w, p, q) {
   p.anger = clamp((p.anger || 0) + 0.65)
@@ -67,7 +67,7 @@ export function encounter(w, p, q, log) {
       remember(w, q, 'Met a stranger · ' + p.name, 0.4)
     }
   }
-  if ([p, q].some((a) => w.time - a.born < 16 * YEAR)) return false
+  if ([p, q].some((a) => w.time - a.born < 16 * yearHours(w))) return false
   const c = w.tribes[p.tribe],
     other = w.tribes[q.tribe]
   const home = dist(p, c) < 7 && dist(q, c) < 7,

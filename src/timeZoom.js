@@ -1,22 +1,25 @@
 import { translate as tr, bindLabels } from './i18n.js'
-import { DAY, YEAR } from './species.js'
+import { DAY, yearHours } from './species.js'
 import { clamp } from './island.js'
 
 // Internal speed 1 advances a model hour in three seconds.
-const stops = [1 / 3600, 1 / 60, 1, DAY, YEAR, 5 * YEAR]
-export const realTime = 3 * stops[0]
-export function speedAt(value) {
+const rates = (w) => [1 / 3600, 1 / 60, 1, DAY, yearHours(w), 5 * yearHours(w)]
+export const realTime = 3 * rates()[0]
+export function speedAt(value, w) {
+  const stops = rates(w)
   const pos = clamp(value, 0, 500) / 100,
     i = Math.min(4, Math.floor(pos))
   return 3 * stops[i] * (stops[i + 1] / stops[i]) ** (pos - i)
 }
-export function knobAt(speed) {
+export function knobAt(speed, w) {
+  const stops = rates(w)
   const h = clamp(speed / 3, stops[0], stops[5])
   const i = stops.findIndex((v) => v >= h)
   if (i === 0) return 0
   return Math.round(100 * (i - 1 + Math.log(h / stops[i - 1]) / Math.log(stops[i] / stops[i - 1])))
 }
-export function rate(hours) {
+export function rate(hours, w) {
+  const YEAR = yearHours(w)
   const [u, label] =
     hours >= YEAR
       ? [YEAR, 'yr']
@@ -103,6 +106,7 @@ export function timeZoom(el, api) {
   }
   function chart() {
     const world = timeline.latest,
+      YEAR = yearHours(world),
       start = timeline.start,
       end = world.time
     const hour = at == null ? timeline.target : clamp(Math.round(at), start, end)
@@ -134,9 +138,7 @@ export function timeZoom(el, api) {
       )
       q('#trace path+path').setAttribute(
         'd',
-        marks
-          .map((m) => 'M' + (400 * (m.at - left)) / Math.max(1, right - left) + ',0v9')
-          .join(' '),
+        marks.map((m) => 'M' + (400 * (m.at - left)) / Math.max(1, right - left) + ',0v9').join(' '),
       )
       slider.min = left
       slider.max = right
@@ -145,7 +147,7 @@ export function timeZoom(el, api) {
         span === DAY
           ? api.hour(t)
           : end - start < YEAR || span === YEAR
-            ? tr('Day {0}', (Math.floor(t / DAY) % 48) + 1)
+            ? tr('Day {0}', (Math.floor(t / DAY) % (YEAR / DAY)) + 1)
             : tr('Year {0}', Math.floor(t / YEAR) + 1)
       q('#fromDate').textContent = short(left)
       q('#toDate').textContent = short(right)
@@ -167,15 +169,16 @@ export function timeZoom(el, api) {
     if (el.hidden) return
     if (timeline !== api.timeline()) reset()
     const speed = api.speed()
-    knob.value = knobAt(speed)
-    q('#rate').textContent = speed === realTime ? tr('Real time · 1 s/s') : rate(speed / 3)
+    knob.value = knobAt(speed, timeline.latest)
+    q('#rate').textContent =
+      speed === realTime ? tr('Real time · 1 s/s') : rate(speed / 3, timeline.latest)
     knob.setAttribute('aria-valuetext', q('#rate').textContent)
     chart()
   }
   function choose(n) {
     scanning = false
     at = null
-    api.set(speedAt(n))
+    api.set(speedAt(n, timeline.latest))
     stamp = performance.now()
     base = api.now()
     q('#actual').textContent = ''
@@ -220,7 +223,7 @@ export function timeZoom(el, api) {
       if (scanning) at = slider.valueAsNumber >= right ? left : slider.valueAsNumber
     } else {
       scanning = false
-      span = { all: Infinity, year: YEAR, day: DAY }[k]
+      span = { all: Infinity, year: yearHours(timeline.latest), day: DAY }[k]
       lastKey = null
     }
     chart()
@@ -245,6 +248,7 @@ export function timeZoom(el, api) {
       if (el.hidden) return
       if (timeline !== api.timeline()) reset()
       if (scanning) {
+        const YEAR = yearHours(timeline.latest)
         const scanRate = span === DAY ? 2 : span === YEAR ? YEAR / 8 : 5 * YEAR
         at = Math.min(right, at + dt * Math.min(scanRate, Math.max(1, (right - left) / 2)))
         if (at >= right) scanning = false
@@ -254,7 +258,7 @@ export function timeZoom(el, api) {
         const h = api.now()
         q('#actual').textContent = api.paused()
           ? tr('Paused')
-          : tr('Actual') + ' · ' + rate((Math.abs(h - base) * 1000) / (now - stamp))
+          : tr('Actual') + ' · ' + rate((Math.abs(h - base) * 1000) / (now - stamp), timeline.latest)
         base = h
         stamp = now
         chart()

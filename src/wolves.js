@@ -1,5 +1,5 @@
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
-import { DAY, YEAR, breedingYear, month, species } from './species.js'
+import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
 
 import { fieldMeatKcal, wolfMean } from './calibration.js'
 import { meatKcal } from './nutrition.js'
@@ -125,6 +125,66 @@ export function disperse(w, wolves) {
   }
 }
 
+// Include ancestors through grandparents. The extra pedigree travels with
+// each pup so deaths of older animals cannot erase known kinship.
+export function closeKin(a, b) {
+  const ancestors = new Set([a.uid, ...a.parents, ...(a.grandparents ?? [])])
+  return [b.uid, ...b.parents, ...(b.grandparents ?? [])].some((id) => ancestors.has(id))
+}
+
+export function recruit(w, wolves) {
+  const f = w.fieldwork
+  const living = new Map(wolves.map((a) => [a.uid, a]))
+  for (const a of wolves) {
+    if (a.partner && living.get(a.partner)?.partner !== a.uid) {
+      a.partner = null
+      f.widowed++
+    }
+    if (a.seek && (living.get(a.seek)?.seek !== a.uid || w.time > a.until)) a.seek = null
+  }
+  const eligible = wolves.filter(
+    (a) => a.adult(w.time) && !a.partner && !a.seek && !a.pregnancy && a.condition > 0.55,
+  )
+  const occupied = new Set(wolves.filter((a) => a.partner || a.pregnancy || a.seek).map((a) => a.pack))
+  if (
+    wolves.length &&
+    !wolves.some((a) => a.partner || a.seek) &&
+    !eligible.some((a) => eligible.some((b) => a.sex !== b.sex && !closeKin(a, b)))
+  )
+    f.noMateDays++
+  for (const a of eligible) {
+    if (!a.sex || a.seek) continue
+    let best,
+      cost = Infinity
+    for (const b of eligible) {
+      if (b.sex || b.seek || closeKin(a, b)) continue
+      const local = a.pack === b.pack
+      if (local && occupied.has(a.pack)) continue
+      const distance = dist(a, b)
+      if (distance > (local ? 55 : 125)) continue
+      // Only mature offspring leave two occupied families to form a third.
+      const split = occupied.has(a.pack) && occupied.has(b.pack)
+      if (split && (!a.parents.length || !b.parents.length)) continue
+      const score = distance + (local ? 0 : 55) + (split ? 60 : 0)
+      if (score < cost) {
+        best = b
+        cost = score
+      }
+    }
+    if (!best) continue
+    const b = best
+    const split = occupied.has(a.pack) && occupied.has(b.pack)
+    const traveller = occupied.has(a.pack) ? a : b
+    a.seek = b.uid
+    b.seek = a.uid
+    a.travelling = traveller === a
+    b.travelling = traveller === b
+    a.splitPair = b.splitPair = split
+    a.until = b.until = w.time + 5 * DAY
+    occupied.add(a.pack)
+    occupied.add(b.pack)
+  }
+}
 function related(a, b) {
   return (
     a.parents.includes(b.uid) ||
@@ -145,20 +205,34 @@ export function travel(w, a, herd) {
     move(a, b, a.pace * 1.35)
     return true
   }
+  if (w.fieldwork?.kinship) {
+    if (closeKin(a, b) || a.partner || b.partner) {
+      a.seek = b.seek = null
+      return false
+    }
+    if (a.pack !== b.pack) w.packs.dispersals++
+    if (a.splitPair) {
+      const id = w.fieldwork.nextPack++
+      w.ranges.packs[id] = { center: { x: b.x, z: b.z }, trail: [], patrols: 0, turns: 0 }
+      b.pack = id
+      w.fieldwork.newPacks++
+    }
+    w.fieldwork.pairings++
+  } else w.packs.dispersals++
   a.pack = b.pack
   a.partner = b.uid
   b.partner = a.uid
   a.seek = b.seek = null
-  w.packs.dispersals++
   return true
 }
 
 // Replace a missing mate through dispersal. Pairing still requires walking,
 // surviving to maturity and meeting within the normal interaction radius.
 export function breedPacks(w, wolves) {
-  if (w.time % (YEAR / 4) === 0) disperse(w, wolves)
-  if (month(w.time) > 3) return
-  const year = breedingYear(w.time)
+  if (w.fieldwork?.kinship) recruit(w, wolves)
+  else if (firstOfSeason(w)) disperse(w, wolves)
+  if (month(w.time, w) > 3) return
+  const year = breedingYear(w.time, w)
   const reserved = new Set()
   const groups = families(wolves)
   for (const group of groups.values()) {
@@ -167,6 +241,11 @@ export function breedPacks(w, wolves) {
     let best
     for (const dam of females) {
       for (const sire of wolves) {
+        if (
+          w.fieldwork?.kinship &&
+          (dam.partner !== sire.uid || sire.partner !== dam.uid || closeKin(dam, sire))
+        )
+          continue
         if (dam.seek || sire.seek || reserved.has(sire.uid) || !dam.accepts(w, sire)) continue
         const local = dam.pack === sire.pack
         if (
@@ -190,9 +269,11 @@ export function breedPacks(w, wolves) {
     const pressure = clamp((wolves.length + expected) / species[WOLF].capacity)
     const portionsPerDay = w.calibration?.packs
       ? wolfMean / fieldMeatKcal
-      : w.nutrition ? wolfDailyKcal / meatKcal : 1
-    const feed = food / (food + ((group.length * YEAR) / DAY) * portionsPerDay)
-    if (rand(w.packs) >= 0.25 * dam.condition * feed * (1 - pressure ** 2)) continue
+      : w.nutrition
+        ? wolfDailyKcal / meatKcal
+        : 1
+    const feed = food / (food + ((group.length * yearHours(w)) / DAY) * portionsPerDay)
+    if (rand(w.packs) >= dailyChance(w, 0.25 * dam.condition * feed * (1 - pressure ** 2))) continue
     reserved.add(sire.uid)
     dam.mate = sire.uid
     sire.approach = dam.uid
@@ -204,6 +285,11 @@ export function pairWolves(w, a, herd) {
   const dam = a.sex ? a : herd.get(a.approach)
   const sire = a.sex ? herd.get(a.mate) : a
   if (!dam || !sire || dam.mate !== sire.uid || !dam.accepts(w, sire)) return false
+  if (
+    w.fieldwork?.kinship &&
+    (dam.partner !== sire.uid || sire.partner !== dam.uid || closeKin(dam, sire))
+  )
+    return false
   if (dist(dam, sire) > dam.pairRange) {
     move(a, a.sex ? sire : dam, a.pace * 1.1)
     return true
@@ -223,9 +309,12 @@ export function huntingParties(w, herd) {
   for (const group of families(adults).values()) {
     let leader
     for (const a of group) {
-      if (a.partner && !herd.has(a.partner)) a.partner = null
+      if (a.partner && !herd.has(a.partner)) {
+        if (w.fieldwork?.kinship) w.fieldwork.widowed++
+        a.partner = null
+      }
       if (a.flee > w.time || a.pursuit || a.mate || a.approach || (a.seek && a.travelling)) continue
-      if (w.time - a.born < YEAR) continue
+      if (w.time - a.born < yearHours(w)) continue
       if (
         !leader ||
         (a.adult(w.time) && !leader.adult(w.time)) ||
@@ -290,7 +379,7 @@ export function huntTogether(w, a, party, near, Carcass, people) {
   const present = group.filter(
     (b) => !b.dead && b.pack === a.pack && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b),
   )
-  const hunters = present.filter((b) => w.time - b.born >= YEAR).length
+  const hunters = present.filter((b) => w.time - b.born >= yearHours(w)).length
   w.packs.attempts++
   w.packs.rest ??= {}
   w.packs.rest[a.pack] = w.time + 4
@@ -337,5 +426,5 @@ export function pupLoss(w, pup, mother, groupSize) {
   if (!mother || mother.dead || !pup.dependent(w.time)) return false
   const crowd = clamp((groupSize - 5) / 10)
   const risk = 0.025 + 0.086 * crowd + 0.13 * (1 - mother.condition)
-  return rand(w.packs) < risk
+  return rand(w.packs) < dailyChance(w, risk)
 }

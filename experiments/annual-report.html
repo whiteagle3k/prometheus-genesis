@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The first winter · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#173934 0,transparent 58%),#0c1a19;color:#eef3e7;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1080px;padding:24px clamp(16px,4vw,48px) 60px;margin:auto}
+nav,header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav,footer{font-size:14px}nav{padding-bottom:18px;border-bottom:1px solid #426059}nav strong,small{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b1dacf}a{color:#92ddc6;text-underline-offset:4px}nav a{color:#ffce86}
+h1,h2{font:normal clamp(40px,6.6vw,78px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:28px 0 10px}h2{font-size:30px;margin:0}p{color:#bbcec5;max-width:68ch;margin:0 0 24px}select,button{background:#102523;border:1px solid #4d7066;padding:10px 12px;color:inherit;border-radius:8px;font:inherit;cursor:pointer;max-width:100%}select{margin-left:8px}
+section{padding:22px;border:1px solid #36544d;border-radius:16px;background:#102420d9;margin:18px 0}#stats,.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}button{text-align:left;line-height:1.35;color:#c7d7cd}button[aria-pressed=true],button:hover{background:#25453d;border-color:#95d6be}b{display:block;font:normal 34px Georgia,serif;color:#f8cb88}em{font:13px system-ui;color:#b4c9bd}.row{font-size:14px;color:#c7d7cd}#chart{display:block;width:100%;height:220px;cursor:crosshair;touch-action:pan-y}#cursor{width:100%;margin:12px 0;accent-color:#f8cb88;cursor:pointer}#stamp{color:#f8cb88;font-weight:600}#sample{color:#99d9c6}section p{font-size:14px;margin:8px 0}footer{justify-content:flex-start}.cells b{font-size:27px}label{max-width:100%}
+@media(max-width:620px){main{padding-top:16px}section{padding:14px}#stats,.cells{grid-template-columns:1fr 1fr}select{margin:4px 0;display:block}button{padding:8px;font-size:14px}b{font-size:28px}em{font-size:12px}#chart{height:180px}nav{gap:6px}nav strong{font-size:10px}}
+</style></head>
+<body><main>
+<nav><strong>EvoSim &nbsp; / &nbsp; Field notes</strong><a href="../../Annual.html">Watch the hunt in 3D →</a></nav>
+<h1>The first winter</h1>
+<p>Six camps, two wolf packs and 365 days. Across nine islands with all changes enabled the last person died between days 333 and 358. How much changed when the hunters stayed off the island?</p>
+<header><label>Experiment <select id="mode">
+<option value="full">All changes</option><option value="empty">Without people</option><option value="calendar">Calendar alone</option><option value="winter">Winter forage</option><option value="hunt">Forage + group hunts</option><option value="haul">Forage + meat transport</option><option value="packs">Forage + wolf families</option></select></label>
+<label>Time span <select id="span"></select></label></header>
+<section><div class="row"><small>Median population</small><span id="sample"></span></div>
+<div id="stats"></div>
+<svg id="chart" role="img"></svg>
+<input type="range" min="0" step="1" id="cursor" aria-label="Census">
+<div class="row"><span id="stamp"></span><span id="range"></span></div>
+<p id="note"></p>
+</section>
+<section><h2 id="ledger"></h2><div class="cells" id="totals"></div><p id="loss"></p><p id="families"></p></section>
+<footer><a href="README.md">Methods &amp; sources</a><a href="observations.ndjson" download>Raw observations ↓</a><a href="year100.json" download>Year 100 save ↓</a></footer>
+</main><script>
+const data=/*DATA*/ null
+const $=s=>document.getElementById(s),fmt=n=>n.toLocaleString('en-US')
+const names={people:'People',wolves:'Wolves',deer:'Red deer',boar:'Wild boar'}
+const start={people:72,wolves:8,deer:166,boar:178}
+let key='people',series=[]
+const mode=$('mode'),span=$('span'),cursor=$('cursor'),chart=$('chart')
+const stamp=d=>d%365?'Day '+d:'Year '+d/365
+for(const k in names){
+ const b=document.createElement('button')
+ b.onclick=()=>{key=k;draw()}
+ b.id=k
+ $('stats').append(b)
+}
+function update(){
+ const yr=+span.value||1
+ const cap=data[mode.value].at(-1).day/365
+ span.innerHTML=[1,2,5,10,25,100].filter(n=>n<=cap).map(n=>'<option value="'+n+'">'+n+(n===1?' year':' years')+'</option>').join('')
+ span.value=Math.min(cap,yr)
+ if(mode.value==='empty'&&key==='people')key='wolves'
+ series=(span.value>25?data.island:data[mode.value]).filter(r=>r.day<=365*span.value)
+ cursor.max=series.length-1
+ cursor.value=cursor.max
+ draw()
+}
+function draw(){
+ const r=series[+cursor.value]
+ const empty=mode.value==='empty'
+ $('sample').textContent=r.n===1?'Island 731 only':r.n+' islands'
+ $('stamp').textContent=stamp(r.day)+' · '+names[key]
+ cursor.setAttribute('aria-valuetext',stamp(r.day))
+ $('range').textContent='Range '+r[key][2]+'–'+r[key][3]+' individuals'
+ for(const k in names){
+  $(k).setAttribute('aria-pressed',k===key)
+  $(k).innerHTML=names[k]+'<b>'+r[k][0]+'</b><em>'+((empty&&k==='people')?'Absent by design':r[k][1]+' of '+r.n+' islands')+'</em>'
+ }
+ const w=chart.clientWidth,h=chart.clientHeight,pad=30,right=w-12
+ const x=d=>pad+(right-pad)*d/series.at(-1).day
+ const first=empty&&key==='people'?0:start[key]
+ const max=Math.ceil(Math.max(2,first,...series.map(a=>a[key][3]))/2)*2
+ const y=v=>h-26-(h-40)*v/max
+ const points=(a,i)=>x(a.day)+','+y(a[key][i])
+ let svg=''
+ const line=(u,v,a,b,c)=>'<line x1="'+u+'" x2="'+a+'" y1="'+v+'" y2="'+b+'" stroke="'+c+'"/>'
+ const label=(u,v,s,t)=>'<text fill="#b9cdc3" font-size="12" x="'+u+'" y="'+v+'" text-anchor="'+t+'">'+s+'</text>'
+ for(const n of [0,max/2,max])svg+=line(pad,y(n),right,y(n),'#34504b')+label(pad-6,y(n)+4,n,'end')
+ for(const d of [0,Math.floor(series.at(-1).day/2),series.at(-1).day])svg+=label(x(d),h-4,d===0?'Start':d>365?'Y '+(d/365).toFixed(1).replace(/\.0$/,''):'D '+d,d===0?'start':d===series.at(-1).day?'end':'middle')
+ const orig=pad+','+y(first)+' '
+ svg+='<polygon fill="#609c87" fill-opacity=".29" points="'+orig+series.map(a=>points(a,2)).join(' ')+' '+[...series].reverse().map(a=>points(a,3)).join(' ')+'"/>'
+ svg+='<polyline stroke="#90dbc0" stroke-width="2.5" fill="none" points="'+orig+series.map(a=>points(a,0)).join(' ')+'"/>'
+ svg+=line(x(r.day),8,x(r.day),h-26,'#f8cb88')+'<circle cx="'+x(r.day)+'" cy="'+y(r[key][0])+'" r="5" fill="#ffcf89"/>'
+ chart.innerHTML=svg
+ chart.setAttribute('aria-label',names[key]+' median from '+first+' at start to '+r[key][0]+' at '+stamp(r.day))
+ $('note').textContent='Green line shows the median. Shading spans the smallest and largest counts. Move the slider to inspect each census.'+(span.value>25?' The full 100-year curve follows island 731 alone.':'')
+ $('ledger').textContent=stamp(r.day)+' · cumulative totals'
+ const entries=empty?[['Pups born',r.pups],['Pairings',r.pairings],['Dispersals',r.dispersals],['New packs',r.newPacks]]:[['Kills',r.hunts],['Cut, kg',r.cut],['Delivered, kg',r.deliveredKg],['Spoiled en route, kg',r.transitLoss]]
+ $('totals').innerHTML=entries.map(([l,v])=>'<div><em>'+l+'</em><b>'+fmt(v)+'</b></div>').join('')
+ $('loss').textContent=empty?'No camps consume food. Wolves still compete for finite prey.':'People took meat from their kills and other carcasses. '+fmt(r.stranded)+' kg were lost with dead carriers and '+fmt(r.carried)+' kg were still in transit. Of '+fmt(r.created)+' edible kg from human kills, '+fmt(r.spoiled)+' kg spoiled at the kill sites.'
+ $('families').textContent=empty?'':('Deaths from hunger and clashes reached '+r.Hunger+' and '+r.Clash+' respectively. '+(['packs','full'].includes(mode.value)?'Wolves formed '+r.pairings+' pairs and founded '+r.newPacks+' new packs.':''))
+}
+mode.onchange=span.onchange=update
+chart.onclick=e=>{
+ const x=(e.clientX-chart.getBoundingClientRect().left-30)/(chart.clientWidth-42)
+ const day=x*series.at(-1).day
+ cursor.value=series.reduce((best,a,i)=>Math.abs(a.day-day)<Math.abs(series[best].day-day)?i:best,0)
+ draw()
+}
+cursor.oninput=draw
+window.onresize=draw
+update()
+</script></body></html>

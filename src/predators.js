@@ -1,6 +1,6 @@
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { injure } from './harvest.js'
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 
 // One decision per adult animal, not a damage roll by every nearby person.
 // These are scenario probabilities per encounter, not archaeological rates.
@@ -45,7 +45,7 @@ export function predatorStep(w, a, people, log) {
       p !== target &&
       !p.died &&
       p.hp > 30 &&
-      w.time - p.born >= 14 * YEAR &&
+      w.time - p.born >= 14 * yearHours(w) &&
       dist(p, target) < 4 &&
       clearPath(p, target),
   )
@@ -56,7 +56,7 @@ export function predatorStep(w, a, people, log) {
     const cubs =
       !wolf &&
       w.animals.some((b) => !b.dead && b.parents[0] === a.uid && b.dependent(w.time) && dist(a, b) < 5)
-    const vulnerable = target.hp < 65 || w.time - target.born < 14 * YEAR
+    const vulnerable = target.hp < 65 || w.time - target.born < 14 * yearHours(w)
     const chance = wolf
       ? (0.003 + 0.13 * (1 - a.condition)) * (vulnerable ? 2 : 1)
       : cubs

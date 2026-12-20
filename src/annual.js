@@ -1,0 +1,187 @@
+import { dist, clearPath, clamp, returnSteps, passable } from './island.js'
+import { yearHours } from './species.js'
+
+export function annualStudy(cycle) {
+  return {
+    winter: cycle !== 'calendar',
+    winterGrazed: 0,
+    winterGrowth: 0,
+    hunting: cycle === 'full' || cycle === 'hunt',
+    logistics: cycle === 'full' || cycle === 'haul',
+    kinship: cycle === 'full' || cycle === 'packs',
+    tracks: 0,
+    pursuits: 0,
+    ambushes: 0,
+    teamAttempts: 0,
+    teamKills: 0,
+    trips: 0,
+    porters: 0,
+    deliveredKg: 0,
+    transitLoss: 0,
+    stranded: 0,
+    spillKcal: 0,
+    driedKcal: 0,
+    campMeatWaste: 0,
+    carryHours: 0,
+    carryDistance: 0,
+    cuttingHours: 0,
+    pairings: 0,
+    widowed: 0,
+    newPacks: 0,
+    nextPack: 2,
+    noMateDays: 0,
+  }
+}
+
+// A hunter can follow fresh tracks or a partner in sight. Once contact is
+// lost the target is a fixed point, never a reference to an invisible animal.
+export function quarryFor(w, p, alive, local, visibility) {
+  const now = w.time,
+    camp = w.tribes[p.tribe]
+  if (p.trail?.until < now || (p.trail && dist(p, p.trail) < 0.7)) p.trail = null
+  const join = new Set()
+  let partners = 0
+  for (const q of alive) {
+    if (
+      q === p ||
+      q.died ||
+      q.tribe !== p.tribe ||
+      q.load ||
+      q.energy < 25 ||
+      q.skills.spear < 0.08 ||
+      dist(q, p) > 8 ||
+      !clearPath(p, q)
+    )
+      continue
+    partners++
+    if (q.action === 'hunt' && q.hunting) join.add(q.hunting)
+  }
+  let best,
+    score = 0,
+    sign
+  for (const a of local) {
+    if (!a.profile.party || a.dead || !a.adult(now)) continue
+    const gap = dist(p, a)
+    if (gap >= visibility || a.flee > now || !clearPath(p, a)) {
+      if (a.print && a.print.at > now - 5 && dist(p, a.print) < 3 && clearPath(p, a.print))
+        sign = a.print
+      continue
+    }
+    const team = join.has(a.uid)
+    if (a.profile.party > partners + 1 && !team) continue
+    const value =
+      ((team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1) * Math.min(16, a.profile.meat)) /
+      ((gap + 3 + dist(a, camp) * 0.4) * (1 + a.profile.risk))
+    if (value > score) {
+      best = a
+      score = value
+    }
+  }
+  if (best) return best
+  if (!p.trail && sign && sign.at !== p.lastPrint && dist(p, sign) > 0.7) {
+    p.trail = { ...sign, until: sign.at + 5 }
+    p.lastPrint = sign.at
+    w.fieldwork.tracks++
+  }
+  return null
+}
+
+// A flanker aims ahead of the observed movement. A successful ambush
+// requires actual positions on opposite sides at the moment of attack.
+export function approach(w, p, target, alive) {
+  const was = p.trail?.uid === target.uid
+  if (!was) w.fieldwork.pursuits++
+  p.trail = { uid: target.uid, x: target.x, z: target.z, until: w.time + 6 }
+  if (dist(p, target) < 2.5) return target
+  const other = alive.find(
+    (q) =>
+      q !== p &&
+      !q.died &&
+      q.tribe === p.tribe &&
+      q.action === 'hunt' &&
+      q.hunting === target.uid &&
+      q.id < p.id &&
+      dist(q, p) < 9 &&
+      clearPath(q, p),
+  )
+  if (!other) return target
+  const gap = dist(other, target) || 1
+  const flank = {
+    x: target.x + ((target.x - other.x) * 1.25) / gap,
+    z: target.z + ((target.z - other.z) * 1.25) / gap,
+  }
+  if (!passable(flank.x, flank.z) || !clearPath(p, flank)) return target
+  p.reason = 'Moving into ambush'
+  return flank
+}
+export function encircled(party, target) {
+  return party.some((a) =>
+    party.some(
+      (b) => (a.x - target.x) * (b.x - target.x) + (a.z - target.z) * (b.z - target.z) < -0.05,
+    ),
+  )
+}
+
+export function carryingLimit(p) {
+  const mass = p.body?.mass ?? 60
+  const fraction = 0.12 + 0.1 * (p.body?.power ?? p.genes.strength) + (p.know?.carrier ? 0.04 : 0)
+  return Math.max(2, Math.floor(mass * fraction * clamp(p.energy / 60, 0.55, 1)))
+}
+export function cuttingTime(p, carcass) {
+  return Math.ceil(Math.min(carryingLimit(p), carcass.available) / (2 + 2 * p.genes.dexterity))
+}
+
+// Reports spread only between people within earshot. A carrier can bring
+// the location to the hearth, allowing a return trip before the carcass expires.
+export function reportKill(w, p, site, alive) {
+  const note = {
+    x: site.x,
+    z: site.z,
+    uid: site.uid,
+    expires: site.expires,
+    remaining: site.available ?? site.remaining,
+  }
+  p.killSite = note
+  let remaining = site.available ?? site.remaining
+  for (const q of alive) {
+    if (remaining <= 0) break
+    if (
+      q.died ||
+      q === p ||
+      q.tribe !== p.tribe ||
+      q.load ||
+      q.killSite?.uid === site.uid ||
+      w.time - q.born < 12 * yearHours(w) ||
+      dist(q, p) > 6 ||
+      !clearPath(p, q)
+    )
+      continue
+    q.killSite = { ...note }
+    remaining -= carryingLimit(q)
+    w.fieldwork.porters++
+  }
+}
+export function recallKill(w, p, c, visibility) {
+  const site = p.killSite
+  if (!site) return
+  const distance = dist(p, site)
+  const pace = p.body?.pace ?? 2.6
+  const hours = distance / pace + 1 + returnSteps(site, c) / (pace * 0.8)
+  if (site.expires <= w.time + hours) {
+    p.killSite = null
+    return
+  }
+  if (distance >= visibility || !clearPath(p, site)) return site
+  const meat = w.carcasses.find((a) => a.uid === site.uid && a.available)
+  if (!meat) p.killSite = null
+  return meat
+}
+
+export function checkLoad(w, p) {
+  if (p.cargo !== 'meat' || p.freshUntil > w.time) return
+  w.fieldwork.transitLoss += p.load
+  p.load = 0
+  p.cargo = null
+  p.freshUntil = null
+  p.killSite = null
+}

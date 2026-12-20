@@ -1,3 +1,4 @@
+import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } from './annual.js'
 import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
@@ -33,8 +34,8 @@ import { workshop, teach, propose, practice, use, tryIdea, protectFood } from '.
 import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
-import { DAY, YEAR, season, beasts } from './species.js'
-import { startNutrition, spend, prefer, learnDiet, eat, plantKcal, spoil, abandonFood } from './nutrition.js'
+import { dailyChance, DAY, YEAR, yearHours, season, beasts } from './species.js'
+import { startNutrition, spend, prefer, learnDiet, eat, plantKcal, spoil, storeFood, abandonFood } from './nutrition.js'
 import { startRanges } from './territory.js'
 import { startFoodWeb, yieldOf } from './foodWeb.js'
 import { startPacks } from './wolves.js'
@@ -42,7 +43,7 @@ import { hydrate, wildlifeStep } from './resources.js'
 import { collect, unload, fish, hunt, tendFire, injure } from './harvest.js'
 import { careLoad, experience, huntWeight, thrust } from './subsistence.js'
 export { DAY, YEAR, season, beasts }
-export const age = (w, p) => Math.floor(((p.died ?? w.time) - p.born) / YEAR)
+export const age = (w, p) => Math.floor(((p.died ?? w.time) - p.born) / yearHours(w))
 export const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
 export const actions = {
   settle: 'Resettling',
@@ -107,10 +108,10 @@ function birth(w, tribe, mother, father, years = 0) {
     sex,
     tribe,
     birthCamp: tribe,
-    moved: -YEAR,
+    moved: -yearHours(w),
     ancestry: mother ? (mother.ancestry + father.ancestry) / 2 : w.tribes[tribe].ancestry,
     ...denisovanShare(mother, father, w.tribes[tribe]),
-    born: w.time - YEAR * years,
+    born: w.time - yearHours(w) * years,
     parents: mother ? [mother.id, father.id] : [],
     generation: mother ? Math.max(mother.generation, father.generation) + 1 : 1,
     hp: 100,
@@ -171,7 +172,7 @@ function birth(w, tribe, mother, father, years = 0) {
   w.people.push(p)
   if (mother) {
     if (w.specialize) mother.youngest = p.id
-    mother.nextChild = w.time + 2 * YEAR
+    mother.nextChild = w.time + 2 * yearHours(w)
     for (const a of [mother, father]) {
       a.bonds[p.id] = 80
       p.bonds[a.id] = 85
@@ -189,7 +190,9 @@ export function create(
   {
     innovation = false,
     packs = false,
-    calibration = false,
+    cycle = false,
+    yearDays = cycle ? 365 : 48,
+    calibration = cycle ? 'combined' : false,
     nutrition = !!calibration,
     foodWeb = nutrition ? 'seasonal' : false,
     demography = false,
@@ -239,7 +242,12 @@ export function create(
     : network
       ? initialSites.slice(0, setup?.bands.length ?? 6)
       : camps
+  if (![48,365].includes(yearDays) || (cycle && yearDays!==365)) throw Error('Unsupported calendar')
+  if (cycle && (!['calendar','winter','hunt','haul','packs','full'].includes(cycle) || calibration !== 'combined'))
+    throw Error('Invalid annual scenario')
   const w = {
+    ...(yearDays===365 ? {yearDays} : {}),
+    ...(cycle ? {cycle, fieldwork:annualStudy(cycle)} : {}),
     seed,
     ...(census ? { census: census.map(({ sex, years }) => ({ sex, years })) } : {}),
     setup,
@@ -300,7 +308,7 @@ export function create(
             : [6, 4, 8, 7, 5, 30, 31, 34, 32, 28, 29, 30, 31, 27, 28][n]
       const founder = birth(w, t, null, null, baselineAge)
       if (founders !== 'base') {
-        founder.born = w.time - years * YEAR
+        founder.born = w.time - years * yearHours(w)
         if (years < 14) founder.skills = { spear: 0, fire: 0, gather: 0.06 }
         else if (baselineAge < 14)
           founder.skills = { spear: 0.35 + 0.5 * rand(founderSkills), fire: 0.56, gather: 0.45 }
@@ -479,7 +487,7 @@ function sicken(w, p) {
   p.ill = 36 + Math.floor(70 * rand(w))
   w.counts.illness++
   remember(w, p, 'Fever set in', -0.65)
-  if (w.time - p.lastIll > YEAR || !p.lastIll) log(w, p, p.name + ' · fever', 'sick')
+  if (w.time - p.lastIll > yearHours(w) || !p.lastIll) log(w, p, p.name + ' · fever', 'sick')
   p.lastIll = w.time
 }
 // Pair supply is a demographic diagnostic. Do not treat it as a pregnancy forecast.
@@ -499,7 +507,7 @@ export function familyStats(w, tribe) {
   const living = w.people.filter((p) => p.tribe === tribe && !p.died)
   const mothers = living.filter((p) => p.sex && age(w, p) >= 18 && age(w, p) <= 39)
   const pairs = mothers.reduce((sum, p) => sum + living.filter((q) => compatible(w, p, q)).length, 0)
-  return { pairs, years: (w.time - (w.tribes[tribe].lastBirth ?? w.tribes[tribe].founded ?? 8)) / YEAR }
+  return { pairs, years: (w.time - (w.tribes[tribe].lastBirth ?? w.tribes[tribe].founded ?? 8)) / yearHours(w) }
 }
 function family(w, p, alive) {
   if (p.due && w.time >= p.due) {
@@ -519,12 +527,12 @@ function family(w, p, alive) {
   const c = w.tribes[p.tribe]
   if (
     c.food < 10 ||
-    rand(w) > (w.fertility ?? 0.009) * clamp(c.food / (c.size * 1.6)) * clamp(2.4 - c.size / 40)
+    rand(w) > dailyChance(w, (w.fertility ?? 0.009) * clamp(c.food / (c.size * 1.6)) * clamp(2.4 - c.size / 40))
   )
     return
   const q = near(p, alive, 6, (v) => compatible(w, p, v) && (p.bonds[v.id] || 0) > 5)
   if (q) {
-    p.due = w.time + Math.round(0.75 * YEAR)
+    p.due = w.time + Math.round(0.75 * yearHours(w))
     p.mate = q.id
     remember(w, p, 'Expecting a child with · ' + q.name, 0.5)
   }
@@ -613,6 +621,7 @@ function act(w, p, alive) {
   const prey =
     child || p.load || p.energy < 26 || p.wound > w.time
       ? null
+      : w.fieldwork?.hunting ? quarryFor(w,p,alive,local(p,w.animals,14),visibility)
       : near(
           p,
           local(p, w.animals, 14),
@@ -720,8 +729,11 @@ function act(w, p, alive) {
         options.push(['fish', value, 'Brown trout in the shallows', reach])
       }
     }
-    const meat = near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
-    if (meat) options.push(['butcher', 0.45 + need * 1.04, 'Fresh kill · ' + beasts[meat.kind], meat])
+    if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && need>.34)
+      options.push(['hunt',need*1.1,'Following tracks',p.trail])
+    const recalled=w.fieldwork?.logistics && recallKill(w,p,c,visibility)
+    const meat = recalled || near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
+    if (meat) options.push(['butcher', 0.45 + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
     if ((need > 0.34 || p.action === 'hunt') && prey && p.skills.spear > 0.08) {
       const s = prey.profile
       const value =
@@ -757,12 +769,25 @@ function act(w, p, alive) {
     tryIdea(w, p, c, target.idea, log)
     return
   }
-  p.hunting = p.action === 'hunt' ? target.uid : null
+  p.hunting = p.action === 'hunt' && target!==p.trail ? target.uid : null
   const pace =
     (child ? 1.65 : (p.body?.pace ?? 2.55 + p.genes.strength * 0.65)) *
     (p.wound > w.time ? 0.65 : 1) *
     (p.load ? (p.body?.loaded ?? 0.86) : 1)
-  if (!move(p, target === c ? p.bed : target, pace)) return
+  if(w.fieldwork?.hunting && p.action==='hunt'){
+    if(target===p.trail){
+      if(move(p,target,pace))p.trail=null
+      return
+    }
+    const goal=approach(w,p,target,alive)
+    const gap=dist(p,target)
+    if(goal!==target || gap>1.45)move(p,goal,goal===target?Math.min(pace,gap-.85):pace)
+    if(dist(p,target)>1.45||!clearPath(p,target))return
+  }else if (!move(p, target === c ? p.bed : target, pace)) return
+  if(p.action==='butcher' && target.kind==null){
+    p.killSite=null
+    return
+  }
   switch (p.action) {
     case 'sleep':
       p.energy = Math.min(100, p.energy + (p.body?.recovery ?? 19))
@@ -796,7 +821,14 @@ function act(w, p, alive) {
       target.bonds[p.id] = (target.bonds[p.id] || 0) + 5
       break
     case 'home':
-      unload(c, p)
+      if (w.fieldwork && p.cargo === 'meat') {
+        if(w.fieldwork.logistics && p.killSite?.expires>w.time && p.killSite.remaining>0)reportKill(w,p,p.killSite,alive)
+        w.fieldwork.trips++
+        w.fieldwork.deliveredKg += p.load
+        const before = c.diet.spill
+        unload(c,p)
+        w.fieldwork.spillKcal += c.diet.spill-before
+      } else unload(c, p)
       break
     case 'fish':
       fish(w, p, target, log)
@@ -850,15 +882,20 @@ export function tick(w) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
     if (day) {
-      const spoiled = protectFood(
+      const lossRate=zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)
+      let spoiled = w.fieldwork?.logistics ? 0 : protectFood(
         w,
         c,
         alive,
-        Math.floor(c.food * zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)),
+        Math.floor(c.food * lossRate),
       )
       if (c.diet) {
         if (!w.nutrition.fixed) learnDiet(c)
-        spoil(c, spoiled)
+        if(w.fieldwork?.logistics){
+          const before=c.food
+          storeFood(w,c,alive,lossRate)
+          spoiled=before-c.food
+        }else spoil(c, spoiled)
       } else c.food -= spoiled
       c.ledger.spoiled += spoiled
       if (w.field && spoiled) decay(w, c, spoiled)
@@ -874,9 +911,9 @@ export function tick(w) {
       }
     }
   }
-  if (w.time % YEAR === 0) record(w)
+  if (w.time % yearHours(w) === 0) record(w)
   if (day) w.weather = rand(w.climate ?? w) < zone.rain[season(w)] ? 1 : 0
-  if (w.time % YEAR === 0) w.harvest = 0.72 + 0.48 * rand(w.climate ?? w)
+  if (w.time % yearHours(w) === 0) w.harvest = 0.72 + 0.48 * rand(w.climate ?? w)
   if (day && w.coast) {
     // Limited seasonal arrivals. Missed opportunities expire at the local cap.
     const d = w.time / DAY,
@@ -891,6 +928,11 @@ export function tick(w) {
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
     const distance = p.lastX == null ? 0 : Math.min(3, hypot(p.x - p.lastX, p.z - p.lastZ))
+    if(w.fieldwork?.logistics)checkLoad(w,p)
+    if(w.fieldwork && p.cargo==='meat'){
+      w.fieldwork.carryHours++
+      w.fieldwork.carryDistance+=distance
+    }
     const extra = w.field ? fieldCost(w, p, distance) : 0
     p.lastX = p.x
     p.lastZ = p.z
@@ -907,7 +949,7 @@ export function tick(w) {
       p.energy - (p.body?.fatigue ?? 1) * (p.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
     )
     const c = w.tribes[p.tribe]
-    if (day && rand(w) < 0.0025 * (1.3 - p.genes.immune) && !p.ill) sicken(w, p)
+    if (day && rand(w) < dailyChance(w, 0.0025 * (1.3 - p.genes.immune)) && !p.ill) sicken(w, p)
     if (p.ill) {
       p.ill--
       p.hp -= 0.57 * (1.2 - p.genes.immune)
@@ -918,6 +960,11 @@ export function tick(w) {
     else if (p.hunger > 95) p.hp -= 0.32
     else if (p.hp > 0 && !p.ill && p.energy > 20) p.hp = Math.min(100, p.hp + (p.body?.repair ?? 0.27))
     if (p.hp <= 0 || (day && mortality(w, p))) {
+      if (w.fieldwork && p.cargo === 'meat') {
+        w.fieldwork.stranded += p.load
+        p.load = 0
+        p.cargo = null
+      }
       if (c.diet) abandonFood(c, p)
       p.died = w.time
       p.reason =

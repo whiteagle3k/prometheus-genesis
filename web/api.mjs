@@ -67,8 +67,9 @@ function validate(data) {
       mode,
       seed,
       innovation,
+      yearDays:365,
       nutrition: data.nutrition !== false,
-      ...(data.nutrition === false ? {} : { calibration: 'combined' }),
+      ...(data.nutrition === false ? {} : { calibration: 'combined', cycle:'full' }),
       camps: camps.map(({ kind, size }) => ({ kind, size })),
     },
   }

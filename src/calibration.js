@@ -1,6 +1,6 @@
 // Field anchors and their scope are documented in docs/field-data/README.md.
 // Each switch is part of the world so the old calorie histories remain replayable.
-import { DAY, YEAR, season } from './species.js'
+import { DAY, YEAR, seasonDays, yearHours, season } from './species.js'
 import { clamp, rand } from './island.js'
 
 export function fieldData(seed, profile, zone) {
@@ -60,7 +60,7 @@ export const fieldMeatKcal = Math.round((7700 / 4.184) * 0.93 * 0.9)
 export const wolfMean = Math.round(21800 / 4.184)
 export const wolfRequirement = (w, a) => {
   const seasonFactor = [1, 1.2, 1.17, 1][season(w)] / 1.0925
-  return Math.round(wolfMean * seasonFactor * a.body * clamp((w.time - a.born) / YEAR, 0.5, 1))
+  return Math.round(wolfMean * seasonFactor * a.body * clamp((w.time - a.born) / yearHours(w), 0.5, 1))
 }
 export function edibleKg(w, a) {
   const age = w.time - a.born
@@ -71,16 +71,16 @@ export function edibleKg(w, a) {
   let kg = mature[a.kind] * (0.12 + 0.88 * clamp(age / a.maturity))
   if (!proxy && a.kind === 1)
     kg =
-      age < YEAR
-        ? 1.5 + (18.5 * age) / YEAR
-        : age < 2 * YEAR
-          ? 20 + 20 * (age / YEAR - 1)
-          : 40 + 40 * clamp(age / YEAR - 2)
+      age < yearHours(w)
+        ? 1.5 + (18.5 * age) / yearHours(w)
+        : age < 2 * yearHours(w)
+          ? 20 + 20 * (age / yearHours(w) - 1)
+          : 40 + 40 * clamp(age / yearHours(w) - 2)
   if (!proxy && a.kind === 0)
     kg =
-      age < YEAR
-        ? 8 + (59 * age) / YEAR
-        : 67 + (mature[0] - 67) * clamp((age - YEAR) / (a.maturity - YEAR))
+      age < yearHours(w)
+        ? 8 + (59 * age) / yearHours(w)
+        : 67 + (mature[0] - 67) * clamp((age - yearHours(w)) / (a.maturity - yearHours(w)))
   kg *= a.body
   return kg * (kg > 65 ? 0.65 : kg >= 20 ? 0.75 : 0.9)
 }
@@ -105,11 +105,11 @@ export function growCrop(w, g) {
   const f = w.calibration,
     index = Number(g.kind === 8)
   const part = season(w)
-  if (part === 3) g.amount = Math.max(0, g.amount - 0.24)
+  if (part === 3) g.amount = Math.max(0, g.amount - (index && w.fieldwork?.winter ? 0.012 : 0.24))
   // Integrate to the entire annual crop before losses. Missed or full
   // patches do not accumulate a hidden right to future production.
   const fraction = (index ? [0, 0, 1, 0] : [0, 0.9, 0.1, 0])[part]
-  const offered = ((cropUnits(f, g) * fraction) / (YEAR / DAY / 4)) * (w.conditions?.growth ?? 1)
+  const offered = ((cropUnits(f, g) * fraction) / seasonDays(w)) * (w.conditions?.growth ?? 1)
   f.offered[index] += offered
   if (w.time < g.mature || w.time < g.rest) return
   const before = g.amount

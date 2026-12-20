@@ -1,5 +1,5 @@
 import { clamp, rand } from './island.js'
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 
 // Key order is part of the seeded stream and the layout of saved genomes.
 export const traits = {
@@ -102,7 +102,7 @@ const growth = [
 export function develop(w, p) {
   if (!p.alleles) return
   const g = p.genes,
-    age = (w.time - p.born) / YEAR
+    age = (w.time - p.born) / yearHours(w)
   const adultHeight = (p.sex ? 157 : 168) + 36 * (g.stature - 0.525)
   const adultMass = (adultHeight / 100) ** 2 * (22.6 + 7 * (g.frame - 0.525) + 2 * (g.strength - 0.525))
   let height = adultHeight,

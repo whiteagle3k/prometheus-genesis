@@ -1,6 +1,6 @@
 import { edibleKg, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
-import { DAY, YEAR, season } from './species.js'
+import { DAY, yearHours, season } from './species.js'
 import { zoneFor } from './scenarios.js'
 
 // Older worlds share abstract portions. Field profiles share edible kilograms.
@@ -18,6 +18,17 @@ export const edible = (w, a) => Math.max(1, Math.round(yieldOf(w, a)))
 export function growBrowse(w, patch) {
   const warmth = zoneFor(w).growth[season(w)]
   const moisture = w.weather ? 1.2 : 0.85
+  // Long winter. Store a fraction of growth as dormant woody forage.
+  // Never create a new food pulse when the growing season ends.
+  if (w.fieldwork?.winter && w.setup?.zone !== 'tropics') {
+    const growth =
+      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.conditions?.growth ?? 1)
+    const reserve = Math.min(36 - (patch.dormant || 0), growth * 0.27)
+    patch.dormant = (patch.dormant || 0) + reserve
+    w.fieldwork.winterGrowth += reserve
+    patch.browse = Math.min(7, (patch.browse ?? 0) + growth - reserve)
+    return
+  }
   patch.browse = Math.min(
     7,
     (patch.browse ?? 0) +
@@ -29,18 +40,26 @@ export function graze(w, a, patches) {
   const demand = [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
   let best,
     value = 0
+  const winter = w.fieldwork?.winter && season(w) === 3
   for (const g of patches) {
-    if (!g.browse) continue
+    const available = g.browse + (winter ? g.dormant || 0 : 0)
+    if (!available) continue
     const d = dist(a, g)
     if (d >= 7) continue
-    const score = Math.min(g.browse, demand) / (1 + d)
+    const score = Math.min(available, demand) / (1 + d)
     if (score <= value || !clearPath(a, g)) continue
     value = score
     best = g
   }
   if (!best) return 0
-  const n = Math.min(best.browse, demand)
+  let n = Math.min(best.browse, demand)
   best.browse -= n
+  if (winter && n < demand && best.dormant) {
+    const used = Math.min(best.dormant, demand - n)
+    best.dormant -= used
+    w.fieldwork.winterGrazed += used
+    n += used
+  }
   w.foodWeb.grazed += n
   return n / demand
 }
@@ -117,8 +136,9 @@ export function startFoodWeb(w, mode) {
 
 export function migrate(w, a) {
   if (!a.range || a.dependent(w.time)) return false
-  const day = Math.floor((w.time % YEAR) / DAY)
-  const destination = day >= 2 && day < 32 ? 'summer' : 'winter'
+  const day = Math.floor((w.time % yearHours(w)) / DAY)
+  const destination =
+    day >= (w.yearDays ? 15 : 2) && day < (w.yearDays ? 245 : 32) ? 'summer' : 'winter'
   if (destination !== (a.rangeName ?? 'winter') && !a.migrating) {
     a.migrating = destination
     a.waterhole = null

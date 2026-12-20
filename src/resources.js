@@ -29,7 +29,17 @@ import { layoutFor } from './earth.js'
 import { activate } from './island.js'
 import { predatorStep } from './predators.js'
 import { clamp, dist, rand, spot, water, move, land, poolAt, clearPath, basin } from './island.js'
-import { species, season, YEAR, DAY, daysToHours, month, breedingYear } from './species.js'
+import {
+  species,
+  dailyChance,
+  firstOfMonth,
+  season,
+  yearHours,
+  DAY,
+  daysToHours,
+  month,
+  breedingYear,
+} from './species.js'
 
 const between = (w, min, max) => min + Math.floor(rand(w) * (max - min + 1))
 export class Resource {
@@ -75,8 +85,8 @@ export class TroutReach extends Resource {
     this.young = [12, 10, 8]
   }
   daily(w) {
-    if (w.time % (YEAR / 12)) return
-    const m = month(w.time)
+    if (!firstOfMonth(w)) return
+    const m = month(w.time, w)
     if (m === 11) this.eggs = Math.floor(this.available / 2) * 1000
     if (m === 2) {
       const fry = Math.min(18, Math.floor(this.eggs * 0.003))
@@ -131,7 +141,7 @@ export class Grove extends LivingResource {
       this.soil = pos.soil ?? soilCapacity
       if (!parents.length) w.field.initialSoil += this.soil
     }
-    this.mature = parents.length ? w.time + YEAR / 2 : 0
+    this.mature = parents.length ? w.time + yearHours(w) / 2 : 0
     this.rest = 0
   }
   harvest(w, n) {
@@ -148,7 +158,9 @@ export class Grove extends LivingResource {
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
     if (!yieldRate) {
       if (w.field) addSoil(w, this, Math.min(this.amount, 0.24) * 0.1, 'decay')
-      this.amount = Math.max(0, this.amount - 0.24)
+      // Buried roots and nuts persist longer than soft fruit.
+      const loss = w.fieldwork?.winter && [3, 5, 10, 12, 13, 14].includes(this.kind) ? 0.012 : 0.24
+      this.amount = Math.max(0, this.amount - loss)
     }
     const potential =
       yieldRate * moisture * (0.65 + 0.7 * this.genes.growth) * (w.foodWeb ? ripening(w, this) : 1)
@@ -159,6 +171,9 @@ export class Grove extends LivingResource {
 export class Animal extends LivingResource {
   constructor(w, pos, kind, parents = [], sex) {
     super(w, 'animal', pos, 1, 1, parents, ['size', 'agility', 'stamina'])
+    if (w.yearDays) this.yearDays = w.yearDays
+    if (w.fieldwork?.kinship && kind === WOLF)
+      this.grandparents = parents.flatMap((p) => p.parents ?? [])
     this.kind = kind
     this.sex = sex ?? between(w, 0, 1)
     this.angle = rand(w) * Math.PI * 2
@@ -169,20 +184,22 @@ export class Animal extends LivingResource {
     this.dest = this.path = this.pursuit = this.mate = this.pregnancy = this.waterhole = null
     this.flee = this.fedUntil = this.attempt = this.litters = 0
     if (!parents.length)
-      this.born -= Math.round(YEAR * (this.maturity / YEAR + rand(w) * this.profile.life * 0.34))
-    this.end = this.born + Math.round(this.profile.life * YEAR * (0.73 + 0.33 * rand(w)))
+      this.born -= Math.round(
+        yearHours(w) * (this.maturity / yearHours(w) + rand(w) * this.profile.life * 0.34),
+      )
+    this.end = this.born + Math.round(this.profile.life * yearHours(w) * (0.73 + 0.33 * rand(w)))
   }
   get profile() {
     return species[this.kind]
   }
   get maturity() {
-    return Math.round(((this.sex ? this.profile.female : this.profile.male) * YEAR) / 12)
+    return Math.round(((this.sex ? this.profile.female : this.profile.male) * yearHours(this)) / 12)
   }
   adult(t) {
     return t - this.born >= this.maturity
   }
   dependent(t) {
-    return t - this.born < daysToHours(this.profile.nurse)
+    return t - this.born < daysToHours(this.profile.nurse, this)
   }
   get dead() {
     return this.amount === 0
@@ -207,8 +224,8 @@ export class Animal extends LivingResource {
       this.nextHeat > time
     )
       return false
-    if (month(time) < s.from || month(time) > s.to) return false
-    return !this.sex || this.cycle !== breedingYear(time) || this.litters < s.quota
+    if (month(time, this) < s.from || month(time, this) > s.to) return false
+    return !this.sex || this.cycle !== breedingYear(time, this) || this.litters < s.quota
   }
   accepts(w, male) {
     if (
@@ -231,22 +248,29 @@ export class Animal extends LivingResource {
     let days = between(w, s.minDays, s.maxDays)
     if (this.kind === 8) {
       // The interval includes delayed implantation. Births fall in January or February.
-      const start = (Math.floor(w.time / YEAR) + 1) * YEAR - YEAR / 6
+      const start =
+        (Math.floor(w.time / yearHours(w)) + 1) * yearHours(w) -
+        (w.yearDays ? 59 * DAY : yearHours(w) / 6)
       days = clamp(
-        between(w, 0, 44) + Math.round(((start - w.time) * 365) / YEAR),
+        between(w, 0, 44) + Math.round(((start - w.time) * 365) / yearHours(w)),
         s.minDays,
         s.maxDays,
       )
     }
-    const cycle = breedingYear(w.time)
+    const cycle = breedingYear(w.time, w)
     this.litters = this.cycle === cycle ? this.litters + 1 : 1
     this.cycle = cycle
     const count = between(w, s.minYoung, s.maxYoung)
     this.pregnancy = {
-      due: w.time + daysToHours(days),
+      due: w.time + daysToHours(days, w),
       days,
       count,
-      sire: { uid: male.uid, generation: male.generation, genes: { ...male.genes } },
+      sire: {
+        uid: male.uid,
+        generation: male.generation,
+        genes: { ...male.genes },
+        ...(w.fieldwork?.kinship && this.kind === WOLF ? { parents: [...male.parents] } : {}),
+      },
     }
     // Minimum gap between conceptions. Annual season windows also apply.
     const gap =
@@ -259,7 +283,7 @@ export class Animal extends LivingResource {
             : this.kind === 1
               ? days + 70
               : Math.max(300, days + 40)
-    this.cooldown = w.time + daysToHours(gap)
+    this.cooldown = w.time + daysToHours(gap, w)
     return true
   }
   deliver(w) {
@@ -387,11 +411,11 @@ export function hydrate(w) {
   return w
 }
 export function grow(w) {
-  if (w.calibration?.forest && w.time > YEAR && w.time % YEAR === DAY) cropYear(w)
+  if (w.calibration?.forest && w.time > yearHours(w) && w.time % yearHours(w) === DAY) cropYear(w)
   for (const s of w.springs) s.daily(w)
   for (const reach of w.fish) reach.daily(w)
   // Spring dispersal moves existing adults within each river.
-  if (w.time % YEAR === 0)
+  if (w.time % yearHours(w) === 0)
     for (const reach of w.fish) {
       if (reach.available >= reach.capacity / 3) continue
       for (const donor of w.fish) {
@@ -416,6 +440,7 @@ export function grow(w) {
     if (!donor || (w.calibration?.forest && (donor.kind === 8 || donor.kind === 11))) continue
     donor.take(1)
     w.groves[index] = new Grove(w, old, donor.kind, 0, [donor])
+    if (old.dormant) w.groves[index].dormant = old.dormant
     if (w.foodWeb) w.groves[index].browse = old.browse
     w.patchRevision = (w.patchRevision || 0) + 1
   }
@@ -434,9 +459,10 @@ export function breed(w) {
       breedPacks(w, group)
       continue
     }
-    const capacity = w.calibration?.prey && k < 2
-      ? winterStock[k] * abundance(w) * (1 + 0.8 * foliage)
-      : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
+    const capacity =
+      w.calibration?.prey && k < 2
+        ? winterStock[k] * abundance(w) * (1 + 0.8 * foliage)
+        : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
     let pressure = (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
     if (pressure >= 1) continue
     if (k === 7) {
@@ -445,10 +471,13 @@ export function breed(w) {
       pressure = Math.max(pressure, (group.length * 22) / Math.max(1, prey))
       if (pressure >= 1) continue
     }
-    if (k === 7 && group.some((a) => a.pregnancy || a.cycle === breedingYear(w.time))) continue
+    if (k === 7 && group.some((a) => a.pregnancy || a.cycle === breedingYear(w.time, w))) continue
     for (const dam of group) {
       if (!dam.sex || !dam.canMate(w.time)) continue
-      if (rand(w) > (1 - pressure ** 3) * dam.condition * (k === 1 ? 0.08 : k === 9 ? 0.12 : 0.56))
+      if (
+        rand(w) >
+        dailyChance(w, (1 - pressure ** 3) * dam.condition * (k === 1 ? 0.08 : k === 9 ? 0.12 : 0.56))
+      )
         continue
       const range = k === 2 ? 22 : k === 1 ? 30 : 48
       let male,
@@ -505,6 +534,8 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   const births = []
   for (const a of w.animals) {
     if (a.dead) continue
+    if (w.fieldwork?.hunting && a.profile.party && (w.time + a.uid) % 3 === 0)
+      a.print = { uid: a.uid, x: a.x, z: a.z, at: w.time }
     if (w.calibration && a.kind === WOLF) w.calibration.wolfHours++
     const young = a.dependent(w.time)
     const mother = young ? herd.get(a.parents[0]) : null
@@ -657,7 +688,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     const prey =
       (a.kind === 7 || (a.kind === 6 && a.condition < 0.65)) &&
-      (a.adult(w.time) || w.time - a.born > YEAR / 2) &&
+      (a.adult(w.time) || w.time - a.born > yearHours(w) / 2) &&
       !(a.fedUntil > w.time)
         ? near(
             a,

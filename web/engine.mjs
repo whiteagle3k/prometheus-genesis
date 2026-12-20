@@ -1,4 +1,5 @@
 import { create, tick, YEAR } from '../src/world.js'
+import { yearHours } from '../src/species.js'
 import { totalKcal } from '../src/nutrition.js'
 import { hydrate } from '../src/resources.js'
 import { Timeline } from '../src/timeline.js'
@@ -15,6 +16,8 @@ function launch(config, rival) {
     demography: true,
     specialize: config.specialize !== false,
     nutrition: config.nutrition === true,
+    yearDays: config.yearDays ?? 48,
+    cycle: config.cycle ?? false,
     calibration: config.calibration === 'combined' && 'combined',
     trace: true,
     innovation,
@@ -65,7 +68,7 @@ export function advance(config, blob) {
     : [launch(config, false), ...(config.mode === 'solo' ? [] : [launch(config, true)])]
   const before = worlds.map(measure)
   for (const world of worlds) {
-    for (let i = 0; i < quarter; i++) tick(world)
+    for (let i = 0; i < yearHours(world) / 4; i++) tick(world)
   }
   return { blob: gzipSync(JSON.stringify(worlds), { level: 1 }), before, after: worlds.map(measure) }
 }

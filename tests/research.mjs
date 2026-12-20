@@ -74,7 +74,7 @@ try {
   await q('[data-size="0"]').fill('10')
   await next()
   await q('#worldSeed').fill('7802')
-  assert.equal(await q('#ruleSet').inputValue(), 'calibrated')
+  assert.equal(await q('#ruleSet').inputValue(), 'annual')
   await q('#ruleSet').selectOption('combined')
   await next()
   await act('pause')

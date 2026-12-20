@@ -1,3 +1,4 @@
+import { carryingLimit, cuttingTime, encircled, reportKill } from './annual.js'
 import { deliver } from './nutrition.js'
 import { clamp, dist, rand, spot } from './island.js'
 import { practice, use } from './innovation.js'
@@ -34,7 +35,8 @@ export function collect(w, p, target, log) {
     p.patch = null
     return
   }
-  const hours = water ? 1 : meat ? 3 : 2
+  if (meat && w.fieldwork) w.fieldwork.cuttingHours++
+  const hours = water ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
   if (!effort(w, p, target, hours)) return
   const danger =
     (water ? 0.006 : wood ? 0.012 : meat ? 0.009 : 0.004) *
@@ -65,7 +67,9 @@ export function collect(w, p, target, log) {
         ? 6
         : 5
       : meat
-        ? 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
+        ? w.fieldwork?.logistics
+          ? carryingLimit(p)
+          : 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
         : 3 + Math.floor(3 * p.skills.gather) + (use(w, p, 'sling') ? 2 : 0)
   p.load =
     p.action === 'forage'
@@ -75,6 +79,18 @@ export function collect(w, p, target, log) {
         : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
   if (w.nutrition && p.cargo === 'fruit') p.plant = target.kind
+  if (meat && w.fieldwork?.logistics) {
+    p.freshUntil = target.expires
+    p.killSite = target.available
+      ? {
+          x: target.x,
+          z: target.z,
+          uid: target.uid,
+          expires: target.expires,
+          remaining: target.available,
+        }
+      : null
+  }
   if (water) p.load = -p.load
   if (p.action === 'forage') p.skills.gather = clamp(p.skills.gather + 0.012)
 }
@@ -156,6 +172,9 @@ export function hunt(w, p, target, alive, log) {
   target.attempt = w.time
   const ledger = w.tribes[p.tribe].ledger
   ledger.attempts++
+  if (w.fieldwork && party.length > 1) w.fieldwork.teamAttempts++
+  const ambush = w.fieldwork?.hunting && encircled(party, target)
+  if (ambush) w.fieldwork.ambushes++
   const shared =
     party.filter((q) => q.words.prey && q.words.prey.form === p.words.prey?.form).length >= 2
   const mean = (key) => party.reduce((sum, q) => sum + key(q), 0) / party.length
@@ -171,6 +190,7 @@ export function hunt(w, p, target, alive, log) {
     0.05 +
       skill +
       0.045 * Math.min(4, party.length - 1) +
+      (ambush ? 0.09 : 0) +
       (shared ? 0.09 : 0) -
       0.44 * s.risk -
       0.19 * target.genes.agility -
@@ -187,7 +207,9 @@ export function hunt(w, p, target, alive, log) {
     target.take(1)
     claim(w, 'human', target)
     w.carcasses.push(new Carcass(w, target, edible(w, target)))
+    if (w.fieldwork?.logistics) reportKill(w, p, w.carcasses.at(-1), alive)
     ledger.kills++
+    if (w.fieldwork && party.length > 1) w.fieldwork.teamKills++
     w.wildlife[target.kind].hunted++
     w.counts.hunts++
     for (const q of party) {

@@ -1,6 +1,6 @@
 import { rand, dist } from './island.js'
 import { remember } from './mind.js'
-import { DAY, YEAR } from './species.js'
+import { DAY, yearHours } from './species.js'
 
 // Possible techniques and their physical effects are authored hypotheses.
 // A culture is the set of living practitioners, never an island-wide unlock.
@@ -179,7 +179,7 @@ export function use(w, p, id) {
 // Contact is already checked by the social routine. Copy a recent demonstration,
 // or practice together at a hearth. A learner must know the prerequisite steps.
 export function teach(w, p, other, log) {
-  if (!other.know || w.time - p.born < 6 * YEAR || rand(w.innovation) > 0.025) return
+  if (!other.know || w.time - p.born < 6 * yearHours(w) || rand(w.innovation) > 0.025) return
   const aroundFire = dist(p, w.tribes[p.tribe]) < 5 && w.tribes[p.tribe].fire > 0
   const keys = Object.keys(other.know).filter(
     (id) =>

@@ -1,4 +1,4 @@
-import { YEAR } from './species.js'
+import { YEAR, yearHours } from './species.js'
 import { beforeHour, deliveries } from './race.js'
 
 export const capacity = 20
@@ -8,7 +8,8 @@ export const rewards = {
   lesson: { name: 'Teach a technique', amount: 2, period: YEAR },
   family: { name: 'See a child turn 15', amount: 2, period: YEAR },
 }
-export const cycle = (key, at) => key + '-' + Math.floor(at / rewards[key].period)
+export const rewardPeriod = (key, w) => yearHours(w) * (rewards[key].period / YEAR)
+export const cycle = (key, at, w) => key + '-' + Math.floor(at / rewardPeriod(key, w))
 export function inspect(t) {
   if (t.reviewing || !t.origin.gameId || !t.origin.heroes) return
   const w = t.latest
@@ -37,7 +38,7 @@ export function eligible(w, prior) {
       )
       if (skill) result.lesson = skill.teacher
     }
-    if (w.time - p.born === 15 * YEAR && result.family === undefined) {
+    if (w.time - p.born === 15 * yearHours(w) && result.family === undefined) {
       const parent = p.parents.find((id) => people.has(id))
       if (parent !== undefined) result.family = parent
     }

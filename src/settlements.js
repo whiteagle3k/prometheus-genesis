@@ -1,6 +1,6 @@
 import { divideFood, spoil } from './nutrition.js'
 import { clearPath, dist, height, land, rand, returnSteps, water } from './island.js'
-import { YEAR, DAY } from './species.js'
+import { yearHours, DAY } from './species.js'
 import { remember } from './mind.js'
 
 const palette = [
@@ -120,9 +120,9 @@ export function join(w, p, host, log) {
     p.raiding ||
     p.load ||
     p.due ||
-    w.time - p.born < 16 * YEAR ||
-    w.time - host.born < 16 * YEAR ||
-    w.time - p.moved < YEAR ||
+    w.time - p.born < 16 * yearHours(w) ||
+    w.time - host.born < 16 * yearHours(w) ||
+    w.time - p.moved < yearHours(w) ||
     (p.bonds[host.id] || 0) < 3 ||
     p.hp < 45 ||
     host.hp <= 0
@@ -134,8 +134,8 @@ export function join(w, p, host, log) {
     return false
   if (
     p.sex &&
-    p.nextChild > w.time - 6 * YEAR &&
-    w.people.some((q) => !q.died && q.parents[0] === p.id && w.time - q.born < 8 * YEAR)
+    p.nextChild > w.time - 6 * yearHours(w) &&
+    w.people.some((q) => !q.died && q.parents[0] === p.id && w.time - q.born < 8 * yearHours(w))
   )
     return false
   const chance =
@@ -186,14 +186,14 @@ export function splitBand(w, c, members, log) {
   const pressure = c.size - 15 + (c.ledger.leanStreak >= 2 ? 3 : 0)
   if (
     pressure <= 0 ||
-    w.time - c.founded < YEAR ||
-    (c.lastSplit != null && w.time - c.lastSplit < YEAR) ||
+    w.time - c.founded < yearHours(w) ||
+    (c.lastSplit != null && w.time - c.lastSplit < yearHours(w)) ||
     c.food < 8 ||
     c.water < 10
   )
     return
   const adults = members.filter(
-    (p) => w.time - p.born >= 16 * YEAR && p.hp >= 55 && !p.ill && !p.load && dist(p, c) < 8,
+    (p) => w.time - p.born >= 16 * yearHours(w) && p.hp >= 55 && !p.ill && !p.load && dist(p, c) < 8,
   )
   if (adults.length < 5) return
   adults.sort((a, b) => b.genes.curious - a.genes.curious)
@@ -218,7 +218,7 @@ export function splitBand(w, c, members, log) {
   ]
   // Dependent children stay with their mother, including on the trail.
   for (const child of members)
-    if (w.time - child.born < 12 * YEAR && group.some((p) => child.parents[0] === p.id))
+    if (w.time - child.born < 12 * yearHours(w) && group.some((p) => child.parents[0] === p.id))
       group.push(child)
   if (c.size - group.length < 6 || group.some((p) => dist(p, c) > 9)) return
   const share = group.length / c.size

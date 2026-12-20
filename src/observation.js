@@ -34,7 +34,7 @@ export function activity(w, p) {
   const c = w.tribes[p.tribe]
   const prey = p.action === 'hunt' && w.animals.find((a) => !a.dead && a.uid === p.hunting)
   const cargo = p.load
-    ? Math.abs(p.load) + ' × ' + tr(p.cargo || (p.load < 0 ? 'water' : 'food'))
+    ? Math.abs(p.load) + (w.cycle && p.cargo==='meat'?' kg · ':' × ') + tr(p.cargo || (p.load < 0 ? 'water' : 'food'))
     : tr('None')
   const travel = returnSteps(p, c)
   const rows = [

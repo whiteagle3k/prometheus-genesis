@@ -1,5 +1,5 @@
 import { height, dist, clamp } from './island.js'
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 
 // Optional field trial. Hunger units, portions and soil units are distinct.
 // The regular historical runs use none of these additional costs.
@@ -37,7 +37,7 @@ export function fieldCost(w, p, distance) {
   const rain = w.weather ? 1.12 : 1
   const travel =
     ((distance * 0.065 + uphill * 0.24) * rain * (1 + 0.4 * load) * (p.body?.mass ?? 60)) / 60
-  const pregnancy = p.due ? 0.08 + 0.27 * clamp(1 - (p.due - w.time) / (0.75 * YEAR)) : 0
+  const pregnancy = p.due ? 0.08 + 0.27 * clamp(1 - (p.due - w.time) / (0.75 * yearHours(w))) : 0
   p.previousLoad = p.load
   w.field.travel += travel
   w.field.pregnancy += pregnancy

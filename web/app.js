@@ -52,7 +52,7 @@ function landing() {
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
  <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
- <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#fieldwork', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
+ <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
@@ -116,6 +116,7 @@ async function datasets() {
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
  <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
  <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
+ <a class="btn" href="/docs/annual/index.html">The first winter · 365 days</a>
  <a class="btn" href="/docs/field-data/index.html">Compare field studies and island diets</a>
  <a class="btn" href="/docs/calories/index.html">Explore 5,000 years of island life</a>
  <a download class="btn" href="/docs/island-controls.csv">Download island records ↓ CSV</a>
@@ -124,7 +125,7 @@ async function datasets() {
 function methods() {
   return `<article><div class="kicker">Model notes / ${release}</div><h1>Inside a run</h1>
  <p>Every hour each living person weighs options such as collecting water, resting or hunting. Decisions use local observations and changing needs. There is no language model in the loop.</p>
- <h2>Repeat an experiment</h2><ol><li>In <a href="#new">New world</a>, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.</li><li>Run five years. A year is 48 days of 24 hourly decisions. Export the census and the checkpoint.</li><li>Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.</li></ol>
+ <h2>Repeat an experiment</h2><ol><li>In <a href="#new">New world</a>, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.</li><li>Run five years. A year is 365 days of 24 hourly decisions. Export the census and the checkpoint.</li><li>Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.</li></ol>
  <h2>What is controlled?</h2><p>Server worlds use matched weather, experimental demography and inheritance tracking. Inventions are optional. A bot picks founding groups once. Both sides simulate independently on the same terrain with the same weather sequence. Their later decisions can consume different random draws.</p>
  <p>Twenty-six trait scores summarize inherited variation. They are abstract model values. Group membership, ancestry and learned behavior are different quantities. Survival in a run cannot establish what happened in prehistory.</p>
  <div class="notes">${resources()}</div></article>`
@@ -295,10 +296,10 @@ function result(g) {
          )
          .join('') +
        '</tbody></table>'
-     : '<h3>Preparing the first season…</h3><p>Each sample includes 288 hourly decisions per survivor.</p>'
+     : '<h3>Preparing the first season…</h3><p>Each sample covers a quarter of a year.</p>'
  }
  </div><aside class="sheet">
- <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
@@ -337,7 +338,7 @@ async function render(poll = false) {
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
-    else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories', 'fieldwork'].includes(path)) html = play('demo', path)
+    else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')

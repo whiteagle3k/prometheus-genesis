@@ -2,17 +2,17 @@ import { translate as tr, language, bindLabels } from './i18n.js'
 import {
   choices,
   gameChoices,
-  durations,
+  durationsFor,
   census,
   restriction,
   commitDecision,
   balance,
 } from './experiments.js'
-import { rewards, cycle, capacity } from './rewards.js'
+import { rewards, rewardPeriod, cycle, capacity } from './rewards.js'
 import { fates, price } from './heroes.js'
 import { html } from './names.js'
 import { study, csv, pairCounts, pairedStats } from './study.js'
-import { DAY, YEAR, season } from './species.js'
+import { DAY, YEAR, yearHours, season } from './species.js'
 import { zoneFor } from './scenarios.js'
 const metrics = {
   people: 'People',
@@ -28,9 +28,11 @@ const metrics = {
   campDays: 'Camp-days observed',
   meat: 'Meat delivered',
 }
-const period = ['One day', 'One season', 'One year', 'Five years']
+const period = (w, i) =>
+  ['One day', w.yearDays ? 'One quarter' : 'One season', 'One year', 'Five years'][i]
 const number = (n) => n.toLocaleString(language)
-const metricName = (k, w) => tr(metrics[k]) + (w.nutrition && ['food', 'meat'].includes(k) ? ' · kcal' : '')
+const metricName = (k, w) =>
+  tr(metrics[k]) + (w.nutrition && ['food', 'meat'].includes(k) ? ' · kcal' : '')
 function graph(pair, duration, metric, w) {
   const rows = pair.samples.map((row) => row.values),
     values = rows.flatMap((row) => row.map((c) => c[metric]))
@@ -70,7 +72,7 @@ function graph(pair, duration, metric, w) {
     ' – ' +
     number(max) +
     ' · ' +
-    tr(period[durations.indexOf(duration)]) +
+    tr(period(w, durationsFor(w).indexOf(duration))) +
     ' ' +
     tr('from left to right') +
     '</small>'
@@ -92,15 +94,18 @@ function goals(t, stamp) {
   const rows = Object.entries(rewards)
     .filter(([id]) => id !== 'lesson' || w.innovation)
     .map(([id, r]) => {
-      const hit = t.origin.income?.[cycle(id, w.time)]
+      const hit = t.origin.income?.[cycle(id, w.time, w)]
       const got = hit && hit.at <= w.time
       return (
         '<div class="payout"><span>' +
         tr(r.name) +
         '<small>' +
         (got
-          ? tr('Available again · {0}', stamp(hit.at - (hit.at % r.period) + r.period))
-          : tr(r.period === YEAR ? 'Each year' : 'Each season')) +
+          ? tr(
+              'Available again · {0}',
+              stamp(hit.at - (hit.at % rewardPeriod(id, w)) + rewardPeriod(id, w)),
+            )
+          : tr(r.period === YEAR ? 'Each year' : w.yearDays ? 'Each quarter' : 'Each season')) +
         '</small></span><b>' +
         (got
           ? '✓ ' + html(w.people[hit.person]?.name ?? '') + '<br>◆&nbsp;+' + hit.amount
@@ -236,15 +241,15 @@ export function experimentPanel(stamp, onKeep) {
           (game
             ? '<small>Committing spends one crystal. The decision stays with this game even if you reload an earlier save.</small>'
             : '<label>Compare after<select id="duration">' +
-              durations
+              durationsFor(w)
                 .map(
                   (v, i) =>
                     '<option value="' +
                     v +
                     '" ' +
-                    (v === YEAR ? 'selected' : '') +
+                    (v === yearHours(w) ? 'selected' : '') +
                     '>' +
-                    period[i] +
+                    period(w, i) +
                     '</option>',
                 )
                 .join('') +
@@ -299,9 +304,9 @@ export function experimentPanel(stamp, onKeep) {
           notices.push(tr('No springs here. Changing refill has no effect.'))
         if (choice.growth) {
           let grows = false
-          const end = w.time + Math.min(+duration.value, YEAR)
+          const end = w.time + Math.min(+duration.value, yearHours(w))
           for (let time = w.time + DAY - (w.time % DAY); time <= end; time += DAY)
-            if (zoneFor(w).growth[season({ time })]) grows = true
+            if (zoneFor(w).growth[season({ time, yearDays: w.yearDays })]) grows = true
           if (!grows)
             notices.push(
               tr('Plants do not grow during this interval. A growth multiplier has no effect.'),
@@ -309,7 +314,9 @@ export function experimentPanel(stamp, onKeep) {
         }
         if (example) {
           const sample =
-            select.value === 'dry' && Number(duration.value) === YEAR && q('#pairs').value === '5'
+            select.value === 'dry' &&
+            Number(duration.value) === yearHours(w) &&
+            q('#pairs').value === '5'
           q('.studyQuestion').hidden = !sample
           q('#forkTitle').textContent = tr(
             sample ? 'Can better storage reduce hunger?' : 'Try two futures',
@@ -403,7 +410,7 @@ export function experimentPanel(stamp, onKeep) {
       for (const id of ['a', 'b']) q('[data-fork=' + id + ']').hidden = selected !== 0
       q('[data-fork=primary]').hidden = selected === 0
       q('#trend').innerHTML =
-        graph(pair, trial.duration, metric.value,source.current) +
+        graph(pair, trial.duration, metric.value, source.current) +
         '<div class="studyReading"><b class="pathA">A　' +
         number(a[metric.value]) +
         '</b><b class="pathB">B　' +

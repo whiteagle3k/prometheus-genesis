@@ -1,4 +1,4 @@
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 import { copies, traitKeys } from './traits.js'
 
 export const mean = (values) =>
@@ -6,16 +6,16 @@ export const mean = (values) =>
 export function demographics(w, from = 8, until = w.time) {
   const born = w.people.filter((p) => p.parents.length === 2 && p.born > from && p.born <= until)
   const survival = (years) => {
-    const cohort = born.filter((p) => p.born + years * YEAR <= w.time)
-    const survived = cohort.filter((p) => !p.died || p.died - p.born >= years * YEAR).length
+    const cohort = born.filter((p) => p.born + years * yearHours(w) <= w.time)
+    const survived = cohort.filter((p) => !p.died || p.died - p.born >= years * yearHours(w)).length
     return { n: cohort.length, survived, share: cohort.length ? survived / cohort.length : null }
   }
-  const age = (i) => mean(born.map((p) => (p.born - w.people[p.parents[i]].born) / YEAR))
+  const age = (i) => mean(born.map((p) => (p.born - w.people[p.parents[i]].born) / yearHours(w)))
   const intervals = [],
     last = new Map()
   for (const p of born) {
     const mother = p.parents[0]
-    if (last.has(mother)) intervals.push((p.born - last.get(mother)) / YEAR)
+    if (last.has(mother)) intervals.push((p.born - last.get(mother)) / yearHours(w))
     last.set(mother, p.born)
   }
   return {
@@ -54,7 +54,7 @@ export function variants(w) {
 // Reconstruct the census directly from lifetime intervals. Never read a
 // future sample while the player is reviewing an earlier hour.
 export function traitHistory(w, key) {
-  const n = Math.min(80, Math.max(1, Math.floor((w.time - 8) / YEAR)))
+  const n = Math.min(80, Math.max(1, Math.floor((w.time - 8) / yearHours(w))))
   const steps = Array.from({ length: n + 1 }, (_, i) => ({
     at: 8 + Math.round(((w.time - 8) * i) / n),
     sum: 0,

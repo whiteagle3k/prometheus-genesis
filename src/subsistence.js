@@ -1,5 +1,5 @@
 import { clamp } from './island.js'
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 
 // Scenario assumptions, not estimated Palaeolithic frequencies. Body mass and
 // individual strength are already in power. This residual applies to spear
@@ -7,7 +7,7 @@ import { YEAR } from './species.js'
 export function thrust(w, p) {
   const power = p.body?.power ?? p.genes.strength
   if (!w.specialize) return power
-  const maturity = clamp(((w.time - p.born) / YEAR - 12) / 7)
+  const maturity = clamp(((w.time - p.born) / yearHours(w) - 12) / 7)
   return clamp(power * (1 + maturity * (p.sex ? -0.17 : 0.13)))
 }
 
@@ -23,9 +23,9 @@ export function experience(p) {
 
 export function careLoad(w, p) {
   const infant = w.people[p.youngest]
-  if (infant && !infant.died && w.time - infant.born < 3 * YEAR) return 1
+  if (infant && !infant.died && w.time - infant.born < 3 * yearHours(w)) return 1
   if (!p.due) return 0
-  return 0.3 + 0.65 * clamp(1 - (p.due - w.time) / (0.75 * YEAR))
+  return 0.3 + 0.65 * clamp(1 - (p.due - w.time) / (0.75 * yearHours(w)))
 }
 
 export function huntWeight(w, p, prey) {

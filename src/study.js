@@ -1,6 +1,6 @@
 import { compare, census } from './experiments.js'
 import { Timeline } from './timeline.js'
-import { YEAR, DAY } from './species.js'
+import { yearHours, DAY } from './species.js'
 
 export const pairCounts = [1, 5, 10]
 export const flows = ['births', 'deaths', 'hunts', 'hungryDays', 'campDays', 'meat']
@@ -53,7 +53,7 @@ export function study(source, id, duration, count = 1) {
         id,
         duration,
         count,
-        yearHours: YEAR,
+        yearHours: yearHours(start),
         dayHours: DAY,
         flows,
         world: start,

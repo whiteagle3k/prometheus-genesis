@@ -3,7 +3,7 @@ import { variants, traitHistory, traitRanking, demographics } from './evolution.
 import { traits } from './traits.js'
 import { techniques } from './innovation.js'
 import { html } from './names.js'
-import { YEAR } from './species.js'
+import { yearHours } from './species.js'
 const num = (n) => (n == null ? '—' : n.toFixed(1))
 const delta = (n) => (n == null ? '—' : (n >= 0.05 ? '+' : '') + num(n))
 const percentage = (v) => (v == null ? '—' : num(v * 100) + '%')
@@ -201,7 +201,7 @@ export function evolution(
     '<small>' +
     tr('Score range {0}', min + '–' + max) +
     ' · ' +
-    tr('{0} years since settlement', ((w.time - 8) / YEAR).toFixed(1)) +
+    tr('{0} years since settlement', ((w.time - 8) / yearHours(w)).toFixed(1)) +
     '</small>' +
     para(
       tr(

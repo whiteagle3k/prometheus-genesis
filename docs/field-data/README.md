@@ -1,5 +1,7 @@
 # Where did the meat go?
 
+This archived study uses a 48-day year. See [The first winter](../annual/README.md) for the 365-day follow-up with separate controls for hunting, transport and wolf families.
+
 [Explore the censuses](index.html) · [Watch the chase](../../Fieldwork.html) · [Summary](summary.json) · [Annual observations](observations.ndjson) · [Island 731 checkpoint](year500.json)
 
 ## What the island tells us

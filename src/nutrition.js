@@ -1,6 +1,6 @@
 import { berryEnergy, nutEnergy, fieldMeatKcal, adultReference, watchDemand } from './calibration.js'
 import { clamp } from './island.js'
-import { DAY, YEAR } from './species.js'
+import { DAY, yearHours } from './species.js'
 
 // Integer metabolizable kcal per field unit. A unit is a food-specific load,
 // not a universal mass. Only the stores below are debited when someone eats.
@@ -71,6 +71,8 @@ const sync = (c) => {
 }
 export function withdraw(c, kcal) {
   const out = draw(c.diet.stock, kcal)
+  // Use fresh meat first. A transfer out of camp loses the drying benefit.
+  if (c.diet.dried) c.diet.dried = Math.min(c.diet.dried, c.diet.stock[1])
   sync(c)
   return out
 }
@@ -84,6 +86,46 @@ export function deposit(c, food, external = false) {
 }
 export function spoil(c, units) {
   add(c.diet.waste, withdraw(c, units * dayFood))
+}
+// Under the logistics rules, dry a limited surplus with fuel and labour.
+// Dried meat is a subset of stock, never a second source of calories.
+export function storeFood(w, c, alive, rate) {
+  const d = c.diet
+  let dry = d.dried || 0
+  const fresh = d.stock[1] - dry
+  const spare = Math.min(fresh, totalKcal(d.stock) - c.size * dayFood)
+  if (c.fire > 0 && c.wood >= 2 && spare >= fieldMeatKcal) {
+    const keeper = alive.find(
+      (p) =>
+        p.tribe === c.id &&
+        p.energy >= 15 &&
+        w.time - p.born >= 14 * yearHours(w) &&
+        (p.x - c.x) ** 2 + (p.z - c.z) ** 2 <= 25,
+    )
+    if (keeper) {
+      const batch = Math.min(spare, (keeper.know?.rack ? 12 : 4) * fieldMeatKcal)
+      c.wood--
+      keeper.energy -= 4
+      const waste = Math.round(0.1 * batch)
+      d.stock[1] -= waste
+      d.waste[1] += waste
+      w.fieldwork.campMeatWaste += waste
+      dry += batch - waste
+      w.fieldwork.driedKcal += batch - waste
+    }
+  }
+  const dryLoss = Math.min(dry, Math.round(dry * rate * 0.08))
+  for (let i = 0; i < 3; i++) {
+    const lost = Math.min(
+      d.stock[i],
+      Math.round((d.stock[i] - (i === 1 ? dry : 0)) * rate) + (i === 1 ? dryLoss : 0),
+    )
+    d.stock[i] -= lost
+    d.waste[i] += lost
+    if (i === 1) w.fieldwork.campMeatWaste += lost
+  }
+  d.dried = dry - dryLoss
+  sync(c)
 }
 export function divideFood(c, dest, share) {
   dest.diet = pantry(c.diet)
@@ -134,17 +176,25 @@ export function eat(c, p, onTrail = false) {
   p.hunger = Math.max(0, p.hunger - totalKcal(meal) / hungerKcal)
 }
 export function expenditure(w, p, distance, winter) {
-  const age = (w.time - p.born) / YEAR
+  const age = (w.time - p.born) / yearHours(w)
   const growth = age < 3 ? 0.48 + 0.1 * age : age < 16 ? 0.78 + (0.22 * (age - 3)) / 13 : 1
   const base =
     w.calibration?.meals && age >= 18
       ? adultReference(p, w.calibration) * (p.body?.demand ?? 1) * winter
       : 2050 * (p.body?.demand ?? 1) * growth * (p.sex ? 0.96 : 1.04) * winter
-  const pregnancy = p.due ? 450 * clamp(1 - (p.due - w.time) / (0.75 * YEAR)) : 0
+  const pregnancy = p.due ? 450 * clamp(1 - (p.due - w.time) / (0.75 * yearHours(w))) : 0
   const walk =
     age < 3
       ? 0
-      : distance * 14 * ((p.body?.mass ?? 60) / 60) * (p.load ? 1.32 : 1) * (w.weather ? 1.1 : 1)
+      : distance *
+        14 *
+        ((p.body?.mass ?? 60) / 60) *
+        (w.fieldwork?.logistics && p.cargo === 'meat'
+          ? 1 + (1.6 * p.load) / (p.body?.mass ?? 60)
+          : p.load
+            ? 1.32
+            : 1) *
+        (w.weather ? 1.1 : 1)
   return Math.round(
     (base + pregnancy) / DAY + walk + (p.action === 'hunt' ? 24 : p.action === 'forage' ? 9 : 0),
   )
@@ -156,7 +206,7 @@ export function spend(w, c, p, distance, winter) {
   c.diet.expense += cost
   p.lastKcal = cost
   const i = p.action === 'home' ? source[p.cargo] : activity[p.action]
-  if (w.calibration) watchDemand(w.calibration, p, (w.time - p.born) / YEAR, cost, i)
+  if (w.calibration) watchDemand(w.calibration, p, (w.time - p.born) / yearHours(w), cost, i)
   if (i !== undefined) c.diet.hours[i]++
   return cost / hungerKcal
 }

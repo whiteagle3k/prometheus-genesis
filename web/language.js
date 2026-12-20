@@ -94,7 +94,7 @@ Repeat an experiment|Повторите эксперимент|重复实验|실�
 In|В разделе|在|다음에서
 New world|Новый мир|新世界|새 세계
 , choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.|выберите одиночный режим, зерно 731, три реки, умеренный климат и средний запас ресурсов. Оставьте шесть групп по 12 человек и отключите изобретения.|选择单人模式、种子 731、三条河、温带气候和均衡资源。保留六组，每组 12 人，关闭发明。|에서 단독 연구, 시드 731, 세 강, 온대, 균형 자원을 선택하세요. 여섯 집단을 12명씩 두고 발명을 끄세요.
-Run five years. A year is 48 days of 24 hourly decisions. Export the census and the checkpoint.|Запустите пять лет. В году 48 дней, по 24 решения в день. Скачайте перепись и сохранение.|运行五年。每年 48 天，每天按小时做 24 次决策。导出人口记录和检查点。|5년간 실행하세요. 1년은 48일이고 하루에 24번 결정합니다. 인구 기록과 저장 자료를 내보내세요.
+Run five years. A year is 365 days of 24 hourly decisions. Export the census and the checkpoint.|Запустите пять лет. В году 365 дней, по 24 решения в день. Скачайте перепись и сохранение.|运行五年。每年 365 天，每天按小时做 24 次决策。导出人口记录和检查点。|5년간 실행하세요. 1년은 365일이고 하루에 24번 결정합니다. 인구 기록과 저장 자료를 내보내세요.
 Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.|Повторите в этой версии с теми же настройками. Сравните строки. Затем измените один параметр и повторите с несколькими зёрнами.|在同版本中以相同设置重复，比较各行。再更改一个输入，并用多个种子重复。|동일한 버전과 설정으로 반복하고 행을 비교하세요. 입력값 하나를 바꾼 뒤 여러 시드로 반복하세요.
 What is controlled?|Что фиксировано?|控制哪些条件？|통제 조건
 Server worlds use matched weather, experimental demography and inheritance tracking. Inventions are optional. A bot picks founding groups once. Both sides simulate independently on the same terrain with the same weather sequence. Their later decisions can consume different random draws.|В серверных мирах совпадает погода, включены экспериментальная демография и отслеживание наследования. Изобретения можно включить отдельно. Бот задаёт состав групп один раз. Обе стороны действуют независимо на одинаковой местности. Позднее случайные события могут различаться.|服务器使用相同天气、实验人口模型和遗传追踪。发明可选。机器人只选择一次初始分组。双方在相同地形和天气序列下独立模拟，后续决策可能使用不同的随机数。|서버에서는 날씨를 일치시키고 실험적 인구 모형과 유전 추적을 사용합니다. 발명은 선택 사항입니다. 봇은 최초 집단만 정합니다. 지형과 날씨는 같지만 양측은 독립적으로 진행되어 이후의 난수는 달라질 수 있습니다.
@@ -141,6 +141,9 @@ Duration|Длительность|时长|기간
 Seed|Зерно|种子|시드
 Founding camps|Число стоянок|初始营地|초기 야영지
 Compare field studies and island diets|Сопоставить полевые данные и рацион островитян|比较实地研究与岛民饮食|현장 연구와 섬 식단 비교
+The first winter · 365 days|Первая зима · 365 дней|第一个冬天 · 365天|첫 겨울 · 365일
+Each sample covers a quarter of a year.|Каждый срез охватывает четверть года.|每次采样涵盖四分之一年。|각 표본은 1년의 4분의 1에 해당합니다.
+Foragers · 365 days|Собиратели · 365 дней|采集者 · 365天|채집인 · 365일
 Foragers · Field data|Собиратели · Полевые данные|采集者 · 实地数据|채집인 · 현장 자료
 Food and wolf packs|Еда и волчьи стаи|食物与狼群|먹거리와 늑대 무리
 Explore 5,000 years of island life|5 000 лет жизни острова|探索岛上的五千年|섬의 5천 년 살펴보기

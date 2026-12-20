@@ -1,10 +1,12 @@
-import { create, tick, YEAR } from './src/world.js'
+import { yearHours } from './src/species.js'
+import { create, tick } from './src/world.js'
 import { writeFileSync, readFileSync, renameSync } from 'node:fs'
 import { hydrate } from './src/resources.js'
 import assert from 'node:assert/strict'
-const [years = '10', seed = '731', output, mode = 'extended', resume] = process.argv.slice(2)
+const [years = '10', seed = '731', output, mode = 'annual', resume] = process.argv.slice(2)
 if (
   ![
+    'annual',
     'extended',
     'six',
     'no-mutations',
@@ -20,20 +22,29 @@ if (
   ].includes(mode)
 )
   throw Error(
-    'Use extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
+    'Use annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
   )
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
       extended: mode !== 'six',
-      innovation: ['culture', 'combined', 'specialized', 'wildlife', 'calories'].includes(mode),
-      specialize: ['specialized', 'wildlife', 'calories'].includes(mode),
-      nutrition: mode === 'calories',
-      foodWeb: ['calories', 'wildlife'].includes(mode) && 'seasonal',
-      packs: mode === 'packs',
-      demography: ['forager', 'combined', 'packs', 'specialized', 'wildlife', 'calories'].includes(
+      innovation: ['culture', 'combined', 'specialized', 'wildlife', 'calories', 'annual'].includes(
         mode,
       ),
+      specialize: ['specialized', 'wildlife', 'calories', 'annual'].includes(mode),
+      cycle: mode === 'annual' && 'full',
+      nutrition: ['annual', 'calories'].includes(mode),
+      foodWeb: ['annual', 'calories', 'wildlife'].includes(mode) && 'seasonal',
+      packs: mode === 'packs',
+      demography: [
+        'forager',
+        'combined',
+        'packs',
+        'specialized',
+        'wildlife',
+        'calories',
+        'annual',
+      ].includes(mode),
       field: mode === 'field',
       climate: [
         'field',
@@ -45,18 +56,19 @@ const w = resume
         'specialized',
         'wildlife',
         'calories',
+        'annual',
       ].includes(mode),
       mutation: mode === 'no-mutations' ? 0 : undefined,
     })
 assert.equal(w.origin, Number(seed))
-const start = (w.time - 8) / YEAR
+const start = (w.time - 8) / yearHours(w)
 assert.ok(Number.isInteger(start))
 function save() {
   writeFileSync(output + '.partial', JSON.stringify(w))
   renameSync(output + '.partial', output)
 }
 for (let y = start + 1; y <= Number(years); y++) {
-  for (let i = 0; i < YEAR; i++) tick(w)
+  for (let i = 0; i < yearHours(w); i++) tick(w)
   const alive = w.people.filter((p) => !p.died)
   assert.equal(alive.length, 72 + w.counts.births - w.counts.deaths)
   assert.ok(w.tribes.every((c) => c.water >= 0 && c.wood >= 0 && c.food >= 0))

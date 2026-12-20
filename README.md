@@ -1,5 +1,9 @@
 # Genesis
 
+[Watch the pack in 3D](Annual.html) · [The first winter](docs/annual/index.html) · [365-day methods, data and controls](docs/annual/README.md)
+
+Quick start, Random and new manual worlds use **Foragers · 365 days**. In **Food & packs**, inspect tracks, group hunts, carcass deliveries, spoilage, drying and wolf families. The first 63 runs cover 975 island-years. All nine islands with the full rules lost their people in the first winter. The historical examples below keep their earlier time scales.
+
 [Follow the field model in 3D](Fieldwork.html) · [Where did the meat go?](docs/field-data/index.html) · [Field studies, calibration and replication](docs/field-data/README.md)
 
 [Follow the wolf hunt in 3D](Calories.html) · [The last hearth — 5,000 years](docs/calories/index.html) · [Calorie model, controls and data](docs/calories/README.md)
@@ -16,7 +20,7 @@ Who will bring home the most food by dusk? Follow one of six camps, cheer for so
 
 ## From forest to hearth
 
-Open **Fieldwork.html** to follow a pack chasing a deer on the sixth day. Open **Food & packs** and scroll below the territory map for cumulative expenditure, intake and forest production. Quick start, Random and new manual worlds use **Foragers · Field data**. This version draws on modern field studies. The [interactive notebook](docs/field-data/index.html) compares the model with observations, earlier runs and islands without humans. The reference series spans nine seeds to year 200 and seed 731 to year 500. The model still loses its human populations.
+Open **Fieldwork.html** to follow a pack chasing a deer on the sixth day. Open **Food & packs** and scroll below the territory map for cumulative expenditure, intake and forest production. This archived experiment uses **Foragers · Field data**. This version draws on modern field studies. The [interactive notebook](docs/field-data/index.html) compares the model with observations, earlier runs and islands without humans. The reference series spans nine seeds to year 200 and seed 731 to year 500. The model still loses its human populations.
 
 ## Where did the food go?
 
@@ -58,10 +62,10 @@ The game starts with ten crystals and holds up to twenty. Tap **◆** for the go
 
 | Event for a favourite | Income | Period |
 | --- | ---: | --- |
-| Join a successful hunt | 1 | 12 model days |
-| Bring food that enters camp stores | 1 | 12 model days |
-| Teach an invention to another person | 2 | 48 model days |
-| Live to see a child turn 15 | 2 | 48 model days |
+| Join a successful hunt | 1 | Quarter of a year |
+| Bring food that enters camp stores | 1 | Quarter of a year |
+| Teach an invention to another person | 2 | One year |
+| Live to see a child turn 15 | 2 | One year |
 
 Teaching requires the inventions rules. A paid lesson does not count as passing on an invention. These are game objectives, separate from the demographic model.
 
@@ -94,7 +98,7 @@ Run `node --test tests/race.test.mjs` to check the score against the stores and 
 
 ## Watch a story
 
-Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world (seed 6648), Meiron and Yaram are stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. If the hunter changes prey or abandons the hunt, the prediction ends without a score.
+Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. Quick start opens with Soli on a hunt. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. If the hunter changes prey or abandons the hunt, the prediction ends without a score.
 
 ![A group hunting a wild boar](docs/watch.jpg)
 
@@ -114,7 +118,7 @@ The viewer can switch between English, Russian, Simplified Chinese and Korean wi
 
 ## Observe change over generations
 
-Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Foragers · Field data**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
+Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Foragers · 365 days**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
 
 - **Foragers · Wolf packs** adds joint hunts, dispersal and competition at carcasses. Open **Ecosystem → Resources** to see who took the meat. [Compare nine paired islands](docs/competition.html) or [read the study notes and limitations](docs/wolves.md).
 - **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
@@ -159,7 +163,7 @@ In pair 1, choose **Keep A** or **Keep B** to continue at the end of the interva
 
 ![A challenge decision before its consequences are known](docs/challenge.jpg)
 
-Each environmental choice changes rates for the next 48 model days across the island. A new condition replaces the previous one. These trade-offs are game rules. They represent hypothetical changes in environmental conditions, with no claim that prehistoric people could control those rates. The decision history lives in this browser, shared by all saves of the same game. Loading an older snapshot replays committed decisions at their original hours. Rewinding is free. The local prototype assumes one active tab and trusted storage. It has no purchases or server-side competitive enforcement.
+Each environmental choice changes rates for the next model year across the island. A new condition replaces the previous one. These trade-offs are game rules. They represent hypothetical changes in environmental conditions, with no claim that prehistoric people could control those rates. The decision history lives in this browser, shared by all saves of the same game. Loading an older snapshot replays committed decisions at their original hours. Rewinding is free. The local prototype assumes one active tab and trusted storage. It has no purchases or server-side competitive enforcement.
 
 ## Field lab · Follow a family
 
@@ -180,7 +184,7 @@ A person's build follows their simulated height and mass. Nearby people use an a
 Open **Genesis.html** directly in a WebGL 2 browser. No installation, account, API key or internet connection is needed. The world runs while the tab is active.
 
 1. Choose any camp banner. **Flint**, **Pine** and **Reed** start with Homo sapiens. **Cedar**, **Lake** and **Heron** start with Neanderthals. Select a person from the list to follow them. Open **Vitals** for height, mass, food demand and hunting strength. Check **Traits** for inherited scores and new mutations. **Kinship** shows parents, children and changes of camp. **Memory** shows up to three candidates from the last scored decision.
-2. Run at **25×** to follow a day or **1000×** to explore generations. Press **Space** to pause and **→** to advance one hour. The fastest rates depend on the machine. At **1×** an hour lasts three seconds. The year has 48 simulated days in four equal seasons.
+2. Run at **25×** to follow a day or **1000×** to explore generations. Press **Space** to pause and **→** to advance one hour. The fastest rates depend on the machine. At **1×** an hour lasts three seconds. A full year has 365 days. The earlier presets have 48 days in four equal seasons.
 3. Return with **Esc**. Select a camp and open **Culture** to compare signals and techniques. The book opens the chronicle. **Milestones** preserves first occurrences by group even after recent events roll off.
 4. In Sandbox, save a snapshot, observe an outcome, then branch from the same snapshot. **Load** preserves the random sequence. **Branch** changes future random draws while retaining the past. Manual snapshots stay in their slots. The active world replaces the autosave.
 5. Use the paw button to follow a wild animal and check stock levels, hunting attempts, injuries and spoilage. Open **Chronicle → Encounters** to pause automatically when one group attacks a member of the other. Enable **Pause on predator pursuit** to follow a targeted person. See [the observation guide](docs/ecology.md).
@@ -263,11 +267,12 @@ node tests/fate.mjs
 node tests/ideas.mjs
 node tests/field-notes.mjs
 node experiments/reproduce.mjs docs/storage-study.json | cmp - docs/storage-study.csv
+node tests/annual.mjs
 node run.mjs 10 731
 node run.mjs 5 6648 first-five-years.json specialized
 ```
 
-Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `annual` (default, 365 days), `calories`, `wildlife`, `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
 
 From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
 

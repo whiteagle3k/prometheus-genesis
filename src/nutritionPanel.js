@@ -184,8 +184,15 @@ function fieldPanel(w, { sub, para }) {
   const kg = Object.values(w.packs.meat).reduce((sum, r) => sum + r.wolf, 0)
   return (
     '<div class="fieldReadings">' +
-    sub(tr('Foragers · Field data')) +
-    para(tr('Cumulative island observations. Model years have 48 days.')) +
+    sub(tr(w.cycle ? 'Foragers · 365 days' : 'Foragers · Field data')) +
+    para(
+      tr(
+        w.cycle
+          ? 'A year has 365 days of 24 hours.'
+          : 'Cumulative island observations. Model years have 48 days.',
+      ),
+    ) +
+    (w.fieldwork ? annualPanel(w, sub) : '') +
     row(
       tr('Daily energy per adult'),
       hours ? kcal((24 * (f.adultEnergy[0] + f.adultEnergy[1])) / hours) : '—',
@@ -198,6 +205,31 @@ function fieldPanel(w, { sub, para }) {
         row(tr('New bilberry stock'), number(f.grown[0] * berryLoad) + ' kg') +
         row(tr('New acorn stock'), number(f.grown[1] * nutLoad) + ' kg')
       : para(tr('Forest yield data only apply in temperate regions.'))) +
+    '</div>'
+  )
+}
+
+function annualPanel(w, sub) {
+  const f = w.fieldwork
+  const wolves = w.animals.filter((a) => a.kind === 7 && !a.dead)
+  const pairs = wolves.filter(
+    (a) => a.sex && wolves.some((b) => b.uid === a.partner && b.partner === a.uid),
+  )
+  const meat = Object.values(w.packs.meat)
+  const total = (k) => number(meat.reduce((n, r) => n + r[k], 0)) + ' kg'
+  return (
+    '<div class="annualStats">' +
+    row(tr('Tracks followed'), number(f.tracks)) +
+    row(tr('Ambushes'), number(f.ambushes)) +
+    row(tr('Group kills / attempts'), number(f.teamKills) + ' / ' + number(f.teamAttempts)) +
+    row(tr('Meat cut'), total('human')) +
+    row(tr('Meat brought home'), number(f.deliveredKg) + ' kg') +
+    row(tr('Lost on the way'), number(f.transitLoss + f.stranded) + ' kg') +
+    row(tr('Meat dried'), kcal(f.driedKcal)) +
+    row(tr('Meat left to spoil'), total('spoiled')) +
+    row(tr('Wolf pairs'), pairs.length) +
+    row(tr('New packs'), f.newPacks) +
+    row(tr('Pups born'), w.wildlife[7].born) +
     '</div>'
   )
 }

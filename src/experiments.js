@@ -2,7 +2,7 @@ import { totalKcal } from './nutrition.js'
 import { cycle, capacity, inspect, eligible, rewards } from './rewards.js'
 import { attachHistory, fates, price, proposal } from './heroes.js'
 import { Timeline } from './timeline.js'
-import { DAY, YEAR } from './species.js'
+import { DAY, YEAR, yearHours } from './species.js'
 
 export const choices = {
   fruit: {
@@ -33,9 +33,13 @@ export const gameChoices = ['fruit', 'water', 'dry']
 export const durations = [DAY, 12 * DAY, YEAR, 5 * YEAR]
 export const allowance = 10
 const key = (id) => 'genesis-challenge-v1-' + id
-function change(at, id) {
+export function durationsFor(w) {
+  const hours = yearHours(w)
+  return [DAY, hours / 4, hours, 5 * hours]
+}
+function change(at, id, w) {
   const { name, text, ...factors } = choices[id]
-  return { id, ...factors, until: at + YEAR }
+  return { id, ...factors, until: at + yearHours(w) }
 }
 
 // A local game has one append-only history across its manual saves. A save
@@ -97,7 +101,7 @@ function earn(t, prior) {
   let room = available
   const next = { ...income }
   for (const [id, person] of Object.entries(eligible(t.latest, prior))) {
-    const bucket = cycle(id, at)
+    const bucket = cycle(id, at, t.latest)
     if (!room || income[bucket]) continue
     const amount = Math.min(room, rewards[id].amount)
     next[bucket] = { at, id, person, amount }
@@ -142,7 +146,7 @@ export function commitDecision(t, id, storage, target) {
     prior = t.origin.choices ?? {}
   verify(t, storage)
   const at = t.current.time,
-    item = personal ? proposal(t.current, id, target) : change(at, id)
+    item = personal ? proposal(t.current, id, target) : change(at, id, t.current)
   if (!item) throw new Error('Unavailable for this target.')
   attachHistory(t)
   storage.setItem(k, ledger({ ...prior, [at]: item }, t.origin.income))
@@ -175,16 +179,17 @@ export function compare(source, id, duration) {
     source.origin.gameId ||
     source.pending ||
     !Object.hasOwn(choices, id) ||
-    !durations.includes(duration)
+    !durationsFor(source.current).includes(duration)
   )
     throw new Error('Invalid comparison')
   const snapshot = source.snapshot(true),
     start = snapshot.time
   const branches = [Timeline.restore(snapshot), Timeline.restore(snapshot)].map(attachHistory)
-  if (id !== 'identical') branches[1].choose(change(start, id))
+  if (id !== 'identical') branches[1].choose(change(start, id, source.current))
   const initial = census(source.current)
   const samples = [[initial, initial]]
-  const stride = duration === DAY ? 1 : Math.max(DAY, duration / 120)
+  // Quarter-years include a partial day. Round each sample to the same hour as the study export.
+  const intervals = duration === DAY ? DAY : Math.min(120, Math.ceil(duration / DAY))
   let elapsed = 0
   return {
     branches,
@@ -204,7 +209,7 @@ export function compare(source, id, duration) {
       while (elapsed < duration) {
         for (const t of branches) t.advance()
         elapsed++
-        if (elapsed % stride === 0 || elapsed === duration)
+        if (elapsed === Math.round((samples.length * duration) / intervals))
           samples.push(branches.map((t) => census(t.current)))
         if (performance.now() >= stop) break
       }

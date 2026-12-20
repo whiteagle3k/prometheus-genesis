@@ -45,6 +45,12 @@ try {
   const click = (s) => page.locator(s).first().click()
   const post = async (path, data, c = ctx) =>
     c.request.post(host + '/api/' + path, { headers: { Origin: host }, data })
+  if (!live) {
+    await open(host + '/docs/annual/index.html')
+    await page.locator('#chart polyline').waitFor()
+    assert.equal(await page.locator('nav a').getAttribute('href'), '/view/demo?launch=annual')
+    await page.close()
+  }
   await open(host)
   await shot('welcome')
   await page.setViewportSize({ width: 390, height: 844 })
@@ -93,9 +99,9 @@ try {
   await click('.play a')
   await page.locator('h1').waitFor()
   assert.equal(await page.inputValue('#language'), 'ko')
-  await click('a[href="#fieldwork"]')
+  await click('a[href="#annual"]')
   await viewer.locator('#follow').waitFor()
-  assert.equal((await source()).get('launch'), 'fieldwork')
+  assert.equal((await source()).get('launch'), 'annual')
   await viewer.locator('[data-a="eco:3"]:visible').first().click()
   await viewer.locator('.scentMap').waitFor()
   await viewer.locator('.fieldReadings').waitFor()
@@ -295,6 +301,7 @@ try {
     console.log('Synthetic account removed', erased.status())
     if (!erased.ok()) process.exitCode = 1
   }
+  await Promise.all(browser.contexts().map(c=>c.close()))
   await browser.close()
   server?.close()
   await app?.close()

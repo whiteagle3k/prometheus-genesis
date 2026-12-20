@@ -1,6 +1,6 @@
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
-import { species, month, monthNames, windowOf, YEAR } from './species.js'
+import { species, month, monthNames, windowOf, yearHours } from './species.js'
 import { icon } from './icons.js'
 import { browseIndex } from './foodWeb.js'
 import { foodPanel, kcal, territories } from './nutritionPanel.js'
@@ -28,7 +28,7 @@ export function ecologyPanels(w, ui) {
         [tr('Expecting'), living.filter((a) => a.pregnancy).length],
       ]) +
       (w.foodWeb ? movements() : '') +
-      sub(tr('Species') + ' · ' + tr(monthNames[month(w.time) - 1])) +
+      sub(tr('Species') + ' · ' + tr(monthNames[month(w.time,w) - 1])) +
       [2, 6, 4, 7, 0, 1, 5, 8, 3, 9]
         .map((k) => {
           const group = herd(k),
@@ -292,7 +292,7 @@ export function ecologyPanels(w, ui) {
       (a
         ? line(
             a.sex ? tr('Female') : tr('Male'),
-            tr('{0} yr', ((w.time - a.born) / YEAR).toFixed(1)) +
+            tr('{0} yr', ((w.time - a.born) / yearHours(w)).toFixed(1)) +
               ' · ' +
               tr('Gen') +
               ' ' +
@@ -375,7 +375,7 @@ export function ecologyPanels(w, ui) {
       para(
         k === 9
           ? tr('An extinct species. Breeding estimates use the African elephant as a proxy.')
-          : tr('Biological days scale to a 48-day simulation year.'),
+          : w.yearDays ? tr('A year has 365 days of 24 hours.') : tr('Biological days scale to a 48-day simulation year.'),
       ) +
       sub(tr('Island population')) +
       pack([
