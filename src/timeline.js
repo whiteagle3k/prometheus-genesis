@@ -30,6 +30,7 @@ export class Timeline {
         rules: {
           founders: world.founders,
           ...(world.packs ? { packs: true } : {}),
+          ...(world.specialize ? { specialize: true } : {}),
           setup: world.setup,
           field: !!world.field,
           climate: !!world.climate,

@@ -36,6 +36,7 @@ import { DAY, YEAR, season, beasts } from './species.js'
 import { startPacks } from './wolves.js'
 import { hydrate, wildlifeStep } from './resources.js'
 import { collect, unload, fish, hunt, tendFire, injure } from './harvest.js'
+import { careLoad, experience, huntWeight, thrust } from './subsistence.js'
 export { DAY, YEAR, season, beasts }
 export const age = (w, p) => Math.floor(((p.died ?? w.time) - p.born) / YEAR)
 export const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
@@ -165,6 +166,7 @@ function birth(w, tribe, mother, father, years = 0) {
   develop(w, p)
   w.people.push(p)
   if (mother) {
+    if (w.specialize) mother.youngest = p.id
     mother.nextChild = w.time + 2 * YEAR
     for (const a of [mother, father]) {
       a.bonds[p.id] = 80
@@ -188,6 +190,7 @@ export function create(
     trace = false,
     swap = false,
     equalCosts = false,
+    specialize = false,
     founders = 'base',
     network = founders === 'base',
     extended = network,
@@ -232,6 +235,7 @@ export function create(
     fertility,
     ...(demography ? { demography: { seed: seed ^ 0x61547c13 } } : {}),
     ...(innovation ? { innovation: workshop(seed) } : {}),
+    ...(specialize ? { specialize: true } : {}),
     swap,
     equalCosts,
     harvest: 1,
@@ -277,6 +281,7 @@ export function create(
         else if (baselineAge < 14)
           founder.skills = { spear: 0.35 + 0.5 * rand(founderSkills), fire: 0.56, gather: 0.45 }
       }
+      if (specialize) experience(founder)
     }
     if (founders === 'families')
       for (let n = 0; n < 5; n++) {
@@ -660,15 +665,20 @@ function act(w, p, alive) {
         need *
         (0.54 +
           Math.min(0.38, s.meat / 50) +
-          (p.body?.power ?? p.genes.strength) * 0.64 +
+          thrust(w, p) * 0.64 +
           p.skills.spear * 0.42 -
           s.risk * (p.body ? 0.1 + 0.3 * p.genes.caution : 0.25))
-      options.push(['hunt', value, 'In sight · ' + s.name.toLowerCase(), prey])
+      options.push([
+        'hunt',
+        w.specialize ? value * huntWeight(w, p, s) : value,
+        'In sight · ' + s.name.toLowerCase(),
+        prey,
+      ])
     }
     if (grove || p.patch)
       options.push([
         'forage',
-        need * (0.6 + p.skills.gather * 0.32),
+        need * (0.6 + p.skills.gather * 0.32) * (w.specialize ? 1 + 0.28 * careLoad(w, p) : 1),
         grove ? 'Plant food · ' + plants[grove.kind].toLowerCase() : 'Remembers a foraging spot',
         grove || p.patch,
       ])

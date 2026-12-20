@@ -1,5 +1,6 @@
 import { clamp, dist, rand, spot } from './island.js'
 import { practice, use } from './innovation.js'
+import { thrust } from './subsistence.js'
 import { remember } from './mind.js'
 import { claim, takeMeat } from './wolves.js'
 import { Carcass } from './resources.js'
@@ -143,8 +144,8 @@ export function hunt(w, p, target, alive, log) {
     (q) =>
       q.skills.spear * 0.43 +
       (use(w, q, 'barb') ? 0.075 : 0) +
-      (q.body?.power ?? q.genes.strength) * 0.19 +
-      (q.body ? 0.22 * (q.body.power - 0.525) + 0.22 * (q.genes.aim - 0.525) : 0) +
+      thrust(w, q) * 0.19 +
+      (q.body ? 0.22 * (thrust(w, q) - 0.525) + 0.22 * (q.genes.aim - 0.525) : 0) +
       q.energy * 0.002,
   )
   const chance = clamp(

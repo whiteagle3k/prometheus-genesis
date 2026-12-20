@@ -100,9 +100,9 @@ try {
     assert.deepEqual(
       await scores(),
       [
-        ['0', '15'],
-        ['28', '21'],
-        ['38', '37'],
+        ['16', '8'],
+        ['36', '18'],
+        ['36', '35'],
       ][leg],
     )
   }
@@ -111,7 +111,7 @@ try {
   await advance(25)
   assert.equal(await page.locator('#race').getAttribute('data-phase'), 'replay')
   await advance(18)
-  assert.deepEqual(await scores(), ['38', '37'])
+  assert.deepEqual(await scores(), ['36', '35'])
   await tap('again')
   await tap('camp1')
   await tap('leave')

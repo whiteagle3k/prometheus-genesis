@@ -2,6 +2,7 @@ import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { personalName, editHero, fates, proposal, danger } from './heroes.js'
 import { commitDecision, balance, restriction } from './experiments.js'
+import { localForm } from './localForm.js'
 import { face } from './icons.js'
 import { recordText } from './recordText.js'
 import { age } from './world.js'
@@ -120,8 +121,7 @@ export function heroPanel(done) {
       const input = f.querySelector('input')
       input.value = p.name
       input.select()
-      f.onsubmit = (e) => {
-        e.preventDefault()
+      localForm(f, () => {
         if (!personalName(input.value) || !editHero(t, p.id, true, input.value)) {
           f.querySelector('[role=alert]').textContent = tr(
             'Use up to 24 letters, numbers, spaces or hyphens.',
@@ -130,7 +130,7 @@ export function heroPanel(done) {
         }
         el.close()
         done('★ ' + p.name)
-      }
+      })
     },
     spend(t, key, id) {
       const w = t.current,
@@ -168,8 +168,7 @@ export function heroPanel(done) {
         f.querySelector('[role=alert]').textContent = tr(warn)
         f.querySelector('[type=submit]').disabled = true
       }
-      f.onsubmit = (e) => {
-        e.preventDefault()
+      localForm(f, () => {
         try {
           commitDecision(t, key, localStorage, id)
         } catch (error) {
@@ -178,7 +177,7 @@ export function heroPanel(done) {
         }
         el.close()
         done(tr(name) + ' · ' + p.name + ' · −' + cost + ' ◆', true)
-      }
+      })
     },
   }
 }

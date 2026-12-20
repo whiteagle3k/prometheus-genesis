@@ -8,11 +8,11 @@ Who will bring home the most food by dusk? Follow one of six camps, cheer for so
 
 ## Fate crystals
 
-Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge with inventions. The shortcut keeps its own save slots in your browser. The opening hunt is a good time to tap **☆** and give someone a name. Naming adds them to **Population → My people**. You can also mark a favourite on a person's card without changing the name. The camera stays with a person you name while watching. Their card keeps up to twelve recent life events. Select one to rewind. Earlier records keep the name at the time.
+Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge with inventions. The shortcut keeps its own save slots in your browser. In the temporary guest trial on the game site, leaving or reloading resets progress. The opening hunt is a good time to tap **☆** and give someone a name. Naming adds them to **Population → My people**. You can also mark a favourite on a person's card without changing the name. The camera stays with a person you name while watching. Their card keeps up to twelve recent life events. Select one to rewind. Earlier records keep the name at the time.
 
-<img src="docs/earned.jpg" alt="Nara earns a crystal on a successful hunt" width="270"> <img src="docs/danger.jpg" alt="The clock stops after a boar injures Nara" width="270">
+<img src="docs/earned.jpg" alt="Kai earns a crystal on a successful hunt" width="270"> <img src="docs/danger.jpg" alt="The clock stops after a boar injures Kai" width="270">
 
-[Why does Ruta hunt?](docs/work.md) Compare the opening scene with five years of hunting, fishing and plant gathering on nine islands.
+[Who hunts?](docs/work.md) See how strength, prior training and infant care influence work across 18 islands. The numbers are model outcomes. No census from 75,000 years ago tells us these shares.
 
 The game starts with ten crystals and holds up to twenty. Tap **◆** for the goals and balance. **Earn crystals** shows when each completed goal becomes available again. Select one of the six most recent rewards to follow the person from one hour before they earned it. Each row pays at most once per period across all favourites. Only the space left in the pouch is filled. A new period opens another opportunity. Waiting alone earns nothing.
 
@@ -42,7 +42,7 @@ Open **Play.html** beside Genesis.html or choose **Race to dusk** in the setup s
 
 Look at what the candidates are doing and how far they are from home in a straight line. The one who lands the spear may leave the carrying to someone else. Tap a score to switch cameras. The rival picks by load, distance and current activity. Neither side gives orders. The match has its own island and leaves your saved world untouched.
 
-The higher score at 20:00 wins. The two sides can tie. Replay the winner's highest-scoring delivery, or **New match** for a fresh draw. The opening pairing uses seed 731. Later pairings use two busy camps at dawn and may be uneven. The streak lasts until you lose, draw or leave. This is a local game against a rules-based bot.
+The higher score at 20:00 wins. The two sides can tie. Replay the winner's highest-scoring delivery, or **New match** for a fresh draw. The opening pairing uses seed 2922. Later pairings use two busy camps at dawn and may be uneven. The streak lasts until you lose, draw or leave. This is a local game against a rules-based bot.
 
 ## How we design a new activity
 
@@ -54,13 +54,13 @@ Run `node --test tests/race.test.mjs` to check the score against the stores and 
 
 ## Watch a story
 
-Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world, Ruta is stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. A hunt that breaks off without a recorded outcome leaves a prediction unresolved.
+Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world (seed 6648), Meiron and Yaram are stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. A hunt that breaks off without a recorded outcome leaves a prediction unresolved.
 
 ![A group hunting a wild boar](docs/watch.jpg)
 
-Follow the same animal from the stalk to the hearth. The camera can switch from a hunter to the person who actually cut a load from that carcass. **Stay with** pins the current person. In the opening example, Ruta hunts and Daam carries seven portions to Lake. A failed strike, an interrupted task or an empty carcass can end a story early. Selecting **Hunting**, **Deliveries**, **At work** or **Shelters** follows someone doing that activity now at 1×. The counts come from the current world.
+Follow the same animal from the stalk to the hearth. The camera can switch from a hunter to the person who actually cut a load from that carcass. **Stay with** pins the current person. In the opening example, Yaram carries seven portions to Heron. In Fate you can mark Meiron with a star to find out what happens on his next day. A failed strike, an interrupted task or an empty carcass can end a story early. Selecting **Hunting**, **Deliveries**, **At work** or **Shelters** follows someone doing that activity now at 1×. The counts come from the current world.
 
-![Daam taking meat to Lake](docs/carry.jpg)
+![Yaram taking meat to Heron](docs/carry.jpg)
 
 ![The delivery beside the fire](docs/unload.jpg)
 
@@ -99,7 +99,7 @@ The setup wizard opens on the first visit. Use **Quick start** for the displayed
 2. **Latitude** selects an illustrative tropical, temperate or subarctic seasonal cycle. Each controls rainfall, water demand, plant growth, spoilage, cold exposure and winter food demand. These are presets, with approximate latitude labels. Day length and the species roster remain fixed. A tropical scenario with northern animals is an ecological experiment.
 3. **Resource abundance** scales plant patch and deadwood counts, initial wildlife and fish stocks and the rate at which drinking water refills. Stocks remain finite and subject to capacity limits. Starting camp provisions still scale with residents.
 4. **Camps** allows one to six starting groups of 4–30 people each. Type a hometown in **Camp name** or leave the field blank for the suggested name. Select the numbered button to position the camp. Choose Homo sapiens, Neanderthals or Denisovans independently. The default experiment uses three Homo sapiens and three Neanderthal camps of 12 people each. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
-5. **Launch** sets the seed, play mode and rules. Pick Standard island to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
+5. **Launch** sets the seed, play mode and rules. Pick Standard island with seed 731 to match the long experiment. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
 
 ## One island, two ways to decide
 
@@ -212,9 +212,10 @@ npm test
 npm run build
 npm run test:browser
 node run.mjs 10 731
+node run.mjs 5 6648 first-five-years.json specialized
 ```
 
-Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone) or `combined` (age model plus inventions). An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
+Set `CHROME` to the browser executable if Chrome is outside the default macOS path. The browser test uses a disposable profile. The headless runner takes years, seed and an optional output JSON file. It writes one summary per year to standard output. Seed 731 is the default. The optional fourth argument selects `extended` (26 traits), `six` (earlier continuous inheritance), `no-mutations` (26 traits with independent assortment only), `control` or `field` (matched climate), `forager` (age model), `culture` (inventions alone), `combined` (age model plus inventions), `packs` (pack experiment) or `specialized` (Fate with the new division of labour). For reproducibility the older command-line modes keep their original work rules. An output file receives a replacement checkpoint every 100 years and at the final year. The fifth argument can point to a compatible checkpoint. When resuming, pass the final target year and append new annual rows after the checkpoint year.
 
 From the Prometheus root, inspect an exported JSON snapshot or a headless output with the optional read-only Python bridge.
 

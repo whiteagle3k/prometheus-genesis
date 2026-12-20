@@ -1,4 +1,6 @@
+import { localForm } from './localForm.js'
 import { rewards } from './rewards.js'
+import { careLoad, thrust } from './subsistence.js'
 import { editHero, attachHistory, danger } from './heroes.js'
 import { heroPanel, heroActions, fateActions, watched } from './heroPanel.js'
 import { raceTitle, racePanel } from './racePanel.js'
@@ -71,6 +73,7 @@ const newWorld = (seed, kind, setup = null) =>
       trace: true,
       packs: kind === 'packs',
       demography: ['forager', 'combined', 'packs'].includes(kind),
+      specialize: ['forager', 'combined', 'packs'].includes(kind),
       innovation: kind === 'combined',
       climate: ['trial', 'control', 'forager', 'combined', 'packs'].includes(kind),
     }),
@@ -87,7 +90,7 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = newWorld(731, 'forager'),
+let timeline = newWorld(6648, 'forager'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -951,13 +954,14 @@ function person() {
     gauge(tr('Hydration'), Math.max(0, 100 - p.thirst), '#7cbce0') +
     gauge(tr('Energy'), p.energy, '#b6a3dd') +
     (p.due ? para(tr('Expecting a child')) : '') +
+    (w.specialize && !p.died && careLoad(w, p) === 1 ? para(tr('Caring for a child under three')) : '') +
     (p.body
       ? sub(tr('Body')) +
         line(
           tr('Height · mass'),
           tr('{0} cm', p.body.height.toFixed(1)) + ' · ' + tr('{0} kg', p.body.mass.toFixed(1)),
         ) +
-        line(tr('Strength for hunting'), Math.round(100 * p.body.power) + ' / 100') +
+        line(tr('Strength for hunting'), Math.round(100 * thrust(w, p)) + ' / 100') +
         line(tr('Base food demand'), tr('{0}% of reference', (100 * p.body.demand).toFixed(0)))
       : '') +
     sub(tr('Skills')) +
@@ -1528,14 +1532,13 @@ const nameInput = $('#campName')
 rename.querySelector('button').onclick = () => rename.close()
 nameInput.oninput = () =>
   nameInput.setCustomValidity(campName(nameInput.value) ? '' : tr('Enter a camp name.'))
-rename.querySelector('form').onsubmit = (e) => {
-  e.preventDefault()
+localForm(rename.querySelector('form'), () => {
   if (!timeline.rename(tribe, nameInput.value)) return
   rename.close()
   update(true)
   refresh()
   save(0)
-}
+})
 function action(a, yes = false) {
   if (a === 'zoomTime') {
     zoom.toggle()

@@ -22,7 +22,8 @@ const goal = () =>
     '20点前每送回一份食物得一分。',
     '20시까지 가져온 음식 한 몫당 1점이에요.',
   )
-const island = (seed) => create(seed, 12, { demography: true, climate: true, audit: true, trace: true })
+const island = (seed) =>
+  create(seed, 12, { specialize: true, demography: true, climate: true, audit: true, trace: true })
 const replayTitle = () => say('Top delivery', 'Лучшая доставка', '最佳运送', '최고의 배달')
 const newIsland = () => say('New match', 'Новый матч', '再来一局', '새 경기')
 export function racePanel(done) {
@@ -277,7 +278,7 @@ export function racePanel(done) {
     render()
   }
   el.showModal()
-  reset(731)
+  reset(2922)
   return (dt) => {
     if (phase === 'play' && !paused) {
       clock += dt * (fast ? 2 : 1)

@@ -3,7 +3,9 @@ import { create, age, tick, YEAR } from '../src/world.js'
 import { defaultSetup } from '../src/scenarios.js'
 import { subjects } from '../src/spotlight.js'
 
-const seeds = [731, 331, 6908, 19, 41, 83, 157, 307, 601]
+const seeds = process.argv.includes('--holdout')
+  ? [112, 262, 402, 568, 772, 844, 944, 1146, 1252]
+  : [731, 331, 6908, 19, 41, 83, 157, 307, 601]
 const counter = () => ({ hours: 0, hunt: 0, forage: 0, fish: 0, success: 0, ungulate: 0, boar: 0 })
 const rows = []
 for (const seed of seeds) {
@@ -14,6 +16,7 @@ for (const seed of seeds) {
     climate: true,
     demography: true,
     innovation: true,
+    specialize: !process.argv.includes('--baseline'),
   })
   const focus = subjects(w)[0]
   const opening = w.people.filter((p) => p.action === 'hunt')

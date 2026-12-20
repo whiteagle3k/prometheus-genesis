@@ -1,5 +1,7 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.": ["Разделение труда · На старте мужчины в среднем опытнее с копьём, женщины — в собирательстве. При выборе опасной охоты учитываются сила, беременность и уход за малышом. Это гипотеза.","分工模型 · 起初男性平均更擅长用矛，女性更擅长采集。力量、怀孕和照顾幼儿会影响是否参与危险狩猎。这是一种假设。","분업 모형 · 처음에는 평균적으로 남성이 창을, 여성이 채집을 더 많이 익혔어요. 힘과 임신, 영유아 돌봄이 위험한 사냥에 참여하는 결정에 영향을 줘요. 이는 가설이에요."],
+  "Caring for a child under three": ["Заботится о ребёнке до трёх лет","正在照顾未满三岁的孩子","세 살 미만 아이를 돌보는 중"],
   "Bring food home": ["Доставить еду","送回食物","음식 가져오기"],
   "Complete a hunt": ["Успешная охота","成功狩猎","사냥 성공"],
   "Teach a technique": ["Передать изобретение","传授技术","기술 전수"],

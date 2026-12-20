@@ -289,6 +289,9 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
+      (['forager', 'combined', 'packs'].includes(rules)
+        ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
+        : '') +
       '<div class="review">' +
       title() +
       ' · ' +
@@ -407,7 +410,7 @@ export function builder(start, undo, lab, race) {
     render()
   }
   function startFate() {
-    if (start(validateSetup(defaultSetup()), 731, 'combined', false, true, true) !== false) el.close()
+    if (start(validateSetup(defaultSetup()), 6648, 'combined', false, true, true) !== false) el.close()
   }
   el.onclick = (e) => {
     const b = e.target.closest('button')
