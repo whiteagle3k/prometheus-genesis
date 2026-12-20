@@ -3,7 +3,6 @@ import {
   choices,
   gameChoices,
   durations,
-  compare,
   census,
   restriction,
   commitDecision,
@@ -12,7 +11,9 @@ import {
 import { rewards, cycle, capacity } from './rewards.js'
 import { fates, price } from './heroes.js'
 import { html } from './names.js'
-import { YEAR } from './species.js'
+import { study, csv, pairCounts, pairedStats } from './study.js'
+import { DAY, YEAR, season } from './species.js'
+import { zoneFor } from './scenarios.js'
 const metrics = {
   people: 'People',
   hungry: 'Severely hungry',
@@ -23,12 +24,14 @@ const metrics = {
   births: 'Births',
   deaths: 'Deaths',
   hunts: 'Successful hunts',
+  hungryDays: 'Camp-days with severe hunger',
+  campDays: 'Camp-days observed',
+  meat: 'Meat delivered',
 }
 const period = ['One day', 'One season', 'One year', 'Five years']
-const delta = ['births', 'deaths', 'hunts']
 const number = (n) => n.toLocaleString(language)
-function graph(trial, metric) {
-  const rows = trial.samples,
+function graph(pair, duration, metric) {
+  const rows = pair.samples.map((row) => row.values),
     values = rows.flatMap((row) => row.map((c) => c[metric]))
   const min = Math.min(...values),
     max = Math.max(...values)
@@ -66,7 +69,7 @@ function graph(trial, metric) {
     ' – ' +
     number(max) +
     ' · ' +
-    tr(period[durations.indexOf(trial.duration)]) +
+    tr(period[durations.indexOf(duration)]) +
     ' ' +
     tr('from left to right') +
     '</small>'
@@ -142,7 +145,7 @@ export function experimentPanel(stamp, onKeep) {
   el.id = 'fork'
   el.setAttribute('aria-labelledby', 'forkTitle')
   const q = (s) => el.querySelector(s)
-  let source, trial, game
+  let source, trial, game, batch, example
   const btn = (id, label, cls = '') =>
     '<button data-fork="' + id + '" class="' + cls + '">' + label + '</button>'
   const footer = (buttons) => '<div class="forkActions">' + buttons + '</div>'
@@ -152,7 +155,9 @@ export function experimentPanel(stamp, onKeep) {
     '</strong><span>' +
     stamp(source.current.time) +
     '</span>' +
-    (game ? '<button data-fork="close" aria-label="' + tr('Close') + '">×</button>' : '') +
+    '<button data-fork="close" aria-label="' +
+    tr('Close') +
+    '">×</button>' +
     '</div><h2 id="forkTitle">' +
     title +
     '</h2>'
@@ -162,7 +167,20 @@ export function experimentPanel(stamp, onKeep) {
       active = w.conditions
     const locked = game ? restriction(source) : ''
     el.innerHTML =
-      heading(game ? tr('Make a decision') : tr('Try two futures')) +
+      heading(
+        game
+          ? tr('Make a decision')
+          : example
+            ? tr('Can better storage reduce hunger?')
+            : tr('Try two futures'),
+      ) +
+      (example
+        ? '<p class="studyQuestion">' +
+          tr(
+            'Six camps · Seed 1131. Halve spoilage at the cost of 20% less spring water. Count camp-days with severe hunger and compare the first pair with all five.',
+          ) +
+          '</p>'
+        : '') +
       '<div class="forkStats">' +
       ['people', 'hungry', 'food', 'water']
         .map((k) => '<div><b>' + number(c[k]) + '</b><small>' + metrics[k] + '</small></div>')
@@ -210,7 +228,7 @@ export function experimentPanel(stamp, onKeep) {
                 .join('') +
               '</fieldset>'
             : '<label>Branch B<select id="intervention">' +
-              ['lean', 'rich', ...gameChoices, 'identical']
+              ['lean', 'rich', ...gameChoices, 'storage', 'refill', 'identical']
                 .map((id) => '<option value="' + id + '">' + choices[id].name + '</option>')
                 .join('') +
               '</select></label><div id="effects"></div>') +
@@ -229,7 +247,16 @@ export function experimentPanel(stamp, onKeep) {
                     '</option>',
                 )
                 .join('') +
-              '</select></label>')) +
+              '</select></label><label>' +
+              tr('Matched pairs') +
+              '<select id="pairs">' +
+              pairCounts.map((n) => '<option>' + n + '</option>').join('') +
+              '</select></label>' +
+              '<small>' +
+              tr(
+                'Pair 1 continues the current world. Extra pairs vary future random draws from the same starting state.',
+              ) +
+              '</small>')) +
       '<p role="alert"></p>' +
       footer(
         btn('cancel', game ? tr('Keep current conditions') : tr('Cancel')) +
@@ -263,20 +290,48 @@ export function experimentPanel(stamp, onKeep) {
     bindLabels(el)
     if (!locked && !game) {
       const select = q('#intervention')
-      select.onchange = () => {
-        q('#effects').textContent = tr(choices[select.value].text)
+      const duration = q('#duration')
+      duration.onchange = select.onchange = () => {
+        const choice = choices[select.value]
+        const notices = [tr(choice.text)]
+        if (choice.water && !w.springs.length)
+          notices.push(tr('No springs here. Changing refill has no effect.'))
+        if (choice.growth) {
+          let grows = false
+          const end = w.time + Math.min(+duration.value, YEAR)
+          for (let time = w.time + DAY - (w.time % DAY); time <= end; time += DAY)
+            if (zoneFor(w).growth[season({ time })]) grows = true
+          if (!grows)
+            notices.push(
+              tr('Plants do not grow during this interval. A growth multiplier has no effect.'),
+            )
+        }
+        if (example) {
+          const sample =
+            select.value === 'dry' && Number(duration.value) === YEAR && q('#pairs').value === '5'
+          q('.studyQuestion').hidden = !sample
+          q('#forkTitle').textContent = tr(
+            sample ? 'Can better storage reduce hunger?' : 'Try two futures',
+          )
+        }
+        q('#effects').textContent = notices.join(' ')
+      }
+      if (example) {
+        q('#pairs').onchange = select.onchange
+        select.value = 'dry'
+        q('#pairs').value = '5'
       }
       select.onchange()
     }
   }
   function results() {
-    const { initial, branches, id } = trial
-    const final = branches.map((t) => census(t.current))
+    const { branches, id } = trial
+    let selected = 0
     const row = (k) => {
-      const [a, b] = final.map((c) => c[k] - (delta.includes(k) ? initial[k] : 0))
+      const [a, b] = batch.pairs[selected].samples.at(-1).values.map((v) => v[k])
       return (
         '<tr><td>' +
-        metrics[k] +
+        tr(metrics[k]) +
         '</td><td>' +
         number(a) +
         '</td><td>' +
@@ -292,34 +347,108 @@ export function experimentPanel(stamp, onKeep) {
       '<div class="forkTop"><b class="pathA">A · Unchanged</b><b class="pathB">B · ' +
       tr(choices[id].name) +
       '</b></div>' +
-      '<label>Trend<select id="metric">' +
+      '<label><span><b data-pair-label></b>' +
+      ' · ' +
+      tr('Trend') +
+      '</span><select id="metric">' +
       Object.entries(metrics)
-        .filter(([k]) => !delta.includes(k))
         .map(([k, v]) => '<option value="' + k + '">' + v + '</option>')
         .join('') +
       '</select></label><div id="trend"></div>' +
+      '<div id="pairSummary"></div>' +
+      '<div class="studyTools"><b><span data-pair-label></span>' +
+      ' · ' +
+      tr('World seed') +
+      ' ' +
+      source.current.origin +
+      '</b>' +
+      btn('csv', '↓ CSV') +
+      btn('json', '↓ JSON') +
+      '</div>' +
       '<table><thead><tr><th>' +
       stamp(branches[0].current.time) +
       '</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>' +
-      Object.keys(metrics).map(row).join('') +
       '</tbody></table>' +
       '<small>' +
       tr(
-        'Births, deaths and hunts cover this interval. Other counts show the final hour. One pair cannot establish a general effect.',
+        'Births through meat delivered are interval totals. Other values show the final hour. Each occupied camp counts once per day.',
       ) +
-      (!source.current.climate ? ' ' + tr('Weather can diverge after decisions change.') : '') +
+      ' ' +
+      tr('Only pair 1 can be kept. These outcomes apply to this starting state.') +
+      ' ' +
+      tr('JSON includes the full world and names.') +
+      ' ' +
+      tr(
+        source.current.climate
+          ? 'All pairs use the same weather sequence.'
+          : 'Weather can diverge after decisions change.',
+      ) +
       '</small>' +
       '<p>Keeping a branch replaces the future after the fork. Return to keep your entire original timeline.</p>' +
       footer(
         btn('cancel', tr('Return to fork')) +
           btn('a', tr('Keep A'), 'pathA') +
-          btn('b', tr('Keep B'), 'pathB'),
+          btn('b', tr('Keep B'), 'pathB') +
+          btn('primary', tr('Back to pair 1')),
       )
     bindLabels(el)
     const metric = q('#metric')
     metric.onchange = () => {
-      q('#trend').innerHTML = graph(trial, metric.value)
+      const pair = batch.pairs[selected]
+      const [a, b] = pair.samples.at(-1).values
+      for (const label of el.querySelectorAll('[data-pair-label]'))
+        label.textContent = tr('Pair {0}', selected + 1)
+      q('tbody').innerHTML = Object.keys(metrics).map(row).join('')
+      for (const id of ['a', 'b']) q('[data-fork=' + id + ']').hidden = selected !== 0
+      q('[data-fork=primary]').hidden = selected === 0
+      q('#trend').innerHTML =
+        graph(pair, trial.duration, metric.value) +
+        '<div class="studyReading"><b class="pathA">A　' +
+        number(a[metric.value]) +
+        '</b><b class="pathB">B　' +
+        number(b[metric.value]) +
+        '</b></div>'
+      const r = pairedStats(batch.pairs, metric.value)
+      const signed = (v) => (v > 0 ? '+' : '') + number(v)
+      q('#pairSummary').innerHTML =
+        batch.count === 1
+          ? ''
+          : `<section class="pairSpread">
+        <b>${batch.count} × A/B · ${tr('Median B − A')} · ${signed(r.median)}</b>
+        <span>${tr('Range')} ${signed(r.low)} … ${signed(r.high)}</span>
+        <div class="studyMarks">${batch.pairs
+          .map((pair, i) => {
+            const [a, b] = pair.samples.at(-1).values
+            const d = b[metric.value] - a[metric.value]
+            return (
+              '<button data-pair="' +
+              i +
+              '" aria-pressed="' +
+              (i === selected) +
+              '" class="' +
+              (d < 0 ? 'negative' : d > 0 ? 'positive' : 'equal') +
+              '"><small>#' +
+              (i + 1) +
+              '</small>' +
+              signed(d) +
+              '</button>'
+            )
+          })
+          .join('')}</div>
+        <small>${tr('B lower {0} · Equal {1} · Higher {2}', r.lower, r.same, r.higher)} · ${tr('Select a pair to inspect it.')}</small>
+        </section>`
     }
+    function selectPair(i) {
+      selected = i
+      metric.onchange()
+      q('[data-pair="' + selected + '"]').focus({ preventScroll: true })
+    }
+    q('#pairSummary').onclick = (e) => {
+      const mark = e.target.closest('button[data-pair]')
+      if (mark) selectPair(Number(mark.dataset.pair))
+    }
+    q('[data-fork=primary]').onclick = () => selectPair(0)
+    if (example && ['dry', 'storage', 'refill'].includes(trial.id)) metric.value = 'hungryDays'
     metric.onchange()
     el.scrollTop = 0
     q('[data-fork=cancel]').focus({ preventScroll: true })
@@ -336,27 +465,34 @@ export function experimentPanel(stamp, onKeep) {
       accept(source, tr(choices[id].name) + ' · ' + tr('1 crystal spent'))
       return
     }
-    trial = compare(source, id, +q('#duration').value)
+    batch = study(source, id, +q('#duration').value, +q('#pairs').value)
+    trial = batch.primary
     el.innerHTML =
       heading(tr('Running both branches')) +
       '<progress max="' +
-      trial.duration +
+      trial.duration * batch.count +
       '" value="0"></progress><p role="status"></p>' +
       footer(btn('cancel', tr('Stop and return')))
-    const current = trial
+    const current = batch
     function advance() {
-      if (!el.open || trial !== current) return
+      if (!el.open || batch !== current) return
       current.step(18)
       if (current.done) return results()
       q('progress').value = current.elapsed
       q('[role=status]').textContent =
-        number(current.elapsed) + ' / ' + number(current.duration) + ' ' + tr('hours in each branch')
+        tr('Pair {0} of {1}', Math.min(current.count, current.pairs.length + 1), current.count) +
+        ' · ' +
+        number(current.elapsed) +
+        ' / ' +
+        number(trial.duration * current.count) +
+        ' ' +
+        tr('hours in each branch')
       requestAnimationFrame(advance)
     }
     advance()
   }
   function dismiss() {
-    trial = source = null
+    batch = trial = source = null
     el.close()
   }
   function accept(t, message) {
@@ -373,14 +509,38 @@ export function experimentPanel(stamp, onKeep) {
     const id = e.target.closest('button')?.dataset.fork
     if (id === 'cancel' || id === 'close') dismiss()
     if (id === 'start') run()
-    if ((id === 'a' || id === 'b') && trial?.done)
+    if ((id === 'csv' || id === 'json') && batch?.done) {
+      const record = batch.record(),
+        link = document.createElement('a')
+      const data = id === 'csv' ? csv(record) : JSON.stringify(record)
+      link.href = URL.createObjectURL(
+        new Blob([data], { type: id === 'csv' ? 'text/csv' : 'application/json' }),
+      )
+      link.download =
+        'evosim-' +
+        record.world.origin +
+        '-' +
+        trial.start +
+        '-' +
+        trial.id +
+        '-' +
+        trial.duration +
+        'h-' +
+        record.count +
+        '.' +
+        id
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+    }
+    if ((id === 'a' || id === 'b') && batch?.done)
       accept(trial.branches[id === 'a' ? 0 : 1], tr('Continuing branch') + ' ' + id.toUpperCase())
   }
   return {
     get open() {
       return el.open
     },
-    show(t) {
+    show(t, preset = false) {
+      example = preset && !t.origin.gameId
       source = t
       game = !!t.origin.gameId
       setup()

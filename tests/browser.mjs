@@ -33,7 +33,8 @@ try {
   await page.locator('#nextStory').click()
   assert.match(await text('#follow'), /Spearfishing|Gathering plants/)
   await act('home')
-  await page.waitForFunction(() => document.querySelectorAll('.marker:not([hidden])').length === 6)
+  // Home animates out of a close-up. Wait for all six labels to enter the viewport.
+  await page.locator('.marker:visible').nth(5).waitFor()
   assert.equal(await text('#camp1 b'), '12')
   assert.equal(await page.locator('.marker:visible').count(), 6)
   await act('step')
@@ -543,6 +544,39 @@ try {
   assert.ok(await page.locator('[data-a^="inspect:"]').count())
   await page.locator('[data-a^="inspect:"]').first().click()
   await page.locator('.profile').waitFor()
+
+  // Nara stops hunting to tend the fire. Her next hunt is a fresh prediction.
+  const { defaultSetup } = await import('../src/scenarios.js')
+  const interrupted = Timeline.fresh(
+    create(6648, 12, {
+      climate: true,
+      specialize: true,
+      demography: true,
+      trace: true,
+      innovation: true,
+      audit: true,
+      setup: defaultSetup(),
+    }),
+  )
+  while (interrupted.current.time < 16) interrupted.advance()
+  await page.addInitScript(
+    (s) => localStorage.setItem('genesis-en-v7-0', s),
+    JSON.stringify(interrupted.snapshot()),
+  )
+  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await act('people')
+  await page
+    .locator('#panel [data-a="camp:' + interrupted.current.people[15].tribe + '"]')
+    .first()
+    .click()
+  await act('person:15')
+  await act('close')
+  await page.locator('#guessYes').click()
+  await act('step')
+  await act('step')
+  assert.match(await page.locator('#story strong').innerText(), /Hunt interrupted/)
+  await act('step')
+  assert.equal(await page.locator('#guessYes').getAttribute('aria-pressed'), 'false')
   assert.deepEqual(errors, [])
   console.log(
     'Chrome passed: offline, clock, saves, restore, branch, selection, zoom, rotation, charts, vocabulary, wildlife, resources, encounters, rewind, mobile',

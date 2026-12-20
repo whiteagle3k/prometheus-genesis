@@ -23,7 +23,7 @@ import { html, nameLimit, campName } from './names.js'
 import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder } from './wizard.js'
-import { zoneFor, geographies, supplies } from './scenarios.js'
+import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
 import { relations, grievance } from './encounters.js'
 import { Timeline } from './timeline.js'
 import { ecologyPanels } from './ecologyPanel.js'
@@ -475,14 +475,16 @@ function restoreSession(data, branchSeed) {
 const experiments = experimentPanel(
   (at) => date(at) + ' · ' + hour(at),
   (next, message) => {
+    // A fork never changes the map. Retain the camera, zoom and subject.
+    if(timeline!==next)job=null
     timeline = next
     w = next.current
     paused = true
     reverse = false
     acc = 0
     jumpPerson = watching = null
-    syncScene()
-    v.home()
+    activate(layoutFor(w.setup))
+    v.invalidate()
     v.before(w)
     openPanel('')
     update(true)
@@ -1056,6 +1058,26 @@ function tribeView() {
         (members.map((p) => personRow(p)).join('') || para(tr('The camp is empty.'))))
   )
 }
+function lastDay(){
+  const last=w.people.reduce((a,b)=>a.died>=b.died?a:b)
+  return '<div class="fateBox">'+sub(tr('No one remains on the island.'))+
+    '<b>'+html(last.name)+' · '+date(last.died)+' · '+hour(last.died)+'</b>'+
+    line(tr('Cause of death'),html(recordText(last.reason)))+
+    (last.died>timeline.start ? btn('lastDay:'+last.id,tr('Rewind one day'),tr('Rewind one day'),'wide'):'')+
+    btn('continueWild',tr('Watch wildlife'),tr('Watch wildlife'),'wide')+'</div>'
+}
+function stopAtEnd(){
+  if(lab || w.counts.deaths!==w.people.length || !w.people.some(p=>p.died===w.time))return false
+  paused=true
+  watching=null
+  acc=0
+  speed=1
+  v.before(w)
+  openPanel('people',true)
+  update(true)
+  save(0)
+  return true
+}
 function population() {
   const alive = w.people.filter((p) => !p.died)
   const active = w.tribes.filter((c) => c.size)
@@ -1063,6 +1085,7 @@ function population() {
   const all = w.series.concat([{ n: w.tribes.map((c) => c.size) }])
   const max = Math.max(20, ...all.map((a) => Math.max(...a.n)))
   return (
+    (!alive.length && w.people.length ? lastDay() : '') +
     (favourites.length
       ? sub('★ ' + tr('My people')) +
         favourites
@@ -1087,7 +1110,7 @@ function population() {
     btn('evolution', tr('Evolution'), tr('Evolution · E'), 'wide') +
     btn('lab', tr('Open the family investigation'), tr('Field lab · Follow a family'), 'wide') +
     sub(tr('Population by year')) +
-    `<svg width="100%" viewBox="0 0 300 94" class="chart"><path d="M0 30H300M0 60H300M0 90H300" stroke="#ffffff22"/>${active.map((c) => '<polyline points="' + all.map((a, j) => [(j * 300) / (all.length - 1), 90 - ((a.n[c.id] || 0) * 85) / max].join(',')).join(' ') + '" stroke="' + c.color + '" stroke-width="2.5" fill="none"/>').join('')}</svg>` +
+    `<svg width="100%" viewBox="0 0 300 94" class="chart"><path d="M0 30H300M0 60H300M0 90H300" stroke="#ffffff22"/>${w.tribes.map((c) => '<polyline points="' + all.map((a, j) => [(j * 300) / (all.length - 1), 90 - ((a.n[c.id] || 0) * 85) / max].join(',')).join(' ') + '" stroke="' + c.color + '" stroke-width="2.5" fill="none"/>').join('')}</svg>` +
     line(
       tr('Year') + ' ' + (1 + Math.floor(w.series[0].at / YEAR)),
       tr('Year') + ' ' + (1 + Math.floor(w.time / YEAR)),
@@ -1154,14 +1177,16 @@ function population() {
   )
 }
 const launch = new URLSearchParams(location.search).get('launch')
-const prefix = launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
+const storageName = research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
   ready = false
 function prepareSlots() {
   try {
-    const open = indexedDB.open(launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7', 1)
+    const open = indexedDB.open(storageName, 1)
     open.onupgradeneeded = () => open.result.createObjectStore('snapshots')
     open.onsuccess = () => {
       database = open.result
@@ -1194,6 +1219,10 @@ function save(slot) {
   const snapshot = timeline.snapshot(!!slot)
   if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
     snapshot.playback = { fraction: clamp(acc, 0, 0.999999999), speed }
+  if (timeline.origin.gameId && target === 'person' && snapshot.people[selected]?.star &&
+      !snapshot.people[selected].died && (slot || !timeline.reviewing)) {
+    snapshot.playback = { ...snapshot.playback, person: selected }
+  }
   if (slot && database) {
     const copy = structuredClone(snapshot)
     const tx = database.transaction('snapshots', 'readwrite')
@@ -1227,6 +1256,14 @@ function readClock(stored) {
     acc = clamp(c.fraction, 0, 0.999999999)
   }
 }
+function resumeHero(stored) {
+  const id = stored?.playback?.person
+  if (!timeline.origin.gameId || !Number.isInteger(id)) return
+  const p = w.people[id]
+  if (!p?.star || p.died) return
+  followActor(p)
+  track()
+}
 function read(slot) {
   if (manual.has(slot)) return manual.get(slot)
   try {
@@ -1243,6 +1280,7 @@ function saves() {
         'Snapshots keep the world and its memories in this browser. Load one to resume, or branch to explore another possible future.',
       ),
     ) +
+    (timeline.origin.gameId ? para(tr('Names and favourites return to the saved hour. Crystals and decisions are shared across saves of this game.')):'')+
     (timeline.reviewing
       ? para(tr('Saving or exporting captures the hour on screen. Autosave keeps the latest hour.'))
       : '') +
@@ -1303,10 +1341,13 @@ function saves() {
     sub(tr('New island')) +
     para(
       tr(
-        'Keep the terrain and start with new people and resources. Six camps begin with 12 people each.',
+        'Restart in the sandbox with the same map, starting camps and rules. Choose a new seed or repeat the original one.',
       ),
     ) +
-    btn('reset', tr('New world'), tr('Random seed'), 'wide') +
+    '<div class="tabs">'+
+    btn('restart', tr('New world'), tr('Random seed')) +
+    btn('restart:' + w.origin, tr('World seed'), tr('Seed')+' '+w.origin) +
+    '</div>' + sub(tr('Standard island')+' · 6 × 12') +
     '<div class="tabs">' +
     btn('reset:731', tr('Default island'), tr('Seed') + ' 731') +
     btn('reset:331', tr('Second island'), tr('Seed') + ' 331') +
@@ -1809,6 +1850,13 @@ function action(a, yes = false) {
     case 'latest':
       seek(timeline.latest.time)
       return
+    case 'lastDay':
+      seek(w.people[i].died-DAY,i)
+      return
+    case 'continueWild':
+      action('home')
+      changeSpeed(25)
+      return
     case 'yesterday':
       seek(timeline.target - DAY)
       return
@@ -1835,13 +1883,14 @@ function action(a, yes = false) {
       w = timeline.current
       playJob()
       collectAwards()
+      if (stopAtEnd()) return
       if (speed > 1) v.before(w)
       acc = 0
       refresh()
       break
     case 'export': {
       const a = document.createElement('a')
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(w)], { type: 'application/json' }))
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(timeline.snapshot(true))], { type: 'application/json' }))
       a.download = 'genesis-' + w.origin + '-' + w.time + '.json'
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 2000)
@@ -1859,6 +1908,7 @@ function action(a, yes = false) {
     }
     case 'load':
     case 'branch':
+    case 'restart':
     case 'reset':
     case 'trial':
     case 'control':
@@ -1876,7 +1926,11 @@ function action(a, yes = false) {
       }
       acc = 0
       speed = 1
-      if (k === 'reset' || k === 'trial' || k === 'control')
+      if (k === 'restart') {
+        const seed = Number.isFinite(i) ? i : crypto.getRandomValues(new Uint32Array(1))[0]
+        const rules = timeline.origin.rules ?? Timeline.fresh(w).origin.rules
+        timeline = Timeline.fresh(create(seed, w.initialSize, rules))
+      } else if (k === 'reset' || k === 'trial' || k === 'control')
         timeline = newWorld(
           Number.isFinite(i) ? i : Math.floor(Math.random() * 999999),
           k,
@@ -1899,8 +1953,9 @@ function action(a, yes = false) {
       reverse = false
       v.before(w)
       paused = true
-      save(0)
       action('home')
+      if (k === 'load') resumeHero(read(i))
+      save(0)
       note(k === 'branch' ? tr('New branch created') : tr('World loaded'))
       break
   }
@@ -1991,7 +2046,7 @@ function update(force = false) {
     markers.innerHTML = active
       .map(
         (c) =>
-          `<button class="marker" id="camp${c.id}" style="--c:${c.color}" data-a="camp:${c.id}" title="${html(c.name)} · ${originName(c)}"><strong>${icon('camp' + dominant(c), 21)}</strong><span>${html(c.name)}</span><b></b></button>`,
+          `<button hidden class="marker" id="camp${c.id}" style="--c:${c.color}" data-a="camp:${c.id}" title="${html(c.name)} · ${originName(c)}"><strong>${icon('camp' + dominant(c), 21)}</strong><span>${html(c.name)}</span><b></b></button>`,
       )
       .join('')
   }
@@ -2163,6 +2218,7 @@ function frame(now) {
       if (w.people[selected]?.star && speed===0.5 && !job) speed=1
       acc--
       collectAwards()
+      if (stopAtEnd()) break
       if (protect) {
         const p = w.people.find((p) => p.star && p.died === w.time) ?? safe.find((p) => danger(w, p))
         if (p) {
@@ -2236,6 +2292,14 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
+if(research && !previous){
+  timeline=newWorld(1131,'combined',defaultSetup())
+  while(timeline.latest.time<128)timeline.advance()
+  w=timeline.current
+  paused=true
+  syncScene()
+  v.before(w)
+}
 if (previous) {
   timeline = restoreSession(previous)
   readClock(previous)
@@ -2243,10 +2307,13 @@ if (previous) {
   syncScene()
   paused = true
   v.before(w)
+  resumeHero(previous)
 }
 controls()
 update(true)
-if (launch === 'race') enterRace()
+if (research && !timeline.origin.gameId) {
+  experiments.show(timeline,w.origin===1131 && w.time===128)
+} else if (launch === 'race') enterRace()
 else if (launch === 'watch') {
   watchPerson()
   changeSpeed(0.5)
@@ -2259,5 +2326,6 @@ setInterval(() => {
   if (!raceFrame && !paused && !wizard.open) save(0)
 }, 30000)
 addEventListener('pagehide', () => {
+  if (raceFrame && launch === 'race') return
   if (!wizard.open || previous || w.time > 8) save(0)
 })

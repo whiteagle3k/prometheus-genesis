@@ -2630,3 +2630,80 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
 @media (max-width:550px){#fork .forkTop:has(button){top:-18px}}
 #story #nameHero.offer {font-size:13px;font-weight:650;background:#eec887;color:#132733;padding:7px;line-height:1.2}
 @media (max-width:560px) {#story #nameHero.offer {width:100%;font-size:12px;min-height:28px}}
+.studyTools, .pairSpread {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.studyTools b {margin-right:auto; font-size:13px;color:var(--muted)}
+#fork .studyTools button {font-size:12px;padding:7px 12px}
+.pairSpread {
+  padding:12px;
+  background:#86e7d810;
+  border-radius:12px;
+  font-variant-numeric:tabular-nums;
+  justify-content:space-between;
+}
+.pairSpread b {color:#86e7d8}
+.pairSpread small {width:100%}
+#fork td:first-child, #fork th:first-child {overflow-wrap:anywhere; padding-right:6px}
+#fork .forkActions {flex-wrap:wrap}
+#fork #trend svg {display:block}
+#fork .studyTools {margin-bottom:10px}
+#fork button[hidden] {display:none}
+
+#fork th:not(:first-child), #fork td:not(:first-child) {
+  padding-left:clamp(7px, 2.4vw, 14px);
+  white-space:nowrap;
+}
+#fork:has(#metric) .forkActions {
+  position:sticky;
+  bottom:-25px;
+  margin-bottom:-25px;
+  padding:12px 0 16px;
+  background:#10232d;
+  border-top:var(--hair);
+  box-shadow:0 -8px 12px #10232d80;
+}
+#fork:has(#metric) {scroll-padding:66px 0 84px}
+@media (max-width:550px) {
+  #fork:has(#metric) .forkActions {bottom:-18px;margin-bottom:-18px;padding:8px 0 12px}
+  #fork:has(#metric) .forkActions button {min-width:0;font-size:12px;line-height:1.2;flex:1}
+  #fork .forkTop:has(button) {display:flex;flex-wrap:nowrap}
+  #fork .forkTop span {text-align:right}
+}
+@media (max-height:420px) {
+  #fork:has(#metric) .forkActions {position:static}
+}
+.legResult {color:var(--teal);font-weight:700;letter-spacing:.03em}
+#race .raceRounds button {flex-direction:column;gap:2px; padding:6px; min-height:42px}
+#race .receipts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;text-align:left}
+#race .receipts section {display:flex;flex-direction:column;gap:6px}
+#race .receipts section>b {color:var(--c)}
+#race .receipts button {width:100%;padding:6px 8px;display:flex;gap:6px;font-size:12px}
+#race .receipts span {flex:1; text-align:left}
+#race .receipts b {white-space:nowrap;color:var(--c)}
+#race .receipts small {color:#bacbd0}
+#race .raceFoot:has(.receipts) {max-height:calc(100dvh - 112px);display:block}
+#race .raceFoot:has(.receipts) .raceRow {align-items:center;justify-content:space-between;margin-bottom:12px}
+#race [data-race=results] {flex:none}
+@media (max-width:620px) {
+  #race .receipts {grid-template-columns:1fr}
+  #race .raceFoot:has(.receipts) .raceRow {position:sticky;top:-8px;background:#102731;padding:6px 0}
+}
+
+.studyMarks {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+#fork .studyMarks button[aria-pressed=true] {outline:2px solid #86e7d8;outline-offset:-2px}
+#fork .studyMarks button {width:100%;min-height:44px;font-size:13px;border:0;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:6px 3px;background:#ffffff0b;border-radius:6px;font-weight:650}
+#fork .studyMarks .negative {color:#b8d5ff;background:#91bfff19}
+#fork .studyMarks .positive {color:#ffd39c;background:#ffb66419}
+#fork .studyMarks small {font-size:10px;width:auto;color:inherit;opacity:.82}
+#fork .studyQuestion {color:#c6e7e6}
+.studyReading {display:flex;gap:16px;justify-content:center;margin-top:8px;font-variant-numeric:tabular-nums}
+@media (max-width:480px) {
+  #fork .studyMarks button {flex-direction:column;gap:2px}
+  #fork .studyTools b {flex-basis:100%}
+  #fork .studyTools button {flex:1}
+}

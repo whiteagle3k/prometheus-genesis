@@ -87,7 +87,7 @@ try {
   assert.equal(await page.locator('[data-race=watch1]').getAttribute('aria-pressed'), 'true')
   for (let leg = 0; leg < 3; leg++) {
     await visible()
-    if (leg === 1) await tap('boost')
+    if (leg === 2) {await tap('pick2');await tap('boost')}
     await tap('run')
     if (leg === 0) {
       await tap('pause')
@@ -100,9 +100,9 @@ try {
     assert.deepEqual(
       await scores(),
       [
-        ['16', '8'],
-        ['36', '18'],
-        ['36', '35'],
+        ['8', '20'],
+        ['18', '26'],
+        ['37', '34'],
       ][leg],
     )
   }
@@ -111,7 +111,22 @@ try {
   await advance(25)
   assert.equal(await page.locator('#race').getAttribute('data-phase'), 'replay')
   await advance(18)
-  assert.deepEqual(await scores(), ['36', '35'])
+  assert.deepEqual(await scores(), ['37', '34'])
+  await tap('leg2')
+  const rows = page.locator('.receipts [data-race^=event]')
+  assert.equal(await rows.count(), 4)
+  const card = page.locator('.receipts .side0').first()
+  assert.match(await card.innerText(), /Mali ×3 · Bonus \+10/)
+  assert.match(await card.innerText(), /5 ×3 → \+15/)
+  await rows.first().tap()
+  await advance(16)
+  assert.equal(await page.locator('#race').getAttribute('data-phase'), 'replay')
+  await advance(28)
+  assert.deepEqual(await scores(), ['37', '34'])
+  await tap('leg1')
+  await page.locator('.receipts [data-race^=event]').last().tap()
+  await advance(45)
+  assert.deepEqual(await scores(), ['37', '34'])
   await tap('again')
   await tap('camp1')
   await tap('leave')

@@ -22,6 +22,8 @@ export const choices = {
     spoil: 0.5,
     water: 0.8,
   },
+  storage: { name: 'Slower spoilage only', text: 'Food spoilage rate −50%', spoil: 0.5 },
+  refill: { name: 'Less spring water only', text: 'Spring refill −20%', water: 0.8 },
   lean: { name: 'Lean year', text: 'Plant regrowth −50%', growth: 0.5 },
   rich: { name: 'Fruit boom', text: 'Plant regrowth +50%', growth: 1.5 },
   identical: { name: 'Repeat the control', text: 'Keep every setting unchanged' },
@@ -147,16 +149,21 @@ export function commitDecision(t, id, storage, target) {
 }
 export function census(w) {
   const alive = w.people.filter((p) => !p.died)
+  const occupied = new Set(alive.map((p) => p.tribe))
+  const active = w.tribes.filter((c) => occupied.has(c.id))
   return {
     people: alive.length,
-    camps: new Set(alive.map((p) => p.tribe)).size,
+    camps: occupied.size,
     hungry: alive.filter((p) => p.hunger > 95).length,
-    food: Math.floor(w.tribes.reduce((sum, c) => sum + c.food, 0)),
-    water: Math.floor(w.tribes.reduce((sum, c) => sum + c.water, 0)),
+    food: Math.floor(active.reduce((sum, c) => sum + c.food, 0)),
+    water: Math.floor(active.reduce((sum, c) => sum + c.water, 0)),
     animals: w.animals.filter((a) => !a.dead).length,
     births: w.counts.births,
     deaths: w.counts.deaths,
     hunts: w.counts.hunts,
+    hungryDays: w.tribes.reduce((sum, c) => sum + c.ledger.hungryDays, 0),
+    campDays: w.tribes.reduce((sum, c) => sum + c.ledger.monitored, 0),
+    meat: w.tribes.reduce((sum, c) => sum + c.ledger.meat, 0),
   }
 }
 

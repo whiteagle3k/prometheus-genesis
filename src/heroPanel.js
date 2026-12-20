@@ -1,6 +1,6 @@
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
-import { personalName, editHero, fates, proposal, danger } from './heroes.js'
+import { personalName, editHero, fates, proposal, danger, injuryReason } from './heroes.js'
 import { commitDecision, balance, restriction } from './experiments.js'
 import { localForm } from './localForm.js'
 import { face } from './icons.js'
@@ -15,7 +15,7 @@ export function fateActions(t, id, camp = false) {
   const urgent = p && danger(w, p)
   const cause = urgent
     ? p.wound > w.time
-      ? recordText(p.memory?.find((e) => e.at === w.time)?.text || 'Injured')
+      ? recordText(p.lastInjury?.until === p.wound ? p.lastInjury.cause : injuryReason(p))
       : p.ill
         ? tr('Fever')
         : tr('Needs help')
@@ -35,6 +35,9 @@ export function fateActions(t, id, camp = false) {
         ' ' +
         Math.round(Math.max(0, p.hp)) +
         '%</span>'
+      : '') +
+    (urgent && p.rescued
+      ? '<small>' + tr('First aid has already been used for this person.') + '</small>'
       : '') +
     (!urgent && !camp && w.people[id]?.star
       ? '<small>' + tr('Hunt or bring food home · ◆ +1 each season') + '</small>'
@@ -63,8 +66,21 @@ export function heroActions(t, p, stamp) {
       action('star', (p.star ? '★ ' : '☆ ') + tr(p.star ? 'Unpin' : 'Remember them')) +
       '</div>'
     : ''
-  const story = (p.journal ?? [])
-    .map((e) => action('before:' + e.at + ':' + p.id, '↶ ' + tr(e.title) + ' · ' + stamp(e.at)))
+  const entries = [
+    ...(p.journal ?? []),
+    ...Object.values(t.origin.income ?? {})
+      .filter((e) => e.id === 'meal' && e.person === p.id && e.at <= t.current.time)
+      .map((e) => ({ at: e.at, title: 'Bring food home', amount: e.amount })),
+  ]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 12)
+  const story = entries
+    .map((e) =>
+      action(
+        'before:' + e.at + ':' + p.id,
+        '↶ ' + tr(e.title) + (e.amount ? ' ◆ +' + e.amount : '') + ' · ' + stamp(e.at),
+      ),
+    )
     .join('')
   const urgent = danger(t.current, p)
   const fate = p.died ? '' : fateActions(t, p.id)
@@ -77,7 +93,7 @@ export function heroActions(t, p, stamp) {
       ? '<details class="diary"><summary>' +
         tr('Life story') +
         ' · ' +
-        p.journal.length +
+        entries.length +
         '</summary>' +
         story +
         '</details>'

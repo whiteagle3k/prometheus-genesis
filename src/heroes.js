@@ -25,6 +25,8 @@ export function editHero(t, id, star, name) {
   const edit = { star: !!star }
   if (name !== undefined) edit.name = personalName(name)
   else if (edits[id]?.name) edit.name = edits[id].name
+  // Preserve the last activation even if the player toggles twice in one hour.
+  if (star) edit.since = p.star ? (p.starSince ?? t.current.time) : t.current.time
   edits[id] = edit
   identify(t.current, id, edit)
   return true
@@ -36,7 +38,7 @@ function identify(w, id, edit) {
     p.birthName ??= p.name
     p.name = personalName(edit.name)
   }
-  if (edit.star && !p.star) p.starSince = w.time
+  if (edit.star) p.starSince = edit.since ?? (p.star ? p.starSince : w.time)
   p.star = edit.star
 }
 export function teacher(w, p, skill) {
@@ -68,6 +70,9 @@ export function proposal(w, id, target) {
 function remember(p, w, title) {
   const journal = (p.journal ??= [])
   if (journal.some((e) => e.at === w.time && e.title === title)) return
+  if (title === 'Caught a brown trout' || title === 'Successful hunt') {
+    for (let i = journal.length - 1; i >= 0; i--) if (journal[i].title === title) journal.splice(i, 1)
+  }
   journal.unshift({ at: w.time, title })
   if (journal.length > 12) journal.pop()
 }
@@ -102,6 +107,14 @@ function applyFate(w, choice) {
   }
   w.fateAt = w.time
 }
+export function injuryReason(p) {
+  const injury = p.memory?.find((e) =>
+    /^(Clash with |Slip at the waterline$|Slip while fishing$|Fall while collecting wood$|Cut during butchery$|Fall while gathering$)| (strike|attack)$/.test(
+      e.text,
+    ),
+  )
+  return injury?.text ?? 'Injured'
+}
 function diary(w, p) {
   if (!p.star || p.starSince === w.time || (p.died && p.died !== w.time)) return
   if (p.died) return remember(p, w, 'Died')
@@ -111,8 +124,11 @@ function diary(w, p) {
     remember(p, w, 'Successful hunt')
   if (p.memory?.some((e) => e.at === w.time && e.text === 'Caught a brown trout'))
     remember(p, w, 'Caught a brown trout')
-  if (w.events.some((e) => e.id === p.id && e.at === w.time && e.type === 'injury'))
+  const hit = w.events.find((e) => e.id === p.id && e.at === w.time && e.type === 'injury')
+  if (hit) {
+    p.lastInjury = { until: p.wound, cause: injuryReason(p) }
     remember(p, w, 'Injured')
+  }
   if (w.events.some((e) => e.id === p.id && e.at === w.time && e.type === 'sick'))
     remember(p, w, 'Fever')
   if (w.innovation?.history.some((e) => e.id === p.id && e.at === w.time))

@@ -258,12 +258,13 @@ export function spotlight(hud, handle, next, displayBust, pin) {
   path.id = 'jobPath'
   path.onclick = pin
   box.append(path)
-  let prediction, topic, actor
+  let prediction, topic, actor, interrupted
   for (const [button, guess] of [
     [yes, 'caught'],
     [no, 'escaped'],
   ])
     button.onclick = () => {
+      interrupted = null
       prediction = { actor, guess, prey: actor.hunting }
       for (const b of [yes, no]) b.setAttribute('aria-pressed', String(b === button))
     }
@@ -332,7 +333,7 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
     if (!watch.hidden) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
     if (box.hidden) {
-      prediction = null
+      prediction = interrupted = null
       return
     }
     const [key, title, stage] = moment(w, p)
@@ -355,16 +356,23 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     actor = p
     years = age(w, p)
     portrait.querySelector('span').textContent = say('Portrait', 'Портрет', '肖像', '초상화')
-    if (prediction?.actor !== p || (stage === 'guess' && prediction.prey !== p.hunting))
+    if (prediction?.actor !== p || (prediction.resolvedAt != null && prediction.resolvedAt !== w.time))
       prediction = null
+    if (prediction && (!stage || (stage === 'guess' && prediction.prey !== p.hunting))) {
+      interrupted = { actor: p, at: w.time, switched: stage === 'guess' }
+      prediction = null
+    }
     let response = ''
-    if (stage !== 'guess') {
-      if (prediction && stage)
-        response =
-          prediction.guess === stage
-            ? say('Called it! ', 'Точно! ', '猜对了！', '정답! ')
-            : say('Plot twist! ', 'Вот это поворот! ', '反转！', '반전! ')
-      if (!stage) prediction = null
+    if (interrupted?.actor === p && interrupted.at === w.time) {
+      response = interrupted.switched
+        ? say('New target. ', 'Смена цели. ', '换目标了。', '새 목표예요. ')
+        : say('Hunt interrupted. ', 'Охота прервалась. ', '狩猎中断。', '사냥 중단. ')
+    } else if (prediction && stage !== 'guess') {
+      prediction.resolvedAt = w.time
+      response =
+        prediction.guess === stage
+          ? say('Called it! ', 'Точно! ', '猜对了！', '정답! ')
+          : say('Plot twist! ', 'Вот это поворот! ', '反转！', '반전! ')
     }
     box.querySelector('strong').textContent =
       response + (job?.stage === 'done' ? deliveryLabel(w, p, job.load, job.cargo) : title)

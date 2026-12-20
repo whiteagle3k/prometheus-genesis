@@ -155,3 +155,37 @@ test('No saving the dead, stale-tab spending, duplicate rewards or overdraw', ()
   assert.throws(() => commitDecision(t, 'ashfall', storage, 2))
   assert.equal(balance(t), 3)
 })
+test('The injury stays identified after a conversation and first aid has an explicit limit', async () => {
+  const { fateActions, heroActions } = await import('../src/heroPanel.js')
+  const { storage } = fixture()
+  const t = Timeline.fresh(
+    create(6648, 12, {
+      climate: true,
+      demography: true,
+      trace: true,
+      audit: true,
+      innovation: true,
+      specialize: true,
+    }),
+  )
+  beginGame(t, 'tracked', storage)
+  editHero(t, 68, true, 'Kai')
+  run(t, 37)
+  assert.match(fateActions(t, 68), /Wild boar strike/)
+  editHero(t, 68, false)
+  editHero(t, 68, true)
+  const copyAt = copy(t.current.people[68])
+  run(t, 46)
+  assert.match(fateActions(t, 68), /Wild boar strike/)
+  seek(t, 37)
+  assert.deepEqual(copy(t.current.people[68]), copyAt)
+  seek(t, 46)
+  commitDecision(t, 'rescue', storage, 68)
+  run(t, 310)
+  const p = t.current.people[68]
+  assert.ok(p.journal.some((e) => e.title === 'First aid'))
+  assert.ok(p.journal.filter((e) => e.title === 'Caught a brown trout').length <= 1)
+  assert.match(heroActions(t, p, String), /Bring food home/)
+  p.ill = 1
+  assert.match(fateActions(t, 68), /First aid has already been used/)
+})

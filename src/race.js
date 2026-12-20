@@ -1,12 +1,14 @@
 import { dist } from './island.js'
-import { age } from './world.js'
+import { age, create } from './world.js'
+
+export const matchWorld = seed => create(seed,12,{specialize:true,demography:true,climate:true,audit:true,trace:true})
 
 // The match is an observer. The simulation owns every load and every decision.
 // Each leg includes the deliveries at its end, never those at its start.
 const foods = ['fruit', 'fish', 'meat']
 const food = (p) => p.load > 0 && foods.includes(p.cargo)
 const roles = ['hunt', 'forage', 'fish', 'butcher']
-export const distanceHome = (p) => dist(p, p.bed)
+export const distanceHome = (w,p) => dist(p, p.bed ?? w.tribes[p.tribe])
 const role = (p) => (food(p) ? p.cargo : p.action)
 function candidates(w, camp) {
   const all = w.people.filter((p) => p.tribe === camp && !p.died && age(w, p) >= 16)
@@ -17,13 +19,13 @@ function candidates(w, camp) {
       : roles.includes(p.action)
         ? 10 + (p.work?.at === w.time ? 5 : 0) + (p.action === 'hunt' ? 1 : 0)
         : 0
-  all.sort((a, b) => rank(b) - rank(a) || distanceHome(a) - distanceHome(b) || a.id - b.id)
+  all.sort((a, b) => rank(b) - rank(a) || distanceHome(w,a) - distanceHome(w,b) || a.id - b.id)
   const key = (p) => (food(p) ? p.id : role(p))
   const first = all.filter((p, i) => rank(p) > 0 && all.findIndex((q) => key(p) === key(q)) === i)
   return first.concat(all.filter((p) => !first.includes(p))).slice(0, 3)
 }
 export function fixture(w) {
-  // First pairing is a reproducible tutorial. Rematches sample a new island.
+  // Retain the original pairing for older fixtures.
   if (w.origin === 731) return [2, 4]
   return w.tribes
     .filter((c) => c.size)
@@ -54,8 +56,8 @@ export function lineup(w, game) {
   function value(p) {
     const size = food(p) ? p.load : 0
     return size
-      ? 10 + size / (1 + distanceHome(p))
-      : (p.work?.at === w.time ? 2 : 1) / (1 + distanceHome(p))
+      ? 10 + size / (1 + distanceHome(w,p))
+      : (p.work?.at === w.time ? 2 : 1) / (1 + distanceHome(w,p))
   }
   const bot = theirs.sort((a, b) => value(b) - value(a))[0]
   const triple = !game.spent[1] && ((food(bot) && bot.load >= 4) || game.rounds.length === 2)

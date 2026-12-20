@@ -1,6 +1,6 @@
 # Genesis
 
-[Start a Fate game](Fate.html) · [Play Race to dusk](Play.html) · [Watch the hunt and delivery](docs/first-hunt.mp4)
+[Start a Fate game](Fate.html) · [Play Race to dusk](Play.html) · [Run a paired study](Research.html) · [Study notes and data](docs/paired-research.md) · [Watch the hunt and delivery](docs/first-hunt.mp4)
 
 Who will bring home the most food by dusk? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
 
@@ -8,7 +8,7 @@ Who will bring home the most food by dusk? Follow one of six camps, cheer for so
 
 ## Fate crystals
 
-Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge with inventions. The shortcut keeps its own save slots in your browser. In the temporary guest trial on the game site, leaving or reloading resets progress. The opening hunt is a good time to tap **☆** and give someone a name. Naming adds them to **Population → My people**. You can also mark a favourite on a person's card without changing the name. The camera stays with a person you name while watching. Their card keeps up to twelve recent life events. Select one to rewind. Earlier records keep the name at the time.
+Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge with inventions. The shortcut keeps its own save slots in your browser. In the temporary guest trial on the game site, leaving or reloading resets progress. The opening hunt is a good time to tap **☆** and give someone a name. Naming adds them to **Population → My people**. You can also mark a favourite on a person's card without changing the name. The camera stays with a person you name while watching. Their card keeps up to twelve recent life events. Select one to rewind. Earlier records keep the name at the time. Saving while following a living favourite also saves who the camera follows. The diary includes crystal rewards, injuries and first aid.
 
 <img src="docs/earned.jpg" alt="Kai earns a crystal on a successful hunt" width="270"> <img src="docs/danger.jpg" alt="The clock stops after a boar injures Kai" width="270">
 
@@ -42,7 +42,7 @@ Open **Play.html** beside Genesis.html or choose **Race to dusk** in the setup s
 
 Look at what the candidates are doing and how far they are from home in a straight line. The one who lands the spear may leave the carrying to someone else. Tap a score to switch cameras. The rival picks by load, distance and current activity. Neither side gives orders. The match has its own island and leaves your saved world untouched.
 
-The higher score at 20:00 wins. The two sides can tie. Replay the winner's highest-scoring delivery, or **New match** for a fresh draw. The opening pairing uses seed 2922. Later pairings use two busy camps at dawn and may be uneven. The streak lasts until you lose, draw or leave. This is a local game against a rules-based bot.
+The higher score at 20:00 wins. The two sides can tie. Open any round on the results screen for a list of deliveries, points and bonuses. Pick a delivery to watch it again. **New match** draws from 27 islands without replacement until the list is exhausted. The opening pairing uses seed 1127. We tested the possible choices for each side in advance to find games where a final decision can swing the result. Earlier mistakes can still cost you the match. The bot uses only the situation on screen. The streak lasts until you lose, draw or leave.
 
 ## How we design a new activity
 
@@ -54,7 +54,7 @@ Run `node --test tests/race.test.mjs` to check the score against the stores and 
 
 ## Watch a story
 
-Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world (seed 6648), Meiron and Yaram are stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. A hunt that breaks off without a recorded outcome leaves a prediction unresolved.
+Choose **Quick start** or open the [live viewer](https://evosim.ai/#watch). The opening camera looks for someone already at work. In the default world (seed 6648), Meiron and Yaram are stalking a boar. Choose a prediction if you like. It has no effect on the hunt. The result comes from a participant's memory. If the hunter changes prey or abandons the hunt, the prediction ends without a score.
 
 ![A group hunting a wild boar](docs/watch.jpg)
 
@@ -89,6 +89,8 @@ Press **E** or open **Population → Evolution**. **Quick start** and **Random**
 
 The setup wizard opens on the first visit. Use **Quick start** for the displayed configuration or **Choose camps → Review** to customize it. Open the mountain button or **World snapshots → New world wizard** later. The current simulation stops while you edit. Cancelling leaves it unchanged. Starting replaces the autosave, so keep important worlds in manual slots.
 
+In **World snapshots** you can repeat a custom setup with the same seed or draw another seed while keeping your terrain, starting groups and rules in the sandbox. At the last human death the clock stops. You can inspect the cause, rewind one day and follow that person, or continue watching the wildlife.
+
 **Random** immediately launches a river location with two to six groups of 10–15 people, Homo sapiens and Neanderthals (plus Denisovans from three groups onward) and a random resource level. Reopen setup to edit that exact start. **Return to previous world** restores the world from just before the most recent random launch while the page remains open.
 
 **Earth** opens a rotating globe. Center the view, choose the width and use **View terrain**. In **Camps**, select a group and tap the map, or type the desired coordinates and press **Place**. The map uses modern coastlines, major waterways and approximate elevation. Read [Earth data and model limits](docs/earth.md) before interpreting the results.
@@ -103,11 +105,15 @@ The setup wizard opens on the first visit. Use **Quick start** for the displayed
 
 ## One island, two ways to decide
 
+[Research.html](Research.html) opens a [five-pair example](docs/paired-research.md) on its first visit. Does slower food spoilage offset a reduction in spring water? Try the combined change, each component on its own and an unchanged control. The shortcut keeps its own saves.
+
 **Sandbox** is the default, including Quick start and Random. Pause at any completed hour and press **B** or **A/B**. Choose a change and a comparison period from one day to five model years. **A** continues unchanged. **B** tries one condition for the first year. Both copies start from the same random state. Select **Repeat the control** to check that identical branches match. Choose matched weather at launch to keep weather on a separate random stream shared by both branches.
 
-![An example comparison from the first morning](docs/comparison.jpg)
+Choose one, five or ten pairs. Extra pairs vary future random draws at the same fork. Inspect a pair by selecting its number below the graph. The median and range summarize within-pair differences. CSV contains all sampled measurements. JSON also includes the full starting world for replication, including names and locations.
 
-Choose **Keep A** or **Keep B** to continue at the end of the interval. This replaces any later history beyond the fork. You can still rewind through the fork. **Return to fork**, stopping midway and Escape all preserve the complete original timeline, including any previously observed future. Each pair is a single observation. Try another seed before drawing conclusions.
+![Five paired observations of severe hunger over one model year](docs/comparison.jpg)
+
+In pair 1, choose **Keep A** or **Keep B** to continue at the end of the interval. This replaces any later history beyond the fork. You can still rewind through the fork. **Return to fork**, stopping midway and Escape all preserve the complete original timeline, including any previously observed future. Each pair is a single observation. Try another seed before drawing conclusions.
 
 **Challenge** is available under **Launch → Play mode**. Each new game starts with ten crystals. Press **B** or the crystal counter at the latest hour to see the current stocks and three possible trade-offs. Declining costs nothing. An environmental choice costs one crystal immediately. Observe the consequences by playing on. There is no preview, reroll or refund. At zero crystals the world keeps running.
 
@@ -211,6 +217,10 @@ npm ci
 npm test
 npm run build
 npm run test:browser
+node tests/research.mjs
+node tests/race.mjs
+node tests/fate.mjs
+node experiments/reproduce.mjs docs/storage-study.json | cmp - docs/storage-study.csv
 node run.mjs 10 731
 node run.mjs 5 6648 first-five-years.json specialized
 ```
