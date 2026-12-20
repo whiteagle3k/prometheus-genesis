@@ -74,6 +74,12 @@ Each person can learn one form for each of six contexts. People coin sounds from
 
 [Explore 5,000 years](docs/foragers/index.html) · [Compare random inheritance](docs/foragers/drift.html) · [Six and 26 traits](docs/settlements/README.md). These long histories focus on demography and inheritance. Inventions are disabled in those runs.
 
+## Island survival
+
+[Compare the same islands under both rule sets](docs/survival/index.html) · [Study design, results and limitations](docs/survival/README.md)
+
+New worlds with calorie accounting share meals at the hearth, preserve food and let people build a limited energy reserve from surplus meals. Small groups can walk to a known host camp. Inspect **Body energy reserve** in a person's vitals and **Shared at the hearth** in the food panel. Existing saves keep their rules.
+
 ## Optional magic
 
 **Magic** starts on in the new world wizard. Switch it off on the first screen for a historical comparison. Quick start, Random and the launch screen respect the switch. New background runs offer the same choice for both sides of a bot match. Restore and rewind keep the world's original rules. The research runner, field lessons and fixed race use their existing rules. The low-level simulation API stays historical unless you pass `{ magic: true }` to `create`.
@@ -81,6 +87,10 @@ Each person can learn one form for each of six contexts. People coin sounds from
 Open the paw menu, choose **Explore crystals**, then **Watch the next pulse**. This advances the current world for up to seven days. The observer follows whoever actually triggers the next pulse and slows the clock. Select a numbered deposit to see its remaining stock, last user and people who know that technique. Select a glowing outcrop directly in the 3D view to return to its record.
 
 These are fictional material properties. An outcrop starts with 2,400 shards and half a charge. An activation consumes a shard and 36% of full capacity. Daylight from 07:00 through 17:00 adds 2.4 percentage points per hour, or 0.5 in rain. Exhausted rock stays exhausted. Each trial costs seven energy points. Testing with water also increases thirst. Experimenters remember which stimuli failed. Rain hinders friction and helps water release heat. Poor control of a highly charged spark or heat deposit can cause a burn, drain charge and slow the experimenter for eight hours. A successful discharge does not guarantee learning.
+
+### Schools and mediators
+
+Open a deposit to see its active schools, teachers and pupils. A specialist needs two local pupils who have each successfully repeated the same method. An adult teacher with the most practicing pupils can become the camp mediator. Trust and distance determine whether an intervention helps. A child can succeed a parent only by earning support independently. The family view highlights three or more consecutive generations of specialists in one effect.
 
 ### Inherited sensitivity
 

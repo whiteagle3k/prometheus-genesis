@@ -237,6 +237,8 @@ function dashboard(items) {
 }
 const metrics = {
   pulses: 'Crystal pulses',
+  schools: 'Active crystal schools',
+  familySuccessions: 'Family successions',
   practitioners: 'People with crystal skills',
   mineralStock: 'Mineral stock',
   population: 'Population',

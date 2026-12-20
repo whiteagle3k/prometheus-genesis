@@ -1,3 +1,5 @@
+import { society, council, observedPartner } from './crystalCulture.js'
+import { shareMeal, foodSecurity, supplyScore, reportPatch, searchRoute, storeSurplus, useReserve } from './provisioning.js'
 import { inheritAffinity } from './affinity.js'
 import { seedMinerals, proposeStudy, study, teachMineral } from './magic.js'
 import { accessStudy, patchChoice } from './access.js'
@@ -201,6 +203,8 @@ export function create(
   size = 12,
   {
     magic = false,
+    cooperation = false,
+    crystalCulture = false,
     innovation = false,
     packs = false,
     cycle = false,
@@ -264,6 +268,14 @@ export function create(
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
   if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections))) throw Error('Invalid connections scenario')
   const w = {
+    ...(cooperation && nutrition ? { provisioning: {
+      stored: 0, used: 0, storageCost: 0,
+      shared: 0, recipients: 0, children: 0, reunions: 0, trips: 0, settled: 0,
+      ...(!adaptation ? {
+        seed: seed ^ 0x116c0ae, restraint: true, defused: 0, disputes: 0,
+        storage: true, caches: [], rot: 0, processed: 0, saved: 0, retrieved: 0,
+      } : {}),
+    } } : {}),
     ...(dynamicModes.includes(connections) ? {dynamics:dynamics(seed),wolfDiet:[Array(10).fill(0),Array(10).fill(0)]} : {}),
     ...([...herdModes,...dynamicModes].includes(connections) ? {herds:herdStudy(seed)} : {}),
     ...(['range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections) ? {access:accessStudy(connections)} : {}),
@@ -410,7 +422,10 @@ export function create(
   for (const p of w.people) act(w, p, w.people)
   w.predators = null
   // Finish the common starting hour before introducing any experimental rules.
-  if (magic) seedMinerals(w, mutation)
+  if (magic) {
+    seedMinerals(w, mutation)
+    if (crystalCulture) w.magic.society = society()
+  }
   record(w)
   return w
 }
@@ -486,7 +501,7 @@ function social(w, p, alive) {
   if (!other) return
   if (encounter(w, p, other, log)) return true
   p.bonds[other.id] = Math.min(100, (p.bonds[other.id] || 0) + 1)
-  if(w.links?.visits)meet(w,p,other)
+  if (w.links?.visits || w.provisioning) meet(w, p, other)
   if (p.tribe !== other.tribe && join(w, p, other, log)) return true
   if (other.ill && !p.ill && rand(w) < 0.024 * (1 - p.genes.immune)) sicken(w, p)
   if (rand(w) < p.genes.learn * 0.55) {
@@ -541,7 +556,7 @@ function compatible(w, p, q) {
     age(w, q) >= 18 &&
     age(w, q) < 54 &&
     q.hp > 60 &&
-    (!w.links?.visits || !relatives(w.people,p,q)) &&
+    (!(w.links?.visits || w.provisioning) || !relatives(w.people,p,q)) &&
     !q.parents.includes(p.id) &&
     !p.parents.includes(q.id) &&
     !q.parents.some((id) => p.parents.includes(id))
@@ -569,12 +584,18 @@ function family(w, p, alive) {
   )
     return
   const c = w.tribes[p.tribe]
+  const days = w.provisioning ? foodSecurity(w, c) : 0
+  const readiness = w.provisioning ? clamp(days / 1.6) : clamp(c.food / (c.size * 1.6))
   if (
-    c.food < 10 ||
-    rand(w) > dailyChance(w, (w.fertility ?? 0.009) * clamp(c.food / (c.size * 1.6)) * clamp(2.4 - c.size / 40))
+    (w.provisioning ? days < 0.75 : c.food < 10) ||
+    rand(w) > dailyChance(w, (w.fertility ?? 0.009) * readiness * clamp(2.4 - c.size / 40))
   )
     return
-  const q = near(p, alive, 6, (v) => compatible(w, p, v) && (p.bonds[v.id] || 0) > 5)
+  const eligible = v => compatible(w, p, v) && (p.bonds[v.id] || 0) > 5
+  const closest = near(p, alive, 6, eligible)
+  const q = closest && w.magic?.society
+    ? observedPartner(w, p, alive.filter(eligible), closest)
+    : closest
   if (q) {
     p.due = w.time + Math.round(0.75 * yearHours(w))
     p.mate = q.id
@@ -599,6 +620,14 @@ export function foragingChoice(p, c, patches, visibility) {
     }
   }
   return best
+}
+// Scouts leave at least a day for the camp. A hungry camp can risk a
+// shorter buffer for a raid, but only against a known occupied hearth.
+export function canDepart(w, p, c) {
+  if (c.food >= c.size + 2) return true
+  const neighbor = w.tribes[p.knownCamp]
+  return c.food < c.size && c.food >= 2 + c.size / 2 && p.genes.empathy < 0.55 &&
+    p.sawCamp && neighbor !== c && neighbor?.size > 0
 }
 function act(w, p, alive) {
   const c = w.tribes[p.tribe],
@@ -676,7 +705,19 @@ function act(w, p, alive) {
           visibility,
           (a) => !a.dead && a.profile.party && a.adult(w.time) && !(a.flee > w.time) && clearPath(p, a),
         )
-  const grove = child || p.load ? null : w.access?.people ? patchChoice(w,p,c,patches(w,p),visibility,plantKcal) : foragingChoice(p, c, patches(w, p), visibility)
+  const localFood = child || p.load ? null : patches(w, p)
+  const open = w.provisioning && localFood && !w.access?.people
+    ? localFood.filter(g => !(g.claimUntil > w.time) || g.collector === p.id)
+    : localFood
+  const grove = !open ? null : w.access?.people ? patchChoice(w,p,c,open,visibility,plantKcal) : foragingChoice(p,c,open,visibility)
+  if (w.provisioning && !w.access?.people && !child) {
+    reportPatch(w, p, c, grove)
+    const prior = c.foodReports?.find(a => a.by === p.id && a.until > w.time)
+    if (prior && dist(p, prior) < visibility) {
+      prior.missed = p.id
+      prior.until = w.time
+    }
+  }
   if (w.access?.people) p.patch=null
   else if (grove)
     p.patch = p.body
@@ -695,6 +736,7 @@ function act(w, p, alive) {
     p.energy > 62 &&
     p.hunger < 25 &&
     p.thirst < 25 &&
+    (!w.provisioning || canDepart(w, p, c)) &&
     rand(w) < p.genes.curious * 0.018
   ) {
     const neighbor = w.tribes[p.knownCamp]
@@ -801,6 +843,10 @@ function act(w, p, alive) {
         prey,
       ])
     }
+    if (w.provisioning && !w.access?.people && !grove && !p.patch && !night && !p.trek && !p.returning) {
+      const report = searchRoute(w, p, c, visibility)
+      if (report) options.push(['explore', 0.62, 'Remembered gathering ground', report])
+    }
     if (grove || p.patch)
       options.push([
         'forage',
@@ -816,7 +862,18 @@ function act(w, p, alive) {
     }
   }
   if (c.diet) prefer(c, options)
+  if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)
   const target = decide(w, p, options)
+  if (w.provisioning && !w.access?.people) {
+    if (p.action === 'forage' && target.uid != null) {
+      target.collector = p.id
+      target.claimUntil = w.time + 3
+    }
+    if (p.action === 'explore' && target.uid != null) {
+      target.by = p.id
+      target.until = w.time + 4
+    }
+  }
   if (p.action === 'study') p.mineral = target.uid
   if(w.access?.people)p.recall=p.action==='forage'&&target.seen?target.uid:null
   if (p.action === 'invent') {
@@ -895,6 +952,7 @@ function act(w, p, alive) {
         unload(c,p)
         w.fieldwork.spillKcal += c.diet.spill-before
       } else unload(c, p)
+      if (w.provisioning) shareMeal(w, c, alive)
       break
     case 'fish':
       fish(w, p, target, log)
@@ -937,10 +995,8 @@ export function tick(w) {
   const day = w.time % 24 === 0,
     initialCount = w.people.length,
     alive = roster(w)
-  if (w.region) {
-    w.region.personHours+=alive.length
-    if(day)weatherCaches(w)
-  }
+  if (w.region) w.region.personHours += alive.length
+  if (day && (w.region || w.provisioning)) weatherCaches(w)
   for (const c of w.tribes) c.chopping = c.fetching = c.size = 0
   for (const p of alive) {
     const c = w.tribes[p.tribe]
@@ -952,9 +1008,13 @@ export function tick(w) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
     if (day) {
-      if(w.region&&c.size){
-        w.region.campDays++
+      if ((w.region || w.provisioning) && c.size) {
+        if (w.region) w.region.campDays++
         preserve(w,c,alive)
+      }
+      if (w.provisioning && c.size) {
+        shareMeal(w, c, alive)
+        storeSurplus(w, c, alive)
       }
       const lossRate=zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)
       let spoiled = w.fieldwork?.logistics ? 0 : protectFood(
@@ -1019,7 +1079,8 @@ export function tick(w) {
     const demand = w.nutrition
       ? spend(w, w.tribes[p.tribe], p, distance, winter)
       : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
-    p.hunger = Math.min(110, p.hunger + demand)
+    const debt = p.hunger + demand
+    p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
     p.thirst = Math.min(110, p.thirst + (p.body?.water ?? 1) * zone.thirst[season(w)])
     p.energy = Math.max(
       0,
@@ -1074,4 +1135,5 @@ export function tick(w) {
   if (w.network && day) settlements(w, roster(w), log)
   // Newborns join the census after this hour's decisions.
   else for (let i = initialCount; i < w.people.length; i++) w.tribes[w.people[i].tribe].size++
+  if (day && w.magic?.society) council(w, roster(w), log)
 }

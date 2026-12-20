@@ -1,0 +1,8 @@
+person,name,camp,generation,yearMastered,teacherId,teacher,repeats,sensitivity,cause
+36,Kiran,Pine,1,39,57,Luka,21,74.5,Background mortality
+142,Igam,Lake,2,37,83,Erron,67,65,Hunger
+188,Ige,Reed,3,61,142,Igam,31,58.5,Background mortality
+221,Aial,Reed,4,126,215,Yarne,90,63.5,Background mortality
+257,Kita,Reed,5,140,221,Aial,95,69.5,Background mortality
+268,Yarrek,Reed,6,164,257,Kita,16,72,Hunger
+281,Ilur,Reed,7,179,282,Nava,73,59,Background mortality

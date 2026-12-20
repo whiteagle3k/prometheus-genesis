@@ -180,6 +180,8 @@ Magic|Магия|魔法|마법
 Magic on|Магия включена|魔法已开启|마법 켜짐
 Magic off|Магия отключена|魔法已关闭|마법 꺼짐
 Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.|Кристаллы запасают солнечную энергию. Врождённая чувствительность определяет, кто может получить искру, свет или тепло.|晶体储存太阳能。遗传的感应能力决定谁能释放火花、光或热。|결정은 햇빛을 저장합니다. 타고난 감응력에 따라 불꽃, 빛, 열을 끌어낼 수 있습니다.
+Active crystal schools|Действующие школы магии|活跃水晶学派|활동 중인 수정 학파
+Family successions|Преемственность в семье|家族传承|가문 승계
 Crystal pulses|Разряды кристаллов|晶体放能次数|결정 방출 횟수
 People with crystal skills|Знатоки кристаллов|掌握晶体技能的人|결정 기술 보유자
 Mineral stock|Запас минерала|矿物储量|광물 매장량

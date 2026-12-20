@@ -168,8 +168,8 @@ export function abandonFood(c, p) {
 }
 // Hunger is an interface to the decision engine. One point represents
 // 48 kcal of shortfall. No meal can pay for more than the current debt.
-export function eat(c, p, onTrail = false) {
-  const need = Math.min(dayFood, Math.round(p.hunger * hungerKcal))
+export function eat(c, p, onTrail = false, limit = dayFood) {
+  const need = Math.min(limit, dayFood, Math.round(p.hunger * hungerKcal))
   const meal = onTrail ? draw(p.provisions, need) : withdraw(c, need)
   if (onTrail) p.rations = totalKcal(p.provisions) / dayFood
   add(c.diet.eaten, meal)
@@ -239,9 +239,10 @@ export function prefer(c, options) {
 // losses before delivery. Transfers, raids and provisions are internal.
 export function energyBalance(w) {
   let kcal = w.nutrition.initial
-  if (w.region) {
-    kcal -= w.region.rot
-    for (const a of w.region.caches) kcal -= totalKcal(a.stock)
+  const stores = w.region ?? w.provisioning
+  if (stores) {
+    kcal -= stores.rot
+    for (const a of stores.caches) kcal -= totalKcal(a.stock)
   }
   for (const { diet: d } of w.tribes)
     kcal += totalKcal(d.delivered) - totalKcal(d.eaten) - totalKcal(d.stock) - totalKcal(d.waste)

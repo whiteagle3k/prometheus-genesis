@@ -69,6 +69,8 @@ function validate(data) {
       seed,
       innovation,
       magic: data.magic !== false,
+      cooperation: true,
+      crystalCulture: data.magic !== false,
       yearDays:365,
       nutrition: data.nutrition !== false,
       ...(data.nutrition === false ? {} : { calibration: 'combined', cycle:'full', adaptation:'regional', connections:'wildlands' }),

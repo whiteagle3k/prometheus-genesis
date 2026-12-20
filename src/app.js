@@ -1,4 +1,5 @@
 import { affinity, receptive, threshold } from './affinity.js'
+import { masterLine } from './crystalCulture.js'
 import { effects, colors, specialistUses, uses } from './magic.js'
 import { hungerKcal, totalKcal } from './nutrition.js'
 import { campDiet, kcal } from './nutritionPanel.js'
@@ -81,6 +82,8 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
       audit: true,
       connections,
       magic,
+      cooperation: true,
+      crystalCulture: magic,
       setup,
       field: kind === 'trial',
       trace: true,
@@ -1223,6 +1226,7 @@ function person() {
     gauge(tr('Health'), p.hp, '#7fc893') +
     gauge(tr('Fullness'), Math.max(0, 100 - p.hunger), '#f1b572') +
     (w.nutrition && !p.died ? line(tr('Food deficit'), kcal(p.hunger * hungerKcal)) +
+      (w.provisioning ? line(tr('Body energy reserve'), kcal(p.reserve || 0)) : '') +
       (p.lastKcal ? line(tr('Spent last hour'), kcal(p.lastKcal)) : '') : '') +
     gauge(tr('Hydration'), Math.max(0, 100 - p.thirst), '#7cbce0') +
     gauge(tr('Energy'), p.energy, '#b6a3dd') +
@@ -1275,17 +1279,43 @@ function crystalProfile(p, family = false) {
         line('◆ ' + tr(effect), value + ' / 100') +
         '<div class="bar"><i style="width:' + value + '%"></i><b style="left:' + threshold + '%"></b></div>' +
         '<small>' + status + (until > w.time ? ' · ' + tr('{0} h', until - w.time) : '') + '</small></div>'
+      const lineage = family && w.magic.society ? masterLine(w, p, k) : []
+      const familyTree = lineage.length >= 3
+        ? sub(tr('Dynasty · {0} generations', lineage.length)) +
+          lineage.map(a => personRow(a, mineralStatus(a, k))).join('') : ''
       if (family && p.parents.length) {
         const pair = genome.alleles[p.id].slice(2 * k, 2 * k + 2)
         return bar + line(tr('Mother') + ' + ' + tr('Father'), pair.map((v, i) => {
           const change = genome.mutations.find(m => m.id === p.id && m.copy === 2 * k + i)
           return (change ? change.before + ' → ' : '') + v
-        }).join(' + '))
+        }).join(' + ')) + familyTree
       }
       return bar + (!family && mentor ? personRow(mentor, tr('Taught this method')) : '')
     }).join('')
 }
 
+
+function culturePanel(k) {
+  const society = w.magic?.society
+  if (!society) return ''
+  const schools = society.schools.filter(s => s.k === k && !w.people[s.id].died)
+  const { familySuccessions, disputes, choices, mediated } = society.stats
+  return sub(tr('Crystal schools') + ' · ' + schools.length) +
+    para(tr('A school needs a specialist and two local pupils who can use the same technique.')) +
+    schools.map(s => {
+      const c = w.tribes[s.camp]
+      const role = c.speaker === s.id ? tr('Mediator') : tr('Teacher')
+      return personRow(w.people[s.id], c.name + ' · ' + role) +
+        s.pupils.map(id => personRow(w.people[id], tr('Pupil'))).join('')
+    }).join('') +
+    sub(tr('Across the island')) +
+    line(tr('Disputes over crystals'), disputes) +
+    line(tr('Disputes mediated'), mediated) +
+    line(tr('Partner choices influenced by skill'), choices) +
+    line(tr('Children succeeding a parent'), familySuccessions) +
+    society.history.slice(0, 3).map(e => personRow(w.people[e.id], date(e.at) + ' · ' +
+      (e.inherited ? tr('Succeeded a parent') : tr('Became a mediator')))).join('')
+}
 
 function mineralPanel() {
   const d = w.deposits?.[mineralIndex]
@@ -1316,7 +1346,7 @@ function mineralPanel() {
       [tr('Theory only'), carriers.filter(p => !receptive(w, p, d.kind)).length],
       [tr('Specialists'), practitioners.filter(p => uses(p, d.kind) >= specialistUses).length]]) +
     para(tr('Specialists have repeated this method at least {0} times. Below {1}, knowledge stays theoretical.', specialistUses, threshold)) +
-    carriers.map(p => personRow(p, mineralStatus(p, d.kind))).join('')
+    carriers.map(p => personRow(p, mineralStatus(p, d.kind))).join('') + culturePanel(d.kind)
 }
 function mineralLink(c) {
   if (!w.magic || !w.deposits.length) return ''

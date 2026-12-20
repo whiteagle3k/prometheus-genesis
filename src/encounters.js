@@ -1,3 +1,4 @@
+import { competing, mediation } from './crystalCulture.js'
 import { defuse } from './seasons.js'
 import { eat, provisions, returnRations, withdraw, dayFood } from './nutrition.js'
 import { clamp, dist, rand, move } from './island.js'
@@ -76,7 +77,9 @@ export function encounter(w, p, q, log) {
   const grudge = grievance(w, p, q)
   const water = p.thirst > 72 && c.water < 2
   const hungry = p.hunger > 68 && c.food < 2
-  const contested =
+  const mineral = competing(w, p, q)
+  if (mineral) w.magic.society.stats.disputes++
+  const contested = mineral ||
     p.work && p.work.uid === q.work?.uid && p.work.at >= w.time - 1 && q.work.at >= w.time - 1
   const wants = water ? 'water' : 'food'
   const threat = foreign && home && (q.raiding || q.action === 'raid')
@@ -124,9 +127,16 @@ export function encounter(w, p, q, log) {
     record(w, p, q, 'retreats', p.name + ' withdrew from ' + q.name, log)
     return true
   }
-  if (aggression + rand(w) * 0.33 < 0.71 || p.energy < 16 || p.wound > w.time || p.load) return false
+  const impulse = aggression + rand(w) * 0.33
+  if (impulse < 0.71 || p.energy < 16 || p.wound > w.time || p.load) return false
+  if (impulse - mediation(w,p,q) < 0.71) {
+    w.magic.society.stats.mediated++
+    p.peace = q.peace = w.time + 12
+    return false
+  }
   if (defuse(w, p, q, threat, grudge, aggression, kin, bond)) return false
-  const cause = threat
+  if (mineral) w.magic.society.stats.fights++
+  const cause = mineral ? 'crystal dispute' : threat
     ? 'camp defence'
     : grudge
       ? 'reprisal'
@@ -181,7 +191,7 @@ export function encounter(w, p, q, log) {
 
 // Scouts take finite provisions. Only someone who has seen a second hearth can seek it out.
 export function travel(w, p, c, atHome, log) {
-  if (atHome && p.returning) {
+  if (atHome && (p.returning || (w.provisioning && !p.trek && p.provisions))) {
     if (c.diet) returnRations(c, p)
     else c.food = Math.min(180, c.food + (p.rations || 0))
     c.water = Math.min(110, c.water + (p.flask || 0))
@@ -237,6 +247,14 @@ export function travel(w, p, c, atHome, log) {
 }
 export function depart(w, p, c, goal, raid) {
   if (p.returning || p.trek || c.food < 2 || c.water < 3 || (raid && !p.sawCamp)) return
+  // An interrupted trek may still have supplies. Settle them at the hearth
+  // before issuing a new pack, including visits scheduled at midnight.
+  if (w.provisioning && p.provisions) {
+    if (dist(p, c) >= 5) return
+    returnRations(c, p)
+    c.water = Math.min(110, c.water + (p.flask || 0))
+    p.flask = 0
+  }
   if (c.diet) provisions(c, p)
   else {
     c.food -= 2

@@ -16,6 +16,8 @@ function launch(config, rival) {
     climate: true,
     // Legacy queued worlds have no flag and keep their original physics.
     magic: config.magic === true,
+    cooperation: config.cooperation === true,
+    crystalCulture: config.crystalCulture === true,
     demography: true,
     specialize: config.specialize !== false,
     nutrition: config.nutrition === true,
@@ -43,6 +45,8 @@ function measure(w) {
     population: alive.length,
     ...(w.magic ? {
       pulses: w.magic.pulses,
+      ...(w.magic.society ? { schools: w.magic.society.schools.length,
+        familySuccessions: w.magic.society.stats.familySuccessions } : {}),
       practitioners: alive.filter(p => p.crystalUses?.some(n => n > 0)).length,
       mineralStock: w.deposits.reduce((n, d) => n + d.available, 0),
     } : {}),
@@ -58,7 +62,7 @@ function measure(w) {
       ? {
           ...(w.region
             ? { cachedKcal: cached(w), campMoves: w.region.moves, defused: w.region.defused }
-            : {}),
+            : w.provisioning ? { cachedKcal: cached(w) } : {}),
           storedKcal: w.tribes.reduce((s, c) => s + totalKcal(c.diet.stock), 0),
           plantKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[0], 0),
           meatKcal: w.tribes.reduce((s, c) => s + c.diet.eaten[1], 0),

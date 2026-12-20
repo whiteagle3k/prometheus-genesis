@@ -113,7 +113,9 @@ export function teachMineral(w, p, other, log) {
   const kind = other.methods.find(k => uses(other, k) >= 2 && !p.methods?.includes(k))
   if (kind == null) return
   const trust = p.tribe === other.tribe ? 1 : 0.3
-  const chance = trust * (0.008 + 0.024 * mastery(other, kind))
+  const school = w.magic.society?.schools.some(s =>
+    s.id === other.id && s.camp === p.tribe && p.tribe === other.tribe && s.k === kind)
+  const chance = trust * (0.008 + 0.024 * mastery(other, kind)) * (school ? 1.5 : 1)
   if (rand(w.magic) < chance) learn(w, p, kind, log, other)
 }
 

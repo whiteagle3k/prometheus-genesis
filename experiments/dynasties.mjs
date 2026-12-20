@@ -106,11 +106,12 @@ export function census(w) {
   }
 }
 
-function simulate(mode, seed, years, zone, fullClock) {
+function simulate(mode, seed, years, zone, fullClock, current) {
   assert.ok(['calories','wildlands'].includes(mode))
   assert.ok(Number.isInteger(seed) && years > 0 && Number.isInteger(years))
   assert.ok(Object.hasOwn(zones, zone) && (mode === 'wildlands' || zone === 'temperate'))
   const w = create(seed, 12, {
+    cooperation: current, crystalCulture: current,
     magic: true, climate: true, demography: true, specialize: true, innovation: true, nutrition: true,
     ...(mode === 'wildlands' ? { setup: { ...defaultSetup(), zone }, audit: true, trace: true,
       cycle: 'full', connections: 'wildlands', adaptation: 'regional' } : {}),
@@ -205,6 +206,6 @@ function neutral() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [mode, seed='731', years='5000', zone='temperate'] = process.argv.slice(2).filter(s=>!s.startsWith('--'))
   const result = mode === 'census' ? census(JSON.parse(readFileSync(seed, 'utf8'))) :
-    mode === 'foragers' ? neutral() : simulate(mode, +seed, +years, zone, process.argv.includes('--full-clock'))
+    mode === 'foragers' ? neutral() : simulate(mode, +seed, +years, zone, process.argv.includes('--full-clock'), process.argv.includes('--current'))
   console.log(JSON.stringify(result))
 }

@@ -401,3 +401,26 @@ test('Keep active saves and options from ' + previous, async () => {
     db.close()
   }
 })
+
+test('Queued pre-school simulations keep their original rules across the change', async () => {
+  const db = database()
+  const legacy = { ...config, mode: 'solo', magic: true, nutrition: true }
+  db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
+  db.prepare(`INSERT INTO games
+    (id,owner,title,config,state,elapsed,target,series,checkpoint,release,updated,created)
+    VALUES ('legacy',1,'Test',?,'paused',0,1,'[]',null,'3c9839b252645b52',0,0)`).run(JSON.stringify(legacy))
+  const worker = scheduler(db)
+  try {
+    const row = db.prepare("SELECT * FROM games WHERE id='legacy'").get()
+    assert.equal(row.state, 'paused')
+    assert.equal(row.release, release)
+    assert.deepEqual(JSON.parse(row.config), legacy)
+    const w = snapshot(advance(legacy).blob)
+    assert.ok(w.magic && !w.magic.society && !w.provisioning)
+    const next = snapshot(advance({ ...legacy, crystalCulture: true, cooperation: true }).blob)
+    assert.ok(next.magic.society && next.provisioning)
+  } finally {
+    await worker.close()
+    db.close()
+  }
+})

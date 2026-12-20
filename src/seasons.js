@@ -36,11 +36,11 @@ export function regionalRules(mode, layout, seed) {
     defused: 0,
   }
 }
-export const cached = (w) => w.region?.caches.reduce((n, a) => n + totalKcal(a.stock), 0) ?? 0
+export const cached = (w) => (w.region ?? w.provisioning)?.caches.reduce((n, a) => n + totalKcal(a.stock), 0) ?? 0
 const here = (a, c) => a.x === c.x && a.z === c.z && a.owner === c.id
-const local = (w, c) => w.region.caches.find((a) => here(a, c))
+const local = (w, c) => (w.region ?? w.provisioning).caches.find((a) => here(a, c))
 export function weatherCaches(w) {
-  const f = w.region
+  const f = w.region ?? w.provisioning
   for (const a of f.caches) {
     for (let i = 0; i < 3; i++) {
       const lost = Math.ceil(
@@ -53,7 +53,7 @@ export function weatherCaches(w) {
   f.caches = f.caches.filter((a) => totalKcal(a.stock))
 }
 export function preserve(w, c, alive) {
-  const f = w.region
+  const f = w.region ?? w.provisioning
   if (!f.storage || !c.size) return
   let a = local(w, c)
   const daily = c.size * dayFood
@@ -77,7 +77,7 @@ export function preserve(w, c, alive) {
   }
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
   const batch = Math.floor(
-    Math.min(stock - daily * 1.5, 60 * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
+    Math.min(stock - daily * 1.5, (w.yearDays ? 60 : 8) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
   )
   if (batch < dayFood) return
   if (!a) {
@@ -96,10 +96,10 @@ export function preserve(w, c, alive) {
   keeper.energy -= 5
 }
 export function gatherNeed(w, c, need) {
-  if (!w.region?.storage || season(w) === 3 || !c.size) return need
+  if (!(w.region ?? w.provisioning)?.storage || season(w) === 3 || !c.size) return need
   const a = local(w, c)
   const days = a ? totalKcal(a.stock) / (c.size * dayFood) : 0
-  if (days >= 60 || c.food >= 3.5 * c.size) return need
+  if (days >= (w.yearDays ? 60 : 8) || c.food >= 3.5 * c.size) return need
   return Math.max(need, season(w) === 2 ? 0.94 : 0.78)
 }
 
@@ -211,7 +211,7 @@ export function migrateCamp(w, c, members, log) {
 // Distinguish a stressful encounter from an attack. A dispute is a single
 // episode, even when both people continue working next to each other.
 export function defuse(w, p, q, threat, grudge, aggression, kin, bond) {
-  const r = w.region
+  const r = w.region ?? w.provisioning
   if (!r?.restraint) return false
   if (p.truce > w.time || q.truce > w.time) return true
   r.disputes++

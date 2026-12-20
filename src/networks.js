@@ -28,12 +28,16 @@ export function meet(w, p, q) {
 // A known hearth is a location, not a live feed of the other camp's residents.
 // One visitor leaves at a time, carrying the same rations as other travellers.
 export function visit(w, c, members) {
+  // Scale the interval between opportunities, never travel or the carried ration.
+  const month = Math.round(yearHours(w) / 12)
+  const quarter = Math.round(yearHours(w) / 4)
+  const shorter = w.provisioning && !w.yearDays
   if (
     !c.contacts ||
     members.some((p) => p.visit != null && p.trek) ||
     c.food < c.size + 2 ||
     c.water < 6 ||
-    w.time - (c.lastVisit ?? 0) < 28 * DAY
+    w.time - (c.lastVisit ?? 0) < (shorter ? month : 28 * DAY)
   )
     return
   const ready = members.filter(
@@ -48,7 +52,7 @@ export function visit(w, c, members) {
       p.hp > 70 &&
       p.energy > 45 &&
       dist(p, c) < 5 &&
-      w.time - (p.visited ?? 0) > 90 * DAY &&
+      w.time - (p.visited ?? 0) > (shorter ? quarter : 90 * DAY) &&
       !members.some((q) => q.parents[0] === p.id && w.time - q.born < 8 * yearHours(w)),
   )
   if (!ready.length) return
@@ -59,11 +63,14 @@ export function visit(w, c, members) {
     )
   ready.sort((p, q) => Number(single(q)) - Number(single(p)) || (p.visited ?? 0) - (q.visited ?? 0))
   const p = ready[0]
-  if (!single(p) && w.time - (c.lastVisit ?? 0) < 90 * DAY) return
+  if (!single(p) && w.time - (c.lastVisit ?? 0) < (shorter ? quarter : 90 * DAY)) return
+  // Fixed settlements on the short calendar can be revisited across
+  // multiple winters. A report never reveals who still lives there.
+  const memory = (shorter ? 5 : 1) * yearHours(w)
   const route = Object.entries(c.contacts)
     .filter(
       ([id, s]) =>
-        +id !== c.id && w.time - s.at < yearHours(w) && dist(s, c) > 10 && returnSteps(s, c) <= 52,
+        +id !== c.id && w.time - s.at < memory && dist(s, c) > 10 && returnSteps(s, c) <= 52,
     )
     .sort((a, b) => (a[1].tried ?? 0) - (b[1].tried ?? 0))[0]
   if (!route) return
@@ -72,7 +79,8 @@ export function visit(w, c, members) {
   if (!p.trek) return
   p.visit = +id
   p.visited = c.lastVisit = s.tried = w.time
-  w.links.trips++
+  if (w.links) w.links.trips++
+  else w.provisioning.trips++
 }
 export function pairCounts(w) {
   const alive = w.people.filter((p) => mature(w, p))

@@ -198,6 +198,11 @@ export function foodPanel(w, ui) {
     sub(tr('Energy from meals')) +
     shares(eaten) +
     row(tr('All camps'), kcal(totalKcal(eaten))) +
+    (w.provisioning ?
+      row(tr('Shared at the hearth'), kcal(w.provisioning.shared)) +
+      row(tr('Body energy reserve'), kcal(w.people.reduce((sum,p) => sum + (p.died ? 0 : p.reserve || 0), 0))) +
+      row(tr('Households reunited'), w.provisioning.reunions) +
+      (!w.region ? row(tr('All food caches'), kcal(cached(w))) : '') : '') +
     '<div class="campDiets">' +
     w.tribes
       .filter((c) => c.size)

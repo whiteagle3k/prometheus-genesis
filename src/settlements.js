@@ -136,19 +136,23 @@ export function join(w, p, host, log) {
     return false
   if (
     p.sex &&
-    p.nextChild > w.time - 6 * yearHours(w) &&
-    w.people.some((q) => !q.died && q.parents[0] === p.id && w.time - q.born < 8 * yearHours(w))
+    (w.provisioning || p.nextChild > w.time - 6 * yearHours(w)) &&
+    w.people.some((q) => !q.died && q.parents[0] === p.id && w.time - q.born < (w.provisioning ? 12 : 8) * yearHours(w))
   )
     return false
+  // The last provider cannot leave dependent children behind to join a visitor.
+  if (w.provisioning && from.size > 1 && !w.people.some(q =>
+    q !== p && !q.died && q.tribe === from.id && w.time - q.born >= 12 * yearHours(w))) return false
   const chance =
     0.04 +
     (from.size < 7 ? 0.35 : 0) +
     (from.ledger.leanStreak > 1 ? 0.15 : 0) +
     Math.min(0.25, p.bonds[host.id] / 100)
   if (rand(w) > chance) return false
-  if(w.links?.visits && p.visit===to.id){
+  if ((w.links?.visits || w.provisioning) && p.visit === to.id) {
     if(p.sex===host.sex||!mature(w,host)||relatives(w.people,p,host)||!(host.bonds[p.id]>2))return false
-    w.links.settled++
+    if (w.links) w.links.settled++
+    else w.provisioning.settled++
   }
   changeHome(w, p, to)
   p.returning = true
@@ -194,7 +198,7 @@ export function splitBand(w, c, members, log) {
     pressure <= 0 ||
     w.time - c.founded < yearHours(w) ||
     (c.lastSplit != null && w.time - c.lastSplit < yearHours(w)) ||
-    c.food < 8 ||
+    c.food < (w.provisioning ? c.size * 1.5 : 8) ||
     c.water < 10
   )
     return
@@ -212,7 +216,7 @@ export function splitBand(w, c, members, log) {
   const partner = allies.find(
     (p) =>
       p.sex !== leader.sex &&
-      (!w.links?.visits || !relatives(w.people,p,leader)) &&
+      (!(w.links?.visits || w.provisioning) || !relatives(w.people,p,leader)) &&
       !p.parents.includes(leader.id) &&
       !leader.parents.includes(p.id) &&
       !leader.parents.some((id) => p.parents.includes(id)),
@@ -228,6 +232,11 @@ export function splitBand(w, c, members, log) {
     if (w.time - child.born < 12 * yearHours(w) && group.some((p) => child.parents[0] === p.id))
       group.push(child)
   if (c.size - group.length < 6 || group.some((p) => dist(p, c) > 9)) return
+  if (w.provisioning) {
+    const workers = people => people.filter(p => w.time - p.born >= 12 * yearHours(w)).length
+    const left = members.filter(p => !group.includes(p))
+    if (workers(left) < left.length / 2 || workers(group) < group.length / 2) return
+  }
   const share = group.length / c.size
   const dest = settlement(
     w.tribes.length,
@@ -245,6 +254,11 @@ export function splitBand(w, c, members, log) {
   }
   dest.ledger = Object.fromEntries(Object.keys(c.ledger).map((key) => [key, 0]))
   dest.known = c.known.slice()
+  if (w.provisioning && !w.links?.visits) {
+    // When a group separates, each party remembers the other hearth.
+    dest.contacts = { [c.id]: { at: w.time, x: c.x, z: c.z } }
+    ;(c.contacts ??= {})[dest.id] = { at: w.time, x: dest.x, z: dest.z }
+  }
   c.lastSplit = w.time
   w.tribes.push(dest)
   w.firstSound.push(false)
@@ -262,11 +276,37 @@ export function splitBand(w, c, members, log) {
   return dest
 }
 
+// A depleted household can rejoin a known hearth. No remote transfer of
+// the old pantry. Everyone must travel and only carried supplies follow.
+export function reunite(w, c, members, log) {
+  if (members.length > 5 || members.some(p => p.settling || p.trek || dist(c, p) > 9)) return false
+  const working = members.filter(p => w.time - p.born >= 12 * yearHours(w))
+  if (working.length >= 2 && working.some(p =>
+    mature(w, p) && working.some(q => q.sex !== p.sex && mature(w, q) && !relatives(w.people, p, q)))) return false
+  const host = w.tribes.filter(h => {
+    if (h === c || h.closed != null || h.size <= c.size || h.size + members.length > 15) return false
+    const known = h.id === c.parent || c.id === h.parent ||
+      members.some(p => p.knownCamp === h.id) || c.contacts?.[h.id] ||
+      (dist(h,c) < 10 && clearPath(c,h))
+    return known && returnSteps(h,c) <= 35 && h.food >= h.size + c.size && h.water >= h.size + c.size
+  }).sort((a,b) => dist(c,a) - dist(c,b))[0]
+  if (!host) return false
+  for (const p of members) {
+    changeHome(w, p, host)
+    if (p.provisions || p.flask) p.returning = true
+  }
+  w.provisioning.reunions++
+  announce(w,log,members[0],'migration',members[0].name+' joined '+host.name+' from '+c.name,
+    c.id,host.id,members.map(p => p.id))
+  return true
+}
+
 export function settlements(w, living, log) {
   for (const c of w.tribes) {
     if (c.closed != null) continue
     const members = living.filter((p) => !p.died && p.tribe === c.id)
     c.size = members.length
+    if (w.provisioning && c.size) reunite(w, c, members, log)
     if (!c.size) {
       if (c.diet) spoil(c, c.food)
       c.closed = w.time
@@ -274,7 +314,8 @@ export function settlements(w, living, log) {
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])
     } else if (!(w.region && migrateCamp(w,c,members,log))) {
       if (w.time % (6 * DAY) === 0 && splitBand(w,c,members,log)) continue
-      if(w.links?.visits && w.time%(7*DAY)===0)visit(w,c,members)
+      if ((w.links?.visits || w.provisioning) && w.time % ((w.yearDays ? 7 : 2) * DAY) === 0)
+        visit(w, c, members)
     }
   }
 }
