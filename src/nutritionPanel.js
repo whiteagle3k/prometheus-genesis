@@ -1,3 +1,4 @@
+import { fieldRates } from './access.js'
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { gridFor, bounds } from './island.js'
@@ -267,6 +268,16 @@ function annualPanel(w, sub) {
   )
 }
 
+function accessPanel(w, sub) {
+  const rates = fieldRates(w)
+  const percent = n => n == null ? '—' : n.toFixed(1) + '%'
+  return sub(tr('Foraging routes')) +
+    row(tr('Travel per wolf aged 1+ (km/day)'), rates.wolfKmDay?.toFixed(1) ?? '—') +
+    row(tr('Successful attacks · wolves'), percent(rates.wolfSuccess)) +
+    row(tr('Successful attacks · hunters'), percent(rates.huntSuccess)) +
+    row(tr('Patch revisits'), number(w.access.patchVisits)) +
+    row(tr('Empty or replaced patches'), percent(rates.patchMiss))
+}
 function regionalPanel(w, sub) {
   const f = w.region
   const population = w.people.length - w.counts.deaths
@@ -275,6 +286,7 @@ function regionalPanel(w, sub) {
   )
   return (
     '<div class="seasonStats">' +
+    (w.access ? accessPanel(w, sub) : '') +
     sub(tr(w.links?'Connected camps':'Seasonal camps')) +
     (w.links?.visits?
       row(tr('Visits started'),number(w.links.trips)) +

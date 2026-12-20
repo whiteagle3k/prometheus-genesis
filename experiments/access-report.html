@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Can they reach the food? · EvoSim</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f1e7;
+        color: #162f2d;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 20px clamp(14px, 4vw, 36px) 60px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      nav,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      nav {
+        padding-bottom: 18px;
+        border-bottom: 1px solid #acb6a7;
+      }
+      small,
+      nav b {
+        font-size: 12px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(38px, 6.6vw, 74px) / 1.07 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        margin: 28px 0 14px;
+      }
+      h2 {
+        font-size: clamp(28px, 4vw, 42px);
+        margin-top: 8px;
+      }
+      p {
+        max-width: 75ch;
+      }
+      section {
+        border-top: 1px solid #b1b8aa;
+        padding: 28px 0;
+        margin-top: 12px;
+      }
+      section.hero {
+        background: #123a38;
+        border-radius: 20px;
+        color: #faf8e9;
+        padding: clamp(16px, 3vw, 32px);
+        border: none;
+        margin: 30px 0;
+      }
+      section.hero small {
+        color: #a6dac2;
+      }
+      .bars {
+        margin: 26px 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 36px;
+      }
+      .metric b {
+        font-size: 15px;
+      }
+      .bar {
+        height: 8px;
+        border-radius: 8px;
+        margin: 6px 0 8px;
+        background: #ffffff1a;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 8px;
+        transition: width 0.25s;
+      }
+      .old {
+        background: #e8bc83;
+      }
+      .new {
+        background: #81dac0;
+      }
+      .label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .label strong {
+        font-size: 18px;
+      }
+      .hint,
+      footer {
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      label {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      select {
+        font: inherit;
+        border: 1px solid #658983;
+        border-radius: 9px;
+        padding: 8px 14px;
+        background: #fffdf6;
+        color: #123a38;
+      }
+      input {
+        accent-color: #187557;
+        flex: 1;
+        min-width: 80px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        margin-top: 18px;
+      }
+      td,
+      th {
+        border-bottom: 1px solid #c7cabc;
+        text-align: right;
+        padding: 10px 6px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        font-size: 13px;
+      }
+      svg {
+        width: 100%;
+        display: block;
+        margin: 14px 0;
+      }
+      output {
+        font-weight: bold;
+        min-width: 3ch;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .numbers div {
+        padding: 10px 12px;
+        border-left: 3px solid #34786c;
+        font-size: 14px;
+      }
+      .numbers b {
+        display: block;
+        font:
+          normal clamp(23px, 3vw, 38px) Georgia,
+          serif;
+      }
+      footer {
+        padding-top: 18px;
+        border-top: 1px solid #b1b8aa;
+      }
+      @media (max-width: 600px) {
+        .bars {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .numbers {
+          grid-template-columns: 1fr;
+        }
+        .numbers div {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        td,
+        th {
+          font-size: 12px;
+          padding: 7px 3px;
+        }
+        nav b {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <b>EvoSim &nbsp; / &nbsp; Field notes</b
+        ><a href="README.md">Methods &amp; papers ↗</a>
+      </nav>
+      <h1>Can they reach the food?</h1>
+      <p>
+        Six camps and two wolf packs share an island. A longer search can bring dinner home today
+        and leave fewer animals alive next winter. Compare 78 island histories, each simulated hour
+        by hour.
+      </p>
+      <section class="hero">
+        <small>01 &nbsp; / &nbsp; Nine paired islands</small>
+        <div class="row">
+          <h2>Who gains ground?</h2>
+          <label
+            >Year
+            <select id="year">
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>5</option>
+              <option selected>10</option>
+            </select></label
+          >
+        </div>
+        <div class="bars" id="compare"></div>
+        <p class="hint">
+          People and prey are medians at the census. Hunger deaths are totals since settlement.
+          Movement and attack rates pool all observed hours or strikes through the selected year.
+          Each pair of bars has its own scale.
+        </p>
+        <p id="food"></p>
+        <p class="hint">
+          A strike is the final attack. Unsuccessful searches and chases can end before a strike.
+          Compared with 620 kills in 1,213 strikes in the first year of the control, people recorded
+          only 299 kills in 575 strikes under the new rules.
+        </p>
+      </section>
+      <section>
+        <small>02 &nbsp; / &nbsp; The first two years</small>
+        <h2>Whose routes changed?</h2>
+        <p>
+          Compare runs with one set of rules changed at a time. The human rules combine patch
+          memory, a new walking cost and the amount of meat someone can carry. The wolf rules change
+          search, patrols, feeding and attack success.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Changed rules</th>
+              <th>People</th>
+              <th>Hunger deaths</th>
+              <th>Deer + boar</th>
+              <th>Islands with wolves</th>
+            </tr>
+          </thead>
+          <tbody id="switches"></tbody>
+        </table>
+        <p class="hint">
+          Nine islands per row. Deaths are pooled. People and ungulates are medians. A single
+          surviving wolf counts as presence.
+        </p>
+      </section>
+      <section>
+        <small>03 &nbsp; / &nbsp; No people on the island</small>
+        <h2>Where is the winter forage?</h2>
+        <p>
+          The line shows the share of weaned deer and boar with at least one full unit of browse
+          within their feeding radius. They can compete for the same unit. Move the day marker to
+          see what the island still holds.
+        </p>
+        <label
+          >Experiment
+          <select id="habitat">
+            <option value="spatial">Foraging routes</option>
+            <option value="winterPaths">Early winter search</option>
+            <option value="woodland">Wooded valleys</option>
+            <option value="basin">Larger habitat</option>
+          </select></label
+        >
+        <svg
+          viewBox="0 0 700 180"
+          role="img"
+          aria-label="Local forage access from March through winter"
+          id="curve"
+        ></svg>
+        <label
+          >Day <output id="date"></output><input type="range" min="0" max="25" value="24" id="day"
+        /></label>
+        <div id="conditions" class="numbers" aria-live="polite"></div>
+        <p class="hint">
+          Three matched islands, sampled every 15 days at 08:00 and on day 365. The shaded interval
+          is winter. The last point is the next spring, when dormant browse leaves the available
+          pool.
+        </p>
+        <div id="last"></div>
+      </section>
+      <section>
+        <small>04 &nbsp; / &nbsp; Island 731</small>
+        <h2>How long does the recovery last?</h2>
+        <label
+          >Year <output id="elapsed"></output
+          ><input type="range" min="1" max="50" value="50" id="timeline"
+        /></label>
+        <div class="numbers" id="solo" aria-live="polite"></div>
+        <p id="story"></p>
+        <p class="hint">
+          Only this island continued past year 10. At year 50, all 205 surviving deer and boar were boar. Its history illustrates a possibility and cannot
+          estimate a long-term survival probability.
+        </p>
+      </section>
+      <footer>
+        <a href="README.md">Methods &amp; evidence</a
+        ><a href="continued.ndjson" download>Years 26–50 ↓</a
+        ><a href="year50.json" download>Year 50 save ↓</a
+        ><a href="census.ndjson" download>Annual data ↓</a
+        ><a href="browse.ndjson" download>Forage checks ↓</a
+        ><a href="year25.json" download>Year 25 save ↓</a
+        ><a href="../networks/index.html">Previous study</a>
+      </footer>
+    </main>
+    <script>
+      const { rows, browse } = /*DATA*/ null
+      const $ = (id) => document.getElementById(id)
+      const group = (m, y) => rows.filter((r) => r.mode === m && r.y === +y)
+      const sum = (a, k) => a.reduce((s, r) => s + r[k], 0)
+      const med = (a, k) => a.map((r) => r[k]).sort((a, b) => a - b)[Math.floor(a.length / 2)]
+      const count = (a) => a.filter((r) => r.wolves > 0).length
+      const per = (a, k, d, n) => (sum(a, k) * n) / sum(a, d)
+      const fmt = (n) => n.toLocaleString('en-US')
+      function compare() {
+        const pair = ['control', 'spatial'].map((m) => group(m, $('year').value))
+        const metrics = [
+          ['People', (a) => med(a, 'pop')],
+          ['Deer and boar', (a) => med(a, 'prey')],
+          ['Deaths from hunger', (a) => sum(a, 'hunger')],
+          ['Wolf travel · km per day, age 1+', (a) => per(a, 'wolfKm', 'wolfHours', 24).toFixed(1)],
+          [
+            'Wolf attacks ending in a kill',
+            (a) => per(a, 'wolfKills', 'wolfAttempts', 100).toFixed(1),
+            '%',
+          ],
+          [
+            'Human attacks ending in a kill',
+            (a) => per(a, 'kills', 'attempts', 100).toFixed(1),
+            '%',
+          ],
+        ]
+        $('compare').innerHTML = metrics
+          .map(([name, fn, unit = '']) => {
+            const v = pair.map(fn)
+            return (
+              '<div class="metric"><b>' +
+              name +
+              '</b>' +
+              v
+                .map(
+                  (n, i) =>
+                    '<div class="label">' +
+                    (i ? 'Foraging routes' : 'Connected camps') +
+                    '<strong>' +
+                    n +
+                    unit +
+                    '</strong></div><div class="bar"><i class="' +
+                    (i ? 'new' : 'old') +
+                    '" style="width:' +
+                    (100 * n) / Math.max(1, ...v) +
+                    '%"></i></div>',
+                )
+                .join('') +
+              '</div>'
+            )
+          })
+          .join('')
+        const a = pair[1]
+        $('food').textContent =
+          'Across the new islands, ' +
+          fmt(sum(a, 'misses')) +
+          ' of ' +
+          fmt(sum(a, 'patchVisits')) +
+          ' returns to remembered sites revealed an empty or replaced patch. Total expenditure averaged ' +
+          fmt(Math.round(per(a, 'expense', 'personHours', 24))) +
+          ' kcal per resident per day, including children.'
+      }
+      $('switches').innerHTML = [
+        ['control', 'Neither'],
+        ['paths', 'People'],
+        ['range', 'Wolves'],
+        ['spatial', 'Both'],
+      ]
+        .map(([m, n]) => {
+          const a = group(m, 2)
+          return (
+            '<tr><td>' +
+            n +
+            '</td><td>' +
+            med(a, 'pop') +
+            '</td><td>' +
+            sum(a, 'hunger') +
+            '</td><td>' +
+            med(a, 'prey') +
+            '</td><td>' +
+            count(a) +
+            ' / 9</td></tr>'
+          )
+        })
+        .join('')
+      const stat = (key, n) => '<div>' + key + '<b>' + n + '</b></div>'
+      function winter() {
+        const mode = $('habitat').value
+        const points = Array.from({ length: 26 }, (_, i) => {
+          const d = Math.min(365, i * 15),
+            a = browse.filter((b) => b.mode === mode && b.day === d)
+          return {
+            d,
+            x: 60 + (620 * d) / 365,
+            y: 147 - (132 * sum(a, 'near')) / sum(a, 'independent'),
+            a,
+          }
+        })
+        const p = points[+$('day').value]
+        $('date').value = p.d
+        $('curve').innerHTML =
+          '<rect x="527" y="15" width="153" height="132" fill="#dbe4e3"/>' +
+          [0, 50, 100]
+            .map(
+              (n) =>
+                '<path stroke="#b3c0bd" d="M60 ' +
+                (147 - 1.32 * n) +
+                'h620"/><text x="0" y="' +
+                (153 - 1.32 * n) +
+                '">' +
+                n +
+                '%</text>',
+            )
+            .join('') +
+          '<polyline fill="none" stroke="#14644f" stroke-width="4" points="' +
+          points.map((t) => t.x + ',' + t.y).join(' ') +
+          '"/><path stroke="#924717" d="M' +
+          p.x +
+          ' 10v140"/><circle fill="#a84f20" cx="' +
+          p.x +
+          '" cy="' +
+          p.y +
+          '" r="7"/><text x="60" y="174">March</text><text x="531" y="174">Winter</text>'
+        $('conditions').innerHTML =
+          stat(
+            'Within reach',
+            ((100 * sum(p.a, 'near')) / sum(p.a, 'independent')).toFixed(1) + '%',
+          ) +
+          stat('Browse units', fmt(sum(p.a, 'available'))) +
+          stat('Deer and boar', fmt(sum(p.a, 'prey')))
+        const final = group(mode + 'Wild', 5)
+        $('last').textContent =
+          'At year 5, wolves remained on ' +
+          count(final) +
+          ' of ' +
+          final.length +
+          ' islands in this scenario.'
+      }
+      function solo() {
+        const y = +$('timeline').value,
+          r = group('spatial', y).find((t) => t.seed === 731)
+        $('elapsed').value = y
+        $('solo').innerHTML =
+          stat('People', r.pop) +
+          stat('Children under 15', r.children) +
+          stat('Deer and boar', r.prey)
+        $('story').textContent =
+          'By year ' +
+          y +
+          ', this island had recorded ' +
+          r.hunger +
+          ' deaths from hunger. Wolves alive at this census: ' +
+          r.wolves +
+          '.'
+      }
+      $('year').onchange = compare
+      $('habitat').onchange = $('day').oninput = winter
+      $('timeline').oninput = solo
+      compare()
+      winter()
+      solo()
+    </script>
+  </body>
+</html>

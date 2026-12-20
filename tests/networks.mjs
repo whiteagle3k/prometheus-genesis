@@ -21,6 +21,8 @@ try {
   await act('ecology')
   await act('eco:3')
   assert.match(await q('.seasonStats').innerText(), /Visits started/)
+  assert.match(await q('.seasonStats').innerText(), /Travel per wolf aged 1/)
+  assert.match(await q('.seasonStats').innerText(), /Successful attacks · hunters/)
   for (const lang of ['ru', 'zh', 'ko', 'en']) {
     await page.setViewportSize({ width: 390, height: 844 })
     await q('nav [data-language]').selectOption(lang)

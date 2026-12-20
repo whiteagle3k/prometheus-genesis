@@ -1,3 +1,4 @@
+import { revisit, strikeChance, wolfStride } from './access.js'
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
 
@@ -339,7 +340,7 @@ export function huntTogether(w, a, party, near, Carcass, people) {
   const { leader, group } = party
   if (!leader || leader.dead || leader.pack !== a.pack) return
   if (a !== leader) {
-    if (dist(a, leader) > 2.6) move(a, leader, a.pace * 1.55)
+    if (dist(a, leader) > 2.6) move(a, leader, w.access?.packs ? wolfStride(w,a)*1.25 : a.pace * 1.55)
     return
   }
   const nearby = group.filter((b) => !b.dead && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b))
@@ -348,10 +349,14 @@ export function huntTogether(w, a, party, near, Carcass, people) {
     : nearby.some((b) => b.fedUntil <= w.time)
   // Stay at a large kill while it can sustain the group. Other scavengers
   // can still remove portions and the ordinary spoilage clock keeps running.
+  const spatial=w.access?.packs
+  const stride=spatial ? wolfStride(w,a) : a.pace
+  if(spatial && revisit(w,a,hungry,near)) return
   if (w.links?.wolves) {
     const kill=near(a,w.carcasses,4,c=>c.available&&c.expires>w.time&&clearPath(a,c))
     if(kill){
-      if(move(a,kill,a.pace))feedPack(w,nearby.filter(b=>dist(b,kill)<5&&clearPath(b,kill)),kill)
+      if(spatial) w.access.meals++
+      if(move(a,kill,stride))feedPack(w,nearby.filter(b=>dist(b,kill)<5&&clearPath(b,kill)),kill)
       return
     }
   }
@@ -363,7 +368,8 @@ export function huntTogether(w, a, party, near, Carcass, people) {
       (c) => c.available && c.expires > w.time && clearPath(a, c),
     )
     if (remains) {
-      if (move(a, remains, a.pace))
+      if(spatial) w.access.meals++
+      if (move(a, remains, stride))
         feedPack(
           w,
           nearby.filter((b) => dist(b, remains) < 8 && clearPath(b, remains)),
@@ -371,7 +377,10 @@ export function huntTogether(w, a, party, near, Carcass, people) {
         )
       return
     }
-    if ((w.packs.rest?.[a.pack] ?? 0) > w.time) return
+    if ((w.packs.rest?.[a.pack] ?? 0) > w.time) {
+      if(spatial)w.access.resting++
+      return
+    }
   }
   if (w.ranges) {
     if (rangeMove(w, a, hungry)) return
@@ -387,15 +396,16 @@ export function huntTogether(w, a, party, near, Carcass, people) {
       ? quarry(w, a, nearby.length)
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
   if (prey) w.packs.targets[a.pack] = prey.uid
-  if (!move(a, prey || a.dest, prey ? 2.45 : a.pace * 0.56) || !prey) return
+  if(spatial)w.access[prey?'pursuits':'search']++
+  if (!move(a, prey || a.dest, spatial ? stride : prey ? 2.45 : a.pace * 0.56) || !prey) return
   const present = group.filter(
     (b) => !b.dead && b.pack === a.pack && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b),
   )
   const hunters = present.filter((b) => w.time - b.born >= yearHours(w)).length
   w.packs.attempts++
   w.packs.rest ??= {}
-  w.packs.rest[a.pack] = w.time + 4
-  const chance = 0.205 + 0.064 * clamp(hunters - 1, 0, 3)
+  w.packs.rest[a.pack] = w.time + (spatial ? 2 : 4)
+  const chance = spatial ? strikeChance(hunters) : 0.205 + 0.064 * clamp(hunters - 1, 0, 3)
   const miss = rand(w.packs) >= chance / (prey.kind === 5 && hunters < 2 ? 3 : 1)
   if (w.foodWeb) {
     w.foodWeb.outcomes ??= {}

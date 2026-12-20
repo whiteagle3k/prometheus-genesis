@@ -70,7 +70,7 @@ let movementLimit = 12,
   bookTab = 0,
   campTab = 0
 const newWorld = (seed, preset, setup = null) => {
-  const connections = ['linked','valley'].includes(preset) ? preset : false
+  const connections = ['spatial','linked','valley'].includes(preset) ? preset : false
   const kind = connections ? 'regional' : preset
   return Timeline.fresh(
     create(seed, 12, {
@@ -93,6 +93,7 @@ const newWorld = (seed, preset, setup = null) => {
   )
 }
 const experiment = (world) =>
+  world.access ? tr('Foraging routes') :
   world.links ? tr(world.links.mode==='valley'?'Wooded valleys':'Connected camps') :
   world.region ? tr('Seasonal camps') : world.cycle ? tr('Foragers · 365 days') : world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')

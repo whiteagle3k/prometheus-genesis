@@ -215,6 +215,11 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
     const seasons = await http('/view/demo?launch=seasons')
     assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
+    const access = await http('/docs/access/index.html')
+    assert.ok(access.data.includes('Can they reach the food?'))
+    const savedAccess = await http('/docs/access/year25.json')
+    assert.equal(savedAccess.data.time,25*8760+8)
+    assert.equal(savedAccess.data.links.mode,'spatial')
     const networks = await http('/docs/networks/index.html')
     assert.ok(networks.data.includes('How small is too small?'))
     const packLogs = await http('/docs/networks/last-packs.ndjson')
@@ -307,8 +312,8 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(game.config.calibration, 'combined')
     assert.equal(game.config.cycle,'full')
     assert.equal(game.config.adaptation,'regional')
-    assert.equal(game.config.connections,'linked')
-    assert.ok(game.series.at(-1).every(l=>l.crossBirths>=0 && l.visits>=0 && l.wolfHunger>=0))
+    assert.equal(game.config.connections,'spatial')
+    assert.ok(game.series.at(-1).every(l=>l.crossBirths>=0 && l.visits>=0 && l.wolfHunger>=0 && l.wolfKm>=0 && l.revisits>=l.misses))
     assert.ok(game.series.at(-1).every(l=>l.cachedKcal>=0 && l.campMoves>=0))
     for (const lane of game.series.at(-1)) {
       assert.ok(lane.plantKcal > 0 && lane.spentKcal > 0 && lane.patrols > 0)
@@ -333,7 +338,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

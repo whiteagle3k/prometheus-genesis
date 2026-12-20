@@ -1,5 +1,12 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Foraging routes": ["Маршруты добычи пищи","觅食路线","먹이 탐색 경로"],
+  "People remember food patches and weigh the trip home. Wolves patrol and revisit kills.": ["Люди запоминают места сбора и учитывают обратный путь. Волки патрулируют территорию и возвращаются к добыче.","人们记住采集点并考虑回程。狼群巡视领地并返回猎物所在处。","사람들은 채집지를 기억하고 돌아올 길을 고려합니다. 늑대는 순찰하고 사냥한 곳으로 돌아옵니다."],
+  "Travel per wolf aged 1+ (km/day)": ["Путь волка от года (км/сутки)","一岁以上狼的日均行程（公里）","한 살 이상 늑대의 하루 이동 거리(km)"],
+  "Successful attacks · wolves": ["Успешные атаки волков","狼群攻击成功率","늑대 공격 성공률"],
+  "Successful attacks · hunters": ["Успешные атаки охотников","猎人攻击成功率","사냥꾼 공격 성공률"],
+  "Patch revisits": ["Возвраты к местам сбора","重新到访采集点","채집지 재방문"],
+  "Empty or replaced patches": ["Истощённые или сменившиеся участки","耗尽或更替的采集点","고갈되거나 바뀐 채집지"],
   "Connected camps": ["Связи между стоянками","营地间联系","야영지 간 교류"],
   "Wooded valleys": ["Лесные долины","森林河谷","숲이 우거진 계곡"],
   "Camp visits, family ties and hourly energy use in wolf packs.": ["Визиты в соседние стоянки, родственные связи и почасовой расход энергии волков.","营地互访、亲属关系和狼群每小时的能量消耗。","야영지 방문, 친족 관계와 늑대 무리의 시간당 에너지 소비를 살펴봅니다."],

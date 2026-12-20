@@ -1,3 +1,4 @@
+import { accessStudy, patchChoice } from './access.js'
 import {relatives,meet} from './networks.js'
 import {budget} from './reserves.js'
 import { regionalRules, weatherCaches, preserve, gatherNeed, scout } from './seasons.js'
@@ -252,8 +253,9 @@ export function create(
   if (cycle && (!['calendar','winter','hunt','haul','packs','full'].includes(cycle) || calibration !== 'combined'))
     throw Error('Invalid annual scenario')
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
-  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision'].includes(connections))) throw Error('Invalid connections scenario')
+  if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths'].includes(connections))) throw Error('Invalid connections scenario')
   const w = {
+    ...(['range','paths','spatial','woodland','basin','winterPaths'].includes(connections) ? {access:accessStudy(connections)} : {}),
     ...(connections ? {links:{mode:connections,visits:connections!=='packs',wolves:connections==='visits'?null:budget(),trips:0,settled:0,crossBirths:0}} : {}),
     ...(adaptation ? {region:regionalRules(adaptation,layout,seed)} : {}),
     ...(yearDays===365 ? {yearDays} : {}),
@@ -302,12 +304,20 @@ export function create(
     series: [],
     counts: { births: 0, deaths: 0, hunts: 0, illness: 0 },
   }
-  if (connections==='forest' || connections==='valley' || connections==='growth' || connections==='provision') {
+  if (connections==='forest' || connections==='woodland' || connections==='valley' || connections==='growth' || connections==='provision') {
     // Sensitivity study doubling the high-productivity ungulate habitat.
     w.region.herds=w.region.herds.map(n=>2*n)
     w.region.woodland=2
   }
-  if (connections==='browse' || connections==='valley' || connections==='growth' || connections==='provision')w.region.browseTrips=0
+  if (connections==='browse' || connections==='woodland' || connections==='valley' || connections==='growth' || connections==='provision')w.region.browseTrips=0
+  if (connections === 'basin') {
+    // Sensitivity study. Same forest prey density per effective km² as
+    // woodland, with the observed area per wolf from Białowieża.
+    const km2 = (580 * 8) / 16.5
+    w.region.woodland = km2 / (0.1 * w.region.area)
+    w.region.herds = [4.5, (4.5 * 37.8) / 35.4].map(n=>Math.round(km2*n))
+    w.region.browseTrips = 0
+  }
   const founderSkills = { seed: seed ^ 0x632db0 }
   // Match age-draw counts and the island across founder comparisons.
   for (let t = 0; t < w.tribes.length; t++) {
@@ -651,8 +661,9 @@ function act(w, p, alive) {
           visibility,
           (a) => !a.dead && a.profile.party && a.adult(w.time) && !(a.flee > w.time) && clearPath(p, a),
         )
-  const grove = child || p.load ? null : foragingChoice(p, c, patches(w, p), visibility)
-  if (grove)
+  const grove = child || p.load ? null : w.access?.people ? patchChoice(w,p,c,patches(w,p),visibility,plantKcal) : foragingChoice(p, c, patches(w, p), visibility)
+  if (w.access?.people) p.patch=null
+  else if (grove)
     p.patch = p.body
       ? { x: grove.x, z: grove.z, until: w.time + Math.round(6 + 42 * p.genes.spatial) }
       : { x: grove.x, z: grove.z }
@@ -779,7 +790,7 @@ function act(w, p, alive) {
       options.push([
         'forage',
         need * (0.6 + p.skills.gather * 0.32) * (w.specialize ? 1 + 0.28 * careLoad(w, p) : 1),
-        grove ? 'Plant food · ' + plants[grove.kind].toLowerCase() : 'Remembers a foraging spot',
+        grove && !grove.seen ? 'Plant food · ' + plants[grove.kind].toLowerCase() : 'Remembers a foraging spot',
         grove || p.patch,
       ])
     if (w.innovation && atHome && !night) propose(w, p, c, options)
@@ -790,6 +801,7 @@ function act(w, p, alive) {
   }
   if (c.diet) prefer(c, options)
   const target = decide(w, p, options)
+  if(w.access?.people)p.recall=p.action==='forage'&&target.seen?target.uid:null
   if (p.action === 'invent') {
     tryIdea(w, p, c, target.idea, log)
     return
@@ -809,6 +821,7 @@ function act(w, p, alive) {
     if(goal!==target || gap>1.45)move(p,goal,goal===target?Math.min(pace,gap-.85):pace)
     if(dist(p,target)>1.45||!clearPath(p,target))return
   }else if (!move(p, target === c ? p.bed : target, pace)) return
+  if(p.action==='forage' && target.seen)return
   if(p.action==='butcher' && target.kind==null){
     p.killSite=null
     return
@@ -960,7 +973,7 @@ export function tick(w) {
   for (const p of alive) {
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
-    const distance = p.lastX == null ? 0 : Math.min(3, hypot(p.x - p.lastX, p.z - p.lastZ))
+    const distance = p.lastX == null ? 0 : Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ))
     if(w.region)w.region.walkKm+=distance*w.region.km
     if(w.fieldwork?.logistics)checkLoad(w,p)
     if(w.fieldwork && p.cargo==='meat'){

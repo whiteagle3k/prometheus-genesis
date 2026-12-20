@@ -1,10 +1,11 @@
+import { fieldRates } from './src/access.js'
 import { yearHours } from './src/species.js'
 import { create, tick } from './src/world.js'
 import { writeFileSync, readFileSync, renameSync } from 'node:fs'
 import { hydrate } from './src/resources.js'
 import assert from 'node:assert/strict'
-const [years = '10', seed = '731', output, preset = 'linked', resume] = process.argv.slice(2)
-const connected = ['linked','valley'].includes(preset)
+const [years = '10', seed = '731', output, preset = 'spatial', resume] = process.argv.slice(2)
+const connected = ['spatial','linked','valley'].includes(preset)
 const mode = connected || preset === 'regional' ? 'annual' : preset
 if (
   ![
@@ -24,7 +25,7 @@ if (
   ].includes(mode)
 )
   throw Error(
-    'Use linked, valley, regional, annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
+    'Use spatial, linked, valley, regional, annual, extended, six, no-mutations, control, field, culture, forager, combined, packs, calories, wildlife or specialized',
   )
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
@@ -80,6 +81,7 @@ for (let y = start + 1; y <= Number(years); y++) {
   console.log(
     JSON.stringify({
       year: y,
+      ...(w.access ? {access:w.access, rates:fieldRates(w)} : {}),
       ...(w.links ? {visits:w.links.trips, settled:w.links.settled, crossBirths:w.links.crossBirths, wolfBudget:w.links.wolves} : {}),
       ...(w.region
         ? {

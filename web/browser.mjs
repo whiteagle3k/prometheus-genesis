@@ -46,6 +46,10 @@ try {
   const post = async (path, data, c = ctx) =>
     c.request.post(host + '/api/' + path, { headers: { Origin: host }, data })
   if (!live) {
+    await open(host + '/docs/access/index.html')
+    await page.locator('#curve polyline').waitFor()
+    assert.match(await page.locator('#compare').innerText(), /165/)
+    await page.close()
     await open(host + '/docs/seasons/index.html')
     await page.locator('#chart polyline').first().waitFor()
     assert.equal(await page.locator('nav a').getAttribute('href'), '/view/demo?launch=seasons')

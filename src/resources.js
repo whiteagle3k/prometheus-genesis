@@ -1,3 +1,4 @@
+import { recordWalk, wolfStride } from './access.js'
 import {
   WOLF,
   claim,
@@ -533,6 +534,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   const herd = new Map(w.animals.map((a) => [a.uid, a]))
   if(w.links?.wolves){
     const pack=w.animals.filter(a=>a.kind===WOLF&&!a.dead)
+    if(w.access)recordWalk(w,pack)
     for(const a of pack) metabolicHour(w,a,herd.get(a.parents[0]),pack)
   }
   if (w.foodWeb) alertPrey(w, herd, people)
@@ -638,7 +640,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         a.rangeName = mother.rangeName
         a.home = { ...mother.home }
       }
-      if (dist(a, mother) > Math.max(1.4, 1.9 * a.profile.scale)) move(a, mother, mother.pace * 1.35)
+      if (dist(a, mother) > Math.max(1.4, 1.9 * a.profile.scale)) move(a, mother, a.kind===WOLF && w.access?.packs ? wolfStride(w,mother) : mother.pace * 1.35)
       continue
     }
     if (a.kind === 8 && season(w) === 3) continue
@@ -698,6 +700,19 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         bank.take(1)
       }
       a.waterhole = null
+    }
+    // Experimental contrast. Search before the next grazing period rather
+    // than after going hungry. Do not interrupt flight or migration.
+    if (w.links?.mode === 'winterPaths' && a.kind < 2 && season(w) === 3 &&
+        !(a.flee > w.time) && w.time % DAY >= 16) {
+      if (w.time % DAY === 16) {
+        a.browseGoal = seekBrowse(w, a, patches(w, a))
+      }
+      if (a.browseGoal) {
+        move(a, a.browseGoal, a.pace)
+        if (w.time % DAY === 23) a.browseGoal = null
+        continue
+      }
     }
     if (!a.dest || dist(a, a.dest) < 1 || rand(w) < 0.035) {
       const range = [16, 12, 8, 20, 11, 18, 17, 28, 21, 23][a.kind]

@@ -39,6 +39,7 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.access ? {wolfKm:Math.round(w.access.pathKm), revisits:w.access.patchVisits, misses:w.access.misses} : {}),
     ...(w.links?{crossBirths:w.links.crossBirths,visits:w.links.trips,wolfHunger:w.links.wolves.starved}:{}),
     camps: living.size,
     ...(w.nutrition

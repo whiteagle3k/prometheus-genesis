@@ -82,7 +82,7 @@ export function edibleKg(w, a) {
         ? 8 + (59 * age) / yearHours(w)
         : 67 + (mature[0] - 67) * clamp((age - yearHours(w)) / (a.maturity - yearHours(w)))
   // Sensitivity study only. Approximate age-class means as growth knots.
-  if (a.kind === 1 && ['growth', 'provision'].includes(w.links?.mode)) {
+  if (a.kind === 1 && ['growth', 'provision', 'woodland', 'basin'].includes(w.links?.mode)) {
     const years = clamp(age / yearHours(w), 0, 3)
     const knots = a.sex ? [1.5, 30.45, 60.63, 79.17] : [1.5, 27.24, 49.4, 81.28]
     const i = Math.min(2, Math.floor(years))
@@ -125,10 +125,10 @@ export function growCrop(w, g) {
 }
 
 // The activity term replaces an allowance already in measured daily TEE.
-export function adultReference(p, f) {
+export function adultReference(p, f, spatial=false) {
   const refMass = p.sex ? 43.4 : 50.9
   const reference = 0.42 + 0.58 * (refMass / 60) ** 0.75
-  const allowance = f.profile === 'pilot' ? (p.sex ? 350 : 450) : p.sex ? 467 : 514
+  const allowance = spatial ? (p.sex ? 1877*0.067 : 2649*0.11) + 35 : f.profile === 'pilot' ? (p.sex ? 350 : 450) : p.sex ? 467 : 514
   return ((p.sex ? 1877 : 2649) - allowance) / reference
 }
 export function watchDemand(f, p, age, cost, task) {

@@ -1,3 +1,5 @@
+import { tripRate } from './access.js'
+import { edibleKg, fieldMeatKcal } from './calibration.js'
 import { dist, clearPath, clamp, returnSteps, passable } from './island.js'
 import { yearHours } from './species.js'
 
@@ -72,9 +74,26 @@ export function quarryFor(w, p, alive, local, visibility) {
     const value =
       ((team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1) * Math.min(16, a.profile.meat)) /
       ((gap + 3 + dist(a, camp) * 0.4) * (1 + a.profile.risk))
-    if (value > score) {
+    // Rank by a feasible first load, including the walk home. Later loads
+    // require another actual trip. A sighting is not a guaranteed kill.
+    const load = w.access?.people ? Math.min(carryingLimit(p), edibleKg(w, a)) : 0
+    const benefit = w.access?.people
+      ? tripRate(
+          w,
+          p,
+          camp,
+          a,
+          load * fieldMeatKcal,
+          (a.profile.party >= 3 ? 3 : 2) + Math.ceil(load / (2 + 2 * p.genes.dexterity)),
+          1 + (1.6 * load) / (p.body?.mass ?? 60),
+        )
+      : 0
+    const rank = w.access?.people
+      ? (benefit * (team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1)) / (1 + a.profile.risk)
+      : value
+    if (rank > score) {
       best = a
-      score = value
+      score = rank
     }
   }
   if (best) return best
@@ -166,7 +185,10 @@ export function recallKill(w, p, c, visibility) {
   if (!site) return
   const distance = dist(p, site)
   const pace = p.body?.pace ?? 2.6
-  const hours = distance / pace + 1 + returnSteps(site, c) / (pace * 0.8)
+  const cutting = w.access?.people
+    ? Math.ceil(Math.min(site.remaining, carryingLimit(p)) / (2 + 2 * p.genes.dexterity))
+    : 1
+  const hours = distance / pace + cutting + returnSteps(site, c) / (pace * 0.8)
   if (site.expires <= w.time + hours) {
     p.killSite = null
     return

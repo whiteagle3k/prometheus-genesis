@@ -180,14 +180,14 @@ export function expenditure(w, p, distance, winter) {
   const growth = age < 3 ? 0.48 + 0.1 * age : age < 16 ? 0.78 + (0.22 * (age - 3)) / 13 : 1
   const base =
     w.calibration?.meals && age >= 18
-      ? adultReference(p, w.calibration) * (p.body?.demand ?? 1) * winter
+      ? adultReference(p, w.calibration, w.access?.people) * (p.body?.demand ?? 1) * winter
       : 2050 * (p.body?.demand ?? 1) * growth * (p.sex ? 0.96 : 1.04) * winter
   const pregnancy = p.due ? 450 * clamp(1 - (p.due - w.time) / (0.75 * yearHours(w))) : 0
   const walk =
     age < 3
       ? 0
       : distance *
-        (14 + (w.region ? 36 * w.region.km * (1-1/w.region.strip) : 0)) *
+        (w.access?.people ? 30*w.region.km : 14 + (w.region ? 36 * w.region.km * (1-1/w.region.strip) : 0)) *
         ((p.body?.mass ?? 60) / 60) *
         (w.fieldwork?.logistics && p.cargo === 'meat'
           ? 1 + (1.6 * p.load) / (p.body?.mass ?? 60)

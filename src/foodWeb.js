@@ -82,6 +82,7 @@ export function seekBrowse(w,a,local){
     }
   }
   if(best&&!(a.flee>w.time)){
+    if (w.links?.mode === 'winterPaths') return { x: best.x, z: best.z }
     a.dest={x:best.x,z:best.z}
     a.home={...a.dest}
     w.region.browseTrips++

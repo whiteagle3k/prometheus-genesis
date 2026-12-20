@@ -71,7 +71,7 @@ export function rangeMove(w, a, hungry) {
       if (b.dead || b.kind >= 6 || b.kind === 3 || b.evade > w.time) continue
       const d = dist(a, b)
       if(w.links?.wolves && b.kind===2)continue
-      if (d > 45 || (!ranging && dist(r.center, b) > reach)) continue
+      if (d > (w.access?.packs ? 18 : 45) || (!ranging && dist(r.center, b) > reach)) continue
       const score = (w.links?.wolves ? Math.min(35,edibleKg(w,b)) : b.kind === 2 ? 0.25 : 1) / (d + 6)
       if (score <= best) continue
       const value = score * (1 - rivalScent(w, a.pack, b) * a.condition)
