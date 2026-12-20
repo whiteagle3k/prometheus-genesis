@@ -12,7 +12,7 @@ Open [Fate.html](Fate.html) alongside Genesis.html to play a local Challenge wit
 
 <img src="docs/earned.jpg" alt="Kai earns a crystal on a successful hunt" width="270"> <img src="docs/danger.jpg" alt="The clock stops after a boar injures Kai" width="270">
 
-[Who hunts?](docs/work.md) See how strength, prior training and infant care influence work across 18 islands. The numbers are model outcomes. No census from 75,000 years ago tells us these shares.
+[Who hunts?](docs/work.md) · [Archaeology and field studies](docs/hunting-research.md). See how strength, prior training and infant care influence work across 18 islands. The numbers are model outcomes. No census from 75,000 years ago tells us these shares.
 
 The game starts with ten crystals and holds up to twenty. Tap **◆** for the goals and balance. **Earn crystals** shows when each completed goal becomes available again. Select one of the six most recent rewards to follow the person from one hour before they earned it. Each row pays at most once per period across all favourites. Only the space left in the pouch is filled. A new period opens another opportunity. Waiting alone earns nothing.
 

@@ -8,7 +8,16 @@
       "fish": 39069,
       "success": 902,
       "ungulate": 685,
-      "boar": 180
+      "boar": 180,
+      "huntHours": {
+        "Red deer": 1472,
+        "Wild boar": 1601,
+        "Mountain hare": 1856,
+        "European bison": 17563,
+        "Alpine ibex": 561,
+        "Moose": 3979,
+        "Straight-tusked elephant": 12149
+      }
     },
     "women": {
       "hours": 1469115,
@@ -17,7 +26,16 @@
       "fish": 14116,
       "success": 128,
       "ungulate": 76,
-      "boar": 8
+      "boar": 8,
+      "huntHours": {
+        "Red deer": 272,
+        "Wild boar": 153,
+        "Mountain hare": 594,
+        "European bison": 1499,
+        "Alpine ibex": 115,
+        "Moose": 427,
+        "Straight-tusked elephant": 322
+      }
     },
     "mothersUnderThree": {
       "hours": 569471,
@@ -26,7 +44,16 @@
       "fish": 3207,
       "success": 0,
       "ungulate": 0,
-      "boar": 0
+      "boar": 0,
+      "huntHours": {
+        "Red deer": 0,
+        "Wild boar": 0,
+        "Mountain hare": 0,
+        "European bison": 0,
+        "Alpine ibex": 0,
+        "Moose": 0,
+        "Straight-tusked elephant": 0
+      }
     },
     "pregnant": {
       "hours": 275629,
@@ -35,7 +62,16 @@
       "fish": 2011,
       "success": 1,
       "ungulate": 1,
-      "boar": 0
+      "boar": 0,
+      "huntHours": {
+        "Red deer": 0,
+        "Wild boar": 1,
+        "Mountain hare": 18,
+        "European bison": 33,
+        "Alpine ibex": 3,
+        "Moose": 14,
+        "Straight-tusked elephant": 16
+      }
     }
   },
   "rows": [
@@ -51,7 +87,16 @@
         "fish": 4463,
         "success": 160,
         "ungulate": 127,
-        "boar": 59
+        "boar": 59,
+        "huntHours": {
+          "Red deer": 131,
+          "Wild boar": 475,
+          "Mountain hare": 255,
+          "European bison": 2895,
+          "Alpine ibex": 106,
+          "Moose": 492,
+          "Straight-tusked elephant": 121
+        }
       },
       "women": {
         "hours": 163264,
@@ -60,7 +105,16 @@
         "fish": 1632,
         "success": 14,
         "ungulate": 6,
-        "boar": 1
+        "boar": 1,
+        "huntHours": {
+          "Red deer": 19,
+          "Wild boar": 20,
+          "Mountain hare": 83,
+          "European bison": 68,
+          "Alpine ibex": 44,
+          "Moose": 17,
+          "Straight-tusked elephant": 0
+        }
       },
       "mothersUnderThree": {
         "hours": 58088,
@@ -69,7 +123,16 @@
         "fish": 309,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 23944,
@@ -78,7 +141,16 @@
         "fish": 288,
         "success": 1,
         "ungulate": 1,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 2,
+          "European bison": 0,
+          "Alpine ibex": 3,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       }
     },
     {
@@ -93,7 +165,16 @@
         "fish": 4940,
         "success": 109,
         "ungulate": 78,
-        "boar": 27
+        "boar": 27,
+        "huntHours": {
+          "Red deer": 170,
+          "Wild boar": 283,
+          "Mountain hare": 283,
+          "European bison": 1131,
+          "Alpine ibex": 0,
+          "Moose": 525,
+          "Straight-tusked elephant": 168
+        }
       },
       "women": {
         "hours": 163297,
@@ -102,7 +183,16 @@
         "fish": 1296,
         "success": 10,
         "ungulate": 4,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 49,
+          "Wild boar": 23,
+          "Mountain hare": 62,
+          "European bison": 30,
+          "Alpine ibex": 0,
+          "Moose": 32,
+          "Straight-tusked elephant": 288
+        }
       },
       "mothersUnderThree": {
         "hours": 68704,
@@ -111,7 +201,16 @@
         "fish": 271,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 34481,
@@ -120,7 +219,16 @@
         "fish": 198,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 4,
+          "European bison": 4,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 12
+        }
       }
     },
     {
@@ -135,7 +243,16 @@
         "fish": 4385,
         "success": 111,
         "ungulate": 90,
-        "boar": 24
+        "boar": 24,
+        "huntHours": {
+          "Red deer": 204,
+          "Wild boar": 238,
+          "Mountain hare": 111,
+          "European bison": 397,
+          "Alpine ibex": 75,
+          "Moose": 608,
+          "Straight-tusked elephant": 1220
+        }
       },
       "women": {
         "hours": 166576,
@@ -144,7 +261,16 @@
         "fish": 1515,
         "success": 16,
         "ungulate": 15,
-        "boar": 3
+        "boar": 3,
+        "huntHours": {
+          "Red deer": 28,
+          "Wild boar": 33,
+          "Mountain hare": 33,
+          "European bison": 12,
+          "Alpine ibex": 18,
+          "Moose": 94,
+          "Straight-tusked elephant": 3
+        }
       },
       "mothersUnderThree": {
         "hours": 67056,
@@ -153,7 +279,16 @@
         "fish": 329,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 32848,
@@ -162,7 +297,16 @@
         "fish": 235,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 1,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       }
     },
     {
@@ -177,7 +321,16 @@
         "fish": 3972,
         "success": 70,
         "ungulate": 46,
-        "boar": 5
+        "boar": 5,
+        "huntHours": {
+          "Red deer": 174,
+          "Wild boar": 28,
+          "Mountain hare": 193,
+          "European bison": 2762,
+          "Alpine ibex": 2,
+          "Moose": 306,
+          "Straight-tusked elephant": 3023
+        }
       },
       "women": {
         "hours": 161864,
@@ -186,7 +339,16 @@
         "fish": 1317,
         "success": 6,
         "ungulate": 4,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 16,
+          "Wild boar": 3,
+          "Mountain hare": 30,
+          "European bison": 135,
+          "Alpine ibex": 0,
+          "Moose": 5,
+          "Straight-tusked elephant": 5
+        }
       },
       "mothersUnderThree": {
         "hours": 67176,
@@ -195,7 +357,16 @@
         "fish": 409,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 33864,
@@ -204,7 +375,16 @@
         "fish": 194,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 1,
+          "Mountain hare": 0,
+          "European bison": 11,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       }
     },
     {
@@ -219,7 +399,16 @@
         "fish": 4167,
         "success": 91,
         "ungulate": 72,
-        "boar": 20
+        "boar": 20,
+        "huntHours": {
+          "Red deer": 193,
+          "Wild boar": 148,
+          "Mountain hare": 216,
+          "European bison": 1934,
+          "Alpine ibex": 72,
+          "Moose": 553,
+          "Straight-tusked elephant": 2679
+        }
       },
       "women": {
         "hours": 165372,
@@ -228,7 +417,16 @@
         "fish": 2085,
         "success": 5,
         "ungulate": 5,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 22,
+          "Wild boar": 34,
+          "Mountain hare": 38,
+          "European bison": 323,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 1
+        }
       },
       "mothersUnderThree": {
         "hours": 63336,
@@ -237,7 +435,16 @@
         "fish": 750,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 33228,
@@ -246,7 +453,16 @@
         "fish": 344,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       }
     },
     {
@@ -261,7 +477,16 @@
         "fish": 3903,
         "success": 64,
         "ungulate": 52,
-        "boar": 8
+        "boar": 8,
+        "huntHours": {
+          "Red deer": 122,
+          "Wild boar": 54,
+          "Mountain hare": 92,
+          "European bison": 1560,
+          "Alpine ibex": 102,
+          "Moose": 380,
+          "Straight-tusked elephant": 778
+        }
       },
       "women": {
         "hours": 161000,
@@ -270,7 +495,16 @@
         "fish": 1919,
         "success": 27,
         "ungulate": 20,
-        "boar": 2
+        "boar": 2,
+        "huntHours": {
+          "Red deer": 68,
+          "Wild boar": 15,
+          "Mountain hare": 47,
+          "European bison": 494,
+          "Alpine ibex": 44,
+          "Moose": 46,
+          "Straight-tusked elephant": 5
+        }
       },
       "mothersUnderThree": {
         "hours": 64664,
@@ -279,7 +513,16 @@
         "fish": 236,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 33360,
@@ -288,7 +531,16 @@
         "fish": 202,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 9,
+          "Alpine ibex": 0,
+          "Moose": 7,
+          "Straight-tusked elephant": 0
+        }
       }
     },
     {
@@ -303,7 +555,16 @@
         "fish": 4671,
         "success": 103,
         "ungulate": 79,
-        "boar": 25
+        "boar": 25,
+        "huntHours": {
+          "Red deer": 138,
+          "Wild boar": 250,
+          "Mountain hare": 264,
+          "European bison": 2053,
+          "Alpine ibex": 33,
+          "Moose": 445,
+          "Straight-tusked elephant": 3281
+        }
       },
       "women": {
         "hours": 158710,
@@ -312,7 +573,16 @@
         "fish": 1479,
         "success": 15,
         "ungulate": 6,
-        "boar": 1
+        "boar": 1,
+        "huntHours": {
+          "Red deer": 18,
+          "Wild boar": 16,
+          "Mountain hare": 102,
+          "European bison": 88,
+          "Alpine ibex": 6,
+          "Moose": 20,
+          "Straight-tusked elephant": 20
+        }
       },
       "mothersUnderThree": {
         "hours": 59335,
@@ -321,7 +591,16 @@
         "fish": 329,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 25808,
@@ -330,7 +609,16 @@
         "fish": 130,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 6,
+          "European bison": 4,
+          "Alpine ibex": 0,
+          "Moose": 2,
+          "Straight-tusked elephant": 4
+        }
       }
     },
     {
@@ -345,7 +633,16 @@
         "fish": 4477,
         "success": 99,
         "ungulate": 76,
-        "boar": 6
+        "boar": 6,
+        "huntHours": {
+          "Red deer": 166,
+          "Wild boar": 70,
+          "Mountain hare": 257,
+          "European bison": 2831,
+          "Alpine ibex": 81,
+          "Moose": 374,
+          "Straight-tusked elephant": 867
+        }
       },
       "women": {
         "hours": 170496,
@@ -354,7 +651,16 @@
         "fish": 1706,
         "success": 26,
         "ungulate": 11,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 36,
+          "Wild boar": 2,
+          "Mountain hare": 135,
+          "European bison": 321,
+          "Alpine ibex": 2,
+          "Moose": 152,
+          "Straight-tusked elephant": 0
+        }
       },
       "mothersUnderThree": {
         "hours": 56072,
@@ -363,7 +669,16 @@
         "fish": 289,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 28432,
@@ -372,7 +687,16 @@
         "fish": 257,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 4,
+          "European bison": 5,
+          "Alpine ibex": 0,
+          "Moose": 5,
+          "Straight-tusked elephant": 0
+        }
       }
     },
     {
@@ -387,7 +711,16 @@
         "fish": 4091,
         "success": 95,
         "ungulate": 65,
-        "boar": 6
+        "boar": 6,
+        "huntHours": {
+          "Red deer": 174,
+          "Wild boar": 55,
+          "Mountain hare": 185,
+          "European bison": 2000,
+          "Alpine ibex": 90,
+          "Moose": 296,
+          "Straight-tusked elephant": 12
+        }
       },
       "women": {
         "hours": 158536,
@@ -396,7 +729,16 @@
         "fish": 1167,
         "success": 9,
         "ungulate": 5,
-        "boar": 1
+        "boar": 1,
+        "huntHours": {
+          "Red deer": 16,
+          "Wild boar": 7,
+          "Mountain hare": 64,
+          "European bison": 28,
+          "Alpine ibex": 1,
+          "Moose": 61,
+          "Straight-tusked elephant": 0
+        }
       },
       "mothersUnderThree": {
         "hours": 65040,
@@ -405,7 +747,16 @@
         "fish": 285,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 0,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       },
       "pregnant": {
         "hours": 29664,
@@ -414,7 +765,16 @@
         "fish": 163,
         "success": 0,
         "ungulate": 0,
-        "boar": 0
+        "boar": 0,
+        "huntHours": {
+          "Red deer": 0,
+          "Wild boar": 0,
+          "Mountain hare": 1,
+          "European bison": 0,
+          "Alpine ibex": 0,
+          "Moose": 0,
+          "Straight-tusked elephant": 0
+        }
       }
     }
   ]

@@ -1,10 +1,12 @@
 # Who hunts on the island?
 
+[Read the field studies and archaeological evidence](hunting-research.md)
+
 ## Current game
 
 The first story uses island 6648. Meiron and Yaram pursue a boar. The game follows Yaram as he carries seven portions home. This example was selected to show an uninterrupted hunt and delivery. It is separate from the islands used for measurement. The simulation makes the decisions at run time.
 
-We compared five years on the same nine islands before and after the change. We then checked the revised model on nine more islands without adjusting it. Each column gives a share among adults aged 18 or older. One hour means one person's current activity. Time spent tracking, waiting or returning can differ from the number of people involved in successful hunts.
+We compared five years on the same nine islands before and after the change. We then checked the revised model on nine more islands without adjusting it. Each column gives a share among adults aged 18 or older. One hour means one person's current activity. Time spent tracking or waiting can differ from the number of people involved in successful hunts.
 
 | Measure | [Original](work.json) | [Revised](work-specialized.json) | [Nine new islands](work-holdout.json) |
 | --- | ---: | ---: | ---: |
@@ -14,6 +16,40 @@ We compared five years on the same nine islands before and after the change. We 
 | Women's share of plant gathering hours | 49.1% | 65.8% | 67.7% |
 
 In the nine new worlds men logged 39,181 hunting hours and women logged 3,382. Among participants in successful ungulate hunts we counted 685 male and 76 female appearances. Mothers with a living child younger than three logged zero hours hunting in those worlds and three hours in the revised first nine. Across the first nine worlds, total participations in successful ungulate hunts fell from 1,579 to 863. Specialization has consequences for food acquisition. Its longer-term ecological and demographic effects remain untested.
+
+### Hunting time by prey
+
+Each cell gives men's share of adult hunting hours. The last two columns show the underlying counts on the nine new islands. These hours include travel toward the target and waiting for partners. Carrying and butchering are separate. A person can spend many hours trying to assemble the five people needed to attack an elephant. Each hour counts regardless of the outcome.
+
+| Prey | Original | Revised | Nine new islands | Men's hours | Women's hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mountain hare | 53.9% | 75.1% | 75.8% | 1,856 | 594 |
+| Alpine ibex | 59.5% | 86.9% | 83.0% | 561 | 115 |
+| Red deer | 47.8% | 81.9% | 84.4% | 1,472 | 272 |
+| Wild boar | 49.4% | 88.3% | 91.3% | 1,601 | 153 |
+| Moose | 48.9% | 88.9% | 90.3% | 3,979 | 427 |
+| European bison | 50.6% | 88.0% | 92.1% | 17,563 | 1,499 |
+| Straight-tusked elephant | 56.5% | 93.2% | 97.4% | 12,149 | 322 |
+
+The observer reads the highest-scoring option recorded when each person chooses to hunt. This retains the prey after the animal dies. For each island and each demographic group, the sum of the seven prey counts must equal all hunting hours. The two largest targets account for 31,533 of 42,563 hours on the new islands. The overall share therefore depends heavily on those two species.
+
+### Which assumptions drive the result?
+
+[Counts by seed and scenario](work-sensitivity.csv) · [Research notes](hunting-research.md)
+
+We repeated the same five years with four variants on all 18 islands. The first nine and the nine holdouts appear in the CSV as paired and holdout. Each row below pools the 18 islands. The earlier original rules are available for the first nine only and are excluded here. The ungulate category covers deer, boar, moose, ibex and bison.
+
+| Variant | All adult hours hunting ungulates | Men's share of those hours | Men's share of successful participations for those species |
+| --- | ---: | ---: | ---: |
+| Revised game | 61,385 | 89.3% | 87.6% |
+| Without the extra spear force adjustment | 66,888 | 73.0% | 69.4% |
+| Without founders' skill specialization | 64,673 | 84.2% | 79.6% |
+| Without extra pregnancy and infant care weights | 69,021 | 80.4% | 79.8% |
+| Without all three, keeping the prey risk rule | 62,571 | 55.7% | 55.6% |
+
+Removing the additional spear adjustment produced the largest shift among the three individual changes. Men's share of time hunting ungulates declined on all 18 islands. Body size and individual strength still affected the decision. Removing the additional care weights also reduced that share on all 18 islands. Removing the initial experience gap reduced it on 14. These effects interact. Each change can alter the prey left for others, later opportunities to practise and the number of people available to join a party. The differences cannot be added together.
+
+To repeat these controls, make separate copies of the revised engine. In [subsistence.js](../src/subsistence.js), let `thrust` return `power` directly for `no_extra_force`, make `experience` a no-op for `no_initial_specialization`, or let `careLoad` return zero for `no_care_weight`. Apply all three changes for `risk_only`. Leave `huntWeight` intact. Run the two revised commands below for each variant. Keep the two sets separate until summing counts. The game itself retains the revised rules.
 
 ### What changed
 
@@ -41,7 +77,7 @@ We ran nine closed islands for five model years each, using the Fate setup with 
 | Women with a living child under three | 547,874 | 9.46 | 87.04 | 116 |
 | Other women | 936,257 | 21.88 | 68.75 | 647 |
 
-Women account for 25,665 of 54,290 adult hunting hours (47.3%) and 112,052 of 227,997 gathering hours (49.1%). Their hunting share ranges from 38.5% to 57.8% across islands. The ungulate column covers boar, deer, bison, moose and ibex. The records count participations, including repeat appearances by the same person. They cannot tell us how many hours were spent attacking each species.
+Women account for 25,665 of 54,290 adult hunting hours (47.3%) and 112,052 of 227,997 gathering hours (49.1%). Their hunting share ranges from 38.5% to 57.8% across islands. The ungulate column covers boar, deer, bison, moose and ibex. The records count participations, including repeat appearances by the same person. The hourly records above include preparation and pursuit. They cannot isolate time spent striking an animal.
 
 All founders start with a common distribution of spear skill at a given age. The choice considers available prey, camp needs, strength, skill, caution, mood and competing tasks. Estimated strength partly reflects body size. An infant usually stays with its mother and consumes some of her food and water budget. Pregnancy and infant exposure do not directly penalize a dangerous hunt in this ruleset. Helpers cannot routinely take a shift while a parent goes out. The model also lacks learned roles within families. A lower hunting rate among mothers could partly reflect when children are born relative to the depletion of prey. The comparison cannot isolate the effect of childcare.
 
