@@ -140,6 +140,8 @@ Resources|Ресурсы|资源|자원
 Duration|Длительность|时长|기간
 Seed|Зерно|种子|시드
 Founding camps|Число стоянок|初始营地|초기 야영지
+Compare field studies and island diets|Сопоставить полевые данные и рацион островитян|比较实地研究与岛民饮食|현장 연구와 섬 식단 비교
+Foragers · Field data|Собиратели · Полевые данные|采集者 · 实地数据|채집인 · 현장 자료
 Food and wolf packs|Еда и волчьи стаи|食物与狼群|먹거리와 늑대 무리
 Explore 5,000 years of island life|5 000 лет жизни острова|探索岛上的五千年|섬의 5천 년 살펴보기
 Track calories, camp diets and wolf territories|Учитывать килокалории, рационы стоянок и территории стай|追踪热量、营地饮食和狼群领地|열량, 야영지 식단 및 늑대 무리 영역 추적

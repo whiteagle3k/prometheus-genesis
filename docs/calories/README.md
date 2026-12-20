@@ -1,5 +1,7 @@
 # The last hearth
 
+This record preserves the earlier **Foragers · Calories** model. See [field calibration and new comparisons](../field-data/README.md) for the next experiment.
+
 [Watch the hunt](../../Calories.html) · [Explore the census](index.html) · [Read the summary](summary.json)
 
 ## What happened on island 731?

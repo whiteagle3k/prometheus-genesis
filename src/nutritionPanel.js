@@ -2,6 +2,7 @@ import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { gridFor, bounds } from './island.js'
 import { layoutFor } from './earth.js'
+import { fieldMeatKcal, wolfMean, berryLoad, nutLoad } from './calibration.js'
 import { totalKcal } from './nutrition.js'
 import { scentLife } from './territory.js'
 
@@ -171,6 +172,32 @@ export function foodPanel(w, ui) {
         'Select a camp for its diet. The focus reflects recent returns relative to each task’s benchmark.',
       ),
     ) +
-    territories(w, ui)
+    territories(w, ui) +
+    fieldPanel(w, ui)
+  )
+}
+
+function fieldPanel(w, { sub, para }) {
+  const f = w.calibration
+  if (!f?.packs || !f.meals) return ''
+  const hours = f.adultHours[0] + f.adultHours[1]
+  const kg = Object.values(w.packs.meat).reduce((sum, r) => sum + r.wolf, 0)
+  return (
+    '<div class="fieldReadings">' +
+    sub(tr('Foragers · Field data')) +
+    para(tr('Cumulative island observations. Model years have 48 days.')) +
+    row(
+      tr('Daily energy per adult'),
+      hours ? kcal((24 * (f.adultEnergy[0] + f.adultEnergy[1])) / hours) : '—',
+    ) +
+    row(tr('Daily intake per wolf'), f.wolfHours ? ((24 * kg) / f.wolfHours).toFixed(2) + ' kg' : '—') +
+    row(tr('Reference wolf per day'), kcal(wolfMean)) +
+    row(tr('Energy per kg of prey'), kcal(fieldMeatKcal)) +
+    (f.forest
+      ? row(tr('Oak crop years'), f.oakYears + ' / ' + f.years) +
+        row(tr('New bilberry stock'), number(f.grown[0] * berryLoad) + ' kg') +
+        row(tr('New acorn stock'), number(f.grown[1] * nutLoad) + ' kg')
+      : para(tr('Forest yield data only apply in temperate regions.'))) +
+    '</div>'
   )
 }

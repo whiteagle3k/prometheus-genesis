@@ -260,6 +260,7 @@ export function builder(start, undo, lab, race) {
       opts(
         [
           ['forager', tr('Foragers · Demography')],
+          ['calibrated', tr('Foragers · Field data')],
           ['calories', tr('Foragers · Calories')],
           ['wildlife', tr('Foragers · Food web')],
           ['packs', tr('Foragers · Wolf packs')],
@@ -276,6 +277,7 @@ export function builder(start, undo, lab, race) {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
         ),
+        calibrated: tr('Uses measured adult energy costs and prey mass. Temperate islands also model forest yields and local prey density.'),
         calories: tr('Track calories, local diets and wolf territories. Includes seasonal deer, inventions and learned food preferences.'),
         wildlife: tr('Experimental. Follow seasonal deer migrations and wolf chases. Track what reaches camp. Includes inventions.'),
         packs: tr(
@@ -293,7 +295,7 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
-      (['forager', 'combined', 'packs', 'wildlife', 'calories'].includes(rules)
+      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(rules)
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
@@ -450,7 +452,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'calories', true)
+      start(randomSetup(id), id, 'calibrated', true)
       el.close()
       return
     }
@@ -543,7 +545,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = first || w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
+      rules = first || w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'

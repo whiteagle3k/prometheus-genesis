@@ -68,6 +68,7 @@ function validate(data) {
       seed,
       innovation,
       nutrition: data.nutrition !== false,
+      ...(data.nutrition === false ? {} : { calibration: 'combined' }),
       camps: camps.map(({ kind, size }) => ({ kind, size })),
     },
   }

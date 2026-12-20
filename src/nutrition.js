@@ -1,3 +1,4 @@
+import { berryEnergy, nutEnergy, fieldMeatKcal, adultReference, watchDemand } from './calibration.js'
 import { clamp } from './island.js'
 import { DAY, YEAR } from './species.js'
 
@@ -7,13 +8,21 @@ export const dayFood = 2400
 export const hungerKcal = dayFood / 50
 export const meatKcal = 2200
 const plants = [1150, 1080, 800, 2300, 1420, 3900, 1440, 1260, 3100, 1300, 2120, 1320, 2100, 3300, 4200]
-export const plantKcal = (kind) => plants[kind] ?? 850
+export const plantKcal = (kind, diet) => {
+  if (diet?.forest && kind === 11) return berryEnergy
+  if (diet?.forest && kind === 8) return nutEnergy
+  return plants[kind] ?? 850
+}
+export const gameKcal = (w) => (w.calibration?.packs ? fieldMeatKcal : meatKcal)
 export const totalKcal = (a) => a[0] + a[1] + a[2]
 const empty = () => [0, 0, 0]
 const source = { fruit: 0, meat: 1, fish: 2, marine: 2 }
 const activity = { forage: 0, hunt: 1, butcher: 1, fish: 2 }
 export function pantry(parent) {
   return {
+    ...(parent?.forest ? { forest: true } : {}),
+    ...(parent?.kg ? { kg: true } : {}),
+    ...(parent?.learnedRates ? { learnedRates: true } : {}),
     // Optional sensitivity study. Affects net plant yield on arrival only.
     ...(parent?.plantYield == null ? {} : { plantYield: parent.plantYield }),
     stock: empty(),
@@ -33,6 +42,9 @@ export function startNutrition(w) {
   w.nutrition = { initial: 0 }
   for (const c of w.tribes) {
     c.diet = pantry()
+    if (w.calibration?.forest) c.diet.forest = true
+    if (w.calibration?.packs) c.diet.kg = true
+    if (w.calibration?.meals && w.calibration.profile !== 'pilot') c.diet.learnedRates = true
     c.diet.stock[0] = Math.round(c.food * dayFood)
     w.nutrition.initial += c.diet.stock[0]
   }
@@ -85,7 +97,8 @@ export function deliver(c, p) {
   } else {
     const i = source[p.cargo]
     const food = empty()
-    food[i] = p.load * (i === 0 ? plantKcal(p.plant) : i === 1 ? meatKcal : 1550)
+    food[i] =
+      p.load * (i === 0 ? plantKcal(p.plant, d) : i === 1 ? (d.kg ? fieldMeatKcal : meatKcal) : 1550)
     if (i === 0 && d.plantYield != null) food[i] = Math.round(food[i] * d.plantYield)
     const kept = deposit(c, food, true)
     d.delivered[i] += kept[i]
@@ -123,7 +136,10 @@ export function eat(c, p, onTrail = false) {
 export function expenditure(w, p, distance, winter) {
   const age = (w.time - p.born) / YEAR
   const growth = age < 3 ? 0.48 + 0.1 * age : age < 16 ? 0.78 + (0.22 * (age - 3)) / 13 : 1
-  const base = 2050 * (p.body?.demand ?? 1) * growth * (p.sex ? 0.96 : 1.04) * winter
+  const base =
+    w.calibration?.meals && age >= 18
+      ? adultReference(p, w.calibration) * (p.body?.demand ?? 1) * winter
+      : 2050 * (p.body?.demand ?? 1) * growth * (p.sex ? 0.96 : 1.04) * winter
   const pregnancy = p.due ? 450 * clamp(1 - (p.due - w.time) / (0.75 * YEAR)) : 0
   const walk =
     age < 3
@@ -140,6 +156,7 @@ export function spend(w, c, p, distance, winter) {
   c.diet.expense += cost
   p.lastKcal = cost
   const i = p.action === 'home' ? source[p.cargo] : activity[p.action]
+  if (w.calibration) watchDemand(w.calibration, p, (w.time - p.born) / YEAR, cost, i)
   if (i !== undefined) c.diet.hours[i]++
   return cost / hungerKcal
 }
@@ -147,7 +164,7 @@ export function learnDiet(c) {
   const d = c.diet
   // Compare each task with a reference return for that task. A rare but
   // productive fishing ground can matter even when plants supply most energy.
-  const reference = [600, 400, 300]
+  const reference = d.learnedRates ? [605, 577, 180] : [600, 400, 300]
   const rates = d.returns.map((v, i) => (v / reference[i] + 24) / (d.hours[i] + 24))
   const mean = totalKcal(rates) / 3
   let best = 0

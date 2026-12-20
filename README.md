@@ -1,5 +1,7 @@
 # Genesis
 
+[Follow the field model in 3D](Fieldwork.html) · [Where did the meat go?](docs/field-data/index.html) · [Field studies, calibration and replication](docs/field-data/README.md)
+
 [Follow the wolf hunt in 3D](Calories.html) · [The last hearth — 5,000 years](docs/calories/index.html) · [Calorie model, controls and data](docs/calories/README.md)
 
 [Follow a deer herd in 3D](Wildlife.html) · [Where did the wolves go?](docs/food-web.html) · [Food web methods](docs/food-web.md)
@@ -11,6 +13,10 @@
 Who will bring home the most food by dusk? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
 
 ![Picking a player in the opening match](docs/race.jpg)
+
+## From forest to hearth
+
+Open **Fieldwork.html** to follow a pack chasing a deer on the sixth day. Open **Food & packs** and scroll below the territory map for cumulative expenditure, intake and forest production. Quick start, Random and new manual worlds use **Foragers · Field data**. This version draws on modern field studies. The [interactive notebook](docs/field-data/index.html) compares the model with observations, earlier runs and islands without humans. The reference series spans nine seeds to year 200 and seed 731 to year 500. The model still loses its human populations.
 
 ## Where did the food go?
 
@@ -108,7 +114,7 @@ The viewer can switch between English, Russian, Simplified Chinese and Korean wi
 
 ## Observe change over generations
 
-Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Foragers · Calories**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
+Press **E** or open **Population → Evolution**. **Quick start**, the manual wizard on a fresh install and **Random** use **Foragers · Field data**. The Watch, Fate, Race, Ideas and earlier research examples retain their original rules. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
 
 - **Foragers · Wolf packs** adds joint hunts, dispersal and competition at carcasses. Open **Ecosystem → Resources** to see who took the meat. [Compare nine paired islands](docs/competition.html) or [read the study notes and limitations](docs/wolves.md).
 - **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
@@ -135,7 +141,7 @@ In **World snapshots** you can repeat a custom setup with the same seed or draw 
 2. **Latitude** selects an illustrative tropical, temperate or subarctic seasonal cycle. Each controls rainfall, water demand, plant growth, spoilage, cold exposure and winter food demand. These are presets, with approximate latitude labels. Day length and the species roster remain fixed. A tropical scenario with northern animals is an ecological experiment.
 3. **Resource abundance** scales plant patch and deadwood counts, initial wildlife and fish stocks and the rate at which drinking water refills. Stocks remain finite and subject to capacity limits. Starting camp provisions still scale with residents.
 4. **Camps** allows one to six starting groups of 4–30 people each. Type a hometown in **Camp name** or leave the field blank for the suggested name. Select the numbered button to position the camp. Choose Homo sapiens, Neanderthals or Denisovans independently. The default experiment uses three Homo sapiens and three Neanderthal camps of 12 people each. Animal resources and residents can differ across configurations because setup also uses the seeded random stream.
-5. **Launch** sets the seed, play mode and rules. Pick Foragers · Calories with seed 731 for the new long experiment. Standard island reproduces the older baseline. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
+5. **Launch** sets the seed, play mode and rules. Pick Foragers · Field data with seed 731 for the 500-year experiment or Foragers · Calories for the earlier 5,000-year run. Standard island reproduces the older baseline. For a paired comparison pick Matched weather and run Control and Field trial with the same seed, starting camps and landscape. The [experiment notes](docs/evosim.md) explain the costs and observed results.
 
 ## One island, two ways to decide
 

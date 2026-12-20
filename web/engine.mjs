@@ -15,6 +15,7 @@ function launch(config, rival) {
     demography: true,
     specialize: config.specialize !== false,
     nutrition: config.nutrition === true,
+    calibration: config.calibration === 'combined' && 'combined',
     trace: true,
     innovation,
     audit: true,

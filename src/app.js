@@ -75,17 +75,18 @@ const newWorld = (seed, kind, setup = null) =>
       setup,
       field: kind === 'trial',
       trace: true,
-      nutrition: kind === 'calories',
-      foodWeb: ['wildlife', 'calories'].includes(kind) && 'seasonal',
+      calibration: kind === 'calibrated' && 'combined',
+      nutrition: kind === 'calories' || kind === 'calibrated',
+      foodWeb: ['wildlife', 'calories', 'calibrated'].includes(kind) && 'seasonal',
       packs: kind === 'packs',
-      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories'].includes(kind),
-      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories'].includes(kind),
-      innovation: ['combined', 'wildlife', 'calories'].includes(kind),
-      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories'].includes(kind),
+      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(kind),
+      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(kind),
+      innovation: ['combined', 'wildlife', 'calories', 'calibrated'].includes(kind),
+      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated'].includes(kind),
     }),
   )
 const experiment = (world) =>
-  world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
+  world.calibration ? tr('Foragers · Field data') : world.nutrition ? tr('Foragers · Calories') : world.foodWeb ? tr('Foragers · Food web') : world.packs
     ? tr('Foragers · Wolf packs')
     : world.innovation
       ? tr('Foragers + inventions')
@@ -1327,10 +1328,11 @@ const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
+const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname === '/view/demo')
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
-const storageName = calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const storageName = fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = fieldLaunch ? 'genesis-fieldwork-v1-' : calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -2524,9 +2526,9 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
-if ((wildlifeLaunch || calorieLaunch) && !previous) {
-  timeline = newWorld(731, calorieLaunch ? 'calories' : 'wildlife')
-  while (timeline.latest.time < (calorieLaunch ? 201 : 56)) timeline.advance()
+if ((wildlifeLaunch || calorieLaunch || fieldLaunch) && !previous) {
+  timeline = newWorld(731, fieldLaunch ? 'calibrated' : calorieLaunch ? 'calories' : 'wildlife')
+  while (timeline.latest.time < (fieldLaunch ? 133 : calorieLaunch ? 201 : 56)) timeline.advance()
   w = timeline.current
   syncScene()
   v.before(w)
@@ -2550,7 +2552,7 @@ if (previous) {
 }
 controls()
 update(true)
-if (calorieLaunch) {
+if (calorieLaunch || fieldLaunch) {
   if (!previous) watchWild('wolf')
 } else if (wildlifeLaunch) {
   if (!previous) watchWild('deer')

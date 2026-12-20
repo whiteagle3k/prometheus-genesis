@@ -1,6 +1,7 @@
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { DAY, YEAR, breedingYear, month, species } from './species.js'
 
+import { fieldMeatKcal, wolfMean } from './calibration.js'
 import { meatKcal } from './nutrition.js'
 import { rangeMove, rememberKill, wolfHours, wolfDailyKcal } from './territory.js'
 import { edible, yieldOf, quarry } from './foodWeb.js'
@@ -59,7 +60,7 @@ export function balance(w, source) {
 }
 
 // Use the same portions as the carcass ledger. Local prey count fully,
-// distant prey receive less weight. These are scenario units, not kilograms.
+// distant prey receive less weight. Field profiles express this stock in kg.
 export function preyStock(center, animals, w = {}) {
   let total = 0
   for (const a of animals) {
@@ -187,7 +188,9 @@ export function breedPacks(w, wolves) {
     const expected =
       wolves.reduce((n, a) => n + (a.pregnancy?.count || 0), 0) + reserved.size * species[WOLF].minYoung
     const pressure = clamp((wolves.length + expected) / species[WOLF].capacity)
-    const portionsPerDay = w.nutrition ? wolfDailyKcal / meatKcal : 1
+    const portionsPerDay = w.calibration?.packs
+      ? wolfMean / fieldMeatKcal
+      : w.nutrition ? wolfDailyKcal / meatKcal : 1
     const feed = food / (food + ((group.length * YEAR) / DAY) * portionsPerDay)
     if (rand(w.packs) >= 0.25 * dam.condition * feed * (1 - pressure ** 2)) continue
     reserved.add(sire.uid)

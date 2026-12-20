@@ -1,11 +1,12 @@
+import { edibleKg, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
 import { DAY, YEAR, season } from './species.js'
 import { zoneFor } from './scenarios.js'
 
-// Scenario portions per mature animal. These are shared by all consumers.
-// There is no conversion from compressed game days to real kilograms.
+// Older worlds share abstract portions. Field profiles share edible kilograms.
 const portions = [48, 36, 2, 135, 23, 100, 0, 0, 0, 320]
 export function yieldOf(w, a) {
+  if (w.calibration?.packs) return edibleKg(w, a)
   if (!w.foodWeb) return a.profile.meat * a.body
   const growth = clamp((w.time - a.born) / a.maturity)
   return portions[a.kind] * a.body * (0.12 + 0.88 * growth)
@@ -150,7 +151,7 @@ export function quarry(w, leader, number) {
     if (d >= 13) continue
     const food = Math.min(yieldOf(w, a), 6 * number)
     const risk = a.kind === 5 && number < 2 ? 3 : 1
-    const value = food / ((3 + d) * risk)
+    const value = (food * preyWeight(w, a.kind)) / ((3 + d) * risk)
     if (value > score && clearPath(leader, a)) {
       score = value
       best = a

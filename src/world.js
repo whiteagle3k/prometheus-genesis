@@ -1,3 +1,4 @@
+import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
 import { layoutFor } from './earth.js'
@@ -188,7 +189,8 @@ export function create(
   {
     innovation = false,
     packs = false,
-    nutrition = false,
+    calibration = false,
+    nutrition = !!calibration,
     foodWeb = nutrition ? 'seasonal' : false,
     demography = false,
     census = null,
@@ -320,6 +322,11 @@ export function create(
   for (let i = 0; i < Math.round(1020 * abundance(w)); i++)
     w.groves.push({ ...spot(w), kind: i % 15, amount: 3 + rand(w) * 6 })
   if (!network) for (const c of w.tribes) c.spring = near(c, water, 60)
+  if (calibration) {
+    if (!nutrition || field) throw Error('Field data requires the calorie scenario')
+    w.calibration = fieldData(seed, calibration, setup?.zone)
+    if (w.calibration.forest) cropYear(w)
+  }
   hydrate(w)
   // Research only. A bank is a departure point for a coastal trip.
   if (shoreRate)
@@ -533,7 +540,7 @@ export function foragingChoice(p, c, patches, visibility) {
     const out = dist(p, g)
     if (out >= visibility || !clearPath(p, g)) continue
     const hours = 2 + out / pace + returnSteps(g, c) / (pace * (p.body?.loaded ?? 0.86))
-    const value = Math.min(g.available, load) * (c.diet ? plantKcal(g.kind) : 1) / hours
+    const value = Math.min(g.available, load) * (c.diet ? plantKcal(g.kind, c.diet) : 1) / hours
     if (value > rate) {
       best = g
       rate = value

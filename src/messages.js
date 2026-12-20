@@ -1,5 +1,16 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Foragers · Field data": ["Собиратели · Полевые данные","采集者 · 实地数据","채집인 · 현장 자료"],
+  "Uses measured adult energy costs and prey mass. Temperate islands also model forest yields and local prey density.": ["Учитывает измерения энергозатрат взрослых и массы добычи. В умеренном климате учитывает также урожайность леса и плотность дичи.","采用实测的成人能量消耗和猎物体重。温带岛屿还模拟森林产量和猎物密度。","측정된 성인의 에너지 소비량과 사냥감의 체중을 적용합니다. 온대 지역에서는 산림 수확량과 사냥감 밀도도 반영합니다."],
+  "Cumulative island observations. Model years have 48 days.": ["Наблюдения за всё время. В модельном году 48 дней.","全岛累计观测数据。模拟年有48天。","누적 관측 기록입니다. 모델의 1년은 48일입니다."],
+  "Daily energy per adult": ["Расход взрослого за сутки","成人日均能耗","성인 1인당 일일 소비 열량"],
+  "Daily intake per wolf": ["Добыча на волка в сутки","每只狼日均摄入量","늑대 한 마리당 일일 섭취량"],
+  "Reference wolf per day": ["Суточный ориентир для волка","狼的每日参考能耗","늑대 하루 기준 열량"],
+  "Energy per kg of prey": ["Энергия на кг добычи","每千克猎物热量","사냥감 1kg당 열량"],
+  "Oak crop years": ["Годы с урожаем желудей","橡实丰收年","도토리가 열린 해"],
+  "New bilberry stock": ["Прирост черники","新增越橘","새로 자란 빌베리"],
+  "New acorn stock": ["Прирост желудей","新增橡实","새로 자란 도토리"],
+  "Forest yield data only apply in temperate regions.": ["Данные об урожайности леса применяются только в умеренном климате.","森林产量数据仅适用于温带。","산림 수확량 자료는 온대 지역에만 적용됩니다."],
   "Meat taken in the field is measured before transport and storage losses.": ["Энергия добытого мяса указана до потерь при переноске и хранении.","野外获得的肉类热量未扣除运输和储存损失。","현장에서 얻은 고기의 열량은 운반과 저장 중 손실을 빼기 전 수치입니다."],
   "Foragers · Calories": ["Собиратели · Калории","采集者 · 热量","채집인 · 열량"],
   "Track calories, local diets and wolf territories. Includes seasonal deer, inventions and learned food preferences.": ["Наблюдайте за расходом калорий, рационом стоянок и территориями стай. Олени мигрируют, люди изобретают и учатся добывать пищу.","查看热量收支、营地饮食和狼群领地。包括鹿群迁徙、发明和习得的食物偏好。","열량, 야영지 식단, 늑대 영역을 관찰하세요. 사슴 이동과 발명, 식량 조달 학습이 포함됩니다."],

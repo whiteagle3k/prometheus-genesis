@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EvoSim · Where did the meat go?</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffcc82;
+        --mint: #9ae2b0;
+        --blue: #8dcaf3;
+        --dim: #b3c8c0;
+        --line: #354d48;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0d1d1b;
+        color: #f1f3df;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(94%, 1020px);
+        margin: auto;
+        padding-bottom: 50px;
+      }
+      nav,
+      header,
+      .bar,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      nav {
+        padding: 24px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      a {
+        color: var(--gold);
+        text-underline-offset: 4px;
+      }
+      nav b,
+      small {
+        font: bold 12px/1.5 system-ui;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--mint);
+      }
+      header {
+        padding: 38px 0 16px;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(38px, 6.6vw, 76px)/1.07 Georgia,
+          serif;
+        letter-spacing: -0.035em;
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(25px, 4vw, 36px);
+      }
+      p {
+        color: var(--dim);
+        max-width: 76ch;
+        margin: 12px 0;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        background: #172e2b;
+        color: inherit;
+        border: 1px solid #536963;
+        border-radius: 20px;
+        padding: 7px 15px;
+      }
+      button[aria-pressed='true'] {
+        color: #10221f;
+        background: var(--mint);
+        border-color: transparent;
+      }
+      #years {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 19px 0 25px;
+      }
+      .grid div,
+      section {
+        background: #152a27;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        padding: clamp(12px, 2.4vw, 25px);
+      }
+      strong {
+        display: block;
+        color: var(--gold);
+        font: clamp(28px, 4.4vw, 48px)/1.2 Georgia;
+      }
+      section {
+        margin-top: 16px;
+      }
+      .track {
+        height: 16px;
+        display: flex;
+        overflow: hidden;
+        border-radius: 5px;
+        margin: 10px 0;
+      }
+      .track i {
+        display: block;
+      }
+      .contrast {
+        color: var(--gold);
+      }
+      .soft {
+        color: var(--mint);
+      }
+      .blue {
+        color: var(--blue);
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .cols section {
+        min-width: 0;
+      }
+      .row {
+        padding: 10px 0;
+        gap: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .row span {
+        color: var(--dim);
+      }
+      .bar {
+        gap: 9px;
+      }
+      .note,
+      footer {
+        font-size: 14px;
+      }
+      footer {
+        margin-top: 25px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 8px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-size: 14px;
+        color: var(--dim);
+      }
+      .scroll {
+        overflow: auto;
+      }
+      #plot {
+        width: 100%;
+        display: block;
+        margin: 20px 0 6px;
+      }
+      input {
+        width: 100%;
+        accent-color: var(--gold);
+        margin: 0;
+      }
+      label {
+        color: var(--dim);
+      }
+      #census {
+        min-height: 44px;
+      }
+      @media (max-width: 720px) {
+        .cols {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .row {
+          font-size: 14px;
+        }
+        nav {
+          padding: 16px 0;
+        }
+        header {
+          padding-top: 26px;
+        }
+        button {
+          padding: 6px 12px;
+        }
+        th,
+        td {
+          font-size: 13px;
+          padding: 7px 4px;
+        }
+        main {
+          width: 93%;
+        }
+        small {
+          letter-spacing: 1px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <b>EvoSim &nbsp; / &nbsp; Field notebook</b
+        ><a href="../../Fieldwork.html">Follow a pack in 3D →</a>
+      </nav>
+      <header>
+        <h1>Where did the meat go?</h1>
+        <p>
+          Six camps and two wolf packs share a temperate island. Deer and boar persist long after most
+          hunters disappear. Compare the food reaching camp with what people eat and what wolves take.
+        </p>
+      </header>
+      <div class="bar">
+        <small>Model year</small>
+        <div id="years" role="group" aria-label="Census year"></div>
+      </div>
+      <p class="note" id="sample"></p>
+      <div id="totals" class="grid" aria-live="polite"></div>
+      <div class="cols">
+        <section>
+          <h2>Food carried home</h2>
+          <p id="window"></p>
+          <div id="diet"></div>
+          <p class="note">
+            Green shows plants, gold shows game and blue shows fish. The first bar isolates the interval
+            since the preceding census. The others cover the entire run so far.
+          </p>
+        </section>
+        <section>
+          <h2>Against field studies</h2>
+          <p>Model average / comparison value</p>
+          <div id="bench"></div>
+          <p class="note">
+            Adult expenditure uses mass-adjusted Hadza values. The meat comparison uses a separate Hadza
+            camp study. Wolf intake and kills come from Białowieża. Each is a local benchmark.
+          </p>
+        </section>
+      </div>
+      <section>
+        <div class="bar">
+          <h2>One island at a time</h2>
+          <label
+            >Seed
+            <select id="island"></select
+          ></label>
+        </div>
+        <p class="note">
+          <b class="soft">People</b> &nbsp; · &nbsp; <b class="contrast">Wolves</b> &nbsp; · &nbsp;
+          Dashed lines show the earlier calorie model. Counts share a scale from 0 to
+          <span id="top"></span>.
+        </p>
+        <svg
+          id="plot"
+          role="img"
+          aria-label="Annual census of people and wolves for the selected island"
+          viewBox="0 0 850 174"
+        ></svg>
+        <input type="range" min="1" id="cursor" aria-label="Island year" />
+        <div class="bar"><small>Year 1</small><b id="now"></b><small id="end"></small></div>
+        <p id="census" aria-live="polite"></p>
+        <div id="zeros" class="note"></div>
+      </section>
+      <section>
+        <h2>What changed after 25 years?</h2>
+        <p>
+          Each row uses the same nine seeds. Counts are medians. Presence means at least one wolf,
+          including lone survivors.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Rules</th>
+                <th>People</th>
+                <th>Deer</th>
+                <th>Islands with wolves</th>
+                <th>Game delivered</th>
+                <th>Deer among deer and boar kills</th>
+              </tr>
+            </thead>
+            <tbody id="controls"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          The no-human control removes all residents and stores at the start. The earlier herd size
+          control also restores the earlier breeding limits. Plant area changes affect only bilberries
+          and acorns.
+        </p>
+      </section>
+      <p>
+        One year contains 48 simulated days. Different modern ecosystems inform this experiment.
+        Long-term population survival remains unresolved.
+      </p>
+      <footer>
+        <a href="README.md">Methods and sources</a><a href="summary.json" download>Summary · JSON</a
+        ><a href="observations.ndjson" download>Annual data · NDJSON</a>
+      </footer>
+    </main>
+    <script>
+      const data = /*DATA*/ null
+      const $ = (id) => document.getElementById(id),
+        profiles = data.profiles,
+        runs = profiles.combined
+      const pct = (n) => (n == null ? '—' : n.toFixed(1) + '%')
+      const sum = (a) => a.reduce((s, n) => s + n, 0)
+      const line = (label, v) => '<div class="row"><span>' + label + '</span><b>' + v + '</b></div>'
+      const colors = ['#9ae2b0', '#ffcc82', '#8dcaf3']
+      function shares(label, a) {
+        const parts = a.map((x) => (100 * x) / sum(a))
+        return (
+          '<b>' +
+          label +
+          '</b><div class="track">' +
+          parts
+            .map((n, i) => '<i style="width:' + n + '%;background:' + colors[i] + '"></i>')
+            .join('') +
+          '</div><div class="bar note">' +
+          parts
+            .map(
+              (n, i) =>
+                '<span style="color:' +
+                colors[i] +
+                '">' +
+                ['Plants', 'Game', 'Fish'][i] +
+                ' ' +
+                pct(n) +
+                '</span>',
+            )
+            .join('') +
+          '</div><br>'
+        )
+      }
+      function show(y) {
+        const r = runs[y],
+          prev = data.horizons[data.horizons.indexOf(y) - 1] || 0
+        const start = y === 500 ? 0 : prev
+        const interval = r.delivered.map((n, i) => n - (runs[start]?.delivered[i] || 0))
+        for (const b of $('years').children)
+          b.setAttribute('aria-pressed', String(+b.textContent === y))
+        $('sample').textContent =
+          (y === 500
+            ? 'Island 731 only. This panel covers all 500 years.'
+            : 'Medians across nine islands. People and wolves include every age.') +
+          ' Presence counts islands with at least one survivor.'
+        $('totals').innerHTML = [
+          ['People', r.people.median],
+          ['Red deer', r.deer.median],
+          ['Wild boar', r.boar.median],
+          ['Wolf presence', r.wolves.present + ' / ' + r.n],
+        ]
+          .map(([k, v]) => '<div><small>' + k + '</small><strong>' + v + '</strong></div>')
+          .join('')
+        $('window').textContent = 'Pooled energy across ' + r.n + (r.n === 1 ? ' island' : ' islands')
+        $('diet').innerHTML =
+          (start ? shares('Delivered · years ' + (start + 1) + '–' + y, interval) : '') +
+          shares('Delivered · cumulative', r.delivered) +
+          shares('Eaten · cumulative', r.eaten)
+        $('bench').innerHTML =
+          r.adults
+            .map((a, i) =>
+              line(
+                (i ? 'Women' : 'Men') + ' · kcal/day',
+                Math.round(a.kcal) + ' / ' + Math.round(a.scaled),
+              ),
+            )
+            .join('') +
+          line('Game sent to camp', pct(r.meatPct) + ' / 19.3%') +
+          line('Meat · kg per wolf-day', r.kgPerDay.toFixed(2) + ' / 5.58') +
+          line('Ungulate kills per wolf-day', r.ungulatesPerDay.toFixed(3) + ' / 0.116') +
+          line('Deer among deer and boar kills', pct(r.deerAmongPair) + ' / 69.2%')
+        if (y === 500) $('island').value = '731'
+        draw(y)
+      }
+      function draw(y) {
+        const site = data.islands[$('island').value],
+          a = site.annual
+        $('cursor').max = a.length
+        $('cursor').value = Math.min(y, a.length)
+        const t = +$('cursor').value,
+          r = a[t - 1]
+        const top = Math.ceil(Math.max(...a.map((v) => Math.max(v[0], v[1], v[8], v[9]))) / 10) * 10
+        const x = (i) => (850 * i) / (a.length - 1)
+        $('top').textContent = top
+        $('plot').innerHTML =
+          [0, 1, 2, 3, 4]
+            .map((i) => '<path stroke="#354d48" d="M0 ' + (3 + i * 42) + 'h850"/>')
+            .join('') +
+          [8, 9, 0, 1]
+            .map(
+              (k) =>
+                '<polyline points="' +
+                a.map((v, i) => x(i) + ',' + (171 - (168 * v[k]) / top)).join(' ') +
+                '" fill="none" stroke="' +
+                colors[k % 2] +
+                '" stroke-width="2.6" ' +
+                (k > 1 ? 'opacity=".58" stroke-dasharray="6 6"' : '') +
+                '/>',
+            )
+            .join('') +
+          '<path stroke="white" stroke-width="2" d="M' +
+          x(t - 1) +
+          ' 0v174"/>'
+        $('now').textContent = 'Year ' + t
+        $('end').textContent = 'Year ' + a.length
+        $('census').textContent =
+          r[0] +
+          ' people in ' +
+          r[4] +
+          ' camps · ' +
+          r[1] +
+          ' wolves · ' +
+          r[2] +
+          ' deer · ' +
+          r[3] +
+          ' boar · ' +
+          r[5] +
+          ' distinct inventions to date. Earlier model at this census had ' +
+          r[8] +
+          ' people and ' +
+          r[9] +
+          ' wolves.'
+        $('zeros').textContent =
+          'First census with zero people, year ' +
+          site.peopleZero +
+          '. Wolves disappeared by year ' +
+          site.wolfZero +
+          '. Without people, wolves ' +
+          (site.emptyWolfZero
+            ? 'disappeared by year ' + site.emptyWolfZero + '.'
+            : 'were still present at year 200.')
+      }
+      for (const y of data.horizons) {
+        const b = document.createElement('button')
+        b.textContent = y
+        b.onclick = () => show(y)
+        $('years').append(b)
+      }
+      for (const seed of data.seeds) $('island').add(new Option(seed, seed))
+      $('island').onchange = $('cursor').oninput = () => draw(+$('cursor').value)
+      for (const [mode, label] of Object.entries({
+        reference: 'Earlier calorie model',
+        combined: 'Field model',
+        selection: 'Field model + prey preference',
+        forest: 'Plants and herds only',
+        meals: 'Adult costs and learning only',
+        packs: 'Carcasses and wolf costs only',
+        sparse: 'Earlier herd size',
+        low: 'Plant area −25%',
+        high: 'Plant area +25%',
+        empty: 'No people',
+      })) {
+        const r = profiles[mode][25]
+        $('controls').insertAdjacentHTML(
+          'beforeend',
+          '<tr class="' +
+            (mode === 'combined' ? 'soft' : '') +
+            '"><td>' +
+            label +
+            '</td><td>' +
+            r.people.median +
+            '</td><td>' +
+            r.deer.median +
+            '</td><td>' +
+            r.wolves.present +
+            ' / 9</td><td>' +
+            pct(r.meatPct) +
+            '</td><td>' +
+            pct(r.deerAmongPair) +
+            '</td></tr>',
+        )
+      }
+      show(25)
+    </script>
+  </body>
+</html>

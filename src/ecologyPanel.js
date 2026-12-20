@@ -4,7 +4,7 @@ import { species, month, monthNames, windowOf, YEAR } from './species.js'
 import { icon } from './icons.js'
 import { browseIndex } from './foodWeb.js'
 import { foodPanel, kcal, territories } from './nutritionPanel.js'
-import { totalKcal, meatKcal } from './nutrition.js'
+import { totalKcal, gameKcal } from './nutrition.js'
 import { dist } from './island.js'
 
 const range = (min, max) => (min === max ? min : min + '–' + max)
@@ -93,7 +93,7 @@ export function ecologyPanels(w, ui) {
   function competition() {
     if (!w.packs) return ''
     const { meat, kills, wolfFirst, humanFirst } = w.packs
-    const taken = (n) => w.nutrition ? kcal(n * meatKcal) : n
+    const taken = (n) => w.nutrition ? kcal(n * gameKcal(w)) : n
     return (
       sub(tr('Who got the meat?')) +
       line(tr('Kills by people'), w.counts.hunts) +
@@ -168,7 +168,7 @@ export function ecologyPanels(w, ui) {
       line(
         tr('Meat left in the field'),
         w.nutrition
-          ? kcal(w.carcasses.reduce((n, a) => n + a.available * meatKcal, 0))
+          ? kcal(w.carcasses.reduce((n, a) => n + a.available * gameKcal(w), 0))
           : w.carcasses.reduce((n, a) => n + a.available, 0),
       ) +
       line(tr('Young plants'), w.groves.filter((g) => g.mature > w.time).length) +

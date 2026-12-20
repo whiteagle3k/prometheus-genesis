@@ -19,6 +19,7 @@ import {
   graze as grazePlant,
   growBrowse,
 } from './foodWeb.js'
+import { winterStock, growCrop, cropYear } from './calibration.js'
 import { wolfHours } from './territory.js'
 import { hypot } from './island.js'
 import { soilCapacity, addSoil, growFromSoil, decay } from './field.js'
@@ -141,6 +142,7 @@ export class Grove extends LivingResource {
   daily(w) {
     if (w.field) addSoil(w, this, w.weather ? 0.24 : 0.12, 'weathering')
     if (w.foodWeb) growBrowse(w, this)
+    if (w.calibration?.forest && (this.kind === 8 || this.kind === 11)) return growCrop(w, this)
     if (w.time < this.mature || w.time < this.rest) return
     const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1) * (w.conditions?.growth ?? 1)
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
@@ -324,6 +326,21 @@ export function hydrate(w) {
         w.animals.push(new Animal(w, spot(w, anchor, 7), kind, [], i % 2))
       }
     }
+    if (w.calibration?.prey) {
+      // Draw the extra herds separately, retaining the original founders and map.
+      const saved = w.seed
+      w.seed = w.origin ^ 0x791a27a
+      for (const [kind, density] of winterStock.entries()) {
+        const original = w.animals.filter((a) => a.kind === kind)
+        const target = Math.round(density * abundance(w))
+        let home
+        for (let i = original.length; i < target; i++) {
+          if (!home || i % 4 === 0) home = spot(w)
+          w.animals.push(new Animal(w, spot(w, home, 7), kind, [], i % 2))
+        }
+      }
+      w.seed = saved
+    }
     if (abundance(w) !== 1)
       for (const r of [...w.fish, ...w.springs])
         r.amount = clamp(r.amount * abundance(w), 0, r.capacity)
@@ -370,6 +387,7 @@ export function hydrate(w) {
   return w
 }
 export function grow(w) {
+  if (w.calibration?.forest && w.time > YEAR && w.time % YEAR === DAY) cropYear(w)
   for (const s of w.springs) s.daily(w)
   for (const reach of w.fish) reach.daily(w)
   // Spring dispersal moves existing adults within each river.
@@ -393,8 +411,9 @@ export function grow(w) {
     const index = Math.floor(rand(w) * w.groves.length),
       old = w.groves[index]
     if (!old || old.available || w.time < old.mature) continue
+    if (w.calibration?.forest && (old.kind === 8 || old.kind === 11)) continue
     const donor = w.groves.find((g) => g.available >= 6 && dist(g, old) < 9)
-    if (!donor) continue
+    if (!donor || (w.calibration?.forest && (donor.kind === 8 || donor.kind === 11))) continue
     donor.take(1)
     w.groves[index] = new Grove(w, old, donor.kind, 0, [donor])
     if (w.foodWeb) w.groves[index].browse = old.browse
@@ -415,7 +434,9 @@ export function breed(w) {
       breedPacks(w, group)
       continue
     }
-    const capacity = profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
+    const capacity = w.calibration?.prey && k < 2
+      ? winterStock[k] * abundance(w) * (1 + 0.8 * foliage)
+      : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
     let pressure = (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
     if (pressure >= 1) continue
     if (k === 7) {
@@ -484,6 +505,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   const births = []
   for (const a of w.animals) {
     if (a.dead) continue
+    if (w.calibration && a.kind === WOLF) w.calibration.wolfHours++
     const young = a.dependent(w.time)
     const mother = young ? herd.get(a.parents[0]) : null
     if (day) {

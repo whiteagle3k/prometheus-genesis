@@ -1,5 +1,6 @@
 import { dist, spot, clearPath, move, rand, clamp } from './island.js'
 import { DAY, YEAR } from './species.js'
+import { wolfRequirement, fieldMeatKcal } from './calibration.js'
 import { meatKcal } from './nutrition.js'
 
 export function startRanges(w) {
@@ -94,6 +95,7 @@ export function rangeMove(w, a, hungry) {
 export const wolfDailyKcal = 4100
 export function wolfHours(w, a) {
   if (!w.nutrition) return (w.time - a.born < YEAR ? 2 : 1) * DAY
+  if (w.calibration?.packs) return (DAY * fieldMeatKcal) / wolfRequirement(w, a)
   const growth = clamp((w.time - a.born) / YEAR, 0.5, 1)
   return (DAY * meatKcal) / Math.round(wolfDailyKcal * a.body * growth)
 }
