@@ -50,7 +50,7 @@ Start with the view a player gets on a phone. Make it possible to spot a goal, f
 
 Run `node --test tests/race.test.mjs` to check the score against the stores and the untouched simulation. Run `node tests/race.mjs` with Chrome to play a match and check replay, mobile controls and camera restoration.
 
-[Open the offline build](Genesis.html) · [Faces and evidence](docs/art.md) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md)
+[Open the offline build](Genesis.html) · [Faces and evidence](docs/art.md) · [Settlement history](docs/settlements/index.html) · [Inheritance and growth](docs/inheritance.md) · [Field trials and EvoSim review](docs/evosim.md) · [Wildlife and encounters](docs/ecology.md) · [Can we compress three days?](docs/hunger-risk.md) · [Regional model](docs/history.md) · [Research review](docs/literature.md) · [Island studies](docs/islands.md)
 
 ## Watch a story
 

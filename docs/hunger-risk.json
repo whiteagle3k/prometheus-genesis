@@ -1,0 +1,1517 @@
+{
+  "prior": 12,
+  "fitSeeds": [
+    731,
+    331,
+    6908,
+    19,
+    41,
+    83,
+    157,
+    307,
+    601,
+    112,
+    262,
+    402,
+    568,
+    772,
+    844,
+    944,
+    1146,
+    1252
+  ],
+  "fitCounts": [
+    8827,
+    541,
+    94,
+    8
+  ],
+  "daily": 0.0265048,
+  "incomplete": [
+    0,
+    0
+  ],
+  "test": {
+    "n": 4698,
+    "actual": [
+      4339,
+      289,
+      66,
+      4
+    ],
+    "models": {
+      "independent": {
+        "expected": [
+          4334.2556138,
+          354.018275,
+          9.6386362,
+          0.0874751
+        ],
+        "anyBrier": 0.0705772,
+        "allBrier": 0.0008514,
+        "distributionBrier": 0.1433466
+      },
+      "unconditional": {
+        "expected": [
+          4379.0122492,
+          268.3862724,
+          46.632735,
+          3.9687434
+        ],
+        "anyBrier": 0.0706487,
+        "allBrier": 0.0008507,
+        "distributionBrier": 0.1431182
+      },
+      "conditional": {
+        "expected": [
+          4368.956938,
+          276.7058971,
+          46.9764186,
+          5.3607463
+        ],
+        "anyBrier": 0.069258,
+        "allBrier": 0.0007401,
+        "distributionBrier": 0.141413
+      }
+    }
+  },
+  "byIsland": [
+    {
+      "seed": 3801,
+      "n": 500,
+      "actual": [
+        466,
+        22,
+        11,
+        1
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            461.2873152,
+            37.6775516,
+            1.0258233,
+            0.0093098
+          ],
+          "anyBrier": 0.0634648,
+          "allBrier": 0.0019999,
+          "distributionBrier": 0.1304258
+        },
+        "unconditional": {
+          "expected": [
+            466.0506864,
+            28.563886,
+            4.9630412,
+            0.4223865
+          ],
+          "anyBrier": 0.063376,
+          "allBrier": 0.0019973,
+          "distributionBrier": 0.1292715
+        },
+        "conditional": {
+          "expected": [
+            464.2877882,
+            30.3083748,
+            4.9045212,
+            0.4993159
+          ],
+          "anyBrier": 0.0637234,
+          "allBrier": 0.0020388,
+          "distributionBrier": 0.1297665
+        }
+      }
+    },
+    {
+      "seed": 3802,
+      "n": 506,
+      "actual": [
+        470,
+        33,
+        3,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            466.822763,
+            38.1296822,
+            1.0381332,
+            0.0094215
+          ],
+          "anyBrier": 0.0661239,
+          "allBrier": 0,
+          "distributionBrier": 0.1330995
+        },
+        "unconditional": {
+          "expected": [
+            471.6432946,
+            28.9066526,
+            5.0225977,
+            0.4274551
+          ],
+          "anyBrier": 0.066095,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1330349
+        },
+        "conditional": {
+          "expected": [
+            470.6622607,
+            29.5568754,
+            5.4325589,
+            0.348305
+          ],
+          "anyBrier": 0.0658156,
+          "allBrier": 0.0000032,
+          "distributionBrier": 0.1324163
+        }
+      }
+    },
+    {
+      "seed": 3803,
+      "n": 604,
+      "actual": [
+        557,
+        42,
+        5,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            557.2350768,
+            45.5144824,
+            1.2391946,
+            0.0112463
+          ],
+          "anyBrier": 0.0717596,
+          "allBrier": 0,
+          "distributionBrier": 0.144743
+        },
+        "unconditional": {
+          "expected": [
+            562.9892291,
+            34.5051742,
+            5.9953537,
+            0.5102429
+          ],
+          "anyBrier": 0.0718578,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1449259
+        },
+        "conditional": {
+          "expected": [
+            564.60844,
+            33.2889256,
+            5.7919986,
+            0.3106358
+          ],
+          "anyBrier": 0.0712518,
+          "allBrier": 0.0000025,
+          "distributionBrier": 0.1442458
+        }
+      }
+    },
+    {
+      "seed": 3804,
+      "n": 486,
+      "actual": [
+        448,
+        33,
+        5,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            448.3712704,
+            36.6225802,
+            0.9971003,
+            0.0090491
+          ],
+          "anyBrier": 0.0720763,
+          "allBrier": 0,
+          "distributionBrier": 0.1456726
+        },
+        "unconditional": {
+          "expected": [
+            453.0012672,
+            27.7640971,
+            4.824076,
+            0.4105597
+          ],
+          "anyBrier": 0.0721816,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1457714
+        },
+        "conditional": {
+          "expected": [
+            451.3108248,
+            29.2580581,
+            5.0554195,
+            0.3756976
+          ],
+          "anyBrier": 0.071258,
+          "allBrier": 0.0000044,
+          "distributionBrier": 0.1445104
+        }
+      }
+    },
+    {
+      "seed": 3805,
+      "n": 534,
+      "actual": [
+        499,
+        28,
+        7,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            492.6548526,
+            40.2396251,
+            1.0955793,
+            0.0099429
+          ],
+          "anyBrier": 0.0613884,
+          "allBrier": 0,
+          "distributionBrier": 0.1246578
+        },
+        "unconditional": {
+          "expected": [
+            497.7421331,
+            30.5062302,
+            5.300528,
+            0.4511088
+          ],
+          "anyBrier": 0.0612527,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1239075
+        },
+        "conditional": {
+          "expected": [
+            499.1324971,
+            29.4557625,
+            5.0934395,
+            0.318301
+          ],
+          "anyBrier": 0.0601243,
+          "allBrier": 0.0000025,
+          "distributionBrier": 0.121914
+        }
+      }
+    },
+    {
+      "seed": 3806,
+      "n": 480,
+      "actual": [
+        425,
+        34,
+        18,
+        3
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            442.8358226,
+            36.1704496,
+            0.9847904,
+            0.0089374
+          ],
+          "anyBrier": 0.1028347,
+          "allBrier": 0.0062498,
+          "distributionBrier": 0.2122712
+        },
+        "unconditional": {
+          "expected": [
+            447.4086589,
+            27.4213305,
+            4.7645195,
+            0.405491
+          ],
+          "anyBrier": 0.1036335,
+          "allBrier": 0.0062402,
+          "distributionBrier": 0.2127315
+        },
+        "conditional": {
+          "expected": [
+            441.0181864,
+            31.827844,
+            4.6523111,
+            2.5016585
+          ],
+          "anyBrier": 0.0946171,
+          "allBrier": 0.0050981,
+          "distributionBrier": 0.2031499
+        }
+      }
+    },
+    {
+      "seed": 3807,
+      "n": 528,
+      "actual": [
+        492,
+        28,
+        8,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            487.1194049,
+            39.7874945,
+            1.0832695,
+            0.0098312
+          ],
+          "anyBrier": 0.0636185,
+          "allBrier": 0,
+          "distributionBrier": 0.1294285
+        },
+        "unconditional": {
+          "expected": [
+            492.1495248,
+            30.1634636,
+            5.2409715,
+            0.4460401
+          ],
+          "anyBrier": 0.0635331,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.128718
+        },
+        "conditional": {
+          "expected": [
+            492.8242866,
+            29.6110688,
+            5.2390393,
+            0.3256053
+          ],
+          "anyBrier": 0.0632014,
+          "allBrier": 0.0000027,
+          "distributionBrier": 0.1281839
+        }
+      }
+    },
+    {
+      "seed": 3808,
+      "n": 528,
+      "actual": [
+        497,
+        28,
+        3,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            487.1194049,
+            39.7874945,
+            1.0832695,
+            0.0098312
+          ],
+          "anyBrier": 0.0556152,
+          "allBrier": 0,
+          "distributionBrier": 0.1119944
+        },
+        "unconditional": {
+          "expected": [
+            492.1495248,
+            30.1634636,
+            5.2409715,
+            0.4460401
+          ],
+          "anyBrier": 0.0553494,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1112525
+        },
+        "conditional": {
+          "expected": [
+            491.2277396,
+            31.0538316,
+            5.3879857,
+            0.3304431
+          ],
+          "anyBrier": 0.0557242,
+          "allBrier": 0.0000024,
+          "distributionBrier": 0.1119871
+        }
+      }
+    },
+    {
+      "seed": 3809,
+      "n": 532,
+      "actual": [
+        485,
+        41,
+        6,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            490.8097034,
+            40.0889149,
+            1.091476,
+            0.0099056
+          ],
+          "anyBrier": 0.0806601,
+          "allBrier": 0,
+          "distributionBrier": 0.1630274
+        },
+        "unconditional": {
+          "expected": [
+            495.8779303,
+            30.3919747,
+            5.2806758,
+            0.4494192
+          ],
+          "anyBrier": 0.080959,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1636383
+        },
+        "conditional": {
+          "expected": [
+            493.8849145,
+            32.3451565,
+            5.4191448,
+            0.3507842
+          ],
+          "anyBrier": 0.0793735,
+          "allBrier": 0.0000026,
+          "distributionBrier": 0.1610742
+        }
+      }
+    }
+  ],
+  "byStock": {
+    "empty": {
+      "n": 19,
+      "actual": [
+        3,
+        2,
+        11,
+        3
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            17.528918,
+            1.431747,
+            0.0389813,
+            0.0003538
+          ],
+          "anyBrier": 0.7176993,
+          "allBrier": 0.1578889,
+          "distributionBrier": 1.5472415
+        },
+        "unconditional": {
+          "expected": [
+            17.7099261,
+            1.0854277,
+            0.1885956,
+            0.0160507
+          ],
+          "anyBrier": 0.7323599,
+          "allBrier": 0.1576287,
+          "distributionBrier": 1.554041
+        },
+        "conditional": {
+          "expected": [
+            14.1472765,
+            2.3717279,
+            0.1141329,
+            2.3668628
+          ],
+          "anyBrier": 0.4943957,
+          "allBrier": 0.129717,
+          "distributionBrier": 1.2861767
+        }
+      }
+    },
+    "low": {
+      "n": 71,
+      "actual": [
+        63,
+        7,
+        1,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            65.5027988,
+            5.3502123,
+            0.1456669,
+            0.001322
+          ],
+          "anyBrier": 0.1012228,
+          "allBrier": 0,
+          "distributionBrier": 0.2046649
+        },
+        "unconditional": {
+          "expected": [
+            66.1791975,
+            4.0560718,
+            0.7047518,
+            0.0599789
+          ],
+          "anyBrier": 0.1019852,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.2064798
+        },
+        "conditional": {
+          "expected": [
+            67.5613213,
+            3.1037668,
+            0.3343664,
+            0.0005455
+          ],
+          "anyBrier": 0.1012289,
+          "allBrier": 0,
+          "distributionBrier": 0.2036918
+        }
+      }
+    },
+    "medium": {
+      "n": 621,
+      "actual": [
+        559,
+        43,
+        18,
+        1
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            572.9188455,
+            46.7955191,
+            1.2740726,
+            0.0115628
+          ],
+          "anyBrier": 0.0903735,
+          "allBrier": 0.0016102,
+          "distributionBrier": 0.1853404
+        },
+        "unconditional": {
+          "expected": [
+            578.8349525,
+            35.4763464,
+            6.1640971,
+            0.524604
+          ],
+          "anyBrier": 0.0908913,
+          "allBrier": 0.0016083,
+          "distributionBrier": 0.1856036
+        },
+        "conditional": {
+          "expected": [
+            557.1155353,
+            55.5551339,
+            7.7641416,
+            0.5651892
+          ],
+          "anyBrier": 0.0915318,
+          "allBrier": 0.0016141,
+          "distributionBrier": 0.1874375
+        }
+      }
+    },
+    "high": {
+      "n": 3987,
+      "actual": [
+        3714,
+        237,
+        36,
+        0
+      ],
+      "models": {
+        "independent": {
+          "expected": [
+            3678.3050515,
+            300.4407966,
+            8.1799154,
+            0.0742365
+          ],
+          "anyBrier": 0.0638642,
+          "allBrier": 0,
+          "distributionBrier": 0.1290236
+        },
+        "unconditional": {
+          "expected": [
+            3716.2881732,
+            227.7684266,
+            39.5752904,
+            3.3681098
+          ],
+          "anyBrier": 0.0637844,
+          "allBrier": 7e-7,
+          "distributionBrier": 0.1286488
+        },
+        "conditional": {
+          "expected": [
+            3730.1328049,
+            215.6752686,
+            38.7637776,
+            2.4281489
+          ],
+          "anyBrier": 0.0631933,
+          "allBrier": 0.0000026,
+          "distributionBrier": 0.12768
+        }
+      }
+    }
+  },
+  "counts": {
+    "all": [
+      8827,
+      541,
+      94,
+      8
+    ],
+    "high": [
+      7731,
+      441,
+      81,
+      5
+    ],
+    "high/-1": [
+      133,
+      0,
+      0,
+      0
+    ],
+    "high/-1/middle": [
+      103,
+      0,
+      0,
+      0
+    ],
+    "high/-1/middle/0": [
+      103,
+      0,
+      0,
+      0
+    ],
+    "high/0": [
+      7148,
+      387,
+      76,
+      4
+    ],
+    "high/0/middle": [
+      5347,
+      305,
+      56,
+      3
+    ],
+    "high/0/middle/0": [
+      1111,
+      62,
+      9,
+      1
+    ],
+    "medium": [
+      981,
+      94,
+      12,
+      1
+    ],
+    "medium/0": [
+      884,
+      73,
+      12,
+      1
+    ],
+    "medium/0/middle": [
+      681,
+      63,
+      11,
+      1
+    ],
+    "medium/0/middle/0": [
+      333,
+      29,
+      6,
+      0
+    ],
+    "medium/2": [
+      14,
+      4,
+      0,
+      0
+    ],
+    "medium/2/middle": [
+      9,
+      4,
+      0,
+      0
+    ],
+    "medium/2/middle/0": [
+      3,
+      3,
+      0,
+      0
+    ],
+    "high/1": [
+      379,
+      47,
+      5,
+      1
+    ],
+    "high/1/middle": [
+      300,
+      36,
+      5,
+      1
+    ],
+    "high/1/middle/1": [
+      77,
+      7,
+      0,
+      0
+    ],
+    "high/0/middle/1": [
+      1399,
+      65,
+      11,
+      1
+    ],
+    "medium/0/middle/1": [
+      190,
+      19,
+      1,
+      1
+    ],
+    "medium/0/middle/2": [
+      45,
+      4,
+      0,
+      0
+    ],
+    "high/0/middle/2": [
+      1527,
+      79,
+      13,
+      0
+    ],
+    "high/1/middle/2": [
+      75,
+      8,
+      0,
+      0
+    ],
+    "high/0/middle/3": [
+      1310,
+      99,
+      23,
+      1
+    ],
+    "medium/0/middle/3": [
+      113,
+      11,
+      4,
+      0
+    ],
+    "high/1/middle/3": [
+      95,
+      16,
+      3,
+      0
+    ],
+    "medium/1": [
+      76,
+      16,
+      0,
+      0
+    ],
+    "medium/1/middle": [
+      63,
+      15,
+      0,
+      0
+    ],
+    "medium/1/middle/0": [
+      34,
+      7,
+      0,
+      0
+    ],
+    "medium/3": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "medium/3/middle": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "medium/3/middle/1": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "medium/1/middle/2": [
+      9,
+      3,
+      0,
+      0
+    ],
+    "high/2": [
+      68,
+      7,
+      0,
+      0
+    ],
+    "high/2/middle": [
+      53,
+      6,
+      0,
+      0
+    ],
+    "high/2/middle/3": [
+      20,
+      3,
+      0,
+      0
+    ],
+    "high/0/large": [
+      500,
+      35,
+      12,
+      1
+    ],
+    "high/0/large/0": [
+      82,
+      2,
+      1,
+      0
+    ],
+    "high/0/large/1": [
+      120,
+      9,
+      1,
+      0
+    ],
+    "high/1/large": [
+      33,
+      6,
+      0,
+      0
+    ],
+    "high/1/large/1": [
+      13,
+      0,
+      0,
+      0
+    ],
+    "high/0/large/2": [
+      153,
+      13,
+      5,
+      0
+    ],
+    "high/0/small": [
+      1301,
+      47,
+      8,
+      0
+    ],
+    "high/0/small/2": [
+      368,
+      7,
+      2,
+      0
+    ],
+    "high/-1/small": [
+      30,
+      0,
+      0,
+      0
+    ],
+    "high/-1/small/2": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "high/0/small/3": [
+      402,
+      15,
+      5,
+      0
+    ],
+    "high/0/large/3": [
+      145,
+      11,
+      5,
+      1
+    ],
+    "medium/1/middle/3": [
+      10,
+      3,
+      0,
+      0
+    ],
+    "high/2/large": [
+      8,
+      1,
+      0,
+      0
+    ],
+    "high/2/large/0": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "high/0/small/0": [
+      229,
+      10,
+      0,
+      0
+    ],
+    "high/0/small/1": [
+      302,
+      15,
+      1,
+      0
+    ],
+    "high/2/small": [
+      7,
+      0,
+      0,
+      0
+    ],
+    "high/2/small/2": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "low": [
+      113,
+      5,
+      1,
+      0
+    ],
+    "low/1": [
+      5,
+      2,
+      0,
+      0
+    ],
+    "low/1/middle": [
+      5,
+      1,
+      0,
+      0
+    ],
+    "low/1/middle/3": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "high/1/large/3": [
+      9,
+      2,
+      0,
+      0
+    ],
+    "low/0": [
+      108,
+      3,
+      1,
+      0
+    ],
+    "low/0/middle": [
+      80,
+      3,
+      0,
+      0
+    ],
+    "low/0/middle/0": [
+      63,
+      3,
+      0,
+      0
+    ],
+    "high/1/large/0": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "medium/0/large": [
+      81,
+      7,
+      0,
+      0
+    ],
+    "medium/0/large/0": [
+      45,
+      3,
+      0,
+      0
+    ],
+    "medium/0/small": [
+      122,
+      3,
+      1,
+      0
+    ],
+    "medium/0/small/0": [
+      41,
+      2,
+      1,
+      0
+    ],
+    "medium/1/large": [
+      7,
+      1,
+      0,
+      0
+    ],
+    "medium/1/large/0": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "high/-1/small/0": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "medium/0/small/1": [
+      35,
+      1,
+      0,
+      0
+    ],
+    "medium/0/large/1": [
+      18,
+      1,
+      0,
+      0
+    ],
+    "high/1/large/2": [
+      8,
+      3,
+      0,
+      0
+    ],
+    "low/0/middle/3": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "medium/1/small": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "medium/1/small/3": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "medium/0/small/3": [
+      26,
+      0,
+      0,
+      0
+    ],
+    "high/1/middle/0": [
+      53,
+      5,
+      2,
+      1
+    ],
+    "medium/1/middle/1": [
+      10,
+      2,
+      0,
+      0
+    ],
+    "high/2/middle/2": [
+      9,
+      3,
+      0,
+      0
+    ],
+    "low/1/middle/1": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/2/large/2": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "medium/0/large/3": [
+      18,
+      3,
+      0,
+      0
+    ],
+    "low/0/large": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "low/0/large/0": [
+      11,
+      0,
+      0,
+      0
+    ],
+    "low/0/middle/1": [
+      11,
+      0,
+      0,
+      0
+    ],
+    "high/2/large/1": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/-1/small/3": [
+      11,
+      0,
+      0,
+      0
+    ],
+    "medium/2/small": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "medium/2/small/3": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/1/small": [
+      46,
+      5,
+      0,
+      0
+    ],
+    "high/1/small/0": [
+      8,
+      2,
+      0,
+      0
+    ],
+    "high/1/small/1": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "medium/0/small/2": [
+      20,
+      0,
+      0,
+      0
+    ],
+    "high/2/middle/0": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "low/1/large": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "low/1/large/0": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "high/2/middle/1": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "high/1/small/3": [
+      12,
+      3,
+      0,
+      0
+    ],
+    "medium/-1": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "medium/-1/middle": [
+      5,
+      0,
+      0,
+      0
+    ],
+    "medium/-1/middle/0": [
+      5,
+      0,
+      0,
+      0
+    ],
+    "medium/-1/small": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "medium/-1/small/1": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/-1/small/1": [
+      9,
+      0,
+      0,
+      0
+    ],
+    "low/0/small": [
+      16,
+      0,
+      1,
+      0
+    ],
+    "low/0/small/0": [
+      9,
+      0,
+      0,
+      0
+    ],
+    "medium/1/small/1": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "high/1/small/2": [
+      10,
+      0,
+      0,
+      0
+    ],
+    "low/0/small/3": [
+      4,
+      0,
+      1,
+      0
+    ],
+    "high/2/small/0": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "low/1/middle/0": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "empty": [
+      2,
+      1,
+      0,
+      2
+    ],
+    "empty/0": [
+      2,
+      1,
+      0,
+      1
+    ],
+    "empty/0/middle": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "empty/0/middle/0": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "high/3": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "high/3/middle": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "high/3/middle/0": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/2/small/3": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "medium/2/small/1": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "empty/0/small": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "empty/0/small/3": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "empty/3": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "empty/3/small": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "empty/3/small/3": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "medium/2/middle/3": [
+      5,
+      0,
+      0,
+      0
+    ],
+    "high/3/large": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/3/large/3": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "medium/2/large": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "medium/2/large/3": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "low/0/large/3": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "high/3/middle/1": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "medium/1/large/3": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "high/2/large/3": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "medium/2/middle/1": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "medium/1/large/2": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "medium/2/large/0": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "medium/2/small/0": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "low/0/small/1": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "low/0/small/2": [
+      1,
+      0,
+      0,
+      0
+    ]
+  }
+}
