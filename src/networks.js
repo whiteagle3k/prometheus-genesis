@@ -1,3 +1,4 @@
+import { hearReport } from './exchange.js'
 import { DAY, yearHours } from './species.js'
 import { dist, returnSteps } from './island.js'
 import { depart } from './encounters.js'
@@ -16,6 +17,7 @@ export function meet(w, p, q) {
   if (p.tribe === q.tribe || p.raiding || q.raiding || !mature(w, p) || !mature(w, q)) return
   const site = w.tribes[q.tribe]
   if (dist(p, site) > 7 || dist(q, site) > 7) return
+  if (w.exchange?.informed) hearReport(w, p, site)
   const contacts = (w.tribes[p.tribe].contacts ??= {})
   contacts[q.tribe] = { at: w.time, x: site.x, z: site.z }
   if (p.sex === q.sex || relatives(w.people, p, q)) return

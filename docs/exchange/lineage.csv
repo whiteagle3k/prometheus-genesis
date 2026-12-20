@@ -1,0 +1,9 @@
+person,name,camp,effect,generation,yearMastered,teacherId,teacher,repeats,sensitivity,cause
+2,Tar,Flint,Sparks from impact,1,4,,Self,20,69,Hunger
+112,Kinan,Ember,Sparks from impact,2,43,,Self,39,87.5,Background mortality
+223,Tasa,Willow,Sparks from impact,3,72,79,Vama,8,56.5,Hunger
+55,Tasha,Reed,Light from friction,1,5,,Self,165,60.5,Background mortality
+96,Eiva,Reed,Light from friction,2,48,55,Tasha,39,60.5,Hunger
+174,Ruya,Reed,Light from friction,3,59,,Self,152,59,Background mortality
+244,Aisa,Reed,Light from friction,4,72,96,Eiva,159,77.5,Background mortality
+38,Naur,Pine,Heat from water,1,7,,Self,15,81.5,Hunger

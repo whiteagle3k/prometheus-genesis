@@ -32,7 +32,7 @@ export function pose(p, hour, seconds, step, resting) {
     handsFree = false
   const frame = p.frame
   const run = frame?.run ?? 0
-  const carrying = p.load || frame?.drop
+  const carrying = p.load || p.errand?.wood || frame?.drop
   if (resting) {
     handsFree = true
     right = 0.28

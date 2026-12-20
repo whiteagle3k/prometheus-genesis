@@ -165,6 +165,10 @@ Food and wolf packs|Еда и волчьи стаи|食物与狼群|먹거리와
 Explore 5,000 years of island life|5 000 лет жизни острова|探索岛上的五千年|섬의 5천 년 살펴보기
 Track calories, camp diets and wolf territories|Учитывать килокалории, рационы стоянок и территории стай|追踪热量、营地饮食和狼群领地|열량, 야영지 식단 및 늑대 무리 영역 추적
 Calories and territories|Килокалории и территории стай|热量和狼群领地|열량과 늑대 영역
+Requests made|Просьбы о помощи|求助次数|요청 횟수
+Gifts received|Получено даров|收到的赠礼|받은 선물
+Barter|Обмен|以物易物|물물교환
+Food from neighbors (kcal)|Еда от соседей (ккал)|邻居送来的食物（千卡）|이웃에게 받은 식량 (kcal)
 Food in caches (kcal)|В тайниках (ккал)|储藏点食物（千卡）|비축 식량 (kcal)
 Camp moves|Переезды стоянок|营地迁移次数|야영지 이동 횟수
 Disputes defused|Споры без драки|化解的争端|중재한 분쟁

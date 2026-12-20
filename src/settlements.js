@@ -1,3 +1,4 @@
+import { seekHelp } from './exchange.js'
 import { visit,relatives,mature } from './networks.js'
 import { migrateCamp } from './seasons.js'
 import { divideFood, spoil } from './nutrition.js'
@@ -119,6 +120,7 @@ export function join(w, p, host, log) {
   if (
     !w.network ||
     p.tribe === host.tribe ||
+    p.errand ||
     p.raiding ||
     p.load ||
     p.due ||
@@ -203,7 +205,7 @@ export function splitBand(w, c, members, log) {
   )
     return
   const adults = members.filter(
-    (p) => w.time - p.born >= 16 * yearHours(w) && p.hp >= 55 && !p.ill && !p.load && dist(p, c) < 8,
+    (p) => w.time - p.born >= 16 * yearHours(w) && p.hp >= 55 && !p.ill && !p.errand && !p.load && dist(p, c) < 8,
   )
   if (adults.length < 5) return
   adults.sort((a, b) => b.genes.curious - a.genes.curious)
@@ -279,7 +281,7 @@ export function splitBand(w, c, members, log) {
 // A depleted household can rejoin a known hearth. No remote transfer of
 // the old pantry. Everyone must travel and only carried supplies follow.
 export function reunite(w, c, members, log) {
-  if (members.length > 5 || members.some(p => p.settling || p.trek || dist(c, p) > 9)) return false
+  if (members.length > 5 || members.some(p => p.settling || p.errand || p.trek || dist(c, p) > 9)) return false
   const working = members.filter(p => w.time - p.born >= 12 * yearHours(w))
   if (working.length >= 2 && working.some(p =>
     mature(w, p) && working.some(q => q.sex !== p.sex && mature(w, q) && !relatives(w.people, p, q)))) return false
@@ -314,6 +316,7 @@ export function settlements(w, living, log) {
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])
     } else if (!(w.region && migrateCamp(w,c,members,log))) {
       if (w.time % (6 * DAY) === 0 && splitBand(w,c,members,log)) continue
+      if (w.exchange && !w.exchange.noRequests) seekHelp(w, c, members, log)
       if ((w.links?.visits || w.provisioning) && w.time % ((w.yearDays ? 7 : 2) * DAY) === 0)
         visit(w, c, members)
     }

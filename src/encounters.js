@@ -1,3 +1,4 @@
+import { attackMemory, historyEffect, raidMemory } from './exchange.js'
 import { competing, mediation } from './crystalCulture.js'
 import { defuse } from './seasons.js'
 import { eat, provisions, returnRations, withdraw, dayFood } from './nutrition.js'
@@ -91,7 +92,9 @@ export function encounter(w, p, q, log) {
     p.parents.includes(q.id) || q.parents.includes(p.id) || p.parents.some((i) => q.parents.includes(i))
   const strain = clamp((Math.max(p.hunger, p.thirst) - 48) / 48)
   const restraint = 0.46 * p.genes.empathy + 0.36 * bond + (kin ? 0.4 : 0)
+  const history = foreign && w.exchange ? historyEffect(w, c.id, other.id) : 0
   const pressure =
+    -0.12 * history +
     0.51 * grudge +
     0.28 * (p.anger || 0) +
     0.26 * strain +
@@ -175,16 +178,21 @@ export function encounter(w, p, q, log) {
   const loser = win ? q : p,
     winner = win ? p : q
   if (!win) harm(w, p, q)
+  if (foreign && w.exchange) attackMemory(w, loser.tribe, winner.tribe)
+  const violence = w.region ?? (w.exchange && w.provisioning)
   injure(
     w,
     loser,
-    w.region?.restraint && rand(w.region) < (threat ? 0.12 : 0.025)
+    violence?.restraint && rand(violence) < (threat ? 0.12 : 0.025)
       ? 110
       : Math.round(9 + rand(w) * 33 + 13 * (winner.body?.power ?? winner.genes.strength)),
     'Clash with ' + winner.name,
     log,
   )
-  if (loser.hp <= 0) loser.fatal = 'Clash with ' + winner.name
+  if (loser.hp <= 0) {
+    loser.fatal = 'Clash with ' + winner.name
+    if (w.exchange) w.exchange.stats[foreign ? 'interFatal' : 'localFatal']++
+  }
   backOff(w, loser, winner)
   return true
 }
@@ -235,6 +243,7 @@ export function travel(w, p, c, atHome, log) {
           else other.food -= portions
           p.load = portions
           p.cargo = 'stolen'
+          if (w.exchange) raidMemory(w, other.id, c.id)
           relations(w).taken += portions
           record(w, p, null, 'raids', p.name + ' took ' + portions + ' food from ' + other.name, log)
         }
@@ -246,7 +255,7 @@ export function travel(w, p, c, atHome, log) {
   }
 }
 export function depart(w, p, c, goal, raid) {
-  if (p.returning || p.trek || c.food < 2 || c.water < 3 || (raid && !p.sawCamp)) return
+  if (p.errand || p.returning || p.trek || c.food < 2 || c.water < 3 || (raid && !p.sawCamp)) return
   // An interrupted trek may still have supplies. Settle them at the hearth
   // before issuing a new pack, including visits scheduled at midnight.
   if (w.provisioning && p.provisions) {

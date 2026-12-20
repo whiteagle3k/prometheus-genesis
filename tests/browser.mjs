@@ -48,7 +48,7 @@ try {
   const snapshot = JSON.parse(Buffer.concat(parts).toString())
   assert.equal(snapshot.people.length, 72)
   assert.ok(snapshot.magic && snapshot.deposits.length && snapshot.replay.rules.magic)
-  assert.ok(snapshot.magic.society && snapshot.provisioning)
+  assert.ok(snapshot.magic.society && snapshot.provisioning && snapshot.exchange && snapshot.replay.rules.exchange)
   assert.ok(snapshot.replay.rules.cooperation && snapshot.replay.rules.crystalCulture)
   assert.equal(snapshot.time, 9)
   assert.ok(snapshot.demography && snapshot.genetics.trace && snapshot.specialize)
@@ -180,6 +180,7 @@ try {
   }
   await act('history:2')
   assert.match(await text('aside'), /Attacks within camps/)
+  assert.match(await text('aside'), /Food between camps/i)
   await act('alert')
   assert.match(await text('[data-a="alert"]'), /On/)
   await act('alert')

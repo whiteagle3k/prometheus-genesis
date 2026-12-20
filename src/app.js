@@ -83,6 +83,7 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
       connections,
       magic,
       cooperation: true,
+      exchange: true,
       crystalCulture: magic,
       setup,
       field: kind === 'trial',
@@ -1847,6 +1848,30 @@ function help() {
     )
   )
 }
+function exchangePanel() {
+  if (!w.exchange) return ''
+  const s = w.exchange.stats
+  const outbound = w.people.filter(p => p.errand && !p.died)
+  const stages = {
+    outbound: 'Seeking help from another camp', shortage: 'Neighbors had no surplus',
+    missed: 'Returned without reaching a host', refusal: 'Request declined',
+    barter: 'Exchanged firewood for food', gift: 'Received food from neighbors',
+    arrival: 'Brought food from neighbors',
+  }
+  return sub(tr('Food between camps')) +
+    pack([[tr('Requests made'), s.requests], [tr('Gifts received'), s.gifts], [tr('Barter'), s.trades]]) +
+    line(tr('No surplus'), s.unavailable) +
+    line(tr('Requests declined'), s.refused) +
+    line(tr('Gifts reciprocated'), s.returnedGifts) +
+    line(tr('Food delivered'), kcal(s.delivered)) +
+    line(tr('In transit'), kcal(s.sent - s.delivered - s.lost)) +
+    line(tr('Lost or spoiled'), kcal(s.lost)) +
+    outbound.map(p => personRow(p, (p.errand.back ?
+      (p.errand.kcal ? kcal(p.errand.kcal) : tr('Returning to camp')) : tr('Requesting food')) +
+      ' → ' + w.tribes[p.errand.back ? p.tribe : p.errand.host].name)).join('') +
+    w.exchange.history.slice(0, 4).map(e => personRow(w.people[e.id], date(e.at) + ' · ' +
+      tr(stages[e.stage]) + ' · ' + w.tribes[e.camp].name + ' ↔ ' + w.tribes[e.other].name)).join('')
+}
 function encounters() {
   const r = relations(w)
   return (
@@ -1881,6 +1906,7 @@ function encounters() {
     ]) +
     line(tr('Successful raids'), r.raids) +
     line(tr('Food taken'), r.taken) +
+    exchangePanel() +
     sub(tr('Across the island')) +
     line(tr('Attacks within camps'), r.internal) +
     line(tr('Withdrawals'), r.retreats) +
@@ -2598,6 +2624,7 @@ function tasks() {
           'fire',
           'flee',
           'raid',
+          'request',
           'attack',
           'invent',
           'settle',
@@ -2642,6 +2669,7 @@ function tasks() {
         flee: tr('Fleeing'),
         attack: tr('Fighting'),
         raid: tr('Raiding'),
+        request: tr('Requesting food'),
       }[p.action]
       spots.push({ x, y })
       if (++count >= 22) break

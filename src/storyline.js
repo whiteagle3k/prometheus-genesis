@@ -100,6 +100,7 @@ export function stageLabel(job) {
   }[job.stage]
 }
 export function deliveryLabel(w, p, load, cargo) {
+  if (cargo === 'aid') return w.tribes[p.tribe].name + ' · ' + tr('Food delivered')
   return (
     w.tribes[p.tribe].name +
     ' · ' +

@@ -24,7 +24,7 @@ const exit = () => say('Leave match', 'Выйти из матча', '退出比�
 const button = (key, name, attrs = '') => `<button data-race="${key}" ${attrs}>${name}</button>`
 const time = (t) => String(t).padStart(2, '0') + ':00'
 const troop = (p) => html(p.name)
-const job = (p) => (p.load ? Math.abs(p.load) + ' × ' + tr(p.cargo || 'water') : tr(actions[p.action]))
+const job = (p) => p.errand?.kcal ? p.errand.kcal + ' kcal' : (p.load ? Math.abs(p.load) + ' × ' + tr(p.cargo || 'water') : tr(actions[p.action]))
 const goal = () =>
   say(
     'One point per food portion brought home by 20:00.',

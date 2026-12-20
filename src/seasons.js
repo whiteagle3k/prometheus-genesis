@@ -221,7 +221,10 @@ export function defuse(w, p, q, threat, grudge, aggression, kin, bond) {
     (kin ? 0.25 : 1) *
     (1 - 0.65 * bond)
   p.truce = q.truce = w.time + (threat ? 12 : 3 * DAY)
-  if (rand(r) < odds) return false
+  // A short year has fewer opportunities for escalation. Match cumulative
+  // exposure using the same conversion as the other calendar hazards.
+  const risk = w.exchange && !w.yearDays ? -Math.expm1(Math.log1p(-odds) * 365 / 48) : odds
+  if (rand(r) < risk) return false
   r.defused++
   p.anger = (p.anger || 0) * 0.4
   if (p.grudges && rand(r) < 0.5) delete p.grudges[q.id]

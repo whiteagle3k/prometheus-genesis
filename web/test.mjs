@@ -347,6 +347,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     }
     assert.equal(game.state, 'finished')
     assert.equal(game.config.magic, true)
+    assert.equal(game.config.exchange, true)
     assert.equal(game.config.nutrition, true)
     assert.equal(game.config.calibration, 'combined')
     assert.equal(game.config.cycle,'full')
@@ -379,7 +380,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','f62952c1ab5ebab3'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })
@@ -418,7 +419,10 @@ test('Queued pre-school simulations keep their original rules across the change'
     const w = snapshot(advance(legacy).blob)
     assert.ok(w.magic && !w.magic.society && !w.provisioning)
     const next = snapshot(advance({ ...legacy, crystalCulture: true, cooperation: true }).blob)
-    assert.ok(next.magic.society && next.provisioning)
+    assert.ok(next.magic.society && next.provisioning && !next.exchange)
+    const fresh = advance({ ...legacy, cooperation: true, exchange: true })
+    assert.equal(fresh.before[0].exchangeKcal, 0)
+    assert.ok(snapshot(fresh.blob).replay.rules.exchange)
   } finally {
     await worker.close()
     db.close()

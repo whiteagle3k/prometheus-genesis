@@ -123,6 +123,11 @@ const facts = {
   ],
 }
 export function moment(w, p) {
+  if (p.errand && ['request', 'return', 'home'].includes(p.action)) {
+    const m = p.errand
+    const text = m.kcal ? m.kcal + ' kcal' : tr(m.back ? 'Returning to camp' : 'Requesting food')
+    return ['camp', text + ' → ' + w.tribes[m.back ? p.tribe : m.host].name]
+  }
   if (w.magic && (p.action === 'study' || p.action === 'kindle')) {
     const source = w.deposits.find((d) => d.lastUser === p.id && d.pulse === w.time)
     return ['magic', source ? tr(effects[source.kind]) : tr(actions[p.action])]

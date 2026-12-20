@@ -160,7 +160,8 @@ export function figures(mesh, { round, point }) {
       step,
       resting,
     )
-    const armed = years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !handsFree
+    const offering = !p.load && p.errand?.wood
+    const armed = !offering && years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !handsFree
     const top = 1.28 + bob
     const forward = bend * 1.35 + run * 0.17
     const rich = detail === 2
@@ -496,14 +497,14 @@ export function figures(mesh, { round, point }) {
       const pointAt = (x, lift) => [x, top - 0.54 * cos(lift), forward + 0.093 + 0.543 * sin(lift)]
       craft(part, { shaft, round, point }, p, gesture, pointAt(-dx, left), pointAt(dx, right))
     }
-    if (!resting && (p.load || p.frame?.drop)) {
+    if (!resting && (offering || p.load || p.frame?.drop)) {
       bundle(
         part,
         { shaft, round, point },
-        p.cargo || p.frame.drop.cargo,
+        offering ? 'wood' : p.cargo || p.frame.drop.cargo,
         top - 0.24 - 0.28 * (p.frame?.lower || 0),
         forward + 0.49,
-        Math.abs(p.load || p.frame.drop.load),
+        Math.abs(offering || p.load || p.frame.drop.load),
         rich,
       )
     }

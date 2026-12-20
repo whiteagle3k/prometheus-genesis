@@ -17,6 +17,7 @@ function launch(config, rival) {
     // Legacy queued worlds have no flag and keep their original physics.
     magic: config.magic === true,
     cooperation: config.cooperation === true,
+    exchange: config.exchange === true,
     crystalCulture: config.crystalCulture === true,
     demography: true,
     specialize: config.specialize !== false,
@@ -43,6 +44,10 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.exchange ? {
+      foodRequests: w.exchange.stats.requests, exchangeKcal: w.exchange.stats.delivered,
+      foodGifts: w.exchange.stats.gifts, barter: w.exchange.stats.trades,
+    } : {}),
     ...(w.magic ? {
       pulses: w.magic.pulses,
       ...(w.magic.society ? { schools: w.magic.society.schools.length,

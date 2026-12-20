@@ -70,6 +70,7 @@ function validate(data) {
       innovation,
       magic: data.magic !== false,
       cooperation: true,
+      exchange: data.nutrition !== false,
       crystalCulture: data.magic !== false,
       yearDays:365,
       nutrition: data.nutrition !== false,

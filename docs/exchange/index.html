@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food across the island · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5eb;color:#172f2e;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,94%);margin:3vh auto;padding-bottom:24px}
+header{display:flex;justify-content:space-between;align-items:center;color:#34635c;border-bottom:1px solid #bccec5;padding-bottom:12px;letter-spacing:1px;font-size:12px}
+h1{font:500 clamp(32px,5vw,52px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:24px 0 10px}
+h2{font:500 27px Georgia,serif;letter-spacing:-.02em;margin:24px 0 8px}
+p{margin:8px 0 20px;max-width:85ch;color:#46605c}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+nav label{flex:1 1 159px;color:#365853;font-size:13px}
+select{font:inherit;display:block;width:100%;margin-top:5px;border:1px solid #aebfb7;border-radius:6px;color:#172f2e;background:#fffef8;padding:10px 6px}
+figure{background:#102e2f;color:#faf5eb;border-radius:14px;margin:18px 0 10px;padding:20px}
+figcaption,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.legend{font-size:14px;gap:18px}
+#year{font:24px Georgia,serif}
+svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;margin-top:8px}
+input{width:100%;accent-color:#89edcc;margin:7px 0 2px;cursor:pointer}
+small{display:block;font-size:13px;color:#45645e}
+figure small{color:#bbd2cb}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+th,td{text-align:right;padding:8px 3px;border-bottom:1px solid #cbdbd3}
+th:first-child,td:first-child{text-align:left}
+a{color:#155d56}
+footer{font-size:14px;margin-top:20px}
+#bar{display:flex;border-radius:6px;height:20px;background:#d7e1d8;overflow:hidden}
+#items{display:flex;gap:15px;flex-wrap:wrap;margin:10px 0 6px;font-size:14px}
+#items i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%}
+@media(max-width:540px){figure{padding:14px}nav{gap:7px}body{font-size:14px}table{font-size:13px}.legend{gap:12px;font-size:13px}header{font-size:10px}#year{font-size:20px}nav label{flex-basis:134px}#items{gap:6px 12px}}
+</style>
+<main>
+<header><b>EVOSIM / FIELD NOTES</b><span>5,000-YEAR HORIZON</span></header>
+<h1>Can neighbors keep a camp alive?</h1>
+<p>Choose an island and compare two histories from the same starting conditions. Six camps begin with 72 people in total. The simulation stops at the last death because nobody can migrate onto the island.</p>
+<nav>
+<label>Island and calendar<select id="world">
+<option value="subarctic/6648">6648 · 365 days</option>
+<option value="calories/6648">6648 · 48 days</option>
+<option value="calories/731">731 · 48 days</option>
+<option value="calories/307">307 · 48 days</option>
+<option value="calories/6908">6908 · 48 days</option>
+</select></label>
+<label>Magic<select id="magic"><option value="1">On</option><option value="0">Off</option></select></label>
+<label>Compare exchange with<select id="reference"></select></label>
+<label>Measure<select id="metric">
+<option value="n">Living people</option><option value="births">Births</option>
+<option value="hunger">Hunger deaths</option><option value="clashes">Clash deaths</option>
+<option value="raids">Successful raids</option><option value="localPairs">Local pairs</option>
+<option value="distantPairs">Cross-camp pairs</option></select></label>
+</nav>
+<figure>
+<figcaption><div class="legend"><b style="color:#ffb581" id="left"></b><b style="color:#89edcc" id="right"></b></div><output id="year" for="seek"></output></figcaption>
+<svg id="plot" role="img"></svg>
+<input type="range" min="1" value="10" id="seek" aria-label="Inspection year">
+<small id="scope"></small>
+</figure>
+<small id="explain"></small>
+<h2>Where did the food go?</h2>
+<p id="caption"></p>
+<div id="bar"></div><div id="items"></div>
+<small id="detail"></small>
+<table><thead id="heading"></thead><tbody id="counts"></tbody></table>
+<footer>Counts through the selected year or the last death. Circles show the selected year while the world is inhabited. Pairs pass age and kinship filters and can overlap. A dash means the mechanism was absent. The annual and short calendars also differ in ecology. The last row uses the whole observed run.<br><br><a href="worlds.csv">Download run summaries</a> &nbsp;·&nbsp; <a href="README.md">Study and sources</a></footer>
+</main>
+<script src="series.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const [world,magic,reference,metric,seek,plot]=['world','magic','reference','metric','seek','plot'].map($)
+const {series,runs}=observations
+const labels={n:'Living people',births:'Births',deaths:'Deaths',hunger:'Deaths from hunger',clashes:'Deaths in clashes',raids:'Successful raids',localPairs:'Local pairs',distantPairs:'Cross-camp pairs',requests:'Requests made',trades:'Barter deals',gifts:'Gifts',delivered:'Food delivered (kcal)',depth:'Longest line of specialists'}
+const variants={current:'Previous rules',conflict:'Conflict only',cache:'Open caches',informed:'Scout reports',neutral:'No reciprocity effect',low:'Low effect',high:'High effect'}
+const colors=['#ffb581','#89edcc']
+const fmt=v=>v==null?'—':v.toLocaleString('en-US')
+const read=(a,k)=>a[series.indexOf(k)]
+let pair,names,selectX
+function options(){
+  const annual=world.value.startsWith('subarctic')
+  if(annual)magic.value='1'
+  magic.disabled=annual
+  const prefix=world.value+'/'+magic.value+'/'
+  const prev=reference.value
+  const choices=Object.keys(variants).filter(v=>runs[prefix+v])
+  reference.replaceChildren(...choices.map(k=>new Option(variants[k],k)))
+  if(choices.includes(prev))reference.value=prev
+  change()
+}
+function change(){
+  const prefix=world.value+'/'+magic.value+'/'
+  names=[variants[reference.value],'Exchange']
+  pair=[runs[prefix+reference.value],runs[prefix+'exchange']]
+  seek.max=Math.max(...pair.map(a=>a.length))
+  seek.value=seek.max
+  $('scope').textContent=(magic.disabled?'Subarctic Wildlands · One matched pair.':'Temperate Calories · Short calendar.')+' Move the slider to inspect a year.'
+  $('heading').innerHTML='<tr><th>Island census</th><th>'+names.join('</th><th>')+'</th></tr>'
+  render()
+}
+function render(){
+  const k=series.indexOf(metric.value),t=+seek.value,N=+seek.max
+  const width=plot.clientWidth,height=width<500?205:258,px=38,py=16,r=width-16,base=height-28
+  const max=Math.max(4,Math.ceil(Math.max(...pair.flat().map(a=>a[k]))/4)*4)
+  const X=i=>px+i*(r-px)/(N-1), Y=v=>base-(base-py)*v/max
+  selectX=x=>1+Math.round((x-px)*(N-1)/(r-px))
+  plot.setAttribute('viewBox','0 0 '+width+' '+height)
+  plot.setAttribute('aria-label',labels[metric.value]+' through year '+N)
+  let svg=''
+  const text=(x,y,v,align='end')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="#b9d1c9" font-size="12">'+v+'</text>'
+  for(let i=0;i<=4;i++){
+    const v=max*i/4,j=Math.round((N-1)*i/4)
+    svg+='<path stroke="#375353" d="M'+px+' '+Y(v)+' H'+r+'"/>'+text(px-8,Y(v)+4,v)+text(X(j),base+20,j+1,'middle')
+  }
+  svg+='<path stroke="#b5cec8" stroke-dasharray="3 4" d="M'+X(t-1)+' 10 V'+base+'"/>'
+  const snapshots=pair.map((run,i)=>{
+    const row=run[Math.min(t,run.length)-1]
+    $(i?'right':'left').textContent=names[i]+'  '+fmt(row[k])
+    svg+='<polyline points="'+run.map((a,j)=>X(j)+','+Y(a[k])).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.5" '+(i?'':'stroke-dasharray="6 3"')+'/>'
+    if(t<=run.length)svg+='<circle cx="'+X(t-1)+'" cy="'+Y(row[k])+'" r="'+(i?4:6)+'" fill="'+colors[i]+'"/>'
+    return row
+  })
+  plot.innerHTML=svg
+  $('year').textContent='Year '+t
+  $('explain').textContent=pair.map((a,i)=>names[i]+' · '+(read(a.at(-1),'n')===0?'Last death in year '+a.length:'At year '+a.length+', '+read(a.at(-1),'n')+' alive')).join('   /   ')
+  const s=key=>read(snapshots[1],key)
+  $('caption').textContent='Exchange · '+fmt(s('requests'))+' requests made in person by year '+s('year')+'.'
+  const parts=[['unavailable','No surplus','#8c9389'],['refused','Declined','#c25c42'],['gifts','Gifts','#18816d'],['trades','Barter','#cf9417']]
+  $('bar').innerHTML=parts.map(([key,name,color])=>'<span style="background:'+color+';flex:'+s(key)+'"></span>').join('')
+  $('items').innerHTML=parts.map(([key,name,color])=>'<span><i style="background:'+color+'"></i>'+name+' '+fmt(s(key))+'</span>').join('')
+  $('detail').textContent=fmt(s('delivered'))+' kcal reached home. '+fmt(s('trips')-s('requests'))+' journeys failed to reach a host or are still outbound.'
+  const row=(name,values)=>'<tr><td>'+name+'</td><td>'+values.join('</td><td>')+'</td></tr>'
+  $('counts').innerHTML=Object.entries(labels).map(([field,label])=>row(label,snapshots.map(a=>fmt(read(a,field))))).join('')+
+    row('Last observed birth',pair.map(a=>'Year '+(a.findLastIndex((x,j)=>read(x,'births')>(a[j-1]?read(a[j-1],'births'):0))+1)))
+}
+world.onchange=magic.onchange=options
+reference.onchange=change
+metric.onchange=seek.oninput=window.onresize=render
+plot.onpointerdown=e=>{seek.value=selectX(e.clientX-plot.getBoundingClientRect().left);render()}
+options()
+</script></html>

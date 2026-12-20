@@ -1,4 +1,4 @@
-// node experiments/dynasties.mjs calories 731 5000 > run.json
+// node experiments/dynasties.mjs calories 731 5000 --exchange > run.json
 // node experiments/dynasties.mjs wildlands 6648 5000 subarctic > run.json
 // node experiments/dynasties.mjs census checkpoint.json > analysis.json
 // node experiments/dynasties.mjs foragers > neutral.json
@@ -106,12 +106,12 @@ export function census(w) {
   }
 }
 
-function simulate(mode, seed, years, zone, fullClock, current) {
+function simulate(mode, seed, years, zone, fullClock, current, exchange) {
   assert.ok(['calories','wildlands'].includes(mode))
   assert.ok(Number.isInteger(seed) && years > 0 && Number.isInteger(years))
   assert.ok(Object.hasOwn(zones, zone) && (mode === 'wildlands' || zone === 'temperate'))
   const w = create(seed, 12, {
-    cooperation: current, crystalCulture: current,
+    cooperation: current || exchange, crystalCulture: current || exchange, exchange,
     magic: true, climate: true, demography: true, specialize: true, innovation: true, nutrition: true,
     ...(mode === 'wildlands' ? { setup: { ...defaultSetup(), zone }, audit: true, trace: true,
       cycle: 'full', connections: 'wildlands', adaptation: 'regional' } : {}),
@@ -206,6 +206,6 @@ function neutral() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [mode, seed='731', years='5000', zone='temperate'] = process.argv.slice(2).filter(s=>!s.startsWith('--'))
   const result = mode === 'census' ? census(JSON.parse(readFileSync(seed, 'utf8'))) :
-    mode === 'foragers' ? neutral() : simulate(mode, +seed, +years, zone, process.argv.includes('--full-clock'), process.argv.includes('--current'))
+    mode === 'foragers' ? neutral() : simulate(mode, +seed, +years, zone, process.argv.includes('--full-clock'), process.argv.includes('--current'), process.argv.includes('--exchange'))
   console.log(JSON.stringify(result))
 }

@@ -1,0 +1,240 @@
+import { clamp, dist, move, rand, returnSteps } from './island.js'
+import { DAY, yearHours } from './species.js'
+import { dayFood, deposit, draw, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
+import { foodSecurity, shareMeal } from './provisioning.js'
+import { remember } from './mind.js'
+
+export const exchangeSalt = 0x52413e
+export function exchangeState(seed, reciprocity = 0.24) {
+  if (!Number.isFinite(reciprocity) || reciprocity < 0 || reciprocity >= 1)
+    throw Error('Invalid reciprocity effect')
+  return {
+    seed: seed ^ exchangeSalt, reciprocity, ties: {}, history: [],
+    stats: { trips: 0, missed: 0, requests: 0, gifts: 0, trades: 0, refused: 0, unavailable: 0,
+      returnedGifts: 0, sent: 0, delivered: 0, lost: 0, deliveries: 0, woodTraded: 0,
+      kinRequests: 0, earlierHelp: 0, afterRefusal: 0, interFatal: 0, localFatal: 0 },
+  }
+}
+
+// Directional, fading memories. No enforceable debt or knowledge of distant stock.
+function link(w, from, to) {
+  return (w.exchange.ties[from + '/' + to] ??= {})
+}
+function recent(w, at) {
+  return at == null ? 0 : clamp(1 - (w.time - at) / yearHours(w))
+}
+export function historyEffect(w, from, to) {
+  const h = w.exchange.ties[from + '/' + to]
+  return h ? recent(w, h.help) + 0.5 * recent(w, h.trade) -
+    recent(w, h.raid) - recent(w, h.attack) : 0
+}
+export function raidMemory(w, victim, raider) {
+  const s = w.exchange
+  if (recent(w, s.ties[raider + '/' + victim]?.refusal)) s.stats.afterRefusal++
+  link(w, victim, raider).raid = w.time
+}
+export function attackMemory(w, victim, attacker) {
+  link(w, victim, attacker).attack = w.time
+}
+function note(w, p, stage, text, log) {
+  const e = w.exchange
+  e.history.unshift({ at: w.time, id: p.id, camp: p.tribe, other: p.errand.host, stage })
+  if (e.history.length > 40) e.history.pop()
+  log(w, p, p.name + ' · ' + text, 'exchange')
+}
+
+// Calibrate the maximum reciprocity contrast with a balanced binary reference
+// case. The forager food-for-food correlation is not a request success rate.
+export function grantChance(r, previous, need, empathy, kin, hostility, barter) {
+  const weight = 2 * Math.log((1 + r) / (1 - r))
+  const score = weight * (previous - 0.5) + 1.2 * (need - 0.5) +
+    1.4 * (empathy - 0.5) + 0.5 * kin - 1.6 * hostility + 0.65 * barter
+  return 1 / (1 + Math.exp(-score))
+}
+
+// Information arm. A visitor learns about a surplus in person. Its camp
+// only learns on the visitor's return, and may act on stale information.
+export function hearReport(w, p, host) {
+  p.provisionNews = { at: w.time, home: p.tribe, donor: host.id,
+    surplus: host.food >= 1.5 * host.size + 0.5 }
+}
+export function bringReport(w, p, c) {
+  const news = p.provisionNews
+  if (!news || dist(p, c) > 5) return
+  p.provisionNews = null
+  if (news.home !== c.id || w.time - news.at > 7 * DAY) return
+  const reports = (c.provisionNews ??= {})
+  if (!reports[news.donor] || reports[news.donor].at < news.at) reports[news.donor] = news
+}
+
+// A camp can risk one adult on a request to a known hearth. Do not query
+// the recipient's current position, supplies or population before arrival.
+export function seekHelp(w, c, members, log) {
+  if (c.water < 3 || foodSecurity(w, c) >= 0.75 || !c.contacts ||
+      w.time - c.lastRequest < 2 * DAY || members.some(p => p.errand)) return
+  const adults = members.filter(p => w.time - p.born >= 16 * yearHours(w))
+  if (adults.length < 2) return
+  const ready = adults.filter(p => !p.due && !p.ill && !p.load && !p.trek && !p.returning &&
+    !p.settling && !p.provisions && !p.flask && p.hp > 55 && p.energy >= 32 && p.thirst < 65 &&
+    p.hunger < 85 && dist(p, c) < 5 && !members.some(q =>
+      q.parents[0] === p.id && w.time - q.born < 3 * yearHours(w)))
+  if (!ready.length) return
+  const p = ready.sort((a,b) => b.energy - a.energy)[0]
+  const memory = (w.region?.mobile ? 1 : 5) * yearHours(w)
+  let best, cost = Infinity
+  for (const [id, site] of Object.entries(c.contacts)) {
+    if (+id === c.id || w.time - site.at > memory || w.time - site.asked < 5 * DAY) continue
+    const report = c.provisionNews?.[id]
+    const known = report && w.time - report.at <= 7 * DAY
+    if (w.exchange.informed && (known ? !report.surplus : c.ledger.leanStreak < 2)) continue
+    const steps = returnSteps(site, c)
+    if (steps > 52) continue
+    const score = steps - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
+    if (score < cost) {
+      cost = score
+      best = { host: +id, x: site.x, z: site.z }
+    }
+  }
+  if (!best) return
+  const wood = c.wood >= 4 ? 1 : 0
+  c.wood -= wood
+  c.water -= 3
+  p.flask = 3
+  p.provisions = withdraw(c, Math.min(dayFood / 2, Math.floor(totalKcal(c.diet.stock) / c.size)))
+  p.rations = totalKcal(p.provisions) / dayFood
+  p.errand = { ...best, wood, until: w.time + 48, need: clamp(1 - c.food / c.size) }
+  p.trek = { x: best.x, z: best.z }
+  p.untilTrek = p.errand.until
+  c.lastRequest = c.contacts[best.host].asked = w.time
+  w.exchange.stats.trips++
+  note(w, p, 'outbound', 'Seeking help from another camp', log)
+}
+
+function turnBack(p) {
+  p.errand.back = true
+  p.trek = null
+  p.returning = true
+}
+function ask(w, p, host, q, log) {
+  const m = p.errand, s = w.exchange.stats
+  const to = p.tribe, from = host.id
+  const recipient = link(w, to, from), donor = link(w, from, to)
+  turnBack(p)
+  if (w.exchange.informed) hearReport(w, p, host)
+  s.requests++
+  const kin = p.parents.includes(q.id) || q.parents.includes(p.id) || p.parents.some(i => q.parents.includes(i))
+  if (kin) s.kinRequests++
+  // A research arm also permits the host to open its own on-site cache.
+  // Never count a distant cache or another camp's stock.
+  const stores = w.region ?? w.provisioning
+  const cache = w.exchange.openCache && stores.caches.find(a =>
+    a.owner === host.id && a.x === host.x && a.z === host.z)
+  const spare = totalKcal(host.diet.stock) + (cache ? totalKcal(cache.stock) : 0) -
+    Math.ceil(host.size * 1.5 * dayFood)
+  if (spare < dayFood / 2) {
+    s.unavailable++
+    note(w, p, 'shortage', 'Neighbors had no surplus', log)
+    return
+  }
+  const trade = m.wood && host.wood < 8
+  const prior = recent(w, donor.help)
+  if (prior) s.earlierHelp++
+  const hostility = Math.max(recent(w, donor.attack), recent(w, donor.raid))
+  const chance = grantChance(w.exchange.reciprocity, prior, m.need, q.genes.empathy, +kin, hostility, +trade)
+  if (rand(w.exchange) >= chance) {
+    recipient.refusal = w.time
+    s.refused++
+    note(w, p, 'refusal', 'Request declined', log)
+    return
+  }
+  if (trade) {
+    host.wood++
+    m.wood = 0
+    s.woodTraded++
+    s.trades++
+    recipient.trade = donor.trade = w.time
+  } else {
+    s.gifts++
+    if (prior) s.returnedGifts++
+    recipient.help = w.time
+  }
+  const amount = Math.min(spare, 4 * dayFood)
+  const freshSurplus = Math.max(0, totalKcal(host.diet.stock) - Math.ceil(host.size * 1.5 * dayFood))
+  p.loot = withdraw(host, Math.min(amount, freshSurplus))
+  if (cache && totalKcal(p.loot) < amount) {
+    const extra = draw(cache.stock, amount - totalKcal(p.loot))
+    stores.retrieved += totalKcal(extra)
+    s.cacheKcal += totalKcal(extra)
+    for (let i = 0; i < 3; i++) p.loot[i] += extra[i]
+  }
+  m.kcal = totalKcal(p.loot)
+  s.sent += m.kcal
+  p.load = m.kcal / dayFood
+  p.cargo = 'aid'
+  p.bonds[q.id] = Math.min(100, (p.bonds[q.id] || 0) + 15)
+  const text = trade ? 'Exchanged firewood for food' : 'Received food from neighbors'
+  remember(w, p, text, 0.45)
+  note(w, p, trade ? 'barter' : 'gift', text, log)
+}
+
+export function lostShipment(w, p) {
+  if (!p.errand.back) w.exchange.stats.missed++
+  w.exchange.stats.lost += p.errand.kcal ?? 0
+  p.errand = null
+  p.load = 0
+  p.cargo = null
+}
+
+// Called after the ordinary danger check. Time, weather, walking, sleep,
+// injury and starvation continue to apply on both legs.
+export function courier(w, p, c, alive, log) {
+  const m = p.errand, s = w.exchange.stats
+  if (!m.back && (!p.trek || w.time >= m.until)) {
+    s.missed++
+    turnBack(p)
+    note(w, p, 'missed', 'Returned without reaching a host', log)
+  }
+  if (m.back && dist(c,p) < 5) {
+    returnRations(c, p)
+    c.water = Math.min(110, c.water + p.flask)
+    c.wood = Math.min(30, c.wood + m.wood)
+    if (m.kcal) {
+      const accepted = totalKcal(deposit(c, p.loot))
+      s.delivered += accepted
+      s.lost += m.kcal - accepted
+      if (accepted) {
+        s.deliveries++
+        note(w, p, 'arrival', 'Brought food from neighbors', log)
+        shareMeal(w, c, alive)
+      }
+    }
+    p.flask = p.load = 0
+    p.loot = p.errand = p.cargo = null
+    p.returning = false
+    p.action = 'home'
+    p.reason = 'Returned to the hearth'
+    return
+  }
+  if (p.thirst > 54 && p.flask) {
+    p.thirst = 0
+    p.flask--
+  }
+  if (p.hunger > 53 && p.rations) eat(c, p, true)
+  if (p.energy < 20) {
+    p.action = 'sleep'
+    p.reason = 'Resting on the trail'
+    p.energy = Math.min(100, p.energy + (p.body?.recovery ?? 19))
+    return
+  }
+  p.action = m.back ? (m.kcal ? 'home' : 'return') : 'request'
+  p.reason = m.back ? (m.kcal ? 'Carrying food from neighbors' : 'Returning to camp') : 'Seeking help from another camp'
+  const pace = (p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1) *
+    (p.load || m.wood ? p.body?.loaded ?? 0.86 : 1)
+  move(p, m.back ? c : m, pace)
+  if (m.back || dist(p,m) > 4) return
+  const host = w.tribes[m.host]
+  if (!host?.size || dist(p,host) > 5) return
+  const q = alive.find(a => a.tribe === m.host && !a.died && a.hp > 0 && !a.raiding &&
+    w.time - a.born >= 16 * yearHours(w) && dist(p,a) < 4)
+  if (q) ask(w, p, host, q, log)
+}

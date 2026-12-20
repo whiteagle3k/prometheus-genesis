@@ -1,10 +1,11 @@
+import { exchangeSalt } from './exchange.js'
 import { inheritanceSalt } from './affinity.js'
 import { campName } from './names.js'
 import { create, tick, DAY } from './world.js'
 import { hydrate } from './resources.js'
 
 // Bump for simulation changes. Terrain changes also require separate app storage.
-const version = 9
+const version = 10
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 
@@ -44,6 +45,7 @@ export class Timeline {
           setup: world.setup,
           ...(world.magic ? { magic: true } : {}),
           ...(world.magic?.society ? { crystalCulture: true } : {}),
+          ...(world.exchange ? { exchange: true, reciprocity: world.exchange.reciprocity } : {}),
           ...(world.provisioning ? { cooperation: true } : {}),
           field: !!world.field,
           climate: !!world.climate,
@@ -68,6 +70,7 @@ export class Timeline {
     if (branchSeed !== undefined) {
       world.seed = branchSeed
       if (world.magic?.inheritance) world.magic.inheritance.seed = branchSeed ^ inheritanceSalt
+      if (world.exchange) world.exchange.seed = branchSeed ^ exchangeSalt
       if (world.magic) world.magic.seed = branchSeed ^ 0x2410ab71
       if (world.dynamics) world.dynamics.seed = branchSeed ^ 0x763ab5
       if (world.herds) world.herds.seed = branchSeed ^ 0x17472ea
@@ -79,7 +82,7 @@ export class Timeline {
       if (world.innovation) world.innovation.seed = branchSeed ^ 0x7d3bcd
     }
     const compatible = branchSeed === undefined &&
-      (replay?.version === version || replay?.version === 8 || (replay?.version === 7 && !world.magic))
+      (replay?.version === version || replay?.version === 9 || replay?.version === 8 || (replay?.version === 7 && !world.magic))
     if (replay?.gameId && branchSeed !== undefined)
       throw new Error('Challenge saves cannot reroll the future.')
     const history = new Timeline(world, compatible ? replay : undefined)

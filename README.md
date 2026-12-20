@@ -74,6 +74,12 @@ Each person can learn one form for each of six contexts. People coin sounds from
 
 [Explore 5,000 years](docs/foragers/index.html) · [Compare random inheritance](docs/foragers/drift.html) · [Six and 26 traits](docs/settlements/README.md). These long histories focus on demography and inheritance. Inventions are disabled in those runs.
 
+## Food between camps
+
+[Follow requests and compare island histories](docs/exchange/index.html) · [Calibration, scientific sources and limits](docs/exchange/README.md)
+
+In a new calorie-enabled world, open **Encounters** in the island chronicle. **Food between camps** shows who is on the road, how much food has arrived and which requests failed. Select a traveler to follow the trip. A camp can offer firewood, receive help, refuse or protect its own reserves. Favorable exchanges can make a raid less likely. The earlier survival study below uses the previous rules.
+
 ## Island survival
 
 [Compare the same islands under both rule sets](docs/survival/index.html) · [Study design, results and limitations](docs/survival/README.md)

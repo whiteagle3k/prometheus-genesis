@@ -1,3 +1,4 @@
+import { exchangeState, courier, lostShipment, historyEffect, bringReport } from './exchange.js'
 import { society, council, observedPartner } from './crystalCulture.js'
 import { shareMeal, foodSecurity, supplyScore, reportPatch, searchRoute, storeSurplus, useReserve } from './provisioning.js'
 import { inheritAffinity } from './affinity.js'
@@ -58,6 +59,7 @@ export const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
 export const actions = {
   settle: 'Resettling',
   attack: 'Fighting',
+  request: 'Requesting food',
   raid: 'Raiding a known camp',
   withdraw: 'Withdrawing',
   return: 'Returning from a journey',
@@ -204,6 +206,8 @@ export function create(
   {
     magic = false,
     cooperation = false,
+    exchange = false,
+    reciprocity,
     crystalCulture = false,
     innovation = false,
     packs = false,
@@ -268,6 +272,7 @@ export function create(
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
   if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections))) throw Error('Invalid connections scenario')
   const w = {
+    ...(exchange && cooperation && nutrition && network ? { exchange: exchangeState(seed, reciprocity) } : {}),
     ...(cooperation && nutrition ? { provisioning: {
       stored: 0, used: 0, storageCost: 0,
       shared: 0, recipients: 0, children: 0, reunions: 0, trips: 0, settled: 0,
@@ -626,7 +631,8 @@ export function foragingChoice(p, c, patches, visibility) {
 export function canDepart(w, p, c) {
   if (c.food >= c.size + 2) return true
   const neighbor = w.tribes[p.knownCamp]
-  return c.food < c.size && c.food >= 2 + c.size / 2 && p.genes.empathy < 0.55 &&
+  const trust = w.exchange ? historyEffect(w, c.id, p.knownCamp) : 0
+  return c.food < c.size && c.food >= 2 + c.size / 2 && p.genes.empathy < 0.55 - 0.2 * Math.max(0, trust) &&
     p.sawCamp && neighbor !== c && neighbor?.size > 0
 }
 function act(w, p, alive) {
@@ -668,7 +674,8 @@ function act(w, p, alive) {
     observe(w,p,c)
     if(w.region?.mobile)scout(w,p,c)
   }
-  if (!child) travel(w, p, c, atHome, log)
+  if (p.provisionNews) bringReport(w, p, c)
+  if (!child && !p.errand) travel(w, p, c, atHome, log)
   if (p.visit!=null&&!p.trek)p.visit=null
   if (p.retreat > w.time) {
     p.action = 'withdraw'
@@ -694,6 +701,7 @@ function act(w, p, alive) {
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
   }
+  if (p.errand) return courier(w, p, c, alive, log)
   const visibility = night && !(w.magic && p.lit > w.time) ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
   const prey =
     child || p.load || p.energy < 26 || p.wound > w.time
@@ -1103,6 +1111,7 @@ export function tick(w) {
         p.load = 0
         p.cargo = null
       }
+      if (p.errand) lostShipment(w, p)
       if (c.diet) abandonFood(c, p)
       p.died = w.time
       p.reason =
