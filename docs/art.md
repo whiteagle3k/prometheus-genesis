@@ -19,6 +19,12 @@ Skin tone, hair, beard, eyes, marks, wraps, pendants, footwear and clothing colo
 
 The same 18-joint character drives the close-up and the portrait. The portrait has additional hair strands and a neutral light rig. Each character has individual variation in the jaw, cheeks, chin, lips, nose and eyebrows. The game uses one juvenile template, two adult templates and a simplified progression with age. The first eight nearby characters in draw order can use detailed meshes, starting with the selected person. Distant figures and the small roster icons retain simpler forms. The underlying choices and time steps remain independent of drawing.
 
+## From the island to the riverbank
+
+The land, shallows and vegetation share a local noise texture. The ground darkens under trees and changes around shelters. A fish school represents the local food supply. Individual fish in the water are visual cues, so counting fins will not measure the remaining stock. The shelter stitching, pigments, trim and clothing details are artistic choices.
+
+At close range, ten mammal species use jointed meshes. Their feet sample the terrain at each stride, within a limited reach. The renderer draws the tracked animal first and uses simpler geometry at a distance or when a batch fills. The camera can hide foreground animals to keep its subject visible. None of these display choices changes which animals the simulation can hunt.
+
 ## Mesh sources and reproduction
 
 [MakeHuman Community](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data) supplies the hm08 base, default rig, weights and twelve macro targets under the [CC0 asset release](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md). Credits include Manuel Bastioni, Data Collection AB, Joel Palmius and Jonas Hauquier. We use only asset data. Genesis builds its own geometry, clothing, hair, materials and animation. The three geographic labels in the original file names are averaged equally for every population. Both juvenile targets contribute equally to the one child template.
@@ -36,7 +42,10 @@ ROOT="$PWD"
 (cd "$WORK" && shasum -a 256 -c "$ROOT/tools/people.sha256" && python3 "$ROOT/tools/people.py" > people.js)
 cmp "$WORK/people.js" src/hm08.js
 npm ci
-node --test tests/portraits.mjs
+node --test tests/portraits.mjs tests/fauna.mjs
 npm run build
 node tests/mobile.mjs
+node tests/jobs.mjs
+node tests/wildlands-view.mjs
+node tests/herd-view.mjs
 ```

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 // Sample real WebGL frames on a deterministic animation clock. Never modify
 // world state, the actions or the rate chosen by the game.
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath:
+    process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   args: ['--enable-unsafe-swiftshader', '--disable-background-networking'],
 })
 try {
@@ -60,8 +61,11 @@ try {
     for (const lang of ['ru', 'zh', 'ko', 'en']) {
       await page.locator('nav [data-language]').selectOption(lang)
       await advance(1)
-      const bad = await page.evaluate(() =>
-        [...document.querySelectorAll('#liveJobs button:not([hidden])')]
+      const { count, bad } = await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll('#liveJobs button')].filter(
+          (el) => !el.closest('[hidden]'),
+        )
+        const bad = buttons
           .filter((el) => {
             const r = el.getBoundingClientRect()
             return (
@@ -72,8 +76,10 @@ try {
               !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
             )
           })
-          .map((b) => b.textContent),
-      )
+          .map((b) => b.textContent)
+        return { count: buttons.length, bad }
+      })
+      assert.ok(count > 0, width + ' ' + lang + ' missing live controls')
       assert.deepEqual(bad, [], width + ' ' + lang + ' ' + bad.join(', '))
     }
   }

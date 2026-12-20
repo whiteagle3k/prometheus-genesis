@@ -1,28 +1,29 @@
+import { landscape, pigment, sea, sky } from './landscape.js'
 import { shelters, shelterCount } from './staging.js'
 import * as T from 'three'
 import { clamp, height as elevation, rand, dist, bounds } from './island.js'
 
-const { sin, cos, abs, PI } = Math
+const { sin, cos, PI } = Math
 const TAU = 2 * PI
 export function island(scene, camps, earth) {
   const state = { seed: 511 },
     r = () => rand(state),
     color = (c) => new T.Color(c)
-  const pos = [],
+  let pos = [],
     rgb = []
   function tri(a, b, c, tint) {
     pos.push(...a, ...b, ...c)
     const { r, g, b: blue } = tint
     for (let i = 0; i < 3; i++) rgb.push(r, g, blue)
   }
-  const bake = (name) => {
+  const bake = (name, shared) => {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     geometry.setAttribute('color', new T.Float32BufferAttribute(rgb, 3))
     geometry.computeVertexNormals()
     const mesh = new T.Mesh(
       geometry,
-      new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+      shared ?? new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
     )
     mesh.castShadow = mesh.receiveShadow = true
     mesh.name = name
@@ -33,18 +34,10 @@ export function island(scene, camps, earth) {
   function terrain(a, b, c) {
     const y = (a[1] + b[1] + c[1]) / 3
     if (y < -1.8) return
-    const x = a[0],
-      z = a[2]
-    const slope = Math.max(abs(a[1] - b[1]), abs(b[1] - c[1]), abs(c[1] - a[1]))
-    const v = sin(x * 0.25) * cos(z * 0.2) + sin(x * 0.46 + z * 0.37) * 0.3 + sin(z * 0.59) * 0.4
-    let tint = color(0x75aa5e).lerp(color(0xc0c664), clamp(0.27 + 0.5 * v + 0.16 * r()))
-    if (y < 0.75 + r() * 0.24) tint = color(y < 0.18 ? 0xffe6aa : 0xe9c889)
-    if (slope > 1.0 || y > 6 + v) tint = color(0x716966).lerp(color(0xa19783), r() * 0.69)
-    if (y > 11.2 + v + 1.6 * r() - (0.32 * x) / 10 && slope < 2.6) tint = color(0xf3f6f7)
-    const d = Math.min(...camps.map((k) => Math.hypot(x - k.x, z - k.z)))
-    if (d < 5.45 + r()) tint.lerp(color(0xd69b59), 0.74)
-    tri(a, b, c, tint.multiplyScalar(0.94 + r() * 0.12))
+    // The landscape pass fills the colour attribute with interpolated biome data.
+    tri(a, b, c, white)
   }
+  const white = color(0xffffff)
   // Match every foot and stone to the two rendered triangles of its cell.
   const stride = 2 * bounds.x + 1,
     rows = 2 * bounds.z + 1
@@ -130,12 +123,49 @@ export function island(scene, camps, earth) {
       }
     }
   }
+  // Swept tiers with separate drooping tips. The same boughs cast the
+  // silhouette into the shadow map at both travel and portrait scale.
+  function spruce(x, y, z, h, c, phase) {
+    for (let i = 0; i < 5; i++) {
+      const radius = h * (0.348 - 0.05 * i)
+      const level = y + h * (0.25 + 0.174 * i)
+      const peak = [x + 0.033 * h * sin(phase), level + h * (0.49 - 0.03 * i), z]
+      const tip = (j) => {
+        const angle = phase + (j * TAU) / 18 + i * 2.39
+        const reach = radius * (j % 2 ? 0.54 : 0.91 + 0.18 * sin(7 * angle))
+        return [
+          x + sin(angle) * reach,
+          level + (0.08 * (j % 2) + 0.045 * sin(angle * 5)) * h,
+          z + cos(angle) * reach,
+        ]
+      }
+      const core = [x, level + 0.095 * h, z]
+      for (let j = 0; j < 18; j++) {
+        const a = tip(j),
+          b = tip(j + 1)
+        const tint = c.clone().multiplyScalar(0.64 + 0.17 * i + 0.18 * cos(j * 2.11 + phase))
+        tri(a, b, peak, tint)
+        tri(b, a, core, tint.multiplyScalar(0.47))
+      }
+    }
+  }
+  // Group static cover spatially so a close camera or a shadow pass
+  // can reject entire stands without visiting individual trees.
+  const chunks = new Map()
+  function stand(x, z) {
+    const key = Math.floor(x / 36) + ',' + Math.floor(z / 36)
+    if (!chunks.has(key)) chunks.set(key, { pos: [], rgb: [] })
+    const part = chunks.get(key)
+    pos = part.pos
+    rgb = part.rgb
+  }
   const trees = []
   for (let i = 0; i < 10700; i++) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
     if (y < 0.12 || camps.some((c) => dist(c, { x, z }) < 8)) continue
+    stand(x, z)
     if (y < 1.17 || y > 6.8 || r() < 0.21) {
       const k = (y < 1.17 ? 0.55 : 1.04) * (0.13 + r() ** 3)
       rock(x, y - 0.07, z, k * 1.24, k * 0.95, k, [0x948878, 0x776b62, 0xa7a291, 0x716d65][i % 4])
@@ -143,38 +173,27 @@ export function island(scene, camps, earth) {
     }
     const cover = sin(x * 0.29 + z * 0.06) * cos(z * 0.37) + 0.33 * cos(x * 0.64 + z * 0.66)
     if (cover < 0.1 && r() > 0.09) continue
-    const h = (1.15 + 2.55 * r()) * (y > 5 ? 0.72 : 1)
+    const h = (1.52 + 3.12 * r()) * (y > 5 ? 0.72 : 1)
     trunk(x, y - 0.45, z, h * 0.076, h * 0.042, h * 0.72, 0x6d4527, 5)
     if (y > 3.1 || z < -6 || r() < 0.42) {
       const a = r() * 4,
-        b = color(0x135b49).lerp(color(0x4c883e), r() * 0.86)
+        b = color(0x143e36).lerp(color(0x527c48), r() * 0.86)
       trees.push({ x, y, z, h, c: b, pine: true })
-      for (let j = 0; j < 3; j++)
-        trunk(
-          x,
-          y + h * (0.25 + j * 0.21),
-          z,
-          h * (0.35 - j * 0.055),
-          0,
-          h * 0.53,
-          b.clone().multiplyScalar(0.78 + j * 0.35),
-          6,
-          a + j * 0.4,
-        )
+      spruce(x, y, z, h, b, a)
     } else {
-      const c = color(0x267451).lerp(color(0x98b83b), r())
+      const c = color(0x245345).lerp(color(0x99ac41), r())
       if (r() < 0.1) c.set(0xd99637)
       trees.push({ x, y, z, h, c, pine: false })
-      rock(x, y + h * 0.68, z, h * 0.41, h * 0.43, h * 0.39, c, treeShapes)
-      rock(
-        x + h * 0.24,
-        y + h * 0.62,
-        z + h * 0.22,
-        h * 0.29,
-        h * 0.31,
-        h * 0.29,
-        c.clone().multiplyScalar(1.05),
-      )
+      for (let j = 0; j < 6; j++) {
+        const a = x + z + j * 2.4
+        const radius = j === 5 ? 0 : h * 0.25
+        const u = x + sin(a) * radius,
+          v = z + cos(a) * radius
+        const level = y + h * (j === 5 ? 0.96 : 0.63 + 0.13 * sin(3 * a))
+        const size = h * (0.26 + 0.062 * sin(a * 7))
+        const tint = c.clone().multiplyScalar(0.78 + ((level - y) / h) * 0.35 + 0.23 * sin(a * 5))
+        rock(u, level, v, size * 1.17, size, size, tint, j === 5 ? treeShapes : stones)
+      }
     }
   }
   for (let i = 0; i < 12000; i++) {
@@ -182,6 +201,7 @@ export function island(scene, camps, earth) {
       z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
     if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 4)) continue
+    stand(x, z)
     const k = 0.095 + r() * 0.205
     const base = [0x8bad36, 0xcac049, 0x548744, 0x6f9834][i % 4]
     for (let j = 0; j < 5; j++) {
@@ -198,7 +218,17 @@ export function island(scene, camps, earth) {
       tri(C, B, A, color(base))
     }
   }
-  const forest = bake('Forest')
+  const forest = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+  for (const part of chunks.values()) {
+    pos = part.pos
+    rgb = part.rgb
+    if (pos.length) bake('Forest', forest)
+  }
+  chunks.clear()
+  pos = []
+  rgb = []
+  const grain = pigment()
+  landscape(ground, trees, camps, height, grain)
   const plans = new Map()
   function layout(c) {
     const key = c.x + ',' + c.z
@@ -215,7 +245,9 @@ export function island(scene, camps, earth) {
       const { x, z, a } = plan[i],
         y = height(x, z)
       const size = 1.09 + r() * 0.08
-      const cover = color([0xc89359, 0x9c6139, 0xc79969, 0xb87943][(i + Math.abs(Math.round(c.x))) % 4])
+      const cover = color(
+        [0xc89359, 0x9c6139, 0xc79969, 0xb87943][(i + Math.abs(Math.round(c.x))) % 4],
+      )
       // A sloping hide windbreak faces the hearth. The poles and stone
       // weights share the roof's outline and follow the local relief.
       const rise = size * (1.95 + r() * 0.62)
@@ -228,7 +260,29 @@ export function island(scene, camps, earth) {
       }
       const seam = (j, t, extra = 0) => {
         const b = hem(j)
-        return b.map((v, k) => v * (1 - t) + top[k] * t + (k === 1 ? 0 : (v - top[k]) * extra))
+        const sag =
+          0.046 * sin(t * PI) * sin(j * 3.1 + i) + 0.022 * sin(j * 3.3 + t * 15) * sin(t * PI)
+        return b.map(
+          (v, k) => v * (1 - t) + top[k] * t + (k === 1 ? 0 : (v - top[k]) * (extra + sag)),
+        )
+      }
+      // Hide panels lap over each other. Small variations in tension catch
+      // light along the seam, under the rain cap and at the door.
+      function panel(j, t, u, edge, tint, back = false) {
+        const A = seam(j, t, edge),
+          B = seam(j + 1, t, edge)
+        const C = seam(j, u, edge),
+          D = seam(j + 1, u, edge)
+        tri(A, B, C, tint)
+        tri(C, B, D, tint)
+        if (back) {
+          const inside = color(0x513524)
+          tri(C, B, A, inside)
+          tri(D, B, C, inside)
+        }
+      }
+      function stitch(A, B, r, tint) {
+        trunk(A[0], A[1], A[2], r, r * 0.94, B[1] - A[1], tint, 4, 0, B[0] - A[0], B[2] - A[2])
       }
       // Fur mats follow the sleeping lanes. Keep the entrance open.
       for (let j = -1; j <= 1; j++) {
@@ -242,18 +296,49 @@ export function island(scene, camps, earth) {
       }
       for (let j = 0; j < 12; j++) {
         const start = j === 0 || j === 11 ? 0.56 : 0
-        const A = seam(j, start),
-          B = seam(j + 1, start)
-        tri(A, B, top, cover.clone().multiplyScalar(0.85 + 0.07 * ((j + i) % 4)))
-        tri(top, B, A, color(0x513524))
-        const P = seam(j, 0.61, 0.009),
-          Q = seam(j + 1, 0.61, 0.009)
-        const R = seam(j, 0.71, 0.009),
-          S = seam(j + 1, 0.71, 0.009)
-        tri(P, Q, R, color(hue))
-        tri(R, Q, S, color(hue))
-        if (i % 2 === 0)
-          tri(seam(j, 0.59, 0.012), seam(j + 1, 0.59, 0.012), seam(j + 1, 0.51, 0.012), color(0xe5be81))
+        const leather = cover.clone().multiplyScalar(0.68 + 0.1 * ((j + i) % 4))
+        for (let l = 0; l < 9; l++) {
+          const lo = Math.max(l / 9, start)
+          if (lo >= (l + 1) / 9) continue
+          panel(
+            j,
+            lo,
+            (l + 1) / 9,
+            0,
+            leather.clone().multiplyScalar(0.72 + 0.33 * lo + 0.12 * sin(j * 4 + l * 0.66)),
+            true,
+          )
+          stitch(seam(j, lo, 0.004), seam(j, (l + 1) / 9, 0.004), 0.013, 0x56321e)
+        }
+        const trim = color(hue)
+        panel(j, 0.584, 0.672, 0.018, trim)
+        panel(j, 0.681, 0.705, 0.019, color(0xe4c18d))
+        panel(j, 0.72, 0.93, 0.022, cover.clone().multiplyScalar(0.79))
+        if (start === 0) {
+          panel(j, 0.012, 0.09, 0.024, color(0x62402c))
+          panel(j, 0.09, 0.108, 0.024, trim)
+          for (let l = 1; l < 6; l++) {
+            const t = l * 0.086
+            stitch(seam(j - 0.056, t, 0.023), seam(j + 0.064, t + 0.023, 0.023), 0.011, 0xd4b385)
+          }
+          if ((i + j) % 2 === 0) {
+            const A = seam(j + 0.5, 0.335, 0.043),
+              B = seam(j + 0.76, 0.43, 0.042)
+            const C = seam(j + 0.5, 0.522, 0.04),
+              D = seam(j + 0.24, 0.43, 0.043)
+            tri(A, B, C, trim)
+            tri(C, D, A, trim)
+          }
+        }
+        for (let l = 0; l < 4; l++) {
+          const p = j + l * 0.25
+          tri(
+            seam(p + 0.125, 0.51 + 0.038 * sin(3 * p), 0.023),
+            seam(p + 0.25, 0.588, 0.024),
+            seam(p, 0.588, 0.024),
+            color(0xe5be81),
+          )
+        }
         const [u, h, v] = hem(j)
         if (j === 0) continue
         rock(u, h + 0.11, v, 0.17 + r() * 0.09, 0.16, 0.22, 0x7d6956)
@@ -276,9 +361,7 @@ export function island(scene, camps, earth) {
       trunk(top[0], top[1] - 0.084, top[2], 0.145, 0.139, 0.17, 0x6c4122)
       for (let j = 0; j < 3; j++)
         trunk(top[0], top[1] - 0.065 + j * 0.053, top[2], 0.157, 0.157, 0.025, 0xe5bd88)
-      const roof = bake('Hide shelter')
-      roof.material.dispose()
-      roof.material = forest.material
+      const roof = bake('Hide shelter', forest)
       group.add(roof)
     }
     for (let i = 0; i < 11; i++)
@@ -295,7 +378,19 @@ export function island(scene, camps, earth) {
     for (let i = 0; i < 5; i++) {
       const u = sin(i * 1.96) * 0.61,
         v = cos(i * 1.96) * 0.61
-      trunk(c.x + u, base + 0.077, c.z + v, 0.123, 0.093, 0.327, 0x492c20, 6, i, -1.67 * u, -1.67 * v)
+      trunk(
+        c.x + u,
+        base + 0.077,
+        c.z + v,
+        0.123,
+        0.093,
+        0.327,
+        0x492c20,
+        6,
+        i,
+        -1.67 * u,
+        -1.67 * v,
+      )
     }
     for (let i = 0; i < 90; i++) {
       const a = i * 2.39,
@@ -309,11 +404,18 @@ export function island(scene, camps, earth) {
       trunk(c.x + off, base - 0.25, c.z - 0.8, 0.12, 0.08, 3.75, 0x633520, 6)
       trunk(c.x + off, base + 3.25, c.z - 0.8, 0.13, 0, 0.52, 0xe7d59d, 5)
       for (let i = 0; i < 4; i++)
-        trunk(c.x + off, base + 1.77 + i * 0.32, c.z - 0.8, 0.15, 0.15, 0.26, i % 2 ? hue : 0xeee1bb, 6)
+        trunk(
+          c.x + off,
+          base + 1.77 + i * 0.32,
+          c.z - 0.8,
+          0.15,
+          0.15,
+          0.26,
+          i % 2 ? hue : 0xeee1bb,
+          6,
+        )
     }
-    const hearth = bake('Hearth')
-    hearth.material.dispose()
-    hearth.material = forest.material
+    const hearth = bake('Hearth', forest)
     group.add(hearth)
     group.visible = false
     group.populate = (size) => {
@@ -328,55 +430,28 @@ export function island(scene, camps, earth) {
     : new T.PlaneGeometry(12000, 12000, 1, 1)
   if (earth) scene.background = new T.Color(0x102430)
   water.rotateX(-PI / 2)
-  const size = 512,
-    span = 2 * bounds.x + 16,
+  const size = 1024,
+    span = 2 * bounds.x + 32,
     field = new Uint8Array(size * size)
   for (let z = 0; z < size; z++)
-    for (let x = 0; x < size; x++)
-      field[z * size + x] =
-        255 * clamp(1 + height(((x + 0.5) / size - 0.5) * span, ((z + 0.5) / size - 0.5) * span) / 7.5)
+    for (let x = 0; x < size; x++) {
+      const u = ((x + 0.5) / size - 0.5) * span
+      const v = ((z + 0.5) / size - 0.5) * span
+      const fade = clamp(1 - Math.max(Math.abs(u) - bounds.x, Math.abs(v) - bounds.z) / 13)
+      field[z * size + x] = 255 * clamp(1 + height(u, v) / 6.4) * fade
+    }
   const map = new T.DataTexture(field, size, size, T.RedFormat)
   map.magFilter = map.minFilter = T.LinearFilter
   map.needsUpdate = true
-  const uniforms = { time: { value: 0 }, day: { value: 1 }, coast: { value: map } }
-  const ocean = new T.Mesh(
-    water,
-    new T.ShaderMaterial({
-      uniforms,
-      vertexShader: `varying vec2 p;
-  void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 p;uniform float time,day;uniform sampler2D coast;
-  float hash(vec2 v){return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}
-  float noise(vec2 v){
-   vec2 i=floor(v);vec2 f=fract(v);f=f*f*(3.-2.*f);
-   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+  const uniforms = {
+    time: { value: 0 },
+    day: { value: 1 },
+    rain: { value: 0 },
+    coast: { value: map },
+    grain: { value: grain },
   }
-  void main(){
-   float d=texture2D(coast,p/${span}.+.5).r;
-   float n=noise(p*vec2(.64,3.1)+time*.22);
-   float t=d+.038*n+.015*sin(p.x*3.+time);
-   vec3 col=mix(vec3(.016,.11,.21),vec3(.025,.39,.52),(1.-smoothstep(60.,190.,length(p*vec2(.88,1.12))))+.075*noise(p*.24));
-   col=mix(col,vec3(.04,.64,.68),smoothstep(.0,.68,t));
-   col=mix(col,vec3(.44,.84,.77),smoothstep(.64,1.,t));
-   col+=vec3(.42,.27,.19)*(1.-smoothstep(.009,.027,abs(t-.96-.015*sin(time*1.7))));
-   col+=vec3(.26,.26,.23)*(1.-smoothstep(.004,.016,abs(t-.865-.027*sin(time*1.47))));
-   col+=.048*(n-.5)+.038*noise(p*vec2(.25,1.2)-time*.12);
-   col+=smoothstep(.85,.98,n)*.13;
-   float view=length(cameraPosition-vec3(p.x,0.,p.y));
-   float nearWater=1.-smoothstep(15.,75.,view);
-   vec2 drift=p*vec2(2.2,8.)+vec2(time*.31,time*.91);
-   float rip=noise(drift+1.86*noise(p*1.3-time*.29))+.49*noise(drift*1.82-time*.63);
-   vec3 blue=mix(vec3(.016,.16,.245),vec3(.11,.55,.49),smoothstep(.56,1.,d));
-   blue=mix(blue,vec3(.52,.63,.40),smoothstep(.93,1.,d)*.58);
-   float foam=smoothstep(.83,1.,d)*smoothstep(.81,1.05,rip);
-   blue+=vec3(.9,.95,1.)*(.44*foam+.49*smoothstep(1.09,1.31,rip));
-   blue+=vec3(.14,.28,.26)*(.44*sin(30.*d+time+3.*n)+.28*rip);
-   col=mix(col,blue,nearWater);
-   col*=mix(vec3(.26,.38,.55),vec3(1.),day);
-   gl_FragColor=vec4(col,1.);
-  }`,
-    }),
-  )
+  const ocean = new T.Mesh(water, sea(uniforms, span))
   scene.add(ocean)
+  if (!earth) sky(scene, uniforms)
   return { ground, uniforms, forest, huts, height, trees, layout }
 }

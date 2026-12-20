@@ -35,6 +35,13 @@ export function lens(renderer, scene, camera) {
       float d=texture2D(depthMap,uv).r;
       return lens.x*lens.y/(lens.y-d*(lens.y-lens.x));
     }
+    // Opposite taps cancel the slope of a flat bank. Darken contact
+    // creases only when both samples are within local reach.
+    float crease(vec2 d,float z,float r) {
+      float a=(z-depthAt(p+d))/r,b=(z-depthAt(p-d))/r;
+      float w=1.-smoothstep(.76,2.2,max(abs(a),abs(b)));
+      return w*smoothstep(.045,.76,a+b);
+    }
     void main(){
       float z=depthAt(p);
       float coc=smoothstep(.17,.8,abs(z-focus)/focus)*amount;
@@ -52,10 +59,19 @@ export function lens(renderer, scene, camera) {
         light+=c;
       }
       col/=wt;
+      if(coc<.73){
+        float r=min(.36,z*.029);
+        vec2 delta=inverseSize*(r*1.14/(z*inverseSize.y));
+        float ao=crease(delta*vec2(.41,.14),z,r)
+                +crease(delta*vec2(-.14,.41),z,r)
+                +crease(delta*vec2(.61,-.77),z,r)
+                +crease(delta*vec2(.77,.61),z,r);
+        col*=1.-vec3(.143,.132,.108)*ao*min(1.,amount);
+      }
       // Soft film shoulder and cool skylight in the shadows.
       col+=max(light/13.-.64,0.)*.095;
       col=max(vec3(.0),col*1.06-.009);
-      col=mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.14);
+      col=mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.09);
       col+=vec3(.004,.009,.017)*(1.-col);
       col*=1.-.26*dot(p-.5,p-.5);
       gl_FragColor=vec4(col,1.);

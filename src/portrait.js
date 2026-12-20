@@ -156,7 +156,8 @@ function sculpt(p, years, portrait) {
         0.16 * lipWidth * mouth +
         0.048 * P.d * cheek
       y += front * (0.0052 * noseLength * nasal - 0.008 * chinLength * jaw)
-      z += front * (0.0052 * nasalScale * nasal + 0.0035 * cheekWidth * cheek + 0.0021 * arch * brow)
+      z +=
+        front * (0.0052 * nasalScale * nasal + 0.0035 * cheekWidth * cheek + 0.0021 * arch * brow)
       z +=
         front *
         (P.midface * gauss(dy + 0.044, 0.045) * (0.81 + 0.19 * gauss(x, 0.029)) +
@@ -269,7 +270,7 @@ function sculpt(p, years, portrait) {
       for (let j = 0; j < sides; j++) {
         const a = (j * TAU) / sides
         const wave = rough * (0.35 * sin(7 * a) + 0.5 * sin(3 * a + style) + 0.2 * noise(j))
-        const w = 1 + 0.027 * cos(11 * a + 0.38 * i) + 0.036 * wave
+        const w = 1 + (y < 1 ? 0.051 : 0.029) * cos(11 * a + 0.38 * i) + 0.036 * wave
         const x = sin(a) * rx * w
         const rise = y < 0.85 ? 0.045 * sin(a) + wave : wave
         const leg = clamp((0.98 - y) * 2.12) * (0.44 + 0.56 * abs(sin(a)))
@@ -280,7 +281,7 @@ function sculpt(p, years, portrait) {
           cos(a) * rz * w + offset,
           hue,
           0,
-          tone * (0.93 + 0.09 * noise(j + i * 10)),
+          tone * (0.89 + 0.1 * cos(11 * a + i * 0.35) + 0.14 * noise(j + i * 10)),
           y < 0.98 ? (x > 0 ? 4 : 11) : 1,
           y < 0.98 ? leg : spine,
         )
@@ -311,6 +312,40 @@ function sculpt(p, years, portrait) {
     [1.091, waist + 0.02, 0.17, 0.037, 0.91, trim, 0.024],
     [1.103, waist + 0.018, 0.169, 0.037, 0.94, trim, 0.024],
   ])
+  // Bind the leather wraps to the same lower-leg and forearm joints
+  // as the skin. Their direction follows the individual bind pose.
+  if (!child) {
+    for (const bone of [5, 12, 8, 15]) {
+      const arm = bone === 8 || bone === 15
+      if (arm && wrap === 0) continue
+      const axis = jointsAt[bone + 1].clone().sub(jointsAt[bone])
+      const u = axis
+        .clone()
+        .cross(vec(0, 0, 1))
+        .normalize()
+      const v = axis.clone().cross(u).normalize()
+      const start = arm ? 0.53 : 0.61,
+        span = arm ? 0.34 : 0.32
+      const radius = arm ? 0.05 : 0.07
+      for (let j = 0; j < 9; j++) {
+        const base = positions.length / 3,
+          frac = j / 8
+        const hue = j === 1 || j === 7 ? trim : j % 2 ? seam : boot
+        for (let l = 0; l < 14; l++) {
+          const a = (TAU * l) / 14
+          const t = start + span * frac + 0.019 * sin(a + frac * 2)
+          const r = radius * (1.12 - 0.33 * frac) * (j % 2 ? 1.09 : 1)
+          const pt = jointsAt[bone]
+            .clone()
+            .addScaledVector(axis, t)
+            .addScaledVector(u, r * cos(a))
+            .addScaledVector(v, r * sin(a))
+          point(pt.x, pt.y, pt.z, hue, bone, 0.78 + 0.27 * noise(l + j))
+        }
+        if (j) join(base - 14, 14)
+      }
+    }
+  }
   const shoulder = pigment(fur)
   garment([
     [1.372, 0.227 * broad, 0.166, 0.024, 0.72, shoulder, 0.057],
@@ -318,7 +353,7 @@ function sculpt(p, years, portrait) {
     [1.538, 0.092, 0.102, 0.018, 1.02, shoulder],
     [1.54, 0.053, 0.058, 0.02, 0.84, shoulder],
   ])
-  const locks = portrait ? 760 : 155
+  const locks = portrait ? 760 : 219
   for (let j = 0; j < locks; j++) {
     const a = j * 2.399
     const x = sin(a) * 0.222 * broad,
@@ -381,7 +416,18 @@ function sculpt(p, years, portrait) {
     oval(x, bridge, ez, 0.0156, 0.0145, 0.0149, pigment(0xdac6a1), 3, 18, 12)
     oval(x, bridge, ez + 0.014, 0.0067, 0.0069, 0.0026, iris, 3, 14, 9)
     oval(x, bridge, ez + 0.016, 0.0034, 0.0036, 0.001, pigment(0x140e0b), 3)
-    oval(x - 0.0021, bridge + 0.0026, ez + 0.017, 0.0012, 0.0012, 0.00065, pigment(0xffefd7), 3, 6, 4)
+    oval(
+      x - 0.0021,
+      bridge + 0.0026,
+      ez + 0.017,
+      0.0012,
+      0.0012,
+      0.00065,
+      pigment(0xffefd7),
+      3,
+      6,
+      4,
+    )
     if (portrait) {
       const nodes = []
       for (let i = 0; i <= 16; i++) {
@@ -392,8 +438,10 @@ function sculpt(p, years, portrait) {
         nodes.push([
           px,
           py,
-          Math.max(d, ez + Math.sqrt(Math.max(0, 0.015 ** 2 - (px - x) ** 2 - (py - bridge) ** 2))) +
-            0.0001,
+          Math.max(
+            d,
+            ez + Math.sqrt(Math.max(0, 0.015 ** 2 - (px - x) ** 2 - (py - bridge) ** 2)),
+          ) + 0.0001,
           0.00085 * sin(t * PI) ** 0.52,
         ])
       }
@@ -533,7 +581,10 @@ function hideMaterial() {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec3 rest;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrest=position;')
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nrest=position;',
+      )
     shader.fragmentShader =
       'varying vec3 rest;\n' +
       shader.fragmentShader.replace(

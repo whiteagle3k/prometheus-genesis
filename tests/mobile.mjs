@@ -99,6 +99,8 @@ try {
   await page.goto(new URL('../Genesis.html', import.meta.url).href)
   await page.locator('#wizard [data-step="quick"]').tap()
   await tap('pause')
+  // Quick start follows Shamar, a Homo sapiens fisher in the first camp.
+  assert.match(await page.locator('#follow').innerText(), /Shamar/)
   const before = await camera()
   const time = await page.locator('#calendar b').innerText()
   for (const [lang, word] of [['ru','Портрет'],['ko','초상화'],['zh','肖像'],['en','Portrait']]) {
@@ -108,7 +110,7 @@ try {
     await button.tap()
     const bust = page.locator('#fact canvas')
     await bust.focus()
-    assert.match(await page.locator('#fact cite').innerText(),/La Ferrassie/)
+    assert.match(await page.locator('#fact cite').innerText(),/Skhūl V/)
     const first = await bust.screenshot()
     await page.keyboard.press('ArrowRight')
     assert.notDeepEqual(await bust.screenshot(),first)
