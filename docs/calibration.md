@@ -1,6 +1,6 @@
 # Can this island reproduce a human life history?
 
-[Open the observer](../Genesis.html) · [Measured runs](benchmarks.json) · [Inheritance rules](inheritance.md) · [Regional comparison](history.md)
+[Compare three historical communities](communities.html) · [Methods](communities.md) · [Open the observer](../Genesis.html) · [Measured runs](benchmarks.json) · [Inheritance rules](inheritance.md) · [Regional comparison](history.md)
 
 Press **E → Evidence** in a running world. Pick an age and check how many births have a complete follow-up interval. At year 10 there is no estimate of survival to 15. Counting only the people who have already died would bias that estimate downward.
 

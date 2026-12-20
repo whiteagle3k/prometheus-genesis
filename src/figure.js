@@ -1,4 +1,4 @@
-import { bundle } from './props.js'
+import { bundle, craft } from './props.js'
 import { pose } from './motion.js'
 import * as T from 'three'
 import { appearance } from './appearance.js'
@@ -434,6 +434,12 @@ export function figures(mesh, { round, point }) {
         part(shaft, 0, 0.139, 0.735, 0.206, 1.56, 0.216, leather, 0, 1.5)
         part(shaft, -0.276, 0.249, 0.735, 0.085, 0.497, 0.085, leather, 0, 0.8)
       }
+    }
+    if (rich && !resting && p.action === 'invent' && !p.load && handsFree) {
+      // The strands follow both hands as the worker twists the fibres.
+      const dx = (woman ? 0.341 : 0.318) * shoulders
+      const pointAt = (x, lift) => [x, top - 0.54 * cos(lift), forward + 0.093 + 0.543 * sin(lift)]
+      craft(part, { shaft, round, point }, p, gesture, pointAt(-dx, left), pointAt(dx, right))
     }
     if (!resting && (p.load || p.frame?.drop)) {
       bundle(

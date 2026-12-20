@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoSim · Who remembers?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e2128;color:#e5efeb;font:16px/1.5 system-ui}
+main{max-width:980px;margin:auto;padding:30px 18px}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#8fe0ce}
+header{color:#edce9c;font-size:13px;font-weight:600;letter-spacing:1px}
+h1,h2,h3{line-height:1.08;font-family:Georgia,serif;font-weight:400;margin:14px 0}
+h1{font-size:clamp(38px,6vw,65px);margin-top:42px}
+h2{font-size:27px;color:#ffdc9d}
+h3{font-size:23px}
+p,small,summary{color:#b4caca}
+button,select{color:inherit;background:#20383f;font:inherit;border:1px solid #4d696b;border-radius:10px;padding:8px 12px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:#10262d;background:#f9d79b}
+section{padding:18px;border:1px solid #31515b;border-radius:16px;background:#162e36;margin:18px 0}
+#skills{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#skills button{text-align:left;font-size:14px}
+#skills b{display:block;font-size:24px}
+#focus{margin:12px 0;padding:16px;background:#0f242c;border-radius:10px}
+#focus p{margin:9px 0}
+#forms{display:grid;grid-template-columns:minmax(60px,auto) 1fr auto;align-items:center;column-gap:12px;row-gap:5px;margin:12px 0}
+#forms div{height:9px;border-radius:6px;background:#2d4850}
+#forms i{display:block;height:100%;background:#7bd8c2;border-radius:6px}
+#forms b{color:#ffe0a2}
+#forms span{font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#ffc985;margin:14px 0}
+svg{display:block;width:100%;cursor:crosshair;margin-top:12px}
+#yearText{font-size:22px;font-weight:bold}
+#story{color:#ffdc9d}
+#nav{justify-content:flex-start}
+@media(max-width:680px){main{padding:21px 12px}section{padding:12px}#skills{grid-template-columns:repeat(2,1fr)}button{padding:8px;font-size:14px}}
+</style>
+<main>
+<header>EVOSIM / CULTURE <a href="../Discoveries.html">Watch in 3D →</a></header>
+<h1>Who remembers?</h1>
+<p>Follow a greeting and eight inventions across a century. Knowledge lives in people. When the last practitioner dies, a camp may have to start over.</p>
+<div id="nav" class="flex"><button id="word">Tasha’s greeting</button><button id="point">The last bound point</button><button id="cord">A century of cord</button></div>
+<p id="story"></p>
+<section>
+<div class="flex"><b id="yearText"></b><select id="island" aria-label="Island"><option>6648</option><option>1146</option></select></div>
+<svg id="trend" role="img"></svg>
+<input type="range" min="0" max="100" value="3" aria-label="Elapsed model years" id="year">
+<div id="counts"></div>
+<h2>Living practitioners</h2>
+<p>Select a technique to plot how many people know it. A dash means no recorded discovery. Zero means no living practitioner.</p>
+<div id="skills"></div>
+<div id="focus" aria-live="polite"></div>
+</section>
+<section>
+<div class="flex"><h2>Signals</h2><select id="context" aria-label="Meaning"></select></div>
+<p id="signal"></p><div id="forms"></div>
+<small>Each bar shows the share of all living people who know that form for this meaning. A person can lack a signal. The same sound can be coined independently.</small>
+</section>
+<p>These are two selected histories in a model with a 48-day year. Six meanings are built in. Sounds spread through contact. The model has no sentence structure. Each invention needs individual practice or teaching. A lesson is one successful transfer. A chain counts links from an independent inventor to a living learner. Teaching can occur within one generation.</p>
+<header><a download href="living-knowledge.ndjson">Annual data ↓</a><a href="work-century.html">Compare nine islands →</a></header>
+</main>
+<script>
+const {data,techniques}=/*DATA*/null
+const $=id=>document.getElementById(id)
+let tech='cord'
+for(const k of ['greeting','food','water','prey','fire','pain'])$('context').add(new Option(k,k))
+for(const [id,t] of Object.entries(techniques)){
+ const b=document.createElement('button')
+ b.id='tech-'+id
+ b.append(document.createElement('b'),t.name)
+ b.onclick=()=>{tech=id;draw()}
+ $('skills').append(b)
+}
+function draw(){
+ const y=+$('year').value,key=$('island').value,rows=data[key],r=rows[y],signal=rows[1].signal
+ $('yearText').textContent='Year '+y+' of 100'
+ $('story').textContent=key==='6648'?'Tasha’s “arta” spread through Reed. By year 3 no one used it to greet a neighbour. Compare that with the cord Erai made in Lake.':'All eight techniques were known by year 40. Tanar was the last person who could bind a spear point. Compare years 92 and 93.'
+ $('counts').textContent=r.people+' people · '+r.founders+' surviving founders · '+r.users+' signal users · '+r.lessons+' lessons to date'
+ for(const [id,t] of Object.entries(techniques)){
+  const b=$('tech-'+id)
+  b.setAttribute('aria-pressed',String(id===tech))
+  b.firstChild.textContent=r.skills[id]?.living??'—'
+ }
+ const t=techniques[tech],v=r.skills[tech]
+ const status=!v?'No one has discovered this yet.':v.last?'The last practitioner, '+v.last.name+' (#'+v.last.id+'), died during year '+Math.ceil((v.last.died-8)/1152)+'.':v.living+' practitioners across '+v.camps+' camps. Longest surviving teaching chain · '+v.depth+' links.'
+ $('focus').innerHTML='<h3>'+t.name+'</h3><p>'+t.effect+'</p>'+status+(v?'<p>'+v.origins+' independent discoveries · '+v.taught+' lessons · '+v.uses.toLocaleString('en-US')+' uses</p>':'')
+ const svg=$('trend'),w=svg.clientWidth,h=178,x=i=>23+(w-43)*i/100,max=Math.max(...rows.map(q=>q.people)),py=n=>h-23-(h-40)*n/max
+ svg.setAttribute('viewBox','0 0 '+w+' '+h)
+ svg.setAttribute('aria-label',t.name+' practitioners and population over 100 years')
+ let html='<text x="0" y="12" font-size="12" fill="#aec5cd">All residents</text><text x="100" y="12" font-size="12" fill="#ffdc9d">Practitioners</text>'
+ for(const i of [0,25,50,75,100])html+='<text x="'+x(i)+'" y="175" font-size="12" fill="#aec5cd" text-anchor="middle">'+i+'</text>'
+ for(const [get,c] of [[q=>q.people,'#8fb4b7'],[q=>q.skills[tech]?.living??0,'#ffdc9d']]){
+ html+='<polyline stroke="'+c+'" stroke-width="2.4" fill="none" points="'+rows.map(q=>x(q.year)+','+py(get(q))).join(' ')+'"/><circle cx="'+x(y)+'" cy="'+py(get(r))+'" r="4" fill="'+c+'"/>'
+ }
+ svg.innerHTML=html+'<path d="M'+x(y)+' 16V155" stroke="#fff9"/>'
+ const context=$('context').value,forms=r.words[context]||{}
+ $('signal').textContent=!r.signal?'No signals yet.':'First island signal · '+signal.by+' used “'+signal.form+'” for '+signal.context+'. Current users of that signal · '+(r.words[signal.context]?.[signal.form]??0)+'.'
+ $('forms').innerHTML=Object.entries(forms).sort((a,b)=>b[1]-a[1]).map(([form,count])=>'<b>'+form+'</b><div><i style="width:'+100*count/r.people+'%"></i></div><span>'+count+' / '+r.people+'</span>').join('')||'No speakers'
+}
+function jump(seed,year,id){
+ $('island').value=seed;$('year').value=year;tech=id;$('context').value='greeting';draw()
+}
+$('word').onclick=()=>jump(6648,1,'cord')
+$('point').onclick=()=>jump(1146,93,'barb')
+$('cord').onclick=()=>jump(6648,100,'cord')
+$('trend').onclick=e=>{
+ const b=$('trend').getBoundingClientRect()
+ $('year').value=Math.round(100*(e.clientX-b.left-23)/(b.width-43))
+ draw()
+}
+$('year').oninput=$('context').onchange=$('island').onchange=window.onresize=draw
+draw()
+</script></html>

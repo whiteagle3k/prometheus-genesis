@@ -52,7 +52,7 @@ function landing() {
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
  <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
- <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#play', 'Set up a world', 'link setup')}</div></div>
+ <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
@@ -87,7 +87,7 @@ function chart(rows, labels = ['People', 'Rival']) {
 async function research() {
   const reports = await (await fetch('/docs/paired.json')).json()
   return `<section class="research"><div><div class="kicker">EvoSim / Methods &amp; data</div><h1>Test the <em>model.</em></h1><p>How much does a steeper walk cost? Follow the assumptions from a single hour of travel to a population trend.</p>
- <div class="actions">${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}</div></div>
+ <div class="actions">${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}${action('/docs/communities.html', 'Compare historical counts', 'link setup')}${action('/docs/living-knowledge.html', 'A century of inventions', 'link setup')}</div></div>
  <aside><div class="kicker">Archive 01 / 50 model years</div><h3>Population at year 50</h3>
  ${reports.reports.map((r) => `<div class="bar"><span>Seed ${r.seed}</span><div><meter value="${r.control.population}" max="250"></meter> ${r.control.population}<br><meter value="${r.field.population}" max="250"></meter> ${r.field.population}</div></div>`).join('')}
  <div class="key"><b>Control</b> <b>Field trial</b></div></aside></section>
@@ -173,7 +173,7 @@ function editor(match) {
  ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years' }, 5)}
  <label>Seed<input name="seed" required type="number" min="0" max="4294967295" value="${seed}"></label>
  ${select('count', 'Founding camps', { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, 6)}</div>
- <label class="check"><input name="innovation" type="checkbox"> Enable experimental inventions</label>
+ <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
  <p id="rules"></p></div>
  <div class="sheet"><h3>02 &nbsp; Founding groups</h3><p>Each camp starts with 10–15 people.</p>
@@ -234,8 +234,22 @@ const metrics = {
   species: 'Land species',
   mutations: 'Mutations',
   generation: 'Deepest generation',
-  discoveries: 'Discoveries',
+  signalUsers: 'Signal users',
+  known: 'Techniques still known',
+  techniques: 'Distinct techniques discovered',
+  lessons: 'Lessons taught',
+  discoveries: 'Independent inventions',
   uses: 'Uses of inventions',
+}
+let plotted = 'population'
+function censusChart(series, mode) {
+  // Earlier releases recorded fewer fields. Leave incomplete series out of the plot.
+  const available = Object.keys(metrics).filter(k => series.every(pair => pair.every(l => Number.isFinite(l[k]))))
+  if (!available.includes(plotted)) plotted = 'population'
+  const options = available.map(k => '<option value="' + k + '"' +
+    (plotted === k ? ' selected' : '') + '>' + metrics[k] + '</option>').join('')
+  return '<label>Observation<select id="censusMetric">' + options + '</select></label>' +
+    chart(series.map(pair => pair.map(l => l[plotted])), [plotted === 'population' ? 'Your population' : 'You', worlds[mode]])
 }
 function result(g) {
   const { config: c, id, state, series } = g
@@ -258,10 +272,7 @@ function result(g) {
  ${bot && state === 'finished' ? '<h2>' + outcome + '</h2>' : ''}
  ${
    last
-     ? chart(
-         series.map((pair) => pair.map((lane) => lane.population)),
-         ['Your population', worlds[c.mode]],
-       ) +
+     ? censusChart(series,c.mode) +
        '<table><thead><tr><th>Observation</th><th>You</th>' +
        (bot ? '<th>Bot</th>' : '') +
        '</tr></thead><tbody>' +
@@ -315,7 +326,7 @@ async function render(poll = false) {
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
-    else if (!dev && ['watch', 'race', 'fate'].includes(path)) html = play('demo', path)
+    else if (!dev && ['watch', 'race', 'fate', 'ideas'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')
@@ -326,6 +337,7 @@ async function render(poll = false) {
     } else if (/^world\/[a-f0-9-]{36}$/.test(path)) {
       const g = await api('worlds/' + path.slice(6))
       if (serial !== epoch) return
+      if (active?.id !== g.id) plotted = 'population'
       active = g
       html = result(g)
       again = g.state === 'running'
@@ -346,6 +358,11 @@ async function render(poll = false) {
   }
 }
 root.addEventListener('change', (e) => {
+  if (e.target.id === 'censusMetric' && active) {
+    plotted = e.target.value
+    frame(result(active))
+    return
+  }
   if (e.target.id === 'language') {
     const viewer = root.querySelector('iframe')
     if (
@@ -428,7 +445,7 @@ root.addEventListener('click', async (e) => {
     }
     if (!active) return
     if (action === 'csv') {
-      const fields = Object.keys(metrics).filter((k) => k in active.series[0][0])
+      const fields = Object.keys(metrics).filter((k) => active.series.some((pair) => k in pair[0]))
       const lines = [
         ['quarter', 'lane', ...fields],
         ...active.series.flatMap((pair, i) =>

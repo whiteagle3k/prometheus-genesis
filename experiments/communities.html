@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoSim · Small populations</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3eb;color:#213e3e;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:32px 5%}
+nav,header,.keys,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#196357;text-underline-offset:3px}
+nav strong{font-size:.8rem;letter-spacing:2px}
+h1,h2,.num{font-family:Georgia,serif;font-weight:400;line-height:1.04}
+h1{font-size:clamp(35px,5vw,58px);letter-spacing:-.03em;margin:36px 0 15px}
+h2{font-size:27px;margin:12px 0}
+p{margin:7px 0 16px}
+#note{max-width:74ch}
+button,select{font:inherit;padding:9px 13px;border:1px solid #9db4ab;border-radius:10px;background:transparent;color:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#174d46;color:white;border-color:#174d46}
+#tabs{display:flex;gap:7px;flex-wrap:wrap;margin:27px 0 15px}
+article{background:#fffefa;border:1px solid #d5dad1;border-radius:18px;padding:20px;margin:15px 0}
+.keys{font-size:14px;justify-content:flex-start;column-gap:23px;margin-top:12px}
+small,.keys,p{color:#506968}
+svg{display:block;width:100%;margin-top:8px;cursor:crosshair;touch-action:pan-y}
+svg text{font:13px system-ui;fill:#536d69}
+input{width:100%;accent-color:#196357;margin:10px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid div{border-top:1px solid #cdd7cf;padding:8px 0}
+.num{display:block;font-size:clamp(25px,3vw,34px);margin:7px 0}
+#answer{margin:22px 0 0;padding:16px;background:#edf3ee;border-radius:10px}
+#sources{margin:0 0 24px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.92em;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d9e1d9;padding:7px 3px}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:650px){main{padding:18px 12px}article{padding:13px}.grid{grid-template-columns:repeat(2,1fr)}.keys{font-size:12px;gap:6px 12px}button{padding:9px 10px;font-size:14px}table{font-size:13px}}
+</style>
+<main>
+<nav><strong>EVOSIM / FIELD NOTES</strong><a download href="communities.ndjson">Download data ↓</a></nav>
+<h1>Can we reproduce a census?</h1>
+<p>Three communities, 120 simulated histories. Start with a published headcount, then see where the model goes wrong.</p>
+<div id="tabs"></div>
+<article>
+<header><h2 id="title"></h2><select id="profile" aria-label="Model assumptions"></select></header>
+<p id="note"></p>
+<div class="keys"><b style="color:#964321">● Recorded</b><b style="color:#117464">━ Median</b><span>▧ Range across runs</span><span>┄ Starting count</span></div>
+<svg id="chart" role="img" aria-label="Annual population range, median and published counts"></svg>
+<input type="range" id="year" aria-label="Census year">
+<div class="row"><h2 id="date"></h2><small id="sample"></small></div>
+<div class="grid" id="metrics" aria-live="polite"></div>
+<div id="answer"></div>
+<details open><summary>How far off is the population?</summary>
+<p id="score"></p>
+<table><thead><tr><th>Year</th><th>Record</th><th>Median</th><th>Gap</th></tr></thead><tbody id="errors"></tbody></table>
+</details>
+<details id="selection"><summary>Choosing coastal access</summary>
+<p>Mean absolute error in people, using the median of four runs for 1924–27. The chart uses eight other runs. Later dates are a retrospective check on the same historical series.</p>
+<table><thead><tr><th>Profile</th><th>1924–27</th><th>1929–35</th></tr></thead><tbody id="fit"></tbody></table></details>
+</article>
+<h2>How to read this</h2>
+<p>Each run uses one closed synthetic island with a 48-day year. Only the dots represent recorded counts. The shaded region is the full simulated range at each year. It is not a confidence interval. Medians of different columns can come from different histories. Survival is pooled over children born early enough for five years of follow-up. Lessons count transfers between people. Discoveries count distinct techniques ever found, including lost ones.</p>
+<p>The game profile approximates the usual young founding groups with the same starting population and camp count. Other profiles change age and sex structure or add finite opportunities for coastal harvest. No community is assigned a special inherited trait or survival advantage.</p>
+<div id="sources"></div>
+<nav><a href="communities.md">Methods and sources</a><a href="../Discoveries.html">Watch ideas spread →</a></nav>
+</main>
+<script>
+const data=/*DATA*/null
+const info={
+ andaman:['Onge','Little Andaman','A 1997 survey gives age and sex counts for 105 people. Compare two later totals after resettlement. Outside food and health services are missing here.','https://doi.org/10.1079/PHN2005761','1997 survey'],
+ thule:['Inughuit','North Greenland','Twelve winter camps start with 256 residents. The model uses a subarctic river landscape. A coastal trip can fail, cause injury or bring back six portions. Trade and sled travel are missing.','https://journalhosting.ucalgary.ca/index.php/arctic/article/download/67614/51514#page=5','Winter counts'],
+ pitcairn:['Pitcairn','Pitcairn Island','From the arrival of the Bounty settlers to the first recorded return of visitors. One camp. This comparison omits agriculture, coercion and the historical killings. Check the fate of the founding men in 1800.','https://whalesite.org/pitcairn/PCDoc188.htm','Historical counts']
+}
+const $=id=>document.getElementById(id)
+const labels={game:'Game ages',structured:'Structured ages'}
+const label=p=>labels[p]||'Coastal rate '+p.slice(6)
+const range=a=>a[1]+'–'+a[2]
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—'
+let key='andaman',d,s,profile
+for(const k of Object.keys(info)){
+ const b=document.createElement('button')
+ b.textContent=info[k][0]
+ b.id=k
+ b.onclick=()=>load(k)
+ $('tabs').append(b)
+}
+function load(k){
+ key=k;d=data[k]
+ for(const id in info)$(id).setAttribute('aria-pressed',String(id===key))
+ $('title').textContent=info[k][1]
+ $('note').textContent=info[k][2]
+ $('year').min=d.start;$('year').max=d.end;$('year').value=d.end
+ $('profile').replaceChildren(...Object.keys(d.series).map(p=>new Option(label(p)+(p===d.selected&&k==='thule'?' · selected':''),p)))
+ $('profile').value=d.selected
+ $('selection').hidden=k!=='thule'
+ $('fit').innerHTML=Object.entries(d.fit).map(([p,e])=>'<tr><td>'+label(p)+'</td><td>'+e.toFixed(2)+'</td><td>'+d.test[p].toFixed(2)+'</td></tr>').join('')
+ $('sources').innerHTML='<a href="'+info[k][3]+'">'+info[k][4]+' ↗</a>'+(k==='andaman'?' · <a href="https://ir.nbu.ac.in/server/api/core/bitstreams/0d8febd2-1a7e-4525-8a03-7a09d609283a/content#page=7">2001 and 2011 ↗</a>':'')
+ change()
+}
+function change(){
+ profile=$('profile').value;s=d.series[profile]
+ $('score').textContent='Mean absolute error over '+d.late.length+' later '+(d.late.length===1?'count':'counts')+' shown below is '+d.test[profile].toFixed(2)+' people. Holding the starting population constant gives '+d.test.constant.toFixed(2)+'.'
+ $('errors').innerHTML=d.late.map(y=>{
+ const v=s[y].people[0],diff=v-d.observations[y]
+ return '<tr><td>'+y+'</td><td>'+d.observations[y]+'</td><td>'+v+'</td><td>'+(diff>0?'+':'')+diff+'</td></tr>'
+ }).join('')
+ render()
+}
+function render(){
+ const y=+$('year').value,r=s[y],obs=d.observations[y]
+ $('date').textContent=y+' · '+(obs==null?'No count available':obs+' recorded')
+ $('sample').textContent=d.n+' runs · median and range'
+ const metric=(title,a)=>'<div><small>'+title+'</small><span class="num">'+a[0]+'</span><small>'+range(a)+'</small></div>'
+ $('metrics').innerHTML=metric('Residents',r.people)+metric('Camps',r.camps)+metric('Births to date',r.births)+metric('Deaths to date',r.deaths)+metric('Techniques',r.discoveries)+metric('Lessons',r.lessons)+metric('Signal users',r.signals)+'<div><small>Survived to five</small><span class="num">'+pct(...r.age5)+'</span><small>'+r.age5.join(' / ')+'</small></div>'
+ $('answer').textContent=key==='pitcairn'?'In 1800 just one founding man remained. The model has a median of '+s[1800].maleFounders[0]+' ('+range(s[1800].maleFounders)+'). A similar final headcount could hide very different lives.':key==='thule'?'Coastal harvest supplied '+pct(r.marine,r.food)+' of food deposited up to this year. Severe hunger was recorded on '+pct(r.hungry,r.days)+' of monitored camp-days. Historical trade and family moves between winter sites are poorly represented.':'The survey reports 58 of 109 children surviving to five, based on earlier birth histories. The model follows a different cohort. The two surveyed settlements anchor the start only.'
+ const svg=$('chart'),w=svg.clientWidth,h=w<500?205:265
+ const years=Object.keys(s).map(Number),values=[...Object.values(d.observations),...Object.values(s).flatMap(r=>r.people)]
+ const step=Math.max(2,Math.ceil((Math.max(...values)-Math.min(...values))/20)*5)
+ const lo=Math.max(0,Math.floor(Math.min(...values)/step)*step),hi=Math.ceil(Math.max(...values)/step)*step
+ const x=y=>39+(y-d.start)*(w-59)/(d.end-d.start),py=v=>h-29-(v-lo)*(h-43)/(hi-lo)
+ const point=(y,j)=>x(y)+','+py(s[y].people[j])
+ let html=''
+ for(let i=lo;i<=hi;i+=step)html+='<path d="M37 '+py(i)+'H'+(w-15)+'" stroke="#dbe4df"/><text x="1" y="'+(py(i)+4)+'">'+i+'</text>'
+ for(const i of [d.start,Math.floor((d.start+d.end)/2),d.end])html+='<text x="'+x(i)+'" y="'+(h-5)+'" text-anchor="middle">'+i+'</text>'
+ html+='<polygon fill="#89cabd" opacity=".36" points="'+[...years.map(i=>point(i,2)),...years.slice().reverse().map(i=>point(i,1))].join(' ')+'"/>'
+ html+='<path d="M39 '+py(d.observations[d.start])+'H'+(w-20)+'" stroke="#607e75" stroke-dasharray="4 4"/>'
+ html+='<polyline fill="none" stroke="#117464" stroke-width="2.8" points="'+years.map(i=>point(i,0)).join(' ')+'"/>'
+ html+='<path d="M'+x(y)+' 12V'+(h-25)+'" stroke="#164e46"/><circle cx="'+x(y)+'" cy="'+py(r.people[0])+'" r="6" fill="#117464"/>'
+ for(const [i,n] of Object.entries(d.observations))html+='<circle cx="'+x(i)+'" cy="'+py(n)+'" r="5" fill="#ad5125" stroke="white"><title>'+i+' · '+n+'</title></circle>'
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=html
+}
+$('chart').onclick=e=>{
+ const b=$('chart').getBoundingClientRect()
+ $('year').value=Math.round(d.start+(d.end-d.start)*(e.clientX-b.left-39)/(b.width-59))
+ render()
+}
+$('profile').onchange=change;$('year').oninput=render;window.onresize=render
+load(key)
+</script></html>

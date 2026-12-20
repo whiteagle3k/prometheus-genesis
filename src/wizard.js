@@ -446,7 +446,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'forager', true)
+      start(randomSetup(id), id, 'combined', true)
       el.close()
       return
     }

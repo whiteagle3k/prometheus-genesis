@@ -169,7 +169,9 @@ export function use(w, p, id) {
   const k = p.know?.[id]
   if (!w.innovation || !k) return false
   k.uses++
-  w.innovation.stats[id].uses++
+  const stats = w.innovation.stats[id]
+  if (!stats.uses) stats.firstUse = { at: w.time, id: p.id, tribe: p.tribe, tech: id }
+  stats.uses++
   w.innovation.uses++
   p.demonstration = { id, at: w.time }
   return true

@@ -52,7 +52,8 @@ export const defaultSetup = () => ({
   supply: 'normal',
   bands: origins.map((kind) => ({ kind, size: 12 })),
 })
-export function validateSetup(input) {
+// Only the research runner supplies an explicit founder census and extra sites.
+export function validateSetup(input, census = false) {
   const { geo, zone, supply, bands } = input
   if (
     (geo === 'earth'
@@ -62,9 +63,14 @@ export function validateSetup(input) {
     !Object.hasOwn(supplies, supply) ||
     !Array.isArray(bands) ||
     bands.length < 1 ||
-    bands.length > 6 ||
+    bands.length > (census ? 16 : 6) ||
+    (census && !input.sites) ||
     bands.some(
-      (b) => ![0, 1, 2].includes(b?.kind) || !Number.isInteger(b.size) || b.size < 4 || b.size > 30,
+      (b) =>
+        ![0, 1, 2].includes(b?.kind) ||
+        !Number.isInteger(b.size) ||
+        b.size < 4 ||
+        b.size > (census ? 64 : 30),
     )
   )
     throw Error('Invalid world settings')

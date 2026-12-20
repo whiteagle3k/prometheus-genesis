@@ -15,7 +15,7 @@ We compared five years on the same nine islands before and after the change. We 
 | Men's share of participations in successful boar hunts | 55.3% | 90.4% | 95.7% |
 | Women's share of plant gathering hours | 49.1% | 65.8% | 67.7% |
 
-In the nine new worlds men logged 39,181 hunting hours and women logged 3,382. Among participants in successful ungulate hunts we counted 685 male and 76 female appearances. Mothers with a living child younger than three logged zero hours hunting in those worlds and three hours in the revised first nine. Across the first nine worlds, total participations in successful ungulate hunts fell from 1,579 to 863. Specialization has consequences for food acquisition. Its longer-term ecological and demographic effects remain untested.
+In the nine new worlds men logged 39,181 hunting hours and women logged 3,382. Among participants in successful ungulate hunts we counted 685 male and 76 female appearances. Mothers with a living child younger than three logged zero hours hunting in those worlds and three hours in the revised first nine. Across the first nine worlds, total participations in successful ungulate hunts fell from 1,579 to 863. Specialization has consequences for food acquisition. See the [100-year comparison](work-century.html) for the longer trajectories.
 
 ### Hunting time by prey
 
@@ -96,3 +96,36 @@ node experiments/work.mjs --baseline
 node experiments/work.mjs
 node experiments/work.mjs --holdout
 ```
+
+## One century on nine paired islands
+
+[Compare the histories](work-century.html) · [Annual observations](work-century.ndjson) · [Signals and inventions](living-knowledge.html)
+
+We continued the comparison on the second set of nine seeds. The simulator checks starting traits, wildlife and plant stocks, the weather stream at each midnight, and the previous five-year hunting hours. Decisions can change later draws in the other streams. Each island is counted once in paired medians. Pooled totals weight large islands and unusually long hunting histories more heavily.
+
+| Measure through year 100 | Original | Revised | Median paired change |
+| --- | ---: | ---: | ---: |
+| Residents at year 100 | 1,651 | 1,874 | +18 |
+| Successful hunts | 5,669 | 4,331 | +10 |
+| Meat delivered | 45,294 | 42,216 | +3 |
+| Camp-days with severe hunger | 2.96% | 3.22% | −0.22 percentage points |
+| Lessons in techniques | 15,360 | 17,710 | — |
+
+The revised worlds delivered less meat in all nine pairs after five years and only four pairs after 100. At 100 years, the largest loss was 4,017 portions on one island. The median gain was just three portions. Severe hunger decreased on five islands and increased on four. Seven islands ended with more people. Paired population differences ranged from −27 to +96. Men's share of adult hunting hours rose from 52.7% to 88.8%. Meat accounted for just 0.80% and 0.68% of all food deliveries. Only one to six land species still had living individuals on the revised islands. Predicted diets and hunting roles depend on this severe ecological loss.
+
+All nine revised islands discovered all eight techniques. First full knowledge appeared at annual samples between years 34 and 95. In one world, seed 1146, no living resident knew how to bind a spear point by year 93. The data distinguish independent invention, teaching and knowledge held by living people. There is no open-ended technology tree.
+
+Use a fresh directory in `$WORK` to reproduce these results.
+
+```sh
+node experiments/work-century.mjs > "$WORK/work-century.ndjson"
+node experiments/work-report.mjs "$WORK/work-century.ndjson" "$WORK/work-century.html"
+cmp docs/work-century.ndjson "$WORK/work-century.ndjson"
+cmp docs/work-century.html "$WORK/work-century.html"
+node experiments/living-knowledge.mjs > "$WORK/living-knowledge.ndjson"
+node experiments/knowledge-report.mjs "$WORK/living-knowledge.ndjson" "$WORK/living-knowledge.html"
+cmp docs/living-knowledge.ndjson "$WORK/living-knowledge.ndjson"
+cmp docs/living-knowledge.html "$WORK/living-knowledge.html"
+```
+
+The living knowledge report follows two selected histories. Seed 6648 uses the Discoveries opening. Seed 1146 repeats a revised island and checks population, living techniques, lessons and uses at every anniversary against the paired study. Each annual snapshot counts living speakers separately by context and form. Coining the same sound twice is possible. An absent form at one census could return before the next census. For each living practitioner the report follows the recorded teachers back to an independent inventor. The depth is the longest such chain for a technique, measured in successful transfers.

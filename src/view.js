@@ -1213,9 +1213,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     },
     draw,
     project,
-    locate(p, t) {
+    locate(p, t, offset = 2.35) {
       const [x, z] = position(p, t)
-      return project(x, height(x, z) + 2.35, z)
+      return project(x, height(x, z) + offset, z)
     },
     invalidate() {
       frameWorld = posesWorld = null

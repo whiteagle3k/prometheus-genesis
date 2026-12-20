@@ -76,6 +76,11 @@ test('A checkpoint resumed across seasons equals uninterrupted Genesis', () => {
   assert.deepEqual(actual.counts, w.counts)
   assert.deepEqual(actual.seed, w.seed)
   assert.deepEqual(actual.innovation, w.innovation)
+  const living = w.people.filter(p=>!p.died)
+  assert.equal(pair.after[0].known, new Set(living.flatMap(p=>Object.keys(p.know??{}))).size)
+  assert.equal(pair.after[0].signalUsers, living.filter(p=>Object.keys(p.words).length).length)
+  assert.equal(pair.after[0].techniques, Object.keys(w.innovation.first).length)
+  assert.equal(pair.after[0].lessons, w.innovation.lessons)
   assert.deepEqual(actual.climate, snapshot(pair.blob, 1).climate)
   assert.deepEqual(actual.setup.bands, config.camps)
   assert.deepEqual(
@@ -204,6 +209,14 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(
       (await http('/view/demo?lang=invalid')).data.includes(`memory.set('evosim-language', "en")`),
     )
+    const ideas = await http('/view/demo?launch=ideas&lang=ru')
+    assert.equal(ideas.status, 200)
+    assert.equal(ideas.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
+    assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
+    const report = await http('/docs/communities.html')
+    assert.equal(report.status, 200)
+    assert.ok(report.data.includes('/view/demo?launch=ideas'))
+    assert.equal(report.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
     const fate = await http('/view/demo?launch=fate&lang=ru')
     assert.equal(fate.status, 200)
     assert.equal(fate.cookie, undefined)
@@ -262,6 +275,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(game.series.at(-1).length, 2)
     assert.equal((await http(path + '/snapshot', null, one.cookie)).data.time, 8 + YEAR)
     assert.match((await http('/view/' + id + '/snapshot', null, one.cookie)).data, /const checkpoint=/)
+    assert.equal((await http('/view/' + id + '/snapshot?launch=ideas', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=fate', null, one.cookie)).status, 404)
     assert.equal((await http('/api/logout', {}, one.cookie)).status, 200)
     assert.equal((await http(path, null, one.cookie)).status, 401)
@@ -270,5 +284,27 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   } finally {
     await app.close()
     rmSync(dir, { recursive: true })
+  }
+})
+
+test('Keep the previous release’s active saves and options through the census update', async () => {
+  const db = database()
+  const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })
+  const {blob} = advance(JSON.parse(options))
+  let worker
+  try {
+    db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
+    db.prepare(`INSERT INTO games
+      (id,owner,title,config,state,elapsed,target,series,checkpoint,release,updated,created)
+      VALUES ('paused',1,'Test',?,'paused',1,2,'[]',?,'166ffcd35db8e69d',0,0)`).run(options, blob)
+    worker = scheduler(db)
+    const row = db.prepare("SELECT * FROM games WHERE id='paused'").get()
+    assert.equal(row.state, 'paused')
+    assert.equal(row.release, release)
+    assert.equal(row.config, options)
+    assert.deepEqual(Buffer.from(row.checkpoint), Buffer.from(blob))
+  } finally {
+    await worker?.close()
+    db.close()
   }
 })

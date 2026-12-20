@@ -25,3 +25,9 @@ The selector stores en, ru, zh or ko in local storage under `evosim-language` fo
 ## Verification
 
 Run `node --test web/test.mjs`. For browser checks install the repository's existing Playwright development dependency. From a disposable working directory, run `node /path/to/web/browser.mjs` with CHROME pointing to Chrome. This launches an isolated loopback listener and writes screenshots in that working directory. The optional `--live` flag explicitly tests the two public domains with synthetic accounts, including account removal. Do not run it as a routine health check.
+
+## Following knowledge
+
+The public game homepage links to `#ideas`. The guest copy uses isolated in-memory slots. The research homepage links to the historical comparison and the hundred-year culture study. Static study pages are allowlisted individually and served under the viewer sandbox policy. Their data files contain aggregates from synthetic runs.
+
+New personal worlds default to inventions enabled. The option can be cleared before launch. The observation selector plots any series recorded from the first season, including signal users, distinct discoveries, learned techniques kept alive and successful lessons. Independent inventions include repeated discoveries. A resumed world with missing early observations shows current counts and leaves gaps in the CSV. Existing active configurations and checkpoints retain their original options.

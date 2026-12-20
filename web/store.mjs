@@ -53,6 +53,11 @@ export function database(dir) {
 const beforePacks = 'b2340f9c71d9a0e6'
 const beforeSpecialization = 'b350ca331c070c6b'
 function upgradeCompatibleWorlds(db) {
+  // The opt-in research census leaves worlds without that input unchanged.
+  db.prepare(`UPDATE games SET release=? WHERE release=? AND state IN ('running','paused')`).run(
+    release,
+    '166ffcd35db8e69d',
+  )
   db.prepare(
     `UPDATE games SET release=?,
       config=json_set(config,

@@ -85,7 +85,7 @@ function log(w, p, text, type = 'life') {
 }
 function birth(w, tribe, mother, father, years = 0) {
   const id = w.people.length,
-    sex = mother ? Math.floor(rand(w) * 2) : id % 2
+    sex = mother ? Math.floor(rand(w) * 2) : (w.census?.[id]?.sex ?? id % 2)
   const name =
     'Aran Losa Tar Veya Lunan Mali Shamar Erma Arto Oya Irek Dala Kaden Kina Ilan Nara Ungir Rae Sonar Tara Igas Saka Mein Bane Yari Mira Noron Eini Tam Ruta'.split(
       ' ',
@@ -186,6 +186,8 @@ export function create(
     innovation = false,
     packs = false,
     demography = false,
+    census = null,
+    shoreRate = 0,
     fertility = demography ? 0.024 : 0.009,
     trace = false,
     swap = false,
@@ -209,8 +211,20 @@ export function create(
     throw Error('Invalid conception rate')
   if (setup) {
     if (!network || founders !== 'base') throw Error('Custom worlds require network founders')
-    setup = validateSetup(setup)
+    setup = validateSetup(setup, !!census)
   }
+  if (
+    census &&
+    (!setup ||
+      !Array.isArray(census) ||
+      census.length !== setup.bands.reduce((n, c) => n + c.size, 0) ||
+      Array.from(census).some(
+        (p) => ![0, 1].includes(p?.sex) || !Number.isInteger(p.years) || p.years < 0 || p.years > 100,
+      ))
+  )
+    throw Error('Invalid founder census')
+  if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
+    throw Error('Invalid shore scenario')
   const layout = layoutFor(setup)
   activate(layout)
   const sites = setup?.sites
@@ -220,6 +234,7 @@ export function create(
       : camps
   const w = {
     seed,
+    ...(census ? { census: census.map(({ sex, years }) => ({ sex, years })) } : {}),
     setup,
     field: field ? fieldTrial() : null,
     climate: climate ? { seed: seed ^ 0x26bd4709 } : null,
@@ -267,7 +282,9 @@ export function create(
   for (let t = 0; t < w.tribes.length; t++) {
     const count = w.tribes[t].size
     for (let n = 0; n < count; n++) {
-      const baselineAge = n < Math.floor(count / 5) ? 5 + n : 16 + Math.floor(rand(w) * 26)
+      const baselineAge =
+        w.census?.[w.people.length]?.years ??
+        (n < Math.floor(count / 5) ? 5 + n : 16 + Math.floor(rand(w) * 26))
       const years =
         founders === 'base'
           ? baselineAge
@@ -299,6 +316,21 @@ export function create(
     w.groves.push({ ...spot(w), kind: i % 15, amount: 3 + rand(w) * 6 })
   if (!network) for (const c of w.tribes) c.spring = near(c, water, 60)
   hydrate(w)
+  // Research only. A bank is a departure point for a coastal trip.
+  if (shoreRate)
+    w.coast = {
+      rate: shoreRate,
+      attempts: 0,
+      catches: 0,
+      sites: w.tribes.map((c, i) => ({
+        x: c.spring.x,
+        z: c.spring.z,
+        uid: 'coast-' + i,
+        marine: true,
+        capacity: 3 * shoreRate,
+        available: shoreRate,
+      })),
+    }
   if (packs) startPacks(w)
   if (network)
     w.sites = clearings(w.springs, setup?.sites ? sites : undefined).map((s, index) => ({
@@ -651,6 +683,16 @@ function act(w, p, alive) {
       options.push(['fire', 1.25, 'The embers are cooling', c])
     const need = clamp(1 - c.food / (c.size * 3.5 || 90)) + 0.12
     if (!night && p.skills.spear > 0.08 && p.energy > 20 && !(p.wound > w.time)) {
+      if (w.coast && years >= 16) {
+        const site = near(p, w.coast.sites, visibility, (s) => s.available && clearPath(p, s))
+        if (site)
+          options.push([
+            'fish',
+            need * (0.84 + 0.4 * p.skills.spear + (0.12 * site.available) / site.capacity),
+            'Coastal food expedition',
+            site,
+          ])
+      }
       const reach = near(p, w.fish, visibility, (s) => s.available && clearPath(p, s))
       if (reach) {
         const value = need * (0.45 + 0.32 * p.skills.spear + (0.35 * reach.available) / reach.capacity)
@@ -807,6 +849,14 @@ export function tick(w) {
   if (w.time % YEAR === 0) record(w)
   if (day) w.weather = rand(w.climate ?? w) < zone.rain[season(w)] ? 1 : 0
   if (w.time % YEAR === 0) w.harvest = 0.72 + 0.48 * rand(w.climate ?? w)
+  if (day && w.coast) {
+    // Limited seasonal arrivals. Missed opportunities expire at the local cap.
+    const d = w.time / DAY,
+      rate = w.coast.rate * [1, 1.25, 1, 0.75][season(w)]
+    const arrivals = Math.floor(d * rate) - Math.floor((d - 1) * rate)
+    for (const site of w.coast.sites)
+      site.available = Math.min(site.capacity, site.available + arrivals)
+  }
   wildlifeStep(w, day, patches, near, alive, log)
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
   for (const p of alive) {

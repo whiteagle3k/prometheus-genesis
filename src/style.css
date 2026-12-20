@@ -2707,3 +2707,17 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
   #fork .studyTools b {flex-basis:100%}
   #fork .studyTools button {flex:1}
 }
+
+#liveJobs #ideas {background:#164542;color:#a6f6dd}
+#ideaCard {position:absolute;top:82px;left:50%;transform:translateX(-50%);width:min(410px,94vw);padding:13px 15px;z-index:4;border:1px solid #8ce2c260;border-radius:18px;background:linear-gradient(115deg,#113735f7,#0b1c28fa);box-shadow:0 12px 30px #04162144;pointer-events:auto;font-size:14px;line-height:1.35;color:#e5efed;text-align:center}
+#ideaCard strong {display:block;color:#ffdc9d;font:600 22px/1.2 Georgia,serif;margin:5px 16px;overflow-wrap:anywhere}
+#ideaCard small {font-size:12px;color:#99ead5;display:block;padding:0 20px}
+#ideaCard footer {display:flex;justify-content:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+#ideaCard button {background:#ffffff12;padding:8px 11px;font-size:13px;min-height:34px;color:#cdeee6}
+#ideaCard button:first-child[data-a=endIdeas] {position:absolute;top:4px;right:5px;font-size:20px;line-height:1}
+#ideaCard footer button[data-a=ideaLesson],#ideaCard footer button[data-a=nextIdea]:last-child {background:#f9d79b;color:#11292c;font-weight:700}
+#ideaCard button:hover {filter:brightness(1.13)}
+#ideaTag {position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:#fff0d1;color:#1c3133;font:bold 16px Georgia,serif;border-radius:15px 15px 15px 2px;padding:7px 12px;box-shadow:0 2px 6px #0005}
+@media(max-width:760px){#ideaCard{top:116px;font-size:13px;padding:10px}#ideaCard strong{font-size:19px}}
+@media(max-height:610px){#ideaCard{top:60px;font-size:12px;padding:7px 9px}#ideaCard strong{font-size:17px}#ideaCard footer{margin-top:5px}}
+@media(max-height:510px) and (min-width:560px){#ideaCard{left:8px;transform:none;width:min(35vw,275px)}#ideaCard button{font-size:11px;padding:5px}}

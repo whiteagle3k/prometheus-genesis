@@ -56,6 +56,8 @@ export function speak(w, p, peer, context, log) {
     if (rand(w) > 0.11 * p.genes.learn) return
     const form = sound(w) + (rand(w) < 0.6 ? sound(w) : '')
     word = p.words[context] = { form, count: 1 }
+    if (w.innovation && !w.innovation.signal && !w.firstSound.some(Boolean))
+      w.innovation.signal = { at: w.time, id: p.id, tribe: p.tribe, context, form }
     if (!w.firstSound[p.tribe]) {
       log(w, p, 'First signal “' + form + '” at camp · ' + context, 'voice')
       w.firstSound[p.tribe] = true
@@ -66,10 +68,51 @@ export function speak(w, p, peer, context, log) {
   if (heard?.form === word.form) {
     heard.count++
     word.count++
-    peer.bonds[p.id] = Math.min(100, (peer.bonds[p.id] || 0) + 2)
+    const before = peer.bonds[p.id] || 0
+    peer.bonds[p.id] = Math.min(100, before + 2)
+    const lab = w.innovation
+    if (
+      lab?.shared &&
+      !lab.recognition &&
+      // Pick a daytime interaction to illustrate recognition in the viewer.
+      w.time > lab.shared.at &&
+      w.time % 24 >= 7 &&
+      w.time % 24 < 21 &&
+      p.action !== 'sleep' &&
+      peer.action !== 'sleep' &&
+      lab.shared.context === context &&
+      lab.shared.form === word.form &&
+      before < 100
+    ) {
+      lab.recognition = {
+        at: w.time,
+        id: p.id,
+        tribe: p.tribe,
+        listener: peer.id,
+        context,
+        form: word.form,
+        before,
+        after: peer.bonds[p.id],
+      }
+    }
     if (context === 'prey' && p.patch) peer.patch = p.patch
   } else if (!heard || rand(w) < 0.45 / (1 + heard.count)) {
     peer.words[context] = { form: word.form, count: 1 }
+    const lab = w.innovation
+    if (lab?.signal && !lab.shared && lab.signal.context === context && lab.signal.form === word.form) {
+      const speakers = w.people.filter(
+        (q) => !q.died && q.tribe === p.tribe && q.words[context]?.form === word.form,
+      )
+      if (speakers.length >= 3)
+        lab.shared = {
+          at: w.time,
+          id: peer.id,
+          teacher: p.id,
+          tribe: p.tribe,
+          context,
+          form: word.form,
+        }
+    }
     remember(w, peer, p.name + ' · “' + word.form + '” (' + context + ')', 0.04)
   }
 }

@@ -133,6 +133,6 @@ export function jobButtons(node, watch) {
       b.hidden = !offered[key].length
       b.textContent = labels[key]() + ' · ' + offered[key].length
     }
-    node.hidden = !Object.values(offered).some((g) => g.length)
+    node.hidden = !node.querySelector('#ideas:not([hidden])') && !Object.values(offered).some((g) => g.length)
   }
 }

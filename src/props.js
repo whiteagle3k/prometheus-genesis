@@ -1,3 +1,30 @@
+import { techniques } from './innovation.js'
+// Both figures use the measured positions of their hands.
+export function craft(part, { round, shaft, point }, p, gesture, [x0, y0, z0], [x1, y1, z1]) {
+  const { cos, sin, PI } = Math
+  const crafting = Object.keys(techniques).find((key) => p.reason.endsWith(techniques[key].name))
+  if (['cord', 'sling', 'line'].includes(crafting)) {
+    for (let i = 0; i < 19; i++) {
+      const f = i / 18,
+        twist = f * PI * 7 + gesture * 3
+      for (const j of [-1, 1])
+        part(
+          round,
+          x0 + (x1 - x0) * f,
+          y0 + (y1 - y0) * f + 0.016 * cos(twist) * j - 0.09 * sin(PI * f),
+          z0 + (z1 - z0) * f + 0.016 * sin(twist) * j,
+          0.065,
+          0.044,
+          0.044,
+          j === 1 ? 0xffdc93 : 0xb67c42,
+        )
+    }
+  } else {
+    part(shaft, x1, y1 + 0.03, z1 + 0.08, 0.065, 0.73, 0.067, 0x875032, 0.5)
+    if (crafting === 'barb') part(point, x1, y1 + 0.364, z1 + 0.27, 0.14, 0.24, 0.1, 0xa7a596, 0.5)
+    if (crafting === 'ash') part(round, x0, y0 + 0.056, z0 + 0.05, 0.16, 0.07, 0.155, 0xc26231)
+  }
+}
 // Instanced props use the same local coordinates as a person's hands.
 // Positive Z is forward. Each bundle is a visual sample of the carried load.
 export function bundle(part, { shaft, round, point }, kind, y, z, n = 1, detail = true) {
@@ -6,7 +33,7 @@ export function bundle(part, { shaft, round, point }, kind, y, z, n = 1, detail 
     rope = 0xd6ac6c,
     bone = 0xf5dfb1
   if (kind === 'wood') {
-    for (let j = 0; j < Math.min(n, 5); j++) {
+    for (let j = 0; j < Math.min(n, 6); j++) {
       const a = j * 2.39,
         b = 0.118 * sin(a),
         d = 0.125 * cos(a)
@@ -16,7 +43,14 @@ export function bundle(part, { shaft, round, point }, kind, y, z, n = 1, detail 
         for (const s of [-1, 1])
           part(shaft, s * len * 0.502, y + b, z + d, 0.111, 0.023, 0.112, 0xedc589, 0, PI / 2)
     }
-    for (const j of [-1, 1]) part(shaft, j * 0.33, y, z, 0.37, 0.056, 0.37, rope, 0, PI / 2)
+    if (n > 1)
+      for (const j of [-1, 1]) {
+        part(shaft, j * 0.33, y, z, 0.397, 0.049, 0.397, rope, 0, PI / 2)
+        if (n === 6 && detail) {
+          part(shaft, j * 0.26, y, z, 0.398, 0.045, 0.398, 0xe7bd7a, 0, PI / 2)
+          part(round, j * 0.29, y + 0.12, z + 0.145, 0.11, 0.095, 0.105, rope)
+        }
+      }
     return
   }
   if (kind === 'meat') {

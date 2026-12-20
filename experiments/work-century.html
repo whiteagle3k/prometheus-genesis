@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who feeds the camp? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1020px,93%);background:radial-gradient(ellipse at 18% 0%,#19393b,transparent 58%),#08161e;color:#eef6ee;font:16px/1.53 system-ui,sans-serif;padding:26px 0 64px;font-variant-numeric:tabular-nums}
+a{color:#ffda9d;text-underline-offset:4px}nav{display:flex;gap:12px 22px;flex-wrap:wrap;font-size:14px}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.13}
+h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:24px;margin:0 0 12px}p{margin:8px 0 16px;max-width:76ch;color:#c3d6d9}
+section{padding:20px;background:#10252eee;border:1px solid #ffffff20;border-radius:20px;min-width:0}
+main,.controls{display:grid;grid-template-columns:1.32fr 1fr;gap:16px}
+.controls{margin:22px 0 18px;font-size:14px}
+.controls label{display:grid;gap:4px;align-content:space-between;color:#c3d6d9;min-width:0}
+button,select{background:#1b3741;color:inherit;font:inherit;border:1px solid #ffffff30;border-radius:9px;min-height:40px;padding:4px 10px;cursor:pointer}
+select,input{width:100%;margin:0;accent-color:#7ee4d4;min-height:40px}input{cursor:ew-resize}
+select{font-size:16px;color:#eef6ee}output{color:#ffda9d;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid #ffffff19;padding:4px 2px}
+th:first-child,td:first-child{text-align:left}th{font-weight:500;color:#b6cbd0}
+td button{min-width:66px}td{white-space:nowrap}button:hover,button[aria-pressed=true]{color:#a7f9ec;border-color:#76dfcc;background:#1c494a}
+.a{color:#ffcf80}.b{color:#78dbcd}small{color:#b4cad0;font-size:13px;display:block;margin-top:8px}
+#key{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
+#key b{display:block;font-size:24px;font-weight:550}
+#plot svg{display:block;touch-action:pan-y;cursor:crosshair;margin:8px 0}
+#ecology{margin-top:16px}#ecology table{max-width:620px}#ecology td{padding:5px 2px}
+#ecology td:first-child{white-space:normal}
+footer{color:#b4cad0;font-size:14px;margin:22px 4px}
+@media(max-width:780px){main,.controls{grid-template-columns:minmax(0,1fr)}section{padding:14px}.controls{gap:8px}td button{min-width:0}table,#key{font-size:13px}#key b{font-size:19px}}
+</style>
+<nav><a href="../Research.html">EvoSim</a><a href="work.md">Study notes</a><a href="work-century.ndjson" download>Annual data ↓</a></nav>
+<h1>Who feeds the camp?</h1>
+<p>Six camps, nine islands, a century of choices. The revised rules change starting skills, spear force and the cost of hunting while caring for an infant. Do fewer successful hunts leave more people hungry?</p>
+<div class="controls">
+<label>Measure<select id="metric"></select></label>
+<label><output id="time" for="year"></output><input type="range" id="year" min="1" max="100" value="100" aria-label="Years elapsed"></label>
+</div>
+<main>
+<section>
+<h2 id="title"></h2>
+<div id="key" aria-live="polite"></div>
+<div id="plot"></div>
+<p id="definition"></p>
+<small>Drag the chart or slider to change year. Select a seed in the table to follow a different pair. A dashed line marks the original rules.</small>
+</section>
+<section>
+<h2>Across all nine islands</h2>
+<table><thead><tr><th>Seed</th><th class="a">Original</th><th class="b">Revised</th><th>Change</th></tr></thead><tbody id="pairs"></tbody></table>
+<small id="summary"></small>
+</section>
+</main>
+<section id="ecology">
+<h2 id="animals"></h2>
+<table><thead><tr><th>Land species</th><th class="a">Original</th><th class="b">Revised</th></tr></thead><tbody id="herds"></tbody></table>
+<p id="tools"></p>
+</section>
+<footer>These are model outcomes. Each pair starts with the same founders and weather. Choices can cause later random draws to diverge. One model year has 48 days. Each island is counted once in the median. Changes in percentages use percentage points. Food portions are game units.</footer>
+<script>
+const {data,beasts}=/*DATA*/null
+const $=id=>document.getElementById(id)
+const measures={
+ hungry:['Severe hunger · % of camp-days',r=>100*r.hungryDays/r.campDays,'An occupied camp counts once each midnight if any resident has a hunger score above 95. The denominator includes all occupied camp-days since the start.'],
+ people:['Living people',r=>r.people,'The number alive at each anniversary. All islands start with 72 people.'],
+ men:['Men’s share of hunting hours',r=>r.men+r.women?100*r.men/(r.men+r.women):null,'Cumulative percentage of all hunting hours by adults aged 18 or older. Tracking and waiting count.'],
+ hunts:['Successful hunts',r=>r.hunts,'Cumulative number of animals killed by people. A group kill counts once.'],
+ meat:['Meat delivered',r=>r.meat,'Portions reaching camp stores since the start. Lost and discarded portions do not enter this count.'],
+ food:['Meat share of food deliveries',r=>r.meat+r.plants+r.fish?100*r.meat/(r.meat+r.plants+r.fish):null,'Percentage of all food portions delivered to stores since the start. Plant foods and fish are counted separately from meat.'],
+ species:['Land species remaining',r=>r.wildlife.filter(n=>n>0).length,'Number of the ten initial species with at least one individual alive at this anniversary.'],
+ skills:['Techniques still known',r=>r.known.length,'Distinct inventions known by at least one living person. The island has eight possible techniques.'],
+ lessons:['Lessons taught',r=>r.lessons,'Cumulative transfers of techniques to other people. Repeated independent discoveries are excluded.']
+}
+for(const [id,m] of Object.entries(measures))$('metric').add(new Option(m[0],id))
+let active=0,fromX
+for(const [i,pair] of data.entries()){
+ const row=$('pairs').insertRow(),b=document.createElement('button')
+ b.textContent=pair.seed
+ b.onclick=()=>{active=i;draw()}
+ row.insertCell().append(b)
+ for(let j=0;j<3;j++)row.insertCell()
+}
+function draw(){
+ const year=+$('year').value,k=$('metric').value,[title,get,def]=measures[k]
+ const pct=['men','hungry','food'].includes(k)
+ const fmt=(v,delta=false)=>v==null?'—':(delta&&v>0?'+':'')+v.toLocaleString('en-US',{maximumFractionDigits:pct?2:0})+(pct?(delta?' pp':'%'):'')
+ const values=pair=>pair.series.map(s=>get(s[year-1]))
+ const diff=([a,b])=>a==null||b==null?null:b-a
+ const island=data[active],pair=values(island)
+ $('title').textContent='Seed '+island.seed+' · '+title
+ $('time').textContent='Year '+year+' of 100'
+ $('definition').textContent=def
+ $('key').innerHTML='<span class="a">Original<b>'+fmt(pair[0])+'</b></span><span class="b">Revised<b>'+fmt(pair[1])+'</b></span><span>Change<b>'+fmt(diff(pair),true)+'</b></span>'
+ const changes=[]
+ for(const [i,record] of data.entries()){
+   const row=$('pairs').rows[i],both=values(record),d=diff(both)
+   row.querySelector('button').setAttribute('aria-pressed',String(i===active))
+   row.cells[1].textContent=fmt(both[0])
+   row.cells[2].textContent=fmt(both[1])
+   row.cells[3].textContent=fmt(d,true)
+   if(d!=null)changes.push(d)
+ }
+ changes.sort((a,b)=>a-b)
+ const n=changes.length
+ const median=n?(changes[(n-1)>>1]+changes[n>>1])/2:null
+ $('summary').textContent='Median change '+fmt(median,true)+' · Lower in '+changes.filter(d=>d<0).length+' · Tied in '+changes.filter(d=>!d).length+' · Higher in '+changes.filter(d=>d>0).length
+ const W=$('plot').clientWidth,H=215,L=48,R=W-12,T=14,B=187,x=j=>L+j*(R-L)/99
+ fromX=v=>Math.max(1,Math.min(100,Math.round((v-L)*99/(R-L))+1))
+ const lines=island.series.map(s=>s.map(get))
+ const max=Math.max(1,...lines.flat())
+ const y=v=>B-(B-T)*v/max
+ let svg='<svg role="img" aria-label="'+title+' over 100 model years" viewBox="0 0 '+W+' '+H+'" fill="#aec5cd" font-size="12">'
+ for(const f of [0,.5,1])svg+='<path stroke="#3b5560" d="M'+L+' '+y(max*f)+' H'+R+'"/><text x="'+(L-6)+'" y="'+(y(max*f)+4)+'" text-anchor="end">'+Number((max*f).toFixed(1))+'</text>'
+ for(const j of [1,25,50,75,100])svg+='<text x="'+x(j-1)+'" y="209" text-anchor="middle">'+j+'</text>'
+ svg+='<path stroke="#ffffff99" d="M'+x(year-1)+' '+T+' V'+B+'"/>'
+ for(const i of [1,0]){
+   const color=i?'#78dbcd':'#ffcf80'
+   const path=lines[i].map((v,j)=>v==null?'':(lines[i][j-1]==null?'M':'L')+x(j)+' '+y(v)).join(' ')
+   svg+='<path d="'+path+'" stroke="'+color+'" stroke-width="2.4" fill="none" '+(i?'':'stroke-dasharray="6 4"')+'/>'
+   if(pair[i]!=null)svg+='<circle r="4" fill="'+color+'" cx="'+x(year-1)+'" cy="'+y(pair[i])+'"/>'
+ }
+ $('plot').innerHTML=svg+'</svg>'
+ const current=island.series.map(line=>line[year-1])
+ $('animals').textContent='Seed '+island.seed+' · Year '+year
+ $('herds').innerHTML=beasts.map((name,j)=>'<tr><td>'+name+'</td>'+current.map(r=>'<td>'+r.wildlife[j]+'</td>').join('')+'</tr>').join('')
+ $('tools').textContent=current.map((r,i)=>(i?'Revised':'Original')+' · '+r.known.length+' of '+r.discovered+' discovered techniques still known').join('. ')+'.'
+}
+function selectYear(e){
+ $('year').value=fromX(e.clientX-$('plot').getBoundingClientRect().left)
+ draw()
+}
+$('plot').onpointerdown=e=>{$('plot').setPointerCapture(e.pointerId);selectYear(e)}
+$('plot').onpointermove=e=>{if($('plot').hasPointerCapture(e.pointerId))selectYear(e)}
+$('year').oninput=$('metric').oninput=window.onresize=draw
+draw()
+</script>
+</html>

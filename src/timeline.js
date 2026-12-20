@@ -29,6 +29,8 @@ export class Timeline {
         size: world.initialSize,
         rules: {
           founders: world.founders,
+          ...(world.census ? { census: world.census } : {}),
+          ...(world.coast ? { shoreRate: world.coast.rate } : {}),
           ...(world.packs ? { packs: true } : {}),
           ...(world.specialize ? { specialize: true } : {}),
           setup: world.setup,

@@ -1,10 +1,30 @@
 # Genesis
 
+[Watch the first signal and invention](Discoveries.html) · [A century of living knowledge](docs/living-knowledge.html) · [Historical counts](docs/communities.html) · [Methods](docs/communities.md)
+
 [Start a Fate game](Fate.html) · [Play Race to dusk](Play.html) · [Run a paired study](Research.html) · [Study notes and data](docs/paired-research.md) · [Watch the hunt and delivery](docs/first-hunt.mp4)
 
 Who will bring home the most food by dusk? Follow one of six camps, cheer for someone by name and see which choices matter. Long histories and experiments are available separately.
 
 ![Picking a player in the opening match](docs/race.jpg)
+
+## Watch an idea spread
+
+Open **Discoveries.html** next to Genesis.html. It has its own local save. In an existing island with inventions, choose **Ideas** to inspect the most recent milestone. **Next event** advances the actual simulation and stops the camera at the next event. Use **←** for a previous moment and **Latest** to return. You can stop early. Each search covers at most 20 model years. An older save without invention rules keeps its history. Its offline shortcut opens a separate demonstration.
+
+<img src="docs/first-word.jpg" alt="Tasha and the first sound in Reed" width="270"> <img src="docs/first-idea.jpg" alt="Erai twists bark into cord" width="270">
+
+On island 6648 the first three stops follow Tasha in Reed, Maan learning her greeting and Miden recognising it. **Culture** shows competing forms in that camp. The fourth stop is Erai's invention in Lake on day 26. On day 33 the cord raises carrying capacity from five branches to six, but Erai gathers just one. **Find the first lesson** follows that technique to year three, when Saia teaches Nasha after discovering it independently.
+
+The [100-year record](docs/living-knowledge.html) follows both the opening island and seed 1146. Tasha's form disappeared from the annual greeting counts by year three. At year 100, 132 people in ten camps on her island could make cord. Elsewhere, Tanar was the last practitioner of a bound spear point. Compare years 92 and 93.
+
+Each person can learn one form for each of six contexts. People coin sounds from syllables, imitate, recognise and sometimes replace them. The current model gives recognition a social effect. It has no grammar, spoken audio or evidence about prehistoric pronunciation. Interaction happens before the next hourly action, so the activity under a name may already be different. See [who still knows a technique](docs/living-knowledge.html) and [compare work and survival over a century](docs/work-century.html).
+
+## Test a historical claim
+
+[Three community studies](docs/communities.html) compare published counts against 120 simulated histories. Check the starting ages and the effect of finite coastal harvest. The model misses the decline in Greenland and the loss of nearly all founding men on Pitcairn. [Sources and limitations](docs/communities.md).
+
+[Explore 5,000 years](docs/foragers/index.html) · [Compare random inheritance](docs/foragers/drift.html) · [Six and 26 traits](docs/settlements/README.md). These long histories focus on demography and inheritance. Inventions are disabled in those runs.
 
 ## Fate crystals
 
@@ -74,12 +94,12 @@ The viewer can switch between English, Russian, Simplified Chinese and Korean wi
 
 ## Observe change over generations
 
-Press **E** or open **Population → Evolution**. **Quick start** and **Random** use **Foragers · Demography** on a fresh install. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
+Press **E** or open **Population → Evolution**. **Quick start** and **Random** use **Foragers + inventions** on a fresh install. An existing save keeps its original rules. To switch, open World setup and select a rule set on the Launch page.
 
 - **Foragers · Wolf packs** adds joint hunts, dispersal and competition at carcasses. Open **Ecosystem → Resources** to see who took the meat. [Compare nine paired islands](docs/competition.html) or [read the study notes and limitations](docs/wolves.md).
 - **Inheritance** plots any of the 26 inherited scores. **Watch for a new mutation** runs until the next such birth or 20 years. Follow a changed copy through living carriers, or go back to the birth. One unusual family can shift the mean of a whole camp.
 - **Evidence** compares survival to ages 15 and 45 and the ages of parents at birth with published observations. The denominator excludes founders and anyone whose birth is too recent. [Read the calibration results and limitations](docs/calibration.md).
-- **Inventions** is an optional experiment. Select **Foragers + inventions** under Launch. People try new uses for materials, spend fuel and energy, fail, learn by contact and sometimes lose techniques. Follow a first discovery or a teaching event. The eight possible techniques, their effects and their discovery rates are assumptions.
+- **Inventions** is active in new default islands. Choose **Foragers · Demography** to turn it off. People try new uses for materials, spend fuel and energy, fail, learn by contact and sometimes lose techniques. Follow a first discovery or a teaching event. The eight possible techniques, their effects and their discovery rates are assumptions.
 
 ![A birth with a changed copy and the population history](docs/inheritance.jpg)
 
@@ -204,7 +224,7 @@ The island uses a simplified Late Pleistocene tool set. The separate European de
 
 The starting size of 12 is a scenario choice motivated by [evidence from Chagyrskaya Cave](https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x). A single community cannot establish a universal band size. [Ethnographic work on sharing and mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/) informs questions about local cooperation. Present-day groups have their own histories. Their practices cannot be directly projected onto the Paleolithic.
 
-[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. Settlements occupy fixed clearings, with simplified kinship and local access to stores. New bands can split off and reuse deserted sites. The [26-trait inheritance experiment](docs/inheritance.md) includes illustrative growth curves and mutation rates. Long-term population growth slows according to a programmed density penalty. The age model has a preliminary comparison with recent foragers. The island has no historical census or archaeological validation. Numerical results describe this implementation only.
+[Evidence for Neanderthal speech is indirect](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html). Starting without shared words is an experimental condition. Names, costumes, banners and colored clothing are observer aids. The ecology, compressed calendar, fertility, demographic constraints, learning rates and abstract heritable traits are modeling choices. Settlements occupy fixed clearings, with simplified kinship and local access to stores. New bands can split off and reuse deserted sites. The [26-trait inheritance experiment](docs/inheritance.md) includes illustrative growth curves and mutation rates. Long-term population growth slows according to a programmed density penalty. The age model has a preliminary comparison with recent foragers. The synthetic island has no direct archaeological validation. The historical comparisons use other populations with substantial differences in habitat and technology. Numerical results describe this implementation only.
 
 ## Development
 
@@ -220,6 +240,8 @@ npm run test:browser
 node tests/research.mjs
 node tests/race.mjs
 node tests/fate.mjs
+node tests/ideas.mjs
+node tests/field-notes.mjs
 node experiments/reproduce.mjs docs/storage-study.json | cmp - docs/storage-study.csv
 node run.mjs 10 731
 node run.mjs 5 6648 first-five-years.json specialized

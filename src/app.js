@@ -1,3 +1,4 @@
+import { ideaPanel, moments } from './ideas.js'
 import { localForm } from './localForm.js'
 import { rewards } from './rewards.js'
 import { careLoad, thrust } from './subsistence.js'
@@ -90,7 +91,7 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = newWorld(6648, 'forager'),
+let timeline = newWorld(6648, 'combined'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -182,6 +183,8 @@ const showJobs = jobButtons($('#liveJobs'), (kind) => {
   openPanel('')
   changeSpeed(1)
 })
+const ideas=ideaPanel(hud)
+let idea=null, revisitIdea=null
 let raceFrame = null
 const playRace = document.createElement('button')
 playRace.id = 'playRace'
@@ -270,16 +273,19 @@ function caption() {
     nameHero.classList.toggle('offer',offer)
     nameHero.textContent = actor.star ? '★' : offer ? '☆ '+tr('Name and follow') : '☆'
   }
+  if(idea && (idea.at!==w.time || mode || idea.id!==selected || target!=='person')) idea=null
+  const scene=!!idea || watching?.kind==='ideas'
+  ideas.show(w,idea,watching?.kind==='ideas',date(w.time)+' · '+hour(w.time),timeline.start)
   const title = raceTitle()
   if (playRace.textContent !== title) playRace.innerHTML = icon('fire', 15) + title
   showJobs(
     w,
-    !!mode || !!lab || !!timeline.pending || reverse || !!watching || !!(target && target !== 'person'),
+    scene || !!mode || !!lab || !!timeline.pending || reverse || !!watching || !!(target && target !== 'person'),
   )
   story.show(
     w,
     target === 'person' ? w.people[selected] : null,
-    !!mode || !!lab || !!timeline.pending || reverse || !!watching,
+    scene || !!mode || !!lab || !!timeline.pending || reverse || !!watching,
     !target,
     job?.actor === selected ? job : null,
   )
@@ -329,6 +335,7 @@ function sceneKey() {
   return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null)
 }
 function syncScene() {
+  idea=revisitIdea=null
   release()
   watching = null
   zoom.close()
@@ -504,8 +511,47 @@ function changeSpeed(value) {
   controls()
   update(true)
 }
+function endIdeas(){
+  idea=revisitIdea=null
+  watching=null
+  reverse=false
+  paused=true
+  speed=1
+  acc=0
+}
+function showIdea(event){
+  endIdeas()
+  job=null
+  v.before(w)
+  followActor(w.people[event.id])
+  idea=event
+  openPanel('')
+  update(true)
+}
+function runIdeas(tech){
+  if(lab||!w.innovation||timeline.pending)return
+  idea=null
+  job=null
+  openPanel('')
+  changeSpeed(3456)
+  watching={kind:'ideas',tech,until:w.time+20*YEAR}
+  controls()
+}
 function watchActivity() {
   if (!watching) return false
+  if(watching.kind==='ideas'){
+    const event=moments(w).find(e=>e.at===w.time && (!watching.tech || (e.type==='teach'&&e.tech===watching.tech)))
+    if(event){
+      showIdea(event)
+      save(0)
+      return true
+    }
+    if(w.time<watching.until)return false
+    endIdeas()
+    controls()
+    note(tr('No new events in 20 years'))
+    return true
+  }
   if (watching.kind === 'mutation' || watching.kind === 'invention') {
     let p
     if (watching.kind === 'mutation') {
@@ -628,7 +674,9 @@ function updateTimeline() {
         : tr('{0}h behind', hours))
   }
 }
-function seek(time, id = null) {
+function seek(time, id = null, ideaTime = null) {
+  idea=null
+  revisitIdea=ideaTime
   job = null
   watching = null
   paused = true
@@ -653,6 +701,11 @@ function finishSeek() {
     paused = true
     reverse = false
     acc = 0
+  }
+  if(revisitIdea!=null){
+    const event=moments(w).find(e=>e.at===revisitIdea)
+    revisitIdea=null
+    if(event)return showIdea(event)
   }
   if (jumpPerson != null) {
     const actor = w.people[jumpPerson] || w.people[timeline.latest.people[jumpPerson]?.parents[0]]
@@ -1178,8 +1231,9 @@ function population() {
 }
 const launch = new URLSearchParams(location.search).get('launch')
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
-const storageName = research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const ideaLaunch=launch==='ideas'
+const storageName = ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -1581,6 +1635,12 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if(idea && !['ideaLesson','nextIdea','plus','minus','north'].includes(a))idea=null
+  if(watching?.kind==='ideas' && !['plus','minus','north'].includes(a)){
+    endIdeas()
+    controls()
+    if(a==='pause'||a==='endIdeas')return
+  }
   if (a === 'zoomTime') {
     zoom.toggle()
     return
@@ -1607,6 +1667,34 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'endIdeas':
+      endIdeas()
+      controls()
+      return
+    case 'ideas': {
+      if(!w.innovation){
+        if(location.protocol==='file:')window.open('./Discoveries.html','_blank','noopener')
+        return
+      }
+      const current=moments(w).filter(e=>e.at>=timeline.start).at(-1)
+      if(!current)runIdeas()
+      else if(current.at===w.time)showIdea(current)
+      else {
+        // Keep the latest hour intact while inspecting the last milestone.
+        speed=1
+        seek(current.at,null,current.at)
+      }
+      return
+    }
+    case 'pastIdea':
+      seek(i,null,i)
+      return
+    case 'nextIdea':
+      runIdeas()
+      return
+    case 'ideaLesson':
+      runIdeas(idea?.tech)
+      return
     case 'inspect':
       speed = 1
       seek(i, Number(personId))
@@ -1782,9 +1870,10 @@ function action(a, yes = false) {
       panel.scrollTop = 0
       refresh()
       break
+    case 'vocabulary':
     case 'camp':
       tribe = i
-      campTab = 0
+      campTab = k === 'vocabulary' ? 1 : 0
       target = 'camp'
       v.focus(w.tribes[i])
       openPanel('camp')
@@ -2000,7 +2089,7 @@ addEventListener('keydown', (e) => {
     KeyL: 'lab',
     KeyB: 'fork',
     Space: 'pause',
-    Escape: 'home',
+    Escape: idea || watching?.kind==='ideas' ? 'endIdeas' : 'home',
     ArrowRight: e.shiftKey ? 'tomorrow' : 'step',
     ArrowLeft: e.shiftKey ? 'yesterday' : 'previous',
     KeyR: 'reverse',
@@ -2111,6 +2200,7 @@ function tasks() {
           'flee',
           'raid',
           'attack',
+          'invent',
           'settle',
         ].includes(p.action)
       )
@@ -2148,6 +2238,7 @@ function tasks() {
         fish: tr('Fishing'),
         care: tr('Care'),
         fire: tr('Fire'),
+        invent: tr(actions.invent),
         settle: tr('Moving'),
         flee: tr('Fleeing'),
         attack: tr('Fighting'),
@@ -2281,6 +2372,7 @@ function frame(now) {
     speed <= 1 && !reverse,
   )
   tasks()
+  ideas.position(w,v)
   if (
     now - lastHUD > 140 ||
     $('#markers').childElementCount !== w.tribes.filter((c) => c.size).length
@@ -2311,7 +2403,11 @@ if (previous) {
 }
 controls()
 update(true)
-if (research && !timeline.origin.gameId) {
+if (ideaLaunch) {
+  const present=moments(w).find(e=>e.at===w.time)
+  if(present)showIdea(present)
+  else if(!previous)runIdeas()
+} else if (research && !timeline.origin.gameId) {
   experiments.show(timeline,w.origin===1131 && w.time===128)
 } else if (launch === 'race') enterRace()
 else if (launch === 'watch') {

@@ -87,6 +87,21 @@ export function unload(c, p) {
   p.cargo = null
 }
 export function fish(w, p, reach, log) {
+  if (reach.marine) {
+    if (p.load || !reach.available || dist(p, reach) > 0.7 || !effort(w, p, reach, 3)) return
+    w.coast.attempts++
+    if (rand(w) < (w.weather ? 0.03 : 0.008)) {
+      injure(w, p, 12, 'Coastal accident', log)
+      return
+    }
+    const chance = (0.18 + 0.35 * p.skills.spear + 0.28 * p.genes.dexterity) * (w.weather ? 0.7 : 1)
+    if (rand(w) >= chance) return
+    reach.available--
+    w.coast.catches++
+    p.cargo = 'marine'
+    p.load = 6
+    return
+  }
   if (p.load || !reach.available || dist(p, reach) > 0.7 || !effort(w, p, reach, 2)) return
   const l = w.tribes[p.tribe].ledger
   l.casts++

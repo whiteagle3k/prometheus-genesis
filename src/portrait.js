@@ -2,7 +2,7 @@ import * as T from 'three'
 import data from './hm08.js'
 import { appearance } from './appearance.js'
 import { shares } from './ancestry.js'
-import { bundle } from './props.js'
+import { bundle, craft } from './props.js'
 import { pose } from './motion.js'
 import { clamp } from './island.js'
 
@@ -571,7 +571,8 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
   mesh.frustumCulled = false
   mesh.castShadow = mesh.receiveShadow = true
   const dir = vec(),
-    hand = vec()
+    hand = vec(),
+    otherHand = vec()
   function aim(i, x, y, z) {
     rotations[i].setFromUnitVectors(axes[i], dir.set(x, y, z).normalize())
     bones[i].quaternion.copy(rotations[parents[i]]).invert().multiply(rotations[i])
@@ -616,11 +617,16 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
       bones[arm + 3].rotation.x = hold ? -1.26 : -0.27
     }
     mesh.updateMatrixWorld(true)
+    if (p.action === 'invent') {
+      otherHand.setFromMatrixPosition(bones[17].matrixWorld)
+      mesh.worldToLocal(otherHand)
+    }
     hand.setFromMatrixPosition(bones[10].matrixWorld)
     return mesh.worldToLocal(hand)
   }
   return {
     mesh,
+    otherHand,
     animate,
     dispose() {
       mesh.removeFromParent()
@@ -677,6 +683,10 @@ export function portraits(scene, { shaft, round, point }) {
     const u = hand.x * b,
       h = hand.y,
       f = hand.z * b
+    if (!resting && !p.load && g.handsFree && p.action === 'invent') {
+      const l = model.otherHand
+      craft(part, { shaft, round, point }, p, seconds, [l.x * b, l.y, l.z * b], [u, h, f])
+    }
     if (armed) {
       const tilt = g.spear || (['hunt', 'fish', 'attack'].includes(p.action) ? 0.91 : 0.14)
       const weapon = (m, l, r, size, color) =>

@@ -17,6 +17,9 @@ One island.|Один остров.|一座岛屿，|하나의 섬,
 Many futures.|Сотни судеб.|无数未来。|수많은 미래.
 Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.|Разместите шесть стоянок у реки. Проследите за охотником и его семьёй. Какие решения скажутся на жизни потомков?|在河边建立六个营地。跟随猎人，见证家庭的成长，看看哪些选择仍会影响后代。|강가에 야영지 여섯 곳을 세우세요. 사냥꾼을 따라가고 가족이 늘어나는 모습을 보며 어떤 선택이 후대에 영향을 주는지 알아보세요.
 Watch now|Смотреть сейчас|立即观看|지금 관찰하기
+First words and inventions|Первые слова и изобретения|最初的词语和发明|첫 단어와 발명
+Compare historical counts|Сверить с историческими данными|比较历史人口数据|역사적 인구 자료 비교
+A century of inventions|Сто лет изобретений|百年发明史|발명의 한 세기
 Guest trial|Гостевая игра|访客试玩|게스트 체험
 Fate · 10 crystals|Судьба · 10 кристаллов|命运 · 10 颗水晶|운명 · 수정 10개
 Choose who to protect. Leaving or reloading resets your progress and crystals.|Решите, кого защитить. При выходе или перезагрузке страницы прогресс и кристаллы сбрасываются.|选择你要保护的人。离开或刷新页面会重置进度和水晶。|보호할 사람을 선택하세요. 나가거나 새로고침하면 진행 상황과 수정이 초기화됩니다.
@@ -179,6 +182,11 @@ Land species|Виды на суше|陆生物种|육상 종
 Mutations|Мутации|突变|돌연변이
 Deepest generation|Длина родословной в поколениях|最长世系代数|최대 세대 수
 Discoveries|Открытия|发现|발견
+Signal users|Используют сигналы|使用信号的人数|신호 사용자
+Techniques still known|Сохранившиеся навыки|仍在流传的技术|전승 중인 기술
+Distinct techniques discovered|Разных изобретений|已发现的技术种类|발견한 기술 종류
+Lessons taught|Случаи передачи знаний|传授次数|기술 전수 횟수
+Independent inventions|Самостоятельные открытия|独立发明次数|독자적 발명 횟수
 Uses of inventions|Применения изобретений|发明使用次数|발명품 사용 횟수
 Your camps win|Ваши стоянки победили|你的营地获胜|내 야영지 승리
 Balance bot wins|Победил бот «Баланс»|均衡型机器人获胜|균형 봇 승리
