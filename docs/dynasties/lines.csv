@@ -1,0 +1,49 @@
+model,climate,seed,effect,depth,ids,names,repeats,sensitivity,teacher
+Calories,temperate,731,light,3,56 > 86 > 134,Vakas > Ivta > Kali,83 > 76 > 103,72.5 > 90 > 73.5,self > self > Eini
+Calories,temperate,6908,heat,4,112 > 128 > 140 > 142,Kisha > Shata > Sola > Igam,88 > 156 > 31 > 90,87 > 76.5 > 97 > 97,self > self > self > Oiur
+Calories,temperate,6908,heat,3,112 > 137 > 142,Kisha > Nato > Igam,88 > 57 > 90,87 > 89 > 97,self > self > Oiur
+Calories,temperate,41,heat,3,68 > 107 > 130,Meiron > Arta > Argir,32 > 37 > 11,77.5 > 69 > 74,self > self > Arta
+Calories,temperate,41,heat,3,61 > 120 > 135,Nasha > Tamar > Kika,26 > 21 > 91,63.5 > 55.5 > 62,Meiron > Arta > self
+Calories,temperate,307,light,3,19 > 90 > 113,Tara > Sani > Illi,20 > 20 > 10,66.5 > 60.5 > 57,self > Kaden > self
+Calories,temperate,307,light,3,16 > 88 > 113,Ungir > Kagir > Illi,17 > 11 > 10,72.5 > 62 > 57,self > Kaden > self
+Calories,temperate,307,light,4,19 > 81 > 107 > 116,Tara > Maya > Aral > Rato,20 > 57 > 42 > 97,66.5 > 70 > 80.5 > 65.5,self > self > Maya > self
+Calories,temperate,307,light,4,16 > 81 > 107 > 116,Ungir > Maya > Aral > Rato,17 > 57 > 42 > 97,72.5 > 70 > 80.5 > 65.5,self > self > Maya > self
+Calories,temperate,307,light,3,12 > 107 > 116,Kaden > Aral > Rato,125 > 42 > 97,71 > 80.5 > 65.5,self > Maya > self
+Calories,temperate,307,light,3,12 > 109 > 119,Kaden > Ivsa > Igron,125 > 139 > 12,71 > 75.5 > 58,self > self > Rato
+Calories,temperate,307,light,4,19 > 90 > 112 > 119,Tara > Sani > Kinan > Igron,20 > 20 > 46 > 12,66.5 > 60.5 > 59.5 > 58,self > Kaden > Shaden > Rato
+Calories,temperate,307,light,4,16 > 88 > 112 > 119,Ungir > Kagir > Kinan > Igron,17 > 11 > 46 > 12,72.5 > 62 > 59.5 > 58,self > Kaden > Shaden > Rato
+Wildlands,temperate,6648,spark,3,2 > 108 > 161,Tar > Oira > Unron,47 > 109 > 60,96 > 78 > 59.5,Ranan > Kaden > Yare
+Wildlands,temperate,6648,spark,3,31 > 122 > 164,Aria > Aine > Tuta,167 > 229 > 43,78.5 > 68 > 60,self > Ilnar > Ruta
+Wildlands,temperate,6648,spark,3,52 > 122 > 164,Rugir > Aine > Tuta,30 > 229 > 43,76.5 > 68 > 60,Erma > Ilnar > Ruta
+Wildlands,temperate,6648,spark,3,63 > 138 > 173,Raka > Unya > Tato,194 > 131 > 84,81 > 66 > 57.5,Ranan > Nasha > Ilya
+Wildlands,temperate,6648,spark,3,18 > 138 > 173,Sonar > Unya > Tato,106 > 131 > 84,69 > 66 > 57.5,Nasha > Nasha > Ilya
+Wildlands,temperate,6648,spark,3,61 > 149 > 174,Nasha > Eili > Ruai,527 > 140 > 32,79.5 > 70 > 56.5,self > Maran > Ilnar
+Wildlands,temperate,6648,spark,3,8 > 149 > 174,Arto > Eili > Ruai,182 > 140 > 32,71 > 70 > 56.5,self > Maran > Ilnar
+Wildlands,temperate,6648,spark,3,31 > 122 > 183,Aria > Aine > Naden,167 > 229 > 42,78.5 > 68 > 56.5,self > Ilnar > Eili
+Wildlands,temperate,6648,spark,3,52 > 122 > 183,Rugir > Aine > Naden,30 > 229 > 42,76.5 > 68 > 56.5,Erma > Ilnar > Eili
+Wildlands,temperate,6648,spark,3,61 > 149 > 194,Nasha > Eili > Noto,527 > 140 > 73,79.5 > 70 > 79,self > Maran > Maran
+Wildlands,temperate,6648,spark,3,8 > 149 > 194,Arto > Eili > Noto,182 > 140 > 73,71 > 70 > 79,self > Maran > Maran
+Wildlands,temperate,6648,spark,4,47 > 72 > 150 > 194,Yarla > Nora > Maran > Noto,20 > 110 > 153 > 73,85 > 87.5 > 61 > 79,Sato > Yarla > Arto > Maran
+Wildlands,temperate,6648,light,3,43 > 108 > 166,Igma > Oira > Sagir,114 > 26 > 52,55 > 71 > 85,Saka > Igma > Yare
+Wildlands,temperate,6648,light,3,56 > 123 > 166,Vakas > Loai > Sagir,64 > 29 > 52,78 > 68 > 85,Aie > Ilnar > Yare
+Wildlands,temperate,6648,heat,3,63 > 138 > 169,Raka > Unya > Yarnan,65 > 112 > 79,70.5 > 80 > 77,self > Raka > Igma
+Wildlands,temperate,6648,heat,3,29 > 102 > 170,Ruta > Vaya > Mili,155 > 257 > 34,75 > 72.5 > 64.5,self > Ruta > Kimar
+Wildlands,temperate,6648,heat,3,63 > 138 > 173,Raka > Unya > Tato,65 > 112 > 105,70.5 > 80 > 77,self > Raka > Mana
+Wildlands,temperate,6648,heat,3,43 > 135 > 189,Igma > Kimar > Sava,63 > 22 > 174,79 > 92 > 92,Tumar > Ruta > Igma
+Wildlands,temperate,6648,heat,3,16 > 135 > 189,Ungir > Kimar > Sava,28 > 22 > 174,72 > 92 > 92,Soan > Ruta > Igma
+Wildlands,temperate,6648,heat,3,61 > 149 > 194,Nasha > Eili > Noto,142 > 78 > 33,64 > 62 > 84.5,self > Maran > Ere
+Wildlands,temperate,6648,heat,3,72 > 150 > 194,Nora > Maran > Noto,88 > 95 > 33,79.5 > 67 > 84.5,Aran > self > Ere
+Wildlands,temperate,6648,heat,3,229 > 232 > 233,Arma > Daia > Karon,49 > 75 > 12,72.5 > 75 > 72.5,Yarnan > Sava > Daia
+Wildlands,temperate,6648,heat,6,29 > 102 > 181 > 219 > 232 > 233,Ruta > Vaya > Kiia > Taden > Daia > Karon,155 > 257 > 54 > 58 > 75 > 12,75 > 72.5 > 85 > 78 > 75 > 72.5,self > Ruta > Nora > Yare > Sava > Daia
+Wildlands,temperate,6648,heat,5,122 > 183 > 219 > 232 > 233,Aine > Naden > Taden > Daia > Karon,65 > 20 > 58 > 75 > 12,74.5 > 77 > 78 > 75 > 72.5,Ungir > Ere > Yare > Sava > Daia
+Wildlands,temperate,6648,heat,5,72 > 152 > 190 > 228 > 233,Nora > Ere > Meinan > Ermar > Karon,88 > 68 > 16 > 120 > 12,79.5 > 70.5 > 57 > 55.5 > 72.5,Aran > Maran > Ere > Yarnan > Daia
+Wildlands,temperate,6648,heat,5,62 > 152 > 190 > 228 > 233,Unkas > Ere > Meinan > Ermar > Karon,8 > 68 > 16 > 120 > 12,74 > 70.5 > 57 > 55.5 > 72.5,Soan > Maran > Ere > Yarnan > Daia
+Wildlands,temperate,6648,heat,4,60 > 190 > 228 > 233,Ilnar > Meinan > Ermar > Karon,71 > 16 > 120 > 12,69 > 57 > 55.5 > 72.5,Saia > Ere > Yarnan > Daia
+Wildlands,subarctic,6648,spark,3,21 > 114 > 143,Saka > Namar > Sata,64 > 77 > 80,79 > 66 > 61.5,Bane > Soan > Tanan
+Wildlands,subarctic,6648,spark,3,56 > 114 > 143,Vakas > Namar > Sata,199 > 77 > 80,57 > 66 > 61.5,self > Soan > Tanan
+Wildlands,subarctic,6648,spark,3,21 > 114 > 147,Saka > Namar > Miva,64 > 77 > 94,79 > 66 > 56.5,Bane > Soan > self
+Wildlands,subarctic,6648,spark,3,56 > 114 > 147,Vakas > Namar > Miva,199 > 77 > 94,57 > 66 > 56.5,self > Soan > self
+Wildlands,subarctic,6648,heat,3,29 > 94 > 140,Ruta > Migir > Sola,139 > 117 > 58,75 > 67.5 > 57,self > Ruta > Namar
+Wildlands,subarctic,6648,heat,3,26 > 94 > 140,Noron > Migir > Sola,23 > 117 > 58,55.5 > 67.5 > 57,self > Ruta > Namar
+Wildlands,subarctic,6648,heat,3,21 > 114 > 143,Saka > Namar > Sata,48 > 132 > 46,73 > 87.5 > 60.5,Noron > Nona > Migir
+Wildlands,subarctic,6648,heat,3,21 > 114 > 147,Saka > Namar > Miva,48 > 132 > 47,73 > 87.5 > 81,Noron > Nona > Sata

@@ -1,0 +1,1633 @@
+model,climate,seed,id,name,sex,born_hour,died_hour,birth_camp,mother_id,father_id,spark_score,light_score,heat_score,spark_repeats,light_repeats,heat_repeats,spark_teacher_id,light_teacher_id,heat_teacher_id,death_cause
+Calories,temperate,731,0,Aran,M,-5752,77516,Flint,,,20.5,62,47,0,4,0,79,97,128,Hunger
+Calories,temperate,731,1,Losa,F,-6904,26376,Flint,,,10.5,49,71.5,0,0,0,79,,,Background mortality
+Calories,temperate,731,2,Tar,M,-42616,1565,Flint,,,67.5,52.5,6,0,0,0,,,,Clash with Shamar
+Calories,temperate,731,3,Veya,F,-40312,1353,Flint,,,53,19.5,36,0,0,0,,,,Clash with Irek
+Calories,temperate,731,4,Lunan,M,-41464,1367,Flint,,,36.5,25,12.5,0,0,0,,,,Clash with Erma
+Calories,temperate,731,5,Mali,F,-32248,1584,Flint,,,61,42,68,0,0,0,self,,,Clash with Erma
+Calories,temperate,731,6,Shamar,M,-46072,1654,Flint,,,59,40,30,0,0,0,,,,Hunger
+Calories,temperate,731,7,Erma,F,-46072,1766,Flint,,,72,58.5,15,0,0,0,,,,Hunger
+Calories,temperate,731,8,Arto,M,-27640,1777,Flint,,,44.5,25,85,0,0,0,,,,Gray wolf attack
+Calories,temperate,731,9,Oya,F,-41464,1326,Flint,,,72.5,48.5,51,0,0,0,,,,Clash with Lunan
+Calories,temperate,731,10,Irek,M,-43768,41928,Flint,,,62,43.5,45,0,0,0,79,97,,Background mortality
+Calories,temperate,731,11,Dala,F,-20728,1265,Flint,,,83,30.5,60.5,0,0,0,,,,Clash with Irek
+Calories,temperate,731,12,Kaden,M,-5752,12962,Cedar,,,47.5,38,67,0,0,0,,20,,Clash with Tara
+Calories,temperate,731,13,Kina,F,-6904,66744,Cedar,,,46.5,35.5,84,0,0,0,,20,,Background mortality
+Calories,temperate,731,14,Ilan,M,-39160,2722,Cedar,,,36,54,13,0,0,0,,,,Clash with Tara
+Calories,temperate,731,15,Nara,F,-18424,3817,Cedar,,,44,46,44.5,0,0,0,,,,Clash with Tara
+Calories,temperate,731,16,Ungir,M,-18424,2608,Cedar,,,57.5,53,92.5,0,0,0,,,,Clash with Sonar
+Calories,temperate,731,17,Rae,F,-23032,2424,Cedar,,,66.5,6,54,0,0,0,,,,Fever
+Calories,temperate,731,18,Sonar,M,-38008,38664,Cedar,,,45,70.5,50,0,10,0,,20,,Background mortality
+Calories,temperate,731,19,Tara,F,-32248,45864,Cedar,,,37,34,72,0,0,0,,20,,Background mortality
+Calories,temperate,731,20,Igas,M,-46072,42144,Cedar,,,4.5,75.5,75,0,35,0,,self,,Background mortality
+Calories,temperate,731,21,Saka,F,-40312,54318,Cedar,,,61.5,42,51,0,0,0,,20,,Hunger
+Calories,temperate,731,22,Mein,M,-41464,4023,Cedar,,,85.5,48.5,49,0,0,0,,,,Clash with Bane
+Calories,temperate,731,23,Bane,F,-34552,5039,Cedar,,,79,56,57.5,0,14,0,,self,,Hunger
+Calories,temperate,731,24,Yari,M,-5752,17783,Lake,,,44.5,19,51,0,0,0,,,28,Clash with Ivni
+Calories,temperate,731,25,Mira,F,-6904,18777,Lake,,,18,32.5,41.5,0,0,0,,,28,Hunger
+Calories,temperate,731,26,Noron,M,-28792,28032,Lake,,,64.5,41,48,0,0,0,,,28,Background mortality
+Calories,temperate,731,27,Eini,F,-21880,75072,Lake,,,72,62.5,46.5,16,100,0,98,self,28,Background mortality
+Calories,temperate,731,28,Tam,M,-24184,24443,Lake,,,51,43.5,73,0,0,31,,,self,Clash with Maya
+Calories,temperate,731,29,Ruta,F,-32248,16602,Lake,,,31,62,36.5,0,0,0,,,28,Hunger
+Calories,temperate,731,30,Erai,M,-35704,5101,Lake,,,69.5,82,91.5,0,0,0,,,self,Clash with Aria
+Calories,temperate,731,31,Aria,F,-35704,18995,Lake,,,60.5,45.5,29,0,0,0,,,,Hunger
+Calories,temperate,731,32,Oiron,M,-20728,22355,Lake,,,61,34,36,0,0,0,,,,Clash with Maya
+Calories,temperate,731,33,Ivni,F,-26488,19026,Lake,,,49.5,76,55.5,0,0,0,,,self,Hunger
+Calories,temperate,731,34,Daam,M,-47224,31656,Lake,,,31,59.5,80,0,5,0,,self,self,Background mortality
+Calories,temperate,731,35,Kata,F,-24184,19274,Lake,,,19,32.5,49.5,0,0,0,,,,Hunger
+Calories,temperate,731,36,Kiran,M,-5752,5136,Pine,,,61,74.5,7,0,0,0,,,,Background mortality
+Calories,temperate,731,37,Ilsa,F,-6904,23253,Pine,,,68.5,52.5,78.5,0,0,0,self,20,,Hunger
+Calories,temperate,731,38,Naur,M,-32248,1402,Pine,,,30.5,44.5,23,0,0,0,,,,Clash with Unva
+Calories,temperate,731,39,Unva,F,-46072,1435,Pine,,,41.5,76,10.5,0,0,0,,,,Hunger
+Calories,temperate,731,40,Ranan,M,-43768,1430,Pine,,,62,20,46,0,0,0,self,,,Clash with Barek
+Calories,temperate,731,41,Soli,F,-27640,1640,Pine,,,58.5,59,49.5,0,0,0,,,,Clash with Barek
+Calories,temperate,731,42,Tumar,M,-40312,39480,Pine,,,52,50.5,29,0,0,0,47,,,Background mortality
+Calories,temperate,731,43,Igma,F,-20728,19858,Pine,,,71,31.5,67,3,0,0,self,,,Clash with Tamar
+Calories,temperate,731,44,Sato,M,-28792,1477,Pine,,,26,4.5,63.5,0,0,0,,,,Clash with Barek
+Calories,temperate,731,45,Meiya,F,-42616,1287,Pine,,,50.5,59,67,0,0,0,,,,Clash with Igma
+Calories,temperate,731,46,Barek,M,-41464,1665,Pine,,,24,43,38.5,0,0,0,,,,Clash with Tumar
+Calories,temperate,731,47,Yarla,F,-24184,11983,Pine,,,74,40.5,67.5,12,0,0,self,,,Clash with Tumar
+Calories,temperate,731,48,Miden,M,-5752,43953,Reed,,,84,50,34.5,0,0,0,,56,,Clash with Ilkas
+Calories,temperate,731,49,Nona,F,-6904,24452,Reed,,,50.5,7,21.5,0,0,0,,56,,Hunger
+Calories,temperate,731,50,Eial,M,-21880,3941,Reed,,,62,43.5,56.5,0,0,0,,,,Clash with Rugir
+Calories,temperate,731,51,Tara,F,-33400,28584,Reed,,,60,44,86.5,0,0,0,,56,,Background mortality
+Calories,temperate,731,52,Rugir,M,-42616,12012,Reed,,,38.5,61,46.5,0,5,0,,self,,Hunger
+Calories,temperate,731,53,Aie,F,-24184,11915,Reed,,,56.5,45.5,78.5,0,0,0,,,,Hunger
+Calories,temperate,731,54,Lonar,M,-19576,12697,Reed,,,46.5,26,22.5,0,0,0,,52,64,Brown bear attack
+Calories,temperate,731,55,Tasha,F,-19576,13858,Reed,,,41.5,49,54,0,0,0,,,,Hunger
+Calories,temperate,731,56,Vakas,M,-44920,49416,Reed,,,27,72.5,42.5,0,83,0,,self,,Background mortality
+Calories,temperate,731,57,Luka,F,-21880,24540,Reed,,,69,83,46,0,6,0,,52,,Clash with Maya
+Calories,temperate,731,58,Maan,M,-29944,11837,Reed,,,53,55.5,29.5,0,0,0,,self,,Hunger
+Calories,temperate,731,59,Shane,F,-20728,5009,Reed,,,40,35,76.5,0,0,0,,,,Hunger
+Calories,temperate,731,60,Ilnar,M,-5752,18826,Heron,,,15,35.5,14,0,0,0,,,64,Clash with Igai
+Calories,temperate,731,61,Nasha,F,-6904,28055,Heron,,,41.5,79,52,0,0,0,,,64,Hunger
+Calories,temperate,731,62,Unkas,M,-42616,4916,Heron,,,69,71.5,83.5,0,0,0,,,self,Hunger
+Calories,temperate,731,63,Raka,F,-40312,1524,Heron,,,38.5,5,50.5,0,0,0,,,,Hunger
+Calories,temperate,731,64,Soan,M,-42616,11766,Heron,,,88,46,79.5,0,0,24,,,self,Clash with Lonar
+Calories,temperate,731,65,Tune,F,-38008,1591,Heron,,,29,63,50,0,0,0,,,,Clash with Soan
+Calories,temperate,731,66,Igai,M,-29944,29231,Heron,,,58.5,17.5,54.5,0,0,0,,,,Hunger
+Calories,temperate,731,67,Saia,F,-35704,33733,Heron,,,19.5,31.5,72,0,0,0,,,self,Clash with Oiran
+Calories,temperate,731,68,Meiron,M,-47224,1569,Heron,,,85.5,72,59.5,0,0,1,,,self,Gray wolf attack
+Calories,temperate,731,69,Bani,F,-25336,32690,Heron,,,25,54.5,26.5,0,0,0,,,64,Clash with Maya
+Calories,temperate,731,70,Yaram,M,-35704,7203,Heron,,,69,62.5,30,0,0,0,,,,Clash with Saia
+Calories,temperate,731,71,Mita,F,-33400,1488,Heron,,,56,42,39.5,0,0,0,,,,Clash with Unkas
+Calories,temperate,731,72,Noran,M,1104,19315,Lake,33,30,52,74,69,0,0,0,,,,Hunger
+Calories,temperate,731,73,Eisa,F,1128,1560,Cedar,19,18,57,31.5,57.5,0,0,0,,,,Background mortality
+Calories,temperate,731,74,Tae,F,1200,2592,Reed,51,50,37.5,26.5,65,0,0,0,,,,Background mortality
+Calories,temperate,731,75,Ruva,F,1224,54389,Cedar,17,14,58,50.5,12,0,0,0,,20,,Hunger
+Calories,temperate,731,76,Aisha,F,1224,2808,Heron,67,64,55,66,61.5,0,0,0,,,,Background mortality
+Calories,temperate,731,77,Lokas,M,1320,7056,Heron,65,62,40.5,55,44.5,0,0,0,,,,Background mortality
+Calories,temperate,731,78,Tamar,M,1392,24575,Pine,41,44,28,27.5,84,0,0,0,,,,Hunger
+Calories,temperate,731,79,Vaan,M,1536,32568,Flint,5,6,60,36,39.5,85,0,0,self,97,,Background mortality
+Calories,temperate,731,80,Lune,F,1608,1728,Lake,29,30,45,61.5,65,0,0,0,,,,Background mortality
+Calories,temperate,731,81,Maya,F,1608,53423,Reed,59,50,52.5,50,78.5,0,0,48,,57,self,Clash with Shata
+Calories,temperate,731,82,Shaia,F,1632,2328,Reed,53,52,66,64,54.5,0,0,0,,,,Background mortality
+Calories,temperate,731,83,Erla,F,1776,2064,Lake,31,26,77,14,16,0,0,0,,,,Background mortality
+Calories,temperate,731,84,Arni,F,1944,2448,Lake,35,26,54.5,25.5,91,0,0,0,,,,Background mortality
+Calories,temperate,731,85,Oina,F,2184,3096,Reed,55,50,42.5,45.5,54.5,0,0,0,,,,Background mortality
+Calories,temperate,731,86,Ivta,F,2592,43961,Reed,57,56,48,90,50.5,0,76,0,,self,,Hunger
+Calories,temperate,731,87,Daran,M,2904,6624,Pine,43,42,65.5,47.5,41.5,0,0,0,,,,Background mortality
+Calories,temperate,731,88,Kasa,F,3456,38514,Pine,47,42,52,54.5,53.5,0,0,0,119,,,Fever
+Calories,temperate,731,89,Kiur,M,4032,4848,Lake,27,28,69,57,68.5,0,0,0,,,,Background mortality
+Calories,temperate,731,90,Sani,F,4080,4584,Heron,69,64,69.5,41.5,50,0,0,0,,,,Background mortality
+Calories,temperate,731,91,Meina,F,5160,11208,Cedar,21,20,27,60,45,0,0,0,,,,Background mortality
+Calories,temperate,731,92,Bata,F,5160,6576,Heron,67,66,16.5,10,37.5,0,0,0,,,,Background mortality
+Calories,temperate,731,93,Yarran,M,5256,14217,Reed,53,56,56.5,76.5,41,0,0,0,,,,Hunger
+Calories,temperate,731,94,Migir,M,5448,43850,Reed,51,52,31,31,65,0,0,0,,57,,Hunger
+Calories,temperate,731,95,Nour,M,5520,14195,Reed,55,52,41.5,58.5,46,0,0,0,,,,Hunger
+Calories,temperate,731,96,Eiva,F,7368,11376,Lake,27,28,54,58.5,68.5,0,0,0,,,,Background mortality
+Calories,temperate,731,97,Tanan,M,7488,97056,Reed,57,56,48,70.5,12.5,0,60,0,79,self,128,Background mortality
+Calories,temperate,731,98,Ruli,F,7608,91440,Pine,47,42,74,36.5,63,151,0,0,self,27,,Background mortality
+Calories,temperate,731,99,Aika,F,7632,7848,Lake,33,32,32,43,57.5,0,0,0,,,,Background mortality
+Calories,temperate,731,100,Loan,M,8424,12864,Cedar,19,20,39,46.5,87.5,0,0,0,,,,Background mortality
+Calories,temperate,731,101,Tato,M,8544,10440,Heron,67,66,20,10,37.5,0,0,0,,,,Background mortality
+Calories,temperate,731,102,Vaya,F,8688,14238,Ember,53,52,36.5,58,54.5,0,0,0,,,,Hunger
+Calories,temperate,731,103,Lurek,M,8736,19498,Lake,31,26,69.5,55,61,0,0,0,,,,Hunger
+Calories,temperate,731,104,Maron,M,8832,14228,Ember,55,52,38.5,52.5,46,0,0,0,,,,Hunger
+Calories,temperate,731,105,Shaden,M,8904,19347,Lake,29,32,56,44.5,51,0,0,0,,,,Hunger
+Calories,temperate,731,106,Eram,M,9696,19370,Lake,35,28,44.5,46.5,41.5,0,0,0,,,,Hunger
+Calories,temperate,731,107,Aral,M,9984,49800,Pine,43,42,36.5,34.5,41.5,0,0,0,119,,,Hunger
+Calories,temperate,731,108,Oiran,M,10056,87816,Heron,69,64,68.5,28,50,0,0,0,,86,81,Background mortality
+Calories,temperate,731,109,Ivgir,M,10584,52268,Birch,27,34,62,73,50,0,26,0,,self,,Hunger
+Calories,temperate,731,110,Dae,F,10848,49753,Reed,57,56,48,65.5,38,0,5,0,,86,,Clash with Ilkas
+Calories,temperate,731,111,Kava,F,11040,11448,Pine,47,42,52,54.5,43,0,0,0,,,,Background mortality
+Calories,temperate,731,112,Kinan,M,12264,19269,Lake,29,28,47,44,50,0,0,0,,,,Hunger
+Calories,temperate,731,113,Ilkas,M,14304,95784,Birch,27,34,41,49,60.5,0,0,0,27,34,128,Background mortality
+Calories,temperate,731,114,Naka,F,15360,59008,Pine,37,42,80,27.5,63.5,9,0,0,119,,,Hunger
+Calories,temperate,731,115,Unan,M,15624,42576,Heron,69,66,75,32,49,0,0,0,,86,81,Background mortality
+Calories,temperate,731,116,Rane,F,15864,19614,Lake,25,24,41,35,38.5,0,0,0,,,,Hunger
+Calories,temperate,731,117,Soai,M,16368,20206,Lake,33,24,71,51.5,51.5,0,0,0,,,,Hunger
+Calories,temperate,731,118,Tuia,F,16392,19968,Heron,61,66,11.5,48.5,83.5,0,0,0,,,,Background mortality
+Calories,temperate,731,119,Igla,F,16800,60185,Pine,43,42,65.5,49,41.5,116,0,0,self,,,Hunger
+Calories,temperate,731,120,Taka,F,17568,19008,Birch,27,28,42.5,58.5,51,0,0,0,,,,Background mortality
+Calories,temperate,731,121,Ruma,F,18720,20568,Flint,1,0,26,62,47.5,0,0,0,,,,Background mortality
+Calories,temperate,731,122,Aito,M,19872,110592,Reed,57,48,76.5,52,35.5,4,0,0,119,56,128,Background mortality
+Calories,temperate,731,123,Loai,M,21000,21096,Heron,61,66,88.5,48.5,83.5,0,0,0,,,,Background mortality
+Calories,temperate,731,124,Taia,F,21192,101136,Cedar,13,18,68.5,47,81,0,0,0,,,,Background mortality
+Calories,temperate,731,125,Vala,F,21264,21384,Birch,27,28,77,57,51,0,0,0,,,,Background mortality
+Calories,temperate,731,126,Luden,M,21432,97704,Pine,37,42,51,74,64,0,0,0,98,27,,Background mortality
+Calories,temperate,731,127,Maam,M,21432,24000,Reed,49,48,46,15.5,47,0,0,0,,,,Background mortality
+Calories,temperate,731,128,Shata,F,21456,95738,Heron,69,66,72,32,65.5,0,0,12,122,134,81,Clash with Aito
+Calories,temperate,731,129,Erran,M,24744,25704,Birch,27,26,53.5,36,61,0,0,0,,,,Background mortality
+Calories,temperate,731,130,Arsa,F,27840,28512,Reed,86,94,50,73.5,64,0,0,0,,,,Background mortality
+Calories,temperate,731,131,Oie,F,28152,86599,Heron,81,66,22,26.5,54.5,0,0,0,,,81,Clash with Igna
+Calories,temperate,731,132,Ivnar,M,33072,114384,Reed,110,48,76.5,39.5,37,0,0,0,122,56,128,Background mortality
+Calories,temperate,731,133,Danan,M,33792,36888,Heron,81,108,64,37,79.5,0,0,0,,,,Background mortality
+Calories,temperate,731,134,Kali,F,34992,107160,Reed,86,94,48,73.5,30.5,0,103,0,,27,128,Background mortality
+Calories,temperate,731,135,Kika,F,40560,47088,Reed,110,48,74.5,63.5,65.5,0,0,0,,,,Background mortality
+Calories,temperate,731,136,Ilma,F,40752,46416,Reed,86,115,39.5,55.5,52.5,0,0,0,,,,Background mortality
+Calories,temperate,731,137,Nato,M,52560,53520,Pine,114,109,71.5,60.5,57,0,0,0,,,,Background mortality
+Calories,temperate,731,138,Unya,F,57216,57864,Reed,134,108,58,66.5,27,0,0,0,,,,Background mortality
+Calories,temperate,731,139,Raia,F,58104,60360,Reed,128,113,87,34,76,0,0,0,,,,Background mortality
+Calories,temperate,731,140,Sola,F,61584,62088,Birch,134,108,58.5,35,53.5,0,0,0,,,,Background mortality
+Calories,temperate,731,141,Tuni,F,61944,64344,Birch,128,132,80.5,38,24.5,0,0,0,,,,Background mortality
+Calories,temperate,731,142,Igna,F,65376,146664,Birch,134,113,73.5,68.5,37,0,7,0,122,134,128,Background mortality
+Calories,temperate,731,143,Saal,M,66240,160920,Birch,128,132,90,24.5,55.5,0,0,0,,134,,Background mortality
+Calories,temperate,731,144,Meiran,M,70872,71976,Birch,134,108,58,48,67,0,0,0,,,,Background mortality
+Calories,temperate,731,145,Bagir,M,74112,95858,Birch,134,122,69,85,12.5,0,0,0,122,,128,Hunger
+Calories,temperate,731,146,Yarur,M,97032,188760,Birch,142,143,76.5,34,42.5,0,0,0,,142,,Background mortality
+Calories,temperate,731,147,Minar,M,101736,102864,Birch,142,143,80.5,59,30,0,0,0,,,,Background mortality
+Calories,temperate,731,148,Nonan,M,106152,106488,Birch,142,143,76.5,57.5,30,0,0,0,,,,Background mortality
+Calories,temperate,731,149,Eili,F,110016,112536,Birch,142,143,87,35.5,30,0,0,0,,,,Background mortality
+Calories,temperate,331,0,Aran,M,-5752,14632,Flint,,,14.5,66,65.5,0,0,0,1,,,Fever
+Calories,temperate,331,1,Losa,F,-6904,14260,Flint,,,61.5,23,23.5,2,0,0,5,,,Hunger
+Calories,temperate,331,2,Tar,M,-28792,7259,Flint,,,31,2,44.5,0,0,0,,,,Clash with Mali
+Calories,temperate,331,3,Veya,F,-38008,1725,Flint,,,68,41.5,44,3,0,0,self,,,Hunger
+Calories,temperate,331,4,Lunan,M,-44920,2929,Flint,,,60.5,87,37.5,0,0,0,,,,Clash with Erma
+Calories,temperate,331,5,Mali,F,-20728,14079,Flint,,,63.5,40.5,13,66,0,0,self,,,Clash with Losa
+Calories,temperate,331,6,Shamar,M,-19576,1495,Flint,,,22.5,66.5,50.5,0,0,0,,,,Clash with Mali
+Calories,temperate,331,7,Erma,F,-46072,5319,Flint,,,86.5,66.5,65.5,22,0,0,3,,,Brown bear attack
+Calories,temperate,331,8,Arto,M,-40312,24518,Flint,,,50.5,50,44,0,0,0,,56,,Clash with Miden
+Calories,temperate,331,9,Oya,F,-25336,14468,Flint,,,54.5,34,56,0,0,0,,,,Fever
+Calories,temperate,331,10,Irek,M,-36856,14144,Flint,,,30.5,79,69,0,0,0,7,,,Clash with Losa
+Calories,temperate,331,11,Dala,F,-26488,1640,Flint,,,49,81.5,44,0,0,0,,,,Clash with Arto
+Calories,temperate,331,12,Kaden,M,-5752,26760,Cedar,,,20,53.5,59.5,0,0,0,,,,Background mortality
+Calories,temperate,331,13,Kina,F,-6904,81888,Cedar,,,78.5,80,49.5,0,86,0,,89,,Background mortality
+Calories,temperate,331,14,Ilan,M,-19576,10712,Cedar,,,2.5,24,78.5,0,0,0,,,,Hunger
+Calories,temperate,331,15,Nara,F,-32248,52464,Cedar,,,47,42,39.5,0,0,0,,21,,Background mortality
+Calories,temperate,331,16,Ungir,M,-39160,16145,Cedar,,,50.5,50,56,0,0,0,,,,Clash with Saka
+Calories,temperate,331,17,Rae,F,-42616,7752,Cedar,,,29.5,34,65.5,0,0,0,,,,Background mortality
+Calories,temperate,331,18,Sonar,M,-24184,31344,Cedar,,,22,31.5,25.5,0,0,0,,,,Background mortality
+Calories,temperate,331,19,Tara,F,-47224,1639,Cedar,,,55,15,36.5,0,0,0,,,,Clash with Mein
+Calories,temperate,331,20,Igas,M,-41464,10651,Cedar,,,63.5,86.5,40.5,0,0,0,,,,Clash with Ungir
+Calories,temperate,331,21,Saka,F,-40312,26540,Cedar,,,61,71,66.5,0,13,0,,self,,Clash with Miden
+Calories,temperate,331,22,Mein,M,-33400,1660,Cedar,,,73,56,82.5,0,0,0,,,,Clash with Nara
+Calories,temperate,331,23,Bane,F,-36856,17913,Cedar,,,84,79,65.5,0,1,0,,self,,Clash with Saka
+Calories,temperate,331,24,Yari,M,-5752,5448,Lake,,,16.5,79.5,36.5,0,0,0,,,,Hunger
+Calories,temperate,331,25,Mira,F,-6904,5279,Lake,,,24.5,45.5,71.5,0,0,0,,,,Hunger
+Calories,temperate,331,26,Noron,M,-32248,5153,Lake,,,53.5,56,52.5,0,0,0,,,,Hunger
+Calories,temperate,331,27,Eini,F,-43768,4885,Lake,,,22,69.5,53.5,0,0,0,,,,Hunger
+Calories,temperate,331,28,Tam,M,-43768,1303,Lake,,,38,45,11,0,0,0,,,,Clash with Noron
+Calories,temperate,331,29,Ruta,F,-31096,1277,Lake,,,15.5,69,57,0,0,0,,,,Clash with Tam
+Calories,temperate,331,30,Erai,M,-25336,1312,Lake,,,36,68.5,68,0,0,0,,,,Hunger
+Calories,temperate,331,31,Aria,F,-36856,1294,Lake,,,26.5,70.5,36.5,0,0,0,,,,Clash with Oiron
+Calories,temperate,331,32,Oiron,M,-29944,1404,Lake,,,2.5,14.5,44,0,0,0,,,,Hunger
+Calories,temperate,331,33,Ivni,F,-23032,1280,Lake,,,54,12,58.5,0,0,0,,,,Clash with Erai
+Calories,temperate,331,34,Daam,M,-43768,5260,Lake,,,65.5,18.5,32,0,0,0,,,,Hunger
+Calories,temperate,331,35,Kata,F,-46072,1305,Lake,,,47.5,41.5,47,0,0,0,,,,Clash with Erai
+Calories,temperate,331,36,Kiran,M,-5752,54477,Pine,,,59.5,47,41.5,88,0,0,37,,,Hunger
+Calories,temperate,331,37,Ilsa,F,-6904,38553,Pine,,,62,66,64.5,127,0,0,self,,,Hunger
+Calories,temperate,331,38,Naur,M,-20728,1520,Pine,,,56.5,84,52,0,0,0,,,,Clash with Barek
+Calories,temperate,331,39,Unva,F,-36856,1576,Pine,,,56.5,47,59,0,0,0,,,,Hunger
+Calories,temperate,331,40,Ranan,M,-24184,1593,Pine,,,43,32.5,43,0,0,0,,,,Hunger
+Calories,temperate,331,41,Soli,F,-19576,13168,Pine,,,88,33.5,52.5,0,0,0,self,,,Fever
+Calories,temperate,331,42,Tumar,M,-36856,3761,Pine,,,28,41,21.5,0,0,0,,,,Hunger
+Calories,temperate,331,43,Igma,F,-35704,1454,Pine,,,15.5,76.5,20,0,0,0,,,,Hunger
+Calories,temperate,331,44,Sato,M,-21880,1582,Pine,,,39.5,46,23,0,0,0,,,,Clash with Soli
+Calories,temperate,331,45,Meiya,F,-28792,1516,Pine,,,68.5,25.5,19.5,0,0,0,,,,Clash with Tumar
+Calories,temperate,331,46,Barek,M,-28792,41678,Pine,,,42,67.5,42,0,0,0,37,,,Hunger
+Calories,temperate,331,47,Yarla,F,-35704,15379,Pine,,,87,53,29.5,0,0,0,,,,Hunger
+Calories,temperate,331,48,Miden,M,-5752,71928,Reed,,,36,86.5,85,0,440,0,,self,,Background mortality
+Calories,temperate,331,49,Nona,F,-6904,22032,Reed,,,89.5,43.5,56,0,0,0,,56,,Background mortality
+Calories,temperate,331,50,Eial,M,-36856,2742,Reed,,,20,28.5,37.5,0,0,0,,,,Clash with Lonar
+Calories,temperate,331,51,Tara,F,-31096,495,Reed,,,36.5,48.5,59.5,0,0,0,,,,Hunger
+Calories,temperate,331,52,Rugir,M,-20728,581,Reed,,,71,14.5,48.5,0,0,0,,,,Hunger
+Calories,temperate,331,53,Aie,F,-43768,574,Reed,,,84.5,60,66,0,3,0,,self,,Hunger
+Calories,temperate,331,54,Lonar,M,-32248,23419,Reed,,,74,63.5,68,0,3,0,,self,,Hunger
+Calories,temperate,331,55,Tasha,F,-19576,38510,Reed,,,40.5,28,69.5,0,0,0,,48,,Hunger
+Calories,temperate,331,56,Vakas,M,-33400,24487,Reed,,,74,87,36.5,0,69,0,,self,,Hunger
+Calories,temperate,331,57,Luka,F,-38008,630,Reed,,,37,92,77.5,0,0,0,,,,Clash with Eial
+Calories,temperate,331,58,Maan,M,-35704,608,Reed,,,59,7.5,31.5,0,0,0,,,,Clash with Tasha
+Calories,temperate,331,59,Shane,F,-47224,580,Reed,,,20.5,47,15,0,0,0,,,,Clash with Eial
+Calories,temperate,331,60,Ilnar,M,-5752,2000,Heron,,,53,24.5,45,0,0,0,,,,Hunger
+Calories,temperate,331,61,Nasha,F,-6904,1946,Heron,,,67.5,64.5,46,0,0,0,,,,Hunger
+Calories,temperate,331,62,Unkas,M,-26488,1723,Heron,,,39,72,63.5,0,0,0,,,,Hunger
+Calories,temperate,331,63,Raka,F,-38008,1497,Heron,,,37,89.5,53,0,0,0,,,,Clash with Bani
+Calories,temperate,331,64,Soan,M,-26488,1670,Heron,,,24,38,67.5,0,0,0,,,,Clash with Mita
+Calories,temperate,331,65,Tune,F,-26488,1688,Heron,,,65.5,76,60.5,0,0,0,,,self,Clash with Unkas
+Calories,temperate,331,66,Igai,M,-18424,1699,Heron,,,33,50,76.5,0,0,1,,,self,Gray wolf attack
+Calories,temperate,331,67,Saia,F,-18424,1525,Heron,,,64,50,83.5,0,0,0,,,self,Hunger
+Calories,temperate,331,68,Meiron,M,-36856,1664,Heron,,,80.5,31,55,0,0,0,,,,Hunger
+Calories,temperate,331,69,Bani,F,-20728,1654,Heron,,,19.5,47,28,0,0,0,,,,Hunger
+Calories,temperate,331,70,Yaram,M,-33400,1682,Heron,,,61.5,32.5,47.5,0,0,0,,,,Hunger
+Calories,temperate,331,71,Mita,F,-26488,1720,Heron,,,69.5,11.5,92.5,0,0,0,,,,Clash with Tasha
+Calories,temperate,331,72,Noran,M,1056,52338,Flint,3,2,36.5,11.5,42.5,0,0,0,,,,Fever
+Calories,temperate,331,73,Eisa,F,1128,5532,Lake,27,34,24,36.5,16.5,0,0,0,,,,Hunger
+Calories,temperate,331,74,Taur,M,1224,3840,Pine,43,46,27.5,54.5,34,0,0,0,,,,Background mortality
+Calories,temperate,331,75,Ruva,F,1344,5195,Heron,63,64,43.5,54.5,52.5,0,0,0,,,,Hunger
+Calories,temperate,331,76,Ainan,M,1368,17232,Cedar,17,18,16,49.5,40.5,0,0,0,,,,Background mortality
+Calories,temperate,331,77,Loli,F,1512,2280,Flint,11,4,78.5,95.5,17,0,0,0,,,,Background mortality
+Calories,temperate,331,78,Taka,F,2016,2280,Cedar,15,20,39.5,50,32.5,0,0,0,,,,Background mortality
+Calories,temperate,331,79,Vaan,M,2952,31449,Pine,47,42,61,50,16.5,6,0,0,37,,,Fever
+Calories,temperate,331,80,Lune,F,3024,55836,Flint,5,2,34,36.5,7.5,0,0,0,,,,Hunger
+Calories,temperate,331,81,Maya,F,3240,106200,Flint,9,10,42.5,47.5,59.5,0,0,0,,,,Background mortality
+Calories,temperate,331,82,Shaia,F,3600,84216,Cedar,23,18,64.5,35,54,0,0,0,85,21,,Background mortality
+Calories,temperate,331,83,Erron,M,6336,10464,Cedar,21,20,78.5,69.5,58.5,0,0,0,,,,Background mortality
+Calories,temperate,331,84,Arden,M,6432,32280,Flint,9,8,52,35.5,74,0,0,0,,,,Background mortality
+Calories,temperate,331,85,Oiam,M,6480,79834,Pine,41,46,66.5,45.5,22,24,0,0,79,,,Hunger
+Calories,temperate,331,86,Ivta,F,8472,92976,Pine,47,46,68.5,56.5,34,121,0,0,37,,,Background mortality
+Calories,temperate,331,87,Daran,M,8784,56820,Flint,5,10,37,81,55,0,0,0,,,,Hunger
+Calories,temperate,331,88,Kasa,F,13320,13824,Reed,55,54,57.5,49,81.5,0,0,0,,,,Background mortality
+Calories,temperate,331,89,Kiur,M,13344,71736,Cedar,15,16,21.5,59,60,0,241,0,,self,,Background mortality
+Calories,temperate,331,90,Sani,F,14424,56811,Flint,9,8,52,44.5,43,0,0,0,,,,Hunger
+Calories,temperate,331,91,Meiam,M,16800,45720,Cedar,13,18,60,34,43,0,0,0,,89,,Background mortality
+Calories,temperate,331,92,Baal,M,17664,17952,Pine,37,46,54,84.5,41.5,0,0,0,,,,Background mortality
+Calories,temperate,331,93,Yarra,F,18264,111600,Reed,49,54,82,49,58.5,3,0,0,self,48,,Background mortality
+Calories,temperate,331,94,Misa,F,20016,20880,Cedar,13,18,60,77.5,43,0,0,0,,,,Background mortality
+Calories,temperate,331,95,Nour,M,22272,41741,Pine,37,46,69,69,49.5,1,0,0,36,,,Hunger
+Calories,temperate,331,96,Einar,M,25560,127368,Cedar,13,18,60,34,56.5,0,0,0,85,89,,Background mortality
+Calories,temperate,331,97,Tasha,F,25728,25920,Pine,37,46,54,69,49.5,0,0,0,,,,Background mortality
+Calories,temperate,331,98,Ruli,F,28056,28440,Flint,80,84,39.5,17,35.5,0,0,0,,,,Background mortality
+Calories,temperate,331,99,Aimar,M,29544,31056,Pine,37,46,50,69,41.5,0,0,0,,,,Background mortality
+Calories,temperate,331,100,Loan,M,30096,125184,Cedar,13,18,40.5,77.5,56.5,0,591,0,93,89,,Background mortality
+Calories,temperate,331,101,Tane,F,34872,35064,Flint,81,72,36,34.5,54.5,0,0,0,,,,Background mortality
+Calories,temperate,331,102,Vaya,F,36264,107520,Flint,90,87,42.5,61.5,38.5,0,0,0,,,,Background mortality
+Calories,temperate,331,103,Luia,F,38544,41496,Pine,37,36,55.5,85.5,57.5,0,0,0,,,,Background mortality
+Calories,temperate,331,104,Mala,F,44400,45096,Flint,81,72,39.5,42,89,0,0,0,,,,Background mortality
+Calories,temperate,331,105,Shaden,M,47616,51912,Flint,90,87,48.5,64,38.5,0,0,0,,,,Background mortality
+Calories,temperate,331,106,Erna,F,48144,129912,Flint,81,72,43,17,89,0,0,0,,,,Background mortality
+Calories,temperate,331,107,Arta,F,50976,134040,Flint,90,87,48.5,61.5,59.5,0,0,0,,,,Background mortality
+Calories,temperate,331,108,Oira,F,54648,58440,Flint,90,87,46.5,76,59.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,0,Aran,M,-5752,10440,Flint,,,31.5,83.5,40,0,0,0,,,,Background mortality
+Calories,temperate,6908,1,Losa,F,-6904,16393,Flint,,,44.5,79,50,0,0,0,,,,Clash with Arto
+Calories,temperate,6908,2,Tar,M,-47224,1448,Flint,,,69,33,3.5,0,0,0,,,,Clash with Arto
+Calories,temperate,6908,3,Veya,F,-31096,1453,Flint,,,7.5,17.5,57.5,0,0,0,,,,Clash with Irek
+Calories,temperate,6908,4,Lunan,M,-27640,1416,Flint,,,16,48,71.5,0,0,0,,,,Clash with Mali
+Calories,temperate,6908,5,Mali,F,-26488,13108,Flint,,,75,66.5,34,1,0,0,self,,,Clash with Ivni
+Calories,temperate,6908,6,Shamar,M,-28792,1480,Flint,,,91,40,61.5,0,0,0,,,,Clash with Irek
+Calories,temperate,6908,7,Erma,F,-32248,1579,Flint,,,30.5,38,68,0,0,0,,,,Hunger
+Calories,temperate,6908,8,Arto,M,-25336,25883,Flint,,,46,46.5,71.5,0,0,0,,,,Clash with Erla
+Calories,temperate,6908,9,Oya,F,-31096,1262,Flint,,,54.5,7,46.5,0,0,0,,,,Clash with Arto
+Calories,temperate,6908,10,Irek,M,-21880,1672,Flint,,,52,82.5,43.5,0,0,0,,,,Clash with Arto
+Calories,temperate,6908,11,Dala,F,-27640,16437,Flint,,,86.5,29,31.5,0,0,0,,,,Clash with Daam
+Calories,temperate,6908,12,Kaden,M,-5752,14157,Cedar,,,56,9,35.5,0,0,0,,19,,Hunger
+Calories,temperate,6908,13,Kina,F,-6904,13062,Cedar,,,19.5,56,70,0,12,0,,15,,Hunger
+Calories,temperate,6908,14,Ilan,M,-38008,5007,Cedar,,,6.5,49,40.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,6908,15,Nara,F,-19576,26394,Cedar,,,68,69.5,35,0,66,0,,self,,Clash with Mein
+Calories,temperate,6908,16,Ungir,M,-44920,4995,Cedar,,,42.5,58,42,0,3,0,,15,,Clash with Saka
+Calories,temperate,6908,17,Rae,F,-21880,13974,Cedar,,,43.5,41,24.5,0,0,0,,,,Clash with Mein
+Calories,temperate,6908,18,Sonar,M,-32248,26688,Cedar,,,63.5,52.5,46.5,0,0,0,,19,,Clash with Eisa
+Calories,temperate,6908,19,Tara,F,-38008,43344,Cedar,,,74.5,83.5,82,0,189,0,,self,,Background mortality
+Calories,temperate,6908,20,Igas,M,-20728,5030,Cedar,,,53,53.5,73,0,0,0,,,,Clash with Saka
+Calories,temperate,6908,21,Saka,F,-36856,5038,Cedar,,,36.5,60,74.5,0,1,0,,self,,Hunger
+Calories,temperate,6908,22,Mein,M,-19576,26676,Cedar,,,58.5,29.5,60,0,0,0,,15,,Hunger
+Calories,temperate,6908,23,Bane,F,-36856,5977,Cedar,,,20,68.5,59.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,6908,24,Yari,M,-5752,36028,Lake,,,97.5,62.5,48.5,0,0,0,,,27,Clash with Ivni
+Calories,temperate,6908,25,Mira,F,-6904,87768,Lake,,,70.5,47.5,49.5,0,0,0,,33,27,Background mortality
+Calories,temperate,6908,26,Noron,M,-38008,57768,Lake,,,53.5,70,60.5,0,20,0,,self,,Background mortality
+Calories,temperate,6908,27,Eini,F,-26488,49773,Lake,,,13.5,49.5,74,0,0,71,,,self,Hunger
+Calories,temperate,6908,28,Tam,M,-47224,41472,Lake,,,25.5,45.5,36.5,0,0,0,,,32,Background mortality
+Calories,temperate,6908,29,Ruta,F,-24184,14023,Lake,,,12.5,57.5,39.5,0,0,0,,,,Hunger
+Calories,temperate,6908,30,Erai,M,-32248,14096,Lake,,,45.5,64,45,0,0,0,,,,Clash with Aria
+Calories,temperate,6908,31,Aria,F,-32248,14098,Lake,,,57.5,45.5,47,0,0,0,,,,Hunger
+Calories,temperate,6908,32,Oiron,M,-36856,14174,Lake,,,24,9,77,0,0,5,,,self,Clash with Eini
+Calories,temperate,6908,33,Ivni,F,-28792,53274,Lake,,,40,68,53.5,0,2,0,,self,,Clash with Noron
+Calories,temperate,6908,34,Daam,M,-42616,43008,Lake,,,49,14.5,41,0,0,0,,,105,Background mortality
+Calories,temperate,6908,35,Kata,F,-43768,8462,Lake,,,67,58,42,0,0,0,,,,Clash with Ivni
+Calories,temperate,6908,36,Kiran,M,-5752,4776,Pine,,,33,33,75,0,0,0,,,,Background mortality
+Calories,temperate,6908,37,Ilsa,F,-6904,32607,Pine,,,60.5,50.5,49.5,124,0,0,self,,,Hunger
+Calories,temperate,6908,38,Naur,M,-23032,9704,Pine,,,47,21.5,81.5,0,0,0,,,,Clash with Tumar
+Calories,temperate,6908,39,Unva,F,-42616,1404,Pine,,,52,27,48,0,0,0,,,,Clash with Tumar
+Calories,temperate,6908,40,Ranan,M,-33400,24360,Pine,,,29.5,9,12.5,0,0,0,42,,,Background mortality
+Calories,temperate,6908,41,Soli,F,-42616,46848,Pine,,,62,67.5,36.5,0,0,0,self,,60,Background mortality
+Calories,temperate,6908,42,Tumar,M,-18424,25711,Pine,,,59,32,55,99,0,0,self,,,Clash with Ilnar
+Calories,temperate,6908,43,Igma,F,-33400,1333,Pine,,,78,57,92.5,0,0,0,,,,Hunger
+Calories,temperate,6908,44,Sato,M,-41464,1428,Pine,,,81.5,54.5,35.5,0,0,0,,,,Hunger
+Calories,temperate,6908,45,Meiya,F,-25336,1224,Pine,,,74.5,73,87.5,0,0,0,self,,,Clash with Soli
+Calories,temperate,6908,46,Barek,M,-24184,1424,Pine,,,28,62,19,0,0,0,,,,Clash with Soli
+Calories,temperate,6908,47,Yarla,F,-35704,1446,Pine,,,83.5,58.5,64,2,0,0,self,,,Hunger
+Calories,temperate,6908,48,Miden,M,-5752,13886,Reed,,,69.5,40.5,46,0,0,0,,,,Hunger
+Calories,temperate,6908,49,Nona,F,-6904,13994,Reed,,,54,48,27.5,0,0,0,,,,Hunger
+Calories,temperate,6908,50,Eial,M,-46072,6301,Reed,,,80.5,85,37,0,0,0,,,,Clash with Maan
+Calories,temperate,6908,51,Tara,F,-34552,14088,Reed,,,76.5,65,59.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,52,Rugir,M,-41464,1657,Reed,,,28,42,26,0,0,0,,,,Clash with Lonar
+Calories,temperate,6908,53,Aie,F,-20728,2593,Reed,,,86.5,44.5,40,0,0,0,,,,Clash with Shane
+Calories,temperate,6908,54,Lonar,M,-33400,14156,Reed,,,46,40,29.5,0,0,0,,,,Hunger
+Calories,temperate,6908,55,Tasha,F,-34552,2739,Reed,,,44.5,60.5,50,0,1,0,,self,,Clash with Luka
+Calories,temperate,6908,56,Vakas,M,-19576,14017,Reed,,,5.5,54.5,75.5,0,0,0,,,,Hunger
+Calories,temperate,6908,57,Luka,F,-26488,2784,Reed,,,52,51.5,38,0,0,0,,,,Clash with Eial
+Calories,temperate,6908,58,Maan,M,-32248,12983,Reed,,,56.5,60.5,47.5,0,0,0,,self,,Clash with Vakas
+Calories,temperate,6908,59,Shane,F,-18424,14102,Reed,,,34,31,62,0,0,0,,,,Hunger
+Calories,temperate,6908,60,Ilnar,M,-5752,25736,Heron,,,40.5,30.5,66,0,0,9,,64,64,Clash with Ilsa
+Calories,temperate,6908,61,Nasha,F,-6904,33635,Heron,,,72,79.5,57.5,0,0,3,,,self,Hunger
+Calories,temperate,6908,62,Unkas,M,-24184,3120,Heron,,,55,16,62,0,0,0,,,,Background mortality
+Calories,temperate,6908,63,Raka,F,-27640,5007,Heron,,,50.5,36,78,0,0,15,,,self,Hunger
+Calories,temperate,6908,64,Soan,M,-36856,34647,Heron,,,62,84,68,0,74,5,,self,self,Clash with Ivni
+Calories,temperate,6908,65,Tune,F,-46072,22240,Heron,,,61.5,14,68,0,0,0,,,,Clash with Mira
+Calories,temperate,6908,66,Igai,M,-46072,2565,Heron,,,29.5,30,25.5,0,0,0,,,,Clash with Raka
+Calories,temperate,6908,67,Saia,F,-23032,2642,Heron,,,22.5,40.5,9,0,0,0,,,,Hunger
+Calories,temperate,6908,68,Meiron,M,-21880,34913,Heron,,,51.5,12.5,44.5,0,0,0,,,63,Clash with Eisa
+Calories,temperate,6908,69,Bani,F,-27640,2646,Heron,,,58,39.5,54.5,0,0,0,,,,Hunger
+Calories,temperate,6908,70,Yaram,M,-19576,25819,Heron,,,64,10,49.5,0,0,0,,,60,Clash with Nasha
+Calories,temperate,6908,71,Mita,F,-33400,35472,Heron,,,93.5,28,35.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,72,Nora,F,1008,25634,Heron,67,64,46.5,86,39,0,0,0,,,,Clash with Nasha
+Calories,temperate,6908,73,Eisa,F,1224,39418,Cedar,23,20,52.5,25,81.5,0,0,0,,19,,Clash with Ivsa
+Calories,temperate,6908,74,Tae,F,1344,41762,Pine,39,40,43.5,4,5.5,0,0,0,42,,,Clash with Kasa
+Calories,temperate,6908,75,Runar,M,1344,1464,Reed,51,50,65,71.5,59.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,76,Ainan,M,1656,68464,Heron,71,68,86.5,10.5,49,0,0,0,,,112,Fever
+Calories,temperate,6908,77,Loli,F,1776,18192,Flint,11,4,42,43.5,29.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,78,Tamar,M,1824,26043,Cedar,19,14,29.5,87.5,56.5,0,42,0,,self,,Injury or exposure
+Calories,temperate,6908,79,Vaan,M,1824,16392,Pine,41,38,93,60.5,54.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,80,Luto,M,1968,90240,Lake,27,28,20.5,62,54.5,0,0,0,,,27,Background mortality
+Calories,temperate,6908,81,Maai,M,2016,14456,Reed,55,50,55,65,41.5,0,0,0,,,,Hunger
+Calories,temperate,6908,82,Shaia,F,2184,14396,Reed,53,52,61,39,41.5,0,0,0,,,,Hunger
+Calories,temperate,6908,83,Erla,F,2880,25962,Lake,31,30,77,45,19,0,0,0,,,,Clash with Ivni
+Calories,temperate,6908,84,Arden,M,2904,23087,Cedar,17,22,50.5,35.5,50,0,0,0,,,,Clash with Sonar
+Calories,temperate,6908,85,Oiam,M,2976,51479,Heron,63,62,43,34,43,0,0,0,,,112,Clash with Kisha
+Calories,temperate,6908,86,Ivta,F,3312,27912,Lake,29,32,28.5,14.5,70.5,0,0,1,,,27,Background mortality
+Calories,temperate,6908,87,Dara,F,3816,26378,Cedar,21,16,56.5,48,69.5,0,0,0,,78,,Hunger
+Calories,temperate,6908,88,Kasa,F,3816,44256,Birch,33,34,33.5,41,28,0,0,0,,,,Background mortality
+Calories,temperate,6908,89,Kiur,M,4176,4248,Reed,59,58,21,31.5,54,0,0,0,,,,Background mortality
+Calories,temperate,6908,90,Saden,M,5256,5304,Flint,11,8,43.5,42.5,64,0,0,0,,,,Background mortality
+Calories,temperate,6908,91,Meiam,M,5304,14370,Reed,51,50,76.5,83.5,30,0,0,0,,,,Hunger
+Calories,temperate,6908,92,Baal,M,6144,9576,Flint,5,8,42,54.5,53.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,93,Yarran,M,6168,27983,Cedar,15,18,66.5,65,40.5,0,0,0,,,,Clash with Eisa
+Calories,temperate,6908,94,Misa,F,7152,34894,Heron,71,70,65.5,25,57,0,0,0,,64,60,Clash with Noron
+Calories,temperate,6908,95,Nour,M,7632,8328,Lake,29,28,29,42,45.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,96,Einar,M,7680,8568,Lake,31,32,30.5,41,41,0,0,0,,,,Background mortality
+Calories,temperate,6908,97,Tasha,F,7920,8352,Birch,33,34,33.5,34.5,66.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,98,Rukas,M,8448,91488,Lake,27,28,32,33,43.5,0,0,0,,117,27,Background mortality
+Calories,temperate,6908,99,Aimar,M,8520,10248,Flint,11,8,43.5,42.5,66.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,100,Loan,M,8544,9096,Cedar,19,18,75,76.5,76.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,101,Tato,M,8832,14192,Reed,51,54,64.5,66.5,22.5,0,0,0,,,,Hunger
+Calories,temperate,6908,102,Vaya,F,8928,14296,Reed,59,56,25.5,49,70,0,0,0,,,,Hunger
+Calories,temperate,6908,103,Luia,F,9864,15216,Cedar,17,22,51.5,12,50,0,0,0,,,,Background mortality
+Calories,temperate,6908,104,Mala,F,10128,52156,Cedar,15,22,73,47,51.5,0,0,0,,15,,Hunger
+Calories,temperate,6908,105,Shaden,M,12216,84299,Lake,29,32,28.5,51,70.5,0,0,170,,117,27,Clash with Soya
+Calories,temperate,6908,106,Eram,M,12960,66080,Heron,71,70,92,13,75.5,0,0,3,,,64,Clash with Luto
+Calories,temperate,6908,107,Aral,M,13104,16080,Lake,31,28,52,40,67.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,108,Oira,F,14568,111120,Birch,33,34,31.5,41.5,22,0,0,0,,,106,Background mortality
+Calories,temperate,6908,109,Ivsa,F,15600,92496,Pine,37,40,55.5,40,22,469,0,0,self,,,Background mortality
+Calories,temperate,6908,110,Daur,M,15648,20742,Flint,11,8,46,33,66.5,0,0,0,,,,Hunger
+Calories,temperate,6908,111,Kanar,M,15672,20739,Flint,1,8,6.5,60.5,36,0,0,0,,,,Hunger
+Calories,temperate,6908,112,Kisha,F,15864,98219,Heron,61,70,73,43,87,0,0,88,,,self,Clash with Oiur
+Calories,temperate,6908,113,Ilkas,M,16464,16848,Lake,25,24,77,63.5,20,0,0,0,,,,Background mortality
+Calories,temperate,6908,114,Naka,F,17352,52256,Cedar,15,22,53.5,52,18.5,0,0,0,,19,27,Hunger
+Calories,temperate,6908,115,Unma,F,18024,18120,Lake,27,24,50.5,84,56.5,0,0,0,,,,Background mortality
+Calories,temperate,6908,116,Rane,F,19296,20592,Heron,61,70,73,48,87,0,0,0,,,,Background mortality
+Calories,temperate,6908,117,Soya,F,20376,84670,Birch,25,26,60,73.5,85,0,52,0,,self,106,Hunger
+Calories,temperate,6908,118,Turek,M,21792,52247,Cedar,15,22,73,28.5,43.5,0,0,0,,19,27,Hunger
+Calories,temperate,6908,119,Igron,M,23160,72696,Pine,74,42,53,13.5,37,0,0,0,109,,,Background mortality
+Calories,temperate,6908,120,Tamar,M,23808,24456,Birch,25,8,44.5,50.5,78,0,0,0,,,,Background mortality
+Calories,temperate,6908,121,Ruan,M,24048,120624,Pine,37,42,41.5,59.5,40,0,0,0,109,,,Background mortality
+Calories,temperate,6908,122,Aine,F,24312,105121,Heron,72,70,20,56,79,0,0,0,,,106,Clash with Sola
+Calories,temperate,6908,123,Loya,F,25848,52187,Cedar,87,18,66,45,80,0,0,0,,19,,Hunger
+Calories,temperate,6908,124,Tarek,M,29184,67034,Heron,61,68,84,48,42.5,0,0,0,,,,Clash with Maam
+Calories,temperate,6908,125,Varon,M,35208,77426,Birch,25,106,88,31.5,70.5,0,0,0,,26,,Hunger
+Calories,temperate,6908,126,Luni,F,36456,77560,Birch,108,106,68.5,43,44.5,0,0,0,,26,,Clash with Shaden
+Calories,temperate,6908,127,Maam,M,38760,87216,Heron,112,76,85,7.5,89,0,0,16,,,112,Background mortality
+Calories,temperate,6908,128,Shata,F,44088,132264,Heron,112,85,29,14.5,76.5,0,0,156,,,self,Background mortality
+Calories,temperate,6908,129,Erran,M,45696,46632,Pine,109,119,69.5,41,50,0,0,0,,,,Background mortality
+Calories,temperate,6908,130,Arsa,F,47640,52559,Cedar,123,118,82,57,83,0,0,0,,,,Hunger
+Calories,temperate,6908,131,Oiur,M,49104,129340,Heron,122,85,43,60.5,58.5,0,0,25,,,112,Clash with Igam
+Calories,temperate,6908,132,Ivnar,M,53256,54288,Heron,112,76,64,7.5,47,0,0,0,,,,Background mortality
+Calories,temperate,6908,133,Dasha,F,57168,68424,Heron,122,124,49,15,87,0,0,0,,,,Background mortality
+Calories,temperate,6908,134,Kali,F,57912,68400,Pine,109,119,69.5,49.5,22,0,0,0,,,,Background mortality
+Calories,temperate,6908,135,Kimar,M,58152,96816,Heron,112,76,95.5,46,79,0,0,1,,,self,Background mortality
+Calories,temperate,6908,136,Ilan,M,61440,92483,Heron,122,124,49,15,87,0,0,1,,,self,Injury or exposure
+Calories,temperate,6908,137,Nato,M,61728,116699,Heron,112,76,95.5,46,89,64,0,57,self,,self,Clash with Tuden
+Calories,temperate,6908,138,Unya,F,64128,64800,Birch,126,80,24.5,19.5,39,0,0,0,,,,Background mortality
+Calories,temperate,6908,139,Rarek,M,64896,65472,Heron,122,124,63,15,69,0,0,0,,,,Background mortality
+Calories,temperate,6908,140,Sola,F,83328,162288,Heron,128,136,29,19.5,97,0,0,31,,,self,Background mortality
+Calories,temperate,6908,141,Tuden,M,89328,163056,Heron,128,136,29,19.5,76.5,0,0,0,137,,128,Background mortality
+Calories,temperate,6908,142,Igam,M,105408,200592,Heron,140,137,51.5,52.5,97,0,0,90,,,131,Background mortality
+Calories,temperate,19,0,Aran,M,-5752,2010,Flint,,,67,34,35,0,0,0,,,,Hunger
+Calories,temperate,19,1,Losa,F,-6904,2044,Flint,,,22,43.5,23,0,0,0,,,,Hunger
+Calories,temperate,19,2,Tar,M,-25336,1890,Flint,,,36.5,25,53,0,0,0,,,,Hunger
+Calories,temperate,19,3,Veya,F,-19576,1666,Flint,,,74.5,33.5,63,0,0,0,,,,Hunger
+Calories,temperate,19,4,Lunan,M,-43768,1397,Flint,,,84.5,64.5,65.5,0,0,0,,,,Clash with Erma
+Calories,temperate,19,5,Mali,F,-20728,457,Flint,,,71,59,75.5,0,0,0,self,,,Brown bear attack
+Calories,temperate,19,6,Shamar,M,-28792,1875,Flint,,,80.5,0.5,43.5,5,0,0,self,,,Hunger
+Calories,temperate,19,7,Erma,F,-27640,1436,Flint,,,66.5,41,59,0,0,0,,,,Hunger
+Calories,temperate,19,8,Arto,M,-25336,1244,Flint,,,51.5,78.5,79.5,0,0,0,,,,Brown bear attack
+Calories,temperate,19,9,Oya,F,-34552,1773,Flint,,,87.5,45,87,0,0,0,self,,,Hunger
+Calories,temperate,19,10,Irek,M,-19576,1896,Flint,,,86.5,86.5,22.5,0,0,0,,,,Hunger
+Calories,temperate,19,11,Dala,F,-46072,1830,Flint,,,50,56.5,86,0,0,0,,,,Hunger
+Calories,temperate,19,12,Kaden,M,-5752,57879,Cedar,,,59.5,51,66.5,0,0,0,,20,,Clash with Tane
+Calories,temperate,19,13,Kina,F,-6904,39488,Cedar,,,56.5,31,28.5,0,0,0,,20,,Clash with Nara
+Calories,temperate,19,14,Ilan,M,-36856,1410,Cedar,,,54.5,16,45,0,0,0,,,,Gray wolf attack
+Calories,temperate,19,15,Nara,F,-41464,47160,Cedar,,,6.5,37,29,0,0,0,,20,,Background mortality
+Calories,temperate,19,16,Ungir,M,-42616,48192,Cedar,,,49.5,66.5,26,0,429,0,,self,,Background mortality
+Calories,temperate,19,17,Rae,F,-25336,5084,Cedar,,,99.5,47.5,9.5,0,0,0,,20,,Clash with Igas
+Calories,temperate,19,18,Sonar,M,-42616,5554,Cedar,,,34.5,8.5,52.5,0,0,0,,,,Clash with Mein
+Calories,temperate,19,19,Tara,F,-35704,30504,Cedar,,,72.5,28,48,0,0,0,,,,Background mortality
+Calories,temperate,19,20,Igas,M,-27640,18873,Cedar,,,35,71,71,0,93,0,,self,,Thirst
+Calories,temperate,19,21,Saka,F,-40312,11906,Cedar,,,41,66.5,56.5,0,0,0,,,,Hunger
+Calories,temperate,19,22,Mein,M,-26488,11909,Cedar,,,13.5,12.5,50.5,0,0,0,,,,Clash with Ungir
+Calories,temperate,19,23,Bane,F,-27640,3358,Cedar,,,49.5,27.5,55,0,0,0,,,,Clash with Mein
+Calories,temperate,19,24,Yari,M,-5752,13176,Lake,,,59,76.5,79,0,0,0,,,,Background mortality
+Calories,temperate,19,25,Mira,F,-6904,13018,Lake,,,27,49.5,97,0,0,0,,,,Clash with Tam
+Calories,temperate,19,26,Noron,M,-39160,1686,Lake,,,50.5,59.5,36,0,0,0,,,,Clash with Kata
+Calories,temperate,19,27,Eini,F,-27640,1567,Lake,,,76,54,46.5,0,0,0,,,,Clash with Ruta
+Calories,temperate,19,28,Tam,M,-47224,27719,Lake,,,47.5,49.5,40,0,0,0,,,,Hunger
+Calories,temperate,19,29,Ruta,F,-32248,1656,Lake,,,33.5,32.5,84.5,0,0,0,,,self,Background mortality
+Calories,temperate,19,30,Erai,M,-40312,60792,Lake,,,47,47,9.5,0,0,0,,,,Background mortality
+Calories,temperate,19,31,Aria,F,-28792,1475,Lake,,,25.5,49.5,72,0,0,0,,,,Hunger
+Calories,temperate,19,32,Oiron,M,-24184,1591,Lake,,,58,53.5,41.5,0,0,0,,,,Clash with Kata
+Calories,temperate,19,33,Ivni,F,-20728,1568,Lake,,,67,51,65,0,0,0,,,,Clash with Oiron
+Calories,temperate,19,34,Daam,M,-34552,37087,Lake,,,75.5,29,39.5,0,0,0,,,,Hunger
+Calories,temperate,19,35,Kata,F,-29944,1807,Lake,,,60.5,34,49.5,0,0,0,,,,Clash with Tam
+Calories,temperate,19,36,Kiran,M,-5752,25714,Pine,,,23,74,2.5,0,0,0,,,,Hunger
+Calories,temperate,19,37,Ilsa,F,-6904,5880,Pine,,,63,67,42,0,0,0,,,,Background mortality
+Calories,temperate,19,38,Naur,M,-24184,3743,Pine,,,33.5,40,62,0,0,0,,,,Hunger
+Calories,temperate,19,39,Unva,F,-42616,37230,Pine,,,20.5,50,27.5,0,0,0,44,76,,Clash with Ainan
+Calories,temperate,19,40,Ranan,M,-42616,46416,Pine,,,33,44.5,51.5,0,0,0,44,,,Background mortality
+Calories,temperate,19,41,Soli,F,-41464,49608,Pine,,,26,32,28.5,0,0,0,44,16,,Background mortality
+Calories,temperate,19,42,Tumar,M,-25336,7800,Pine,,,8,17,83,0,0,0,,,,Background mortality
+Calories,temperate,19,43,Igma,F,-38008,2744,Pine,,,66.5,47.5,31.5,0,0,0,,,,Hunger
+Calories,temperate,19,44,Sato,M,-18424,25665,Pine,,,66.5,69,40,207,0,0,self,,,Clash with Ranan
+Calories,temperate,19,45,Meiya,F,-33400,2604,Pine,,,61.5,52,49.5,0,0,0,,,,Clash with Yarla
+Calories,temperate,19,46,Barek,M,-21880,1675,Pine,,,72.5,64.5,65.5,2,0,0,self,,,Clash with Ranan
+Calories,temperate,19,47,Yarla,F,-28792,2616,Pine,,,53.5,71,67,0,0,0,,,,Clash with Unva
+Calories,temperate,19,48,Miden,M,-5752,36193,Reed,,,13,26.5,11.5,0,0,0,,,,Hunger
+Calories,temperate,19,49,Nona,F,-6904,36226,Reed,,,54.5,87,82.5,0,38,0,,self,,Hunger
+Calories,temperate,19,50,Eial,M,-24184,6275,Reed,,,83,62.5,70.5,0,0,0,,,,Hunger
+Calories,temperate,19,51,Tara,F,-31096,5037,Reed,,,61.5,81,52.5,0,0,0,,,,Clash with Lonar
+Calories,temperate,19,52,Rugir,M,-34552,2766,Reed,,,39.5,33.5,8.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,19,53,Aie,F,-25336,2864,Reed,,,42,50.5,95,0,0,0,,,,Thirst
+Calories,temperate,19,54,Lonar,M,-47224,19661,Reed,,,66,70,29.5,0,0,0,,,,Clash with Nona
+Calories,temperate,19,55,Tasha,F,-35704,6060,Reed,,,58.5,27,59.5,0,0,0,,,,Hunger
+Calories,temperate,19,56,Vakas,M,-21880,37040,Reed,,,49.5,38,20.5,0,0,0,,,,Hunger
+Calories,temperate,19,57,Luka,F,-43768,18681,Reed,,,75.5,3,77,0,0,0,,,,Clash with Nona
+Calories,temperate,19,58,Maan,M,-31096,1352,Reed,,,51.5,71.5,23.5,0,0,0,,,,Brown bear attack
+Calories,temperate,19,59,Shane,F,-47224,2810,Reed,,,16.5,60,37,0,0,0,,,,Hunger
+Calories,temperate,19,60,Ilnar,M,-5752,31465,Heron,,,39.5,18,81.5,0,0,64,,,70,Hunger
+Calories,temperate,19,61,Nasha,F,-6904,31576,Heron,,,31.5,35.5,64,0,0,3,,,self,Hunger
+Calories,temperate,19,62,Unkas,M,-40312,4922,Heron,,,49.5,67.5,45,0,0,0,,,,Clash with Soan
+Calories,temperate,19,63,Raka,F,-42616,1451,Heron,,,16.5,38.5,33.5,0,0,0,,,,Clash with Tune
+Calories,temperate,19,64,Soan,M,-27640,5059,Heron,,,46.5,63,54.5,0,0,0,,,,Hunger
+Calories,temperate,19,65,Tune,F,-46072,1578,Heron,,,15,46.5,55.5,0,0,0,,,self,Fever
+Calories,temperate,19,66,Igai,M,-41464,17976,Heron,,,16,55.5,61,0,0,0,,,,Background mortality
+Calories,temperate,19,67,Saia,F,-23032,1576,Heron,,,44.5,32,62,0,0,0,,,self,Clash with Yaram
+Calories,temperate,19,68,Meiron,M,-41464,1589,Heron,,,87.5,59,20,0,0,0,,,,Hunger
+Calories,temperate,19,69,Bani,F,-34552,2706,Heron,,,54,70,26,0,0,0,,,,Clash with Yaram
+Calories,temperate,19,70,Yaram,M,-19576,18814,Heron,,,73.5,11.5,66.5,0,0,16,,,self,Clash with Vakas
+Calories,temperate,19,71,Mita,F,-47224,1484,Heron,,,38,63.5,57,0,0,0,,,,Clash with Igai
+Calories,temperate,19,72,Nora,F,1008,31468,Heron,67,62,25.5,48.5,50.5,0,0,0,,,70,Hunger
+Calories,temperate,19,73,Eisa,F,1008,31376,Heron,69,64,43.5,67,54.5,0,0,0,,,70,Hunger
+Calories,temperate,19,74,Tae,F,1080,9456,Cedar,19,14,59,35.5,17,0,0,0,,,,Background mortality
+Calories,temperate,19,75,Runar,M,1200,37148,Lake,33,34,77.5,23.5,47.5,0,0,0,,,,Hunger
+Calories,temperate,19,76,Ainan,M,1344,42945,Cedar,17,20,72,80,37.5,0,122,0,,self,,Clash with Meiam
+Calories,temperate,19,77,Loli,F,1344,40200,Pine,43,42,32.5,53.5,51,0,0,0,,,,Background mortality
+Calories,temperate,19,78,Tamar,M,1632,26924,Lake,29,32,62,42,73.5,0,0,0,,,,Hunger
+Calories,temperate,19,79,Vaan,M,1776,1824,Cedar,23,18,29.5,22.5,57,0,0,0,,,,Background mortality
+Calories,temperate,19,80,Lune,F,1824,3912,Reed,55,54,56.5,41,42,0,0,0,,,,Background mortality
+Calories,temperate,19,81,Maai,M,1944,39320,Cedar,15,14,38,24.5,28,0,0,0,,16,,Clash with Ungir
+Calories,temperate,19,82,Shaia,F,2064,3072,Reed,51,58,40.5,72,31.5,0,0,0,,,,Background mortality
+Calories,temperate,19,83,Erla,F,2280,37177,Reed,57,54,85,23.5,56,0,0,0,,,,Hunger
+Calories,temperate,19,84,Arden,M,4944,36487,Cedar,17,16,64,78,15,0,0,0,,76,,Clash with Kina
+Calories,temperate,19,85,Oina,F,5376,17136,Pine,41,40,14,54.5,44.5,0,0,0,,,,Background mortality
+Calories,temperate,19,86,Ivta,F,6528,14232,Cedar,19,22,36.5,8.5,10,0,0,0,,,,Background mortality
+Calories,temperate,19,87,Daran,M,10056,11040,Cedar,19,22,39,20,88.5,0,0,0,,,,Background mortality
+Calories,temperate,19,88,Kagir,M,15576,15720,Heron,61,66,17.5,39,64.5,0,0,0,,,,Background mortality
+Calories,temperate,19,89,Kiur,M,16656,65287,Cedar,13,12,42,49.5,65.5,0,0,0,,76,,Hunger
+Calories,temperate,19,90,Sani,F,19872,31673,Heron,61,60,47,27,62.5,0,0,0,,,,Hunger
+Calories,temperate,19,91,Meiam,M,22464,64825,Cedar,13,12,74,5.5,29.5,0,0,0,,101,,Hunger
+Calories,temperate,19,92,Bata,F,23304,31728,Heron,72,60,26.5,29,86,0,0,0,,,,Hunger
+Calories,temperate,19,93,Yarran,M,23328,24240,Heron,73,60,31.5,52.5,63,0,0,0,,,,Background mortality
+Calories,temperate,19,94,Misa,F,24096,24864,Heron,61,60,24,35.5,78,0,0,0,,,,Background mortality
+Calories,temperate,19,95,Nour,M,24528,37269,Reed,83,48,57,34.5,32.5,0,0,0,,,,Hunger
+Calories,temperate,19,96,Einar,M,25824,47189,Cedar,13,12,74,32.5,44,0,0,0,,16,,Clash with Ungir
+Calories,temperate,19,97,Tanan,M,25824,37217,Reed,49,48,39.5,55,45,0,0,0,,,,Hunger
+Calories,temperate,19,98,Ruli,F,27360,31692,Heron,61,60,24,26.5,78,0,0,0,,,,Hunger
+Calories,temperate,19,99,Aika,F,28368,28872,Reed,83,56,57,6,41,0,0,0,,,,Background mortality
+Calories,temperate,19,100,Loma,F,29112,31955,Heron,73,60,28,41.5,47.5,0,0,0,,,,Hunger
+Calories,temperate,19,101,Tane,F,29952,65287,Cedar,13,84,43,65,17,0,2,0,,16,,Hunger
+Calories,temperate,19,102,Vaai,M,32280,37202,Reed,83,56,77.5,6,41,0,0,0,,,,Hunger
+Calories,temperate,19,103,Lurek,M,34032,37382,Reed,49,56,67,79.5,49,0,0,0,,,,Hunger
+Calories,temperate,41,0,Aran,M,-5752,7704,Flint,,,62.5,95.5,42,0,0,0,,,,Background mortality
+Calories,temperate,41,1,Losa,F,-6904,90024,Flint,,,46.5,77,42,0,0,0,5,,95,Background mortality
+Calories,temperate,41,2,Tar,M,-42616,1618,Flint,,,51,73,37,0,0,0,,,,Hunger
+Calories,temperate,41,3,Veya,F,-42616,1473,Flint,,,67.5,60.5,33.5,0,0,0,,,,Clash with Shamar
+Calories,temperate,41,4,Lunan,M,-47224,4902,Flint,,,63.5,47.5,79,13,0,0,self,,,Clash with Mali
+Calories,temperate,41,5,Mali,F,-20728,38736,Flint,,,92.5,44,35.5,126,0,0,self,,,Background mortality
+Calories,temperate,41,6,Shamar,M,-21880,2341,Flint,,,19,73.5,54,0,0,0,,,,Clash with Irek
+Calories,temperate,41,7,Erma,F,-33400,1470,Flint,,,75.5,43,28,0,0,0,,,,Hunger
+Calories,temperate,41,8,Arto,M,-23032,31728,Flint,,,27.5,54.5,45,0,0,0,5,,,Background mortality
+Calories,temperate,41,9,Oya,F,-26488,1532,Flint,,,39,59.5,61.5,0,0,0,,,,Clash with Shamar
+Calories,temperate,41,10,Irek,M,-25336,24384,Flint,,,38.5,63,64,0,0,0,5,,,Background mortality
+Calories,temperate,41,11,Dala,F,-27640,1461,Flint,,,28,28.5,80.5,0,0,0,,,,Hunger
+Calories,temperate,41,12,Kaden,M,-5752,20092,Cedar,,,68,67,26.5,0,0,0,,,,Hunger
+Calories,temperate,41,13,Kina,F,-6904,32669,Cedar,,,74.5,52,56,0,0,0,,,,Hunger
+Calories,temperate,41,14,Ilan,M,-44920,1362,Cedar,,,70.5,65,36.5,0,0,0,,,,Clash with Nara
+Calories,temperate,41,15,Nara,F,-35704,32136,Cedar,,,66,21.5,80,0,0,0,,,,Background mortality
+Calories,temperate,41,16,Ungir,M,-32248,1454,Cedar,,,57.5,26,23,0,0,0,,,,Hunger
+Calories,temperate,41,17,Rae,F,-26488,1345,Cedar,,,21,38.5,44,0,0,0,,,,Hunger
+Calories,temperate,41,18,Sonar,M,-24184,1152,Cedar,,,38,29.5,57.5,0,0,0,,,,Background mortality
+Calories,temperate,41,19,Tara,F,-26488,1363,Cedar,,,57.5,89,84,0,0,0,,,,Clash with Bane
+Calories,temperate,41,20,Igas,M,-27640,32835,Cedar,,,53,40,36,0,0,0,,,,Hunger
+Calories,temperate,41,21,Saka,F,-39160,20054,Cedar,,,52.5,82,45,0,24,0,,self,,Hunger
+Calories,temperate,41,22,Mein,M,-29944,1479,Cedar,,,56.5,86,10.5,0,2,0,,self,,Clash with Saka
+Calories,temperate,41,23,Bane,F,-28792,1473,Cedar,,,93,60.5,48,0,0,0,,,,Clash with Nara
+Calories,temperate,41,24,Yari,M,-5752,12962,Lake,,,61.5,53,52.5,0,0,0,,,,Clash with Tam
+Calories,temperate,41,25,Mira,F,-6904,78168,Lake,,,2.5,89.5,27,0,0,0,,,95,Background mortality
+Calories,temperate,41,26,Noron,M,-33400,29200,Lake,,,89.5,30.5,67.5,0,0,42,,,self,Hunger
+Calories,temperate,41,27,Eini,F,-18424,29381,Lake,,,10,29,49,0,0,0,,,,Hunger
+Calories,temperate,41,28,Tam,M,-44920,29161,Lake,,,53,59,24.5,0,0,0,,,26,Clash with Loan
+Calories,temperate,41,29,Ruta,F,-24184,33096,Lake,,,21.5,57.5,50,0,0,0,,,26,Background mortality
+Calories,temperate,41,30,Erai,M,-36856,1712,Lake,,,62,15.5,50.5,0,0,0,,,,Clash with Daam
+Calories,temperate,41,31,Aria,F,-25336,2574,Lake,,,29,38,46.5,0,0,0,,,,Clash with Noron
+Calories,temperate,41,32,Oiron,M,-33400,10416,Lake,,,18,7.5,40,0,0,0,,,,Background mortality
+Calories,temperate,41,33,Ivni,F,-40312,29311,Lake,,,21.5,56.5,52,0,0,0,5,,,Clash with Ruta
+Calories,temperate,41,34,Daam,M,-38008,2637,Lake,,,62.5,77,61,0,0,0,,,,Clash with Kata
+Calories,temperate,41,35,Kata,F,-32248,63072,Lake,,,13.5,65,52,0,0,0,,,26,Background mortality
+Calories,temperate,41,36,Kiran,M,-5752,20080,Pine,,,14.5,59,36,0,0,0,,,,Hunger
+Calories,temperate,41,37,Ilsa,F,-6904,4536,Pine,,,71.5,63,35.5,0,0,0,,,,Background mortality
+Calories,temperate,41,38,Naur,M,-29944,1411,Pine,,,38,53,35,0,0,0,,,,Clash with Ranan
+Calories,temperate,41,39,Unva,F,-38008,15332,Pine,,,40.5,50.5,24.5,0,0,0,,,,Hunger
+Calories,temperate,41,40,Ranan,M,-46072,1532,Pine,,,62,74,59.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,41,41,Soli,F,-21880,21218,Pine,,,26.5,33.5,41.5,0,0,0,,,,Hunger
+Calories,temperate,41,42,Tumar,M,-35704,45217,Pine,,,37.5,59,52,0,0,0,,,,Hunger
+Calories,temperate,41,43,Igma,F,-32248,9468,Pine,,,52.5,69.5,24.5,0,0,0,,,,Hunger
+Calories,temperate,41,44,Sato,M,-39160,1497,Pine,,,28,55,68,0,0,0,,,,Clash with Unva
+Calories,temperate,41,45,Meiya,F,-31096,1500,Pine,,,66,73.5,68.5,0,0,0,self,,,Gray wolf attack
+Calories,temperate,41,46,Barek,M,-44920,45228,Pine,,,40.5,41.5,31.5,0,0,0,,,,Hunger
+Calories,temperate,41,47,Yarla,F,-42616,6241,Pine,,,63.5,43,51.5,0,0,0,,,,Brown bear attack
+Calories,temperate,41,48,Miden,M,-5752,9794,Reed,,,9.5,28,27,0,0,0,,,,Hunger
+Calories,temperate,41,49,Nona,F,-6904,9644,Reed,,,57,47,86,0,0,0,,,,Hunger
+Calories,temperate,41,50,Eial,M,-27640,6193,Reed,,,39,33,31.5,0,0,0,,,,Hunger
+Calories,temperate,41,51,Tara,F,-34552,1450,Reed,,,47.5,52.5,32.5,0,0,0,,,,Clash with Luka
+Calories,temperate,41,52,Rugir,M,-29944,1371,Reed,,,58.5,69.5,52,0,1,0,,self,,Hunger
+Calories,temperate,41,53,Aie,F,-21880,7397,Reed,,,27,35.5,92.5,0,0,0,,,,Clash with Shane
+Calories,temperate,41,54,Lonar,M,-28792,6688,Reed,,,56.5,53.5,27,0,0,0,,,,Gray wolf attack
+Calories,temperate,41,55,Tasha,F,-25336,7261,Reed,,,34,38.5,47.5,0,0,0,,,,Hunger
+Calories,temperate,41,56,Vakas,M,-46072,1473,Reed,,,45,72,37.5,0,0,0,,self,,Hunger
+Calories,temperate,41,57,Luka,F,-35704,1556,Reed,,,74,34.5,67,0,0,0,,,,Clash with Lonar
+Calories,temperate,41,58,Maan,M,-38008,1408,Reed,,,13,48,49.5,0,0,0,,,,Clash with Shane
+Calories,temperate,41,59,Shane,F,-32248,10564,Reed,,,35.5,47.5,57.5,0,0,0,,,,Hunger
+Calories,temperate,41,60,Ilnar,M,-5752,29026,Heron,,,76.5,14,39,0,0,0,,,68,Clash with Yaram
+Calories,temperate,41,61,Nasha,F,-6904,29405,Heron,,,66,49,63.5,0,0,26,,,68,Hunger
+Calories,temperate,41,62,Unkas,M,-44920,4050,Heron,,,86.5,74.5,56.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,41,63,Raka,F,-24184,1546,Heron,,,25,23,64.5,0,0,2,,,self,Thirst
+Calories,temperate,41,64,Soan,M,-32248,3947,Heron,,,98,61.5,41.5,0,0,0,,,,Clash with Bani
+Calories,temperate,41,65,Tune,F,-28792,61656,Heron,,,44,27.5,48.5,0,0,0,,,61,Background mortality
+Calories,temperate,41,66,Igai,M,-35704,7465,Heron,,,60.5,30,48.5,0,0,0,,,68,Clash with Yaram
+Calories,temperate,41,67,Saia,F,-46072,29471,Heron,,,55.5,37.5,79,0,0,33,,,self,Hunger
+Calories,temperate,41,68,Meiron,M,-34552,15561,Heron,,,91.5,22.5,77.5,0,0,32,,,self,Clash with Yaram
+Calories,temperate,41,69,Bani,F,-24184,53688,Heron,,,61.5,47,32.5,0,0,0,,,67,Background mortality
+Calories,temperate,41,70,Yaram,M,-20728,29265,Heron,,,26,77.5,36,0,0,0,,,68,Hunger
+Calories,temperate,41,71,Mita,F,-47224,3938,Heron,,,22,73,68,0,0,0,,,self,Hunger
+Calories,temperate,41,72,Nora,F,960,10910,Reed,51,50,11,67.5,30.5,0,0,0,,,,Hunger
+Calories,temperate,41,73,Eisa,F,1008,20105,Cedar,19,16,37,57,61,0,3,0,,21,,Injury or exposure
+Calories,temperate,41,74,Tae,F,1080,20013,Cedar,15,20,47.5,47.5,63.5,0,0,0,,21,,Clash with Kaden
+Calories,temperate,41,75,Ruva,F,1176,3720,Flint,9,4,17,36.5,93.5,0,0,0,,,,Background mortality
+Calories,temperate,41,76,Ainan,M,1224,65019,Flint,5,10,66.5,59.5,59.5,209,0,1,self,,95,Clash with Maam
+Calories,temperate,41,77,Lokas,M,1224,10877,Reed,59,50,18,57,20,0,0,0,,,,Hunger
+Calories,temperate,41,78,Tamar,M,1392,6192,Lake,29,32,9,36,44.5,0,0,0,,,,Background mortality
+Calories,temperate,41,79,Vaan,M,1416,1464,Heron,63,68,60,14,78.5,0,0,0,,,,Background mortality
+Calories,temperate,41,80,Luto,M,1512,45266,Pine,41,42,22.5,29.5,48,0,0,0,,,,Hunger
+Calories,temperate,41,81,Maya,F,1848,23328,Heron,69,68,78,19,69,0,0,0,,,self,Background mortality
+Calories,temperate,41,82,Sharek,M,1992,2688,Lake,35,34,45.5,69,38,0,0,0,,,,Background mortality
+Calories,temperate,41,83,Erron,M,2472,12072,Heron,65,62,54,61,88.5,0,0,0,,,,Background mortality
+Calories,temperate,41,84,Arden,M,2688,10608,Cedar,21,20,23.5,75.5,65,0,0,0,,,,Background mortality
+Calories,temperate,41,85,Oiam,M,2736,2760,Reed,55,50,50,56.5,68,0,0,0,,,,Background mortality
+Calories,temperate,41,86,Ival,M,3072,65496,Pine,43,42,29,72,53.5,0,0,0,,,,Background mortality
+Calories,temperate,41,87,Dara,F,4056,45159,Pine,39,46,21,74,42,0,0,0,,,,Hunger
+Calories,temperate,41,88,Kagir,M,4248,10536,Reed,53,54,38,43.5,53.5,0,0,0,,,,Background mortality
+Calories,temperate,41,89,Kie,F,4296,32864,Cedar,15,20,87.5,47.5,52.5,0,0,0,,94,,Hunger
+Calories,temperate,41,90,Sani,F,4560,10608,Lake,29,32,9,36,78.5,0,0,0,,,,Background mortality
+Calories,temperate,41,91,Meiam,M,5208,5880,Lake,33,32,12.5,14,77,0,0,0,,,,Background mortality
+Calories,temperate,41,92,Bata,F,6144,49704,Lake,35,26,48.5,46,76,0,0,0,,,self,Background mortality
+Calories,temperate,41,93,Yarran,M,6168,7296,Flint,5,8,55,34,45.5,0,0,0,,,,Background mortality
+Calories,temperate,41,94,Misa,F,6264,32953,Cedar,21,20,63.5,72.5,16,0,49,0,,self,,Hunger
+Calories,temperate,41,95,Noe,F,6288,78672,Lake,27,26,53.5,13,58,0,0,11,76,,self,Hunger
+Calories,temperate,41,96,Eiva,F,7248,45312,Heron,69,68,78,3.5,72.5,0,0,0,,,61,Hunger
+Calories,temperate,41,97,Tasha,F,7728,63894,Pine,41,42,41.5,63,45.5,0,0,0,,,,Clash with Mira
+Calories,temperate,41,98,Ruli,F,8544,8784,Pine,39,46,54.5,47.5,16.5,0,0,0,,,,Background mortality
+Calories,temperate,41,99,Aika,F,8712,32746,Pine,43,42,66.5,75.5,53.5,0,0,0,self,self,,Hunger
+Calories,temperate,41,100,Loan,M,8904,32525,Lake,29,32,30.5,35.5,45.5,0,0,0,,,,Clash with Noe
+Calories,temperate,41,101,Tane,F,9600,17064,Flint,5,10,60,59.5,59.5,0,0,0,,,,Background mortality
+Calories,temperate,41,102,Vaai,M,11040,32817,Cedar,15,20,87.5,47.5,52.5,0,0,0,,,,Injury or exposure
+Calories,temperate,41,103,Luia,F,11064,11568,Lake,35,26,60,54,43.5,0,0,0,,,,Background mortality
+Calories,temperate,41,104,Maron,M,11880,100992,Pine,41,42,4,44,55.5,0,0,0,,,,Background mortality
+Calories,temperate,41,105,Shaden,M,12264,74121,Heron,69,70,55.5,46.5,66,0,0,26,,,107,Hunger
+Calories,temperate,41,106,Erna,F,13440,18888,Flint,5,10,60,47.5,59.5,0,0,0,,,,Background mortality
+Calories,temperate,41,107,Arta,F,15768,85542,Heron,69,68,78,19,69,0,0,37,,,self,Hunger
+Calories,temperate,41,108,Oira,F,16680,17952,Cedar,13,20,38,66.5,39.5,0,0,0,,,,Background mortality
+Calories,temperate,41,109,Ivgir,M,17640,21960,Pine,41,36,10.5,34.5,36,0,0,0,,,,Background mortality
+Calories,temperate,41,110,Daur,M,17904,37130,Lake,29,26,42,46.5,49,0,0,0,,,,Clash with Kata
+Calories,temperate,41,111,Kanar,M,18024,50810,Heron,61,60,77,55,46,0,0,0,,,,Hunger
+Calories,temperate,41,112,Kisha,F,18648,23736,Flint,5,8,65,64.5,62,0,0,0,,,,Background mortality
+Calories,temperate,41,113,Ilkas,M,19032,46536,Flint,1,10,30.5,72.5,48.5,0,0,0,5,,,Background mortality
+Calories,temperate,41,114,Naka,F,19104,59520,Lake,27,26,46,42,58.5,0,0,5,,,self,Background mortality
+Calories,temperate,41,115,Unan,M,20040,21816,Heron,69,60,66.5,58,4.5,0,0,0,,,,Background mortality
+Calories,temperate,41,116,Rane,F,21096,33196,Cedar,13,20,38,25.5,52.5,0,0,0,,,,Hunger
+Calories,temperate,41,117,Soai,M,23232,24336,Flint,1,8,45,72.5,63,0,0,0,,,,Background mortality
+Calories,temperate,41,118,Turek,M,24288,48812,Flint,5,8,65,34,35,66,0,0,5,,,Hunger
+Calories,temperate,41,119,Igron,M,26064,33203,Cedar,13,20,38,40.5,59.5,0,0,0,,,,Hunger
+Calories,temperate,41,120,Tamar,M,26088,89110,Heron,61,70,26.5,75,55.5,0,0,21,,,107,Hunger
+Calories,temperate,41,121,Ruan,M,28032,134568,Lake,27,26,51.5,17.5,72,0,0,75,,,self,Background mortality
+Calories,temperate,41,122,Aito,M,28416,28920,Pine,87,86,46.5,79,51,0,0,0,,,,Background mortality
+Calories,temperate,41,123,Loya,F,30000,33826,Cedar,13,20,78,66.5,32.5,0,0,0,,,,Hunger
+Calories,temperate,41,124,Tarek,M,30312,34160,Cedar,99,20,35.5,46,37,0,0,0,,,,Hunger
+Calories,temperate,41,125,Vala,F,31752,33240,Lake,25,100,9,54,56.5,0,0,0,,,,Background mortality
+Calories,temperate,41,126,Luden,M,31968,102160,Pine,87,80,26,60,44.5,0,0,0,,,,Hunger
+Calories,temperate,41,127,Maam,M,31968,78518,Lake,92,100,10,24.5,35.5,0,0,0,,,121,Hunger
+Calories,temperate,41,128,Shata,F,35376,35856,Flint,1,76,82.5,58.5,53,0,0,0,,,,Background mortality
+Calories,temperate,41,129,Erra,F,39432,40320,Pine,87,80,3.5,60,44.5,0,0,0,,,,Background mortality
+Calories,temperate,41,130,Argir,M,40776,83064,Heron,107,111,83.5,30,74,0,0,11,,,107,Background mortality
+Calories,temperate,41,131,Oie,F,42288,90302,Heron,96,111,88.5,44,44.5,0,0,0,,,107,Hunger
+Calories,temperate,41,132,Ivnar,M,43176,101893,Pine,87,86,17.5,73,44.5,0,0,0,,,,Hunger
+Calories,temperate,41,133,Danan,M,57840,59616,Heron,107,120,49,63,58.5,0,0,0,,,,Background mortality
+Calories,temperate,41,134,Kali,F,61344,67632,Heron,107,120,72.5,44,58.5,0,0,0,,,,Background mortality
+Calories,temperate,41,135,Kika,F,64416,115512,Heron,131,120,66,44,62,0,0,91,,,self,Background mortality
+Calories,temperate,41,136,Ilma,F,67584,162264,Heron,131,120,72.5,31,38,0,0,0,,,135,Background mortality
+Calories,temperate,41,137,Nane,F,73008,153783,Heron,131,120,66,31,38,0,0,0,,,135,Hunger
+Calories,temperate,41,138,Unai,M,78792,151128,Heron,131,120,49,88,38,0,0,0,,,135,Background mortality
+Calories,temperate,41,139,Raia,F,81960,144960,Heron,131,120,72.5,75,25.5,0,0,0,,,135,Background mortality
+Calories,temperate,41,140,Soron,M,87048,146544,Heron,131,120,42.5,31,38,0,0,0,,,135,Background mortality
+Calories,temperate,83,0,Aran,M,-5752,23335,Flint,,,58.5,94.5,10,61,0,0,self,,,Hunger
+Calories,temperate,83,1,Losa,F,-6904,83832,Flint,,,84,55,16,272,0,0,0,,,Background mortality
+Calories,temperate,83,2,Tar,M,-40312,1325,Flint,,,58.5,47.5,41.5,0,0,0,,,,Hunger
+Calories,temperate,83,3,Veya,F,-34552,1225,Flint,,,68,46,37,0,0,0,,,,Hunger
+Calories,temperate,83,4,Lunan,M,-20728,1315,Flint,,,23.5,87,82.5,0,0,0,,,,Hunger
+Calories,temperate,83,5,Mali,F,-35704,1281,Flint,,,47.5,31.5,50,0,0,0,,,,Clash with Dala
+Calories,temperate,83,6,Shamar,M,-21880,1488,Flint,,,51.5,44.5,84,0,0,0,,,,Hunger
+Calories,temperate,83,7,Erma,F,-41464,1268,Flint,,,38.5,21,53.5,0,0,0,,,,Clash with Arto
+Calories,temperate,83,8,Arto,M,-34552,34728,Flint,,,37.5,95.5,92,0,0,0,0,,,Hunger
+Calories,temperate,83,9,Oya,F,-33400,1367,Flint,,,39,40,28.5,0,0,0,,,,Clash with Arto
+Calories,temperate,83,10,Irek,M,-36856,1529,Flint,,,44.5,82,17,0,0,0,,,,Hunger
+Calories,temperate,83,11,Dala,F,-29944,1446,Flint,,,59.5,27.5,42.5,0,0,0,,,,Hunger
+Calories,temperate,83,12,Kaden,M,-5752,13529,Cedar,,,65.5,10.5,42.5,0,0,0,,,,Clash with Rae
+Calories,temperate,83,13,Kina,F,-6904,12958,Cedar,,,31,73.5,44,0,0,0,,,,Clash with Kaden
+Calories,temperate,83,14,Ilan,M,-28792,6158,Cedar,,,64,57.5,50,0,0,0,,,,Fever
+Calories,temperate,83,15,Nara,F,-26488,1335,Cedar,,,83.5,16.5,82,0,0,0,,,,Gray wolf attack
+Calories,temperate,83,16,Ungir,M,-18424,1483,Cedar,,,41.5,40,37,0,0,0,,,,Clash with Bane
+Calories,temperate,83,17,Rae,F,-27640,14178,Cedar,,,60,40.5,77.5,0,0,0,,,,Hunger
+Calories,temperate,83,18,Sonar,M,-27640,1427,Cedar,,,28,82,41.5,0,0,0,,,,Clash with Tara
+Calories,temperate,83,19,Tara,F,-20728,4884,Cedar,,,19.5,64.5,47,0,0,0,,,,Clash with Mein
+Calories,temperate,83,20,Igas,M,-33400,1502,Cedar,,,37,55.5,86,0,0,0,,,,Hunger
+Calories,temperate,83,21,Saka,F,-41464,18480,Cedar,,,46.5,64.5,32.5,0,0,0,,,,Background mortality
+Calories,temperate,83,22,Mein,M,-41464,7172,Cedar,,,36,26.5,35.5,0,0,0,,,,Hunger
+Calories,temperate,83,23,Bane,F,-19576,16446,Cedar,,,53,96,52,0,0,0,,,,Clash with Tune
+Calories,temperate,83,24,Yari,M,-5752,15266,Lake,,,72,49.5,57.5,0,0,0,,,,Hunger
+Calories,temperate,83,25,Mira,F,-6904,13194,Lake,,,63,72,72.5,0,0,0,,,self,Hunger
+Calories,temperate,83,26,Noron,M,-29944,13199,Lake,,,49.5,25,34,0,0,0,,,,Hunger
+Calories,temperate,83,27,Eini,F,-41464,14193,Lake,,,53.5,45,71.5,0,0,0,,,self,Hunger
+Calories,temperate,83,28,Tam,M,-29944,1599,Lake,,,14,27,73,0,0,0,,,,Hunger
+Calories,temperate,83,29,Ruta,F,-25336,13047,Lake,,,40,80,86.5,0,0,0,,,,Hunger
+Calories,temperate,83,30,Erai,M,-33400,15419,Lake,,,68,8,59.5,0,0,2,,,self,Hunger
+Calories,temperate,83,31,Aria,F,-27640,15428,Lake,,,85.5,66,12.5,0,0,0,,,,Hunger
+Calories,temperate,83,32,Oiron,M,-23032,14346,Lake,,,33.5,90.5,43.5,0,0,0,,,,Hunger
+Calories,temperate,83,33,Ivni,F,-43768,16152,Lake,,,20.5,74,13,0,0,0,,,,Hunger
+Calories,temperate,83,34,Daam,M,-33400,1575,Lake,,,49,42,66.5,0,0,0,,,self,Gray wolf attack
+Calories,temperate,83,35,Kata,F,-27640,14253,Lake,,,3,30.5,34.5,0,0,0,,,,Clash with Oiron
+Calories,temperate,83,36,Kiran,M,-5752,22280,Pine,,,40,69.5,55,0,0,0,47,,,Fever
+Calories,temperate,83,37,Ilsa,F,-6904,28949,Pine,,,54.5,83,53.5,0,0,0,47,,,Clash with Yarla
+Calories,temperate,83,38,Naur,M,-19576,2308,Pine,,,22,51,49.5,0,0,0,,,,Clash with Ranan
+Calories,temperate,83,39,Unva,F,-19576,2442,Pine,,,47.5,23.5,50.5,0,0,0,,,,Clash with Igma
+Calories,temperate,83,40,Ranan,M,-35704,2363,Pine,,,19,50,42,0,0,0,,,,Hunger
+Calories,temperate,83,41,Soli,F,-33400,1725,Pine,,,41,43,72,0,0,0,,,,Clash with Unva
+Calories,temperate,83,42,Tumar,M,-42616,624,Pine,,,46,94.5,35.5,0,0,0,,,,Background mortality
+Calories,temperate,83,43,Igma,F,-44920,45840,Pine,,,29.5,33.5,36,0,0,0,47,,,Background mortality
+Calories,temperate,83,44,Sato,M,-18424,2340,Pine,,,10.5,39.5,58,0,0,0,,,,Clash with Ranan
+Calories,temperate,83,45,Meiya,F,-38008,2475,Pine,,,59,61,49,0,0,0,,,,Clash with Barek
+Calories,temperate,83,46,Barek,M,-33400,2517,Pine,,,59,76,81,0,0,0,,,,Hunger
+Calories,temperate,83,47,Yarla,F,-19576,41826,Pine,,,65,31.5,22,178,0,0,self,76,,Hunger
+Calories,temperate,83,48,Miden,M,-5752,38447,Reed,,,34,27,90,0,0,0,,80,,Hunger
+Calories,temperate,83,49,Nona,F,-6904,32640,Reed,,,48.5,65,73,0,0,0,,self,,Background mortality
+Calories,temperate,83,50,Eial,M,-39160,6338,Reed,,,23,58,51,0,9,0,,self,,Clash with Maan
+Calories,temperate,83,51,Tara,F,-21880,5058,Reed,,,43.5,51,86.5,0,0,0,,,,Hunger
+Calories,temperate,83,52,Rugir,M,-43768,6178,Reed,,,52.5,42.5,13,0,0,0,,,,Clash with Maan
+Calories,temperate,83,53,Aie,F,-31096,2642,Reed,,,29,55.5,78,0,17,0,,self,,Clash with Shane
+Calories,temperate,83,54,Lonar,M,-21880,4983,Reed,,,65,59,54,0,0,0,,self,,Clash with Maan
+Calories,temperate,83,55,Tasha,F,-46072,22371,Reed,,,53.5,53,35.5,0,0,0,,,,Hunger
+Calories,temperate,83,56,Vakas,M,-38008,5035,Reed,,,34,4,46,0,0,0,,,,Clash with Tasha
+Calories,temperate,83,57,Luka,F,-40312,5068,Reed,,,16.5,44,74.5,0,0,0,,50,,Clash with Maan
+Calories,temperate,83,58,Maan,M,-33400,6373,Reed,,,54.5,54,11,0,0,0,,,,Clash with Tasha
+Calories,temperate,83,59,Shane,F,-43768,5027,Reed,,,37,43.5,36,0,0,0,,,,Clash with Maan
+Calories,temperate,83,60,Ilnar,M,-5752,12864,Heron,,,5.5,61.5,40,0,0,0,,,,Background mortality
+Calories,temperate,83,61,Nasha,F,-6904,31318,Heron,,,31,41.5,72.5,0,0,9,,,self,Hunger
+Calories,temperate,83,62,Unkas,M,-21880,11806,Heron,,,34.5,61.5,76.5,0,0,0,,,,Hunger
+Calories,temperate,83,63,Raka,F,-41464,38763,Heron,,,50.5,79.5,83,0,0,0,,,self,Hunger
+Calories,temperate,83,64,Soan,M,-46072,16492,Heron,,,52.5,84,20.5,0,0,0,,,,Clash with Nasha
+Calories,temperate,83,65,Tune,F,-42616,38956,Heron,,,49.5,86,51,0,0,0,,,,Hunger
+Calories,temperate,83,66,Igai,M,-24184,16460,Heron,,,38.5,30,40,0,0,0,,,,Clash with Nasha
+Calories,temperate,83,67,Saia,F,-25336,25614,Heron,,,64,18,62.5,0,0,29,,,self,Clash with Nasha
+Calories,temperate,83,68,Meiron,M,-25336,1495,Heron,,,56,88.5,22,0,0,0,,,,Clash with Mita
+Calories,temperate,83,69,Bani,F,-21880,1468,Heron,,,50.5,62.5,19.5,0,0,0,,,,Clash with Saia
+Calories,temperate,83,70,Yaram,M,-41464,1495,Heron,,,54,13,42,0,0,0,,,,Clash with Tune
+Calories,temperate,83,71,Mita,F,-27640,2553,Heron,,,48.5,15.5,67,0,0,0,,,,Clash with Unkas
+Calories,temperate,83,72,Nora,F,1152,16375,Lake,29,26,49,56.5,54,0,0,0,,,,Hunger
+Calories,temperate,83,73,Eigir,M,1248,87792,Cedar,21,14,66.5,80,49.5,0,162,0,,self,,Background mortality
+Calories,temperate,83,74,Tae,F,1248,1464,Lake,35,30,50.5,15.5,25,0,0,0,,,,Background mortality
+Calories,temperate,83,75,Runar,M,1584,39058,Heron,67,64,33,57,45,0,0,0,,80,67,Hunger
+Calories,temperate,83,76,Aisha,F,1656,34838,Cedar,19,20,10.5,73.5,64,0,55,0,,self,,Clash with Yarla
+Calories,temperate,83,77,Loli,F,1704,2904,Reed,57,58,50,25,50,0,0,0,,,,Background mortality
+Calories,temperate,83,78,Taka,F,1728,4632,Heron,63,66,49.5,72,45,0,0,0,,,,Background mortality
+Calories,temperate,83,79,Vama,F,1896,12408,Cedar,17,18,18,54.5,47.5,0,0,0,,,,Background mortality
+Calories,temperate,83,80,Lune,F,2016,38251,Reed,51,54,59,68,60,0,74,0,,self,,Hunger
+Calories,temperate,83,81,Maya,F,2088,27336,Reed,59,56,37.5,23.5,68,0,0,0,,,,Background mortality
+Calories,temperate,83,82,Shaia,F,3720,16683,Lake,31,32,51,63,14,0,0,0,,,,Hunger
+Calories,temperate,83,83,Erla,F,3960,14342,Cedar,23,14,36.5,58,30.5,0,0,0,,,,Hunger
+Calories,temperate,83,84,Arden,M,4944,16515,Lake,27,26,8,63,54.5,0,0,0,,,,Hunger
+Calories,temperate,83,85,Oiam,M,5328,39104,Heron,63,66,87,62.5,45,0,0,0,,,61,Hunger
+Calories,temperate,83,86,Ivta,F,6144,16428,Lake,29,26,40.5,56.5,54,0,0,0,,,,Hunger
+Calories,temperate,83,87,Daran,M,6432,16333,Lake,35,30,20.5,15.5,25,0,0,0,,,,Hunger
+Calories,temperate,83,88,Kasa,F,7392,38542,Heron,67,66,86.5,18,61,0,0,3,,,self,Hunger
+Calories,temperate,83,89,Kiur,M,8472,16379,Lake,31,32,51,63,14.5,0,0,0,,,,Hunger
+Calories,temperate,83,90,Saden,M,10104,16304,Lake,35,30,50.5,23,25,0,0,0,,,,Hunger
+Calories,temperate,83,91,Meiam,M,12336,13608,Lake,29,26,6.5,48.5,66.5,0,0,0,,,,Background mortality
+Calories,temperate,83,92,Bata,F,14520,39159,Heron,67,66,86.5,30,41.5,0,0,0,,,,Hunger
+Calories,temperate,83,93,Yarra,F,15912,111864,Pine,47,36,56,38.5,33,371,0,0,47,,,Background mortality
+Calories,temperate,83,94,Migir,M,16944,40620,Pine,37,36,67,78.5,60,5,0,0,93,,,Hunger
+Calories,temperate,83,95,Nour,M,18216,18936,Reed,49,48,78.5,69.5,81.5,0,0,0,,,,Background mortality
+Calories,temperate,83,96,Einar,M,20160,33624,Pine,37,36,29.5,83,60,0,0,0,,,,Background mortality
+Calories,temperate,83,97,Tasha,F,25440,26016,Reed,49,48,37,42.5,81.5,0,0,0,,,,Background mortality
+Calories,temperate,83,98,Ruli,F,28560,39333,Heron,61,85,67,43,51.5,0,0,0,,,,Hunger
+Calories,temperate,83,99,Aika,F,37680,39344,Reed,80,75,50,35.5,59.5,0,0,0,,,,Hunger
+Calories,temperate,157,0,Aran,M,-5752,34908,Flint,,,75,43,43.5,174,0,0,self,,,Clash with Arto
+Calories,temperate,157,1,Losa,F,-6904,24840,Flint,,,15.5,64,22.5,0,0,0,0,,,Background mortality
+Calories,temperate,157,2,Tar,M,-31096,2582,Flint,,,50.5,61.5,58.5,0,0,0,,,,Hunger
+Calories,temperate,157,3,Veya,F,-18424,2845,Flint,,,70,33,40,1,0,0,self,,,Clash with Shamar
+Calories,temperate,157,4,Lunan,M,-42616,1435,Flint,,,49,32,38.5,0,0,0,,,,Hunger
+Calories,temperate,157,5,Mali,F,-28792,1488,Flint,,,43,55.5,45,0,0,0,,,,Hunger
+Calories,temperate,157,6,Shamar,M,-33400,4861,Flint,,,69.5,58.5,49.5,1,0,0,8,,,Hunger
+Calories,temperate,157,7,Erma,F,-42616,1430,Flint,,,62,21,56,0,0,0,,,,Clash with Dala
+Calories,temperate,157,8,Arto,M,-20728,51012,Flint,,,64,39,20.5,266,0,0,self,85,29,Clash with Ruta
+Calories,temperate,157,9,Oya,F,-36856,1407,Flint,,,61.5,51.5,7,3,0,0,self,,,Clash with Dala
+Calories,temperate,157,10,Irek,M,-19576,1524,Flint,,,49.5,79,34,0,0,0,9,,,Hunger
+Calories,temperate,157,11,Dala,F,-35704,59832,Flint,,,35.5,18.5,52,0,0,0,8,,29,Background mortality
+Calories,temperate,157,12,Kaden,M,-5752,44074,Cedar,,,44,48,34,0,0,0,,18,14,Clash with Namar
+Calories,temperate,157,13,Kina,F,-6904,12013,Cedar,,,73.5,64.5,22.5,0,10,0,,self,,Clash with Bane
+Calories,temperate,157,14,Ilan,M,-31096,33528,Cedar,,,3,35,58,0,0,11,,18,self,Background mortality
+Calories,temperate,157,15,Nara,F,-18424,23249,Cedar,,,42.5,41.5,24.5,0,0,0,,13,14,Hunger
+Calories,temperate,157,16,Ungir,M,-21880,57912,Cedar,,,43.5,37.5,15.5,0,0,0,,72,14,Background mortality
+Calories,temperate,157,17,Rae,F,-31096,38679,Cedar,,,64,12.5,18,0,0,0,,18,14,Brown bear attack
+Calories,temperate,157,18,Sonar,M,-20728,66120,Cedar,,,37,90,44,0,56,0,,self,,Background mortality
+Calories,temperate,157,19,Tara,F,-32248,27768,Cedar,,,59.5,43,33,0,0,0,,21,14,Background mortality
+Calories,temperate,157,20,Igas,M,-47224,12002,Cedar,,,58.5,68.5,28,0,2,0,,18,,Clash with Sonar
+Calories,temperate,157,21,Saka,F,-20728,32645,Cedar,,,37,67,56,0,38,1,,self,29,Hunger
+Calories,temperate,157,22,Mein,M,-24184,7920,Cedar,,,10.5,72,68.5,0,1,0,,18,,Background mortality
+Calories,temperate,157,23,Bane,F,-38008,12913,Cedar,,,44,56,43,0,0,0,,18,,Clash with Kaden
+Calories,temperate,157,24,Yari,M,-5752,12912,Lake,,,84.5,73.5,77,0,0,0,,,self,Hunger
+Calories,temperate,157,25,Mira,F,-6904,12789,Lake,,,90,38,49,0,0,0,,,,Hunger
+Calories,temperate,157,26,Noron,M,-27640,12925,Lake,,,44,34,33.5,0,0,0,,,,Hunger
+Calories,temperate,157,27,Eini,F,-46072,2557,Lake,,,34,76.5,67,0,0,0,,,,Clash with Ruta
+Calories,temperate,157,28,Tam,M,-41464,2515,Lake,,,72.5,33.5,37,0,0,0,,,,Clash with Aria
+Calories,temperate,157,29,Ruta,F,-18424,71087,Lake,,,31.5,64,76.5,0,0,119,101,21,self,Brown bear attack
+Calories,temperate,157,30,Erai,M,-24184,30317,Lake,,,63.5,50,33.5,0,0,0,,21,29,Hunger
+Calories,temperate,157,31,Aria,F,-26488,2665,Lake,,,86.5,48.5,44.5,0,0,0,,,,Hunger
+Calories,temperate,157,32,Oiron,M,-40312,2354,Lake,,,24,50.5,7.5,0,0,0,,,,Hunger
+Calories,temperate,157,33,Ivni,F,-43768,2585,Lake,,,48,34.5,80.5,0,0,0,,,self,Hunger
+Calories,temperate,157,34,Daam,M,-32248,15367,Lake,,,51.5,64.5,62.5,0,0,0,,,,Clash with Saka
+Calories,temperate,157,35,Kata,F,-20728,7114,Lake,,,13,86,20,0,0,0,,,,Clash with Noron
+Calories,temperate,157,36,Kiran,M,-5752,6600,Pine,,,30,65.5,74,0,0,0,,,,Background mortality
+Calories,temperate,157,37,Ilsa,F,-6904,89160,Pine,,,58.5,14.5,70,156,0,2,40,,109,Background mortality
+Calories,temperate,157,38,Naur,M,-28792,10665,Pine,,,25,26.5,64,0,0,0,,,,Clash with Soli
+Calories,temperate,157,39,Unva,F,-27640,5072,Pine,,,13,93,62.5,0,0,0,,,,Clash with Naur
+Calories,temperate,157,40,Ranan,M,-39160,44007,Pine,,,55.5,17.5,50,127,0,0,self,,,Hunger
+Calories,temperate,157,41,Soli,F,-36856,22577,Pine,,,16,59,60.5,0,0,0,47,,,Brown bear attack
+Calories,temperate,157,42,Tumar,M,-27640,1620,Pine,,,25.5,76,83,0,0,0,,,,Clash with Ranan
+Calories,temperate,157,43,Igma,F,-36856,1713,Pine,,,42.5,72,75,0,0,0,,,,Clash with Naur
+Calories,temperate,157,44,Sato,M,-25336,1595,Pine,,,66.5,50,28.5,0,0,0,,,,Clash with Ranan
+Calories,temperate,157,45,Meiya,F,-36856,1709,Pine,,,55.5,18.5,58.5,0,0,0,47,,,Clash with Yarla
+Calories,temperate,157,46,Barek,M,-27640,6087,Pine,,,86.5,66.5,52,2,0,0,47,,,Clash with Naur
+Calories,temperate,157,47,Yarla,F,-18424,1960,Pine,,,79.5,34,59,7,0,0,self,,,Clash with Ranan
+Calories,temperate,157,48,Miden,M,-5752,4392,Reed,,,51,55,63,0,0,0,,,,Background mortality
+Calories,temperate,157,49,Nona,F,-6904,10788,Reed,,,76,47,41,0,0,0,,,,Hunger
+Calories,temperate,157,50,Eial,M,-34552,1326,Reed,,,50.5,36.5,26,0,0,0,,,,Clash with Luka
+Calories,temperate,157,51,Tara,F,-34552,1565,Reed,,,89,46,7.5,0,0,0,,,,Clash with Vakas
+Calories,temperate,157,52,Rugir,M,-26488,1512,Reed,,,88.5,67,51.5,0,0,0,,,,Hunger
+Calories,temperate,157,53,Aie,F,-39160,1359,Reed,,,80,44,29,0,0,0,,,,Hunger
+Calories,temperate,157,54,Lonar,M,-38008,4054,Reed,,,90,74.5,61.5,0,2,0,,self,,Gray wolf attack
+Calories,temperate,157,55,Tasha,F,-28792,1351,Reed,,,23.5,22,59,0,0,0,,,,Clash with Rugir
+Calories,temperate,157,56,Vakas,M,-38008,10832,Reed,,,50,50,7.5,0,0,0,,,,Hunger
+Calories,temperate,157,57,Luka,F,-42616,3872,Reed,,,41.5,45.5,54,0,0,0,,,,Hunger
+Calories,temperate,157,58,Maan,M,-32248,1459,Reed,,,53.5,72,82,0,0,0,,,,Clash with Vakas
+Calories,temperate,157,59,Shane,F,-21880,1448,Reed,,,74,65,24,0,0,0,,,,Clash with Rugir
+Calories,temperate,157,60,Ilnar,M,-5752,11752,Heron,,,59.5,22,33,0,0,0,,,,Hunger
+Calories,temperate,157,61,Nasha,F,-6904,11770,Heron,,,35,60,68,0,0,0,,,self,Hunger
+Calories,temperate,157,62,Unkas,M,-25336,1414,Heron,,,20.5,78,50.5,0,0,0,,,,Clash with Soan
+Calories,temperate,157,63,Raka,F,-43768,1422,Heron,,,57,40,30,0,0,0,,,,Hunger
+Calories,temperate,157,64,Soan,M,-26488,1442,Heron,,,34.5,33,75,0,0,0,,,,Hunger
+Calories,temperate,157,65,Tune,F,-34552,1420,Heron,,,42,43,96,0,0,0,,,,Hunger
+Calories,temperate,157,66,Igai,M,-47224,1428,Heron,,,42.5,92.5,75.5,0,0,0,,,self,Hunger
+Calories,temperate,157,67,Saia,F,-28792,7156,Heron,,,54,58.5,37,0,0,0,,,,Hunger
+Calories,temperate,157,68,Meiron,M,-42616,1351,Heron,,,28,27.5,34.5,0,0,0,,,,Clash with Soan
+Calories,temperate,157,69,Bani,F,-25336,11979,Heron,,,59.5,70,87.5,0,0,0,,,self,Hunger
+Calories,temperate,157,70,Yaram,M,-33400,11761,Heron,,,29.5,54.5,10.5,0,0,0,,,,Clash with Nasha
+Calories,temperate,157,71,Mita,F,-24184,11605,Heron,,,39.5,36.5,13.5,0,0,0,,,,Hunger
+Calories,temperate,157,72,Noran,M,1152,44182,Cedar,23,20,52,65.5,23,0,43,0,,85,14,Hunger
+Calories,temperate,157,73,Eisa,F,1152,12263,Heron,65,62,31.5,66.5,95,0,0,0,,,,Hunger
+Calories,temperate,157,74,Taur,M,1200,11149,Reed,57,50,53,32.5,7,0,0,0,,,,Hunger
+Calories,temperate,157,75,Ruva,F,1248,12072,Pine,41,42,39.5,79.5,75,0,0,0,,,,Background mortality
+Calories,temperate,157,76,Ainan,M,1248,70680,Pine,43,44,50.5,80.5,57,0,0,0,40,,,Background mortality
+Calories,temperate,157,77,Lokas,M,1368,1584,Flint,7,2,73.5,43.5,59,0,0,0,,,,Background mortality
+Calories,temperate,157,78,Taka,F,1440,11065,Reed,59,50,67,71.5,13,0,0,0,,,,Hunger
+Calories,temperate,157,79,Vaan,M,1464,12255,Heron,67,62,36.5,59.5,67,0,0,0,,,,Hunger
+Calories,temperate,157,80,Lune,F,1560,12113,Heron,69,66,57.5,82.5,80,0,0,0,,,,Hunger
+Calories,temperate,157,81,Maya,F,1608,77976,Cedar,17,14,33,23,47.5,0,0,0,,18,14,Background mortality
+Calories,temperate,157,82,Shaia,F,1704,12766,Lake,31,26,84.5,79.5,51.5,0,0,0,,,,Hunger
+Calories,temperate,157,83,Erla,F,2040,49828,Pine,39,44,50,51,39,0,0,0,40,72,,Clash with Ungir
+Calories,temperate,157,84,Arni,F,2088,80208,Cedar,19,22,23,46,73,0,0,0,,85,,Background mortality
+Calories,temperate,157,85,Oiam,M,2256,62518,Cedar,21,18,15.5,77,38,0,296,0,,self,,Hunger
+Calories,temperate,157,86,Ivta,F,2496,12154,Heron,71,70,33.5,31,19,0,0,0,,,,Hunger
+Calories,temperate,157,87,Daran,M,3912,62496,Lake,29,26,29.5,23,62,0,0,0,101,21,29,Background mortality
+Calories,temperate,157,88,Kagir,M,3912,43080,Lake,35,26,44,81.5,19.5,0,0,0,,21,,Background mortality
+Calories,temperate,157,89,Kiur,M,4392,8352,Cedar,15,14,17,25,50.5,0,0,0,,,,Background mortality
+Calories,temperate,157,90,Saden,M,5352,6024,Cedar,19,16,39.5,22,30,0,0,0,,,,Background mortality
+Calories,temperate,157,91,Meiam,M,5976,48577,Cedar,23,16,33,40,25.5,0,0,0,,85,,Hunger
+Calories,temperate,157,92,Baal,M,6480,12024,Heron,67,70,25.5,39.5,24.5,0,0,0,,,,Hunger
+Calories,temperate,157,93,Yarra,F,7224,12124,Heron,71,70,10,40.5,18.5,0,0,0,,,,Hunger
+Calories,temperate,157,94,Misa,F,7488,73730,Flint,11,8,62,14,27,31,0,0,8,,,Hunger
+Calories,temperate,157,95,Noe,F,7728,12021,Heron,69,70,38.5,50.5,53.5,0,0,0,,,,Hunger
+Calories,temperate,157,96,Einar,M,8928,10560,Cedar,21,18,39.5,85,38,0,0,0,,,,Background mortality
+Calories,temperate,157,97,Tanan,M,8928,9504,Lake,29,26,18,56,48,0,0,0,,,,Background mortality
+Calories,temperate,157,98,Rukas,M,10680,12175,Heron,71,70,59,60,5.5,0,0,0,,,,Hunger
+Calories,temperate,157,99,Aimar,M,10872,44111,Cedar,15,14,28.5,25,50,0,0,0,,18,,Hunger
+Calories,temperate,157,100,Loan,M,11064,60523,Cedar,17,14,36,23,29.5,0,0,0,,18,,Brown bear attack
+Calories,temperate,157,101,Tato,M,11160,50995,Flint,11,8,62,41,27,80,0,0,8,,29,Hunger
+Calories,temperate,157,102,Vaai,M,11976,12888,Cedar,19,14,42,43.5,68,0,0,0,,,,Background mortality
+Calories,temperate,157,103,Lurek,M,14616,15888,Birch,15,14,19,15,32.5,0,0,0,,,,Background mortality
+Calories,temperate,157,104,Maron,M,14880,20976,Lake,21,34,76,56,69.5,0,0,0,,,,Background mortality
+Calories,temperate,157,105,Shani,F,15408,15768,Flint,1,8,37,29,15.5,0,0,0,,,,Background mortality
+Calories,temperate,157,106,Erna,F,15456,16512,Pine,37,40,81,27,51,0,0,0,,,,Background mortality
+Calories,temperate,157,107,Aral,M,18912,24192,Birch,15,14,28.5,25,32,0,0,0,,,,Background mortality
+Calories,temperate,157,108,Oiran,M,19104,49608,Flint,1,8,27,56,7,0,0,0,8,,,Background mortality
+Calories,temperate,157,109,Ivsa,F,19152,93888,Lake,21,30,45,55.5,55,0,0,95,101,,self,Background mortality
+Calories,temperate,157,110,Daur,M,22368,107640,Lake,29,30,57.5,67.5,34,0,0,0,101,,29,Background mortality
+Calories,temperate,157,111,Kava,F,22776,29352,Flint,1,0,31,59,59.5,0,0,0,,,,Background mortality
+Calories,temperate,157,112,Kisha,F,23496,55503,Pine,37,76,16.5,50.5,79.5,0,0,0,37,,,Hunger
+Calories,temperate,157,113,Ilkas,M,23736,23808,Birch,81,18,9,55,19,0,0,0,,,,Background mortality
+Calories,temperate,157,114,Namar,M,24480,106848,Cedar,84,14,20.5,47.5,81,0,0,0,,85,,Background mortality
+Calories,temperate,157,115,Unma,F,25944,25968,Lake,29,30,46,48.5,55.5,0,0,0,,,,Background mortality
+Calories,temperate,157,116,Rato,M,26088,116544,Lake,21,30,64,63.5,34.5,0,0,0,101,,109,Background mortality
+Calories,temperate,157,117,Soai,M,27720,29352,Birch,81,18,37,60,44,0,0,0,,,,Background mortality
+Calories,temperate,157,118,Tuia,F,28152,73848,Cedar,84,12,9,51.5,46.5,0,0,0,,85,,Background mortality
+Calories,temperate,157,119,Igla,F,31368,33960,Birch,81,18,33,53,47.5,0,0,0,,,,Background mortality
+Calories,temperate,157,120,Taka,F,32304,33048,Cedar,84,72,37,69.5,40,0,0,0,,,,Background mortality
+Calories,temperate,157,121,Ruma,F,32760,126048,Pine,37,76,16.5,62,36.5,0,0,0,37,,29,Background mortality
+Calories,temperate,157,122,Aine,F,33912,54578,Flint,94,0,68,42,20,0,0,0,self,,,Thirst
+Calories,temperate,157,123,Loya,F,34896,35664,Cedar,83,72,78.5,98.5,27.5,0,0,0,,,,Background mortality
+Calories,temperate,157,124,Tarek,M,35520,44496,Cedar,84,16,39.5,26,30,0,0,0,,,,Background mortality
+Calories,temperate,157,125,Varon,M,37632,112220,Birch,81,18,37,55.5,19,0,125,0,,18,,Thirst
+Calories,temperate,157,126,Luden,M,38520,60077,Cedar,83,72,23.5,67,30.5,0,0,0,,85,,Hunger
+Calories,temperate,157,127,Maam,M,41256,125640,Cedar,84,72,37,38,53,0,0,0,,85,,Background mortality
+Calories,temperate,157,128,Shaal,M,41592,102794,Lake,109,88,72,59.5,33.5,0,0,0,37,,109,Clash with Nato
+Calories,temperate,157,129,Erra,F,41904,126504,Birch,81,18,61,55,47.5,0,0,0,,,,Background mortality
+Calories,temperate,157,130,Arsa,F,41952,46896,Cedar,83,72,23.5,98.5,31.5,0,0,0,,,,Background mortality
+Calories,temperate,157,131,Oiur,M,46680,138792,Cedar,84,85,14,54.5,58.5,0,0,0,,85,,Background mortality
+Calories,temperate,157,132,Ivnar,M,49848,70493,Cedar,118,85,10.5,78,39.5,0,0,0,,,,Clash with Maam
+Calories,temperate,157,133,Dasha,F,53592,86611,Cedar,118,85,13,78,26,0,1,0,,self,,Hunger
+Calories,temperate,157,134,Kakas,M,59040,59808,Cedar,118,85,11.5,50.5,45,0,0,0,,,,Background mortality
+Calories,temperate,157,135,Kimar,M,67752,156864,Lake,121,128,41,75,57,0,0,42,37,,self,Background mortality
+Calories,temperate,157,136,Ilan,M,73104,90264,Lake,121,110,41,54.5,13,0,0,0,,,109,Background mortality
+Calories,temperate,157,137,Nato,M,77400,177168,Lake,121,116,39.5,50.5,35.5,0,0,0,,,135,Background mortality
+Calories,temperate,307,0,Aran,M,-5752,22329,Flint,,,28.5,27,49,0,0,0,,,,Hunger
+Calories,temperate,307,1,Losa,F,-6904,22280,Flint,,,72,46.5,68.5,0,0,0,,,,Hunger
+Calories,temperate,307,2,Tar,M,-19576,5977,Flint,,,60,25,77.5,3,0,0,self,,,Hunger
+Calories,temperate,307,3,Veya,F,-41464,7490,Flint,,,44,39.5,47,0,0,0,,,,Injury or exposure
+Calories,temperate,307,4,Lunan,M,-29944,20927,Flint,,,36.5,40.5,16,0,0,0,,48,,Clash with Aisha
+Calories,temperate,307,5,Mali,F,-38008,55615,Flint,,,15.5,62.5,85.5,0,0,0,,,,Hunger
+Calories,temperate,307,6,Shamar,M,-18424,48524,Flint,,,51.5,48.5,52,0,0,0,,,,Hunger
+Calories,temperate,307,7,Erma,F,-27640,56712,Flint,,,39.5,75,60,0,0,0,,,,Background mortality
+Calories,temperate,307,8,Arto,M,-41464,22108,Flint,,,39.5,29,10.5,0,0,0,,,,Clash with Irek
+Calories,temperate,307,9,Oya,F,-19576,48380,Flint,,,22.5,73,76,0,0,0,,,,Hunger
+Calories,temperate,307,10,Irek,M,-29944,48312,Flint,,,48,66.5,76,0,0,0,,,,Background mortality
+Calories,temperate,307,11,Dala,F,-25336,6978,Flint,,,16.5,53.5,18,0,0,0,,,,Hunger
+Calories,temperate,307,12,Kaden,M,-5752,33963,Cedar,,,63,71,81.5,0,125,0,47,self,,Clash with Kina
+Calories,temperate,307,13,Kina,F,-6904,47550,Cedar,,,44,43,47.5,0,0,0,47,12,,Hunger
+Calories,temperate,307,14,Ilan,M,-21880,8127,Cedar,,,70.5,25,15,0,0,0,,,,Clash with Mein
+Calories,temperate,307,15,Nara,F,-40312,7299,Cedar,,,50,45,89.5,0,0,0,,,,Clash with Tumar
+Calories,temperate,307,16,Ungir,M,-42616,6266,Cedar,,,64,72.5,48.5,0,17,0,,self,,Clash with Ilan
+Calories,temperate,307,17,Rae,F,-28792,2598,Cedar,,,21.5,41.5,38,0,0,0,,,,Clash with Sonar
+Calories,temperate,307,18,Sonar,M,-42616,40416,Cedar,,,29.5,85.5,52,0,2,0,42,self,,Background mortality
+Calories,temperate,307,19,Tara,F,-27640,20067,Cedar,,,36.5,66.5,68.5,0,20,0,,self,,Clash with Taur
+Calories,temperate,307,20,Igas,M,-34552,8321,Cedar,,,19,50.5,89,0,0,0,42,,,Hunger
+Calories,temperate,307,21,Saka,F,-24184,2572,Cedar,,,92,58.5,76,0,0,0,,,,Clash with Sonar
+Calories,temperate,307,22,Mein,M,-42616,20085,Cedar,,,39,48,34,0,0,0,47,19,,Clash with Kiran
+Calories,temperate,307,23,Bane,F,-19576,8377,Cedar,,,39.5,32.5,40.5,0,0,0,,,,Hunger
+Calories,temperate,307,24,Yari,M,-5752,6892,Lake,,,15,57,58.5,0,0,0,,,,Hunger
+Calories,temperate,307,25,Mira,F,-6904,6844,Lake,,,64.5,24,87.5,0,0,0,,,,Hunger
+Calories,temperate,307,26,Noron,M,-35704,3920,Lake,,,72.5,29,27.5,0,0,0,,,,Hunger
+Calories,temperate,307,27,Eini,F,-24184,1586,Lake,,,24.5,39,32,0,0,0,,,,Hunger
+Calories,temperate,307,28,Tam,M,-20728,1528,Lake,,,73.5,47.5,63.5,0,0,0,,,,Clash with Ivni
+Calories,temperate,307,29,Ruta,F,-21880,3870,Lake,,,64.5,69.5,43.5,0,0,0,,,,Clash with Aria
+Calories,temperate,307,30,Erai,M,-32248,6221,Lake,,,65,73.5,56,0,0,0,,,self,Hunger
+Calories,temperate,307,31,Aria,F,-43768,6676,Lake,,,44,49.5,56.5,0,0,0,,,,Hunger
+Calories,temperate,307,32,Oiron,M,-24184,5970,Lake,,,24.5,92,75.5,0,0,0,,,,Hunger
+Calories,temperate,307,33,Ivni,F,-38008,2693,Lake,,,59.5,28,58.5,0,0,0,,,,Clash with Noron
+Calories,temperate,307,34,Daam,M,-34552,6337,Lake,,,56.5,10.5,34.5,0,0,0,,,,Clash with Aria
+Calories,temperate,307,35,Kata,F,-46072,3934,Lake,,,54,17,55,0,0,1,,,self,Hunger
+Calories,temperate,307,36,Kiran,M,-5752,45285,Pine,,,76,79,85.5,391,0,0,self,48,93,Hunger
+Calories,temperate,307,37,Ilsa,F,-6904,18868,Pine,,,75.5,89.5,19,0,0,0,47,,,Clash with Mein
+Calories,temperate,307,38,Naur,M,-33400,14019,Pine,,,83.5,63.5,53.5,75,0,0,42,,,Clash with Kiran
+Calories,temperate,307,39,Unva,F,-18424,1407,Pine,,,41,57,31,0,0,0,,,,Clash with Igma
+Calories,temperate,307,40,Ranan,M,-41464,1399,Pine,,,70,69.5,57,0,0,0,,,,Clash with Tumar
+Calories,temperate,307,41,Soli,F,-39160,1445,Pine,,,17,83,22,0,0,0,,,,Clash with Meiya
+Calories,temperate,307,42,Tumar,M,-23032,8175,Pine,,,55,37.5,46.5,44,0,0,self,,,Hunger
+Calories,temperate,307,43,Igma,F,-43768,1498,Pine,,,77,59,25.5,3,0,0,self,,,Clash with Meiya
+Calories,temperate,307,44,Sato,M,-24184,40128,Pine,,,40.5,37.5,71,0,0,0,38,48,,Background mortality
+Calories,temperate,307,45,Meiya,F,-26488,3832,Pine,,,75.5,68,44.5,0,0,0,,,,Clash with Naur
+Calories,temperate,307,46,Barek,M,-35704,5208,Pine,,,37.5,66,8.5,0,0,0,42,,,Background mortality
+Calories,temperate,307,47,Yarla,F,-34552,32539,Pine,,,79,45.5,41.5,54,0,0,self,12,,Clash with Kaden
+Calories,temperate,307,48,Miden,M,-5752,39503,Reed,,,58.5,55,62,34,60,0,self,self,,Clash with Kiur
+Calories,temperate,307,49,Nona,F,-6904,3703,Reed,,,27,14.5,63.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,307,50,Eial,M,-40312,1569,Reed,,,65.5,92,58.5,0,0,0,,,,Clash with Luka
+Calories,temperate,307,51,Tara,F,-33400,1689,Reed,,,57.5,21,55.5,0,0,0,,,,Hunger
+Calories,temperate,307,52,Rugir,M,-44920,1519,Reed,,,25,76,54,0,0,0,,,,Clash with Shane
+Calories,temperate,307,53,Aie,F,-33400,1371,Reed,,,35.5,72,68.5,0,0,0,,,,Hunger
+Calories,temperate,307,54,Lonar,M,-26488,1544,Reed,,,61.5,45.5,39.5,0,0,0,,,,Clash with Luka
+Calories,temperate,307,55,Tasha,F,-34552,1723,Reed,,,9,69,28.5,0,0,0,,self,,Hunger
+Calories,temperate,307,56,Vakas,M,-26488,1491,Reed,,,56.5,60,33.5,0,0,0,,self,,Hunger
+Calories,temperate,307,57,Luka,F,-28792,1714,Reed,,,38.5,87,14.5,0,0,0,,,,Hunger
+Calories,temperate,307,58,Maan,M,-40312,1735,Reed,,,39.5,16,20,0,0,0,,,,Gray wolf attack
+Calories,temperate,307,59,Shane,F,-28792,61272,Reed,,,56,36,59.5,0,0,0,,48,,Background mortality
+Calories,temperate,307,60,Ilnar,M,-5752,23660,Heron,,,64,38,69.5,0,0,0,,,,Hunger
+Calories,temperate,307,61,Nasha,F,-6904,18848,Heron,,,30,64,26,0,0,0,,,63,Hunger
+Calories,temperate,307,62,Unkas,M,-18424,5034,Heron,,,59.5,16,85,0,0,0,,,,Clash with Raka
+Calories,temperate,307,63,Raka,F,-19576,18819,Heron,,,70.5,71.5,78.5,0,0,4,,,self,Hunger
+Calories,temperate,307,64,Soan,M,-38008,38312,Heron,,,23,79,28,0,2,0,,self,,Clash with Kiur
+Calories,temperate,307,65,Tune,F,-39160,6480,Heron,,,42.5,20.5,35.5,0,0,0,,,,Background mortality
+Calories,temperate,307,66,Igai,M,-21880,7387,Heron,,,17.5,40.5,16,0,0,0,,,,Gray wolf attack
+Calories,temperate,307,67,Saia,F,-25336,23625,Heron,,,55.5,45.5,39,0,0,0,,,,Hunger
+Calories,temperate,307,68,Meiron,M,-32248,3136,Heron,,,46.5,90.5,29.5,0,0,0,,,,Gray wolf attack
+Calories,temperate,307,69,Bani,F,-38008,7340,Heron,,,14,35.5,22.5,0,0,0,,,,Hunger
+Calories,temperate,307,70,Yaram,M,-23032,6432,Heron,,,38,70.5,31.5,0,0,0,,,,Background mortality
+Calories,temperate,307,71,Mita,F,-33400,35920,Heron,,,61.5,24,53,0,0,0,,,,Clash with Einar
+Calories,temperate,307,72,Noran,M,1056,6901,Lake,33,26,66.5,45.5,21.5,0,0,0,,,,Hunger
+Calories,temperate,307,73,Eisa,F,1344,82344,Heron,69,66,18,47.5,32.5,0,0,0,,,93,Background mortality
+Calories,temperate,307,74,Taur,M,1416,21918,Cedar,15,20,26,35.5,87,0,0,0,,12,,Clash with Kaden
+Calories,temperate,307,75,Runar,M,1584,6892,Lake,29,28,84,56,62.5,0,0,0,,,,Hunger
+Calories,temperate,307,76,Aisha,F,1656,23348,Heron,65,70,42,57.5,54.5,0,0,0,,,,Hunger
+Calories,temperate,307,77,Loli,F,1944,26737,Cedar,21,22,55.5,70,56.5,0,1,0,,19,,Clash with Sonar
+Calories,temperate,307,78,Tamar,M,2088,22281,Flint,11,8,50.5,26,24,0,0,0,,,,Hunger
+Calories,temperate,307,79,Vaan,M,2664,2760,Pine,47,46,53,85.5,39.5,0,0,0,,,,Background mortality
+Calories,temperate,307,80,Lune,F,2712,2904,Flint,5,2,39,65,77.5,0,0,0,,,,Background mortality
+Calories,temperate,307,81,Maya,F,2760,49725,Cedar,19,16,47.5,70,71.5,0,57,0,47,self,,Clash with Shaden
+Calories,temperate,307,82,Sharek,M,2952,38153,Flint,7,4,31,46,32,0,0,0,,,,Clash with Rukas
+Calories,temperate,307,83,Erla,F,3432,55606,Heron,63,68,77.5,74,49.5,0,0,0,36,self,93,Clash with Shane
+Calories,temperate,307,84,Arden,M,4320,5064,Flint,3,10,39,39,58.5,0,0,0,,,,Background mortality
+Calories,temperate,307,85,Oina,F,5664,43104,Heron,69,70,6.5,44,36,0,0,0,,,,Background mortality
+Calories,temperate,307,86,Ivta,F,6144,8904,Birch,7,4,45,86.5,28,0,0,0,,,,Background mortality
+Calories,temperate,307,87,Daran,M,6192,7608,Birch,9,10,27.5,72,78,0,0,0,,,,Background mortality
+Calories,temperate,307,88,Kagir,M,6264,46377,Cedar,23,16,63,62,57.5,0,11,0,47,12,,Clash with Kina
+Calories,temperate,307,89,Kiur,M,7320,103896,Pine,47,44,36,27,41,0,0,0,36,107,,Background mortality
+Calories,temperate,307,90,Sani,F,8664,49513,Cedar,19,20,33.5,60.5,75,0,20,0,,12,,Injury or exposure
+Calories,temperate,307,91,Meina,F,9912,11592,Heron,63,64,62.5,74.5,51,0,0,0,,,,Background mortality
+Calories,temperate,307,92,Baal,M,10920,83160,Pine,47,44,83.5,27,41,120,0,0,48,48,,Background mortality
+Calories,temperate,307,93,Yarra,F,13392,55768,Heron,71,64,35,40.5,63.5,0,0,50,47,,self,Clash with Shane
+Calories,temperate,307,94,Migir,M,14352,17136,Heron,63,64,45.5,74.5,51,0,0,0,,,,Background mortality
+Calories,temperate,307,95,Nour,M,14472,48452,Flint,9,6,45,71.5,39,0,0,0,,,,Hunger
+Calories,temperate,307,96,Einar,M,15168,36064,Reed,59,4,56,17.5,37,0,0,0,,,,Hunger
+Calories,temperate,307,97,Tasha,F,15288,15384,Pine,37,44,68,60,41,0,0,0,,,,Background mortality
+Calories,temperate,307,98,Rukas,M,17712,99696,Flint,9,0,43.5,49,52,0,0,0,,,,Background mortality
+Calories,temperate,307,99,Aimar,M,18096,22392,Flint,1,10,58.5,39,77,0,0,0,,,,Background mortality
+Calories,temperate,307,100,Loan,M,18840,20304,Cedar,13,12,20,38.5,50.5,0,0,0,,,,Background mortality
+Calories,temperate,307,101,Tato,M,21432,22416,Flint,1,8,26,7.5,44,0,0,0,,,,Background mortality
+Calories,temperate,307,102,Vaai,M,22560,23232,Cedar,13,12,20,75.5,77,0,0,0,,,,Background mortality
+Calories,temperate,307,103,Lurek,M,24456,26616,Cedar,81,12,61,53.5,79,0,0,0,,,,Background mortality
+Calories,temperate,307,104,Maron,M,26256,26904,Cedar,13,12,60,75.5,78.5,0,0,0,,,,Background mortality
+Calories,temperate,307,105,Shaden,M,26640,59110,Cedar,77,12,55.5,90.5,48,0,18,0,,81,,Hunger
+Calories,temperate,307,106,Erna,F,27000,40920,Flint,9,10,43,72,74,0,0,0,,,,Background mortality
+Calories,temperate,307,107,Aral,M,29136,80086,Cedar,81,12,34,80.5,74,0,42,0,92,81,,Clash with Kiur
+Calories,temperate,307,108,Oiran,M,29520,82230,Cedar,13,12,20,48.5,52,0,0,0,,105,,Hunger
+Calories,temperate,307,109,Ivsa,F,34224,82244,Cedar,13,12,47,75.5,77,0,139,0,,self,,Hunger
+Calories,temperate,307,110,Daur,M,35376,35760,Cedar,90,88,43.5,65.5,78.5,0,0,0,,,,Background mortality
+Calories,temperate,307,111,Kava,F,38880,130248,Cedar,13,88,34.5,44.5,57,0,0,0,,105,,Background mortality
+Calories,temperate,307,112,Kinan,M,41064,139032,Cedar,90,88,45.5,59.5,78.5,0,46,0,,105,,Background mortality
+Calories,temperate,307,113,Illi,F,45072,66527,Cedar,90,88,53,57,78.5,0,10,0,,self,,Clash with Oiran
+Calories,temperate,307,114,Naka,F,62832,62904,Cedar,111,107,48.5,48,71,0,0,0,,,,Background mortality
+Calories,temperate,307,115,Unan,M,64248,64608,Cedar,109,112,34.5,80.5,81,0,0,0,,,,Background mortality
+Calories,temperate,307,116,Rato,M,66072,115522,Cedar,111,107,50.5,65.5,54,0,97,0,,self,,Hunger
+Calories,temperate,307,117,Soai,M,70056,72528,Cedar,111,107,48.5,48,71,0,0,0,,,,Background mortality
+Calories,temperate,307,118,Tuia,F,73800,115469,Cedar,109,112,34.5,58,78,0,0,0,,116,,Clash with Kava
+Calories,temperate,307,119,Igron,M,77904,97118,Cedar,109,112,58,58,78,0,12,0,,116,,Hunger
+Calories,temperate,307,120,Tamar,M,95832,96072,Cedar,118,116,50.5,48,75,0,0,0,,,,Background mortality
+Calories,temperate,307,121,Ruan,M,106512,125919,Cedar,118,116,50.5,48,71,0,0,0,,,,Clash with Kava
+Calories,temperate,307,122,Aine,F,111240,203688,Cedar,118,116,50.5,48,71,0,0,0,,,,Background mortality
+Calories,temperate,601,0,Aran,M,-5752,30110,Flint,,,12.5,53.5,39.5,0,0,0,,,,Hunger
+Calories,temperate,601,1,Losa,F,-6904,30269,Flint,,,17,29,71.5,0,0,0,,,,Hunger
+Calories,temperate,601,2,Tar,M,-34552,5002,Flint,,,54.5,66.5,0.5,0,0,0,,,,Hunger
+Calories,temperate,601,3,Veya,F,-46072,1619,Flint,,,57.5,70.5,58.5,0,0,0,,,,Hunger
+Calories,temperate,601,4,Lunan,M,-24184,4994,Flint,,,72,6,39.5,0,0,0,,,,Hunger
+Calories,temperate,601,5,Mali,F,-18424,30196,Flint,,,89,45.5,49,0,0,0,,,,Clash with Kata
+Calories,temperate,601,6,Shamar,M,-44920,5002,Flint,,,19.5,32,74.5,0,0,0,,,,Hunger
+Calories,temperate,601,7,Erma,F,-44920,5991,Flint,,,27,78,69,0,0,0,,,,Clash with Irek
+Calories,temperate,601,8,Arto,M,-26488,6842,Flint,,,32,14,43.5,0,0,0,,,,Clash with Oya
+Calories,temperate,601,9,Oya,F,-24184,23487,Flint,,,47.5,92,80.5,0,0,0,,,,Clash with Dala
+Calories,temperate,601,10,Irek,M,-34552,29121,Flint,,,48.5,51,33.5,0,0,0,,,,Clash with Kata
+Calories,temperate,601,11,Dala,F,-38008,23532,Flint,,,47,68.5,44,0,0,0,,,,Clash with Tae
+Calories,temperate,601,12,Kaden,M,-5752,50008,Cedar,,,62,41,100,0,0,0,,,,Hunger
+Calories,temperate,601,13,Kina,F,-6904,14283,Cedar,,,29.5,52.5,39.5,0,0,0,,23,,Clash with Kaden
+Calories,temperate,601,14,Ilan,M,-47224,4844,Cedar,,,88,85.5,50.5,0,18,0,,self,,Hunger
+Calories,temperate,601,15,Nara,F,-27640,6265,Cedar,,,58,42,49,0,0,0,,,,Hunger
+Calories,temperate,601,16,Ungir,M,-43768,5967,Cedar,,,12.5,31.5,52.5,0,0,0,,14,,Hunger
+Calories,temperate,601,17,Rae,F,-24184,10735,Cedar,,,51.5,41.5,45.5,0,0,0,,,,Hunger
+Calories,temperate,601,18,Sonar,M,-35704,16635,Cedar,,,42,39,58.5,0,0,0,,23,,Hunger
+Calories,temperate,601,19,Tara,F,-43768,5144,Cedar,,,50,69,37,0,0,0,,self,,Hunger
+Calories,temperate,601,20,Igas,M,-39160,23351,Cedar,,,32.5,28,17,0,0,0,,14,,Brown bear attack
+Calories,temperate,601,21,Saka,F,-18424,50662,Cedar,,,15,41.5,51.5,0,0,0,,23,,Hunger
+Calories,temperate,601,22,Mein,M,-34552,5037,Cedar,,,38.5,89.5,31,0,0,0,,,,Hunger
+Calories,temperate,601,23,Bane,F,-26488,16549,Cedar,,,34,78,70.5,0,84,0,,self,,Hunger
+Calories,temperate,601,24,Yari,M,-5752,15036,Lake,,,70.5,22,53,0,0,0,,,,Injury or exposure
+Calories,temperate,601,25,Mira,F,-6904,11731,Lake,,,55.5,44.5,39,0,0,0,,,,Clash with Erai
+Calories,temperate,601,26,Noron,M,-39160,5160,Lake,,,71,67,50.5,0,0,0,,,,Clash with Erai
+Calories,temperate,601,27,Eini,F,-43768,15396,Lake,,,64,40,76,0,0,0,,,self,Hunger
+Calories,temperate,601,28,Tam,M,-21880,3906,Lake,,,76,10,25.5,0,0,0,,,,Hunger
+Calories,temperate,601,29,Ruta,F,-42616,3848,Lake,,,33,30.5,44.5,0,0,0,,,,Hunger
+Calories,temperate,601,30,Erai,M,-26488,15398,Lake,,,53.5,78.5,67,0,0,0,,,,Hunger
+Calories,temperate,601,31,Aria,F,-25336,3972,Lake,,,50,46.5,56.5,0,0,0,,,,Hunger
+Calories,temperate,601,32,Oiron,M,-43768,1865,Lake,,,45,37,19.5,0,0,0,,,,Brown bear attack
+Calories,temperate,601,33,Ivni,F,-25336,15297,Lake,,,18.5,42.5,40,0,0,0,,,,Hunger
+Calories,temperate,601,34,Daam,M,-40312,15528,Lake,,,55.5,24,57,0,0,0,,,,Hunger
+Calories,temperate,601,35,Kata,F,-43768,30498,Lake,,,66.5,81.5,79.5,0,0,2,,,self,Hunger
+Calories,temperate,601,36,Kiran,M,-5752,30305,Pine,,,54,32.5,37.5,0,0,0,76,,,Clash with Aisha
+Calories,temperate,601,37,Ilsa,F,-6904,39695,Pine,,,73,53.5,50.5,57,0,0,39,,,Hunger
+Calories,temperate,601,38,Naur,M,-34552,2738,Pine,,,39,58.5,71.5,0,0,0,,,,Fever
+Calories,temperate,601,39,Unva,F,-18424,17159,Pine,,,99.5,33,76.5,47,0,0,self,,,Clash with Kiran
+Calories,temperate,601,40,Ranan,M,-26488,2520,Pine,,,39.5,47,47.5,0,0,0,,,,Hunger
+Calories,temperate,601,41,Soli,F,-31096,1657,Pine,,,18,82,68,0,0,0,,,,Hunger
+Calories,temperate,601,42,Tumar,M,-39160,2791,Pine,,,84.5,42,79,0,0,0,,,,Hunger
+Calories,temperate,601,43,Igma,F,-43768,1326,Pine,,,45,57.5,24,0,0,0,,,,Clash with Unva
+Calories,temperate,601,44,Sato,M,-28792,2587,Pine,,,77.5,74.5,25,0,0,0,,,,Clash with Barek
+Calories,temperate,601,45,Meiya,F,-43768,2697,Pine,,,56.5,41.5,8,0,0,0,,,,Hunger
+Calories,temperate,601,46,Barek,M,-41464,2649,Pine,,,61.5,41.5,52,0,0,0,,,,Hunger
+Calories,temperate,601,47,Yarla,F,-35704,2704,Pine,,,48.5,26.5,25,0,0,0,,,,Hunger
+Calories,temperate,601,48,Miden,M,-5752,14789,Reed,,,45.5,22,33,0,0,0,,,,Hunger
+Calories,temperate,601,49,Nona,F,-6904,15006,Reed,,,79,46.5,63.5,0,0,0,,52,,Clash with Eial
+Calories,temperate,601,50,Eial,M,-21880,15193,Reed,,,44,69.5,50.5,0,51,0,,self,,Hunger
+Calories,temperate,601,51,Tara,F,-23032,14354,Reed,,,82.5,79,80,0,0,0,,52,,Hunger
+Calories,temperate,601,52,Rugir,M,-47224,15272,Reed,,,39,77.5,54,0,2,0,,self,,Hunger
+Calories,temperate,601,53,Aie,F,-29944,120,Reed,,,18,52.5,43.5,0,0,0,,,,Background mortality
+Calories,temperate,601,54,Lonar,M,-46072,1342,Reed,,,22.5,72,41.5,0,0,0,,self,,Clash with Luka
+Calories,temperate,601,55,Tasha,F,-24184,1369,Reed,,,25.5,53.5,54.5,0,0,0,,,,Clash with Luka
+Calories,temperate,601,56,Vakas,M,-44920,1470,Reed,,,76.5,61,56.5,0,0,0,,,,Clash with Tara
+Calories,temperate,601,57,Luka,F,-33400,15333,Reed,,,52,40.5,69,0,0,0,,,,Hunger
+Calories,temperate,601,58,Maan,M,-39160,1424,Reed,,,51,4.5,72,0,0,0,,,,Clash with Tara
+Calories,temperate,601,59,Shane,F,-27640,1350,Reed,,,84,29.5,38.5,0,0,0,,,,Clash with Eial
+Calories,temperate,601,60,Ilnar,M,-5752,10416,Heron,,,96,31,63,0,0,0,,,,Background mortality
+Calories,temperate,601,61,Nasha,F,-6904,90840,Heron,,,88.5,54,48.5,0,0,0,76,,70,Background mortality
+Calories,temperate,601,62,Unkas,M,-20728,419,Heron,,,47.5,61,77.5,0,0,0,,,,Brown bear attack
+Calories,temperate,601,63,Raka,F,-40312,8660,Heron,,,49,53.5,54,0,0,0,,,,Clash with Eial
+Calories,temperate,601,64,Soan,M,-21880,3108,Heron,,,49.5,26,59,0,0,0,,,,Brown bear attack
+Calories,temperate,601,65,Tune,F,-24184,70176,Heron,,,52.5,16,60.5,0,0,2,76,,self,Background mortality
+Calories,temperate,601,66,Igai,M,-24184,1535,Heron,,,82.5,82,40,0,0,0,,,,Clash with Soan
+Calories,temperate,601,67,Saia,F,-35704,2612,Heron,,,60,55.5,46.5,0,0,0,,,,Hunger
+Calories,temperate,601,68,Meiron,M,-20728,2386,Heron,,,44,53,45,0,0,0,,,,Clash with Soan
+Calories,temperate,601,69,Bani,F,-31096,2656,Heron,,,19.5,54.5,66,0,0,0,,,,Hunger
+Calories,temperate,601,70,Yaram,M,-46072,52008,Heron,,,62,69.5,86.5,0,0,7,76,,self,Background mortality
+Calories,temperate,601,71,Mita,F,-19576,11918,Heron,,,54.5,18.5,32.5,0,0,0,,,,Brown bear attack
+Calories,temperate,601,72,Noran,M,1032,19721,Heron,69,68,25,44,34,0,0,0,,,,Brown bear attack
+Calories,temperate,601,73,Eigir,M,1176,19368,Cedar,23,18,33.5,41.5,63,0,0,0,,,,Background mortality
+Calories,temperate,601,74,Tae,F,1200,30200,Flint,7,6,33.5,39,76,0,0,0,,,,Hunger
+Calories,temperate,601,75,Ruva,F,1344,4944,Flint,11,4,45.5,44,53,0,0,0,,,,Background mortality
+Calories,temperate,601,76,Aisha,F,1440,41496,Pine,47,44,72.5,44,40,48,0,0,self,,70,Background mortality
+Calories,temperate,601,77,Lokas,M,1560,2208,Pine,41,38,23,52,73,0,0,0,,,,Background mortality
+Calories,temperate,601,78,Taka,F,1632,84168,Lake,35,32,57,59,48.5,0,0,0,,,35,Background mortality
+Calories,temperate,601,79,Vama,F,1704,2232,Lake,27,32,56,47,37,0,0,0,,,,Background mortality
+Calories,temperate,601,80,Luto,M,1848,1992,Heron,63,68,63,40,49.5,0,0,0,,,,Background mortality
+Calories,temperate,601,81,Maai,M,2520,7080,Cedar,17,16,8,34,56.5,0,0,0,,,,Background mortality
+Calories,temperate,601,82,Shaia,F,2808,37174,Lake,29,34,45.5,17,39,0,0,0,,,,Hunger
+Calories,temperate,601,83,Erron,M,2952,9720,Heron,71,64,31,29,26.5,0,0,0,,,,Background mortality
+Calories,temperate,601,84,Arni,F,3072,56402,Lake,31,34,47,28,62,0,0,1,,,self,Clash with Migir
+Calories,temperate,601,85,Oiam,M,3096,8112,Cedar,19,22,25.5,77.5,37.5,0,0,0,,,,Background mortality
+Calories,temperate,601,86,Ival,M,3216,49882,Cedar,15,14,53.5,58,84.5,0,1,0,,self,,Hunger
+Calories,temperate,601,87,Dara,F,3984,44496,Cedar,21,18,16.5,32,26.5,0,0,0,,,,Background mortality
+Calories,temperate,601,88,Kasa,F,4824,15676,Reed,57,52,60.5,55.5,78.5,0,0,0,,,,Hunger
+Calories,temperate,601,89,Kiur,M,5328,5664,Heron,65,70,58.5,43,80.5,0,0,0,,,,Background mortality
+Calories,temperate,601,90,Saden,M,5472,56858,Lake,33,34,40,33.5,32,0,0,0,,,,Hunger
+Calories,temperate,601,91,Meiam,M,6192,15657,Reed,51,52,55,86,74.5,0,0,0,,,,Hunger
+Calories,temperate,601,92,Baal,M,7416,30672,Cedar,17,18,21.5,41,29.5,0,0,0,,,,Background mortality
+Calories,temperate,601,93,Yarra,F,8424,15353,Reed,57,52,60.5,71,77.5,0,0,0,,,,Hunger
+Calories,temperate,601,94,Migir,M,8784,56460,Heron,71,70,80.5,38.5,50,0,0,0,76,,70,Clash with Saden
+Calories,temperate,601,95,Nour,M,8808,63665,Lake,33,30,30,56,46.5,0,0,0,,,123,Hunger
+Calories,temperate,601,96,Eiva,F,10056,10344,Heron,65,70,19,43,80.5,0,0,0,,,,Background mortality
+Calories,temperate,601,97,Tasha,F,10560,12264,Flint,9,10,67,69,67.5,0,0,0,,,,Background mortality
+Calories,temperate,601,98,Ruli,F,10608,11856,Flint,5,10,76.5,40,16.5,0,0,0,,,,Background mortality
+Calories,temperate,601,99,Aimar,M,12072,49921,Cedar,21,18,40.5,66,83.5,0,29,0,,self,,Hunger
+Calories,temperate,601,100,Loan,M,13032,47592,Lake,33,30,42,56,46.5,0,0,0,,,,Background mortality
+Calories,temperate,601,101,Tato,M,13080,16913,Reed,51,52,51,86,74.5,0,0,0,,,,Hunger
+Calories,temperate,601,102,Vaai,M,14160,28920,Flint,5,10,79.5,40,61.5,0,0,0,,,,Background mortality
+Calories,temperate,601,103,Luia,F,15120,104036,Heron,65,70,19,42.5,70,0,0,104,76,,self,Clash with Taka
+Calories,temperate,601,104,Mala,F,15576,49791,Cedar,23,18,42.5,75.5,50.5,0,91,0,,self,,Hunger
+Calories,temperate,601,105,Shani,F,15600,16056,Flint,1,10,30.5,54.5,50.5,0,0,0,,,,Background mortality
+Calories,temperate,601,106,Eram,M,15768,16656,Flint,9,10,29,69,46.5,0,0,0,,,,Background mortality
+Calories,temperate,601,107,Aral,M,16392,16944,Heron,61,70,96.5,62.5,58,0,0,0,,,,Background mortality
+Calories,temperate,601,108,Oiran,M,18984,30820,Flint,9,10,47.5,67,67.5,0,0,0,,,,Hunger
+Calories,temperate,601,109,Ivgir,M,19272,50659,Cedar,21,20,27.5,35.5,59,0,0,0,,99,,Hunger
+Calories,temperate,601,110,Daur,M,21312,30773,Flint,5,0,51,63.5,61,0,0,0,,,,Hunger
+Calories,temperate,601,111,Kava,F,22152,30710,Flint,1,10,49,25.5,54.5,0,0,0,,,,Hunger
+Calories,temperate,601,112,Kinan,M,23664,47400,Cedar,21,20,5,18,9.5,0,0,0,,104,,Background mortality
+Calories,temperate,601,113,Illi,F,25800,26304,Flint,5,10,61,38,16.5,0,0,0,,,,Background mortality
+Calories,temperate,601,114,Naka,F,26016,27288,Pine,76,36,68,26.5,24.5,0,0,0,,,,Background mortality
+Calories,temperate,601,115,Unan,M,27024,39851,Pine,37,36,60,30.5,69,0,0,0,,,,Hunger
+Calories,temperate,601,116,Rane,F,27168,35256,Cedar,21,12,36,43,96.5,0,0,0,,,,Background mortality
+Calories,temperate,601,117,Soai,M,27264,30816,Flint,74,10,48.5,30,52.5,0,0,0,,,,Background mortality
+Calories,temperate,601,118,Tuia,F,29376,29688,Cedar,87,12,52.5,39.5,71.5,0,0,0,,,,Background mortality
+Calories,temperate,601,119,Igla,F,29712,33423,Flint,1,0,6.5,59.5,65.5,0,0,0,,,,Hunger
+Calories,temperate,601,120,Taka,F,30432,116928,Heron,61,94,72.5,31,47.5,0,0,0,,,103,Background mortality
+Calories,temperate,601,121,Ruma,F,30576,30864,Lake,78,95,44,53,55,0,0,0,,,,Background mortality
+Calories,temperate,601,122,Aine,F,34488,135696,Lake,78,95,44,37,62,0,0,38,,,self,Background mortality
+Calories,temperate,601,123,Loai,M,34824,122928,Lake,82,100,62,33.5,56,0,0,125,,,self,Background mortality
+Calories,temperate,601,124,Tarek,M,36456,36672,Heron,76,94,83,31.5,37,0,0,0,,,,Background mortality
+Calories,temperate,601,125,Vala,F,36480,50949,Cedar,87,12,52.5,39.5,71.5,0,0,0,,,,Hunger
+Calories,temperate,601,126,Luni,F,40920,51190,Cedar,87,12,52.5,60.5,55,0,0,0,,,,Hunger
+Calories,temperate,601,127,Maam,M,41184,50946,Cedar,104,109,26,42.5,41.5,0,0,0,,,,Hunger
+Calories,temperate,601,128,Shaal,M,44304,83784,Lake,78,100,66.5,53,35.5,0,0,0,,,123,Background mortality
+Calories,temperate,601,129,Erra,F,46416,51159,Cedar,104,112,31,45,35,0,0,0,,,,Hunger
+Calories,temperate,6648,0,Aran,M,-5752,36059,Flint,,,47.5,51,56,0,0,0,,,,Hunger
+Calories,temperate,6648,1,Losa,F,-6904,27945,Flint,,,31,68.5,49,0,0,0,,,,Clash with Aran
+Calories,temperate,6648,2,Tar,M,-32248,1264,Flint,,,96,55.5,15,0,0,0,,,,Hunger
+Calories,temperate,6648,3,Veya,F,-43768,2666,Flint,,,48,67,11.5,0,0,0,,,,Hunger
+Calories,temperate,6648,4,Lunan,M,-24184,1287,Flint,,,46.5,85.5,68,0,0,0,,,,Clash with Erma
+Calories,temperate,6648,5,Mali,F,-28792,1552,Flint,,,69,10,22.5,0,0,0,,,,Hunger
+Calories,temperate,6648,6,Shamar,M,-24184,2797,Flint,,,19,56,23.5,0,0,0,,,,Hunger
+Calories,temperate,6648,7,Erma,F,-29944,2405,Flint,,,71.5,49,62,0,0,0,,,,Hunger
+Calories,temperate,6648,8,Arto,M,-23032,1518,Flint,,,71,68.5,54,0,0,0,,,,Hunger
+Calories,temperate,6648,9,Oya,F,-47224,24805,Flint,,,3.5,20.5,88.5,0,0,0,,,,Clash with Aran
+Calories,temperate,6648,10,Irek,M,-41464,1512,Flint,,,78.5,68.5,66.5,0,0,0,self,,,Hunger
+Calories,temperate,6648,11,Dala,F,-20728,25905,Flint,,,58,53.5,14.5,0,0,0,,,,Clash with Aran
+Calories,temperate,6648,12,Kaden,M,-5752,13087,Cedar,,,77,53.5,19,0,0,0,,,,Hunger
+Calories,temperate,6648,13,Kina,F,-6904,13185,Cedar,,,2,21.5,7.5,0,0,0,,,,Hunger
+Calories,temperate,6648,14,Ilan,M,-47224,13023,Cedar,,,54.5,36,66.5,0,0,0,,15,,Hunger
+Calories,temperate,6648,15,Nara,F,-24184,10612,Cedar,,,39,78,76,0,34,0,,self,,Hunger
+Calories,temperate,6648,16,Ungir,M,-28792,10734,Cedar,,,31,50,72,0,0,0,,,,Hunger
+Calories,temperate,6648,17,Rae,F,-42616,6768,Cedar,,,22,72,41.5,0,30,0,,self,,Background mortality
+Calories,temperate,6648,18,Sonar,M,-29944,13200,Cedar,,,69,14,79.5,0,0,0,,,,Hunger
+Calories,temperate,6648,19,Tara,F,-29944,11135,Cedar,,,49.5,63.5,51.5,0,0,0,,17,,Fever
+Calories,temperate,6648,20,Igas,M,-43768,3804,Cedar,,,48,48,36.5,0,0,0,,,,Hunger
+Calories,temperate,6648,21,Saka,F,-24184,6028,Cedar,,,79,61,73,0,0,0,,,,Hunger
+Calories,temperate,6648,22,Mein,M,-47224,3844,Cedar,,,53,47.5,45,0,0,0,,17,,Clash with Sonar
+Calories,temperate,6648,23,Bane,F,-24184,5936,Cedar,,,60,74.5,35,0,0,0,,,,Clash with Ilan
+Calories,temperate,6648,24,Yari,M,-5752,10539,Lake,,,47,57.5,95,0,0,0,,,self,Hunger
+Calories,temperate,6648,25,Mira,F,-6904,15147,Lake,,,96,74,55,0,0,0,,,,Clash with Daam
+Calories,temperate,6648,26,Noron,M,-25336,4882,Lake,,,40.5,69,55.5,0,0,0,,,,Clash with Ruta
+Calories,temperate,6648,27,Eini,F,-33400,7479,Lake,,,80,44,64.5,0,0,0,,,self,Hunger
+Calories,temperate,6648,28,Tam,M,-33400,10350,Lake,,,25.5,62.5,30.5,0,0,0,,,,Hunger
+Calories,temperate,6648,29,Ruta,F,-34552,11775,Lake,,,59.5,70,75,0,0,0,,,self,Gray wolf attack
+Calories,temperate,6648,30,Erai,M,-24184,10800,Lake,,,78,71,42.5,0,0,0,,,,Hunger
+Calories,temperate,6648,31,Aria,F,-24184,15258,Lake,,,78.5,43,43,0,0,0,,,,Hunger
+Calories,temperate,6648,32,Oiron,M,-20728,7301,Lake,,,57,53,60,0,0,0,,,self,Clash with Ruta
+Calories,temperate,6648,33,Ivni,F,-28792,4973,Lake,,,52,34,84.5,0,0,0,,,self,Clash with Oiron
+Calories,temperate,6648,34,Daam,M,-28792,39744,Lake,,,50,35.5,35,0,0,0,,,35,Background mortality
+Calories,temperate,6648,35,Kata,F,-40312,37018,Lake,,,23,61.5,83.5,0,0,14,,,self,Hunger
+Calories,temperate,6648,36,Kiran,M,-5752,17596,Pine,,,47.5,67,65,0,0,0,40,,,Hunger
+Calories,temperate,6648,37,Ilsa,F,-6904,17571,Pine,,,51,48,55.5,0,0,0,40,,,Hunger
+Calories,temperate,6648,38,Naur,M,-28792,1401,Pine,,,30.5,44,34,0,0,0,,,,Clash with Ranan
+Calories,temperate,6648,39,Unva,F,-47224,51312,Pine,,,37.5,62.5,17,0,0,0,40,,,Background mortality
+Calories,temperate,6648,40,Ranan,M,-28792,17586,Pine,,,74.5,56,59.5,102,0,0,self,,,Hunger
+Calories,temperate,6648,41,Soli,F,-20728,75552,Pine,,,42.5,21.5,49.5,0,0,0,85,,35,Background mortality
+Calories,temperate,6648,42,Tumar,M,-46072,1516,Pine,,,44,49,55,0,0,0,,,,Clash with Meiya
+Calories,temperate,6648,43,Igma,F,-18424,1357,Pine,,,29.5,55,79,0,0,0,,,,Clash with Naur
+Calories,temperate,6648,44,Sato,M,-41464,1358,Pine,,,80.5,67,62.5,0,0,0,,,,Hunger
+Calories,temperate,6648,45,Meiya,F,-28792,6201,Pine,,,12,7,54.5,0,0,0,,,,Clash with Ranan
+Calories,temperate,6648,46,Barek,M,-35704,1430,Pine,,,54.5,15,41.5,0,0,0,,,,Clash with Meiya
+Calories,temperate,6648,47,Yarla,F,-20728,24648,Pine,,,85,85.5,47.5,28,0,0,self,,,Background mortality
+Calories,temperate,6648,48,Miden,M,-5752,288,Reed,,,46,47,48.5,0,0,0,,,,Background mortality
+Calories,temperate,6648,49,Nona,F,-6904,31440,Reed,,,48,70,95.5,0,50,0,,52,,Hunger
+Calories,temperate,6648,50,Eial,M,-31096,4976,Reed,,,65.5,34,49.5,0,0,0,,,,Clash with Lonar
+Calories,temperate,6648,51,Tara,F,-31096,1772,Reed,,,82,45.5,21,0,0,0,,,,Clash with Lonar
+Calories,temperate,6648,52,Rugir,M,-36856,31535,Reed,,,76.5,60,61,0,57,0,,self,,Hunger
+Calories,temperate,6648,53,Aie,F,-47224,11976,Reed,,,61.5,82,8.5,0,6,0,,52,,Gray wolf attack
+Calories,temperate,6648,54,Lonar,M,-34552,11779,Reed,,,44,50,42.5,0,0,0,,56,,Clash with Luka
+Calories,temperate,6648,55,Tasha,F,-43768,2335,Reed,,,24.5,51.5,49,0,0,0,,,,Clash with Vakas
+Calories,temperate,6648,56,Vakas,M,-20728,17928,Reed,,,57,78,49,0,74,0,,self,,Background mortality
+Calories,temperate,6648,57,Luka,F,-33400,20018,Reed,,,86,36,43,0,0,0,,53,,Clash with Eigir
+Calories,temperate,6648,58,Maan,M,-23032,2654,Reed,,,60,61.5,63.5,0,0,0,,,,Clash with Vakas
+Calories,temperate,6648,59,Shane,F,-34552,2469,Reed,,,47.5,41,36.5,0,0,0,,,,Hunger
+Calories,temperate,6648,60,Ilnar,M,-5752,94848,Heron,,,80.5,89,69,138,0,76,96,,self,Background mortality
+Calories,temperate,6648,61,Nasha,F,-6904,15336,Heron,,,79.5,28.5,64,0,0,0,,,self,Background mortality
+Calories,temperate,6648,62,Unkas,M,-20728,1957,Heron,,,47.5,37,74,0,0,0,,,,Gray wolf attack
+Calories,temperate,6648,63,Raka,F,-21880,1481,Heron,,,81,39.5,70.5,0,0,0,,,,Hunger
+Calories,temperate,6648,64,Soan,M,-36856,2662,Heron,,,88,73.5,58,0,0,0,,,,Clash with Mita
+Calories,temperate,6648,65,Tune,F,-26488,2491,Heron,,,14.5,57.5,48.5,0,0,0,,,,Clash with Soan
+Calories,temperate,6648,66,Igai,M,-43768,2462,Heron,,,32,52.5,54.5,0,0,0,,,,Hunger
+Calories,temperate,6648,67,Saia,F,-25336,1302,Heron,,,92.5,43.5,60.5,0,0,3,,,self,Gray wolf attack
+Calories,temperate,6648,68,Meiron,M,-26488,2526,Heron,,,84.5,51,73.5,0,0,0,,,self,Hunger
+Calories,temperate,6648,69,Bani,F,-44920,2488,Heron,,,18.5,39.5,77.5,0,0,0,,,,Hunger
+Calories,temperate,6648,70,Yaram,M,-36856,2510,Heron,,,27,46,39,0,0,0,,,,Hunger
+Calories,temperate,6648,71,Mita,F,-36856,40488,Heron,,,46,74.5,50,0,0,0,,,60,Background mortality
+Calories,temperate,6648,72,Nora,F,1248,11793,Lake,33,26,31.5,38,67,0,0,0,,,,Gray wolf attack
+Calories,temperate,6648,73,Eigir,M,1248,31340,Reed,55,56,47,79,60.5,0,40,0,,56,,Hunger
+Calories,temperate,6648,74,Tae,F,1272,13536,Cedar,21,14,74.5,42.5,62.5,0,0,0,,,,Hunger
+Calories,temperate,6648,75,Ruva,F,1416,6480,Lake,31,30,78.5,76.5,66,0,0,0,,,,Background mortality
+Calories,temperate,6648,76,Aisha,F,1536,11829,Lake,29,30,53,66,44,0,0,0,,,,Gray wolf attack
+Calories,temperate,6648,77,Lokas,M,1608,13506,Cedar,19,16,20.5,60,67,0,0,0,,,,Hunger
+Calories,temperate,6648,78,Taka,F,1608,55485,Lake,27,26,59.5,35,70.5,0,0,1,,,35,Hunger
+Calories,temperate,6648,79,Vama,F,1680,31296,Reed,57,54,56.5,36,23,0,0,0,,49,,Hunger
+Calories,temperate,6648,80,Lune,F,1728,13366,Cedar,15,14,33,65.5,78.5,0,0,0,,,,Hunger
+Calories,temperate,6648,81,Maai,M,1848,11976,Pine,41,40,50,16,62,0,0,0,,,,Background mortality
+Calories,temperate,6648,82,Shaia,F,1992,3504,Cedar,23,18,77,30,59,0,0,0,,,,Background mortality
+Calories,temperate,6648,83,Erla,F,2520,55370,Lake,35,26,15.5,53,82,0,0,2,,,self,Hunger
+Calories,temperate,6648,84,Arden,M,3168,13306,Cedar,17,20,35.5,77.5,31.5,0,0,0,,,,Hunger
+Calories,temperate,6648,85,Oiam,M,3984,99120,Pine,47,40,97.5,45,58,391,0,0,self,,60,Background mortality
+Calories,temperate,6648,86,Ival,M,4944,6240,Cedar,21,14,77.5,54.5,75.5,0,0,0,,,,Background mortality
+Calories,temperate,6648,87,Daran,M,5448,7080,Birch,29,32,47.5,43.5,69,0,0,0,,,,Background mortality
+Calories,temperate,6648,88,Kasa,F,5472,22200,Lake,27,34,58.5,25,50.5,0,0,0,,,,Background mortality
+Calories,temperate,6648,89,Kie,F,6240,13335,Cedar,15,14,60.5,65.5,80,0,0,0,,,,Hunger
+Calories,temperate,6648,90,Saden,M,7320,13242,Cedar,19,16,60,53.5,56.5,0,0,0,,,,Hunger
+Calories,temperate,6648,91,Meiam,M,7344,18336,Pine,41,40,50,16,27.5,0,0,0,,,,Background mortality
+Calories,temperate,6648,92,Bata,F,9504,10248,Reed,57,54,56.5,78,62.5,0,0,0,,,,Background mortality
+Calories,temperate,6648,93,Yarran,M,10824,11328,Cedar,19,16,60,53.5,84,0,0,0,,,,Background mortality
+Calories,temperate,6648,94,Misa,F,11136,102360,Pine,41,40,44.5,16,62,0,0,12,96,,self,Background mortality
+Calories,temperate,6648,95,Nour,M,11784,82128,Pine,47,40,84.5,45,92.5,266,0,0,85,,94,Background mortality
+Calories,temperate,6648,96,Eiva,F,15312,112872,Pine,47,40,84.5,45,58,356,0,13,self,,60,Background mortality
+Calories,temperate,6648,97,Tanan,M,15408,21600,Pine,41,40,44.5,16,47,0,0,0,,,,Background mortality
+Calories,temperate,6648,98,Ruli,F,15648,55192,Pine,37,40,49.5,92.5,87.5,0,0,0,85,,,Clash with Taka
+Calories,temperate,6648,99,Aika,F,19656,31784,Reed,49,52,60.5,79.5,83,0,0,0,,,,Hunger
+Calories,temperate,6648,100,Loma,F,23784,36218,Flint,1,0,57,30,96,0,0,0,,,,Hunger
+Calories,temperate,6648,101,Tato,M,23784,26232,Reed,79,73,52,39.5,63.5,0,0,0,,,,Background mortality
+Calories,temperate,6648,102,Vaya,F,24576,31863,Reed,49,52,64,50.5,83,0,0,0,,,,Hunger
+Calories,temperate,6648,103,Lurek,M,24648,55327,Lake,83,34,26,59,60.5,0,0,2,,,self,Hunger
+Calories,temperate,6648,104,Mala,F,25704,27840,Lake,78,34,56,54,49,0,0,0,,,,Background mortality
+Calories,temperate,6648,105,Shani,F,27048,31798,Reed,79,73,35,67.5,35,0,0,0,,,,Hunger
+Calories,temperate,6648,106,Eram,M,30984,34758,Reed,79,73,68.5,67.5,48.5,0,0,0,,,,Hunger
+Calories,temperate,6648,107,Aral,M,31128,55385,Lake,83,34,34.5,38,56.5,0,0,0,,,83,Hunger
+Calories,temperate,6648,108,Oiran,M,31392,35224,Reed,49,73,47.5,58.5,63.5,0,0,0,,,,Hunger
+Calories,temperate,6648,109,Ivsa,F,46272,55803,Lake,78,103,32,25,82,0,0,0,,,,Hunger
+Wildlands,temperate,6648,0,Aran,M,-43792,653352,Flint,,,47.5,51,56,0,0,117,8,56,26,Background mortality
+Wildlands,temperate,6648,1,Losa,F,-52552,105076,Flint,,,31,68.5,49,0,0,0,29,56,32,Hunger
+Wildlands,temperate,6648,2,Tar,M,-245272,104980,Flint,,,96,55.5,15,47,4,0,40,8,32,Hunger
+Wildlands,temperate,6648,3,Veya,F,-332872,157660,Flint,,,48,67,11.5,0,6,0,7,64,29,Hunger
+Wildlands,temperate,6648,4,Lunan,M,-183952,148505,Flint,,,46.5,85.5,68,0,143,0,40,52,9,Hunger
+Wildlands,temperate,6648,5,Mali,F,-218992,96086,Flint,,,69,10,22.5,0,0,0,,52,29,Hunger
+Wildlands,temperate,6648,6,Shamar,M,-183952,439296,Flint,,,19,56,23.5,0,130,0,56,64,33,Background mortality
+Wildlands,temperate,6648,7,Erma,F,-227752,105041,Flint,,,71.5,49,62,162,0,0,self,64,26,Hunger
+Wildlands,temperate,6648,8,Arto,M,-175192,402869,Flint,,,71,68.5,54,182,218,0,self,64,32,Hunger
+Wildlands,temperate,6648,9,Oya,F,-359152,281256,Flint,,,3.5,20.5,88.5,0,0,34,40,56,26,Background mortality
+Wildlands,temperate,6648,10,Irek,M,-315352,157668,Flint,,,78.5,68.5,66.5,143,0,0,29,64,35,Hunger
+Wildlands,temperate,6648,11,Dala,F,-157672,87555,Flint,,,58,53.5,14.5,0,0,0,,71,64,Hunger
+Wildlands,temperate,6648,12,Kaden,M,-43792,253957,Cedar,,,77,53.5,19,75,0,0,18,15,67,Hunger
+Wildlands,temperate,6648,13,Kina,F,-52552,402989,Cedar,,,2,21.5,7.5,0,0,0,63,15,67,Hunger
+Wildlands,temperate,6648,14,Ilan,M,-359152,4508,Cedar,,,54.5,36,66.5,0,0,0,,,,Gray wolf attack
+Wildlands,temperate,6648,15,Nara,F,-183952,139673,Cedar,,,39,78,76,0,765,0,60,self,,Injury or exposure
+Wildlands,temperate,6648,16,Ungir,M,-218992,387336,Cedar,,,31,50,72,0,0,28,21,15,64,Background mortality
+Wildlands,temperate,6648,17,Rae,F,-324112,87593,Cedar,,,22,72,41.5,0,136,0,,self,64,Hunger
+Wildlands,temperate,6648,18,Sonar,M,-227752,148757,Cedar,,,69,14,79.5,106,0,1,61,21,67,Hunger
+Wildlands,temperate,6648,19,Tara,F,-227752,87571,Cedar,,,49.5,63.5,51.5,0,44,0,,self,64,Hunger
+Wildlands,temperate,6648,20,Igas,M,-332872,87573,Cedar,,,48,48,36.5,0,0,0,60,21,,Hunger
+Wildlands,temperate,6648,21,Saka,F,-183952,166276,Cedar,,,79,61,73,46,70,0,self,self,64,Hunger
+Wildlands,temperate,6648,22,Mein,M,-359152,157561,Cedar,,,53,47.5,45,0,0,0,61,17,67,Hunger
+Wildlands,temperate,6648,23,Bane,F,-183952,87445,Cedar,,,60,74.5,35,0,0,0,18,17,,Hunger
+Wildlands,temperate,6648,24,Yari,M,-43792,96099,Lake,,,47,57.5,95,0,0,38,52,52,self,Hunger
+Wildlands,temperate,6648,25,Mira,F,-52552,96075,Lake,,,96,74,55,0,0,6,,,35,Hunger
+Wildlands,temperate,6648,26,Noron,M,-192712,406584,Lake,,,40.5,69,55.5,0,447,81,29,58,29,Background mortality
+Wildlands,temperate,6648,27,Eini,F,-254032,96172,Lake,,,80,44,64.5,0,0,8,,,self,Hunger
+Wildlands,temperate,6648,28,Tam,M,-254032,35014,Lake,,,25.5,62.5,30.5,0,0,0,,,29,Thirst
+Wildlands,temperate,6648,29,Ruta,F,-262792,460368,Lake,,,59.5,70,75,126,227,155,self,56,self,Background mortality
+Wildlands,temperate,6648,30,Erai,M,-183952,12941,Lake,,,78,71,42.5,0,0,0,,,29,Gray wolf attack
+Wildlands,temperate,6648,31,Aria,F,-183952,104862,Lake,,,78.5,43,43,167,0,0,self,56,29,Hunger
+Wildlands,temperate,6648,32,Oiron,M,-157672,104994,Lake,,,57,53,60,52,0,5,self,58,self,Hunger
+Wildlands,temperate,6648,33,Ivni,F,-218992,96114,Lake,,,52,34,84.5,0,0,68,52,58,self,Hunger
+Wildlands,temperate,6648,34,Daam,M,-218992,227734,Lake,,,50,35.5,35,0,0,0,31,43,29,Hunger
+Wildlands,temperate,6648,35,Kata,F,-306592,96146,Lake,,,23,61.5,83.5,0,0,44,,,self,Hunger
+Wildlands,temperate,6648,36,Kiran,M,-43792,84192,Pine,,,47.5,67,65,0,14,0,8,4,,Background mortality
+Wildlands,temperate,6648,37,Ilsa,F,-52552,105005,Pine,,,51,48,55.5,0,0,0,47,21,26,Hunger
+Wildlands,temperate,6648,38,Naur,M,-218992,157624,Pine,,,30.5,44,34,0,0,0,44,21,35,Hunger
+Wildlands,temperate,6648,39,Unva,F,-359152,157472,Pine,,,37.5,62.5,17,0,23,0,44,4,,Hunger
+Wildlands,temperate,6648,40,Ranan,M,-218992,166324,Pine,,,74.5,56,59.5,139,124,15,self,21,self,Hunger
+Wildlands,temperate,6648,41,Soli,F,-157672,157718,Pine,,,42.5,21.5,49.5,0,0,0,40,21,,Hunger
+Wildlands,temperate,6648,42,Tumar,M,-350392,380256,Pine,,,44,49,55,0,0,73,40,60,67,Background mortality
+Wildlands,temperate,6648,43,Igma,F,-140152,556680,Pine,,,29.5,55,79,0,114,63,40,21,42,Background mortality
+Wildlands,temperate,6648,44,Sato,M,-315352,11322,Pine,,,80.5,67,62.5,22,0,0,self,,,Brown bear attack
+Wildlands,temperate,6648,45,Meiya,F,-218992,96045,Pine,,,12,7,54.5,0,0,0,44,,35,Hunger
+Wildlands,temperate,6648,46,Barek,M,-271552,402740,Pine,,,54.5,15,41.5,0,0,0,47,15,40,Hunger
+Wildlands,temperate,6648,47,Yarla,F,-157672,166374,Pine,,,85,85.5,47.5,20,49,0,44,21,40,Hunger
+Wildlands,temperate,6648,48,Miden,M,-43792,403063,Reed,,,46,47,48.5,0,0,0,8,8,9,Hunger
+Wildlands,temperate,6648,49,Nona,F,-52552,254016,Reed,,,48,70,95.5,0,172,2,8,self,26,Hunger
+Wildlands,temperate,6648,50,Eial,M,-236512,105057,Reed,,,65.5,34,49.5,81,0,0,56,52,29,Hunger
+Wildlands,temperate,6648,51,Tara,F,-236512,200400,Reed,,,82,45.5,21,6,0,0,47,52,64,Background mortality
+Wildlands,temperate,6648,52,Rugir,M,-280312,96041,Reed,,,76.5,60,61,30,54,4,7,self,self,Hunger
+Wildlands,temperate,6648,53,Aie,F,-359152,11748,Reed,,,61.5,82,8.5,0,25,0,,self,,Gray wolf attack
+Wildlands,temperate,6648,54,Lonar,M,-262792,349416,Reed,,,44,50,42.5,0,0,0,40,52,40,Background mortality
+Wildlands,temperate,6648,55,Tasha,F,-332872,105185,Reed,,,24.5,51.5,49,0,0,0,8,52,,Hunger
+Wildlands,temperate,6648,56,Vakas,M,-157672,148803,Reed,,,57,78,49,155,64,0,self,53,29,Injury or exposure
+Wildlands,temperate,6648,57,Luka,F,-254032,1704,Reed,,,86,36,43,0,0,0,,53,,Gray wolf attack
+Wildlands,temperate,6648,58,Maan,M,-175192,166349,Reed,,,60,61.5,63.5,82,44,5,7,53,29,Hunger
+Wildlands,temperate,6648,59,Shane,F,-262792,105096,Reed,,,47.5,41,36.5,0,0,0,47,53,64,Hunger
+Wildlands,temperate,6648,60,Ilnar,M,-43792,462600,Heron,,,80.5,89,69,231,244,71,self,65,67,Background mortality
+Wildlands,temperate,6648,61,Nasha,F,-52552,644712,Heron,,,79.5,28.5,64,527,0,142,self,65,self,Background mortality
+Wildlands,temperate,6648,62,Unkas,M,-157672,351720,Heron,,,47.5,37,74,0,0,8,8,53,64,Background mortality
+Wildlands,temperate,6648,63,Raka,F,-166432,395904,Heron,,,81,39.5,70.5,194,0,65,40,17,self,Background mortality
+Wildlands,temperate,6648,64,Soan,M,-280312,105014,Heron,,,88,73.5,58,15,90,6,47,self,self,Hunger
+Wildlands,temperate,6648,65,Tune,F,-201472,148752,Heron,,,14.5,57.5,48.5,0,19,0,61,self,,Hunger
+Wildlands,temperate,6648,66,Igai,M,-332872,220412,Heron,,,32,52.5,54.5,0,0,0,29,65,29,Injury or exposure
+Wildlands,temperate,6648,67,Saia,F,-192712,148854,Heron,,,92.5,43.5,60.5,3,0,14,60,65,self,Hunger
+Wildlands,temperate,6648,68,Meiron,M,-201472,148796,Heron,,,84.5,51,73.5,6,0,0,40,53,64,Hunger
+Wildlands,temperate,6648,69,Bani,F,-341632,157683,Heron,,,18.5,39.5,77.5,0,0,0,56,71,29,Hunger
+Wildlands,temperate,6648,70,Yaram,M,-280312,11688,Heron,,,27,46,39,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,71,Mita,F,-280312,87481,Heron,,,46,74.5,50,0,76,0,,self,64,Hunger
+Wildlands,temperate,6648,72,Nora,F,6810,575112,Pine,47,46,87.5,53,79.5,110,0,88,47,47,0,Background mortality
+Wildlands,temperate,6648,73,Eisa,F,7314,87779,Cedar,23,18,56,53.5,59,0,0,0,,,,Hunger
+Wildlands,temperate,6648,74,Taur,M,8058,13752,Cedar,17,20,52.5,31.5,31.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,75,Ruva,F,8082,39192,Lake,27,34,53.5,16.5,50.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,76,Aisha,F,8514,166160,Pine,41,40,67,19.5,47,0,0,0,8,39,,Hunger
+Wildlands,temperate,6648,77,Loli,F,9450,14760,Heron,63,66,75.5,36,60,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,78,Tamar,M,9714,166524,Flint,7,4,62.5,69.5,57,36,1,0,self,58,58,Hunger
+Wildlands,temperate,6648,79,Vama,F,10122,148774,Cedar,15,20,48,35.5,47,0,0,0,60,40,67,Hunger
+Wildlands,temperate,6648,80,Luto,M,10410,149244,Heron,65,68,43,33.5,51,0,0,0,18,65,40,Injury or exposure
+Wildlands,temperate,6648,81,Maai,M,10482,76008,Reed,51,50,78.5,35,25.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,82,Shaia,F,10530,87749,Cedar,19,16,55,60,56.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,83,Erron,M,10674,87665,Reed,59,62,51.5,40.5,72.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,84,Arni,F,10842,33072,Flint,3,6,33,85,26.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,85,Oiam,M,13170,87697,Reed,71,52,37.5,62.5,35,0,0,0,,,,Hunger
+Wildlands,temperate,6648,86,Ivta,F,14898,96292,Lake,33,28,51,45.5,54.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,87,Dara,F,14922,15096,Birch,69,56,29.5,47,35,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,88,Kasa,F,17130,17568,Lake,29,30,58,66,54.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,89,Kiur,M,21330,254004,Pine,21,46,76.5,46,77,0,0,0,47,21,40,Hunger
+Wildlands,temperate,6648,90,Saden,M,21834,47376,Heron,55,66,13.5,69,51,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,91,Meiam,M,22818,57888,Lake,5,28,69,55,37.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,92,Bata,F,26034,96330,Lake,45,26,31.5,39,56,0,0,0,,,,Hunger
+Wildlands,temperate,6648,93,Yarran,M,28890,87559,Reed,11,2,95,49,20,0,0,0,,,,Hunger
+Wildlands,temperate,6648,94,Migir,M,32490,87644,Cedar,17,20,17.5,31.5,66,0,0,0,,,,Hunger
+Wildlands,temperate,6648,95,Noe,F,32802,87616,Moss,23,18,52,30,59,0,0,0,,,,Hunger
+Wildlands,temperate,6648,96,Eiva,F,33498,55368,Pine,47,38,55,59.5,59,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,97,Tasha,F,33570,33840,Alder,41,16,31.5,46.5,62,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,98,Ruli,F,39234,105253,Flint,7,54,73,71.5,77,0,0,0,,,,Hunger
+Wildlands,temperate,6648,99,Aimar,M,39498,87581,Reed,71,52,51,67.5,76,0,0,0,,,,Hunger
+Wildlands,temperate,6648,100,Loma,F,39930,75384,Cedar,63,18,84,13.5,69.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,101,Tane,F,41394,96312,Lake,35,10,60.5,35,73,0,0,0,,,,Hunger
+Wildlands,temperate,6648,102,Vaya,F,41850,654552,Flint,29,56,41.5,70,72.5,0,56,257,60,58,29,Background mortality
+Wildlands,temperate,6648,103,Luia,F,44058,57480,Reed,59,64,59,51.5,53,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,104,Maron,M,44826,149077,Cedar,67,46,58.5,6,47,0,0,0,,,,Hunger
+Wildlands,temperate,6648,105,Shani,F,46698,148710,Cedar,15,18,47.5,48,86,0,0,0,,,,Hunger
+Wildlands,temperate,6648,106,Erna,F,48042,60024,Reed,51,62,69.5,56,39,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,107,Arta,F,48858,96147,Lake,5,6,31.5,20,21.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,108,Oira,F,49218,692568,Birch,43,2,78,71,43.5,109,26,0,12,43,42,Background mortality
+Wildlands,temperate,6648,109,Ivsa,F,51090,62712,Flint,31,32,73,81,22.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,110,Daur,M,54522,156198,Heron,65,20,23,79.5,74,0,0,0,,,,Hunger
+Wildlands,temperate,6648,111,Kava,F,55770,166152,Pine,21,54,62,44.5,34,0,0,0,78,47,,Background mortality
+Wildlands,temperate,6648,112,Kisha,F,63570,96329,Lake,33,26,61,33,73,0,0,0,,,,Hunger
+Wildlands,temperate,6648,113,Illi,F,64986,96296,Lake,45,26,21,37,70.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,114,Namar,M,65442,78648,Moss,23,64,59,72.5,56,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,115,Unan,M,65586,96261,Lake,27,6,39,56,29.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,116,Rato,M,65634,92303,Moss,19,64,81.5,67.5,57.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,117,Soya,F,68610,78312,Otter,11,62,79.5,33,43,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,118,Turek,M,69378,95919,Otter,71,68,42.5,48,73.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,119,Igron,M,70362,166214,Alder,41,4,30.5,52,64.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,120,Tamar,M,71202,80160,Cedar,67,18,75,47.5,79,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,121,Ruma,F,80154,166787,Pine,47,54,56,51.5,49.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,122,Aine,F,80226,806160,Flint,31,52,68,68.5,74.5,229,136,65,60,60,16,Background mortality
+Wildlands,temperate,6648,123,Loai,M,83706,639533,Flint,7,56,47.5,68,28,0,29,0,60,60,60,Injury or exposure
+Wildlands,temperate,6648,124,Taia,F,84690,148908,Cedar,15,46,40,44,80,0,0,0,,,,Hunger
+Wildlands,temperate,6648,125,Varon,M,86730,156218,Heron,65,18,39,37,49.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,126,Luni,F,88242,96960,Birch,43,34,57,48.5,69,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,127,Mana,F,89034,512400,Ash,29,52,61.5,68,73,80,123,45,12,6,0,Background mortality
+Wildlands,temperate,6648,128,Shaal,M,89922,116552,Lake,45,38,20.5,21.5,32.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,129,Erra,F,91626,166768,Pine,51,64,84,87.5,37.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,130,Argir,M,106386,605697,Heron,63,46,49.5,18.5,48,0,0,0,61,26,42,Hunger
+Wildlands,temperate,6648,131,Oie,F,110250,148933,Cedar,67,22,82,29.5,60.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,132,Ivva,F,110562,166759,Pine,47,4,89,84,95,0,0,0,,,,Hunger
+Wildlands,temperate,6648,133,Danan,M,111594,156221,Heron,65,18,39,42,78.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,134,Kali,F,111738,112416,Birch,49,68,52,89.5,80.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,135,Kimar,M,113706,498475,Birch,43,16,18,41,92,0,0,22,60,60,29,Hunger
+Wildlands,temperate,6648,136,Ilan,M,118242,166595,Pine,21,6,46,55.5,43.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,137,Nato,M,121002,131592,Heron,61,18,77,29.5,65,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,138,Unya,F,130842,876552,Heron,63,18,66,13.5,80,131,0,112,61,43,63,Background mortality
+Wildlands,temperate,6648,139,Rarek,M,133362,332867,Raven,13,46,40,15.5,8.5,0,0,0,63,26,63,Hunger
+Wildlands,temperate,6648,140,Sola,F,135426,166564,Pine,47,38,60.5,69,59,0,0,0,,,,Hunger
+Wildlands,temperate,6648,141,Tuden,M,139986,166591,Heron,65,18,40.5,29.5,78.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,142,Igam,M,145482,367419,Birch,43,34,22.5,42,61,0,0,14,60,60,60,Injury or exposure
+Wildlands,temperate,6648,143,Sata,F,145626,381768,Reed,49,48,53.5,51.5,58.5,0,0,19,8,8,42,Background mortality
+Wildlands,temperate,6648,144,Meiran,M,148818,154392,Alder,41,38,35.5,34,28.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,145,Bagir,M,161706,166933,Pine,21,40,64,69.5,55.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,146,Yare,F,172530,811848,Raven,63,8,89,79.5,63.5,90,285,46,122,self,127,Background mortality
+Wildlands,temperate,6648,147,Miva,F,174330,187680,Raven,13,12,41,17.5,18,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,148,Nonan,M,176850,191640,Reed,49,48,40.5,75.5,59,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,149,Eili,F,183042,939888,Raven,61,8,70,69,62,140,229,78,150,self,150,Background mortality
+Wildlands,temperate,6648,150,Maran,M,184218,909480,Reed,72,34,61,61,67,153,130,95,8,8,self,Background mortality
+Wildlands,temperate,6648,151,Shagir,M,207714,210000,Reed,49,26,44,79,83,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,152,Ere,F,211242,785856,Reed,72,62,54,21,70.5,0,0,68,61,122,150,Background mortality
+Wildlands,temperate,6648,153,Arva,F,213906,907248,Ash,102,6,24.5,49.5,45,0,0,0,60,60,135,Background mortality
+Wildlands,temperate,6648,154,Oinan,M,213930,215712,Willow,108,89,87,34,46,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,155,Ivkas,M,237258,237264,Reed,13,16,18.5,24,28.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,156,Daka,F,238506,256848,Reed,108,89,67.5,34,65.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,157,Kama,F,247362,257880,Reed,122,6,47.5,77,35.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,158,Kine,F,248130,274794,Reed,49,62,31,68.5,84.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,159,Ilya,F,248874,539400,Stone,72,8,68,25,57,3,0,2,61,122,61,Background mortality
+Wildlands,temperate,6648,160,Naia,F,253698,254544,Reed,127,16,34.5,45,53.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,161,Unron,M,263778,876222,Reed,108,6,59.5,69.5,35,60,0,0,146,123,102,Injury or exposure
+Wildlands,temperate,6648,162,Raden,M,265122,458088,Reed,13,6,9.5,25,7,0,0,0,146,146,102,Background mortality
+Wildlands,temperate,6648,163,Sona,F,277650,277920,Ash,102,8,54.5,83.5,59,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,164,Tuta,F,280554,905616,Birch,122,26,60,73,70,43,0,88,29,43,135,Background mortality
+Wildlands,temperate,6648,165,Igra,F,282522,305976,Reed,127,135,63,64,73.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,166,Sagir,M,288306,876081,Reed,108,123,54.5,85,36,0,52,0,146,146,135,Hunger
+Wildlands,temperate,6648,167,Meie,F,292722,589262,Stone,61,8,82,69,48,0,220,0,150,150,150,Hunger
+Wildlands,temperate,6648,168,Banar,M,303402,446492,Stone,72,8,90.5,67,76.5,0,61,0,150,167,0,Injury or exposure
+Wildlands,temperate,6648,169,Yarnan,M,306138,963576,Stone,138,48,53.5,23,77,0,0,79,159,43,43,Background mortality
+Wildlands,temperate,6648,170,Mili,F,308394,621938,Reed,102,62,57,51,64.5,2,0,34,146,146,135,Hunger
+Wildlands,temperate,6648,171,Nomar,M,327930,343584,Stone,72,48,70,66,56.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,172,Eima,F,332250,334584,Birch,122,123,54,75,44,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,173,Tato,M,352578,1023336,Stone,138,48,57.5,27.5,77,84,0,105,159,43,127,Background mortality
+Wildlands,temperate,6648,174,Ruai,M,353106,758856,Juniper,149,130,56.5,58.5,30.5,32,0,0,60,122,122,Background mortality
+Wildlands,temperate,6648,175,Aiia,F,354570,605639,Stone,72,48,63.5,66,83,1,61,9,149,167,149,Hunger
+Wildlands,temperate,6648,176,Loron,M,354954,365712,Reed,102,142,47.5,49,41.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,177,Tani,F,359946,458269,Juniper,127,130,50,45,66.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,178,Vaam,M,366906,372432,Juniper,143,135,50.5,57,95,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,179,Luta,F,372210,613420,Larch,108,0,57,90.5,37.5,0,0,0,159,127,127,Hunger
+Wildlands,temperate,6648,180,Kaya,F,379074,411120,Reed,146,135,59.5,61.5,67.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,181,Kiia,F,382218,946704,Reed,102,130,41,44,85,0,0,54,72,146,72,Background mortality
+Wildlands,temperate,6648,182,Ilron,M,383250,384120,Stone,138,150,71,56.5,62,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,183,Naden,M,385482,652008,Juniper,122,48,56.5,51,77,42,0,20,149,149,152,Background mortality
+Wildlands,temperate,6648,184,Unna,F,386442,458297,Juniper,127,48,66,64,37,0,0,0,,,,Hunger
+Wildlands,temperate,6648,185,Rata,F,391530,394728,Reed,153,130,50,43.5,8,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,186,Sora,F,404394,407520,Elm,149,60,72.5,93.5,43.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,187,Tugir,M,412554,444912,Reed,146,135,41.5,59,67.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,188,Ige,F,415578,589474,Elm,122,60,74,77,55.5,0,0,0,149,149,152,Hunger
+Wildlands,temperate,6648,189,Sava,F,421482,1167648,Reed,153,135,8,63,92,0,0,174,161,43,43,Background mortality
+Wildlands,temperate,6648,190,Meinan,M,423114,875993,Elm,152,60,53,50,57,0,0,16,149,149,152,Hunger
+Wildlands,temperate,6648,191,Bali,F,439914,527255,Reed,146,162,49,45.5,47,0,0,0,,,,Hunger
+Wildlands,temperate,6648,192,Yarka,F,442002,460968,Larch,159,123,63.5,62,27.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,193,Mian,M,446034,1073688,Larch,164,123,53.5,61.5,39.5,0,0,0,150,150,164,Background mortality
+Wildlands,temperate,6648,194,Noto,M,455778,891456,Elm,149,150,79,33.5,84.5,73,0,33,150,146,152,Background mortality
+Wildlands,temperate,6648,195,Eiai,M,467970,639446,Larch,159,135,29.5,32,78.5,0,0,1,164,166,164,Injury or exposure
+Wildlands,temperate,6648,196,Tarek,M,474666,477744,Reed,170,150,63.5,83,73.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,197,Rula,F,475506,485448,Reed,146,150,80,62.5,44.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,198,Aiden,M,480858,481104,Fern,153,169,49,33.5,40,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,199,Loam,M,482034,561000,Elm,149,161,40.5,90,43,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,200,Taal,M,492282,1105848,Elm,152,166,68,48,38.5,64,0,0,150,150,150,Background mortality
+Wildlands,temperate,6648,201,Varan,M,493338,876066,Larch,159,135,38.5,12,81.5,0,0,0,161,149,149,Hunger
+Wildlands,temperate,6648,202,Lusa,F,515466,516600,Fern,170,161,36,56.5,48.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,203,Mae,F,519162,622063,Oak,146,123,66.5,91.5,45,0,0,0,,,,Hunger
+Wildlands,temperate,6648,204,Shava,F,519426,589318,Crane,167,169,61.5,53.5,62.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,205,Ersha,F,519762,539040,Larch,159,169,62,24,71.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,206,Arli,F,521346,1001424,Larch,164,174,47.5,45.5,42.5,0,0,0,164,122,169,Hunger
+Wildlands,temperate,6648,207,Oimar,M,541578,613429,Fern,179,174,45.5,97,39,0,0,0,,,,Hunger
+Wildlands,temperate,6648,208,Ivan,M,543210,613304,Fernwood,175,161,73.5,59.5,57.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,209,Dato,M,545274,622081,Oak,170,130,48,25,77,0,0,0,,,,Hunger
+Wildlands,temperate,6648,210,Tunar,M,548586,549024,Larch,164,123,53.5,61.5,58.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,211,Ignan,M,550794,589751,Crane,167,166,71,62.5,29.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,212,Sali,F,554634,1307352,Larch,153,173,33,43.5,38,0,0,0,146,146,181,Background mortality
+Wildlands,temperate,6648,213,Meimar,M,571242,613952,Fernwood,179,130,45.5,52,46.5,0,0,0,,,,Hunger
+Wildlands,temperate,6648,214,Baan,M,577434,653472,Larch,164,161,77,65.5,58,0,0,0,,,,Hunger
+Wildlands,temperate,6648,215,Yarne,F,578466,622085,Oak,170,169,64.5,34,74,0,0,0,,,,Hunger
+Wildlands,temperate,6648,216,Miai,M,596442,603048,Fern,189,183,31.5,67,84,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,217,Norek,M,607386,612480,Larch,164,161,80,64.5,58,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,218,Eiron,M,633042,767856,Fern,189,173,25,53,82,0,0,0,150,150,150,Background mortality
+Wildlands,temperate,6648,219,Taden,M,650562,998688,Larch,181,183,50,53,78,0,0,58,161,146,146,Background mortality
+Wildlands,temperate,6648,220,Ruam,M,677850,680352,Fern,189,193,33,64.5,82.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,221,Aial,M,691866,692568,Larch,181,194,54.5,54.5,79.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,222,Lora,F,702498,860160,Fern,189,200,46.5,34,81.5,0,0,2,138,149,181,Background mortality
+Wildlands,temperate,6648,223,Tagir,M,727914,728376,Fern,189,169,21,39,84,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,224,Vaur,M,734562,1462164,Fern,206,166,45.5,78.5,12,0,0,0,200,150,194,Thirst
+Wildlands,temperate,6648,225,Lunar,M,734778,1367328,Elm,212,201,25,14.5,34.5,0,0,0,173,166,189,Background mortality
+Wildlands,temperate,6648,226,Masha,F,760122,839376,Fern,206,200,54.5,41.5,12,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,227,Shali,F,763722,764016,Elm,212,190,45.5,53.5,58,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,228,Ermar,M,798354,1449144,Fern,206,190,31.5,80.5,55.5,0,0,120,200,,169,Background mortality
+Wildlands,temperate,6648,229,Arma,F,815490,1207104,Elm,212,193,36.5,70.5,72.5,0,0,49,200,149,169,Background mortality
+Wildlands,temperate,6648,230,Oito,M,844818,999562,Elm,212,201,8,40,34.5,0,0,0,200,,219,Hunger
+Wildlands,temperate,6648,231,Ivai,M,886362,886608,Elm,212,200,37.5,40,42,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,232,Daia,F,1002330,1557096,Fern,229,219,53.5,69,75,0,0,75,,,189,Background mortality
+Wildlands,temperate,6648,233,Karon,M,1177938,1646832,Fern,232,228,44.5,79,72.5,0,0,12,,,232,Hunger
+Wildlands,temperate,6648,234,Kini,F,1206162,1215408,Fern,232,228,44,79,72.5,0,0,0,,,,Background mortality
+Wildlands,temperate,6648,235,Ilam,M,1249098,1646410,Fern,232,228,44.5,79,58,0,0,0,,,232,Injury or exposure
+Wildlands,subarctic,6648,0,Aran,M,-43792,26294,Flint,,,47.5,51,56,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,1,Losa,F,-52552,26353,Flint,,,31,68.5,49,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,2,Tar,M,-245272,26138,Flint,,,96,55.5,15,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,3,Veya,F,-332872,144,Flint,,,48,67,11.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,4,Lunan,M,-183952,26123,Flint,,,46.5,85.5,68,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,5,Mali,F,-218992,61108,Flint,,,69,10,22.5,25,0,0,40,21,,Hunger
+Wildlands,subarctic,6648,6,Shamar,M,-183952,26162,Flint,,,19,56,23.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,7,Erma,F,-227752,51940,Flint,,,71.5,49,62,0,0,0,51,,,Injury or exposure
+Wildlands,subarctic,6648,8,Arto,M,-175192,26325,Flint,,,71,68.5,54,0,0,0,self,40,,Hunger
+Wildlands,subarctic,6648,9,Oya,F,-359152,111936,Flint,,,3.5,20.5,88.5,0,0,4,50,58,62,Background mortality
+Wildlands,subarctic,6648,10,Irek,M,-315352,385632,Flint,,,78.5,68.5,66.5,150,243,78,51,40,self,Background mortality
+Wildlands,subarctic,6648,11,Dala,F,-157672,253234,Flint,,,58,53.5,14.5,40,0,0,32,58,62,Hunger
+Wildlands,subarctic,6648,12,Kaden,M,-43792,253239,Cedar,,,77,53.5,19,24,0,0,23,43,21,Hunger
+Wildlands,subarctic,6648,13,Kina,F,-52552,559368,Cedar,,,2,21.5,7.5,0,0,0,23,21,43,Background mortality
+Wildlands,subarctic,6648,14,Ilan,M,-359152,243192,Cedar,,,54.5,36,66.5,0,0,2,40,17,self,Background mortality
+Wildlands,subarctic,6648,15,Nara,F,-183952,61058,Cedar,,,39,78,76,0,21,0,40,self,self,Hunger
+Wildlands,subarctic,6648,16,Ungir,M,-218992,26349,Cedar,,,31,50,72,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,17,Rae,F,-324112,35034,Cedar,,,22,72,41.5,0,10,0,40,self,44,Hunger
+Wildlands,subarctic,6648,18,Sonar,M,-227752,26342,Cedar,,,69,14,79.5,0,0,0,self,17,,Hunger
+Wildlands,subarctic,6648,19,Tara,F,-227752,61173,Cedar,,,49.5,63.5,51.5,0,33,0,40,self,,Hunger
+Wildlands,subarctic,6648,20,Igas,M,-332872,35459,Cedar,,,48,48,36.5,0,0,0,40,17,44,Hunger
+Wildlands,subarctic,6648,21,Saka,F,-183952,253311,Cedar,,,79,61,73,64,159,48,23,self,26,Hunger
+Wildlands,subarctic,6648,22,Mein,M,-359152,440832,Cedar,,,53,47.5,45,0,0,0,40,17,33,Background mortality
+Wildlands,subarctic,6648,23,Bane,F,-183952,113916,Cedar,,,60,74.5,35,41,18,0,self,43,44,Hunger
+Wildlands,subarctic,6648,24,Yari,M,-43792,174939,Lake,,,47,57.5,95,0,79,22,29,36,29,Thirst
+Wildlands,subarctic,6648,25,Mira,F,-52552,253828,Lake,,,96,74,55,217,0,18,self,43,29,Injury or exposure
+Wildlands,subarctic,6648,26,Noron,M,-192712,61182,Lake,,,40.5,69,55.5,0,21,23,23,21,self,Hunger
+Wildlands,subarctic,6648,27,Eini,F,-254032,35009,Lake,,,80,44,64.5,0,0,0,,15,self,Hunger
+Wildlands,subarctic,6648,28,Tam,M,-254032,104448,Lake,,,25.5,62.5,30.5,0,86,0,64,15,62,Background mortality
+Wildlands,subarctic,6648,29,Ruta,F,-262792,445872,Lake,,,59.5,70,75,358,317,139,self,36,self,Background mortality
+Wildlands,subarctic,6648,30,Erai,M,-183952,253318,Lake,,,78,71,42.5,66,117,0,self,15,33,Hunger
+Wildlands,subarctic,6648,31,Aria,F,-183952,34973,Lake,,,78.5,43,43,0,0,0,,,29,Hunger
+Wildlands,subarctic,6648,32,Oiron,M,-157672,113866,Lake,,,57,53,60,36,0,14,self,28,self,Hunger
+Wildlands,subarctic,6648,33,Ivni,F,-218992,113750,Lake,,,52,34,84.5,0,0,63,23,,self,Thirst
+Wildlands,subarctic,6648,34,Daam,M,-218992,35017,Lake,,,50,35.5,35,0,0,0,,,35,Hunger
+Wildlands,subarctic,6648,35,Kata,F,-306592,34994,Lake,,,23,61.5,83.5,0,0,7,,,self,Hunger
+Wildlands,subarctic,6648,36,Kiran,M,-43792,121999,Pine,,,47.5,67,65,0,59,1,29,self,29,Hunger
+Wildlands,subarctic,6648,37,Ilsa,F,-52552,53328,Pine,,,51,48,55.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,38,Naur,M,-218992,87844,Pine,,,30.5,44,34,0,0,0,44,40,44,Hunger
+Wildlands,subarctic,6648,39,Unva,F,-359152,253347,Pine,,,37.5,62.5,17,0,91,0,23,43,44,Hunger
+Wildlands,subarctic,6648,40,Ranan,M,-218992,34995,Pine,,,74.5,56,59.5,4,13,0,self,self,self,Hunger
+Wildlands,subarctic,6648,41,Soli,F,-157672,559824,Pine,,,42.5,21.5,49.5,0,0,0,58,47,29,Background mortality
+Wildlands,subarctic,6648,42,Tumar,M,-350392,87942,Pine,,,44,49,55,0,0,1,44,17,44,Hunger
+Wildlands,subarctic,6648,43,Igma,F,-140152,114110,Pine,,,29.5,55,79,0,81,33,23,self,self,Hunger
+Wildlands,subarctic,6648,44,Sato,M,-315352,78935,Pine,,,80.5,67,62.5,22,25,45,self,17,self,Hunger
+Wildlands,subarctic,6648,45,Meiya,F,-218992,11066,Pine,,,12,7,54.5,0,0,0,,47,,Clash with Saka
+Wildlands,subarctic,6648,46,Barek,M,-271552,26329,Pine,,,54.5,15,41.5,0,0,0,23,15,,Hunger
+Wildlands,subarctic,6648,47,Yarla,F,-157672,61202,Pine,,,85,85.5,47.5,4,53,0,self,self,,Hunger
+Wildlands,subarctic,6648,48,Miden,M,-43792,253345,Reed,,,46,47,48.5,0,0,0,32,58,32,Hunger
+Wildlands,subarctic,6648,49,Nona,F,-52552,635232,Reed,,,48,70,95.5,0,243,131,32,56,self,Background mortality
+Wildlands,subarctic,6648,50,Eial,M,-236512,26745,Reed,,,65.5,34,49.5,8,0,0,self,,,Hunger
+Wildlands,subarctic,6648,51,Tara,F,-236512,52059,Reed,,,82,45.5,21,21,0,0,self,15,,Injury or exposure
+Wildlands,subarctic,6648,52,Rugir,M,-280312,26729,Reed,,,76.5,60,61,2,0,0,51,65,,Hunger
+Wildlands,subarctic,6648,53,Aie,F,-359152,11760,Reed,,,61.5,82,8.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,54,Lonar,M,-262792,87965,Reed,,,44,50,42.5,0,0,0,50,30,62,Hunger
+Wildlands,subarctic,6648,55,Tasha,F,-332872,26160,Reed,,,24.5,51.5,49,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,56,Vakas,M,-157672,253264,Reed,,,57,78,49,199,388,0,self,58,62,Hunger
+Wildlands,subarctic,6648,57,Luka,F,-254032,418200,Reed,,,86,36,43,79,0,0,44,58,9,Background mortality
+Wildlands,subarctic,6648,58,Maan,M,-175192,556920,Reed,,,60,61.5,63.5,100,528,116,51,43,self,Background mortality
+Wildlands,subarctic,6648,59,Shane,F,-262792,26164,Reed,,,47.5,41,36.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,60,Ilnar,M,-43792,88226,Heron,,,80.5,89,69,0,0,19,,self,self,Hunger
+Wildlands,subarctic,6648,61,Nasha,F,-52552,87949,Heron,,,79.5,28.5,64,0,0,1,,71,26,Hunger
+Wildlands,subarctic,6648,62,Unkas,M,-157672,499128,Heron,,,47.5,37,74,0,0,100,50,58,self,Background mortality
+Wildlands,subarctic,6648,63,Raka,F,-166432,78988,Heron,,,81,39.5,70.5,0,0,1,,71,self,Hunger
+Wildlands,subarctic,6648,64,Soan,M,-280312,424032,Heron,,,88,73.5,58,121,451,101,self,15,self,Background mortality
+Wildlands,subarctic,6648,65,Tune,F,-201472,26723,Heron,,,14.5,57.5,48.5,0,4,0,,self,,Hunger
+Wildlands,subarctic,6648,66,Igai,M,-332872,114067,Heron,,,32,52.5,54.5,0,0,0,51,65,62,Hunger
+Wildlands,subarctic,6648,67,Saia,F,-192712,78953,Heron,,,92.5,43.5,60.5,0,0,4,47,71,self,Hunger
+Wildlands,subarctic,6648,68,Meiron,M,-201472,26089,Heron,,,84.5,51,73.5,0,0,0,,71,,Injury or exposure
+Wildlands,subarctic,6648,69,Bani,F,-341632,296592,Heron,,,18.5,39.5,77.5,0,0,92,44,71,self,Background mortality
+Wildlands,subarctic,6648,70,Yaram,M,-280312,61152,Heron,,,27,46,39,0,0,0,50,19,,Hunger
+Wildlands,subarctic,6648,71,Mita,F,-280312,88052,Heron,,,46,74.5,50,0,31,0,30,65,44,Hunger
+Wildlands,subarctic,6648,72,Noran,M,7146,603360,Pine,41,42,57.5,54.5,50,92,0,0,64,21,64,Background mortality
+Wildlands,subarctic,6648,73,Eisa,F,7602,88279,Heron,69,70,4.5,60.5,81,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,74,Tae,F,8010,28512,Lake,29,30,79.5,65,63,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,75,Runar,M,8226,53467,Heron,65,62,22,46.5,46.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,76,Aisha,F,8538,13032,Pine,47,46,74.5,43.5,9.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,77,Lokas,M,8874,9384,Cedar,17,14,20.5,63.5,43.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,78,Taka,F,10698,12912,Cedar,23,16,37.5,38,46.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,79,Vaan,M,12042,88176,Heron,71,62,55.5,55,78.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,80,Lune,F,12114,253278,Reed,57,54,60.5,8,23,85,0,0,25,64,62,Hunger
+Wildlands,subarctic,6648,81,Maai,M,12138,88312,Heron,63,62,65.5,46,66.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,82,Sharek,M,12690,39355,Lake,27,34,76.5,25,57,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,83,Erla,F,13722,88094,Heron,67,70,50,26,44.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,84,Arden,M,15666,15816,Lake,33,28,51,13.5,63,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,85,Oiam,M,16530,43027,Flint,55,6,17.5,23,39,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,86,Ival,M,17418,43846,Lake,35,34,42,59,60.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,87,Daran,M,17970,253254,Reed,7,52,54,56,49.5,0,62,0,10,self,21,Hunger
+Wildlands,subarctic,6648,88,Kagir,M,19050,45609,Flint,59,2,76.5,58.5,47,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,89,Kiur,M,19410,61286,Birch,15,18,56.5,48,86,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,90,Sani,F,19530,37512,Lake,31,28,38.5,19.5,17.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,91,Meiam,M,20010,61260,Birch,19,46,58,46.5,19.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,92,Bata,F,25122,41280,Cedar,43,42,33.5,32,66.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,93,Yarran,M,28674,61245,Birch,5,22,66.5,23.5,41,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,94,Migir,M,32154,765792,Lake,29,26,28.5,71.5,67.5,0,499,117,29,56,29,Background mortality
+Wildlands,subarctic,6648,95,Nour,M,34746,61299,Birch,47,14,72.5,60,79.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,96,Eiva,F,35178,114426,Cedar,23,44,58.5,50.5,47,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,97,Tanan,M,36570,711456,Otter,57,30,78,62.5,35,102,159,0,57,30,62,Background mortality
+Wildlands,subarctic,6648,98,Ruli,F,50802,52656,Reed,7,56,81,68,83,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,99,Aika,F,50922,315315,Reed,51,56,69.5,83,64,0,436,20,29,87,21,Hunger
+Wildlands,subarctic,6648,100,Loan,M,51354,114313,Cedar,43,42,10.5,72,51.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,101,Tane,F,54234,54816,Birch,19,28,31,91,56,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,102,Vaai,M,60282,70728,Cedar,21,58,66.5,68.5,91.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,103,Lurek,M,60906,253312,Otter,57,66,53.5,59,38.5,0,86,0,57,self,29,Hunger
+Wildlands,subarctic,6648,104,Mala,F,62274,159822,Pine,41,42,29,54.5,54.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,105,Shani,F,62658,122182,Cedar,33,58,74.5,81,86.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,106,Erna,F,64242,113991,Cedar,23,58,75,73.5,34,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,107,Arta,F,74202,100853,Heron,67,44,81.5,68,55.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,108,Oira,F,75090,101746,Heron,63,44,75,55.5,64.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,109,Ivgir,M,77538,253197,Reed,11,32,41.5,62.5,25.5,0,56,0,80,self,69,Hunger
+Wildlands,subarctic,6648,110,Daur,M,88266,122184,Cedar,33,38,14.5,23.5,67,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,111,Kava,F,90426,117088,Cedar,23,42,51,71,39,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,112,Kinan,M,109962,115032,Reed,11,58,45,49.5,23,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,113,Illi,F,119370,167712,Otter,25,62,80,55,50,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,114,Namar,M,120618,723720,Ash,21,56,66,83,87.5,77,162,132,64,49,49,Background mortality
+Wildlands,subarctic,6648,115,Unan,M,130218,745392,Otter,13,12,41,59,8.5,0,87,0,10,39,10,Background mortality
+Wildlands,subarctic,6648,116,Rato,M,136410,138048,Ash,49,10,53,42,74,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,117,Soya,F,147018,149304,Ash,21,48,59,59,67.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,118,Turek,M,159066,254070,Otter,25,62,80,50,79,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,119,Igla,F,159162,176688,Stone,13,64,49,36.5,46.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,120,Tamar,M,161226,161568,Stone,11,64,50,44,26,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,121,Ruma,F,164058,166752,Stone,49,64,72,49.5,65.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,122,Aito,M,186858,254069,Otter,25,87,70.5,63,66,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,123,Loya,F,187146,253501,Lake,80,64,63.5,51,37,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,124,Taia,F,190650,586331,Ash,49,30,57,63.5,74.5,23,124,74,self,114,62,Hunger
+Wildlands,subarctic,6648,125,Vala,F,203346,878784,Stone,13,56,26.5,47,5.5,0,0,0,72,97,64,Background mortality
+Wildlands,subarctic,6648,126,Luni,F,213234,253410,Lake,80,48,57.5,22.5,56.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,127,Maam,M,218682,315461,Fox,99,97,73.5,72.5,60.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,128,Shaal,M,219258,219864,Otter,25,94,60,76.5,63,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,129,Erra,F,244074,907512,Stone,13,97,38,42,17,0,0,0,97,10,64,Background mortality
+Wildlands,subarctic,6648,130,Arsa,F,245346,272013,Lake,80,48,57.5,32.5,30,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,131,Oie,F,246258,254162,Otter,25,62,80,50,49,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,132,Ivva,F,254754,315546,Fox,99,94,54,75,91.5,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,133,Dasha,F,280362,754608,Stone,13,62,17,33,43,0,0,0,57,114,62,Background mortality
+Wildlands,subarctic,6648,134,Kali,F,302802,372432,Larch,49,115,55,58.5,49,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,135,Kimar,M,395946,403368,Larch,124,72,65.5,49.5,63,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,136,Ilma,F,424242,1093344,Juniper,124,115,17,70.5,49,0,0,0,114,124,94,Background mortality
+Wildlands,subarctic,6648,137,Nato,M,426474,921840,Stone,129,72,35,19,31,0,0,0,72,114,114,Background mortality
+Wildlands,subarctic,6648,138,Unya,F,432906,475008,Stone,125,94,18,48.5,21.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,139,Rarek,M,457410,527520,Juniper,124,94,58,60,68.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,140,Sola,F,464778,970272,Hazel,133,94,13.5,58.5,57,0,0,58,97,97,114,Background mortality
+Wildlands,subarctic,6648,141,Tuden,M,487698,490608,Juniper,124,114,56.5,65.5,69.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,142,Igam,M,499770,501576,Juniper,125,94,41.5,70,21.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,143,Sata,F,520842,1242120,Stone,129,114,61.5,72.5,60.5,80,0,46,97,115,94,Background mortality
+Wildlands,subarctic,6648,144,Meira,F,547170,586518,Juniper,124,114,40.5,65.5,71,0,0,0,,,,Hunger
+Wildlands,subarctic,6648,145,Bagir,M,557730,1065360,Hazel,133,114,26.5,62,51,0,0,0,147,94,143,Background mortality
+Wildlands,subarctic,6648,146,Yarur,M,591690,596400,Hazel,136,114,26.5,90,92.5,0,0,0,,,,Background mortality
+Wildlands,subarctic,6648,147,Miva,F,592026,1276488,Hazel,133,114,56.5,62,81,94,0,47,self,94,143,Background mortality
