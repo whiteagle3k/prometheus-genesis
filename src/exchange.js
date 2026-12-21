@@ -1,3 +1,4 @@
+import { breach } from './alliances.js'
 import { clamp, dist, move, rand, returnSteps } from './island.js'
 import { DAY, yearHours } from './species.js'
 import { dayFood, deposit, draw, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
@@ -31,9 +32,11 @@ export function historyEffect(w, from, to) {
 export function raidMemory(w, victim, raider) {
   const s = w.exchange
   if (recent(w, s.ties[raider + '/' + victim]?.refusal)) s.stats.afterRefusal++
+  breach(w,victim,raider)
   link(w, victim, raider).raid = w.time
 }
 export function attackMemory(w, victim, attacker) {
+  breach(w,victim,attacker)
   link(w, victim, attacker).attack = w.time
 }
 function note(w, p, stage, text, log) {
@@ -64,7 +67,10 @@ export function bringReport(w, p, c) {
   p.provisionNews = null
   if (news.home !== c.id || w.time - news.at > 7 * DAY) return
   const reports = (c.provisionNews ??= {})
-  if (!reports[news.donor] || reports[news.donor].at < news.at) reports[news.donor] = news
+  if (!reports[news.donor] || reports[news.donor].at < news.at) {
+    reports[news.donor] = news
+    if (w.alliances) w.alliances.stats.reports++
+  }
 }
 
 // A camp can risk one adult on a request to a known hearth. Do not query
@@ -74,7 +80,7 @@ export function seekHelp(w, c, members, log) {
       w.time - c.lastRequest < 2 * DAY || members.some(p => p.errand)) return
   const adults = members.filter(p => w.time - p.born >= 16 * yearHours(w))
   if (adults.length < 2) return
-  const ready = adults.filter(p => !p.due && !p.ill && !p.load && !p.trek && !p.returning &&
+  const ready = adults.filter(p => !p.stay && !p.due && !p.ill && !p.load && !p.trek && !p.returning &&
     !p.settling && !p.provisions && !p.flask && p.hp > 55 && p.energy >= 32 && p.thirst < 65 &&
     p.hunger < 85 && dist(p, c) < 5 && !members.some(q =>
       q.parents[0] === p.id && w.time - q.born < 3 * yearHours(w)))

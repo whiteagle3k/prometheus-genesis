@@ -168,6 +168,9 @@ Calories and territories|Килокалории и территории стай
 Requests made|Просьбы о помощи|求助次数|요청 횟수
 Gifts received|Получено даров|收到的赠礼|받은 선물
 Barter|Обмен|以物易物|물물교환
+Joint hunts|Совместные охоты|联合狩猎|공동 사냥
+Guest stays|Временные переселения|临时迁居|임시 이주
+Early mergers|Заблаговременные объединения|提前合并|조기 합류
 Food from neighbors (kcal)|Еда от соседей (ккал)|邻居送来的食物（千卡）|이웃에게 받은 식량 (kcal)
 Food in caches (kcal)|В тайниках (ккал)|储藏点食物（千卡）|비축 식량 (kcal)
 Camp moves|Переезды стоянок|营地迁移次数|야영지 이동 횟수

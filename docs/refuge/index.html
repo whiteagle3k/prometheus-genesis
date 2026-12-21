@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refuge and survival · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5eb;color:#172f2e;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(920px,92%);margin:4vh auto}
+header,figcaption,nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+header{border-bottom:1px solid #bccec5;padding-bottom:12px;letter-spacing:1px;font-size:12px}
+h1{font:500 clamp(31px,5vw,54px)/1.07 Georgia,serif;margin:24px 0 12px}
+p,small,header{color:#42635c}
+nav label{flex:1 1 152px;font-size:14px}
+select{font:inherit;display:block;width:100%;margin-top:5px;border:1px solid #abbeba;border-radius:6px;color:#172f2e;background:white;padding:10px}
+figure{background:#102e2f;color:#faf5eb;border-radius:14px;margin:18px 0 8px;padding:18px}
+figcaption{font-size:15px}
+#year{font:23px Georgia,serif}
+svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;margin-top:8px}
+input{width:100%;accent-color:#89edcc}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+th,td{text-align:right;padding:8px 3px;border-bottom:1px solid #cbdbd3}
+th:first-child,td:first-child{text-align:left}
+a{color:#155d56}
+footer{font-size:14px;margin-top:20px}
+@media(max-width:540px){figure{padding:12px}body,figcaption{font-size:14px}table{font-size:13px}header{font-size:10px}}
+</style>
+<main>
+<header><b>EVOSIM / FIELD NOTES</b><span>9 MATCHED PAIRS</span></header>
+<h1>Can a larger group survive?</h1>
+<p>Follow two histories of the same island. Both allow food exchange. One also allows alliances, shared hunts, temporary refuge and earlier mergers.</p>
+<nav>
+<label>Island and calendar<select id="world">
+<option value="365/6648">6648 · 365 days</option>
+<option value="48/6648">6648 · 48 days</option>
+<option value="48/731">731 · 48 days</option></select></label>
+<label>Founders<select id="size"><option>72</option><option>150</option><option>300</option><option>500</option></select></label>
+<label>Measure<select id="measure"></select></label>
+</nav>
+<figure>
+<figcaption><output id="year" for="seek"></output><b id="a" style="color:#ffb581"></b><b id="b" style="color:#89edcc"></b></figcaption>
+<svg id="plot" role="img"></svg>
+<input type="range" min="1" id="seek" aria-label="Inspection year">
+</figure>
+<small id="scope"></small>
+<table><thead><tr><th>Through selected year</th><th>Exchange</th><th>Alliances</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="notes"></p>
+<footer>Counts stop at the final death or study endpoint. A dash means the mechanism was absent. Lineage depth counts consecutive generations of specialists in one effect. The two calendars also have different ecology.<br><br><a href="worlds.csv">Download run summaries</a> &nbsp;·&nbsp; <a href="README.md">Study and limits</a></footer>
+</main>
+<script src="series.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const {series,histories}=observations
+const names=['Living people','Occupied camps','Births','Hunger deaths','Successful raids','Food deliveries','Lineage depth','Guest stays','Joint hunts','Joint kills','Early mergers']
+const [world,size,measure,seek,plot]=['world','size','measure','seek','plot'].map($)
+const colors=['#ffb581','#89edcc']
+names.slice(0,7).forEach((label,i)=>measure.add(new Option(label,i)))
+let pair
+function load(){
+  const full=world.value.startsWith('365')
+  size.disabled=full
+  if(full)size.value='72'
+  pair=['exchange','alliance'].map(side=>histories[world.value+'/'+size.value+'/'+side])
+  seek.max=Math.max(...pair.map(r=>r.length))
+  seek.value=25
+  $('scope').textContent=full?'Subarctic Wildlands · 25-year pilot. Both islands remained inhabited at the end.':
+    'Temperate Calories · 5,000-year horizon. Last death with exchange in year '+pair[0].length+', with alliances in year '+pair[1].length+'.'
+  draw()
+}
+function draw(){
+  const t=+seek.value, k=+measure.value, n=+seek.max, width=plot.clientWidth
+  const bottom=width<500?183:240
+  const max=Math.max(4,Math.ceil(Math.max(...pair.flat().map(r=>r[k]))/4)*4)
+  const X=j=>40+j*(width-55)/(n-1), Y=v=>bottom-(bottom-18)*v/max
+  plot.setAttribute('viewBox','0 0 '+width+' '+(bottom+28))
+  plot.setAttribute('aria-label',names[k]+' through year '+n)
+  let svg=''
+  const text=(x,y,v,anchor)=>'<text fill="#bbd2cb" x="'+x+'" y="'+y+'" font-size="12" text-anchor="'+anchor+'">'+v+'</text>'
+  for(let i=0;i<5;i++){
+    const v=i*max/4,j=Math.round(i*(n-1)/4)
+    svg+='<path stroke="#375353" d="M40 '+Y(v)+' H'+(width-15)+'"/>'+text(32,Y(v)+4,v,'end')+text(X(j),bottom+20,j+1,'middle')
+  }
+  svg+='<path stroke="#bed7ce" stroke-dasharray="3 4" d="M'+X(t-1)+' 10 V'+bottom+'"/>'
+  const [a,b]=pair.map((run,i)=>{
+    const row=run[Math.min(t,run.length)-1]
+    svg+='<polyline stroke="'+colors[i]+'" stroke-width="2.6" '+(i?'':'stroke-dasharray="6 3"')+' fill="none" points="'+run.map((v,j)=>X(j)+','+Y(v[k])).join(' ')+'"/>'
+    if(t<=run.length)svg+='<circle fill="'+colors[i]+'" cx="'+X(t-1)+'" cy="'+Y(row[k])+'" r="'+(i?4:6)+'"/>'
+    return row
+  })
+  plot.innerHTML=svg
+  $('year').textContent='Year '+t
+  $('a').textContent='Exchange  '+a[k]
+  $('b').textContent='Alliances  '+b[k]
+  $('rows').innerHTML=series.map((key,i)=>'<tr><td>'+names[i]+'</td><td>'+(a[i]??'—')+'</td><td>'+b[i]+'</td></tr>').join('')
+  $('notes').textContent='By year '+t+' the allied camps had started '+b[7]+' guest stays and made '+b[9]+' kills in '+b[8]+' joint hunting attempts.'
+}
+plot.onpointerdown=e=>{
+  seek.value=1+Math.round((e.clientX-plot.getBoundingClientRect().left-40)*(seek.max-1)/(plot.clientWidth-55))
+  draw()
+}
+world.onchange=size.onchange=load
+measure.onchange=seek.oninput=window.onresize=draw
+load()
+</script>
+</html>

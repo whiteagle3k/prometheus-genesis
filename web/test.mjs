@@ -348,6 +348,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal(game.state, 'finished')
     assert.equal(game.config.magic, true)
     assert.equal(game.config.exchange, true)
+    assert.equal(game.config.alliances, true)
     assert.equal(game.config.nutrition, true)
     assert.equal(game.config.calibration, 'combined')
     assert.equal(game.config.cycle,'full')

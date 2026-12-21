@@ -1,3 +1,4 @@
+import { CollisionField, populate, bodyBox, animalSize } from './collisions.js'
 import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
 import * as T from 'three'
@@ -47,7 +48,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms, forest, huts, height, trees, layout } = island(scene, sites, earth)
+  const { ground, uniforms, forest, huts, height, trees, rocks, layout } = island(scene, sites, earth)
+  const field = new CollisionField()
+  for (const tree of trees) field.add(tree, tree.h*0.076, tree.h*0.076, tree.h*0.72, true)
+  for (const rock of rocks) field.add(rock, rock.k*1.24, rock.k, rock.k*0.95, true)
   const fire = hearths(scene, sites.length, uniforms.time)
   const portraitLens = lens(renderer, scene, camera)
   const grass = meadow(scene, height, uniforms.time)
@@ -498,6 +502,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           if (plan.some((h) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2 < 2.1 ** 2)) covered.add(g)
         }
       }
+      populate(field,w,layout,covered)
     }
     return poses
   }
@@ -529,7 +534,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       stride: 1.32,
     }
   }
-  function position(p, t) {
+  function requested(p, t) {
     if (p.type === 'animal') {
       const path = wildPosition(p, t)
       return [path.x, path.z, path.walk, path]
@@ -588,23 +593,75 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       } else if (p.load && to.delivery) frame.lower = ease((t - 0.76) * 4.5)
       if (!from.mode && from.item && to.item && from.item.uid === to.item.uid) frame.walk *= 0.42
     }
-    for (const c of camps) {
-      if (Math.abs(x - c.x) > 22 || Math.abs(z - c.z) > 22) continue
-      const plan = layout(c)
-      for (let j = -1; j < Math.min(plan.length, Math.max(4, Math.ceil(c.size / 3))); j++) {
-        const hut = j < 0 ? c : plan[j]
-        if (j >= 0 && (from?.hut === hut || to?.hut === hut)) continue
-        const d = Math.hypot(x - hut.x, z - hut.z),
-          r = j < 0 ? 1.39 : 1.88
-        if (d < r) {
-          const angle = d < 0.02 ? (p.id || 0) * 2.399 : Math.atan2(x - hut.x, z - hut.z)
-          x = hut.x + sin(angle) * r
-          z = hut.z + cos(angle) * r
-        }
-      }
-    }
+    if (frame?.inside) frame.door = from.hut || to.hut
     x += (duels.get(p.id) || 0) * 0.93
     return [x, z, frame?.walk ?? 0, frame]
+  }
+  const positions = new Map()
+  let drawnWorld, drawnTime, drawnTracks, outlines
+  function position(p,t) {
+    return positions.get(p) ?? requested(p,t)
+  }
+  function resolveFrame(w,t) {
+    const time = w.time+t
+    if (w===drawnWorld && time===drawnTime && drawnTracks===!!tracks) return
+    const elapsed = w===drawnWorld && drawnTracks===!!tracks ? time-drawnTime : -1
+    drawnWorld=w
+    drawnTime=time
+    drawnTracks=!!tracks
+    positions.clear()
+    const actors=[]
+    const add = p => {
+      const pose=requested(p,t)
+      positions.set(p,pose)
+      actors.push(bodyBox(w,p,pose))
+    }
+    for (const p of w.people) if (!p.died) add(p)
+    for (const a of w.animals) if (!a.dead) add(a)
+    const previous=field.prior
+    for (const [p,b] of field.solve(actors,elapsed)) {
+      const pose=positions.get(p), frame=pose[3]
+      pose[0]=b.x
+      pose[1]=b.z
+      if (!frame) continue
+      frame.x=b.x
+      frame.z=b.z
+      const old=previous.get(p)
+      if (!old || !(elapsed>0 && elapsed<=1.01)) continue
+      const dx=b.x-old.x, dz=b.z-old.z
+      if (frame.walk && !frame.thrust && !frame.inside) {
+        if (Math.hypot(dx,dz)<1e-6) pose[2]=frame.walk=0
+        else if (b.side && p.type!=='animal') frame.facing=turn(frame.facing,Math.atan2(dx,dz),0.72)
+      }
+    }
+  }
+
+  // Render the actual resolved boxes. Wireframes are allocated on demand.
+  function toggleBoxes() {
+    if (!outlines) {
+      outlines = mesh(cube, 12000, new T.MeshBasicMaterial({
+        wireframe:true, transparent:true, opacity:0.62, depthWrite:false,
+      }))
+      outlines.visible=false
+    }
+    outlines.visible=!outlines.visible
+    canvas.dataset.collisions=outlines.visible ? 'on' : 'off'
+    return outlines.visible
+  }
+  function drawBoxes() {
+    let blocked=0
+    const show = (b,color) => {
+      if (Math.abs(b.x-x)>distance*1.6+10 || Math.abs(b.z-z)>distance*1.6+10) return
+      put(outlines,b.x,height(b.x,b.z)+b.h/2,b.z,2*b.rx,b.h,2*b.rz,color)
+    }
+    for (const grid of [field.terrain,field.objects])
+      for (const b of grid.entries) show(b,0xf5a559)
+    for (const b of field.prior.values()) {
+      if (b.blocked) blocked++
+      show(b,b.blocked ? 0xff241c : b.owner.type==='animal' ? 0x7cdbff : 0x71ffb4)
+    }
+    canvas.dataset.blocked=String(blocked)
+    canvas.dataset.boxes=String(outlines.count)
   }
   function project(x, y, z) {
     screen.set(x, y, z).project(camera)
@@ -822,7 +879,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const [x, z, v, path] = position(a, t),
       k = a.kind
     const growth = clamp((time - a.born) / a.maturity)
-    const size = (k === 9 ? 0.81 : 1) * a.profile.scale * a.body * (0.46 + 0.54 * Math.sqrt(growth))
+    const size = animalSize(a,time)
     const phase = a.uid + (2 * PI * path.travelled) / (path.stride * Math.max(0.47, size))
     const step = sin(phase) * v * (1 + 0.46 * path.run)
     if (
@@ -1186,6 +1243,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         duels.set(e.peer, -1)
       }
     }
+    resolveFrame(w,t)
     const a = 1 - Math.exp(-dt * 10.5),
       follow =
         typeof following === 'string'
@@ -1636,6 +1694,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (quarry?.type === 'animal') animal(quarry, t, w.time)
     for (const b of w.animals) if (b !== follow && b !== quarry) animal(b, t, w.time)
     wildlifeDetail.finish()
+    if (outlines?.visible) drawBoxes()
     for (const m of meshes) {
       if (!m.count) continue
       for (const attr of [m.instanceMatrix, m.instanceColor]) {
@@ -1664,12 +1723,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       renderer.dispose()
     },
     draw,
+    toggleBoxes,
     project,
     locate(p, t, offset = 2.35) {
       const [x, z] = position(p, t)
       return project(x, height(x, z) + offset, z)
     },
     invalidate() {
+      field.prior.clear()
+      positions.clear()
+      drawnWorld = null
       frameWorld = posesWorld = null
       lastPos = null
       tracks = null

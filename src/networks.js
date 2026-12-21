@@ -1,3 +1,4 @@
+import { welcome } from './alliances.js'
 import { hearReport } from './exchange.js'
 import { DAY, yearHours } from './species.js'
 import { dist, returnSteps } from './island.js'
@@ -18,6 +19,7 @@ export function meet(w, p, q) {
   const site = w.tribes[q.tribe]
   if (dist(p, site) > 7 || dist(q, site) > 7) return
   if (w.exchange?.informed) hearReport(w, p, site)
+  if (w.alliances) welcome(w,p,q)
   const contacts = (w.tribes[p.tribe].contacts ??= {})
   contacts[q.tribe] = { at: w.time, x: site.x, z: site.z }
   if (p.sex === q.sex || relatives(w.people, p, q)) return
@@ -45,6 +47,7 @@ export function visit(w, c, members) {
   const ready = members.filter(
     (p) =>
       mature(w, p) &&
+      !p.stay &&
       !p.due &&
       !p.load &&
       !p.ill &&

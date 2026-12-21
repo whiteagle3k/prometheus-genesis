@@ -1,0 +1,90 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { CollisionField, crosses, bodyBox, populate } from '../src/collisions.js'
+import { create, tick } from '../src/world.js'
+import { shelters, choreograph, between } from '../src/staging.js'
+import { height } from '../src/island.js'
+
+const box = (owner, x, z, rx = 0.3, rz = rx) => ({ owner, x, z, rx, rz })
+const open = () => new CollisionField(() => true)
+const overlap = (a, b) =>
+  Math.abs(a.x - b.x) < a.rx + b.rx - 1e-7 && Math.abs(a.z - b.z) < a.rz + b.rz - 1e-7
+
+test('Sweeps catch high-speed tunneling, opposite motion and parallel slabs', () => {
+  const wall = box('wall', 0, 0, 0.01, 2)
+  assert.ok(crosses(box('runner', -6, 0), 6, 0, wall))
+  assert.ok(!crosses(box('runner', -6, 2.3), 6, 2.3, wall))
+  assert.ok(crosses(box(1, -2, 0), 2, 0, { ...box(2, -2, 0), fromX: 2, fromZ: 0 }))
+  const field = open()
+  field.add(wall, wall.rx, wall.rz, 1, true)
+  const start = box('runner', -6, 0)
+  field.solve([start], -1)
+  const end = field.solve([box('runner', 6, 0)], 0.8).get('runner')
+  assert.ok(!crosses(start, end.x, end.z, wall))
+  assert.ok(!overlap(end, wall))
+})
+
+test('Two moving bodies pass without switching places through each other', () => {
+  const f = open()
+  for (let i = -30; i <= 30; i++) {
+    const old = f.prior
+    const next = f.solve([box('a', i / 10, 0), box('b', -i / 10, 0)], 0.025)
+    const a = next.get('a'),
+      b = next.get('b')
+    assert.ok(!overlap(a, b))
+    if (i > -30)
+      assert.ok(
+        !crosses(old.get('a'), a.x, a.z, { ...b, fromX: old.get('b').x, fromZ: old.get('b').z }),
+      )
+  }
+  assert.ok(f.prior.get('a').x > 2 && f.prior.get('b').x < -2)
+})
+
+test('A crowd can start in one cell. A shelter only admits its own occupants', () => {
+  const f = open(),
+    hut = { x: 0, z: 0 }
+  f.add(hut, 1.65, 1.65, 2)
+  const guests = Array.from({ length: 28 }, (_, id) => box(id, 0, 0))
+  guests[0].door = hut
+  const result = [...f.solve(guests, -1).values()]
+  assert.equal(result[0].x, 0)
+  for (const [i, p] of result.entries()) {
+    assert.ok(!p.blocked)
+    if (i) assert.ok(!overlap(p, f.objects.entries[0]))
+    assert.ok(!result.slice(i + 1).some((q) => overlap(p, q)))
+  }
+  const jump = f.solve([box(1, 18, 7)], -1).get(1)
+  assert.deepEqual([jump.x, jump.z], [18, 7])
+})
+
+test('Whole-island frames respect props, rocks, trees and animals without mutating replay', () => {
+  const w = create(6648, 12, { magic: true, nutrition: true })
+  const field = new CollisionField()
+  const layout = (c) => shelters(c, height)
+  const tree = { x: 2, z: 5 }
+  field.add(tree, 0.25, 0.25, 3, true)
+  field.add({ x: -6, z: -1 }, 1.24, 1, 1, true)
+  for (let frame = 0; frame < 6; frame++) {
+    const before = JSON.stringify(w)
+    const poses = choreograph(w, layout)
+    populate(field, w, layout, new Set())
+    const actors = w.people
+      .filter((p) => !p.died)
+      .map((p) => {
+        const a = poses.get(p.id)
+        return bodyBox(w, p, [a.x, a.z, 0, { ...between(a, a, 0), door: a.hut }])
+      })
+    for (const a of w.animals)
+      if (!a.dead) actors.push(bodyBox(w, a, [a.x, a.z, 0, { facing: a.angle }]))
+    const result = [...field.solve(actors, 1).values()]
+    assert.equal(result.length, actors.length)
+    for (const [i, b] of result.entries()) {
+      assert.ok(!b.blocked && Number.isFinite(b.x + b.z + b.rx + b.rz))
+      assert.ok(!result.slice(i + 1).some((t) => overlap(b, t)))
+      assert.ok(!field.objects.entries.some((t) => t.owner !== b.door && overlap(b, t)))
+      assert.ok(!field.terrain.entries.some((t) => overlap(b, t)))
+    }
+    assert.equal(JSON.stringify(w), before)
+    tick(w)
+  }
+})

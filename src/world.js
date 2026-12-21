@@ -1,3 +1,4 @@
+import { alliances as newAlliances, huntingGround } from './alliances.js'
 import { exchangeState, courier, lostShipment, historyEffect, bringReport } from './exchange.js'
 import { society, council, observedPartner } from './crystalCulture.js'
 import { shareMeal, foodSecurity, supplyScore, reportPatch, searchRoute, storeSurplus, useReserve } from './provisioning.js'
@@ -186,6 +187,7 @@ function birth(w, tribe, mother, father, years = 0) {
   if (w.magic) inheritAffinity(w, p)
   w.people.push(p)
   if (mother) {
+    if (mother.stay) p.stay = { ...mother.stay }
     if (w.specialize) mother.youngest = p.id
     mother.nextChild = w.time + 2 * yearHours(w)
     for (const a of [mother, father]) {
@@ -207,6 +209,7 @@ export function create(
     magic = false,
     cooperation = false,
     exchange = false,
+    alliances = false,
     reciprocity,
     crystalCulture = false,
     innovation = false,
@@ -271,7 +274,9 @@ export function create(
     throw Error('Invalid annual scenario')
   if (adaptation && (cycle!=='full'||!network)) throw Error('Regional scenarios require full calendar camps')
   if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections))) throw Error('Invalid connections scenario')
+  if (alliances && !(exchange && cooperation && nutrition && network)) throw Error('Alliances require food exchange')
   const w = {
+    ...(alliances ? { alliances: newAlliances() } : {}),
     ...(exchange && cooperation && nutrition && network ? { exchange: exchangeState(seed, reciprocity) } : {}),
     ...(cooperation && nutrition ? { provisioning: {
       stored: 0, used: 0, storageCost: 0,
@@ -332,6 +337,7 @@ export function create(
     series: [],
     counts: { births: 0, deaths: 0, hunts: 0, illness: 0 },
   }
+  if (alliances) w.exchange.informed = true
   if (connections==='forest' || connections==='woodland' || connections==='valley' || connections==='growth' || connections==='provision') {
     // Sensitivity study doubling the high-productivity ungulate habitat.
     w.region.herds=w.region.herds.map(n=>2*n)
@@ -868,6 +874,10 @@ function act(w, p, alive) {
       const weak = near(p, alive, 6, (a) => !a.died && a.hp > 0 && a.hp < 78)
       if (weak) options.push(['care', 0.8, 'Injured nearby · ' + weak.name, weak])
     }
+  }
+  if (w.alliances && !child && !night) {
+    const ground = huntingGround(w,p,c,prey)
+    if (ground && !grove) options.push(['explore',0.94,'Shared hunting grounds',ground])
   }
   if (c.diet) prefer(c, options)
   if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)

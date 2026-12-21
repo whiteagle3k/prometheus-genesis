@@ -74,6 +74,18 @@ Each person can learn one form for each of six contexts. People coin sounds from
 
 [Explore 5,000 years](docs/foragers/index.html) · [Compare random inheritance](docs/foragers/drift.html) · [Six and 26 traits](docs/settlements/README.md). These long histories focus on demography and inheritance. Inventions are disabled in those runs.
 
+## Alliances and refuge
+
+[Compare 18 population histories](docs/refuge/index.html) · [Study design, outcomes and reproduction](docs/refuge/README.md)
+
+Open **Encounters → Alliances** to see temporary guests, hunting parties, reports and camp mergers in new calorie-enabled worlds. Select a guest to follow the journey. Older saves continue with their original rules.
+
+## Collision inspection
+
+Press **C** or use **Field guide → Camera → Collision boxes**. Green outlines show people, blue outlines show wildlife and amber outlines show solid obstacles. A red outline indicates a body for which no clear spawn was found. Press C again to hide the overlay.
+
+The 3D view checks moving ground footprints between frames against other walkers, trees, rocks, shrubs, wood piles, carcasses, mineral outcrops, hearths, racks and shelters. A resident can enter their assigned shelter during the doorway animation. The solver uses approximate boxes for whole bodies and solid props. Hands, tools, foliage, grass, particles and decorative fish are outside the contact model. The projected box heights help inspect the scene. The separation test runs on the ground plane. Seeking or jumping over hours rebuilds placement. Camera tracking and picking use the resolved poses. This local movement layer leaves hourly decisions, harvests and saved histories unchanged.
+
 ## Food between camps
 
 [Follow requests and compare island histories](docs/exchange/index.html) · [Calibration, scientific sources and limits](docs/exchange/README.md)

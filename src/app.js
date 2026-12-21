@@ -84,6 +84,7 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
       magic,
       cooperation: true,
       exchange: true,
+      alliances: ['calories','calibrated','annual','regional'].includes(kind),
       crystalCulture: magic,
       setup,
       field: kind === 'trial',
@@ -1792,6 +1793,7 @@ function help() {
     line(tr('Orbit'), tr('Right drag or Shift + drag')) +
     line(tr('While following'), tr('Drag to orbit')) +
     line(tr('Island view'), 'Esc') +
+    btn('boxes',tr('Collision boxes'),tr('Collision boxes')+' · C') +
     sub(tr('Time')) +
     line(tr('Pause or resume'), tr('Space')) +
     line(tr('Step back or forward'), '← / →') +
@@ -1858,7 +1860,17 @@ function exchangePanel() {
     barter: 'Exchanged firewood for food', gift: 'Received food from neighbors',
     arrival: 'Brought food from neighbors',
   }
-  return sub(tr('Food between camps')) +
+  const ties = w.alliances?.stats
+  return (ties ? sub(tr('Alliances')) +
+    line(tr('Active agreements'), Object.entries(w.alliances.ties).filter(([key,a])=>a.until>w.time && key.split('/').every(id=>w.tribes[id].size)).length) +
+    line(tr('Reports brought home'), ties.reports) +
+    line(tr('Joint hunts'), ties.jointHunts) +
+    line(tr('Guest stays'), ties.stays) +
+    line(tr('Groups returned'), ties.returns) +
+    line(tr('Early mergers'), ties.earlyMergers) +
+    w.people.filter(p=>!p.died && p.stay).map(p=>personRow(p,
+      w.tribes[p.stay.home].name+' → '+w.tribes[p.tribe].name)).join('') : '') +
+    sub(tr('Food between camps')) +
     pack([[tr('Requests made'), s.requests], [tr('Gifts received'), s.gifts], [tr('Barter'), s.trades]]) +
     line(tr('No surplus'), s.unavailable) +
     line(tr('Requests declined'), s.refused) +
@@ -2007,6 +2019,10 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if (a==='boxes') {
+    v.toggleBoxes()
+    return
+  }
   if (['wild', 'move', 'visit', 'pulse'].includes(watching?.kind) && !['plus', 'minus', 'north'].includes(a)) {
     watching = null
     paused = true
@@ -2494,6 +2510,7 @@ addEventListener('keydown', (e) => {
     KeyE: 'evolution',
     KeyL: 'lab',
     KeyB: 'fork',
+    KeyC: 'boxes',
     Space: 'pause',
     Escape: idea || watching?.kind==='ideas' ? 'endIdeas' : 'home',
     ArrowRight: e.shiftKey ? 'tomorrow' : 'step',

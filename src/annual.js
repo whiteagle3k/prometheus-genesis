@@ -1,3 +1,4 @@
+import { partners as allied } from './alliances.js'
 import { tripRate } from './access.js'
 import { edibleKg, fieldMeatKcal } from './calibration.js'
 import { dist, clearPath, clamp, returnSteps, passable } from './island.js'
@@ -47,7 +48,7 @@ export function quarryFor(w, p, alive, local, visibility) {
     if (
       q === p ||
       q.died ||
-      q.tribe !== p.tribe ||
+      !allied(w,q.tribe,p.tribe) ||
       q.load ||
       q.energy < 25 ||
       q.skills.spear < 0.08 ||
@@ -116,7 +117,7 @@ export function approach(w, p, target, alive) {
     (q) =>
       q !== p &&
       !q.died &&
-      q.tribe === p.tribe &&
+      allied(w,q.tribe,p.tribe) &&
       q.action === 'hunt' &&
       q.hunting === target.uid &&
       q.id < p.id &&
@@ -167,7 +168,7 @@ export function reportKill(w, p, site, alive) {
     if (
       q.died ||
       q === p ||
-      q.tribe !== p.tribe ||
+      !allied(w,q.tribe,p.tribe) ||
       q.load ||
       q.killSite?.uid === site.uid ||
       w.time - q.born < 12 * yearHours(w) ||

@@ -18,6 +18,7 @@ function launch(config, rival) {
     magic: config.magic === true,
     cooperation: config.cooperation === true,
     exchange: config.exchange === true,
+    alliances: config.alliances === true,
     crystalCulture: config.crystalCulture === true,
     demography: true,
     specialize: config.specialize !== false,
@@ -44,6 +45,10 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.alliances ? {
+      jointHunts: w.alliances.stats.jointHunts, guestStays: w.alliances.stats.stays,
+      earlyMergers: w.alliances.stats.earlyMergers,
+    } : {}),
     ...(w.exchange ? {
       foodRequests: w.exchange.stats.requests, exchangeKcal: w.exchange.stats.delivered,
       foodGifts: w.exchange.stats.gifts, barter: w.exchange.stats.trades,

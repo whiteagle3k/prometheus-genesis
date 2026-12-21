@@ -1,3 +1,4 @@
+import { partners } from './alliances.js'
 import { carryingLimit, cuttingTime, encircled, reportKill } from './annual.js'
 import { deliver } from './nutrition.js'
 import { clamp, dist, rand, spot } from './island.js'
@@ -156,7 +157,7 @@ export function hunt(w, p, target, alive, log) {
       q.hp > 0 &&
       q.action === 'hunt' &&
       q.hunting === target.uid &&
-      q.tribe === p.tribe &&
+      partners(w,q.tribe,p.tribe) &&
       !q.load &&
       dist(q, target) <= 3,
   )
@@ -172,6 +173,8 @@ export function hunt(w, p, target, alive, log) {
   target.attempt = w.time
   const ledger = w.tribes[p.tribe].ledger
   ledger.attempts++
+  const joint = w.alliances && party.some(q=>q.tribe !== p.tribe)
+  if (joint) w.alliances.stats.jointHunts++
   if (w.fieldwork && party.length > 1) w.fieldwork.teamAttempts++
   const ambush = w.fieldwork?.hunting && encircled(party, target)
   if (ambush) w.fieldwork.ambushes++
@@ -209,6 +212,7 @@ export function hunt(w, p, target, alive, log) {
     w.carcasses.push(new Carcass(w, target, edible(w, target)))
     if (w.fieldwork?.logistics) reportKill(w, p, w.carcasses.at(-1), alive)
     ledger.kills++
+    if (joint) w.alliances.stats.jointKills++
     if (w.fieldwork && party.length > 1) w.fieldwork.teamKills++
     w.wildlife[target.kind].hunted++
     w.counts.hunts++

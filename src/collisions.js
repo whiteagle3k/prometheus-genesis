@@ -1,0 +1,264 @@
+// The population model advances an hour at a time. Resolve the smaller,
+// continuous footprints in scene units, once per frame for every observer.
+import { passable } from './island.js'
+import { shelterCount, storeSite } from './staging.js'
+import { physique } from './appearance.js'
+import { yearHours } from './species.js'
+
+const { abs, floor, min, max, hypot, cos, sin } = Math
+const cell = (x) => floor(x / 4)
+
+class Grid {
+  cells = new Map()
+  entries = []
+  add(b) {
+    this.entries.push(b)
+    const x0 = cell(min(b.x, b.fromX ?? b.x) - b.rx),
+      x1 = cell(max(b.x, b.fromX ?? b.x) + b.rx)
+    const z0 = cell(min(b.z, b.fromZ ?? b.z) - b.rz),
+      z1 = cell(max(b.z, b.fromZ ?? b.z) + b.rz)
+    for (let x = x0; x <= x1; x++)
+      for (let z = z0; z <= z1; z++) {
+        const key = x + 1024 * z
+        let list = this.cells.get(key)
+        if (!list) this.cells.set(key, (list = []))
+        list.push(b)
+      }
+  }
+  collect(out, x, z, rx, rz) {
+    const x1 = cell(x + rx),
+      z1 = cell(z + rz)
+    for (let i = cell(x - rx); i <= x1; i++)
+      for (let j = cell(z - rz); j <= z1; j++) {
+        const list = this.cells.get(i + 1024 * j)
+        if (list) for (const b of list) out.push(b)
+      }
+  }
+}
+
+// Slab intersection with the second box's motion subtracted. Edge contact
+// is legal. Checking only the destination would allow fast actors to swap.
+export function crosses(a, x, z, b) {
+  const bx = b.fromX ?? b.x,
+    bz = b.fromZ ?? b.z
+  const dx = x - a.x - (b.x - bx),
+    dz = z - a.z - (b.z - bz)
+  const u = a.x - bx,
+    v = a.z - bz
+  const rx = a.rx + b.rx - 1e-7,
+    rz = a.rz + b.rz - 1e-7
+  if ((abs(dx) < 1e-9 && abs(u) >= rx) || (abs(dz) < 1e-9 && abs(v) >= rz)) return false
+  let enter = 0,
+    leave = 1
+  if (abs(dx) >= 1e-9) {
+    const l = (-rx - u) / dx,
+      r = (rx - u) / dx
+    enter = max(enter, min(l, r))
+    leave = min(leave, max(l, r))
+  }
+  if (abs(dz) >= 1e-9) {
+    const l = (-rz - v) / dz,
+      r = (rz - v) / dz
+    enter = max(enter, min(l, r))
+    leave = min(leave, max(l, r))
+  }
+  return enter < leave
+}
+
+const overlaps = (a, b) =>
+  abs(a.x - b.x) < a.rx + b.rx - 1e-7 && abs(a.z - b.z) < a.rz + b.rz - 1e-7
+const ignore = (a, b) => b.removed || a.owner === b.owner || (a.door && a.door === b.owner)
+const turns = [0.36, 0.74, 1.08, 1.57, 1.96].map((r) => [sin(r), cos(r)])
+
+// All previous positions are reserved first. A mover can follow another
+// into a vacated space only if the two swept boxes stay disjoint.
+export class CollisionField {
+  terrain = new Grid()
+  objects = new Grid()
+  moving = new Grid()
+  prior = new Map()
+  nearby = []
+  constructor(walkable = passable) {
+    this.walkable = walkable
+  }
+  add(owner, rx, rz, h, permanent = false) {
+    const grid = permanent ? this.terrain : this.objects
+    grid.add({ owner, x: owner.x, z: owner.z, rx, rz, h })
+  }
+  scan(a, pad) {
+    const near = this.nearby
+    near.length = 0
+    for (const grid of [this.terrain, this.objects, this.moving])
+      grid.collect(near, a.x, a.z, a.rx + pad, a.rz + pad)
+    return near
+  }
+  open(a) {
+    if (!this.walkable(a.x, a.z)) return false
+    for (const b of this.scan(a, 0)) if (!ignore(a, b) && overlaps(a, b)) return false
+    return true
+  }
+  // Resolve a spawn, a new shelter or a changed body size. Search outward
+  // in stable rings so crowded arrivals never stack on the same point.
+  place(a) {
+    if (this.open(a)) return
+    const x = a.x,
+      z = a.z
+    for (let ring = 1; ring <= 60; ring++) {
+      const count = min(64, ring * 8)
+      for (let i = 0; i < count; i++) {
+        const angle = (2 * Math.PI * i) / count + ring * 0.49
+        a.x = x + 0.22 * ring * cos(angle)
+        a.z = z + 0.22 * ring * sin(angle)
+        if (this.open(a)) return
+      }
+    }
+    a.x = x
+    a.z = z
+    a.blocked = true
+  }
+  advance(a, budget) {
+    const dx = a.tx - a.x,
+      dz = a.tz - a.z,
+      d = hypot(dx, dz)
+    if (d < 1e-6 || budget <= 0) return
+    const step = min(d, budget),
+      u = (dx / d) * step,
+      v = (dz / d) * step
+    const near = this.scan(a, step)
+    const attempt = (sx, sz) => {
+      const x = a.x + sx,
+        z = a.z + sz
+      for (const b of near) if (!ignore(a, b) && crosses(a, x, z, b)) return false
+      const samples = Math.ceil(hypot(sx, sz) * 4)
+      for (let j = 1; j <= samples; j++)
+        if (!this.walkable(a.x + (sx * j) / samples, a.z + (sz * j) / samples)) return false
+      a.x = x
+      a.z = z
+      return true
+    }
+    if (attempt(u, v)) {
+      if (d <= budget) a.side = 0
+      return
+    }
+    // Stop at the edge of a stationary work target. Do not keep
+    // orbiting through a crowd when the requested pose has not moved.
+    if (
+      !a.travelling &&
+      near.some(
+        (b) => !ignore(a, b) && abs(a.tx - b.x) < a.rx + b.rx && abs(a.tz - b.z) < a.rz + b.rz,
+      )
+    )
+      return
+    // Prefer the same shoulder on consecutive frames. Two people facing
+    // one another then pass on opposite sides in world coordinates.
+    const side = a.side || 1
+    const fraction = min(1, 0.65 / step)
+    for (const k of [side, -side])
+      for (const [s, c] of turns) {
+        if (attempt((u * c - v * s * k) * fraction, (v * c + u * s * k) * fraction)) {
+          a.side = k
+          return
+        }
+      }
+    for (const k of [0.5, 0.2, 0.05]) if (attempt(u * k, v * k)) break
+  }
+  solve(actors, elapsed) {
+    this.moving = new Grid()
+    const next = new Map()
+    for (const a of actors) {
+      const last = this.prior.get(a.owner)
+      a.tx = a.x
+      a.tz = a.z
+      if (last && elapsed >= 0 && elapsed <= 1.01) {
+        a.x = last.x
+        a.z = last.z
+        a.side = last.side
+        const delta = hypot(a.tx - last.tx, a.tz - last.tz)
+        a.travelling = delta > 1e-6
+        a.budget = delta + elapsed * 4
+      }
+      this.place(a)
+      next.set(a.owner, a)
+      this.moving.add(a)
+    }
+    for (const a of actors)
+      if (a.budget > 0) {
+        a.fromX = a.x
+        a.fromZ = a.z
+        this.advance(a, a.budget)
+        if (a.x !== a.fromX || a.z !== a.fromZ) {
+          // Keep the old grid entry inactive and index the entire sweep.
+          a.removed = true
+          const moved = { ...a, removed: false }
+          this.moving.add(moved)
+          next.set(a.owner, moved)
+        }
+      }
+    this.prior = next
+    return next
+  }
+}
+
+export function animalSize(a, time) {
+  const growth = min(1, max(0, (time - a.born) / a.maturity))
+  return (a.kind === 9 ? 0.81 : 1) * a.profile.scale * a.body * (0.46 + 0.54 * Math.sqrt(growth))
+}
+export function bodyBox(w, p, [x, z, , frame]) {
+  if (p.type === 'animal') {
+    const size = animalSize(p, w.time)
+    const length = p.kind === 9 ? 1.24 : 0.94
+    const angle = frame.facing ?? p.angle
+    const radius = 0.37,
+      span = length - radius
+    return {
+      owner: p,
+      x,
+      z,
+      rx: size * (radius + span * abs(sin(angle))),
+      rz: size * (radius + span * abs(cos(angle))),
+      h: size * 1.52,
+    }
+  }
+  const metrics = physique(p, floor((w.time - p.born) / yearHours(w)))
+  const scale = metrics.scale
+  const rest = frame?.sleep > 0.52
+  const radius =
+    rest && frame.door ? 0.21 * scale : scale * (0.28 * metrics.width + (p.load ? 0.07 : 0.02))
+  const span = rest && !frame.door ? scale * 0.58 : 0
+  const angle = frame?.facing ?? p.angle
+  return {
+    owner: p,
+    x,
+    z,
+    rx: radius + span * abs(sin(angle)),
+    rz: radius + span * abs(cos(angle)),
+    h: scale * (rest ? 0.51 : 1.56),
+    door: frame?.door,
+  }
+}
+
+export function populate(field, w, layout, covered) {
+  field.objects = new Grid()
+  for (const c of w.tribes)
+    if (c.size) {
+      field.add(c, 1.11, 1.11, 0.65)
+      field.add(storeSite(c), 1.69, 0.62, 1.15)
+      for (const h of layout(c).slice(0, shelterCount(c.size))) field.add(h, 1.65, 1.65, 2.38)
+    }
+  for (const g of w.groves)
+    if (!covered.has(g)) {
+      const k = g.mature > w.time ? 0.42 : 1
+      field.add(g, 0.51 * k, 0.51 * k, 0.86 * k)
+    }
+  for (const b of w.wood)
+    if (b.available) {
+      const n = Math.ceil(b.available / 2)
+      field.add({ x: b.x + 0.83, z: b.z + 0.105 * (n - 1) }, 0.58, 0.11 + 0.105 * n, 0.15 * n)
+    }
+  for (const c of w.carcasses)
+    if (c.available) {
+      const k = c.kind === 1 ? 1 : min(1.7, 0.32 + c.capacity * 0.035)
+      field.add(c, 0.56 * k, 1.02 * k, 0.85 * k)
+    }
+  for (const d of w.deposits || []) field.add(d, 0.73, 0.73, d.available ? 1.9 : 0.3)
+}

@@ -159,7 +159,7 @@ export function island(scene, camps, earth) {
     pos = part.pos
     rgb = part.rgb
   }
-  const trees = []
+  const trees = [], rocks = []
   for (let i = 0; i < 10700; i++) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
@@ -168,6 +168,7 @@ export function island(scene, camps, earth) {
     stand(x, z)
     if (y < 1.17 || y > 6.8 || r() < 0.21) {
       const k = (y < 1.17 ? 0.55 : 1.04) * (0.13 + r() ** 3)
+      rocks.push({x,z,k})
       rock(x, y - 0.07, z, k * 1.24, k * 0.95, k, [0x948878, 0x776b62, 0xa7a291, 0x716d65][i % 4])
       continue
     }
@@ -453,5 +454,5 @@ export function island(scene, camps, earth) {
   const ocean = new T.Mesh(water, sea(uniforms, span))
   scene.add(ocean)
   if (!earth) sky(scene, uniforms)
-  return { ground, uniforms, forest, huts, height, trees, layout }
+  return { ground, uniforms, forest, huts, height, trees, rocks, layout }
 }

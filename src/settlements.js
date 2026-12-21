@@ -1,3 +1,4 @@
+import { hospitality, partners } from './alliances.js'
 import { seekHelp } from './exchange.js'
 import { visit,relatives,mature } from './networks.js'
 import { migrateCamp } from './seasons.js'
@@ -120,6 +121,7 @@ export function join(w, p, host, log) {
   if (
     !w.network ||
     p.tribe === host.tribe ||
+    p.stay ||
     p.errand ||
     p.raiding ||
     p.load ||
@@ -197,7 +199,7 @@ function chooseSite(w, c) {
 export function splitBand(w, c, members, log) {
   const pressure = c.size - 15 + (c.ledger.leanStreak >= 2 ? 3 : 0)
   if (
-    pressure <= 0 ||
+    pressure <= 0 || members.some(p=>p.stay) ||
     w.time - c.founded < yearHours(w) ||
     (c.lastSplit != null && w.time - c.lastSplit < yearHours(w)) ||
     c.food < (w.provisioning ? c.size * 1.5 : 8) ||
@@ -281,12 +283,15 @@ export function splitBand(w, c, members, log) {
 // A depleted household can rejoin a known hearth. No remote transfer of
 // the old pantry. Everyone must travel and only carried supplies follow.
 export function reunite(w, c, members, log) {
-  if (members.length > 5 || members.some(p => p.settling || p.errand || p.trek || dist(c, p) > 9)) return false
+  if (members.length > (w.alliances ? 8 : 5) || members.some(p => p.stay || p.settling || p.errand || p.trek || dist(c, p) > 9)) return false
   const working = members.filter(p => w.time - p.born >= 12 * yearHours(w))
-  if (working.length >= 2 && working.some(p =>
-    mature(w, p) && working.some(q => q.sex !== p.sex && mature(w, q) && !relatives(w.people, p, q)))) return false
+  const viable = working.filter(p => mature(w,p) && working.some(q =>
+    q.sex !== p.sex && mature(w,q) && !relatives(w.people,p,q)))
+  const early = members.length>5 || viable.length>0
+  if (early && (!w.alliances || viable.length>2)) return false
   const host = w.tribes.filter(h => {
     if (h === c || h.closed != null || h.size <= c.size || h.size + members.length > 15) return false
+    if (early && !partners(w,c.id,h.id)) return false
     const known = h.id === c.parent || c.id === h.parent ||
       members.some(p => p.knownCamp === h.id) || c.contacts?.[h.id] ||
       (dist(h,c) < 10 && clearPath(c,h))
@@ -297,6 +302,7 @@ export function reunite(w, c, members, log) {
     changeHome(w, p, host)
     if (p.provisions || p.flask) p.returning = true
   }
+  if (early) w.alliances.stats.earlyMergers++
   w.provisioning.reunions++
   announce(w,log,members[0],'migration',members[0].name+' joined '+host.name+' from '+c.name,
     c.id,host.id,members.map(p => p.id))
@@ -304,6 +310,16 @@ export function reunite(w, c, members, log) {
 }
 
 export function settlements(w, living, log) {
+  if (w.alliances) {
+    // Include births before checking invitation capacities.
+    for (const c of w.tribes) c.size=0
+    for (const p of living) if (!p.died) w.tribes[p.tribe].size++
+    hospitality(w,living,(group,from,to)=>{
+      for (const p of group) changeHome(w,p,to)
+      announce(w,log,group[0],'migration',group[0].name+' joined '+to.name+' from '+from.name,
+        from.id,to.id,group.map(p=>p.id))
+    })
+  }
   for (const c of w.tribes) {
     if (c.closed != null) continue
     const members = living.filter((p) => !p.died && p.tribe === c.id)

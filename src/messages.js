@@ -1,5 +1,14 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Collision boxes": ["Границы столкновений", "碰撞框", "충돌 상자"],
+  "Alliances": ["Союзы", "联盟", "동맹"],
+  "Active agreements": ["Действующие соглашения", "有效协议", "유효한 협약"],
+  "Reports brought home": ["Получено сведений", "带回的情报", "가져온 소식"],
+  "Joint hunts": ["Совместные охоты", "联合狩猎", "공동 사냥"],
+  "Guest stays": ["Временные переселения", "临时迁居", "임시 이주"],
+  "Groups returned": ["Групп вернулось", "返回的群体", "돌아온 집단"],
+  "Early mergers": ["Заблаговременные объединения", "提前合并", "조기 합류"],
+  "Shared hunting grounds": ["Общие охотничьи угодья", "共享猎场", "공동 사냥터"],
   "Requests made": ["Просьбы о помощи", "求助次数", "요청 횟수"],
   "Gifts received": ["Получено даров", "收到的赠礼", "받은 선물"],
   "Barter": ["Обмен", "以物易物", "물물교환"],

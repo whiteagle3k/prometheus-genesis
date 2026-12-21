@@ -63,7 +63,7 @@ export function validateSetup(input, census = false) {
     !Object.hasOwn(supplies, supply) ||
     !Array.isArray(bands) ||
     bands.length < 1 ||
-    bands.length > (census ? 16 : 6) ||
+    bands.length > (census ? 42 : 6) ||
     (census && !input.sites) ||
     bands.some(
       (b) =>

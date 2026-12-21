@@ -71,6 +71,7 @@ function validate(data) {
       magic: data.magic !== false,
       cooperation: true,
       exchange: data.nutrition !== false,
+      alliances: data.nutrition !== false,
       crystalCulture: data.magic !== false,
       yearDays:365,
       nutrition: data.nutrition !== false,
