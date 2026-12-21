@@ -103,7 +103,8 @@ export class CollisionField {
     if (this.open(a)) return
     const x = a.x,
       z = a.z
-    for (let ring = 1; ring <= 60; ring++) {
+    const rings = a.owner.kind === 9 ? 96 : 60
+    for (let ring = 1; ring <= rings; ring++) {
       const count = min(64, ring * 8)
       for (let i = 0; i < count; i++) {
         const angle = (2 * Math.PI * i) / count + ring * 0.49
@@ -165,6 +166,8 @@ export class CollisionField {
   solve(actors, elapsed) {
     this.moving = new Grid()
     const next = new Map()
+    // Reserve room for elephants before placing the more agile walkers.
+    actors.sort((a, b) => Number(b.owner.kind === 9) - Number(a.owner.kind === 9))
     for (const a of actors) {
       const last = this.prior.get(a.owner)
       a.tx = a.x
@@ -208,14 +211,16 @@ export function bodyBox(w, p, [x, z, , frame]) {
     const size = animalSize(p, w.time)
     const length = p.kind === 9 ? 1.24 : 0.94
     const angle = frame.facing ?? p.angle
+    // Bound a turned elephant's elliptical torso. A diagonal capsule
+    // overstates both extents and can leave no position inside the herd.
     const radius = 0.37,
       span = length - radius
     return {
       owner: p,
       x,
       z,
-      rx: size * (radius + span * abs(sin(angle))),
-      rz: size * (radius + span * abs(cos(angle))),
+      rx: size * (p.kind === 9 ? hypot(radius * cos(angle), length * sin(angle)) : radius + span * abs(sin(angle))),
+      rz: size * (p.kind === 9 ? hypot(radius * sin(angle), length * cos(angle)) : radius + span * abs(cos(angle))),
       h: size * 1.52,
     }
   }

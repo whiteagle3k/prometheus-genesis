@@ -88,3 +88,12 @@ test('Whole-island frames respect props, rocks, trees and animals without mutati
     tick(w)
   }
 })
+
+test('Elephants can spawn beyond the usual search radius in a crowded scene', () => {
+  const field = open()
+  const elephant = { kind: 9 }
+  const obstacle = box('crowd', 0, 0, 13)
+  field.add(obstacle, obstacle.rx, obstacle.rz, 3, true)
+  const resolved = field.solve([box(elephant, 0, 0, 1.4, 2.4)], -1).get(elephant)
+  assert.ok(!resolved.blocked && !overlap(resolved, obstacle))
+})
