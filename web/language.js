@@ -23,6 +23,8 @@ Geography|География|地理|지리
 Modelling|Моделирование|建模|모델링
 Software and assets|Программы и материалы|软件与素材|소프트웨어 및 자료
 Childcare|Уход за детьми|儿童照护|아동 돌봄
+Three generations|Три поколения|三代同堂|삼대 가족
+Parents and children|Родители и дети|父母与子女|부모와 자녀
 Shared childcare|Общая забота о детях|共同育儿|공동 육아
 Child meals and foster care|Детский паёк и опека|儿童口粮与寄养|어린이 식량과 위탁 돌봄
 Original calorie model|Исходная модель калорий|原始热量模型|기존 열량 모델

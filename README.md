@@ -1,10 +1,12 @@
 # Genesis
 
-[Source register](docs/references.md) · [Household nutrition and mobility trials](docs/households/README.md)
+[Source register](docs/references.md) · [Three-generation trials](docs/founders/index.html) · [Household nutrition and mobility trials](docs/households/README.md)
 
 The public **Sources** page on both sites reads [the same register](docs/sources.json). Add a Markdown link in the relevant research note for every external study, dataset or reference used. State which measurement or decision it supports and identify assumptions separately. Run `python3 tools/sources.py` from this directory. You can enrich an entry in the JSON file with a reviewed title, first author, year or DOI and rerun the tool. Commit both generated files. The check `python3 tools/sources.py --check` runs offline and fails on uncatalogued changes. Link counts include multiple access points for some papers.
 
-New worlds can opt into household experiments under **Rules** or **Household nutrition**. Choose **Nursing and camp visits** to test a closed island, **Camp visits and outside arrivals** for limited migration, or **Shared childcare** for [wet nursing, supervision and skill sharing](docs/households/care.md). The original model remains the default while the field comparisons are inconclusive.
+New worlds can opt into household experiments under **Rules** or **Household nutrition**. Choose **Nursing and camp visits** to test a closed island, **Camp visits and outside arrivals** for limited migration, or **Shared childcare** for [wet nursing, supervision and skill sharing](docs/households/care.md). New standard worlds start with **Three generations**. Use **Parents and children** for a matched census with unrelated elders. Legacy saves and scripted demos keep their existing rules.
+
+Open [**Family tree**](docs/founders/world-tree.jpg) from the island population, a camp or a person's **Kinship** tab. Press **G** to open it for the current subject. The simulation holds its current time and camera until you close the tree. Switch between Person, Camp and World, search by name or #ID, drag to pan and pinch or scroll to zoom. Select a person and choose **Open profile** to follow them. The world groups people by current or last camp, with dashed links between camps. A camp also includes emigrants born there and immediate relatives from other camps. A dagger marks someone who died. Family records come from the current point in the timeline.
 
 [Explore the island](Genesis.html) · [Wolf territories and prey](docs/wildlands/index.html) · [Research and reproducible runs](docs/wildlands/README.md)
 

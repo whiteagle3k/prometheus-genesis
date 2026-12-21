@@ -1,3 +1,4 @@
+import { familyStarts } from './founders.js'
 import { dist } from './island.js'
 import { yearHours, DAY } from './species.js'
 import {
@@ -23,6 +24,7 @@ export function householdRules(profile, seed) {
     'foster',
     'protected',
     'shared',
+    ...familyStarts,
   ].indexOf(profile)
   if (level < 0) throw Error('Unknown household profile')
   return {
@@ -35,7 +37,7 @@ export function householdRules(profile, seed) {
     packed: level >= 6,
     foster: level >= 7,
     protected: level >= 8,
-    ...(profile === 'shared'
+    ...(level >= 9
       ? {
           care: {
             otherMilk: 0,
@@ -282,7 +284,7 @@ export function grandmother(w, p, q) {
 
 function priority(w, p, q) {
   return (
-    (grandmother(w, p, q)
+    (grandmother(w, p, q) && w.households.profile !== 'neutral'
       ? 12
       : p.parents.includes(q.id)
         ? 9

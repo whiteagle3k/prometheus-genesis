@@ -97,6 +97,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/21393537/",
     "usedIn": [
+      "docs/founders/README.md",
       "docs/households/README.md",
       "docs/networks/README.md"
     ],
@@ -919,6 +920,19 @@
     "year": "2017"
   },
   {
+    "author": "Blurton Jones NG",
+    "doi": "10.1002/ajhb.10038",
+    "title": "Antiquity of postreproductive life. Are there modern impacts on hunter-gatherer postreproductive life spans?",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Blurton%20Jones%20et%20al.%202002%20AJHB.pdf",
+    "usedIn": [
+      "docs/founders/README.md"
+    ],
+    "year": 2002
+  },
+  {
     "title": "Bradshaw et al. (2019)",
     "topics": [
       "Social networks"
@@ -952,6 +966,32 @@
       "docs/networks/README.md"
     ],
     "year": "2008"
+  },
+  {
+    "author": "Page AE",
+    "doi": "10.1098/rspb.2025.0385",
+    "title": "Demography of grandmothering: a case study in Agta foragers",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12074804/",
+    "usedIn": [
+      "docs/founders/README.md"
+    ],
+    "year": 2025
+  },
+  {
+    "author": "Blurton Jones NG",
+    "doi": "10.1002/ajpa.1330890204",
+    "title": "Demography of the Hadza, an increasing and high density population of savanna foragers",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.researchgate.net/publication/21712810_Demography_of_the_Hadza_an_increasing_and_high_density_population_of_savanna_foragers",
+    "usedIn": [
+      "docs/founders/README.md"
+    ],
+    "year": 1992
   },
   {
     "author": "Gable",
@@ -1028,6 +1068,19 @@
       "docs/exchange/README.md"
     ],
     "year": "2013"
+  },
+  {
+    "author": "Dyble M",
+    "doi": "10.1017/ehs.2021.46",
+    "title": "Relatedness within and between Agta residential groups",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.cambridge.org/core/journals/evolutionary-human-sciences/article/relatedness-within-and-between-agta-residential-groups/BA9602DCFAA9A22DD7C8C738ABE01FAF",
+    "usedIn": [
+      "docs/founders/README.md"
+    ],
+    "year": 2021
   },
   {
     "title": "Whallon, 2006",

@@ -52,6 +52,9 @@ try {
       await page.fill('#query','Pontzer 2012')
       await page.selectOption('#topic','Household nutrition')
       assert.equal(await page.locator('#citations li > a').count(),1)
+      await page.selectOption('#topic','Social networks')
+      await page.fill('#query','10.1017/ehs.2021.46')
+      assert.equal(await page.locator('#citations a[href="/docs/founders/README.md"]').count(),1)
       await page.selectOption('#language','ru')
       assert.equal(await page.locator('h1').innerText(),'Источники')
       await page.selectOption('#language','en')
@@ -241,6 +244,7 @@ try {
   assert.ok(await page.isChecked('[name=innovation]'))
   assert.ok(await page.isChecked('[name=magic]'))
   if (!live) {
+    assert.equal(await page.inputValue('[name=households]'),'generations')
     await page.selectOption('[name=households]', 'packed')
     await page.uncheck('[name=nutrition]')
     assert.ok(await page.isDisabled('[name=households]'))

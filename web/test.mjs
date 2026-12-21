@@ -34,6 +34,8 @@ test('Locale allowlist and parametrized labels', () => {
       'Choose who to protect. Leaving or reloading resets your progress and crystals.',
       'to compare two futures in Sandbox. In the Fate guest trial you start with 10 crystals. Earn more by completing goals and spend them on decisions without a preview. Leaving or reloading resets your progress and crystals.',
       '＋ New world',
+      'Three generations',
+      'Parents and children',
     ]) {
       assert.doesNotMatch(tr(input), /[A-Za-z]/)
       assert.deepEqual(tr(input).match(/\d+(?:\.\d+)?/g), input.match(/\d+(?:\.\d+)?/g))
@@ -56,6 +58,22 @@ const config = {
   innovation: true,
   camps: [0, 1, 1, 2, 0, 1].map((kind) => ({ kind, size: 12 })),
 }
+
+test('Both bot lanes retain the selected initial pedigree in the replay', () => {
+  for (const households of ['generations', 'nuclear']) {
+    const {blob} = advance({...config, nutrition:true, cooperation:true, households})
+    for (const lane of [0, 1]) {
+      const w = snapshot(blob, lane)
+      assert.equal(w.replay.rules.households, households)
+      const founders = w.people.slice(0, 72)
+      for (let camp = 0; camp < 6; camp++) {
+        const members = founders.filter(p => p.birthCamp === camp)
+        assert.ok(members.some(p => p.generation === 2))
+        assert.equal(members.some(p => p.generation === 3), households === 'generations')
+      }
+    }
+  }
+})
 
 test('An older mineral checkpoint keeps its knowledge and gets a new replay base', () => {
   const w = create(6648, 12, { magic: true })
@@ -234,16 +252,16 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
     const seasons = await http('/view/demo?launch=seasons')
     assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
-    for (const study of ['dynasties', 'survival', 'exchange', 'refuge']) {
+    for (const study of ['dynasties', 'survival', 'exchange', 'refuge', 'founders']) {
       const report = await http('/docs/' + study + '/index.html')
       assert.equal(report.status, 200)
       assert.match(report.headers['Content-Security-Policy'], /sandbox allow-scripts allow-downloads;/)
       assert.equal((await http('/docs/' + study + '/README.md')).status, 200)
-      if (study === 'exchange' || study === 'refuge') {
+      if (['exchange', 'refuge', 'founders'].includes(study)) {
         assert.match(report.data, /<script>const observations = /)
         assert.doesNotMatch(report.data, /src="series.js"/)
         const csv = await http('/docs/' + study + '/worlds.csv')
-        assert.equal(csv.data.trim().split('\n').length, study === 'exchange' ? 55 : 19)
+        assert.equal(csv.data.trim().split('\n').length, {exchange:55, refuge:19, founders:73}[study])
       }
     }
     assert.equal((await http('/docs/refuge/series.js')).status, 404)
@@ -257,6 +275,8 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     }
     for (const name of ['README.md','annual.csv','losses.csv','worlds.csv','lineage.csv'])
       assert.equal((await http('/docs/households/' + name)).status, 200)
+    for (const name of ['README.md','annual.csv','worlds.csv','pedigree.csv','summary.csv'])
+      assert.equal((await http('/docs/founders/' + name)).status, 200)
     const wildPage = await http('/docs/wildlands/index.html')
     assert.ok(wildPage.data.includes('Wolf territories and prey'))
     assert.ok(wildPage.data.includes('href="/view/demo"'))
@@ -406,7 +426,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

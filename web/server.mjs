@@ -22,6 +22,9 @@ const whitelist = new Map([
   ]),
   ...['art','ecology-controls','evosim','food-web','history','hunting-research','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
   ['docs/sources.json', 'application/json'],
+  ['docs/founders/index.html', 'text/html'],
+  ['docs/founders/README.md', 'text/plain'],
+  ...['summary','worlds','annual','pedigree'].map(name => ['docs/founders/' + name + '.csv', 'text/csv']),
   ['docs/households/README.md', 'text/plain'],
   ['docs/households/care.md', 'text/plain'],
   ...['worlds','annual','losses','lineage','feeding'].map(name => ['docs/households/' + name + '.csv', 'text/csv']),
@@ -226,8 +229,8 @@ export function application({ dir, production = false } = {}) {
         if (name.endsWith('.html')) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
-          // observations into these two reports without changing that policy.
-          const series = name === 'docs/exchange/index.html' || name === 'docs/refuge/index.html'
+          // observations into these reports without changing that policy.
+          const series = ['exchange', 'refuge', 'founders'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

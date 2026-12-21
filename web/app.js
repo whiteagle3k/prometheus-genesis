@@ -17,6 +17,8 @@ const diets = {
   packed: 'Camp visits and packed child meals',
   protected: 'Child meals and foster care',
   shared: 'Shared childcare',
+  generations: 'Three generations',
+  nuclear: 'Parents and children',
 }
 const maps = { rivers: 'Three rivers', ridge: 'High range', inlets: 'Deep inlets' }
 const climates = { temperate: 'Temperate', tropics: 'Tropical', subarctic: 'Subarctic' }
@@ -156,6 +158,9 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Three generations</h2>
+ <div class="actions"><a class="btn" href="/docs/founders/index.html">Read the study</a><a href="/docs/founders/README.md">Methods</a><a href="#sources">Sources</a>
+ ${['summary','worlds','annual','pedigree'].map(n=>'<a download href="/docs/founders/'+n+'.csv">'+n+'.csv ↓</a>').join('')}</div>
  <h2>Household nutrition</h2>
  <div class="actions"><a href="/docs/households/README.md">Methods</a><a href="/docs/households/care.md">Childcare</a><a href="#sources">Sources</a>
  ${['worlds','annual','losses','lineage','feeding'].map(n=>'<a download href="/docs/households/'+n+'.csv">'+n+'.csv ↓</a>').join('')}</div>
@@ -239,7 +244,7 @@ function editor(match) {
  <label class="check"><input name="magic" type="checkbox" checked> Magic</label>
  <small>Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.</small>
  <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
- ${select('households','Household nutrition',diets,'control')}
+ ${select('households','Household nutrition',diets,'generations')}
  <small>Experimental rules include nursing up to age three. Only outside arrivals allow new people from beyond the island.</small>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>

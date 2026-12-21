@@ -17,6 +17,8 @@ export const householdPresets = {
   packed: 'Camp visits and packed child meals',
   protected: 'Child meals and foster care',
   shared: 'Shared childcare',
+  generations: 'Three generations',
+  nuclear: 'Parents and children',
 }
 const maps = new Map()
 // Read the actual height function without switching the active world's path map.
@@ -298,6 +300,8 @@ export function builder(start, undo, lab, race) {
         local: tr('Test nursing, child priority and visits between camps on a closed island.'),
         open: tr('Allow up to six adults from outside the island to settle with camps that can support them.'),
         family: tr('Caregivers share travel rations with young children and try to return when they get hungry.'),
+        generations: tr('Children live with parents, grandparents and unrelated adults. Nearby helpers can share care.'),
+        nuclear: tr('Same ages and childcare as Three generations. Elders start unrelated to the families.'),
         shared: tr('Nearby relatives and other helpers can nurse, watch and teach children. Only lactating adults can share milk.'),
         protected: tr('An orphan can stay with a nearby caregiver and share food at their camp.'),
         packed: tr('Children aged six months to three years can take a meal from surplus camp stores.'),
@@ -488,7 +492,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'wildlands', true, false, false, magic)
+      start(randomSetup(id), id, 'generations', true, false, false, magic)
       el.close()
       return
     }
@@ -544,6 +548,10 @@ export function builder(start, undo, lab, race) {
     )
       return
     else if (action === 'quick' || (action === 'next' && page === 2)) {
+      if (['generations', 'nuclear'].includes(rules) && setup.bands.some(b => b.size < 5)) {
+        q('#feedback').textContent = tr('Family starts need at least five people per camp.')
+        return
+      }
       if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick', magic) === false)
         return
       el.close()
@@ -582,7 +590,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = !first && Object.hasOwn(householdPresets, w.households?.profile) ? w.households.profile : first || w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
+      rules = !first && Object.hasOwn(householdPresets, w.households?.profile) ? w.households.profile : first ? 'generations' : w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'

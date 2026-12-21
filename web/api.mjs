@@ -40,7 +40,7 @@ function validate(data) {
       seed <= 4294967295 &&
       typeof innovation === 'boolean' &&
       (data.magic === undefined || typeof data.magic === 'boolean') &&
-      (data.households === undefined || ['control','local','open','family','packed','protected','shared'].includes(data.households)) &&
+      (data.households === undefined || ['control','local','open','family','packed','protected','shared','generations','nuclear'].includes(data.households)) &&
       (data.nutrition === undefined || typeof data.nutrition === 'boolean'),
   )
   check(
@@ -74,8 +74,8 @@ function validate(data) {
       exchange: data.nutrition !== false,
       alliances: data.nutrition !== false,
       crystalCulture: data.magic !== false,
-      ...(data.nutrition !== false && data.households && data.households !== 'control'
-        ? { households: data.households } : {}),
+      ...(data.nutrition !== false && data.households !== 'control'
+        ? { households: data.households ?? 'generations' } : {}),
       yearDays:365,
       nutrition: data.nutrition !== false,
       ...(data.nutrition === false ? {} : { calibration: 'combined', cycle:'full', adaptation:'regional', connections:'wildlands' }),

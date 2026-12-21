@@ -1,3 +1,4 @@
+import { familyStarts, seedFamilies } from './founders.js'
 import { householdRules, childrenFirst, nurse, emergencyMeal, trailMeal, packMeal, fosterCarer, fosterMeal, supervise } from './households.js'
 import { alliances as newAlliances, huntingGround } from './alliances.js'
 import { exchangeState, courier, lostShipment, historyEffect, bringReport } from './exchange.js'
@@ -246,6 +247,8 @@ export function create(
     audit = false,
   } = {},
 ) {
+  if (familyStarts.includes(households) && (census || !network || founders !== 'base' || !extended))
+    throw Error('Family starts require network founders with inherited traits')
   if (households && (!cooperation || !nutrition || sharedFeeding))
     throw Error('Households require shared calories without the old feeding trial')
   if (typeof sharedFeeding !== 'boolean' || (sharedFeeding && !nutrition))
@@ -402,6 +405,10 @@ export function create(
         }
       }
   }
+  if (familyStarts.includes(households)) {
+    seedFamilies(w, households)
+    w.households = householdRules(households, seed)
+  }
   for (let i = 0; i < Math.round(1020 * abundance(w)); i++)
     w.groves.push({ ...spot(w), kind: i % 15, amount: 3 + rand(w) * 6 })
   if (!network) for (const c of w.tribes) c.spring = near(c, water, 60)
@@ -452,7 +459,7 @@ export function create(
     seedMinerals(w, mutation)
     if (crystalCulture) w.magic.society = society()
   }
-  if (households) w.households=householdRules(households,seed)
+  if (households && !w.households) w.households = householdRules(households, seed)
   if (sharedFeeding) w.sharedFeeding = true
   if (fastDigging) w.fastDigging = true
   if (plantYield !== 1) for (const c of w.tribes) c.diet.plantYield = plantYield

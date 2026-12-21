@@ -13,7 +13,7 @@ TOPICS = {
     "Childcare": "care",
     "Household nutrition": "households",
     "Food and energy": "annual calories field-data seasons work hunting-research survival provisioning",
-    "Social networks": "networks exchange settlements",
+    "Social networks": "networks exchange settlements founders",
     "Island communities": "islands communities",
     "Wildlife": "wolves wildlands herds ecology ecology-controls food-web access",
     "Human evolution": "history inheritance spotlight evolutionPanel fieldLab art",

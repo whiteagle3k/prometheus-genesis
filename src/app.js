@@ -1,3 +1,4 @@
+import { familyTree } from './familyTree.js'
 import { affinity, receptive, threshold } from './affinity.js'
 import { masterLine } from './crystalCulture.js'
 import { effects, colors, specialistUses, uses } from './magic.js'
@@ -1032,6 +1033,8 @@ function events(list, full) {
     })
     .join('')
 }
+const tree = familyTree(select)
+const treeButton = scope => btn('tree:' + scope, tr('Family tree'), icon('tree') + tr('Family tree'), 'wide')
 const personRow = (p, label = '') =>
   `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.star ? '★ ' : ''}${html(p.name)}<small>${html(label || tr(actions[p.action]))}</small></span><em>${tr('{0} yr', age(w, p))}</em>${icon('next', 16)}</button>`
 const tabs = (items, pos, key) =>
@@ -1145,6 +1148,7 @@ function person() {
     const kids = w.people.filter((a) => a.parents.includes(p.id))
     return (
       top +
+      treeButton('person') +
       line(tr('Generation'), p.generation) +
       originsCard(shares(p)) +
       line(tr('First camp'), html(w.tribes[p.birthCamp].name)) +
@@ -1152,6 +1156,10 @@ function person() {
       sub(tr('Parents')) +
       (p.parents.map((i) => personRow(w.people[i])).join('') ||
         para(tr('The founders have no recorded parents.'))) +
+      (p.parents.some(id => w.people[id].parents.length)
+        ? sub(tr('Grandparents')) +
+          p.parents.flatMap(id => w.people[id].parents).map(id => personRow(w.people[id])).join('')
+        : '') +
       (p.mutations
         ? line(tr('New mutations'), p.mutations.length) +
           btn('tab:3', tr('View inherited traits'), tr('View inherited traits'), 'wide')
@@ -1412,6 +1420,7 @@ function tribeView() {
       c.diet ? ['kcal', totalKcal(c.diet.stock)] : [tr('Food'), Math.floor(c.food)],
       [tr('Water'), Math.floor(c.water)],
     ]) +
+    treeButton('camp') +
     (c.diet ? campDiet(c) + btn('eco:3', tr('Food & packs'), tr('Food & packs'), 'wide') : '') +
     line(tr('Members born elsewhere'), members.filter((p) => p.birthCamp !== tribe).length) +
     line(tr('Hearth'), c.fire > 0 ? tr('Burning') : tr('Out')) +
@@ -1489,6 +1498,7 @@ function population() {
       [tr('Deaths'), w.counts.deaths],
     ]) +
     line(tr('Rules'), experiment(w)) +
+    treeButton('world') +
     btn('evolution', tr('Evolution'), tr('Evolution · E'), 'wide') +
     btn('lab', tr('Open the family investigation'), tr('Field lab · Follow a family'), 'wide') +
     sub(tr('Population by year')) +
@@ -2024,6 +2034,10 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if (a.startsWith('tree:')) {
+    if (!timeline.pending && !tree.visible) tree.open(w, a.slice(5), target === 'person' ? selected : null, tribe, date(w.time))
+    return
+  }
   if (a==='boxes') {
     v.toggleBoxes()
     return
@@ -2497,7 +2511,7 @@ document.addEventListener('change', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.target.closest('[data-language]')) return
-  if (raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
+  if (tree.visible || raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
     return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
@@ -2512,6 +2526,7 @@ addEventListener('keydown', (e) => {
     return
   const a = {
     KeyT: 'zoomTime',
+    KeyG: target === 'person' ? 'tree:person' : target === 'camp' ? 'tree:camp' : 'tree:world',
     KeyE: 'evolution',
     KeyL: 'lab',
     KeyB: 'fork',
@@ -2707,6 +2722,7 @@ document.addEventListener('visibilitychange', () => {
 function frame(now) {
   if (
     document.hidden ||
+    tree.visible ||
     heroes.open ||
     wizard.open ||
     rename.open ||

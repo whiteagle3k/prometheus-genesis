@@ -2794,3 +2794,337 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
 .crystalTrait .bar i {background:var(--ore)}
 .crystalTrait .bar b {position:absolute;inset-block:0;width:2px;background:var(--ivory)}
 .crystalTrait small {font-size:12px;color:#c2d5d9}
+
+/* The family tree is a read-only overlay. The observer retains its camera. */
+#familyTree {
+  padding: 0;
+  width: min(1220px, 96vw);
+  height: min(860px, 94dvh);
+  max-width: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+  color: var(--ivory);
+  border: 1px solid #96c5d54d;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #142c38, #0b1722);
+  box-shadow: 0 28px 100px #0009;
+}
+#familyTree[open] {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+#familyTree::backdrop {
+  background: #010a15a8;
+  backdrop-filter: blur(6px);
+}
+.kinTop,
+.kinModes,
+.kinFilters,
+.kinInfo,
+.kinTools,
+.kinWho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kinTop,
+.kinFilters,
+.kinInfo {
+  padding: 14px 22px;
+}
+.kinTop {
+  justify-content: space-between;
+}
+.kinTop h2 {
+  margin: 0;
+  font:
+    500 27px/1.2 Georgia,
+    serif;
+}
+#familyTree small {
+  color: #b4cad3;
+  display: block;
+  font-size: 12px;
+}
+.kinModes,
+.kinTools {
+  gap: 4px;
+  padding: 4px;
+  border: var(--hair);
+  border-radius: 13px;
+  background: #081621ee;
+}
+.kinTop button,
+.kinTools button,
+.kinInfo button {
+  padding: 9px 13px;
+  min-height: 40px;
+}
+.kinModes [aria-pressed='true'],
+.kinInfo button[data-kin='inspect'] {
+  background: var(--gold);
+  color: #182630;
+  font-weight: 650;
+}
+.kinFilters {
+  padding-top: 0;
+}
+.kinFilters > div {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+  min-width: 0;
+}
+.kinFilters select,
+.kinFilters input {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  border: var(--hair);
+  background: #091b27;
+  color: var(--ivory);
+  font: inherit;
+  border-radius: 9px;
+  padding: 9px 12px;
+  height: 40px;
+}
+.kinFilters select {
+  width: min(37%, 250px);
+}
+.kinFilters input::placeholder {
+  color: var(--muted);
+}
+#kinCount {
+  margin-left: auto;
+}
+.kinMatches:not([hidden]) {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: max(100%, 235px);
+  border: var(--hair);
+  border-radius: 12px;
+  padding: 6px;
+  max-height: 42dvh;
+  overflow: auto;
+  background: #0b1c28;
+  z-index: 5;
+  box-shadow: 0 15px 32px #0008;
+}
+.kinMatches button {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 0;
+  overflow-wrap: anywhere;
+  width: 100%;
+  padding: 8px;
+}
+.kinStage {
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  overflow: clip;
+  min-height: 0;
+  border-block: var(--hair);
+  background:
+    radial-gradient(#91c7d41a 1px, transparent 1.2px) center/20px 20px,
+    #091721;
+}
+.kinStage:active {
+  cursor: grabbing;
+}
+.kinStage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kinLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.kinLayer button {
+  width: 126px;
+  height: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: absolute;
+  background: #152b37;
+  border: 2px solid var(--c);
+  box-shadow: 0 3px 11px #0003;
+  border-radius: 15px;
+}
+.kinLayer button > * {
+  pointer-events: none;
+}
+.kinLayer b,
+.kinWho b,
+.kinWho small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.kinLayer svg {
+  width: 42px;
+  height: 42px;
+}
+.kinLayer .kinPast {
+  border-style: dashed;
+  background: #12212b;
+}
+.kinPast svg {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.kinLayer .kinHot {
+  border-color: var(--gold);
+}
+.kinLayer [aria-pressed='true'],
+.kinLayer button:hover {
+  background: #394032;
+  box-shadow: 0 0 0 4px #f4c47766;
+  border-color: var(--gold);
+  color: #ffe5a7;
+}
+.kinTools {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: start;
+  justify-self: end;
+  margin-right: 22px;
+  padding: 0 4px;
+}
+.kinFilters {
+  grid-row: 2;
+  grid-column: 1;
+  padding-right: 176px;
+}
+.kinStage {
+  grid-row: 3;
+  grid-column: 1;
+}
+.kinInfo {
+  grid-row: 4;
+  grid-column: 1;
+}
+.kinTools button {
+  padding: 8px;
+  width: 40px;
+}
+.kinWho {
+  min-width: 0;
+  flex: 1;
+}
+.kinWho div {
+  min-width: 0;
+}
+.kinWho b {
+  display: block;
+  font-size: 17px;
+}
+.kinWho svg {
+  flex: none;
+  width: 48px;
+  height: 51px;
+  border-radius: 50%;
+  background: #10232b;
+}
+.kinInfo button {
+  flex: none;
+}
+.kinKey {
+  border-left: var(--hair);
+  padding-left: 16px;
+}
+@media (max-width: 700px) {
+  #familyTree {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .kinTop,
+  .kinFilters,
+  .kinInfo {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .kinTop {
+    flex-wrap: wrap;
+  }
+  .kinTop h2 {
+    font-size: 21px;
+  }
+  .kinModes {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .kinModes button {
+    flex: 1;
+    padding: 6px;
+  }
+  .kinFilters {
+    padding-top: 0;
+  }
+  .kinFilters > div {
+    max-width: none;
+  }
+  .kinFilters select,
+  .kinFilters input {
+    font-size: 16px;
+    padding: 6px;
+  }
+  #familyTree #kinCount,
+  #familyTree .kinKey,
+  .kinWho svg {
+    display: none;
+  }
+  .kinInfo button {
+    padding: 7px;
+    gap: 3px;
+  }
+  #familyTree[open] {
+    grid-template-rows: auto auto 1fr auto auto;
+  }
+  .kinFilters {
+    padding-right: 12px;
+  }
+  .kinInfo {
+    grid-row: 5;
+  }
+  .kinTools {
+    grid-row: 4;
+    justify-self: center;
+    margin: 8px 0 0;
+  }
+}
+@media (max-height: 520px) {
+  .kinTop,
+  .kinFilters,
+  .kinInfo {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .kinTop h2 {
+    font-size: 17px;
+  }
+  .kinModes {
+    order: 0;
+    flex: 0 1 auto;
+    padding: 1px;
+  }
+  .kinTools {
+    margin-top: 4px;
+  }
+  .kinWho svg,
+  #familyTree .kinKey {
+    display: none;
+  }
+}
