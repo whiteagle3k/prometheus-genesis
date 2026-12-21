@@ -1,0 +1,176 @@
+/* Nature keeps the subject in the open part of the view as the book folds. */
+#nature {
+  --margin:clamp(14px,2.2vw,38px);
+  --side:clamp(370px,31vw,448px);
+  --bottom:max(15px,env(safe-area-inset-bottom));
+  --center:calc((100vw - var(--side) - var(--margin))/2);
+  --line:1px solid #cae7c532;
+  --accent:#95e3d6;
+  color:#fff9e6;font:15px/1.44 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+#nature:not(.nOpen){--center:50vw}
+#nature .nGlass,#nHeader,#nWait,#nLang select {
+  pointer-events:auto;border:var(--rim);background:var(--pane);border-radius:16px;
+  box-shadow:var(--carved);backdrop-filter:blur(13px)
+}
+#nature button {font:inherit;line-height:1.28;padding:8px;min-height:40px;font-weight:600;transition:background .16s, color .16s}
+#nature button:disabled{opacity:.5;pointer-events:none}
+#nature button.isOn{color:var(--gold);background:#ffd28716}
+#nature .nIdentity{display:flex;align-items:center;gap:8px;position:absolute;top:21px;left:var(--margin);
+  letter-spacing:.13em;font:bold 17px Georgia;text-shadow:0 2px 6px #04151c}
+#nature .nIdentity svg {height:43px;width:43px;color:var(--gold)}
+#nature .nIdentity small,#nature .nTag{display:flex;align-items:center;gap:9px;color:var(--gold);font:700 11px/1.4 system-ui;
+  letter-spacing:.11em;text-transform:uppercase}
+#nature .nIdentity small{margin-top:4px;color:#dcf6ec}
+#nHeader{position:absolute;left:var(--center);top:14px;transform:translateX(-50%);padding:7px 17px;color:var(--gold);
+  font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nClock,#nStock{display:flex;align-items:center;justify-content:center;gap:6px}
+#nStock{margin-top:4px;font-size:12px;color:var(--ivory)}
+#nStock svg{color:var(--accent)}
+#nStock svg:not(:first-child){margin-left:10px}
+#nLang{position:absolute;right:var(--margin);top:18px}
+#nLang select{font-size:13px;font-weight:550;padding:8px 13px;color:#fff4d8;cursor:pointer}
+#nActor{position:absolute;left:var(--margin);bottom:calc(var(--bottom) + 99px);
+  max-width:min(330px,44vw);text-shadow:0 1px 5px #03151d;filter:drop-shadow(0 1px 3px #04212bb8)}
+#nActor b{font:normal 25px/1.2 Georgia;color:var(--ivory)}
+#nActor small,#nature .nLine small{display:block;color:var(--accent);line-height:1.3;font-size:13px;margin-top:3px}
+#nActor button{text-align:left;padding:4px 8px}
+#nActor svg,#nature .nPerson svg:first-child{width:46px;height:46px;background:#1f4843db;border:1px solid #e8c78880;border-radius:50%}
+#nature #nBook{position:absolute;top:calc(50% + 22px);right:var(--margin);width:var(--side);transform:translateY(-50%);
+  background:radial-gradient(ellipse at 9% 0%,#254b46bf,transparent 71%),#091f26ee;
+  border-color:#ffdc9678;border-radius:20px;box-shadow:inset 0 1px #fff3cc24,0 30px 96px #02131975;
+  overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 106px)}
+#nTabs{display:flex;align-items:center;gap:3px;padding:8px 10px;border-bottom:var(--line)}
+#nTabs button{flex:1;min-width:0;font-size:13px;color:#c5ddd5;padding:6px 4px;gap:5px}
+#nTabs button:last-child{flex:none;width:36px}
+#nCard{padding:clamp(18px,1.9vw,29px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#f7d18f66 transparent}
+#nCard h1{font:normal clamp(30px,2.5vw,39px)/1.08 Georgia,serif;color:#fff6e2;letter-spacing:-.02em;
+  margin:16px 0 10px;text-wrap:balance;outline:none}
+#nCard h3{margin:18px 0 10px;color:var(--gold);font:normal 20px/1.2 Georgia}
+#nCard p{color:#dbece1;margin:7px 0 14px;text-wrap:pretty}
+#nCard .nr{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:7px;color:#cde2d9;padding:3px 0}
+#nCard b{font-size:15px;font-variant-numeric:tabular-nums;color:#fff3ce}
+#nCard .nStats{padding:10px 0;border-block:var(--line);margin:14px 0}
+#nCard .nTrack{background:#96cbd523;height:5px;border-radius:5px;margin:3px 0 6px}
+#nCard .nTrack i{display:block;background:var(--accent);height:100%;border-radius:5px}
+#nCard button{width:100%;min-height:45px;padding:9px;border:1px solid #d6e8cd56;border-radius:11px}
+#nCard button.nPrimary{background:var(--metal);color:#322215;border-color:#ffdf91;box-shadow:inset 0 1px #ffffff77,0 4px 12px #041e2259}
+#nCard button:hover{filter:brightness(1.09)}
+#nCard .nOptions {display:grid;gap:8px}
+#nCard .nNote{font-size:12px;text-align:center;color:#abc6c3;line-height:1.42;margin:12px 0 3px}
+#nCard .nGoal{color:#ffebbe;font-weight:600;margin:0 0 15px}
+#nCard details{margin:8px 0;font-size:13px;color:var(--accent)}
+#nCard summary{cursor:pointer}
+#nCard .nSteps{display:flex;gap:4px;margin:0 0 8px}
+#nCard .nSteps button{border:0;min-height:36px;flex-direction:column;min-width:0;flex:1;padding:2px;gap:4px;font:600 11px system-ui}
+#nCard .nSteps i{height:4px;border-radius:4px;width:100%;background:#76bdb0}
+#nCard .nSteps button:disabled i{background:#859da450}
+#nCard .nSteps button[aria-current] i{background:var(--metal)}
+#nCard .nSteps button[aria-current]{color:var(--gold)}
+#nCard .nLine{justify-content:flex-start;text-align:left;background:#91b5aa0e;gap:10px;border-color:#beead21c;
+  font-size:14px;font-weight:500;margin-top:7px}
+#nCard .nLine:hover{background:#ede2b020}
+#nCard .nLine>svg:last-child{margin-left:auto;color:var(--gold)}
+#nCard .nLine small{font-size:12px}
+#nCard .nTag+.nLine{margin-top:12px}
+#nShow,#nReturn{position:absolute;right:var(--margin);bottom:calc(var(--bottom) + 105px)}
+#nReturn{left:var(--center);right:auto;transform:translateX(-50%);bottom:calc(var(--bottom) + 91px)}
+#nReturn button{background:#0b242aeb;color:var(--gold);border:var(--rim);font-size:13px}
+#nDock{position:absolute;bottom:var(--bottom);left:var(--center);transform:translateX(-50%);width:min(490px,calc(2 * var(--center) - 24px));
+  padding:4px 9px 7px;display:grid;gap:1px}
+#nTime,#nSpeed{display:flex;gap:3px;align-items:center}
+#nDock button{padding:5px;flex:1;min-height:36px;white-space:nowrap;font-size:13px}
+#nDock #nTime button{min-height:30px;flex:none;width:34px}
+#nDock input{width:100%;margin:0;min-width:0;accent-color:var(--gold);cursor:pointer}
+#nDock [data-n=play]{background:var(--metal);color:#3a261c;min-width:77px}
+#nWait{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:90vw;padding:16px 22px}
+@media (max-width:1130px){#nature .nIdentity div{display:none}}
+@media(max-width:940px),(max-height:690px){
+ #nature{--side:min(375px,47vw);font-size:14px;--margin:10px}
+ #nature .nIdentity{display:none}
+ #nLang{top:8px}
+ #nature #nBook{top:calc(50% + 21px);max-height:calc(100dvh - 66px)}
+ #nTabs{padding:3px 6px}
+ #nCard{padding:15px}
+ #nCard h1{font-size:26px;margin:10px 0 6px}
+ #nCard .nStats{margin:10px 0;padding:6px 0}
+ #nCard .nGoal{margin:0 0 11px}
+ #nDock button{font-size:12px;min-width:0}
+ #nActor b{font-size:20px}
+}
+@media (max-width:780px) and (orientation:portrait){
+ #nature{--center:50vw;--bottom:max(6px,env(safe-area-inset-bottom));--margin:7px}
+ #nHeader{left:9px;top:7px;transform:none;padding:6px 10px;font-size:12px}
+ #nStock{font-size:11px;gap:4px;margin-top:2px}
+ #nLang select{font-size:12px;padding:7px;max-width:96px}
+ #nActor{top:66px;left:8px;bottom:auto;max-width:75vw}
+ #nActor b{font-size:17px}
+ #nActor small{font-size:11px}
+ #nActor svg{width:33px;height:33px}
+ #nature #nBook{width:auto;transform:none;left:7px;right:7px;top:auto;bottom:calc(79px + var(--bottom));
+  border-radius:16px;max-height:min(56dvh,calc(100dvh - 220px))}
+ #nCard{padding:13px 15px}
+ #nCard h1{font-size:25px;margin:7px 0}
+ #nCard p{line-height:1.36;margin:6px 0}
+ #nCard .nr,#nCard b{font-size:13px;padding:1px 0}
+ #nCard .nStats{margin:8px 0;padding:6px 0}
+ #nCard .nNote{font-size:11px;margin:7px 0 0}
+ #nCard .nOptions{gap:6px}
+ #nCard button{min-height:42px}
+ #nTabs button{font-size:12px;min-height:35px}
+ #nDock{width:calc(100% - 14px);padding:2px 5px 4px;gap:0}
+ #nDock button{font-size:11px;padding:4px}
+ #nDock [data-n=play]{min-width:65px}
+ #nDock [data-n="speed:0"]{flex:1.5;white-space:normal;line-height:1}
+ #nSpeed{gap:1px}
+ #nReturn{top:66px;bottom:auto;left:auto;right:7px;transform:none}
+ #nReturn button{font-size:11px;padding:5px;max-width:107px}
+ #nShow{bottom:calc(var(--bottom) + 83px)}
+}
+@media (max-height:700px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){
+ #nCard{padding:10px 12px;font-size:13px}
+ #nCard .nr,#nCard .nr b{font-size:12px;padding:0}
+ #nCard .nStats{margin:6px 0;padding:4px 0}
+ #nCard h1{font-size:21px;margin:4px 0}
+ #nCard .nTag{font-size:10px}
+ #nCard p{font-size:13px;margin:4px 0}
+ #nCard .nNote{font-size:11px;margin-top:4px}
+ #nTabs button{min-height:30px;font-size:12px}
+ #nTabs button svg{display:none}
+ #nTabs button:last-child svg{display:block}
+ #nCard .nOptions{grid-template-columns:1fr 1fr;gap:6px}
+ #nCard .nOptions button{font-size:13px}
+ #nDock button{font-size:11px;white-space:normal}
+ #nDock [data-n="speed:0"]{flex:1.7}
+ #nDock [data-n=play]{min-width:65px}
+ #nCard .nGoal{margin-bottom:6px}
+}
+#nDock [data-n=play],#nDock [data-n="speed:0"]{min-width:32px;flex:1}
+#nDock [data-n="speed:4"]{flex:1.26}
+#nature #nDock button{border:0}
+#nHeader #nClock span{margin-left:-3px}
+#nCard:has([data-n=delay]) .nTag{font-size:10px}
+@media (max-width:780px) and (orientation:portrait){
+ #nature #nBook{max-height:min(60dvh,calc(100dvh - 211px))}
+ #nCard:has([data-n=delay]) .nOptions{grid-template-columns:1fr 1fr}
+ #nCard:has([data-n=delay]) .nOptions button{font-size:13px}
+}
+@media (max-width:420px) and (orientation:portrait){
+ #nHeader #nClock span{display:none}
+}
+@media (max-height:700px) and (orientation:portrait),(max-height:530px) and (orientation:landscape){
+ #nCard:has([data-n=delay]) .nNote,#nCard:has([data-n=delay]) .nTag,
+ #nCard:has([data-n=delay]) .nStats .nr:last-child{display:none}
+ #nCard:has([data-n=delay]) h1{margin-top:0}
+ #nCard:has([data-n=delay]) .nOptions button{padding:7px;min-height:40px}
+ #nCard .nGoal{font-size:12px}
+ #nCard:has([data-n=delay]) .nOptions{position:sticky;bottom:-1px;background:#10292e}
+ #nActor svg{width:28px;height:28px}
+ #nCard .nStats{padding:2px 0}
+ #nCard .nSteps{margin-bottom:3px}
+}
+@media (max-width:670px) and (orientation:landscape){
+ #nHeader{top:6px;padding:4px 6px;font-size:12px}
+ #nHeader #nClock span{display:none}
+ #nDock [data-n=home]{display:none}
+}

@@ -2,6 +2,7 @@ import { translate as tr } from './i18n.js'
 import { techniques } from './innovation.js'
 import { html } from './names.js'
 import { icon } from './icons.js'
+import { carving } from './illustrations.js'
 import { yearHours } from './species.js'
 import { sketches } from './fieldNotes.js'
 
@@ -30,7 +31,7 @@ export function changes(timeline) {
   return { start:starts.get(timeline), living, births, deaths, camps:occupied(w), skilled, inventions }
 }
 
-export function changePanel(timeline, date, hour) {
+export function changePanel(timeline, date, hour, offerNature = false) {
   const w = timeline.current
   const { start, living, births, deaths, camps, skilled, inventions } = changes(timeline)
   const signal = w.innovation?.signal
@@ -63,6 +64,7 @@ export function changePanel(timeline, date, hour) {
       (inventions.length < total ?
         row('newTool',tr('Find the next invention'),tr('Runs time forward for up to 20 years. Pause to stop.'),icon('step',18)) : '') : '')+
     '<h3>'+tr('Try it yourself')+'</h3>'+
+    (offerNature ? row('playNature',tr('Play as Nature'),tr('A separate story. Choose when the rain falls and see who brings dinner home.'),carving('rain',20)) : '')+
     row('album',tr('Field journal')+' · '+count+'/6',tr('Follow a scene for two seconds to collect a sketch.'),icon('book',18))+
     (timeline.origin.gameId
       ? row('fork',tr('Decisions · B'),tr('Spend crystals on decisions. Try giving someone first aid or a lesson.'),icon('layer',18))

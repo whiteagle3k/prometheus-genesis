@@ -35,6 +35,14 @@ New full simulations use Wolf territories and prey. The interactive study at /do
 
 On the game site, #seasons follows a hunter in the previous seasonal model. The study at /docs/seasons/index.html compares population, wildlife, camp movements and food reserves. #annual opens the 365-day hunt and /docs/annual/index.html opens its study. #watch opens a live scene, #play opens setup and #race starts Race to dusk. The #fate trial starts with 10 crystals and awards more for completing goals. A separate in-memory ledger for each guest iframe lasts only until reload or exit. Crystals and progress never transfer to a server world. After activation verify /health on both hosts and check #seasons, #watch, #race, #play and #fate on the game site. The research site does not offer a Fate trial.
 
+### Play as Nature
+
+The game homepage offers **Play as Nature** beside **Watch now**. Both sites accept `#nature` without login. The sandbox launches `/view/demo?launch=nature&intro=off` with the selected language. It starts independently of the Watch introduction and cannot be attached to a saved server world.
+
+The host page keeps a small bookmark under `evosim:nature:v1` when local browser storage is available. It contains a version, simulation hour, binary decisions and a numeric character identifier. It is shared by people using the same browser profile on this origin and disappears when site data is cleared. The sandbox has no direct access to browser storage. Only the active Nature frame can load or update the bookmark via the host page. Returning home leaves server worlds untouched.
+
+Run `node web/nature-browser.mjs` to check the local launcher and the sandbox message protocol with a minimal test frame. Run `node web/nature-play.mjs` for the local 3D game, or append `--live` for a guest-only check of both domains. On the game site also check that the first visit to Watch now still opens its introduction after a direct visit to Play as Nature.
+
 ## Accounts
 
 Each site has host-only session cookies and a shared account database. Log in separately on each domain. Passwords use Node scrypt with a random salt and N=131072, r=8 and p=1 as described by [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Session tokens expire after seven days. Only digests are stored. POST requests require matching Origin and JSON. Access checks include ownership on the server. Account deletion removes sessions and saved worlds. This pilot requests a pseudonym only. No email recovery, payment, social features or multiplayer. In-memory throttles reset on restart. Review privacy, age policy, backups, capacity, abuse controls and monitoring before broad promotion.

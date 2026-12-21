@@ -153,18 +153,36 @@ nav {
   border-color: #dcaa77;
   background: #fae7c7;
 }
+.btn.nature {
+  gap: 9px;
+  color: #12554b;
+  border-color: #76aa9e;
+  background: #c3ebdc;
+}
+.btn.nature svg {
+  flex: none;
+}
+.lead .actions.more {
+  margin-top: 15px;
+  gap: 6px 16px;
+}
+.lead .more .race {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 15px;
+}
 .lead .setup {
   padding: 10px 0;
   text-decoration: underline;
 }
 @media (max-width: 550px) {
-  .lead .actions {
+  .lead .launch {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
-  .lead .setup {
-    text-align: center;
+  .lead .more {
+    justify-content: center;
   }
 }
 .btn.danger {
@@ -960,11 +978,34 @@ td,
   }
 }
 @media (max-width: 355px) {
+  .lead h1 {
+    font-size: 13.4vw;
+    margin: 12px 0;
+  }
+  .lead .kicker {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
   .play .flex .link,
   .play .flex button,
   .play .flex #language {
     font-size: 12px;
   }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .intro {
+    margin-top: 16px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .intro .lead { padding: 0 }
+  .intro .kicker { display: none }
+  .intro .lead h1 { font-size: clamp(32px, 4.5vw, 46px); margin: 0 0 9px }
+  .intro p { font-size: 15px }
+  .intro figure img { height: 268px }
+  .intro .launch { margin-top: 12px; gap: 6px }
+  .intro .launch .btn { font-size:14px; padding: 11px 12px }
 }
 
 nav, footer {

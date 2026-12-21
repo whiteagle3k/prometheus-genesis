@@ -29,6 +29,8 @@ test('Locale allowlist and parametrized labels', () => {
       '01 / Three rivers',
       'Play a bot',
       'Race to dusk · vs bot',
+      'Play as Nature',
+      'Play as Nature · Choices stay in this browser when storage is available',
       '03 Guest trial',
       'Fate · 10 crystals',
       'Choose who to protect. Leaving or reloading resets your progress and crystals.',
@@ -243,6 +245,14 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(race.data.includes('Race to dusk'))
     assert.ok(race.data.includes('Persistent storage unavailable'))
     assert.match(race.headers['Content-Security-Policy'], /^sandbox allow-scripts allow-downloads;/)
+    for (const host of ['evosim.ai','evosim.dev']) {
+      const nature = await http('/view/demo?lang=zh&launch=nature&intro=off', null, null, host)
+      assert.equal(nature.status, 200)
+      assert.equal(nature.headers['Content-Security-Policy'], race.headers['Content-Security-Policy'])
+      assert.ok(nature.data.includes('!/^genesis-nature-v1-[0-3]$/'))
+      assert.ok(nature.data.includes(`memory.set('evosim-language', "zh")`))
+      assert.ok(nature.data.includes('const checkpoint=null;'))
+    }
     assert.ok(
       (await http('/view/demo?lang=invalid')).data.includes(`memory.set('evosim-language', "en")`),
     )
@@ -416,6 +426,8 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.equal((await http('/view/' + id + '/snapshot?launch=calories', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=ideas', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=fate', null, one.cookie)).status, 404)
+    for (const lane of ['snapshot', 'rival'])
+      assert.equal((await http('/view/' + id + '/' + lane + '?launch=nature', null, one.cookie)).status, 404)
     assert.equal((await http('/api/logout', {}, one.cookie)).status, 200)
     assert.equal((await http(path, null, one.cookie)).status, 401)
     await http('/api/delete-account', { password }, shared.cookie)

@@ -117,3 +117,5 @@
   #welcome .welcomeNote {font-size:11px}
   .welcomeCopy ul {margin:9px 0 12px;padding-top:8px;gap:6px}
 }
+#panel .worldChanges [data-a=playNature]{background:linear-gradient(115deg,#315951,#153e46);border:1px solid #93d4c262;color:#ffe1a3}
+#panel .worldChanges [data-a=playNature] svg:first-child{color:#8edaca}

@@ -54,8 +54,11 @@ Privacy|Конфиденциальность|隐私|개인정보
 Field simulation / Late Pleistocene|Симуляция / Поздний плейстоцен|实地模拟 / 晚更新世|현장 시뮬레이션 / 후기 플라이스토세
 One island.|Один остров.|一座岛屿，|하나의 섬,
 Many futures.|Сотни судеб.|无数未来。|수많은 미래.
-Who will bring dinner home? The islanders make their own decisions. Follow a hunt, rewind time or try a lean year to see what changes.|Кто принесёт ужин? Жители острова сами принимают решения. Проследите за охотой, отмотайте время назад или узнайте, что изменит неурожай.|今晚谁能带回食物？岛上的人会自己做决定。跟着猎人去打猎，倒回时间，或看看歉收年会带来什么变化。|오늘 저녁거리는 누가 가져올까요? 섬 주민들은 스스로 결정해요. 사냥을 따라가거나 시간을 되감아 보세요. 흉년이 들면 무엇이 달라지는지도 살펴보세요.
+Who will bring dinner home? Follow a hunt or choose when the rain falls. The islanders decide how to respond.|Кто принесёт ужин? Проследите за охотой или решите, когда пойдёт дождь. Жители острова сами выберут, что делать дальше.|今晚谁能带回食物？跟着猎人去打猎，或者决定什么时候下雨。岛上的人会自己决定如何应对。|오늘 저녁거리는 누가 가져올까요? 사냥을 따라가거나 비가 언제 내릴지 정해 보세요. 어떻게 대처할지는 섬 주민들이 스스로 결정해요.
 Watch now|Смотреть сейчас|立即观看|지금 관찰하기
+Play as Nature|Играть за Природу|扮演大自然|자연으로 플레이
+Play as Nature · Choices stay in this browser when storage is available|Природа · Если браузер разрешает, решения сохраняются здесь|扮演大自然 · 如果浏览器允许，本次选择会保存在此浏览器中|자연으로 플레이 · 브라우저에서 저장을 허용하면 선택이 여기에 저장돼요
+Play as Nature can save your game time and weather choices in this browser. Anyone using the same browser profile can resume the story. Clearing site data removes the bookmark.|В режиме «Природа» браузер может сохранить игровое время и ваши решения о погоде. Любой, кто пользуется этим профилем браузера, сможет продолжить историю. При очистке данных сайта закладка удалится.|“扮演大自然”模式可将游戏时间和天气选择保存在此浏览器中。使用同一浏览器配置文件的其他人也能继续这段故事。清除网站数据会删除此书签。|자연 모드에서는 게임 시간과 날씨에 대한 선택을 이 브라우저에 저장할 수 있어요. 같은 브라우저 프로필을 사용하는 사람은 누구나 이야기를 이어갈 수 있어요. 사이트 데이터를 지우면 북마크도 삭제돼요.
 First words and inventions|Первые слова и изобретения|最初的词语和发明|첫 단어와 발명
 Compare historical counts|Сверить с историческими данными|比较历史人口数据|역사적 인구 자료 비교
 A century of inventions|Сто лет изобретений|百年发明史|발명의 한 세기

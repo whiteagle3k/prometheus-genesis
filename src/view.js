@@ -12,6 +12,7 @@ import { supplyRack, bundle } from './props.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
 import { hearths } from './hearth.js'
+import { natureVisual } from './natureVisual.js'
 import { lens } from './lens.js'
 import { troutGeometry } from './brook.js'
 import { fauna } from './fauna.js'
@@ -55,6 +56,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   for (const tree of trees) field.add(tree, tree.h*0.076, tree.h*0.076, tree.h*0.72, true)
   for (const rock of rocks) field.addRock(rock)
   const fire = hearths(scene, sites.length, uniforms.time)
+  let weatherEffects
   const portraitLens = lens(renderer, scene, camera)
   const grass = meadow(scene, height, uniforms.time, sites, huts)
   ground.castShadow = false
@@ -1167,6 +1169,20 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     }
   }
+  // One establishing shot of the current front. Keep the bearing fixed
+  // between visits so spreading flames never tug the camera around.
+  function focusFront(fire) {
+    const patches = fire.cells.length ? fire.cells : fire.scar
+    if (!patches.length) return focus(fire)
+    const xs = patches.map(c => c.x), zs = patches.map(c => c.z)
+    const x0 = Math.min(...xs), x1 = Math.max(...xs)
+    const z0 = Math.min(...zs), z1 = Math.max(...zs)
+    const drift = fire.cells.length ? 1.2 : 0
+    focus({ x:(x0+x1)/2+drift*fire.windX, z:(z0+z1)/2+drift*fire.windZ })
+    aimAngle = nearestAngle(angle, Math.atan2(fire.windX, fire.windZ)-1.07)
+    aimPitch = fire.cells.length ? 0.44 : 0.67
+    zoom = (19+0.83*Math.hypot(x1-x0,z1-z0)) * (camera.aspect<0.93 ? 1.83 : 1)
+  }
   function scale(f) {
     manualZoom = true
     zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
@@ -1522,6 +1538,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     sunlight(x, z, clock, distance, day, rain, motion)
     autumn.value = season(w) === 2 && w.setup?.zone !== 'tropics' ? 0.86 : 0
     ground.material.color.set(zoneFor(w).tint[season(w)])
+    if (w.natureDynamics && !weatherEffects)
+      weatherEffects = natureVisual(scene, ground, forest, height, uniforms)
+    weatherEffects?.(w, clock, quiet || instant)
     for (const m of meshes) m.count = 0
     clickable.length = 0
     ring.visible = false
@@ -1853,6 +1872,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       tracks = null
     },
     focus,
+    focusFront,
     home,
     panTo,
     scale,

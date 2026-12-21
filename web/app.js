@@ -61,11 +61,13 @@ function frame(content) {
   localize(root)
 }
 function landing() {
+  const rain = '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 15a4 4 0 0 1-.2-8A6 6 0 0 1 16 6a4.5 4.5 0 1 1 3 9M9 14l-2 4m7-4-3 7m7-4-1.5 3"/></svg>'
   return `<section class="intro"><div class="lead">
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
- <p>Who will bring dinner home? The islanders make their own decisions. Follow a hunt, rewind time or try a lean year to see what changes.</p>
- <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#seasons', 'Seasonal camps', 'link setup')+action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
+ <p>Who will bring dinner home? Follow a hunt or choose when the rain falls. The islanders decide how to respond.</p>
+ <div class="actions launch">${action('#watch', 'Watch now &nbsp; →')}${action('#nature', rain + 'Play as Nature', 'btn nature')}</div>
+ <div class="actions more">${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#seasons', 'Seasonal camps', 'link setup')+action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
@@ -192,6 +194,7 @@ function methods() {
 function privacy() {
   return `<article><div class="kicker">Account information</div><h1>What we keep</h1><p>Use a nickname. Leave your real name, school, address and contact information out of names and titles. We do not ask for a birthday or email address.</p>
  <p>The service stores your handle, password verifier, session records and private simulations. One account works on both sites. Each site sets its own session cookie for up to seven days. The application uses network addresses in memory to limit traffic. Results stay private unless you share an export yourself.</p>
+ <p>Play as Nature can save your game time and weather choices in this browser. Anyone using the same browser profile can resume the story. Clearing site data removes the bookmark.</p>
  <p>Delete a world from its page or delete your account and all associated worlds from account settings. This removes rows from the live database. Keep your passphrase safe. This version has no email recovery service.</p>${action(user ? '#account' : '#home', user ? 'Account settings' : 'Back home')}</article>`
 }
 const password = (label, name = 'password', newPass = false) =>
@@ -451,24 +454,79 @@ async function eventArchive(path) {
     ${params.has('before')?link({},'Most recent'):''}</div></section>`
 }
 // The sandbox has an opaque origin and no access to the site's preferences.
-// Remember a single dismiss action, never any data supplied by the game.
+// Only a bounded, anonymous replay recipe can cross the Nature boundary.
 const welcomeKey = 'evosim:welcome:v1'
+const natureKey = 'evosim:nature:v1'
+function bookmark(text) {
+  if (typeof text !== 'string' || !text || text.length > 32000 ||
+      new TextEncoder().encode(text).length > 32000) return ''
+  try {
+    const data = JSON.parse(text)
+    if (data?.v !== 1 || Object.keys(data).length !== 4) return ''
+    const {hour, choices, person} = data
+    if (!Number.isInteger(hour) || hour < 239 || hour >= 115200 ||
+        !Number.isInteger(person) || person < 0 || person > 100000 ||
+        !Array.isArray(choices) || choices.length !== (hour === 239 ? 0 : Math.floor(hour/288) + 1) ||
+        !choices.every(bit => bit === 0 || bit === 1)) return ''
+    return JSON.stringify({v:1, hour, choices, person})
+  } catch {
+    return ''
+  }
+}
+// Never let an older tab overwrite a story continued elsewhere.
+const natureSeen = new WeakMap()
+function natureMessage({data, source}) {
+  // An opaque sandbox requires '*' here. The caller checked the exact window
+  // and current route. Never return account details or a full world.
+  if (data === 'evosim:nature:v1:load') {
+    const reply = {type:'evosim:nature:v1:loaded', value:'', available:false}
+    try {
+      reply.value = bookmark(localStorage.getItem(natureKey))
+      natureSeen.set(source, reply.value)
+      reply.available = true
+    } catch {}
+    source.postMessage(reply, '*')
+  } else if (data?.type === 'evosim:nature:v1:save') {
+    const value = bookmark(data.value)
+    let available = false
+    if (value) {
+      try {
+        const current = bookmark(localStorage.getItem(natureKey))
+        if (natureSeen.get(source) === current || value === current) {
+          localStorage.setItem(natureKey, value)
+          natureSeen.set(source, value)
+          available = true
+        }
+      } catch {}
+    }
+    source.postMessage({type:'evosim:nature:v1:saved', available}, '*')
+  }
+}
 let welcomed = false
 try {
   welcomed = localStorage.getItem(welcomeKey) === 'done'
 } catch {}
 addEventListener('message', (event) => {
-  if (event.origin !== 'null' || event.data !== 'evosim:welcome:v1:done') return
+  if (event.origin !== 'null') return
   const viewer = root.querySelector('.play iframe[sandbox]')
   if (!viewer || event.source !== viewer.contentWindow) return
+  if (event.data === 'evosim:nature:v1:start') {
+    location.hash = 'nature'
+    return
+  }
+  if (location.hash === '#nature' && viewer.closest('.play[data-nature]')) return natureMessage(event)
+  if (event.data !== 'evosim:welcome:v1:done') return
   welcomed = true
   try {
     localStorage.setItem(welcomeKey, 'done')
   } catch {}
 })
 function play(path, launch = 'watch', trip, event) {
-  const intro = welcomed || trip || event ? '&amp;intro=off' : ''
-  return `<section class="play"><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${intro}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+  const nature = launch === 'nature' && path === 'demo'
+  const intro = welcomed || trip || event || nature ? '&amp;intro=off' : ''
+  const note = nature ? 'Play as Nature · Choices stay in this browser when storage is available'
+    : trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'
+  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${intro}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active, lastTrip
 function error(e) {
@@ -508,6 +566,7 @@ async function render(poll = false) {
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
+    else if (path === 'nature') html = play('demo', 'nature')
     else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual', 'seasons'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()

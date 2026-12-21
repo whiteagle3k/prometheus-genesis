@@ -2,7 +2,7 @@
 
 **Follow one hunt in 3D. Rewind a winter. See which families survive for generations.**
 
-[Play in your browser](https://evosim.ai/#play) · [Follow a wolf pack](https://evosim.ai/#guide/wolves) · [Explore the research](https://evosim.dev/) · [Field guide](docs/field-guide.md)
+[Play in your browser](https://evosim.ai/#play) · [Play as Nature](https://evosim.ai/#nature) · [Follow a wolf pack](https://evosim.ai/#guide/wolves) · [Explore the research](https://evosim.dev/) · [Field guide](docs/field-guide.md)
 
 EvoSim is a survival game and an agent-based simulation of life in the Late Pleistocene. In **Genesis**, the standalone game, 72 people in six camps share an island with herds of deer and packs of wolves. When a hunter brings down a deer, who carries the meat home? How much will the wolves take first?
 
@@ -11,6 +11,10 @@ EvoSim is a survival game and an agent-based simulation of life in the Late Plei
 ## Your first five minutes
 
 Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline. Follow Meiron and see who brings dinner home. When the game pauses at camp, open **Changes** by the clock to see what happened elsewhere on the island. Select the first signal to replay it.
+
+In [Play as Nature](https://evosim.ai/#nature) or **Nature.html**, decide when the rain should fall. Will Heron have more food after two nights? Follow the catch, check the ledger, then decide when the wind picks up after a lightning strike. Each season allows one optional 24-hour shift. Open **Family** to follow a person or revisit a discovery. Open **Journal** to revisit past decisions or skip ahead with natural weather.
+
+This separate story lasts up to 100 game years of 48 days each. Its [weather and fire rules](docs/nature-dynamics.md) are experimental. The browser remembers the choices and reconstructs the story on return, which can take time after many years.
 
 For a different start, choose **Quick start** in **Genesis.html** and look for Kina fishing by the river. Open the **Field journal** with `J` and choose **Watch now**. Follow a scene for two seconds at 1× or slower to collect a sketch. Each sketch takes you back to the moment you first saw it.
 
@@ -32,7 +36,7 @@ On day 92 of [the annual scenario](https://evosim.ai/#annual), the camp drops fr
 - **Change one thing.** Pause in Sandbox and press `B` to split the world into two branches. Compare the outcomes, then choose which history to keep.
 - **Play against the bot.** In [Race to dusk](https://evosim.ai/#race), choose whose deliveries will score double. The hunter might leave the carrying to someone else.
 
-Play in English, Russian, Simplified Chinese or Korean. Guest sessions end when you leave the viewer.
+Play in English, Russian, Simplified Chinese or Korean. Ordinary guest sessions end when you leave the viewer. The Nature bookmark is local to your browser profile and site when storage is available.
 
 ## Run locally
 

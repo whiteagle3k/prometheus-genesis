@@ -2231,7 +2231,7 @@ function refresh() {
     region,
     supply: supplyPanel,
     album: () => journal.body(timeline),
-    changes: () => changePanel(timeline, date, hour),
+    changes: () => changePanel(timeline, date, hour, launch === 'watch' && !timeline.origin.gameId),
     journal: historyView.body,
     book: () =>
       historyButton('world') +
@@ -2298,6 +2298,11 @@ localForm(rename.querySelector('form'), () => {
 function action(a, yes = false) {
   if (welcome.open) return
   if (a === 'welcome') return welcomeWorld(true)
+  if (a === 'playNature' && launch === 'watch') {
+    if (localGame) location.assign('?launch=nature')
+    else if (location.pathname === '/view/demo') parent.postMessage('evosim:nature:v1:start','*')
+    return
+  }
   if (a === 'cinema') return cinema(reveal.hidden)
   if (a === 'album' && (lab || timeline.pending || $('#album').hidden)) return
   if (fastForward && !['plus','minus','north'].includes(a)) {

@@ -24,7 +24,7 @@ const whitelist = new Map([
     'docs/' + n + '.md',
     'text/plain',
   ]),
-  ...['art','ecology-controls','evosim','food-web','history','hunting-research','nature','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
+  ...['art','ecology-controls','evosim','food-web','history','hunting-research','nature','nature-dynamics','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
   ['docs/sources.json', 'application/json'],
   ['docs/founders/index.html', 'text/html'],
   ['docs/founders/README.md', 'text/plain'],
@@ -120,18 +120,20 @@ async function payload(req) {
 
 // A copy can run freely, but cannot spend server resources, overwrite a
 // background run or leak a previous player's browser saves to a new login.
-function viewer(copy, language, guestFate = false, guestIdeas = false, guestCalories = false, guestField = false, guestAnnual = false, guestSeasons = false) {
+const guestSlots = {
+  nature: /^genesis-nature-v1-[0-3]$/,
+  fate: /^(?:genesis-fate-v1-[0-3]|genesis-challenge-v1-[0-9a-f-]{36})$/,
+  ideas: /^genesis-ideas-v1-[0-3]$/,
+  seasons: /^genesis-seasons-v1-[0-3]$/,
+  annual: /^genesis-annual-v1-[0-3]$/,
+  fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
+  calories: /^genesis-calories-v1-[0-3]$/,
+}
+function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   // The isolated guest trial can hold its own slots and decision log only
   // until the iframe loads another page. No browser storage is shared.
-  const allowed = guestFate
-    ? /^(?:genesis-fate-v1-[0-3]|genesis-challenge-v1-[0-9a-f-]{36})$/
-    : guestIdeas ? /^genesis-ideas-v1-[0-3]$/
-    : guestSeasons ? /^genesis-seasons-v1-[0-3]$/
-    : guestAnnual ? /^genesis-annual-v1-[0-3]$/
-    : guestField ? /^genesis-fieldwork-v1-[0-3]$/
-    : guestCalories ? /^genesis-calories-v1-[0-3]$/ : /^genesis-en-v7-[0-3]$/
   const start = `<script>(()=>{const memory=new Map(),localStorage={
     getItem:k=>memory.get(k)??null,
     setItem:(k,v)=>{
@@ -257,6 +259,10 @@ export function application({ dir, production = false, journal = false } = {}) {
       }
       const show = /^\/view\/([a-f0-9-]{36})\/(snapshot|rival)$/.exec(path)
       if (show || path === '/view/demo') {
+        const launch = params.get('launch')
+        const slots = Object.hasOwn(guestSlots, launch) ? guestSlots[launch] : undefined
+        if ((slots && show) || (launch === 'fate' && host === 'evosim.dev'))
+          throw new RequestError(404, 'Page not found.')
         let copy
         if (show) {
           const result = await handle({
@@ -277,16 +283,8 @@ export function application({ dir, production = false, journal = false } = {}) {
             copy.playback = { event, reports:reports.filter(e=>!['seasonal','arrival'].includes(e.type)) }
           }
         }
-        const guestIdeas = params.get('launch') === 'ideas'
-        const guestCalories = params.get('launch') === 'calories'
-        const guestField = params.get('launch') === 'fieldwork'
-        const guestAnnual = params.get('launch') === 'annual'
-        const guestSeasons = params.get('launch') === 'seasons'
-        if ((guestSeasons || guestAnnual || guestField || guestCalories || guestIdeas) && show) throw new RequestError(404, 'Page not found.')
-        const guestFate = params.get('launch') === 'fate'
-        if (guestFate && (show || host === 'evosim.dev')) throw new RequestError(404, 'Page not found.')
         res.setHeader('Content-Security-Policy', sandboxPolicy)
-        return send(200, viewer(copy, params.get('lang'), guestFate, guestIdeas, guestCalories, guestField, guestAnnual, guestSeasons), 'text/html')
+        return send(200, viewer(copy, params.get('lang'), slots), 'text/html')
       }
       throw new RequestError(404, 'Page not found.')
     } catch (error) {

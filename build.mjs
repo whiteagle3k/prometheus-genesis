@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 import { readFileSync as read, writeFileSync } from 'node:fs'
 const js = (
   await build({
-    entryPoints: ['src/app.js'],
+    entryPoints: ['src/entry.js'],
     bundle: true,
     format: 'iife',
     minify: true,
@@ -11,7 +11,7 @@ const js = (
   })
 ).outputFiles[0].text
 const html = read('src/index.html', 'utf8')
-  .replace('/*CSS*/', () => ['style', 'game', 'setupLook', 'welcome'].map(name => read('src/' + name + '.css', 'utf8')).join('\n'))
+  .replace('/*CSS*/', () => ['style', 'game', 'setupLook', 'welcome', 'nature'].map(name => read('src/' + name + '.css', 'utf8')).join('\n'))
   .replace('/*ISLAND_ART*/', () => read('web/island.svg').toString('base64'))
   .replace('/*JS*/', () => js.replace(/<\/script/gi, '<\\/script'))
 writeFileSync('Genesis.html', html + '\n<!--\n' + read('THREE-LICENSE.txt','utf8') + '\n-->\n')

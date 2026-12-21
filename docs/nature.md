@@ -2,7 +2,9 @@
 
 **Play as Nature. You have one rainy day. Which night should it start?**
 
-This is an offline design experiment. The public Watch now introduction and research rules are unchanged. The English prototype uses the regular 3D renderer and hourly decisions. It stops at six moments that you can revisit. A new run starts from the same world.
+[Play as Nature](https://evosim.ai/#nature) now includes the first rain and five further [weather events](nature-dynamics.md). The Journal saves a compact decision history in this browser when storage is available. You can also start from **Changes** in Watch now. The ordinary research rules are unchanged.
+
+The notes below describe the original offline design experiment. The English prototype uses the regular 3D renderer and hourly decisions. It stops at six moments that you can revisit. A new run starts from the same world.
 
 ## Try it before reading the results
 
@@ -29,13 +31,13 @@ In a full game I would keep the present hunt as the first story. Offer **Follow 
 | The next generation | Trace a real teaching event from the first inventor to a learner. Follow the last known user of a technique. | Did the skill outlive its inventor? |
 | The other valley | Link the same storm to a second camp. Show each camp's state when the rain began. | Who benefited from the same weather, and why? |
 
-A concrete reward is a new page in the field journal with the names, a sketch, the actual decision and a playable memory. A failed hunt can be just as revealing. Avoid streaks, wagers and real-time countdowns. The guest viewer currently discards its world when you leave. Before promising a return visit, offer a local bookmark with a restorable snapshot or an explicit save to a personal world.
+A concrete reward is a new page in the field journal with the names, a sketch, the actual decision and a playable memory. A failed hunt can be just as revealing. Avoid streaks, wagers and real-time countdowns. The first online version keeps a local bookmark with the decisions needed to replay a story.
 
-### A second episode to test
+### How the second episode evolved
 
 **Smoke over the ridge.** A fire has started naturally near a grazing route. A wet front is already approaching. Let it arrive as forecast or move it a little earlier, with a matching dry interval later. Another possible choice, only in a model that supports it, is a small shift in the timing of an existing wind change. Show the wind direction and damp ground. Follow one herd, a gatherer and one camp's route to water. A shower may help without putting the fire out.
 
-This needs new physics. The current engine has camp hearths and island-wide daily rain. It has no propagating wildfires or local wind field. First test fuel limits, vegetation moisture, topography, changing wind, burnout and recovery independently. The [National Park Service guide to wildland fire behavior](https://www.nps.gov/articles/wildland-fire-behavior.htm) describes those interacting controls on fire spread. A calibrated fire model would need additional evidence. Never expose a button to ignite a chosen camp.
+The offline pilot had camp hearths and island-wide daily rain. The released Nature scenario adds a wind shift and a limited fire front with fuel, moisture, slope, burnout and recovery. The [National Park Service guide to wildland fire behavior](https://www.nps.gov/articles/wildland-fire-behavior.htm) describes those interacting controls on fire spread. A calibrated fire model would need additional evidence. Never expose a button to ignite a chosen camp.
 
 ## What informed the design
 

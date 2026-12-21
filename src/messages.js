@@ -1,5 +1,7 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Play as Nature": ["Играть за Природу", "扮演大自然", "자연으로 플레이"],
+  "A separate story. Choose when the rain falls and see who brings dinner home.": ["В отдельной истории реши, когда пойдёт дождь. Кто принесёт ужин домой?", "在独立故事中决定何时降雨，看看谁会带晚餐回家。", "별도 이야기에서 언제 비가 올지 정하고 누가 저녁거리를 가져오는지 지켜보세요."],
   "Follow a day in camp": ["Один день в лагере", "营地的一天", "야영지에서의 하루"],
   "Follow {0} and watch how the day unfolds.": ["Проследи, как пройдёт день у {0}.", "跟随 {0}，看看这一天会发生什么。", "{0}의 하루를 지켜보세요."],
   "Since the start": ["С начала симуляции", "从开始到现在", "시작부터 지금까지"],
