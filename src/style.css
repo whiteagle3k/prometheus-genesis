@@ -218,6 +218,9 @@ button.active {
   background: var(--c);
   box-shadow: 0 0 0 2px #112330a1;
 }
+.marker.below { transform: translate(-50%, var(--stem)) }
+.marker.below:after { top:auto; bottom:100% }
+.marker.below:before { top:auto; bottom:calc(100% + var(--stem) - 3px) }
 .marker strong {
   display: grid;
   place-items: center;

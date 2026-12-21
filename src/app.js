@@ -2809,6 +2809,7 @@ function update(force = false) {
 function markers() {
   const bar = $('#worldBar').getBoundingClientRect()
   const watch = $('#watchNow').getBoundingClientRect()
+  const dock = $('#playback').getBoundingClientRect()
   const placed = []
   for (const c of w.tribes) {
     if (!c.size) continue
@@ -2821,7 +2822,7 @@ function markers() {
     const half = el.offsetWidth / 2 + 4,
       h = el.offsetHeight + 5
     const left = clamp(x, half, innerWidth - half)
-    let stem = innerWidth < 700 ? 14 : 23
+    const stem = innerWidth < 700 ? 14 : 23
     let bottom = y - 8 - stem
     for (const box of placed) {
       if (Math.abs(box.left - left) < half + box.half && Math.abs(box.bottom - bottom) < h)
@@ -2829,13 +2830,25 @@ function markers() {
     }
     const blocked = (box) =>
       box.width && bottom - h < box.bottom + 4 && left + half > box.left && left - half < box.right
-    if (bottom < h + 64 || blocked(bar) || blocked(watch)) {
-      el.hidden = true
-      continue
+    // In a short embedded view, a label stacked above its neighbours can
+    // hit the clock. Try the other side of the pin before dropping it.
+    const below = bottom < h + 64 || blocked(bar) || blocked(watch)
+    if (below) {
+      bottom = y - 8 + stem + h
+      for (let i = placed.length - 1; i >= 0; i--) {
+        const box = placed[i]
+        if (Math.abs(box.left - left) < half + box.half && Math.abs(box.bottom - bottom) < h)
+          bottom = box.bottom + h
+      }
+      if (bottom > dock.top - 6 || blocked(bar) || blocked(watch)) {
+        el.hidden = true
+        continue
+      }
     }
     placed.push({ left, half, bottom })
     placed.sort((a, b) => b.bottom - a.bottom)
-    el.style.setProperty('--stem', y - 8 - bottom + 'px')
+    el.classList.toggle('below', below)
+    el.style.setProperty('--stem', (below ? bottom - h - y + 8 : y - 8 - bottom) + 'px')
     el.style.left = left + 'px'
     el.style.top = y - 8 + 'px'
   }
