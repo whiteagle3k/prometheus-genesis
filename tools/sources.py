@@ -19,6 +19,7 @@ TOPICS = {
     "Human evolution": "history inheritance spotlight evolutionPanel fieldLab art",
     "Geography": "earth",
     "Modelling": "calibration literature foragers",
+    "Game design": "nature",
     "Software and assets": "evosim",
 }
 LABELS = {

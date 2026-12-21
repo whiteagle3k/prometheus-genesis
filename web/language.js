@@ -30,6 +30,7 @@ Wildlife|Дикие животные|野生动物|야생 동물
 Human evolution|Эволюция человека|人类演化|인류 진화
 Geography|География|地理|지리
 Modelling|Моделирование|建模|모델링
+Game design|Геймдизайн|游戏设计|게임 디자인
 Software and assets|Программы и материалы|软件与素材|소프트웨어 및 자료
 Childcare|Уход за детьми|儿童照护|아동 돌봄
 Three generations|Три поколения|三代同堂|삼대 가족

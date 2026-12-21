@@ -262,6 +262,18 @@ Links include publications, field data, museum records and implementation refere
 - [The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism](<https://jasss.soc.surrey.ac.uk/23/2/7.html>) · Volker Grimm · 2020 · 10.18564/jasss.4259 · [`docs/literature.md`](../docs/literature.md)
 - [Wren et al., Paleoscape](<https://marcojanssen.info/wp-content/uploads/2019/02/Wren_et_al-An_agent-based_approach_to-_weighted_decision_making.pdf>) · [`docs/literature.md`](../docs/literature.md)
 
+## Game design
+
+- [GDC 2012: Sid Meier on how to see games as sets of interesting decisions](<https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions>) · Leigh Alexander · 2012 · [`docs/nature.md`](../docs/nature.md)
+- [How does Juicy Game Feedback Motivate? Testing Curiosity, Competence, and Effectance](<https://hcirxiv.org/2024.chi.757/>) · Kao D, Ballou N, Gerling K, Breitsohl H and Deterding S · 2024 · 10.1145/3613904.3642656 · [`docs/nature.md`](../docs/nature.md)
+- [Interesting Decisions](<https://www.gdcvault.com/play/1015756/interesting>) · Sid Meier · 2012 · [`docs/nature.md`](../docs/nature.md)
+- [MIT OpenCourseWare · Game Design · Lecture 2: Iterative Design](<https://ocw.mit.edu/courses/cms-608-game-design-fall-2010/resources/mitcms_608f10lec02_mp4/>) · Philip Tan and Jason Begy · 2010 · [`docs/nature.md`](../docs/nature.md)
+- [Motivating Children to Learn Effectively: Exploring the Value of Intrinsic Integration in Educational Games](<https://tca2.education.illinois.edu/docs/librariesprovider23/default-document-library/j-of-the-learning-sc-2011-habgood.pdf>) · Habgood MPJ and Ainsworth SE · 2011 · 10.1080/10508406.2010.508029 · [`docs/nature.md`](../docs/nature.md)
+- [Personalized game design for improved user retention and monetization in freemium games](<https://www.columbia.edu/~on2110/Papers/Personalized_games.pdf>) · Ascarza E, Netzer O and Runge J · 2025 · 10.1016/j.ijresmar.2025.01.006 · [`docs/nature.md`](../docs/nature.md)
+- [The Impact of Tutorials on Games of Varying Complexity](<https://grail.cs.washington.edu/wp-content/uploads/2015/08/andersen2012tio.pdf>) · Andersen E et al. · 2012 · 10.1145/2207676.2207687 · [`docs/nature.md`](../docs/nature.md)
+- [The Motivational Pull of Video Games: A Self-Determination Theory Approach](<https://selfdeterminationtheory.org/wp-content/uploads/2020/10/2006_RyanRigbyPrzybylski_MandE.pdf>) · Ryan RM, Rigby CS and Przybylski A · 2006 · 10.1007/s11031-006-9051-8 · [`docs/nature.md`](../docs/nature.md)
+- [Wildland Fire Behavior](<https://www.nps.gov/articles/wildland-fire-behavior.htm>) · U.S. National Park Service · 2017 · [`docs/nature.md`](../docs/nature.md)
+
 ## Software and assets
 
 - [Action scoring](<https://github.com/ensez123/EvoSim/blob/main/evosim/ai.py#L61-L125>) · [`docs/evosim.md`](../docs/evosim.md)

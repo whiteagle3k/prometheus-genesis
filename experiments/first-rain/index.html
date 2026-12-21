@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EvoSim · First rain</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda92;--sea:#95e3d6;--ink:#fffae7;--line:#c8e3d330}
+body{margin:0;font:16px/1.48 system-ui,sans-serif;background:#102732;color:var(--ink)}
+canvas,.shade{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.shade{pointer-events:none;background:linear-gradient(180deg,#071d28a3,transparent 19% 73%,#071d288c)}
+header,aside,main{position:fixed;z-index:1}
+header,aside{left:clamp(16px,3vw,54px);max-width:calc(100vw - 460px)}
+header{top:26px;display:flex;align-items:center;gap:12px;filter:drop-shadow(0 1px 5px #051e2b)}
+header svg{color:var(--gold);width:43px;height:43px}
+header b{font:600 19px Georgia;letter-spacing:.18em}
+header span,small{display:block;font:700 11px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase}
+header span{color:#ebf3e7;margin-top:3px}
+aside{bottom:32px;text-shadow:0 2px 6px #04151c}
+aside strong{display:block;font:normal 30px Georgia}
+aside div{color:var(--sea);font-weight:550;font-size:14px}
+main{width:clamp(372px,31vw,432px);top:50%;right:clamp(20px,3vw,56px);transform:translateY(-50%);
+  border:1px solid #fcd79266;border-radius:22px;background:radial-gradient(ellipse at 9% 0%,#254b46c9,transparent 67%),#0a1f26ed;
+  box-shadow:inset 0 1px #fff3cc24,0 30px 96px #02131975;backdrop-filter:blur(16px);
+  max-height:calc(100dvh - 34px);overflow:auto;padding:clamp(22px,2.2vw,34px);scrollbar-width:thin}
+small{color:var(--gold);display:flex;gap:10px;align-items:center}
+h1{font:normal clamp(31px,2.7vw,41px)/1.07 Georgia;letter-spacing:-.025em;margin:19px 0 12px;text-wrap:balance;outline:none}
+p{color:#dbebe1;margin:0 0 16px;text-wrap:pretty}
+b{color:#fff3ce}
+.row{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:6px;color:#d0e3de;padding-top:6px}
+.row b{font-size:16px;font-variant-numeric:tabular-nums}
+.info{padding:9px 0 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 18px}
+.track{background:#96cbd523;height:5px;border-radius:4px;margin:6px 0 3px}
+.track i{display:block;background:var(--sea);height:100%;border-radius:4px}
+button{color:inherit;font:inherit;font-weight:650;line-height:1.28;cursor:pointer;border-radius:12px;
+  min-height:46px;padding:12px;border:1px solid #d6e8cd56;background:#abd5cd0c}
+button:hover{background:#abd5cd22;filter:brightness(1.09)}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button.primary{color:#30220d;background:linear-gradient(165deg,#ffe4a8,#e7b966);border-color:#ffdf91}
+.buttons{display:grid;gap:9px}
+.note{font-size:12px;text-align:center;color:#abc6c3;line-height:1.42;margin:13px 0 0}
+details{margin-top:13px;font-size:13px;color:#b8cfc9}
+details p{margin:8px 0 0}
+summary{cursor:pointer;color:var(--sea)}
+.steps{display:flex;gap:5px;margin:2px 0 12px}
+.steps button{min-width:0;border:0;min-height:44px;background:transparent;flex:1;padding:2px;font-size:12px;font-weight:550;color:#899fa3}
+.steps button:enabled{color:var(--ink)}
+.steps button:before{content:'';display:block;height:4px;border-radius:2px;background:#76999940;margin-bottom:8px}
+.steps button:enabled:before{background:#76bdb0}
+.steps button[aria-current]:before{background:var(--gold)}
+.steps button[aria-current]{color:var(--gold)}
+.steps button:disabled{cursor:default}
+@media(min-width:781px) and (prefers-reduced-motion:no-preference){
+ .card{animation:appear .32s ease-out}
+ @keyframes appear{from{opacity:.5;transform:translateY(6px)}}
+}
+@media(max-width:780px) and (orientation:portrait){
+ header{top:max(env(safe-area-inset-top),12px);left:14px;max-width:none;gap:7px}
+ header svg{width:30px;height:30px}
+ header b{font-size:14px}
+ header span{font-size:9px;margin:0}
+ aside{top:max(env(safe-area-inset-top),12px);bottom:auto;left:auto;right:13px;text-align:right;max-width:54vw}
+ aside strong{font-size:18px}
+ aside div{font-size:11px}
+ main{width:auto;top:auto;bottom:max(env(safe-area-inset-bottom),9px);transform:none;right:9px;left:9px;max-height:61dvh;border-radius:16px;padding:17px}
+ h1{font-size:27px;margin:9px 0 7px}
+ p{font-size:14px;line-height:1.38;margin-bottom:10px}
+ .info{padding:3px 0 9px;margin:9px 0 12px}
+ .row,.row b{font-size:13px}
+ button{font-size:14px;min-height:44px;padding:9px}
+ .note{font-size:11px;margin-top:9px}
+ .steps{margin-bottom:5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ main{right:7px;width:51vw;max-height:96dvh;padding:14px}
+ header,aside{max-width:43vw;left:12px}
+ header{top:10px}
+ header svg{width:30px}
+ aside{bottom:12px}
+ aside strong{font-size:21px}
+ h1{font-size:24px;margin:8px 0}
+ p,.row,.row b{font-size:13px}
+ .info{margin:8px 0;padding:4px 0 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .track i{animation:fill .68s ease-out}
+ @keyframes fill{from{width:var(--before)}}
+}
+@media(max-height:700px) and (orientation:portrait){
+ main{max-height:70dvh;padding:12px}
+ h1{font-size:23px;margin:6px 0}
+ p{font-size:13px;margin:6px 0}
+ .info{padding:1px 0 5px;margin:7px 0 9px}
+ .row,.row b{font-size:12px;padding-top:2px}
+ .buttons{gap:6px}
+ .note{font-size:11px;margin:7px 0 0}
+}
+@media(max-height:450px) and (orientation:landscape){
+ main{padding:8px 14px}
+ h1{font-size:22px;margin:6px 0}
+ .row,.row b{font-size:12px;padding-top:2px}
+ p{margin:4px 0}
+ .buttons{gap:6px}
+ button{min-height:44px;padding:8px;font-size:14px}
+ .note{margin:5px 0 0;font-size:11px}
+}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas><div class="shade"></div>
+<header><div><b>EVOSIM</b><span>Nature · Prototype</span></div></header>
+<aside aria-live="polite"></aside>
+<main><p>Following Meiron to Heron…</p></main>
+<script>/*JS*/</script>
+</body></html>

@@ -24,7 +24,7 @@ const whitelist = new Map([
     'docs/' + n + '.md',
     'text/plain',
   ]),
-  ...['art','ecology-controls','evosim','food-web','history','hunting-research','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
+  ...['art','ecology-controls','evosim','food-web','history','hunting-research','nature','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
   ['docs/sources.json', 'application/json'],
   ['docs/founders/index.html', 'text/html'],
   ['docs/founders/README.md', 'text/plain'],

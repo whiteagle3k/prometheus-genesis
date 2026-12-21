@@ -2716,6 +2716,119 @@
     ]
   },
   {
+    "author": "Leigh Alexander",
+    "title": "GDC 2012: Sid Meier on how to see games as sets of interesting decisions",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2012"
+  },
+  {
+    "author": "Kao D, Ballou N, Gerling K, Breitsohl H and Deterding S",
+    "doi": "10.1145/3613904.3642656",
+    "title": "How does Juicy Game Feedback Motivate? Testing Curiosity, Competence, and Effectance",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://hcirxiv.org/2024.chi.757/",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2024"
+  },
+  {
+    "author": "Sid Meier",
+    "title": "Interesting Decisions",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://www.gdcvault.com/play/1015756/interesting",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2012"
+  },
+  {
+    "author": "Philip Tan and Jason Begy",
+    "title": "MIT OpenCourseWare · Game Design · Lecture 2: Iterative Design",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://ocw.mit.edu/courses/cms-608-game-design-fall-2010/resources/mitcms_608f10lec02_mp4/",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2010"
+  },
+  {
+    "author": "Habgood MPJ and Ainsworth SE",
+    "doi": "10.1080/10508406.2010.508029",
+    "title": "Motivating Children to Learn Effectively: Exploring the Value of Intrinsic Integration in Educational Games",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://tca2.education.illinois.edu/docs/librariesprovider23/default-document-library/j-of-the-learning-sc-2011-habgood.pdf",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2011"
+  },
+  {
+    "author": "Ascarza E, Netzer O and Runge J",
+    "doi": "10.1016/j.ijresmar.2025.01.006",
+    "title": "Personalized game design for improved user retention and monetization in freemium games",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://www.columbia.edu/~on2110/Papers/Personalized_games.pdf",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2025"
+  },
+  {
+    "author": "Andersen E et al.",
+    "doi": "10.1145/2207676.2207687",
+    "title": "The Impact of Tutorials on Games of Varying Complexity",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://grail.cs.washington.edu/wp-content/uploads/2015/08/andersen2012tio.pdf",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2012"
+  },
+  {
+    "author": "Ryan RM, Rigby CS and Przybylski A",
+    "doi": "10.1007/s11031-006-9051-8",
+    "title": "The Motivational Pull of Video Games: A Self-Determination Theory Approach",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://selfdeterminationtheory.org/wp-content/uploads/2020/10/2006_RyanRigbyPrzybylski_MandE.pdf",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2006"
+  },
+  {
+    "author": "U.S. National Park Service",
+    "title": "Wildland Fire Behavior",
+    "topics": [
+      "Game design"
+    ],
+    "url": "https://www.nps.gov/articles/wildland-fire-behavior.htm",
+    "usedIn": [
+      "docs/nature.md"
+    ],
+    "year": "2017"
+  },
+  {
     "title": "Action scoring",
     "topics": [
       "Software and assets"
