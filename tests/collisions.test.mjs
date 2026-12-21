@@ -97,3 +97,45 @@ test('Elephants can spawn beyond the usual search radius in a crowded scene', ()
   const resolved = field.solve([box(elephant, 0, 0, 1.4, 2.4)], -1).get(elephant)
   assert.ok(!resolved.blocked && !overlap(resolved, obstacle))
 })
+
+test('A turning herd member waits for room instead of respawning a neighbour', () => {
+  const f = open()
+  const animal = angle => ({
+    ...box('elk', 0, 0, angle ? 1 : .4, angle ? .4 : 1), angle, h: 1.5,
+  })
+  f.solve([animal(0), box('calf', .75, 0)], -1)
+  for (let i = 0; i < 10; i++) {
+    const next = f.solve([animal(1), box('calf', .75, 0)], 1 / 180)
+    assert.equal(next.get('elk').angle, 0)
+    assert.equal(next.get('calf').x, .75)
+    assert.ok(!overlap(next.get('elk'), next.get('calf')))
+  }
+  assert.equal(f.solve([animal(1)], 1 / 180).get('elk').angle, 1)
+})
+
+test('A walker delayed in a doorway can finish exiting without a position jump', () => {
+  const field = open(), hut = { x: 0, z: 0 }
+  field.add(hut, 1.65, 1.65, 2)
+  field.solve([{ ...box('walker', 1.6, 0), door: hut }], -1)
+  const next = field.solve([box('walker', 1.61, 0)], .005).get('walker')
+  assert.equal(next.x, 1.61)
+  field.solve([box('walker', 2, 0)], .1)
+  assert.ok(field.solve([box('walker', 1, 0)], .1).get('walker').x >= 1.95)
+})
+
+test('An hourly change of destination cannot move a walker several strides in one frame', () => {
+  const field = open()
+  field.solve([box('walker', 0, 0)], -1)
+  const moved = field.solve([box('walker', 6, 0)], 1 / 180).get('walker')
+  assert.ok(moved.x > 0 && moved.x < .13)
+  assert.equal(field.solve([box('walker', 8, 0)], -1).get('walker').x, 8)
+})
+
+test('A newly appearing carcass displaces a bystander only to its nearest edge', () => {
+  const field = open()
+  field.solve([box('walker', .84, 0)], -1)
+  field.add({x:0,z:0}, .56, 1.02, .85)
+  const moved = field.solve([box('walker', .84, 0)], .005).get('walker')
+  assert.ok(Math.abs(moved.x - .86) < 1e-8)
+  assert.equal(moved.z, 0)
+})

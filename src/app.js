@@ -587,13 +587,13 @@ function showIdea(event){
   openPanel('')
   update(true)
 }
-function runIdeas(tech){
+function runIdeas(tech, stage = 'teach'){
   if(lab||!w.innovation||timeline.pending)return
   idea=null
   job=null
   openPanel('')
   changeSpeed(3*yearHours(w))
-  watching={kind:'ideas',tech,until:w.time+20*yearHours(w)}
+  watching={kind:'ideas',tech,stage,until:w.time+20*yearHours(w)}
   controls()
 }
 // Collective flight has one escape point and one expiry for all runners.
@@ -755,7 +755,7 @@ function watchActivity() {
     return true
   }
   if(watching.kind==='ideas'){
-    const event=moments(w).find(e=>e.at===w.time && (!watching.tech || (e.type==='teach'&&e.tech===watching.tech)))
+    const event=moments(w).find(e=>e.at===w.time && (!watching.tech || (e.type===watching.stage&&e.tech===watching.tech)))
     if(event){
       showIdea(event)
       save(0)
@@ -2791,6 +2791,20 @@ function frame(now) {
           break
         }
       }
+      if (guideHunt) {
+        const { wolf, pack, until } = guideHunt
+        if (target !== 'animal' || wolf.uid !== animalId || w.time > until || !w.animals.includes(wolf))
+          guideHunt = null
+        else if (w.foodWeb.outcomes?.[pack]?.at === w.time) {
+          guideHunt = null
+          paused = true
+          acc = 0
+          v.before(w)
+          controls()
+          update(true)
+          break
+        }
+      }
       if (stopAtClue() || watchActivity()) break
       const pursuit = pauseOnPredator && w.events.find((e) => e.at === w.time && e.type === 'pursuit')
       if (pursuit) {
@@ -2849,6 +2863,20 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
+// Guide bookmarks only run in a fresh guest iframe. The replay still uses
+// the normal model and pauses on the observed outcome, never a scripted kill.
+const guide = !previous && location.pathname === '/view/demo' ? launch : null
+let guideHunt
+if (guide === 'chase' || guide === 'tree') {
+  timeline = guide === 'chase'
+    ? newWorld(731, 'annual')
+    : newWorld(6648, 'generations', defaultSetup())
+  if (guide === 'chase') while (timeline.latest.time < 158) timeline.advance()
+  w = timeline.current
+  paused = true
+  syncScene()
+  v.before(w)
+}
 if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previous) {
   timeline = newWorld(731, annualLaunch ? 'annual' : fieldLaunch ? 'calibrated' : calorieLaunch ? 'calories' : 'wildlife')
   while (timeline.latest.time < (annualLaunch ? 82 : fieldLaunch ? 133 : calorieLaunch ? 201 : 56)) timeline.advance()
@@ -2881,7 +2909,18 @@ if (previous) {
 }
 controls()
 update(true)
-if(seasonLaunch){
+if (guide === 'lab') openLab()
+else if (guide === 'tree') {
+  const child = w.people[6]
+  followActor(child)
+  tree.open(w, 'person', child.id, child.tribe, date(w.time))
+} else if (guide === 'cord') runIdeas('cord', 'use')
+else if (guide === 'chase') {
+  if (watchWild('wolf')) {
+    const wolf = w.animals.find(a => a.uid === animalId)
+    guideHunt = { wolf, pack: huntingKey(wolf), until: w.time + 12 }
+  }
+} else if(seasonLaunch){
   if(!previous){watchPerson();changeSpeed(.5)}
 } else if (annualLaunch || calorieLaunch || fieldLaunch) {
   if (!previous) watchWild('wolf')

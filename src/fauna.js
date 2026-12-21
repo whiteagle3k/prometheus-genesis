@@ -527,7 +527,7 @@ attribute vec4 footing;
 attribute vec4 reach;
 attribute vec4 lift;
 attribute vec2 slope;
-attribute vec2 attention;
+attribute vec3 attention;
 varying vec3 coat;
 void animateField(inout vec3 v) {
   coat=position;
@@ -538,7 +538,8 @@ void animateField(inout vec3 v) {
   float h=motion.z;
   float lean=clamp(slope.x*v.x+slope.y*v.z,-.57,.57);
   v.y+=lean;
-  float rise=.019*sin(phase)+.032*speed+gallop*(.081+.087*cos(phase*2.)+.105*position.z*sin(phase));
+  float moving=smoothstep(.0,.32,speed);
+  float rise=.019*mix(sin(attention.z),sin(phase),moving)+.032*speed+gallop*(.081+.087*cos(phase*2.)+.105*position.z*sin(phase));
   if(limb>0. && limb<2.5){
     int i=(limb==1.?0:2)+(joint.x>0.?0:1);
     float k=1.-smoothstep(.0,h,position.y);
@@ -557,7 +558,7 @@ void animateField(inout vec3 v) {
     }
     if(joint.x==4.){
       float tail=max(0.,-v.z-.752);
-      v.x+=(.216-.148*gallop)*tail*sin(phase*1.86);
+      v.x+=(.216-.148*gallop)*tail*mix(sin(attention.z*1.86),sin(phase*1.86),moving);
       v.y+=tail*gallop*.24;
     }
   }
@@ -601,7 +602,7 @@ export function fauna(scene, grain, height) {
     geometry.setAttribute('motion', motion)
     geometry.setAttribute(
       'attention',
-      new T.InstancedBufferAttribute(new Float32Array(2 * capacity), 2),
+      new T.InstancedBufferAttribute(new Float32Array(3 * capacity), 3),
     )
     for (const key of ['reach', 'lift'])
       geometry.setAttribute(key, new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4))
@@ -682,20 +683,15 @@ export function fauna(scene, grain, height) {
       const scan = time * (0.94 + 0.08 * (a.uid % 6)) + a.uid * 2.31
       const dip =
         alert || k === 9 ? 0 : (1 - speed) * T.MathUtils.smoothstep(Math.sin(scan), -0.32, 0.65)
-      m.geometry.attributes.attention.setXY(
+      m.geometry.attributes.attention.setXYZ(
         i,
         (alert ? 0.11 : 0) +
           0.054 * Math.sin(scan * 1.8) -
           dip * (k === 0 || k === 5 ? 0.78 : 0.38),
         Math.sin(scan * 0.79) * (alert ? 0.069 : 0.32 - 0.21 * speed),
+        time * 2.15 + a.uid,
       )
-      m.geometry.attributes.motion.setXYZW(
-        i,
-        speed,
-        speed > 0.01 ? phase : time * 2.15 + a.uid,
-        hip,
-        gallop,
-      )
+      m.geometry.attributes.motion.setXYZW(i, speed, phase, hip, gallop)
       return true
     },
     finish() {

@@ -67,6 +67,52 @@ Same weather, same population budget. Choose your starting groups.|При оди
 Investigate|Исследуйте|研究|연구
 Check the evidence|Проверьте данные|核对证据|근거 확인
 Compare runs and look for the cost of survival in the island records.|Сравните результаты прогонов и узнайте, чего стоило выживание на острове.|比较多次模拟，从岛屿记录中了解生存的代价。|실행 결과를 비교하고 섬의 기록에서 생존의 대가를 찾아보세요.
+Follow a wolf pack, trace a family or see how a greeting spreads.|Проследите за волчьей стаей, изучите родословную или узнайте, как передаётся приветствие.|观察狼群追猎，追溯家族，或了解第一声问候。|늑대 무리의 추격을 보고 가족의 뿌리와 첫인사를 찾아보세요.
+Make a prediction, open the scene in 3D and come back to check your answer.|Выберите ответ, откройте сцену в 3D и вернитесь, чтобы проверить догадку.|先猜一猜，打开 3D 场景观察，再回来核对答案。|먼저 답을 고르고 3D 장면을 관찰한 뒤 돌아와 답을 확인하세요.
+Explored|Проверено|已核对|확인한 답
+Open in 3D|Открыть в 3D|打开 3D 场景|3D로 보기
+← Field guide|← Путеводитель|← 探索指南|← 탐험 안내
+Check answer|Проверить|核对答案|정답 확인
+Try again|Ещё раз|再试一次|다시 풀기
+Correct!|Верно!|答对了！|맞았어요!
+A surprise!|А вот и сюрприз!|没想到吧！|뜻밖의 결과네요!
+Island or history?|Что известно из истории?|模拟与史实|시뮬레이션과 역사
+These scenes use selected starting conditions. Other worlds can turn out differently.|Для этих сцен мы подобрали начальные условия. В других мирах события могут сложиться иначе.|这些场景使用特定的初始条件。其他世界的结果可能不同。|각 장면에는 미리 고른 초기 조건을 사용했습니다. 다른 세계에서는 결과가 달라질 수 있어요.
+Whose camp? Whose ancestors?|Чья стоянка? Чьи предки?|谁的营地？谁的祖先？|누구의 야영지, 누구의 조상일까요?
+A traveler joins another camp. What changes on the day he moves?|Путник переходит в соседнюю группу. Что изменится в день переезда?|一位旅人加入了另一个营地。搬家当天，什么发生了变化？|한 여행자가 다른 무리에 합류합니다. 옮긴 날 무엇이 바뀔까요?
+His ancestors|Его предки|他的祖先|조상
+His home|Место жительства|他的住处|사는 곳
+His home changes. Follow him until a child is born and compare the two parents’ origins.|Меняется место жительства. Дождитесь рождения ребёнка и сравните происхождение родителей.|变的是住处。跟随他直到孩子出生，再比较双亲的出身。|사는 곳이 바뀝니다. 아이가 태어날 때까지 지켜보고 부모의 뿌리를 비교해 보세요.
+Follow the traveler, then look for his child.|Проследите за путником, затем найдите его ребёнка.|跟随旅人，再寻找他的孩子。|여행자를 따라간 뒤 그의 아이를 찾아보세요.
+Two hours to escape|Два часа на побег|两小时逃生|탈출까지 두 시간
+The pack closes in on an Alpine ibex. Who wins this chase?|Стая настигает горного козла. Кто победит в этой погоне?|狼群逼近一只阿尔卑斯北山羊。谁会赢？|늑대 무리가 알프스산양을 뒤쫓습니다. 누가 이길까요?
+The ibex|Горный козёл|北山羊|산양
+The wolves|Волки|狼群|늑대 무리
+The ibex escapes. Try the next chase with the same pack. A failed hunt still costs energy.|Козёл ускользнул. Понаблюдайте за следующей охотой этой стаи. Даже неудачная погоня требует энергии.|北山羊逃脱了。再看看这群狼的下一次追猎。失败的狩猎也会消耗能量。|산양이 달아났어요. 같은 무리의 다음 사냥도 지켜보세요. 실패한 사냥에도 에너지가 듭니다.
+Watch the wolf’s status. The chase pauses at the outcome.|Следите за статусом волка. В конце погони время остановится.|观察狼的状态。追猎结束时模拟会暂停。|늑대의 상태를 보세요. 결과가 나오면 잠시 멈춥니다.
+Did you say “arta”?|Ты сказал «арта»?|你说的是“arta”吗？|방금 “arta”라고 했어?
+Tasha tries a new greeting. How many people know it when Miden recognizes it?|Таша пробует новое приветствие. Сколько человек его уже знают, когда Миден узнаёт этот звук?|Tasha 尝试了新的问候语。等到 Miden 听懂时，已有几个人会说？|Tasha가 새로운 인사말을 써 봅니다. Miden이 알아들을 때는 몇 명이 이 말을 쓸까요?
+Two|Двое|两人|두 명
+Four|Четверо|四人|네 명
+Two speakers at first, then three, then four. Watch the bond between Miden and Tasha change too.|Сначала двое, потом трое, потом четверо. Посмотрите, как меняется связь между Миденом и Ташей.|起初有两人，后来有三人，最后有四人。再看看 Miden 和 Tasha 的关系有何变化。|두 명에서 세 명, 다시 네 명이 됩니다. Miden과 Tasha의 유대가 어떻게 변하는지도 보세요.
+Advance twice and count the speakers each time.|Дважды перейдите к следующему событию и пересчитайте говорящих.|前进两次，每次都数一数会说的人。|다음 장면으로 두 번 넘어가며 말하는 사람 수를 세어 보세요.
+The sixth branch|Шестая ветка|第六根树枝|여섯 번째 나뭇가지
+Erai can now tie six branches together. How many come back on the first trip with cord?|Теперь Эраи может связать шесть веток. Сколько удастся принести за первый поход с верёвкой?|Erai 现在能捆六根树枝。第一次用绳子带回了几根？|Erai는 이제 나뭇가지 여섯 개를 묶을 수 있어요. 처음 밧줄을 썼을 때 몇 개를 가져올까요?
+One branch|Одну|一根|한 개
+Six branches|Шесть|六根|여섯 개
+Just one. The cord increases carrying capacity from five to six. It cannot make more wood.|Всего одну. С верёвкой можно унести шесть веток вместо пяти, но самих веток больше не стало.|只有一根。绳子让携带上限从五根变成六根，却不能凭空变出树枝。|하나뿐이에요. 밧줄 덕분에 다섯 개 대신 여섯 개를 들 수 있지만 나뭇가지가 늘어나지는 않아요.
+Compare carrying capacity with the actual load.|Сравните, сколько можно унести и сколько удалось собрать.|比较携带上限和实际采集量。|운반 한도와 실제로 모은 양을 비교하세요.
+Losa is Shamar’s grandmother. Which parent links them in the family tree?|Лоса — бабушка Шамара. Через кого из родителей проходит эта ветвь родословной?|Losa 是 Shamar 的祖母或外祖母。家谱中哪位家长把两人连在一起？|Losa는 Shamar의 할머니입니다. 가계도에서 두 사람을 잇는 부모는 누구일까요?
+Veya|Вея|Veya|Veya
+Tar|Тар|Tar|Tar
+Follow Shamar to Veya, then to Losa. Switch to the camp view and look for Veya’s sibling.|От Шамара ветка ведёт к Вее, затем к Лосе. Откройте дерево стоянки и найдите ещё одного ребёнка Лосы.|从 Shamar 经 Veya 到 Losa。切换到营地视图，找找 Veya 的兄弟姐妹。|Shamar에서 Veya를 거쳐 Losa로 이어집니다. 야영지 보기에서 Veya의 형제자매를 찾아보세요.
+Trace two links up from Shamar to Losa.|Пройдите две связи вверх от Шамара к Лосе.|从 Shamar 向上找两代，找到 Losa。|Shamar에서 두 세대를 거슬러 올라가 Losa를 찾으세요.
+Dinner before dark|Ужин до темноты|天黑前的晚餐|해 지기 전 저녁거리
+Your runner has a full load of fish. When does your team score?|Ваш участник набрал полную корзину рыбы. Когда команда получит очки?|你的队员装满了一筐鱼。什么时候队伍才能得分？|선수가 물고기를 가득 담았습니다. 언제 팀에 점수가 들어올까요?
+At the river|У реки|在河边|강가에서
+At the store|У хранилища|送进仓库时|저장소에서
+Only food delivered and kept counts. A lighter load close to camp can beat a big catch far away.|Очки дают только за еду, которая попала в запасы. Сосед с парой рыбок может обойти рыбака с полным уловом на дальнем берегу.|只有送达并存下的食物才计分。离营地近的小收获可能胜过远处的大丰收。|배달해서 저장한 식량만 점수가 됩니다. 가까운 곳에서 조금만 잡아도 먼 곳의 큰 수확을 이길 수 있어요.
+Pick a camp and a runner. Watch the score at delivery.|Выберите стоянку и участника. Следите за счётом при доставке.|选择营地和队员。送达时留意比分。|야영지와 선수를 고르고 배달 순간의 점수를 확인하세요.
 Field guide / First expedition|Путеводитель / Первая экспедиция|探索指南 / 第一次探险|탐험 안내 / 첫 탐험
 Whose camp?|Чья стоянка?|谁的营地？|누구의 야영지일까요?
 Whose ancestors?|Чьи предки?|谁的祖先？|누구의 조상일까요?

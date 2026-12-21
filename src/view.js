@@ -1,3 +1,4 @@
+import { faceTowards, settleStride } from './motion.js'
 import { CollisionField, populate, bodyBox, animalSize } from './collisions.js'
 import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
@@ -613,6 +614,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const actors=[]
     const add = p => {
       const pose=requested(p,t)
+      const old = field.prior.get(p)
+      if (old?.angle != null && elapsed > 0 && elapsed <= 1.01)
+        pose[3].facing = faceTowards(old.angle, pose[3].facing, elapsed)
       positions.set(p,pose)
       actors.push(bodyBox(w,p,pose))
     }
@@ -626,13 +630,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       if (!frame) continue
       frame.x=b.x
       frame.z=b.z
-      const old=previous.get(p)
-      if (!old || !(elapsed>0 && elapsed<=1.01)) continue
-      const dx=b.x-old.x, dz=b.z-old.z
-      if (frame.walk && !frame.thrust && !frame.inside) {
-        if (Math.hypot(dx,dz)<1e-6) pose[2]=frame.walk=0
-        else if (b.side && p.type!=='animal') frame.facing=turn(frame.facing,Math.atan2(dx,dz),0.72)
-      }
+      settleStride(b, previous.get(p), frame, elapsed, b.strideScale)
+      pose[2] = frame.walk
     }
   }
 
@@ -766,10 +765,6 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       obstructs(x, y + k, z, 0.5 * k)
     )
       return
-    if (frame) {
-      // Worksite gestures use the running clock, feet follow the route.
-      frame.stridePhase = p.id + (2 * PI * frame.travelled) / ((frame.stride || 1.32) * k)
-    }
     const step = sin(frame?.stridePhase ?? p.id) * v
     const facing = frame?.facing ?? p.angle
     if (frame?.parcel && t >= 0.38 && t < 0.9) {
@@ -880,7 +875,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       k = a.kind
     const growth = clamp((time - a.born) / a.maturity)
     const size = animalSize(a,time)
-    const phase = a.uid + (2 * PI * path.travelled) / (path.stride * Math.max(0.47, size))
+    const phase = path.stridePhase
     const step = sin(phase) * v * (1 + 0.46 * path.run)
     if (
       a !== quarry &&

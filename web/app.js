@@ -1,3 +1,4 @@
+import { expeditions, guide, bindGuide } from './guide.js'
 import { choose, languages, language, localize, tr } from './language.js'
 const { mode, other } = document.documentElement.dataset
 const dev = mode === 'dev'
@@ -66,18 +67,10 @@ function landing() {
  <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#seasons', 'Seasonal camps', 'link setup')+action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
- <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Follow a family</h3><p>Predict what happens after someone joins a different camp.</p></a>
+ <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
  <a href="${user ? '#match' : '#register-match'}"><img src="/docs/camp.jpg" alt="A settlement"><b>02 &nbsp; Compete</b><h3>Face a bot</h3><p>Same weather, same population budget. Choose your starting groups.</p></a>
  <a href="#fate"><img src="/docs/earned.jpg" alt=""><b>03 &nbsp; Guest trial</b><h3>Fate · 10 crystals</h3><p>Choose who to protect. Leaving or reloading resets your progress and crystals.</p></a>
  </section>`
-}
-function guide() {
-  return `<article><div class="kicker">Field guide / First expedition</div><h1>Whose camp?<br><em>Whose ancestors?</em></h1>
- <p>Imagine a traveler who moves to a neighboring group. Would moving change where their grandparents came from?</p>
- <img class="photo" src="/docs/camp.jpg" alt="Camp with shelters and a fire">
- <ol><li>Open the 3D explorer. Select <strong>Field lab</strong> in setup, or press <kbd>L</kbd> in a world.</li><li>Predict the family's origins, then compare your guess with the family tree. The lesson uses a seed selected for these events.</li><li>Try another seed in your private workspace. Check whether every world follows the same path.</li></ol>
- <p>One real child had a Neanderthal mother and a Denisovan father. <a href="https://www.nature.com/articles/s41586-018-0455-x">Read the study</a>. Our island is an imagined meeting place. The simulation cannot show where the child lived.</p>
- ${action('#play', 'Open field lab in 3D →')}<h2>More to try</h2><p>Press <kbd>T</kbd> to change the pace, <kbd>E</kbd> to inspect evolution or <kbd>B</kbd> to compare two futures in Sandbox. In the Fate guest trial you start with 10 crystals. Earn more by completing goals and spend them on decisions without a preview. Leaving or reloading resets your progress and crystals.</p></article>`
 }
 function chart(rows, labels = ['People', 'Rival']) {
   const max = Math.max(1, ...rows.flat())
@@ -402,10 +395,10 @@ function result(g) {
  ${last ? '<div class="actions">' + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
  <button class="remove" data-action="delete">Delete world</button></aside></div>`
 }
-function play(path, launch = 'watch') {
-  return `<section class="play"><div class="flex">${action(path === 'demo' ? '#home' : '#world/' + path.split('/')[0], '← Return', 'link')}<small>Temporary copy · Changes stay here until you leave</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${launch ? '&amp;launch=' + launch : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+function play(path, launch = 'watch', trip) {
+  return `<section class="play"><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${launch ? '&amp;launch=' + launch : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
-let active
+let active, lastTrip
 function error(e) {
   document.querySelector('[role=alert]')?.remove()
   const msg = document.createElement('div')
@@ -428,7 +421,9 @@ async function render(poll = false) {
     }
     let rows, html,
       again = false
-    if (path === 'home') html = dev ? await research() : landing()
+    const trip = expeditions.find(item => path === 'guide/' + item.key)
+    if (trip) html = play('demo', trip.launch, trip)
+    else if (path === 'home') html = dev ? await research() : landing()
     else if (path === 'guide') html = guide()
     else if (path === 'sources') {
       const response = await fetch('/docs/sources.json')
@@ -465,7 +460,11 @@ async function render(poll = false) {
     else if (again === false) frame(html)
     if (rows) bindSources(rows)
     if (again) timer = setTimeout(() => render(true), 2400)
-    if (!poll) scrollTo(0, 0)
+    if (!poll) {
+      scrollTo(0, 0)
+      if (path === 'guide') bindGuide(root, lastTrip)
+      lastTrip = trip
+    }
     if (document.querySelector('#new')) updateEditor(document.querySelector('#new'))
   } catch (e) {
     if (serial === epoch)

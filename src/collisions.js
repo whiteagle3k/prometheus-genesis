@@ -6,6 +6,7 @@ import { physique } from './appearance.js'
 import { yearHours } from './species.js'
 
 const { abs, floor, min, max, hypot, cos, sin } = Math
+const hutRadius = 1.65
 const cell = (x) => floor(x / 4)
 
 class Grid {
@@ -103,6 +104,18 @@ export class CollisionField {
     if (this.open(a)) return
     const x = a.x,
       z = a.z
+    // If an obstacle appeared under a standing actor (e.g. a new
+    // carcass), try the nearest contact edge before the spawn search.
+    if (a.budget != null) {
+      const obstacle = this.scan(a, 0).find(b => !ignore(a, b) && overlaps(a, b))
+      if (obstacle) {
+        const dx = a.rx + obstacle.rx - abs(x - obstacle.x)
+        const dz = a.rz + obstacle.rz - abs(z - obstacle.z)
+        if (dx <= dz) a.x += x < obstacle.x ? -dx : dx
+        else a.z += z < obstacle.z ? -dz : dz
+        if (this.open(a)) return
+      }
+    }
     const rings = a.owner.kind === 9 ? 96 : 60
     for (let ring = 1; ring <= rings; ring++) {
       const count = min(64, ring * 8)
@@ -121,7 +134,7 @@ export class CollisionField {
     const dx = a.tx - a.x,
       dz = a.tz - a.z,
       d = hypot(dx, dz)
-    if (d < 1e-6 || budget <= 0) return
+    if (d < 1e-10 || budget <= 0) return
     const step = min(d, budget),
       u = (dx / d) * step,
       v = (dz / d) * step
@@ -176,15 +189,44 @@ export class CollisionField {
         a.x = last.x
         a.z = last.z
         a.side = last.side
+        // A delayed walker may still be in the doorway when the plan
+        // switches to outdoor work. Keep access only until fully outside.
+        if (
+          !a.door && last.door &&
+          abs(a.x - last.door.x) < hutRadius + a.rx &&
+          abs(a.z - last.door.z) < hutRadius + a.rz
+        )
+          a.door = last.door
         const delta = hypot(a.tx - last.tx, a.tz - last.tz)
-        a.travelling = delta > 1e-6
-        a.budget = delta + elapsed * 4
+        a.travelling = delta > 1e-10
+        // Reserve the previous outline first. Even a tiny rotation can
+        // expand a long body into a neighbour. Respawning either animal
+        // at the next available point makes the whole herd jitter.
+        if (a.angle != null && last.angle != null && a.h === last.h && a.angle !== last.angle) {
+          a.rotation = { rx: a.rx, rz: a.rz, angle: a.angle }
+          a.rx = last.rx
+          a.rz = last.rz
+          a.angle = last.angle
+        }
+        // An hourly decision may move a waypoint to the other side of a
+        // rack. Travel there over several frames, even on an empty path.
+        a.budget = min(delta + elapsed * 4, elapsed * (a.sprinting ? 40 : 22))
       }
       this.place(a)
       next.set(a.owner, a)
       this.moving.add(a)
     }
-    for (const a of actors)
+    for (let a of actors) {
+      if (a.rotation) {
+        const rotated = { ...a, ...a.rotation, rotation: null }
+        a.rotation = null
+        if (this.open(rotated)) {
+          a.removed = true
+          a = rotated
+          this.moving.add(a)
+          next.set(a.owner, a)
+        }
+      }
       if (a.budget > 0) {
         a.fromX = a.x
         a.fromZ = a.z
@@ -197,6 +239,7 @@ export class CollisionField {
           next.set(a.owner, moved)
         }
       }
+    }
     this.prior = next
     return next
   }
@@ -221,14 +264,18 @@ export function bodyBox(w, p, [x, z, , frame]) {
       z,
       rx: size * (p.kind === 9 ? hypot(radius * cos(angle), length * sin(angle)) : radius + span * abs(sin(angle))),
       rz: size * (p.kind === 9 ? hypot(radius * sin(angle), length * cos(angle)) : radius + span * abs(cos(angle))),
+      sprinting: frame.run > 0,
+      strideScale: max(0.47, size),
       h: size * 1.52,
+      angle,
     }
   }
   const metrics = physique(p, floor((w.time - p.born) / yearHours(w)))
   const scale = metrics.scale
   const rest = frame?.sleep > 0.52
-  const radius =
-    rest && frame.door ? 0.21 * scale : scale * (0.28 * metrics.width + (p.load ? 0.07 : 0.02))
+  // Reserve hand clearance on approach too. Picking up a load must not
+  // suddenly expand the body into a bush or the next gatherer.
+  const radius = rest && frame.door ? 0.21 * scale : scale * (0.28 * metrics.width + 0.07)
   const span = rest && !frame.door ? scale * 0.58 : 0
   const angle = frame?.facing ?? p.angle
   return {
@@ -237,6 +284,8 @@ export function bodyBox(w, p, [x, z, , frame]) {
     z,
     rx: radius + span * abs(sin(angle)),
     rz: radius + span * abs(cos(angle)),
+    sprinting: frame?.run > 0,
+    strideScale: scale,
     h: scale * (rest ? 0.51 : 1.56),
     door: frame?.door,
   }
@@ -248,7 +297,7 @@ export function populate(field, w, layout, covered) {
     if (c.size) {
       field.add(c, 1.11, 1.11, 0.65)
       field.add(storeSite(c), 1.69, 0.62, 1.15)
-      for (const h of layout(c).slice(0, shelterCount(c.size))) field.add(h, 1.65, 1.65, 2.38)
+      for (const h of layout(c).slice(0, shelterCount(c.size))) field.add(h, hutRadius, hutRadius, 2.38)
     }
   for (const g of w.groves)
     if (!covered.has(g)) {

@@ -122,3 +122,41 @@ export function pose(p, hour, seconds, step, resting) {
     pass,
   }
 }
+
+// Presentation state lives on the resolved footprint, never on a saved
+// person or animal. The clock here is fractional model hours, not frames.
+export function faceTowards(from, to, elapsed) {
+  const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from))
+  const limit = 18 * elapsed
+  return from + Math.max(-limit, Math.min(limit, delta * (1 - Math.exp(-32 * elapsed))))
+}
+
+export function settleStride(box, old, frame, elapsed, size) {
+  const wild = box.angle != null
+  let facing = wild ? box.angle : frame.facing
+  let walk = frame.walk
+  let cycles = frame.travelled / ((frame.stride || 1.32) * size)
+  if (old && elapsed > 0 && elapsed <= 1.01) {
+    const dx = box.x - old.x, dz = box.z - old.z
+    const distance = Math.hypot(dx, dz)
+    // Measuring a fixed minimum distance per frame toggled the gait at
+    // real time whenever the frame rate changed. Use ground speed instead.
+    const desired = Math.min(walk, distance / elapsed)
+    walk = old.walk + (desired - old.walk) * (1 - Math.exp(-32 * elapsed))
+    if (walk < 0.001 && !desired) walk = 0
+    if (!wild) {
+      if (box.side && desired && !frame.thrust && !frame.inside)
+        facing = Math.atan2(dx, dz)
+      facing = faceTowards(old.heading, facing, elapsed)
+    }
+    // Preserve the planted foot across hours and when a detour is longer
+    // than the planned route. A correction at a spawn is not a stride.
+    cycles = old.cycles + Math.min(distance / ((frame.stride || 1.32) * size), elapsed * (7 + 7 * (frame.run || 0)))
+  }
+  box.heading = frame.facing = facing
+  box.walk = frame.walk = walk
+  // The tail shader runs at 1.86 times the stride frequency. Both
+  // oscillators wrap together every 50 strides (93 tail cycles).
+  box.cycles = cycles % 50
+  frame.stridePhase = (wild ? box.owner.uid : box.owner.id) + Math.PI * 2 * box.cycles
+}

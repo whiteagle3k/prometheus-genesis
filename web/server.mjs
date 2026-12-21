@@ -10,6 +10,8 @@ const root = dirname(fileURLToPath(import.meta.url))
 const whitelist = new Map([
   ['site.css', 'text/css'],
   ['app.js', 'text/javascript'],
+  ['guide.js', 'text/javascript'],
+  ['guide-art.js', 'text/javascript'],
   ['language.js', 'text/javascript'],
   ['island.svg', 'image/svg+xml'],
   ...['camp', 'hunting', 'earth', 'island', 'follow', 'earned'].map((n) => [
