@@ -394,7 +394,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
+for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

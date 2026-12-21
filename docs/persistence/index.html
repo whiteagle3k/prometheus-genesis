@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the next generation replace its parents? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ee;color:#153a33;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,92%);margin:4vh auto 8vh}
+header,figcaption,nav,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:1px solid #becdc3;padding-bottom:14px;letter-spacing:1px;font-size:12px;text-transform:uppercase}
+h1,h2{font:500 clamp(31px,5vw,53px)/1.07 Georgia,serif;margin:26px 0 14px;text-wrap:balance}
+h2{font-size:28px}
+p,small,header{color:#49665d}
+p{max-width:83ch}
+nav label{flex:1 1 190px;font-size:14px}
+select{font:inherit;display:block;width:100%;margin-top:5px;border:1px solid #afc1b6;border-radius:6px;color:#14352e;background:white;padding:10px}
+figure{background:#102e2f;color:#faf5eb;border-radius:14px;margin:18px 0 8px;padding:20px}
+figcaption{font-size:16px}
+#date{font:24px Georgia,serif}
+.a{color:#ffc580}.b{color:#7ee0c3}
+svg{display:block;width:100%;overflow:visible;margin:14px auto 0}
+input{display:block;width:100%;accent-color:#7ee0c3;cursor:pointer;margin:8px 0}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 5px;border-bottom:1px solid #c9d6cb}
+th:first-child,td:first-child{text-align:left}
+tr.active{background:#e2eee5}
+footer{justify-content:flex-start;border-top:1px solid #becdc3;margin-top:24px;padding-top:16px;font-size:14px}
+a{color:#0a6659}
+@media(max-width:580px){nav{gap:6px}figure{padding:14px}figcaption{font-size:14px}#date{width:100%}table{font-size:13px}th,td{padding:8px 2px}}
+</style>
+<main>
+<header><b>EvoSim &nbsp; / &nbsp; Field notes</b><span>Closed islands &nbsp; · &nbsp; 72 founders</span></header>
+<h1>Can the next generation replace its parents?</h1>
+<p>Six camps start with twelve people each. Across eight paired islands, more plant energy and a full day to meet raised the median time to extinction from <b>168 to 221.5 years</b>. Follow the births after a population peak to see when the decline begins.</p>
+<nav>
+<label>Island<select id="world"></select></label>
+<label>Change to test<select id="variant"></select></label>
+<label>Measure<select id="metric"><option>Living population</option><option>Births to date</option><option>Hunger deaths to date</option><option>Women aged 18–39</option><option>Women with a possible partner</option></select></label>
+</nav>
+<figure>
+<figcaption><span id="date"></span><strong class="a" id="a"></strong><strong class="b" id="b"></strong></figcaption>
+<svg role="img" aria-label="Control and test histories" id="plot"></svg>
+<input type="range" min="1" value="100" aria-label="Census year" id="seek">
+</figure>
+<small id="explain"></small>
+<h2>How long did each island last?</h2>
+<p id="sample"></p>
+<table><thead><tr><th>Island</th><th>Control</th><th>Test</th><th>Change</th><th>Last birth<br>in test</th></tr></thead><tbody id="results"></tbody></table>
+<p id="note"></p>
+<p>The partner count checks age and kinship across the island. People may still be far apart, hungry, ill or unfamiliar with each other. An earlier decline in this count can be a consequence of a shrinking population.</p>
+<h2>Who raised the next generation?</h2>
+<p>In eight control worlds, 167 women born in the first 25 years reached adulthood. They had 181 daughters. Only <b>89 daughters reached 18</b>. Among the mothers and their peers, 83 died of hunger before 40.</p>
+<p>The four additional islands give a separate check. Under the combined rules, 89 women in the early cohort raised 73 daughters to adulthood. Their controls recorded 39 adult daughters for 73 women. The ratio rose from 0.53 to 0.82, still below one.</p>
+<footer><a href="README.md">Study notes</a><a href="worlds.csv">Run summaries</a><a href="cohorts.csv">Daughters reaching 18</a><a href="annual.csv">Annual observations</a></footer>
+</main>
+<script src="series.js"></script>
+<script>
+const el = id=>document.getElementById(id)
+const labels={window:'Meetings throughout the day',yield:'20% more plant energy',both:'Meetings + plant energy',dig:'Faster digging',feeding:'Shared toddler meals'}
+const info={
+ window:'One daily chance can carry over to a real meeting later that day.',
+ yield:'Each unit of gathered plants delivers 20% more energy. Patch growth stays fixed.',
+ both:'One daily chance extends to later meetings and each plant load delivers 20% more energy.',
+ feeding:'Children aged one and two can get up to half a meal from the local camp pantry. The caregiver supplies the rest.',
+ dig:'People who learned to use a digging stick can collect roots, tubers and rhizomes in one hour instead of two.'
+}
+const world=el('world'), variant=el('variant'), metric=el('metric'), seek=el('seek')
+const keys=Object.keys(histories)
+for(const key of keys){
+ const r=histories[key].control
+ world.add(new Option(r.seed+' · '+r.days+' days · '+r.group,key))
+}
+world.value='48/6648'
+function selectWorld(){
+ const previous=variant.value || 'both'
+ variant.replaceChildren()
+ for(const arm of Object.keys(histories[world.value]))if(arm!=='control')variant.add(new Option(labels[arm],arm))
+ variant.value=histories[world.value][previous]?previous:'both'
+ compare()
+}
+function compare(){
+ const arm=variant.value
+ const {control:a,[arm]:b}=histories[world.value]
+ const pilot=a.group==='pilot'
+ const sample=Object.values(histories).filter(h=>h.control.group===a.group && h[arm])
+ el('sample').textContent=pilot?'The full-calendar pilot ends at year 25. A plus sign means residents were still alive at the final census.':(a.group==='screen'?'First four islands. ':'Four additional islands. ')+'Values are years to the last death. A positive change means the test lasted longer.'
+ el('results').innerHTML=sample.map(h=>{
+  const c=h.control,t=h[arm],delta=t.deltaExtinction
+  return '<tr class="'+(t.seed===a.seed?'active':'')+'"><td>'+t.seed+'</td><td>'+(c.extinction||c.observed+'+')+'</td><td>'+(t.extinction||t.observed+'+')+'</td><td>'+(delta===''?'—':(delta>0?'+':'')+delta)+'</td><td>'+t.lastBirth+'</td></tr>'
+ }).join('')
+ el('note').textContent=pilot?'The pilot uses a subarctic landscape and a different ecology. One 25-year pair cannot establish long-term survival.':'These are paired simulations with 48-day years. A shared seed matches the starting world. Choices can change subsequent random draws.'
+ el('explain').textContent=info[arm]
+ seek.max=Math.max(a.observed,b.observed)
+ seek.value=Math.min(100,+seek.max)
+ draw()
+}
+function draw(){
+ const {control:a,[variant.value]:b}=histories[world.value]
+ const year=+seek.value, end=+seek.max, field=metric.selectedIndex
+ const point=(r,y)=>r.points[Math.min(y,r.observed)-1][field]
+ const max=Math.max(1,...[a,b].flatMap(r=>r.points.map(row=>row[field])))
+ const top=Math.ceil(max/4)*4
+ const width=Math.max(270,el('plot').clientWidth), height=width<520?190:250
+ const x=y=>38+(y-1)/(end-1)*(width-56), y=v=>height-24-(height-38)*v/top
+ const text=(x,y,s,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="#b9d1c9" font-size="12">'+s+'</text>'
+ let svg=''
+ for(let i=0;i<=4;i++){
+  const n=i*top/4
+  svg+='<path d="M38 '+y(n)+'H'+(width-18)+'" stroke="#315052"/>'+text(31,y(n)+4,n,'end')
+  const t=1+Math.round((end-1)*i/4)
+  svg+=text(x(t),height-4,t)
+ }
+ svg+='<path d="M'+x(year)+' 9V'+y(0)+'" stroke="#e0e9dc" stroke-dasharray="3 4"/>'
+ for(const [r,color] of [[a,'#ffc580'],[b,'#7ee0c3']]){
+  const points=r.points.map((row,i)=>x(i+1)+','+y(row[field])).join(' ')
+  svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.25" points="'+points+'"/>'
+  if(year<=r.observed)svg+='<circle fill="'+color+'" cx="'+x(year)+'" cy="'+y(point(r,year))+'" r="4"/>'
+ }
+ el('plot').setAttribute('viewBox','0 0 '+width+' '+height)
+ el('plot').innerHTML=svg
+ el('date').textContent='Year '+year
+ el('a').textContent='Control · '+point(a,year)
+ el('b').textContent='Test · '+point(b,year)
+}
+world.onchange=selectWorld
+variant.onchange=compare
+metric.onchange=seek.oninput=window.onresize=draw
+selectWorld()
+</script>
+</html>

@@ -74,6 +74,12 @@ Each person can learn one form for each of six contexts. People coin sounds from
 
 [Explore 5,000 years](docs/foragers/index.html) · [Compare random inheritance](docs/foragers/drift.html) · [Six and 26 traits](docs/settlements/README.md). These long histories focus on demography and inheritance. Inventions are disabled in those runs.
 
+## Population persistence
+
+[Compare the 36 island histories](docs/persistence/index.html) · [Study design, cohorts and reproducible runs](docs/persistence/README.md)
+
+Compare a real encounter later in the day, a change in energy per plant load, their combination, a learned digging technique and shared feeding. The tests use optional research rules. Ordinary games retain the alliance model.
+
 ## Alliances and refuge
 
 [Compare 18 population histories](docs/refuge/index.html) · [Study design, outcomes and reproduction](docs/refuge/README.md)

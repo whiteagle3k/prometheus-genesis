@@ -224,6 +224,10 @@ export function create(
     demography = false,
     census = null,
     shoreRate = 0,
+    dailyWindow = false,
+    fastDigging = false,
+    sharedFeeding = false,
+    plantYield = 1,
     fertility = demography ? 0.024 : 0.009,
     trace = false,
     swap = false,
@@ -239,6 +243,11 @@ export function create(
     audit = false,
   } = {},
 ) {
+  if (typeof sharedFeeding !== 'boolean' || (sharedFeeding && !nutrition))
+    throw Error('Shared feeding requires nutrition')
+  if (typeof dailyWindow !== 'boolean' || typeof fastDigging !== 'boolean' ||
+      (fastDigging && !innovation) || !Number.isFinite(plantYield) || plantYield <= 0 ||
+      (plantYield !== 1 && !nutrition)) throw Error('Invalid persistence study rules')
   if (typeof magic !== 'boolean') throw Error('Invalid magic setting')
   if (founders !== 'base' && (size !== 15 || !['adults', 'families'].includes(founders)))
     throw Error('Founder comparisons use two groups of 15')
@@ -307,6 +316,7 @@ export function create(
     movements: [],
     initialSize: size,
     origin: seed,
+    ...(dailyWindow ? { dailyWindow: true } : {}),
     fertility,
     ...(demography ? { demography: { seed: seed ^ 0x61547c13 } } : {}),
     ...(innovation ? { innovation: workshop(seed) } : {}),
@@ -437,6 +447,9 @@ export function create(
     seedMinerals(w, mutation)
     if (crystalCulture) w.magic.society = society()
   }
+  if (sharedFeeding) w.sharedFeeding = true
+  if (fastDigging) w.fastDigging = true
+  if (plantYield !== 1) for (const c of w.tribes) c.diet.plantYield = plantYield
   record(w)
   return w
 }
@@ -595,19 +608,24 @@ function family(w, p, alive) {
   )
     return
   const c = w.tribes[p.tribe]
+  // Research variant. A single successful daily draw can be used at
+  // a later encounter that day. No additional hourly draws or remote mates.
+  const retry = w.dailyWindow && w.time % DAY !== 0
   const days = w.provisioning ? foodSecurity(w, c) : 0
   const readiness = w.provisioning ? clamp(days / 1.6) : clamp(c.food / (c.size * 1.6))
   if (
     (w.provisioning ? days < 0.75 : c.food < 10) ||
-    rand(w) > dailyChance(w, (w.fertility ?? 0.009) * readiness * clamp(2.4 - c.size / 40))
+    (!retry && rand(w) > dailyChance(w, (w.fertility ?? 0.009) * readiness * clamp(2.4 - c.size / 40)))
   )
     return
+  if (w.dailyWindow && !retry) p.windowUntil = w.time + DAY
   const eligible = v => compatible(w, p, v) && (p.bonds[v.id] || 0) > 5
   const closest = near(p, alive, 6, eligible)
   const q = closest && w.magic?.society
     ? observedPartner(w, p, alive.filter(eligible), closest)
     : closest
   if (q) {
+    if (w.dailyWindow) p.windowUntil = 0
     p.due = w.time + Math.round(0.75 * yearHours(w))
     p.mate = q.id
     remember(w, p, 'Expecting a child with · ' + q.name, 0.5)
@@ -1144,7 +1162,7 @@ export function tick(w) {
       log(w, p, p.name + ' · died (' + p.reason.toLowerCase() + ')', 'death')
       continue
     }
-    if (day || p.due === w.time) family(w, p, alive)
+    if (day || p.due === w.time || (w.dailyWindow && p.windowUntil > w.time)) family(w, p, alive)
     mood(p)
     feelings(p)
     if ((w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)) continue

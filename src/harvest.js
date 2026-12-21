@@ -37,7 +37,11 @@ export function collect(w, p, target, log) {
     return
   }
   if (meat && w.fieldwork) w.fieldwork.cuttingHours++
-  const hours = water ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
+  // Experimental labor saving for underground foods only. effort() still
+  // charges energy and records tool use, and every harvest risks injury.
+  const dig = w.fastDigging && w.innovation && p.action === 'forage' &&
+    p.know?.tine && [3, 10, 12].includes(target.kind)
+  const hours = water || dig ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
   if (!effort(w, p, target, hours)) return
   const danger =
     (water ? 0.006 : wood ? 0.012 : meat ? 0.009 : 0.004) *

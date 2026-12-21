@@ -1,5 +1,6 @@
 import { height, dist, clamp } from './island.js'
 import { yearHours } from './species.js'
+import { eat, hungerKcal } from './nutrition.js'
 
 // Optional field trial. Hunger units, portions and soil units are distinct.
 // The regular historical runs use none of these additional costs.
@@ -44,6 +45,13 @@ export function fieldCost(w, p, distance) {
   return travel + pregnancy
 }
 export function feed(w, carer, child) {
+  // A toddler at the hearth can take half of this meal from real stock.
+  // The caregiver still supplies the rest, including any shortfall.
+  if (w.sharedFeeding && w.time - child.born >= yearHours(w)) {
+    const c = w.tribes[child.tribe]
+    if (c.food && dist(child, c) <= 6)
+      eat(c, child, false, Math.floor(child.hunger * hungerKcal / 2))
+  }
   // Count the transfer only once. Baseline uses a flat caregiver charge.
   const cost = w.field || w.nutrition ? child.hunger : 14
   if (w.field) w.field.feeding += cost
