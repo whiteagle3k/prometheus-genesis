@@ -58,6 +58,7 @@ export class Timeline {
           innovation: !!world.innovation,
           demography: !!world.demography,
           fertility: world.fertility,
+          ...(world.households ? { households: world.households.profile } : {}),
           ...(world.dailyWindow ? { dailyWindow: true } : {}),
           ...(world.sharedFeeding ? { sharedFeeding: true } : {}),
           ...(world.fastDigging ? { fastDigging: true } : {}),

@@ -20,6 +20,11 @@ const whitelist = new Map([
     'docs/' + n + '.md',
     'text/plain',
   ]),
+  ...['art','ecology-controls','evosim','food-web','history','hunting-research','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
+  ['docs/sources.json', 'application/json'],
+  ['docs/households/README.md', 'text/plain'],
+  ['docs/households/care.md', 'text/plain'],
+  ...['worlds','annual','losses','lineage','feeding'].map(name => ['docs/households/' + name + '.csv', 'text/csv']),
   ['docs/communities.html', 'text/html'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({

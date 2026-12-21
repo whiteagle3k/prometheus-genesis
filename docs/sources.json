@@ -1,0 +1,2835 @@
+[
+  {
+    "author": "Crittenden AN",
+    "doi": "10.1007/s12110-008-9043-3",
+    "title": "Allomaternal Care among the Hadza of Tanzania.",
+    "topics": [
+      "Childcare"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26181616/",
+    "usedIn": [
+      "docs/households/care.md"
+    ],
+    "year": "2008"
+  },
+  {
+    "author": "Hewlett BS and Winn S",
+    "doi": "10.1086/675657",
+    "title": "Allomaternal Nursing in Humans",
+    "topics": [
+      "Childcare"
+    ],
+    "url": "https://anthro.vancouver.wsu.edu/documents/123/allonurse_final_4-2014_DUkgaHk.pdf#page=3",
+    "usedIn": [
+      "docs/households/care.md"
+    ],
+    "year": 2014
+  },
+  {
+    "author": "Page AE",
+    "doi": "10.1098/rstb.2020.0026",
+    "title": "Children are important too: juvenile playgroups and maternal childcare in a foraging population, the Agta.",
+    "topics": [
+      "Childcare",
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8090817/",
+    "usedIn": [
+      "docs/households/care.md",
+      "docs/hunting-research.md",
+      "docs/work.md"
+    ],
+    "year": "2021"
+  },
+  {
+    "title": "Hawkes, O’Connell and Blurton Jones (1997), Hadza Women’s Time Allocation, Offspring Provisioning, and the Evolution of Long Postmenopausal Life Spans",
+    "topics": [
+      "Childcare"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al97HadzaTimeAllocationGrams%20CA.pdf#page=4",
+    "usedIn": [
+      "docs/households/care.md"
+    ]
+  },
+  {
+    "author": "Lew-Levy S",
+    "doi": "10.1007/s12110-017-9302-2",
+    "title": "How Do Hunter-Gatherer Children Learn Subsistence Skills? : A Meta-Ethnographic Review.",
+    "topics": [
+      "Childcare"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28994008/",
+    "usedIn": [
+      "docs/households/care.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "title": "Lew-Levy et al. (2020), Who teaches children to forage?",
+    "topics": [
+      "Childcare"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1090513819300443",
+    "usedIn": [
+      "docs/households/care.md"
+    ]
+  },
+  {
+    "author": "Chaudhary N",
+    "doi": "10.1037/dev0001601",
+    "title": "Sensitive responsiveness and multiple caregiving networks among Mbendjele BaYaka hunter-gatherers: Potential implications for psychological development and well-being.",
+    "topics": [
+      "Childcare"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37956035/",
+    "usedIn": [
+      "docs/households/care.md"
+    ],
+    "year": "2024"
+  },
+  {
+    "author": "Hill KR",
+    "doi": "10.1126/science.1199071",
+    "title": "Co-residence patterns in hunter-gatherer societies show unique human social structure.",
+    "topics": [
+      "Household nutrition",
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21393537/",
+    "usedIn": [
+      "docs/households/README.md",
+      "docs/networks/README.md"
+    ],
+    "year": "2011"
+  },
+  {
+    "title": "Comparative table of foraging returns",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://edwebcontent.ed.ac.uk/sites/default/files/atoms/files/neanderthal_diets.pdf#page=15",
+    "usedIn": [
+      "docs/households/README.md"
+    ]
+  },
+  {
+    "author": "Crittenden AN",
+    "doi": "10.1371/journal.pone.0131996",
+    "title": "Food Sharing among Hadza Hunter-Gatherer Children.",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4494808/",
+    "usedIn": [
+      "docs/households/README.md"
+    ],
+    "year": "2015"
+  },
+  {
+    "author": "Skov L",
+    "doi": "10.1038/s41586-022-05283-y",
+    "title": "Genetic insights into the social organization of Neanderthals.",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9581778/",
+    "usedIn": [
+      "docs/households/README.md"
+    ],
+    "year": "2022"
+  },
+  {
+    "author": "FAO/WHO/UNU",
+    "title": "Human energy requirements · Child and adolescent energy",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://www.fao.org/4/y5686e/y5686e06.htm",
+    "usedIn": [
+      "docs/households/README.md"
+    ]
+  },
+  {
+    "author": "FAO/WHO/UNU",
+    "title": "Human energy requirements · Infant energy",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://www.fao.org/4/y5686e/y5686e05.htm",
+    "usedIn": [
+      "docs/households/README.md"
+    ]
+  },
+  {
+    "author": "FAO/WHO/UNU",
+    "title": "Human energy requirements · Lactation",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://www.fao.org/4/y5686e/y5686e0b.htm",
+    "usedIn": [
+      "docs/households/README.md"
+    ]
+  },
+  {
+    "author": "Pontzer",
+    "doi": "10.1371/journal.pone.0040503",
+    "title": "Hunter-Gatherer Energetics and Human Obesity",
+    "topics": [
+      "Household nutrition",
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0040503",
+    "usedIn": [
+      "docs/calories/README.md",
+      "docs/households/README.md"
+    ],
+    "year": 2012
+  },
+  {
+    "author": "Christopher Morgan",
+    "doi": "10.7183/0002-7316.77.4.714",
+    "title": "Modeling Modes of Hunter-Gatherer Food Storage",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://doi.org/10.7183/0002-7316.77.4.714",
+    "usedIn": [
+      "docs/households/README.md"
+    ],
+    "year": "2012"
+  },
+  {
+    "author": "Sorensen MV",
+    "doi": "10.1006/jhev.2001.0472",
+    "title": "Neandertal energetics and foraging efficiency.",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11371151/",
+    "usedIn": [
+      "docs/households/README.md"
+    ],
+    "year": "2001"
+  },
+  {
+    "title": "PAHO and WHO, Guiding principles for complementary feeding of the breastfed child",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://www.paho.org/sites/default/files/GuidingPrinciples.pdf#page=18",
+    "usedIn": [
+      "docs/households/README.md"
+    ]
+  },
+  {
+    "author": "Kraft TS",
+    "doi": "10.1126/science.abf0130",
+    "title": "The energetics of uniquely human subsistence strategies",
+    "topics": [
+      "Household nutrition",
+      "Food and energy"
+    ],
+    "url": "https://gurven.anth.ucsb.edu/sites/default/files/sitefiles/papers/kraft%20et%20al.%202021.pdf",
+    "usedIn": [
+      "docs/field-data/README.md",
+      "docs/households/README.md"
+    ],
+    "year": 2021
+  },
+  {
+    "author": "Dewey KG and Brown KH",
+    "title": "Update on technical issues concerning complementary feeding of young children in developing countries and implications for intervention programs",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://media.tghn.org/articles/FNB_2003.pdf#page=7",
+    "usedIn": [
+      "docs/households/README.md"
+    ],
+    "year": 2003
+  },
+  {
+    "title": "WHO, Guiding principles for feeding non-breastfed children 6–24 months of age",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://www.who.int/publications-detail-redirect/9241593431",
+    "usedIn": [
+      "docs/households/README.md"
+    ]
+  },
+  {
+    "title": "387 kcal per 100 g of raw kernel, with 38% shell",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR27/reports/sr27fg12.pdf#page=7",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "51 kcal per 100 g",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nutridatabaze.cz/en/food/?id=33",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "Age and sex mass estimates, table 3",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://idus.us.es/server/api/core/bitstreams/15d7db2d-1061-41b3-b2c1-8479b6c66b78/content#page=167",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "author": "Sayre MK",
+    "doi": "10.1098/rstb.2019.0608",
+    "title": "Ageing and physical function in East African foragers and pastoralists.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7540945/",
+    "usedIn": [
+      "docs/hunting-research.md",
+      "docs/work.md"
+    ],
+    "year": "2020"
+  },
+  {
+    "title": "Apicella, 2014",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1090513814000816",
+    "usedIn": [
+      "docs/hunting-research.md",
+      "docs/work.md"
+    ]
+  },
+  {
+    "title": "Białowieża kill rates",
+    "topics": [
+      "Food and energy",
+      "Social networks",
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf",
+    "usedIn": [
+      "docs/access/README.md",
+      "docs/field-data/README.md",
+      "docs/herds/README.md",
+      "docs/networks/README.md"
+    ]
+  },
+  {
+    "title": "Bliege Bird & Bird, 2008, Table 3",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://elke-u-weber.com/media/2008_currentanthroplogy_weber.pdf#page=12",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ]
+  },
+  {
+    "title": "Burial with hunting equipment in the Andes",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.foragerarchaeology.org/papers/Haas2020.pdf#page=1",
+    "usedIn": [
+      "docs/work.md"
+    ]
+  },
+  {
+    "author": "Hanley ME",
+    "doi": "10.1093/jpe/rty046",
+    "title": "Climate variation, reproductive frequency and acorn yield in English Oaks.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7787049/",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ],
+    "year": "2019"
+  },
+  {
+    "author": "Lieberman DE",
+    "doi": "10.1016/j.ajcnut.2023.06.013",
+    "title": "Comparing measured dietary variation within and between tropical hunter-gatherer groups to the Paleo Diet.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37343704/",
+    "usedIn": [
+      "docs/calories/README.md"
+    ],
+    "year": "2023"
+  },
+  {
+    "author": "Anderson",
+    "doi": "10.1371/journal.pone.0309543",
+    "title": "Correction: The Myth of Man the Hunter: Women’s contribution to the hunt across ethnographic contexts",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0309543",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2024
+  },
+  {
+    "author": "Estalrrich A",
+    "doi": "10.1016/j.jhevol.2014.07.007",
+    "title": "Division of labor by sex and age in Neandertals: an approach through the study of activity-related dental wear.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25681013/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": "2015"
+  },
+  {
+    "title": "Division of labour among Neanderthals",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10060002/7/French_2019%20HGR.pdf#page=16",
+    "usedIn": [
+      "docs/work.md"
+    ]
+  },
+  {
+    "author": "Pontzer H",
+    "doi": "10.1146/annurev-nutr-111120-105520",
+    "title": "Effects of Evolution, Ecology, and Economy on Human Diet: Insights from Hunter-Gatherers and Other Small-Scale Societies.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34138633/",
+    "usedIn": [
+      "docs/calories/README.md"
+    ],
+    "year": "2021"
+  },
+  {
+    "author": "Marcos Pinheiro",
+    "doi": "10.18564/jasss.4835",
+    "title": "Egalitarian Sharing Explains Food Distributions in a Small-Scale Society",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.jasss.org/25/3/5.html",
+    "usedIn": [
+      "docs/survival/README.md"
+    ],
+    "year": "2022"
+  },
+  {
+    "author": "Bryce",
+    "doi": "10.1186/s40317-021-00272-w",
+    "title": "Environmental correlates of activity and energetics in a wide-ranging social carnivore",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://link.springer.com/article/10.1186/s40317-021-00272-w",
+    "usedIn": [
+      "docs/field-data/README.md",
+      "docs/networks/README.md"
+    ],
+    "year": 2022
+  },
+  {
+    "title": "European ungulate diet synthesis",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.1111/oik.07435",
+    "usedIn": [
+      "docs/annual/README.md"
+    ]
+  },
+  {
+    "author": "Gaudzinski-Windheuser",
+    "doi": "10.1038/s41559-018-0596-1",
+    "title": "Evidence for close-range hunting by last interglacial Neanderthals",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41559-018-0596-1",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2018
+  },
+  {
+    "title": "Experimental spear trials",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S2352409X16305910",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ]
+  },
+  {
+    "author": "Soulier",
+    "doi": "10.1371/journal.pone.0245213",
+    "title": "Exploring meat processing in the past: Insights from the Nunamiut people",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0245213",
+    "usedIn": [
+      "docs/seasons/README.md"
+    ],
+    "year": 2021
+  },
+  {
+    "title": "Feeding ecology in Yellowstone",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://jn.nutrition.org/article/S0022-3166%2822%2908348-1/fulltext",
+    "usedIn": [
+      "docs/calories/README.md"
+    ]
+  },
+  {
+    "author": "Haas R",
+    "doi": "10.1126/sciadv.abd0310",
+    "title": "Female hunters of the early Americas.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33148651/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": "2020"
+  },
+  {
+    "author": "Zhu",
+    "doi": "10.1038/s41559-021-01548-3",
+    "title": "Global hunter-gatherer population densities constrained by influence of seasonality on diet composition",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41559-021-01548-3",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ],
+    "year": 2021
+  },
+  {
+    "title": "Hadza butchery and transport revisited",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/030544039090025Z",
+    "usedIn": [
+      "docs/annual/README.md"
+    ]
+  },
+  {
+    "author": "O'Connell",
+    "doi": "10.1086/jar.44.2.3630053",
+    "title": "Hadza Hunting, Butchering, and Bone Transport and Their Archaeological Implications",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/abs/10.1086/jar.44.2.3630053",
+    "usedIn": [
+      "docs/annual/README.md"
+    ],
+    "year": 1988
+  },
+  {
+    "author": "Lewis",
+    "doi": "10.1038/ncomms6789",
+    "title": "High mobility explains demand sharing and enforced cooperation in egalitarian hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/ncomms6789",
+    "usedIn": [
+      "docs/survival/README.md",
+      "src/provisioning.js"
+    ],
+    "year": 2014
+  },
+  {
+    "author": "FAO/WHO/UNU",
+    "title": "Human energy requirements · Methods",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.fao.org/4/Y5686E/y5686e04.htm",
+    "usedIn": [
+      "docs/calories/README.md"
+    ]
+  },
+  {
+    "author": "Pontzer",
+    "doi": "10.1371/journal.pone.0040503",
+    "title": "Hunter-Gatherer Energetics and Human Obesity",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0040503&type=printable#page=2",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ],
+    "year": 2012
+  },
+  {
+    "author": "Venkataraman VV",
+    "doi": "10.1073/pnas.1617542114",
+    "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5373393/",
+    "usedIn": [
+      "docs/seasons/README.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "author": "Borg BL",
+    "doi": "10.1111/1365-2656.12256",
+    "title": "Impacts of breeder loss on social structure, reproduction and population growth in a social canid.",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25041127/",
+    "usedIn": [
+      "docs/annual/README.md",
+      "docs/wildlands/README.md"
+    ],
+    "year": "2015"
+  },
+  {
+    "title": "Jędrzejewski et al.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf#page=5",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "author": "Fry DP",
+    "doi": "10.1126/science.1235675",
+    "title": "Lethal aggression in mobile forager bands and implications for the origins of war.",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23869015/",
+    "usedIn": [
+      "docs/exchange/README.md",
+      "docs/seasons/README.md"
+    ],
+    "year": "2013"
+  },
+  {
+    "author": "Smallwood A",
+    "doi": "10.1038/s41598-023-45743-7",
+    "title": "Lithic usewear confirms the function of Wilamaya Patjxa projectile points.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37923759/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": "2023"
+  },
+  {
+    "author": "Dunbar RIM.",
+    "doi": "10.1017/ehs.2022.39",
+    "title": "Managing the stresses of group-living in the transition to village life.",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426039/",
+    "usedIn": [
+      "docs/exchange/README.md",
+      "docs/seasons/README.md"
+    ],
+    "year": "2022"
+  },
+  {
+    "title": "Marlowe, 2005, table 1",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://home.dbio.uevora.pt/~fcs/bioh8.pdf#page=4",
+    "usedIn": [
+      "docs/seasons/README.md"
+    ]
+  },
+  {
+    "title": "Marlowe, table 3",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://fieldexperiments-papers2.s3.amazonaws.com/papers/00190.pdf#page=10",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "Miina et al.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://silvafennica.fi/pdf/181#page=1",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "author": "Shaw",
+    "doi": "10.1371/journal.pone.0040349",
+    "title": "Neandertal Humeri May Reflect Adaptation to Scraping Tasks, but Not Spear Thrusting",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040349",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2012
+  },
+  {
+    "author": "Tallavaara M",
+    "doi": "10.1073/pnas.1715638115",
+    "title": "Productivity, biodiversity, and pathogens influence the global hunter-gatherer population density.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29282314/",
+    "usedIn": [
+      "docs/seasons/README.md"
+    ],
+    "year": "2018"
+  },
+  {
+    "author": "Smolko",
+    "doi": "10.1007/s10344-025-01939-y",
+    "title": "Seasonal diet composition of partially migrating red deer (Cervus elaphus) in temperate forests of the Western Carpathians",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s10344-025-01939-y",
+    "usedIn": [
+      "docs/annual/README.md"
+    ],
+    "year": 2025
+  },
+  {
+    "author": "Beier J",
+    "doi": "10.1038/s41586-018-0696-8",
+    "title": "Similar cranial trauma prevalence among Neanderthals and Upper Palaeolithic modern humans.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30429606/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": "2018"
+  },
+  {
+    "title": "Territory surveillance",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1002/ece3.3176/full",
+    "usedIn": [
+      "docs/calories/README.md"
+    ]
+  },
+  {
+    "author": "Hamilton MJ",
+    "doi": "10.1002/evan.21485",
+    "title": "The ecological and evolutionary energetics of hunter-gatherer residential mobility.",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/",
+    "usedIn": [
+      "docs/seasons/README.md"
+    ],
+    "year": "2016"
+  },
+  {
+    "author": "Hoffman",
+    "doi": "10.3828/hgr.2023.8",
+    "title": "The ecological and social context of women’s hunting in small-scale societies",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.3828/hgr.2023.8",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2021
+  },
+  {
+    "author": "Anderson",
+    "doi": "10.1371/journal.pone.0287101",
+    "title": "The Myth of Man the Hunter: Women’s contribution to the hunt across ethnographic contexts",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0287101",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2023
+  },
+  {
+    "title": "Venkataraman and colleagues' review of recent foragers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1090513824000497",
+    "usedIn": [
+      "docs/work.md"
+    ]
+  },
+  {
+    "title": "Venkataraman et al., 2024, p. 6",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://anthro.vancouver.wsu.edu/media/documents/women_hunters_comment_2024.pdf#page=6",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ]
+  },
+  {
+    "author": "Kuhn",
+    "doi": "10.1086/507197",
+    "title": "What’s a Mother to Do?",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/10.1086/507197",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2006
+  },
+  {
+    "author": "Bliege Bird",
+    "doi": "10.1086/587700",
+    "title": "Why Women Hunt",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/10.1086/587700",
+    "usedIn": [
+      "docs/work.md"
+    ],
+    "year": 2008
+  },
+  {
+    "title": "Wolf energetics synthesis, chapter 4",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=153",
+    "usedIn": [
+      "docs/field-data/README.md"
+    ]
+  },
+  {
+    "author": "Lacy",
+    "doi": "10.1111/aman.13914",
+    "title": "Woman the hunter: The archaeological evidence",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://anthrosource.onlinelibrary.wiley.com/doi/10.1111/aman.13914",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2023
+  },
+  {
+    "author": "Andrew White",
+    "doi": "10.18564/jasss.3393",
+    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://jasss.soc.surrey.ac.uk/20/4/9.html",
+    "usedIn": [
+      "docs/networks/README.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "author": "Chen N",
+    "doi": "10.1073/pnas.1813852116",
+    "title": "Allele frequency dynamics in a pedigreed natural population.",
+    "topics": [
+      "Social networks",
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6369762/",
+    "usedIn": [
+      "docs/settlements/README.md",
+      "docs/foragers/drift.html",
+      "docs/settlements/drift.html"
+    ],
+    "year": "2019"
+  },
+  {
+    "author": "Sikora M",
+    "doi": "10.1126/science.aao1807",
+    "title": "Ancient genomes show social and reproductive behavior of early Upper Paleolithic foragers.",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28982795/",
+    "usedIn": [
+      "docs/networks/README.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "title": "Bradshaw et al. (2019)",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://digital.library.adelaide.edu.au/items/42555adf-bd39-44bf-90bf-df4ed8784ca8",
+    "usedIn": [
+      "docs/networks/README.md"
+    ]
+  },
+  {
+    "author": "Smith D",
+    "doi": "10.1098/rsos.160131",
+    "title": "Camp stability predicts patterns of hunter-gatherer cooperation.",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27493770/",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ],
+    "year": "2016"
+  },
+  {
+    "author": "Konjević",
+    "title": "Contribution to knowledge of body growth of wild boars in their plain habitats in the Republic of Croatia",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://hrcak.srce.hr/en/clanak/63749",
+    "usedIn": [
+      "docs/networks/README.md"
+    ],
+    "year": "2008"
+  },
+  {
+    "author": "Gable",
+    "doi": "10.1038/s42003-023-05419-4",
+    "title": "Differential provisioning roles, prey size, and prey abundance shape the dynamic feeding behavior of gray wolves",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.nature.com/articles/s42003-023-05419-4",
+    "usedIn": [
+      "docs/networks/README.md"
+    ],
+    "year": 2023
+  },
+  {
+    "author": "T.J. Kreeger",
+    "doi": "10.1139/z97-781",
+    "title": "Effects of fasting and refeeding on body composition of captive gray wolves (Canis lupus)",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubs.usgs.gov/publication/5223831",
+    "usedIn": [
+      "docs/networks/README.md"
+    ],
+    "year": "1997"
+  },
+  {
+    "title": "Gurven and Kaplan, Table 2",
+    "topics": [
+      "Social networks",
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://gurven.anth.ucsb.edu/sites/default/files/sitefiles/papers/GurvenKaplan2007pdr.pdf#page=7",
+    "usedIn": [
+      "docs/calibration.md",
+      "docs/networks/README.md",
+      "src/evolutionPanel.js"
+    ]
+  },
+  {
+    "title": "Hadza meat-sharing research",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1090513800000660",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ]
+  },
+  {
+    "author": "Hill",
+    "doi": "10.1371/journal.pone.0102806",
+    "title": "Hunter-Gatherer Inter-Band Interaction Rates: Implications for Cumulative Culture",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0102806",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ],
+    "year": 2014
+  },
+  {
+    "author": "Jaeggi AV",
+    "doi": "10.1098/rspb.2013.1615",
+    "title": "Reciprocity explains food sharing in humans and other primates independent of kin selection and tolerated scrounging: a phylogenetic meta-analysis.",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3757985/",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ],
+    "year": "2013"
+  },
+  {
+    "title": "Whallon, 2006",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S027841650500067X",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ]
+  },
+  {
+    "title": "Wiessner reports visits lasting from two weeks to two years",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://ollimaterialculture.weebly.com/uploads/3/9/6/0/39607437/wiessner.pdf#page=5",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ]
+  },
+  {
+    "title": "Wiessner's account of hxaro",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://ollimaterialculture.weebly.com/uploads/3/9/6/0/39607437/wiessner.pdf",
+    "usedIn": [
+      "docs/exchange/README.md"
+    ]
+  },
+  {
+    "author": "Ihara Y",
+    "doi": "10.1016/j.jhevol.2020.102839",
+    "title": "A demographic test of accidental versus intentional island colonization by Pleistocene humans.",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32645504/",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": "2020"
+  },
+  {
+    "author": "Andrew White",
+    "doi": "10.18564/jasss.3393",
+    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
+    "topics": [
+      "Island communities",
+      "Modelling"
+    ],
+    "url": "https://www.jasss.org/20/4/9.html",
+    "usedIn": [
+      "docs/islands.md",
+      "docs/literature.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "author": "Détroit",
+    "doi": "10.1038/s41586-019-1067-9",
+    "title": "A new species of Homo from the Late Pleistocene of the Philippines",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.nature.com/articles/s41586-019-1067-9",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2019
+  },
+  {
+    "title": "Albert, Island Studies Journal",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://islandstudiesjournal.org/article/84701.pdf#page=4",
+    "usedIn": [
+      "docs/communities.md"
+    ]
+  },
+  {
+    "author": "Moreno-Mayar",
+    "doi": "10.1038/s41586-024-07881-4",
+    "title": "Ancient Rapanui genomes reveal resilience and pre-European contact with the Americas",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.nature.com/articles/s41586-024-07881-4",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2024
+  },
+  {
+    "title": "Archaeological synthesis, ANU Press",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://press-files.anu.edu.au/downloads/press/n4467/html/ch02.xhtml",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "title": "Clark's account",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://faculty.econ.ucdavis.edu/faculty/gclark/Farewell%20to%20Alms/FTA-chapter5-a.pdf#page=24",
+    "usedIn": [
+      "docs/communities.md"
+    ]
+  },
+  {
+    "author": "Jarman",
+    "doi": "10.1002/ajpa.23273",
+    "title": "Diet of the prehistoric population of Rapa Nui (Easter Island, Chile) shows environmental adaptation and resilience",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ajpa.23273",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2017
+  },
+  {
+    "author": "Marean",
+    "doi": "10.1038/nature06204",
+    "title": "Early human use of marine resources and pigment in South Africa during the Middle Pleistocene",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.nature.com/articles/nature06204",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2007
+  },
+  {
+    "author": "Soodyall H",
+    "doi": "10.1038/sj.ejhg.5201022",
+    "title": "Genealogy and genes: tracing the founding fathers of Tristan da Cunha.",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12939658/",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": "2003"
+  },
+  {
+    "title": "German Archaeological Institute",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.dainst.org/en/research/projects/noslug/5862",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "title": "Grønnow, Table 1",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://journalhosting.ucalgary.ca/index.php/arctic/article/download/67614/51514#page=5",
+    "usedIn": [
+      "docs/communities.md",
+      "docs/communities.html"
+    ]
+  },
+  {
+    "title": "Historical study of Pitcairn Island",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://escholarship.org/content/qt48v4f6rb/qt48v4f6rb.pdf#page=7",
+    "usedIn": [
+      "docs/communities.md"
+    ]
+  },
+  {
+    "author": "Davis DS",
+    "doi": "10.1126/sciadv.ado1459",
+    "title": "Island-wide characterization of agricultural production challenges the demographic collapse hypothesis for Rapa Nui (Easter Island).",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11192071/",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": "2024"
+  },
+  {
+    "author": "Roberts",
+    "doi": "10.1038/s41467-020-15969-4",
+    "title": "Isotopic evidence for initial coastal colonization and subsequent diversification in the human occupation of Wallacea",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.nature.com/articles/s41467-020-15969-4",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2020
+  },
+  {
+    "title": "Kirch, Islands and Cultures",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.jstor.org/stable/j.ctv310vj97",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "title": "Kisar geochemical analysis",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://researchonline.jcu.edu.au/59817/",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "author": "Zilhão J",
+    "doi": "10.1126/science.aaz7943",
+    "title": "Last Interglacial Iberian Neandertals as fisher-hunter-gatherers.",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32217702/",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": "2020"
+  },
+  {
+    "author": "Grønnow",
+    "doi": "10.14430/arctic4573",
+    "title": "Living at a High Arctic Polynya: Inughuit Settlement and Subsistence around the North Water during the Thule Station Period, 1910–53",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://doi.org/10.14430/arctic4573",
+    "usedIn": [
+      "docs/communities.md"
+    ],
+    "year": 2016
+  },
+  {
+    "title": "Makpan excavations",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0277379120305618",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "author": "Rao",
+    "doi": "10.1079/PHN2005761",
+    "title": "Malnutrition and high childhood mortality among the Onge tribe of the Andaman and Nicobar Islands",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://doi.org/10.1079/PHN2005761",
+    "usedIn": [
+      "docs/communities.md",
+      "docs/communities.html"
+    ],
+    "year": 2006
+  },
+  {
+    "author": "Xia",
+    "doi": "10.1038/s41586-024-07612-9",
+    "title": "Middle and Late Pleistocene Denisovan subsistence at Baishiya Karst Cave",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.nature.com/articles/s41586-024-07612-9",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2024
+  },
+  {
+    "author": "Bradshaw CJA",
+    "doi": "10.1038/s41559-019-0902-6",
+    "title": "Minimum founding populations for the first peopling of Sahul.",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31209287/",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": "2019"
+  },
+  {
+    "title": "National Museum of Australia",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.nma.gov.au/defining-moments/resources/separation-of-tasmania",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "title": "Neill's administrative report",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://whalesite.org/pitcairn/PCDoc188.htm",
+    "usedIn": [
+      "docs/communities.md",
+      "docs/communities.html"
+    ]
+  },
+  {
+    "title": "Reassessment of the archaeological chronology",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0277379123004274",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "author": "Allen",
+    "doi": "10.1007/s10963-025-09189-1",
+    "title": "Reciprocity, Risk, and Rivalry: Variability in Central East Polynesian Exchange Networks",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s10963-025-09189-1",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": 2025
+  },
+  {
+    "author": "Sutikna T",
+    "doi": "10.1038/nature17179",
+    "title": "Revised stratigraphy and chronology for Homo floresiensis at Liang Bua in Indonesia.",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27027286/",
+    "usedIn": [
+      "docs/islands.md"
+    ],
+    "year": "2016"
+  },
+  {
+    "title": "Table 1.1 at the University of North Bengal, citing AAJVS",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://ir.nbu.ac.in/server/api/core/bitstreams/0d8febd2-1a7e-4525-8a03-7a09d609283a/content#page=7",
+    "usedIn": [
+      "docs/communities.md",
+      "docs/communities.html"
+    ]
+  },
+  {
+    "title": "The Bass Strait Islands revisited",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1040618214005163",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "author": "Rolf Gilberg",
+    "doi": "10.7146/mog.v203.147301",
+    "title": "The Polar Eskimo population, Thule District, North Greenland.",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://doi.org/10.7146/mog.v203.147301",
+    "usedIn": [
+      "docs/communities.md"
+    ],
+    "year": "1976"
+  },
+  {
+    "title": "Yale eHRAF",
+    "topics": [
+      "Island communities"
+    ],
+    "url": "https://ehrafworldcultures.yale.edu/cultures/ot11/summary",
+    "usedIn": [
+      "docs/islands.md"
+    ]
+  },
+  {
+    "title": "A second study of prey selection",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/publications/1300.pdf",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ]
+  },
+  {
+    "author": "Schmidt",
+    "doi": "10.1007/s13364-015-0229-x",
+    "title": "A “death trap” in the landscape of fear",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s13364-015-0229-x",
+    "usedIn": [
+      "docs/herds/README.md"
+    ],
+    "year": 2015
+  },
+  {
+    "title": "African elephant proxy",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Loxodonta_africana/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "author": "L. David Mech",
+    "doi": "10.1139/z99-099",
+    "title": "Alpha status, dominance, leadership, and division of labor in wolf packs",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubs.usgs.gov/publication/1001725",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "1999"
+  },
+  {
+    "title": "Alpine ibex",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Capra_ibex/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Białowieża field observations",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf#page=1",
+    "usedIn": [
+      "docs/ecology-controls.md",
+      "docs/wolves.md"
+    ]
+  },
+  {
+    "title": "Białowieża field observations",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/publications/1356.pdf#page=5",
+    "usedIn": [
+      "docs/food-web.md"
+    ]
+  },
+  {
+    "title": "Brown bear",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Ursus_arctos/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "author": "Tallian A",
+    "doi": "10.1098/rspb.2016.2368",
+    "title": "Competition between apex predators? Brown bears decrease wolf kill rate on two continents.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5310606/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "title": "Denali",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.prughlab.com/s/Borg-et-al-j-anim-ecol-2015-breeder-loss.pdf#page=1",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
+    "author": "Gable TD",
+    "doi": "10.1038/s42003-023-05419-4",
+    "title": "Differential provisioning roles, prey size, and prey abundance shape the dynamic feeding behavior of gray wolves.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10576808/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2023"
+  },
+  {
+    "title": "European bison",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Bison_bonasus/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "author": "Hans Martin",
+    "doi": "10.1139/cjz-2017-0220",
+    "title": "Factors affecting gray wolf (Canis lupus) encounter rate with elk (Cervus elaphus) in Yellowstone National Park",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubs.usgs.gov/publication/70249766",
+    "usedIn": [
+      "docs/access/README.md"
+    ],
+    "year": "2018"
+  },
+  {
+    "author": "Wood",
+    "doi": "10.1038/s41562-020-01002-7",
+    "title": "Gendered movement ecology and landscape use in Hadza hunter-gatherers",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.nature.com/articles/s41562-020-01002-7",
+    "usedIn": [
+      "docs/access/README.md"
+    ],
+    "year": "2021"
+  },
+  {
+    "author": "Robinson JA",
+    "doi": "10.1126/sciadv.aau0757",
+    "title": "Genomic signatures of extensive inbreeding in Isle Royale wolves, a population on the threshold of extinction.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31149628/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2019"
+  },
+  {
+    "title": "Gray wolf",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Canis_lupus/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Group formation in Yellowstone",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0003347225002969",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ]
+  },
+  {
+    "title": "Hawkes, O’Connell and Blurton Jones (2001)",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkesetal01CAhuntNucFams.pdf",
+    "usedIn": [
+      "docs/access/README.md"
+    ]
+  },
+  {
+    "author": "Wilmers",
+    "doi": "10.1111/1365-2656.13200",
+    "title": "How climate impacts the composition of wolf‐killed elk in northern Yellowstone National Park",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/1365-2656.13200",
+    "usedIn": [
+      "docs/herds/README.md"
+    ],
+    "year": 2020
+  },
+  {
+    "author": "Pontzer",
+    "doi": "10.1371/journal.pone.0040503",
+    "title": "Hunter-Gatherer Energetics and Human Obesity",
+    "topics": [
+      "Wildlife",
+      "Human evolution"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040503",
+    "usedIn": [
+      "docs/access/README.md",
+      "docs/inheritance.md"
+    ],
+    "year": 2012
+  },
+  {
+    "author": "Venkataraman VV",
+    "doi": "10.1073/pnas.1617542114",
+    "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28265058/",
+    "usedIn": [
+      "docs/access/README.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "title": "Isle Royale history",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.nps.gov/articles/000/why-relocate-wolves-to-isle-royale.htm",
+    "usedIn": [
+      "docs/ecology-controls.md"
+    ]
+  },
+  {
+    "title": "Jonzén and colleagues",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0304380013002809",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
+    "title": "Jędrzejewski et al.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.researchgate.net/publication/249542043_Daily_movements_and_territory_use_by_radio-collared_wolves_Canis_lupus_in_Bialowieza_Primeval_Forest_in_Poland",
+    "usedIn": [
+      "docs/access/README.md"
+    ]
+  },
+  {
+    "author": "M. J. Kauffman",
+    "doi": "10.1111/j.1461-0248.2007.01059.x",
+    "title": "Landscape heterogeneity shapes predation in a newly restored predator-prey system",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubs.usgs.gov/publication/70030919",
+    "usedIn": [
+      "docs/herds/README.md"
+    ],
+    "year": "2007"
+  },
+  {
+    "author": "Kauffman",
+    "doi": "10.1111/J.1461-0248.2007.01059.X",
+    "title": "Landscape heterogeneity shapes predation in a newly restored predator–prey system",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/J.1461-0248.2007.01059.X",
+    "usedIn": [
+      "docs/access/README.md"
+    ],
+    "year": 2007
+  },
+  {
+    "title": "Long-term monitoring on Rum",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.research.ed.ac.uk/en/publications/the-demographic-consequences-of-releasing-a-population-of-red-dee/",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ]
+  },
+  {
+    "title": "Mainz report on Neanderthal elephant hunting",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://press.uni-mainz.de/hunting-of-straight-tusked-elephants-was-widespread-among-neanderthals-125-000-years-ago/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "author": "Leonard JA",
+    "doi": "10.1016/j.cub.2007.05.072",
+    "title": "Megafaunal extinctions and the disappearance of a specialized wolf ecomorph.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/17583509/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2007"
+  },
+  {
+    "title": "Meta-analysis of mammalian vigilance",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://academic.oup.com/beheco/article/32/5/919/6307443",
+    "usedIn": [
+      "docs/herds/README.md"
+    ]
+  },
+  {
+    "title": "Monthly associations in Minnesota",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://digitalcommons.unl.edu/usgsnpwrc/349/",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ]
+  },
+  {
+    "title": "Moose",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Alces_alces/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Mountain hare",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Lepus_timidus/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "author": "Hjermann TKS",
+    "doi": "10.1098/rspb.2024.0842",
+    "title": "Multiple drivers of spring migration timing for red deer over the past 16 years in northern Europe.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39772963/",
+    "usedIn": [
+      "docs/herds/README.md"
+    ],
+    "year": "2025"
+  },
+  {
+    "author": "Loe LE",
+    "doi": "10.1098/rspb.2009.0224",
+    "title": "Negative density-dependent emigration of males in an increasing red deer population.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2686653/",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ],
+    "year": "2009"
+  },
+  {
+    "author": "Podgórski",
+    "doi": "10.1111/jzo.12167",
+    "title": "Next of kin next door – philopatry and socio‐genetic population structure in wild boar",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://zslpublications.onlinelibrary.wiley.com/doi/10.1111/jzo.12167",
+    "usedIn": [
+      "docs/herds/README.md"
+    ],
+    "year": 2014
+  },
+  {
+    "author": "Mysterud",
+    "doi": "10.1111/j.1600-0706.2011.19439.x",
+    "title": "Partial migration in expanding red deer populations at northern latitudes – a role for density dependence?",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/abs/10.1111/j.1600-0706.2011.19439.x",
+    "usedIn": [
+      "docs/food-web.md"
+    ],
+    "year": 2011
+  },
+  {
+    "author": "Morales-González A",
+    "doi": "10.1111/brv.12807",
+    "title": "Patterns and determinants of dispersal in grey wolves (Canis lupus).",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34664396/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2022"
+  },
+  {
+    "author": "Zimmermann B",
+    "doi": "10.1111/1365-2656.12280",
+    "title": "Predator-dependent functional response in wolves: from food limitation to surplus killing.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25109601/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2015"
+  },
+  {
+    "author": "Barja",
+    "doi": "10.2981/07-096",
+    "title": "Prey and Prey‐Age Preference by the Iberian Wolf\n                    Canis Lupus Signatus\n                    in a Multiple‐Prey Ecosystem",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/07-096",
+    "usedIn": [
+      "docs/food-web.md"
+    ],
+    "year": 2009
+  },
+  {
+    "title": "Red deer",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Cervus_elaphus/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Red fox",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Vulpes_vulpes/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Scandinavian field study",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.oulu.fi/genet/PopGen/Liberg_et_al_2005.pdf#page=3",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
+    "author": "Merkle",
+    "doi": "10.1111/ele.13362",
+    "title": "Spatial memory shapes migration and its benefits: evidence from a large herbivore",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/ele.13362",
+    "usedIn": [
+      "docs/herds/README.md"
+    ],
+    "year": 2019
+  },
+  {
+    "author": "Wißing",
+    "doi": "10.1038/s41598-019-41033-3",
+    "title": "Stable isotopes reveal patterns of diet and mobility in the last Neandertals and first modern humans in Europe",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.nature.com/articles/s41598-019-41033-3",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": 2019
+  },
+  {
+    "author": "J ędrzejewski",
+    "doi": "10.1111/j.0906-7590.2007.04826.x",
+    "title": "Territory size of wolves\n                    Canis lupus\n                    : linking local (Białowieża Primeval Forest, Poland) and Holarctic‐scale patterns",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/abs/10.1111/j.0906-7590.2007.04826.x",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ],
+    "year": 2007
+  },
+  {
+    "author": "Eriksson CE",
+    "doi": "10.1002/ece3.11266",
+    "title": "The origin, connectivity, and individual specialization of island wolves after deer extirpation.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38633525/",
+    "usedIn": [
+      "docs/wolves.md"
+    ],
+    "year": "2024"
+  },
+  {
+    "title": "Theuerkauf et al. (2003)",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/publications/1396.pdf",
+    "usedIn": [
+      "docs/access/README.md"
+    ]
+  },
+  {
+    "author": "Truvé",
+    "doi": "10.2981/wlb.2003.056",
+    "title": "Timing and distance of natal dispersal for wild boar\n                    Sus scrofa\n                    in Sweden",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/abs/10.2981/wlb.2003.056",
+    "usedIn": [
+      "docs/wildlands/README.md"
+    ],
+    "year": 2003
+  },
+  {
+    "title": "Vermont Fish & Wildlife",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://vtfishandwildlife.com/learn-more/vermont-critters/fish/brown-trout",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Walker et al. on Aché hunting",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.unm.edu/~robwal/achehunt.pdf",
+    "usedIn": [
+      "docs/access/README.md"
+    ]
+  },
+  {
+    "title": "Wild boar",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://animaldiversity.org/accounts/Sus_scrofa/",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Wild Trout Trust",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.wildtrout.org/content/trout-lifecycle",
+    "usedIn": [
+      "docs/ecology.md"
+    ]
+  },
+  {
+    "author": "L. David Mech",
+    "doi": "10.2307/3803048",
+    "title": "Winter severity and wolf predation on a formerly wolf-free elk herd",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubs.usgs.gov/publication/1001772",
+    "usedIn": [
+      "docs/access/README.md",
+      "docs/herds/README.md"
+    ],
+    "year": "2001"
+  },
+  {
+    "author": "Jędrzejewski W",
+    "doi": "10.1007/bf00317805",
+    "title": "Wolf predation and snow cover as mortality factors in the ungulate community of the Bialowieża National Park, Poland.",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28312267/",
+    "usedIn": [
+      "docs/herds/README.md",
+      "docs/wildlands/README.md"
+    ],
+    "year": "1992"
+  },
+  {
+    "title": "Yellowstone elk hunts",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.usgs.gov/publications/nonlinear-effects-group-size-success-wolves-hunting-elk",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
+    "title": "Yukon winter study",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://yukon.ca/sites/default/files/env/southern_lakes_wolf_program_-_diet_composition_and_kill_rates_2023.pdf#page=3",
+    "usedIn": [
+      "docs/food-web.md"
+    ]
+  },
+  {
+    "author": "Gómez-Olivencia",
+    "doi": "10.1038/s41467-018-06803-z",
+    "title": "3D virtual reconstruction of the Kebara 2 Neandertal thorax",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/s41467-018-06803-z",
+    "usedIn": [
+      "docs/art.md"
+    ],
+    "year": 2018
+  },
+  {
+    "author": "Chen",
+    "doi": "10.1038/s41586-019-1139-x",
+    "title": "A late Middle Pleistocene Denisovan mandible from the Tibetan Plateau",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/s41586-019-1139-x",
+    "usedIn": [
+      "docs/art.md"
+    ],
+    "year": "2019"
+  },
+  {
+    "author": "Kolodny",
+    "doi": "10.1038/s41467-017-01043-z",
+    "title": "A parsimonious neutral model suggests Neanderthal replacement was determined by migration and random species drift",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41467-017-01043-z",
+    "usedIn": [
+      "docs/history.md",
+      "docs/literature.md"
+    ],
+    "year": 2017
+  },
+  {
+    "author": "Barrett RD",
+    "doi": "10.1016/j.tree.2007.09.008",
+    "title": "Adaptation from standing genetic variation.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/18006185/",
+    "usedIn": [
+      "docs/inheritance.md"
+    ],
+    "year": "2008"
+  },
+  {
+    "author": "Shultz",
+    "doi": "10.1098/rspb.2019.0907",
+    "title": "Comparing fitness and drift explanations of Neanderthal replacement",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.1098/rspb.2019.0907",
+    "usedIn": [
+      "docs/history.md",
+      "docs/literature.md"
+    ],
+    "year": 2019
+  },
+  {
+    "title": "Contrebandiers Cave",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S2589004221009561",
+    "usedIn": [
+      "docs/art.md"
+    ]
+  },
+  {
+    "author": "Fu Q",
+    "doi": "10.1016/j.cell.2025.05.040",
+    "title": "Denisovan mitochondrial DNA from dental calculus of the &gt;146,000-year-old Harbin cranium.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40920634/",
+    "usedIn": [
+      "docs/art.md",
+      "src/spotlight.js"
+    ],
+    "year": "2025"
+  },
+  {
+    "author": "Hardy",
+    "doi": "10.1038/s41598-020-61839-w",
+    "title": "Direct evidence of Neanderthal fibre technology and its cognitive and behavioral implications",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41598-020-61839-w",
+    "usedIn": [
+      "docs/calibration.md",
+      "src/evolutionPanel.js"
+    ],
+    "year": 2020
+  },
+  {
+    "author": "Wang RJ",
+    "doi": "10.1126/sciadv.abm7047",
+    "title": "Human generation times across the past 250,000 years.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36608127/",
+    "usedIn": [
+      "src/evolutionPanel.js"
+    ],
+    "year": "2023"
+  },
+  {
+    "author": "Hora M",
+    "doi": "10.1016/j.jhevol.2013.09.011",
+    "title": "Influence of lower limb configuration on walking cost in Late Pleistocene humans.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24485350/",
+    "usedIn": [
+      "docs/history.md"
+    ],
+    "year": "2014"
+  },
+  {
+    "title": "La Ferrassie 1",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://humanorigins.si.edu/evidence/human-fossils/fossils/la-ferrassie",
+    "usedIn": [
+      "docs/art.md",
+      "src/spotlight.js"
+    ]
+  },
+  {
+    "author": "Ni X",
+    "doi": "10.1016/j.xinn.2021.100130",
+    "title": "Massive cranium from Harbin in northeastern China establishes a new Middle Pleistocene human lineage.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8454562/",
+    "usedIn": [
+      "docs/art.md"
+    ],
+    "year": "2021"
+  },
+  {
+    "title": "Nature Ecology & Evolution · DOI 10.1038/s41559-022-01910-z",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/s41559-022-01910-z",
+    "usedIn": [
+      "src/spotlight.js"
+    ]
+  },
+  {
+    "title": "Neanderthal profile",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis",
+    "usedIn": [
+      "README.md",
+      "docs/art.md",
+      "docs/history.md"
+    ]
+  },
+  {
+    "author": "Goren-Inbar N",
+    "doi": "10.1073/pnas.032570499",
+    "title": "Nuts, nut cracking, and pitted stones at Gesher Benot Ya'aqov, Israel.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11854536/",
+    "usedIn": [
+      "src/spotlight.js"
+    ],
+    "year": "2002"
+  },
+  {
+    "title": "Skhūl V",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://humanorigins.si.edu/evidence/human-fossils/fossils/skh%C5%ABl-v",
+    "usedIn": [
+      "docs/art.md",
+      "src/spotlight.js"
+    ]
+  },
+  {
+    "title": "Smithsonian · Adventures in the Rift Valley",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://humanorigins.si.edu/research/east-african-research-projects/adventures-rift-valley-interactive",
+    "usedIn": [
+      "src/spotlight.js"
+    ]
+  },
+  {
+    "title": "Smithsonian · Hearths & Shelters",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://humanorigins.si.edu/evidence/behavior/hearths-shelters",
+    "usedIn": [
+      "src/spotlight.js"
+    ]
+  },
+  {
+    "title": "Smithsonian · Schöningen · Oldest Wooden Spear",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://humanorigins.si.edu/evidence/behavior/getting-food/oldest-wooden-spear",
+    "usedIn": [
+      "src/spotlight.js"
+    ]
+  },
+  {
+    "author": "Slon",
+    "doi": "10.1038/s41586-018-0455-x",
+    "title": "The genome of the offspring of a Neanderthal mother and a Denisovan father",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41586-018-0455-x",
+    "usedIn": [
+      "README.md",
+      "docs/art.md",
+      "docs/calibration.md",
+      "src/fieldLab.js",
+      "src/spotlight.js"
+    ],
+    "year": 2018
+  },
+  {
+    "author": "Balshaw TG",
+    "doi": "10.1249/mss.0000000000002691",
+    "title": "The Human Muscle Size and Strength Relationship: Effects of Architecture, Muscle Force, and Measurement Location.",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33935234/",
+    "usedIn": [
+      "docs/inheritance.md"
+    ],
+    "year": "2021"
+  },
+  {
+    "author": "Higham",
+    "doi": "10.1038/nature13621",
+    "title": "The timing and spatiotemporal patterning of Neanderthal disappearance",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/nature13621",
+    "usedIn": [
+      "docs/history.md",
+      "docs/literature.md"
+    ],
+    "year": 2014
+  },
+  {
+    "title": "Format and coverage notes",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO5/TOPO/ETOPO5/ETOPO5.txt",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "title": "Lakes",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "title": "Land",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "title": "Natural Earth vector collection",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://github.com/nvkelso/natural-earth-vector/tree/master/geojson",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "title": "NOAA ETOPO5",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO5/TOPO/ETOPO5/",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "title": "Rivers",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "title": "Terms of use",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "usedIn": [
+      "docs/earth.md"
+    ]
+  },
+  {
+    "author": "Bombieri",
+    "doi": "10.1371/journal.pbio.3001946",
+    "title": "A worldwide perspective on large carnivore attacks on humans",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.1371/journal.pbio.3001946",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2023
+  },
+  {
+    "author": "Coco",
+    "doi": "10.1371/journal.pone.0325693",
+    "title": "Agent-based simulations reveal the possibility of multiple rapid northern routes for the second Neanderthal dispersal from Western to Eastern Eurasia",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.1371/journal.pone.0325693",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2025
+  },
+  {
+    "author": "Sümer AP",
+    "doi": "10.1038/s41586-024-08420-x",
+    "title": "Earliest modern human genomes constrain timing of Neanderthal admixture.",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39667410/",
+    "usedIn": [
+      "docs/calibration.md"
+    ],
+    "year": "2025"
+  },
+  {
+    "title": "Evidence for Neanderthal speech is indirect",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html",
+    "usedIn": [
+      "README.md"
+    ]
+  },
+  {
+    "title": "Evidence from Chagyrskaya Cave",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x",
+    "usedIn": [
+      "README.md"
+    ]
+  },
+  {
+    "author": "Skov",
+    "doi": "10.1038/s41586-022-05283-y",
+    "title": "Genetic insights into the social organization of Neanderthals",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41586-022-05283-y",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2022
+  },
+  {
+    "author": "Smith KM",
+    "doi": "10.1098/rsbl.2022.0157",
+    "title": "Hadza hunter-gatherers with greater exposure to other cultures share more with generous campmates.",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/",
+    "usedIn": [
+      "README.md"
+    ],
+    "year": "2022"
+  },
+  {
+    "author": "Wang RJ",
+    "doi": "10.1126/sciadv.abm7047",
+    "title": "Human generation times across the past 250,000 years.",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9821931/",
+    "usedIn": [
+      "docs/calibration.md"
+    ],
+    "year": "2023"
+  },
+  {
+    "author": "Vaesen",
+    "doi": "10.1371/journal.pone.0225117",
+    "title": "Inbreeding, Allee effects and stochasticity might be sufficient to account for Neanderthal extinction",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.1371/journal.pone.0225117",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2019
+  },
+  {
+    "author": "Hajdinjak",
+    "doi": "10.1038/s41586-021-03335-3",
+    "title": "Initial Upper Palaeolithic humans in Europe had recent Neanderthal ancestry",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41586-021-03335-3",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2021
+  },
+  {
+    "author": "Vidal-Cordasco M",
+    "doi": "10.1126/sciadv.aej5212",
+    "title": "Interband connectivity and climate shaped Neanderthal extinction and &lt;i&gt;Homo sapiens&lt;/i&gt;' dispersal.",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13781121/",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": "2026"
+  },
+  {
+    "author": "Degioanni",
+    "doi": "10.1371/journal.pone.0216742",
+    "title": "Living on the edge: Was demographic weakness the cause of Neanderthal demise?",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.1371/journal.pone.0216742",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2019
+  },
+  {
+    "author": "Grimm",
+    "doi": "10.1126/science.1116681",
+    "title": "Pattern-Oriented Modeling of Agent-Based Complex Systems: Lessons from Ecology",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.1126/science.1116681",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": 2005
+  },
+  {
+    "author": "Henry AG",
+    "doi": "10.1016/j.jhevol.2013.12.014",
+    "title": "Plant foods and the dietary ecology of Neanderthals and early modern humans.",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24612646/",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": "2014"
+  },
+  {
+    "title": "Simulation code",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://doi.org/10.5061/dryad.5kc2sm0",
+    "usedIn": [
+      "docs/literature.md"
+    ]
+  },
+  {
+    "title": "Smithsonian overview of Middle Stone Age tools",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools",
+    "usedIn": [
+      "README.md"
+    ]
+  },
+  {
+    "author": "Volker Grimm",
+    "doi": "10.18564/jasss.4259",
+    "title": "The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://jasss.soc.surrey.ac.uk/23/2/7.html",
+    "usedIn": [
+      "docs/literature.md"
+    ],
+    "year": "2020"
+  },
+  {
+    "title": "Wren et al., Paleoscape",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://marcojanssen.info/wp-content/uploads/2019/02/Wren_et_al-An_agent-based_approach_to-_weighted_decision_making.pdf",
+    "usedIn": [
+      "docs/literature.md"
+    ]
+  },
+  {
+    "title": "Action scoring",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/ai.py#L61-L125",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "CC0 asset release",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md",
+    "usedIn": [
+      "docs/art.md"
+    ]
+  },
+  {
+    "title": "Energy accounting in the Unity prototype",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype/blob/develop/Assets/Scripts/Environment/Ether.cs#L203-L215",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Environmental budget",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype/blob/develop/Assets/Scripts/Environment/Ether.cs#L100-L123",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Food spawning",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/world.py#L58-L74",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Genetic distance clustering",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/species.py#L65-L99",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Individual observation",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype/blob/develop/Assets/Scripts/GUI/CreaturePane.cs#L82-L94",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Inheritance and movement",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype/blob/develop/Assets/Scripts/Genetics/GeneticsUtils.cs#L20-L115",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "itch.io release",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://rlomax.itch.io/evosim",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Linked Unity prototype",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Main loop",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/simulation.py#L140-L159",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "MakeHuman Community",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data",
+    "usedIn": [
+      "docs/art.md"
+    ]
+  },
+  {
+    "title": "Movement code",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype/blob/develop/Assets/Scripts/Creature/Creature.cs#L164-L188",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Movement costs",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/cell.py#L195-L207",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Multi-seed experiments",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/experiment.py#L63-L107",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Parental transfer",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/clomax/evosim-prototype/blob/develop/Assets/Scripts/Util/CollisionMediator.cs#L63-L84",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  },
+  {
+    "title": "Soil and decay",
+    "topics": [
+      "Software and assets"
+    ],
+    "url": "https://github.com/ensez123/EvoSim/blob/main/evosim/world.py#L81-L133",
+    "usedIn": [
+      "docs/evosim.md"
+    ]
+  }
+]

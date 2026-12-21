@@ -46,6 +46,17 @@ try {
   const post = async (path, data, c = ctx) =>
     c.request.post(host + '/api/' + path, { headers: { Origin: host }, data })
   if (!live) {
+    for (const site of [host, dev]) {
+      await open(site)
+      await click('nav a[href="#sources"]')
+      await page.fill('#query','Pontzer 2012')
+      await page.selectOption('#topic','Household nutrition')
+      assert.equal(await page.locator('#citations li > a').count(),1)
+      await page.selectOption('#language','ru')
+      assert.equal(await page.locator('h1').innerText(),'Источники')
+      await page.selectOption('#language','en')
+      await page.close()
+    }
     await open(host + '/docs/access/index.html')
     await page.locator('#curve polyline').waitFor()
     assert.match(await page.locator('#compare').innerText(), /165/)
@@ -229,6 +240,13 @@ try {
   await page.locator('#new').waitFor()
   assert.ok(await page.isChecked('[name=innovation]'))
   assert.ok(await page.isChecked('[name=magic]'))
+  if (!live) {
+    await page.selectOption('[name=households]', 'packed')
+    await page.uncheck('[name=nutrition]')
+    assert.ok(await page.isDisabled('[name=households]'))
+    await page.check('[name=nutrition]')
+    assert.equal(await page.inputValue('[name=households]'),'packed')
+  }
   await page.uncheck('[name=magic]')
   await page.selectOption('[name=mode]', 'frontier')
   await page.selectOption('[name=years]', '1')

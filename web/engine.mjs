@@ -18,6 +18,7 @@ function launch(config, rival) {
     magic: config.magic === true,
     cooperation: config.cooperation === true,
     exchange: config.exchange === true,
+    households: config.households ?? false,
     alliances: config.alliances === true,
     crystalCulture: config.crystalCulture === true,
     demography: true,

@@ -41,7 +41,11 @@ export function collect(w, p, target, log) {
   // charges energy and records tool use, and every harvest risks injury.
   const dig = w.fastDigging && w.innovation && p.action === 'forage' &&
     p.know?.tine && [3, 10, 12].includes(target.kind)
-  const hours = water || dig ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
+  // Test faster completion on small, visible loads. Never add food or
+  // shorten a trip. A failed effort still loses time and carries injury risk.
+  const quick = w.households?.energy && p.action === 'forage' && p.skills.gather >= 0.45 &&
+    (target.available <= 3 || (p.know?.tine && [3,10,12].includes(target.kind)))
+  const hours = water || dig || quick ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
   if (!effort(w, p, target, hours)) return
   const danger =
     (water ? 0.006 : wood ? 0.012 : meat ? 0.009 : 0.004) *

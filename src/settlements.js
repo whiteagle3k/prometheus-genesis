@@ -147,8 +147,10 @@ export function join(w, p, host, log) {
   // The last provider cannot leave dependent children behind to join a visitor.
   if (w.provisioning && from.size > 1 && !w.people.some(q =>
     q !== p && !q.died && q.tribe === from.id && w.time - q.born >= 12 * yearHours(w))) return false
+  const mutual = w.households?.local && p.visit===to.id && mature(w,p) && mature(w,host) &&
+    p.sex!==host.sex && !relatives(w.people,p,host) && p.bonds[host.id]>5 && host.bonds[p.id]>5
   const chance =
-    0.04 +
+    (mutual ? 0.35 : 0.04) +
     (from.size < 7 ? 0.35 : 0) +
     (from.ledger.leanStreak > 1 ? 0.15 : 0) +
     Math.min(0.25, p.bonds[host.id] / 100)
@@ -158,6 +160,7 @@ export function join(w, p, host, log) {
     if (w.links) w.links.settled++
     else w.provisioning.settled++
   }
+  if(mutual)w.households.stats.joins++
   changeHome(w, p, to)
   p.returning = true
   announce(

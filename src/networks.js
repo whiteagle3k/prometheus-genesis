@@ -23,6 +23,7 @@ export function meet(w, p, q) {
   const contacts = (w.tribes[p.tribe].contacts ??= {})
   contacts[q.tribe] = { at: w.time, x: site.x, z: site.z }
   if (p.sex === q.sex || relatives(w.people, p, q)) return
+  if (w.households?.local) p.lastContact = { camp:q.tribe, at:w.time }
   q.bonds[p.id] = Math.min(100, (q.bonds[p.id] || 0) + 1)
   if (p.visit === q.tribe && p.trek) {
     p.bonds[q.id] = Math.min(100, (p.bonds[q.id] || 0) + 2)
@@ -72,12 +73,15 @@ export function visit(w, c, members) {
   // Fixed settlements on the short calendar can be revisited across
   // multiple winters. A report never reveals who still lives there.
   const memory = (shorter ? 5 : 1) * yearHours(w)
+  const preferred = w.households?.local && p.lastContact && w.time-p.lastContact.at<memory && single(p)
+    ? p.lastContact.camp : -1
   const route = Object.entries(c.contacts)
     .filter(
       ([id, s]) =>
         +id !== c.id && w.time - s.at < memory && dist(s, c) > 10 && returnSteps(s, c) <= 52,
     )
-    .sort((a, b) => (a[1].tried ?? 0) - (b[1].tried ?? 0))[0]
+    .sort((a,b)=>Number(+b[0]===preferred)-Number(+a[0]===preferred) ||
+      (a[1].tried ?? 0) - (b[1].tried ?? 0))[0]
   if (!route) return
   const [id, s] = route
   depart(w, p, c, s, false)

@@ -1,3 +1,4 @@
+import { childrenFirst } from './households.js'
 import { clamp, dist } from './island.js'
 import { dayFood, hungerKcal, totalKcal, eat, withdraw } from './nutrition.js'
 import { yearHours } from './species.js'
@@ -11,6 +12,7 @@ export function foodSecurity(w, c) {
 // On delivery or at the daily meal, split real stock among the hungry at
 // the hearth. The infant's debt is already charged to its caregiver.
 export function shareMeal(w, c, alive) {
+  if (w.households) childrenFirst(w,alive,c)
   if (!c.food) return
   const diners = alive.filter(p => p.tribe === c.id && !p.died && p.hp > 0 &&
     w.time - p.born >= 3 * yearHours(w) && p.hunger >= 48 && dist(p, c) <= 6)

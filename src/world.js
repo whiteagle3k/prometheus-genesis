@@ -1,3 +1,4 @@
+import { householdRules, childrenFirst, nurse, emergencyMeal, trailMeal, packMeal, fosterCarer, fosterMeal, supervise } from './households.js'
 import { alliances as newAlliances, huntingGround } from './alliances.js'
 import { exchangeState, courier, lostShipment, historyEffect, bringReport } from './exchange.js'
 import { society, council, observedPartner } from './crystalCulture.js'
@@ -5,7 +6,7 @@ import { shareMeal, foodSecurity, supplyScore, reportPatch, searchRoute, storeSu
 import { inheritAffinity } from './affinity.js'
 import { seedMinerals, proposeStudy, study, teachMineral } from './magic.js'
 import { accessStudy, patchChoice } from './access.js'
-import {relatives,meet} from './networks.js'
+import {relatives,meet,mature} from './networks.js'
 import {budget} from './reserves.js'
 import { regionalRules, weatherCaches, preserve, gatherNeed, scout } from './seasons.js'
 import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } from './annual.js'
@@ -103,9 +104,9 @@ function log(w, p, text, type = 'life') {
   if (!w.milestones.some((e) => e.type === type && e.tribe === event.tribe)) w.milestones.push(event)
   if (w.events.length > 160) w.events.pop()
 }
-function birth(w, tribe, mother, father, years = 0) {
+function birth(w, tribe, mother, father, years = 0, newcomerSex) {
   const id = w.people.length,
-    sex = mother ? Math.floor(rand(w) * 2) : (w.census?.[id]?.sex ?? id % 2)
+    sex = mother ? Math.floor(rand(w) * 2) : (newcomerSex ?? w.census?.[id]?.sex ?? id % 2)
   const name =
     'Aran Losa Tar Veya Lunan Mali Shamar Erma Arto Oya Irek Dala Kaden Kina Ilan Nara Ungir Rae Sonar Tara Igas Saka Mein Bane Yari Mira Noron Eini Tam Ruta'.split(
       ' ',
@@ -187,8 +188,9 @@ function birth(w, tribe, mother, father, years = 0) {
   if (w.magic) inheritAffinity(w, p)
   w.people.push(p)
   if (mother) {
+    if (w.households) mother.lactatingUntil=w.time+3*yearHours(w)
     if (mother.stay) p.stay = { ...mother.stay }
-    if (w.specialize) mother.youngest = p.id
+    if (w.specialize || w.households?.protected) mother.youngest = p.id
     mother.nextChild = w.time + 2 * yearHours(w)
     for (const a of [mother, father]) {
       a.bonds[p.id] = 80
@@ -224,6 +226,7 @@ export function create(
     demography = false,
     census = null,
     shoreRate = 0,
+    households = false,
     dailyWindow = false,
     fastDigging = false,
     sharedFeeding = false,
@@ -243,6 +246,8 @@ export function create(
     audit = false,
   } = {},
 ) {
+  if (households && (!cooperation || !nutrition || sharedFeeding))
+    throw Error('Households require shared calories without the old feeding trial')
   if (typeof sharedFeeding !== 'boolean' || (sharedFeeding && !nutrition))
     throw Error('Shared feeding requires nutrition')
   if (typeof dailyWindow !== 'boolean' || typeof fastDigging !== 'boolean' ||
@@ -447,6 +452,7 @@ export function create(
     seedMinerals(w, mutation)
     if (crystalCulture) w.magic.society = society()
   }
+  if (households) w.households=householdRules(households,seed)
   if (sharedFeeding) w.sharedFeeding = true
   if (fastDigging) w.fastDigging = true
   if (plantYield !== 1) for (const c of w.tribes) c.diet.plantYield = plantYield
@@ -668,13 +674,19 @@ function act(w, p, alive) {
   const atHome = dist(c, p) < 5
   if (years < 3) {
     const mother = w.people[p.parents[0]]
-    const carer = mother && !mother.died ? mother : near(p, alive, 15, (a) => age(w, a) > 15 && !a.died)
+    const carer = mother && !mother.died ? mother :
+      w.households?.foster ? fosterCarer(w,p,alive) : near(p, alive, 15, (a) => age(w, a) > 15 && !a.died)
     if (carer) {
       p.x = passable(carer.x + 0.2, carer.z) ? carer.x + 0.2 : carer.x
       p.z = carer.z
+      if(w.households?.family){
+        trailMeal(w,p,carer)
+        if(p.hunger>35 && dist(p,c)>6 && carer.tribe===p.tribe)
+          carer.bringChild=w.time+12
+      }
       p.action = 'infant'
       p.reason = 'Caregiver · ' + carer.name
-      if (p.hunger > 38 && carer.hunger < 70) {
+      if (!w.households && p.hunger > 38 && carer.hunger < 70) {
         feed(w, carer, p)
       }
       if (p.thirst > 38 && carer.thirst < 70) {
@@ -725,6 +737,18 @@ function act(w, p, alive) {
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
   }
+  if(w.households?.family && p.bringChild>w.time && !p.errand){
+    if(atHome) p.bringChild=0
+    else if(p.energy>=15 && p.thirst<85 && !p.load){
+      p.trek=null
+      p.raiding=false
+      p.returning=true
+      p.action='return'
+      p.reason='Returning for a child’s meal'
+      move(p,c,p.body?.pace??2.5)
+      return
+    }
+  }
   if (p.errand) return courier(w, p, c, alive, log)
   const visibility = night && !(w.magic && p.lit > w.time) ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
   const prey =
@@ -769,6 +793,7 @@ function act(w, p, alive) {
     p.hunger < 25 &&
     p.thirst < 25 &&
     (!w.provisioning || canDepart(w, p, c)) &&
+    !(w.households?.family && p.lactatingUntil>w.time) &&
     rand(w) < p.genes.curious * 0.018
   ) {
     const neighbor = w.tribes[p.knownCamp]
@@ -799,14 +824,14 @@ function act(w, p, alive) {
       p.trek,
     ])
     if (p.visit!=null && dist(p,p.trek)<3) p.arrived??=w.time
-    if (!p.raiding && dist(p, p.trek) < 3 && (p.visit==null || w.time-p.arrived>=18)) {
+    if (!p.raiding && dist(p, p.trek) < 3 && (p.visit==null || w.time-p.arrived>=(w.households?.local?36:18))) {
       p.trek = null
       p.returning = true
     }
   }
   if (p.returning && !atHome) options.push(['return', 1.3, 'Returning to camp', c])
   const minimumMeal = c.diet ? (p.hunger > 90 ? 0.05 : 0.45) : 1
-  if (c.food >= minimumMeal && p.hunger > 47 && !p.rations)
+  if (c.food >= minimumMeal && p.hunger > 47 && !p.rations && !(w.households && w.time-p.born<yearHours(w)/2))
     options.push(['eat', p.hunger / 48, 'Hunger', c])
   if (p.thirst > 46 && !p.flask) {
     const bank = near(
@@ -1022,6 +1047,36 @@ function roster(w) {
   }
   return r.alive
 }
+// Open boundary sensitivity only. One potential visitor per five years,
+// at most six in total. The external journey ends at a river access point.
+// Food, travel inland, social ties and any conception follow normal rules.
+export function outsideContact(w, living) {
+  const h=w.households
+  if(!h?.open || h.stats.arrivals>=6 || w.time%(5*yearHours(w)) || h.lastCall===w.time)return
+  h.lastCall=w.time
+  const sex=Number(rand(h)<0.5)
+  const hosts=living.filter(p=>{
+    const c=w.tribes[p.tribe]
+    return p.sex!==sex && mature(w,p) && !p.due && !p.stay && !p.trek && p.hp>=75 &&
+      dist(p,c)<=6 && c.size<15 && c.food>=c.size+2 && c.water>=4 && c.spring &&
+      !living.some(q=>q.tribe===c.id && q.sex===sex && mature(w,q) &&
+        p.bonds[q.id]>5 && !relatives(w.people,p,q))
+  })
+  if(!hosts.length)return
+  const host=hosts[Math.floor(rand(h)*hosts.length)], c=w.tribes[host.tribe]
+  const p=birth(w,c.id,null,null,18+Math.floor(rand(h)*15),sex)
+  if(w.specialize)experience(p)
+  p.external=true
+  p.birthCamp=-1-h.stats.arrivals++
+  p.x=c.spring.x
+  p.z=c.spring.z
+  p.settling=true
+  p.moved=w.time
+  c.size++
+  log(w,p,p.name+' arrived from another community','migration')
+  return p
+}
+
 export function tick(w) {
   activate(layoutFor(w.setup))
   hydrate(w)
@@ -1040,6 +1095,7 @@ export function tick(w) {
     if (p.action === 'wood' || p.cargo === 'wood') c.chopping++
     if (p.action === 'fetch' || p.load < 0) c.fetching++
   }
+  if(w.households)childrenFirst(w,alive)
   for (const c of w.tribes) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
@@ -1123,6 +1179,13 @@ export function tick(w) {
       p.energy - (p.body?.fatigue ?? 1) * (p.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
     )
     const c = w.tribes[p.tribe]
+    if (w.households && w.time-p.born<18*yearHours(w)) {
+      if(w.time-p.born<3*yearHours(w))nurse(w,p,alive)
+      if(w.households.packed && w.time-p.born<12*yearHours(w))packMeal(w,p,c)
+      if (w.households.foster && p.guardian!=null && w.time-p.born<3*yearHours(w))
+        fosterMeal(w,p,alive)
+      emergencyMeal(w,p,c,alive)
+    }
     if (day && rand(w) < dailyChance(w, 0.0025 * (1.3 - p.genes.immune)) && !p.ill) sicken(w, p)
     if (p.ill) {
       p.ill--
@@ -1155,6 +1218,7 @@ export function tick(w) {
               : p.ill
                 ? 'Fever'
                 : 'Injury or exposure')
+      w.onLoss?.(p, c)
       p.action = 'dead'
       p.hp = 0
       w.counts.deaths++
@@ -1168,9 +1232,11 @@ export function tick(w) {
     if ((w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)) continue
     act(w, p, alive)
   }
+  if(w.households?.care && [9,13,17].includes(w.time%DAY))supervise(w,alive)
   w.predators = null
   if (w.network && day) settlements(w, roster(w), log)
   // Newborns join the census after this hour's decisions.
   else for (let i = initialCount; i < w.people.length; i++) w.tribes[w.people[i].tribe].size++
+  if (day && w.households?.open) outsideContact(w,roster(w))
   if (day && w.magic?.society) council(w, roster(w), log)
 }

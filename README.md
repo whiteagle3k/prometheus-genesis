@@ -1,5 +1,11 @@
 # Genesis
 
+[Source register](docs/references.md) · [Household nutrition and mobility trials](docs/households/README.md)
+
+The public **Sources** page on both sites reads [the same register](docs/sources.json). Add a Markdown link in the relevant research note for every external study, dataset or reference used. State which measurement or decision it supports and identify assumptions separately. Run `python3 tools/sources.py` from this directory. You can enrich an entry in the JSON file with a reviewed title, first author, year or DOI and rerun the tool. Commit both generated files. The check `python3 tools/sources.py --check` runs offline and fails on uncatalogued changes. Link counts include multiple access points for some papers.
+
+New worlds can opt into household experiments under **Rules** or **Household nutrition**. Choose **Nursing and camp visits** to test a closed island, **Camp visits and outside arrivals** for limited migration, or **Shared childcare** for [wet nursing, supervision and skill sharing](docs/households/care.md). The original model remains the default while the field comparisons are inconclusive.
+
 [Explore the island](Genesis.html) · [Wolf territories and prey](docs/wildlands/index.html) · [Research and reproducible runs](docs/wildlands/README.md)
 
 New simulations start with **Wolf territories and prey**. In **Food & packs**, follow a wolf hunting alone or a young animal dispersing. Search circles respond to encounters. The dashboard tracks edible kilograms by season, pack reunions and first births in recolonised areas. The previous rules remain available and saved worlds retain their original settings.

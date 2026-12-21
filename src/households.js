@@ -1,0 +1,430 @@
+import { dist } from './island.js'
+import { yearHours, DAY } from './species.js'
+import {
+  eat,
+  dayFood,
+  hungerKcal,
+  totalKcal,
+  draw,
+  deposit,
+  withdraw,
+  returnRations,
+} from './nutrition.js'
+
+export function householdRules(profile, seed) {
+  const level = [
+    'care',
+    'energy',
+    'stores',
+    'local',
+    'open',
+    'family',
+    'packed',
+    'foster',
+    'protected',
+    'shared',
+  ].indexOf(profile)
+  if (level < 0) throw Error('Unknown household profile')
+  return {
+    profile,
+    energy: level >= 1,
+    stores: level >= 2,
+    local: level >= 3,
+    open: profile === 'open',
+    family: level >= 5,
+    packed: level >= 6,
+    foster: level >= 7,
+    protected: level >= 8,
+    ...(profile === 'shared'
+      ? {
+          care: {
+            otherMilk: 0,
+            withMother: 0,
+            helpers: 0,
+            grandmothers: 0,
+            peers: 0,
+            lessons: 0,
+            grandLessons: 0,
+            drinks: 0,
+          },
+        }
+      : {}),
+    seed: seed ^ 0x545277,
+    stats: { milk: 0, cost: 0, childMeals: 0, rescued: 0, joins: 0, arrivals: 0 },
+  }
+}
+
+// WHO complementary feeding estimates through 23 months. The third year
+// is an explicit taper hypothesis. No milk production by arbitrary adults.
+export function milkTarget(age) {
+  return age < 0.5
+    ? Infinity
+    : age < 0.75
+      ? 413
+      : age < 1
+        ? 379
+        : age < 2
+          ? 346
+          : Math.max(0, 346 * (3 - age))
+}
+
+export function nurse(w, p, alive) {
+  const a = (w.time - p.born) / yearHours(w)
+  const target = milkTarget(a)
+  if (!target || !p.hunger) return
+  let mother = w.people[p.parents[0]]
+  if (w.households.care) return sharedNursing(w, p, alive, mother, target)
+  if (!mother || mother.died || mother.hp <= 0 || dist(mother, p) > 5) {
+    mother = alive.find(
+      (m) =>
+        m.sex &&
+        !m.died &&
+        m.hp > 0 &&
+        m.lactatingUntil > w.time &&
+        dist(m, p) <= 3 &&
+        m.hunger < 70,
+    )
+  }
+  if (!mother) return
+  if (w.households.family && mother.hunger > 48 && dist(mother, w.tribes[mother.tribe]) <= 6)
+    eat(w.tribes[mother.tribe], mother)
+  // One shared production limit per mother per hour, including wet nursing.
+  if (mother.milkAt !== w.time) {
+    mother.milkAt = w.time
+    mother.milkUsed = 0
+  }
+  // Older children are processed first in the census. Hold the milk-only
+  // infant's turn until it has had a chance to feed, regardless of birth order.
+  if (w.households.protected && a >= 0.5) {
+    const infant = w.people[mother.youngest]
+    if (
+      infant &&
+      !infant.died &&
+      w.time - infant.born < yearHours(w) / 2 &&
+      dist(infant, mother) <= 5 &&
+      infant.fedAt !== w.time
+    )
+      return
+  }
+  if (w.households.protected && a < 0.5) p.fedAt = w.time
+  const capacity = Math.min(
+    30 - mother.milkUsed,
+    Math.floor(Math.max(0, 85 - mother.hunger) * hungerKcal * 0.8),
+  )
+  const quota = Number.isFinite(target)
+    ? Math.floor((target * ((w.time % DAY) + 1)) / DAY) -
+      Math.floor((target * (w.time % DAY)) / DAY)
+    : capacity
+  const amount = Math.min(Math.floor(p.hunger * hungerKcal + 1e-8), quota, capacity)
+  if (amount <= 0) return
+  transferMilk(w, p, mother, amount)
+}
+
+function transferMilk(w, p, mother, amount) {
+  const cost = amount / 0.8
+  mother.milkUsed += amount
+  mother.hunger += cost / hungerKcal
+  p.hunger = Math.max(0, p.hunger - amount / hungerKcal)
+  const s = w.households.stats
+  s.milk += amount
+  s.cost += cost
+}
+
+// Withdraw only at the occupied hearth, from the camp's own cache.
+// A present keeper must spend effort to open the store.
+function serve(w, c, p, alive) {
+  const stores = w.region ?? w.provisioning
+  const debt = Math.min(dayFood, Math.floor(p.hunger * hungerKcal))
+  if (debt <= 0) return
+  let food = totalKcal(c.diet.stock)
+  if (food < debt) {
+    const cache = stores.caches.find(
+      (a) => a.owner === c.id && a.x === c.x && a.z === c.z && totalKcal(a.stock),
+    )
+    const keeper =
+      cache &&
+      alive.find(
+        (a) =>
+          !a.died &&
+          a.hp > 0 &&
+          a.tribe === c.id &&
+          w.time - a.born >= 14 * yearHours(w) &&
+          dist(a, c) <= 6 &&
+          a.energy >= 1,
+      )
+    if (keeper) {
+      const ration = draw(cache.stock, debt - food)
+      stores.retrieved += totalKcal(ration)
+      deposit(c, ration)
+      keeper.energy--
+      food = totalKcal(c.diet.stock)
+    }
+  }
+  if (!food) return
+  const was = p.hunger
+  eat(c, p, false, debt)
+  const paid = food - totalKcal(c.diet.stock)
+  w.households.stats.childMeals += paid
+  if (was > 95 && p.hunger <= 95) w.households.stats.rescued++
+  w.provisioning.shared += paid
+  w.provisioning.children++
+  w.provisioning.recipients++
+}
+
+export function childrenFirst(w, alive, only) {
+  const year = yearHours(w)
+  const queue = []
+  for (const p of alive) {
+    if (
+      p.died ||
+      p.hp <= 0 ||
+      p.hunger < 12 ||
+      w.time - p.born >= 18 * year ||
+      w.time - p.born < year / 2
+    )
+      continue
+    const c = w.tribes[p.tribe]
+    if ((!only || c === only) && dist(p, c) <= 6) queue.push(p)
+  }
+  queue.sort((a, b) => b.hunger - a.hunger || b.born - a.born)
+  for (const p of queue) serve(w, w.tribes[p.tribe], p, alive)
+}
+
+export function emergencyMeal(w, p, c, alive) {
+  if (p.hunger > 95 && dist(p, c) <= 6 && w.time - p.born >= yearHours(w) / 2) serve(w, c, p, alive)
+}
+
+// Supply a dependent from a carried ration before turning home. The food
+// already left the pantry at departure. A child cannot draw it remotely.
+export function trailMeal(w, child, carer) {
+  if (
+    !carer.provisions ||
+    child.hunger < 12 ||
+    dist(child, carer) > 3 ||
+    w.time - child.born < yearHours(w) / 2
+  )
+    return
+  const c = w.tribes[carer.tribe]
+  const before = totalKcal(carer.provisions)
+  const donor = { hunger: child.hunger, provisions: carer.provisions }
+  eat(c, donor, true)
+  child.hunger = donor.hunger
+  carer.rations = donor.rations
+  w.households.stats.childMeals += before - totalKcal(carer.provisions)
+}
+
+// A small portable supplement stays with the dependent, even when the
+// caregiver changes. Unused portions return to the pantry at weaning.
+export function packMeal(w, p, c) {
+  const age = (w.time - p.born) / yearHours(w)
+  if (age >= 3) {
+    if (p.provisions && dist(p, c) <= 6) returnRations(c, p)
+    else if (p.rations && p.hunger > 12) eat(c, p, true)
+    return
+  }
+  if (age < 0.5) return
+  if (p.rations && p.hunger >= 12) {
+    const before = totalKcal(p.provisions)
+    eat(c, p, true)
+    w.households.stats.childMeals += before - totalKcal(p.provisions)
+  }
+  if (!p.rations && dist(p, c) <= 6 && c.food > c.size + 0.5) {
+    p.provisions = withdraw(c, age < 1 ? 300 : age < 2 ? 550 : 1000)
+    p.rations = totalKcal(p.provisions) / dayFood
+  }
+}
+
+// A carer must first encounter the child. Keep a nearby carer as long
+// as possible, favouring a nursing adult for an infant. No pedigree edits.
+export function fosterCarer(w, child, alive) {
+  const valid = (a) =>
+    a &&
+    !a.died &&
+    a.hp > 0 &&
+    !a.raiding &&
+    w.time - a.born >= 18 * yearHours(w) &&
+    dist(a, child) <= 5
+  const previous = w.people[child.guardian]
+  const needsMilk = w.time - child.born < yearHours(w) / 2
+  if (valid(previous) && (!needsMilk || previous.lactatingUntil > w.time)) return previous
+  const rank = (a) =>
+    (needsMilk && a.lactatingUntil > w.time ? 40 : 0) +
+    (a.tribe === child.tribe ? 10 : 0) -
+    dist(a, child)
+  let best
+  for (const a of alive) if (valid(a) && (!best || rank(a) > rank(best))) best = a
+  child.guardian = best?.id
+  return best
+}
+
+export function fosterMeal(w, p, alive) {
+  const a = w.people[p.guardian]
+  if (
+    !a ||
+    a.died ||
+    a.hp <= 0 ||
+    dist(a, p) > 5 ||
+    p.hunger < 12 ||
+    w.time - p.born < yearHours(w) / 2
+  )
+    return
+  const host = w.tribes[a.tribe]
+  if (dist(p, host) <= 6 && dist(a, host) <= 6) {
+    if (p.tribe !== a.tribe) serve(w, host, p, alive)
+  } else if (p.hunger > 24) a.bringChild = w.time + 12
+}
+
+// Both maternal and paternal grandmothers. Unknown founder pedigrees are
+// kept unknown. Co-residence or age alone never establishes grandparenthood.
+export function grandmother(w, p, q) {
+  return !!q.sex && p.parents.some((id) => w.people[id]?.parents[0] === q.id)
+}
+
+function priority(w, p, q) {
+  return (
+    (grandmother(w, p, q)
+      ? 12
+      : p.parents.includes(q.id)
+        ? 9
+        : q.parents.some((id) => p.parents.includes(id))
+          ? 6
+          : 0) +
+    Math.min(4, (p.bonds[q.id] || 0) / 20) -
+    dist(p, q)
+  )
+}
+
+// A second nursing adult may cover unmet demand even if the mother is
+// present. Limit total intake by child AND total production by donor.
+function sharedNursing(w, p, alive, mother, target) {
+  const close = mother && !mother.died && mother.hp > 0 && dist(mother, p) <= 5
+  const hour = w.time % DAY
+  let need = Math.min(
+    Math.floor(p.hunger * hungerKcal + 1e-8),
+    Number.isFinite(target)
+      ? Math.floor((target * (hour + 1)) / DAY) - Math.floor((target * hour) / DAY)
+      : 30,
+  )
+  function give(m) {
+    if (m.milkAt !== w.time) {
+      m.milkAt = w.time
+      m.milkUsed = 0
+    }
+    const infant = w.people[m.youngest]
+    if (
+      infant &&
+      infant !== p &&
+      !infant.died &&
+      w.time - infant.born < yearHours(w) / 2 &&
+      dist(infant, m) <= 5 &&
+      infant.fedAt !== w.time
+    )
+      return 0
+    const amount = Math.min(
+      need,
+      30 - m.milkUsed,
+      Math.floor(Math.max(0, 85 - m.hunger) * hungerKcal * 0.8),
+    )
+    if (amount > 0) {
+      transferMilk(w, p, m, amount)
+      need -= amount
+    }
+    return amount
+  }
+  if (close) {
+    if (mother.hunger > 48 && dist(mother, w.tribes[mother.tribe]) <= 6)
+      eat(w.tribes[mother.tribe], mother)
+    give(mother)
+  }
+  if (!Number.isFinite(target)) p.fedAt = w.time
+  if (need <= 0) return
+  const helpers = alive.filter(
+    (q) =>
+      q !== mother &&
+      q.tribe === p.tribe &&
+      q.sex &&
+      !q.died &&
+      q.hp > 0 &&
+      q.lactatingUntil > w.time &&
+      q.hunger < 70 &&
+      !q.raiding &&
+      dist(q, p) <= 3,
+  )
+  helpers.sort((a, b) => priority(w, p, b) - priority(w, p, a))
+  for (const q of helpers) {
+    const donated = give(q)
+    if (donated > 0) {
+      const care = w.households.care
+      p.lastNurse = q.id
+      care.otherMilk += donated
+      if (close) care.withMother += donated
+      break
+    }
+  }
+}
+
+// Sample three opportunities each day, not three hours of continuous care.
+// A helper attends at most one child per window and pays in effort.
+export function supervise(w, alive) {
+  const care = w.households.care
+  const y = yearHours(w)
+  for (const p of alive) {
+    const age = (w.time - p.born) / y
+    if (p.died || p.hp <= 0 || age >= 12 || p.action === 'sleep') continue
+    const c = w.tribes[p.tribe]
+    if (dist(p, c) > 6) continue
+    let best,
+      score = -Infinity
+    for (const q of alive) {
+      if (
+        q === p ||
+        q.id === p.parents[0] ||
+        q.tribe !== p.tribe ||
+        q.died ||
+        q.hp <= 0 ||
+        q.ill ||
+        q.busyAt === w.time ||
+        q.energy < 25 ||
+        q.hunger > 65 ||
+        q.thirst > 65 ||
+        q.raiding ||
+        q.trek ||
+        q.load ||
+        q.errand ||
+        !['play', 'social', 'rest', 'fire', 'eat', 'drink', 'idle', 'talk'].includes(q.action) ||
+        w.time - q.born < Math.max(age + 3, age < 3 ? 16 : 8) * y ||
+        dist(q, c) > 6 ||
+        dist(p, q) > 4
+      )
+        continue
+      const value = priority(w, p, q)
+      if (value > score) {
+        best = q
+        score = value
+      }
+    }
+    if (!best) continue
+    p.lastHelper = best.id
+    best.busyAt = w.time
+    best.energy--
+    const gran = grandmother(w, p, best)
+    care.helpers++
+    if (gran) care.grandmothers++
+    if (w.time - best.born < 18 * y) care.peers++
+    p.bonds[best.id] = Math.min(100, (p.bonds[best.id] || 0) + 1)
+    if (p.thirst > 38 && c.water >= 1) {
+      c.water--
+      p.thirst = 0
+      care.drinks++
+    }
+    if (age >= 3 && w.time % DAY === 13) {
+      const skill =
+        best.skills.gather - p.skills.gather > best.skills.fire - p.skills.fire ? 'gather' : 'fire'
+      if (best.skills[skill] > p.skills[skill]) {
+        p.skills[skill] = Math.min(best.skills[skill], p.skills[skill] + 0.012)
+        care.lessons++
+        if (gran) care.grandLessons++
+      }
+    }
+  }
+}

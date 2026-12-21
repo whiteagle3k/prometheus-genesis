@@ -9,6 +9,15 @@ const esc = (v) =>
   )
 const action = (href, label, style = 'btn') => `<a href="${href}" class="${style}">${label}</a>`
 const worlds = { solo: 'Solo study', balance: 'Balance bot', frontier: 'Frontier bot' }
+const diets = {
+  control: 'Original calorie model',
+  local: 'Nursing and camp visits',
+  open: 'Camp visits and outside arrivals',
+  family: 'Camp visits and shared travel food',
+  packed: 'Camp visits and packed child meals',
+  protected: 'Child meals and foster care',
+  shared: 'Shared childcare',
+}
 const maps = { rivers: 'Three rivers', ridge: 'High range', inlets: 'Deep inlets' }
 const climates = { temperate: 'Temperate', tropics: 'Tropical', subarctic: 'Subarctic' }
 const abundance = { normal: 'Balanced', scarce: 'Sparse', rich: 'Abundant' }
@@ -37,9 +46,9 @@ async function api(path, body) {
 }
 function frame(content) {
   const cross = action(other, dev ? 'Play EvoSim ↗' : 'Research ↗', 'link')
-  root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
+  root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${action('#sources', 'Sources', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
  <div class="account">${user ? action('#account', esc(user), 'link handle') + action('#worlds', 'My worlds', 'btn small') : action('#login', 'Log in', 'link') + action('#register', 'Join free', 'btn small')}</div></header>
- <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
+ <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#sources', 'Sources', 'link')}${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
   const toolbar = root.querySelector('.play .flex')
   if (toolbar) {
     toolbar.append(root.querySelector('#language'))
@@ -108,9 +117,49 @@ function resources() {
     )
     .join('')
 }
+function sources(rows) {
+  const topics = [...new Set(rows.flatMap(r => r.topics))]
+  return `<article class="library"><div class="kicker">EvoSim / <span>Methods</span></div>
+    <h1>Sources</h1>
+    <p>Explore the studies, datasets and reference materials behind the simulation. Each link lists where we used it.</p>
+    <div class="filters"><label>Title, author or DOI<input type="search" id="query" autocomplete="off"></label>
+    <label>Topic<select id="topic"><option value="">All topics</option>${topics.map(t =>
+      '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('')}</select></label></div>
+    <div class="flex"><output id="found" aria-live="polite"></output><a download href="/docs/sources.json">JSON ↓</a></div>
+    <ol id="citations"></ol></article>`
+}
+
+function bindSources(rows) {
+  const query = root.querySelector('#query')
+  const topic = root.querySelector('#topic')
+  function filter() {
+    const words = query.value.toLowerCase().trim().split(/\s+/)
+    const matches = rows.filter(r => (!topic.value || r.topics.includes(topic.value)) &&
+      words.every(word => [r.title, r.url, r.author, r.year, r.doi, ...r.usedIn, ...r.topics]
+        .join(' ').toLowerCase().includes(word)))
+    root.querySelector('#found').textContent = tr('Links') + ' · ' + matches.length + ' / ' + rows.length
+    root.querySelector('#citations').innerHTML = matches.map(r => {
+      const host = new URL(r.url).hostname.replace(/^www\./, '')
+      const meta = [r.author, r.year, host, r.doi].filter(Boolean).map(esc).join(' · ')
+      const uses = r.usedIn.map(path => path === 'docs/households/care.md' || /^docs\/[a-z0-9-]+(?:\/README)?\.md$/.test(path) && !path.includes('/settlements/')
+        ? '<a href="/' + esc(path) + '" target="_blank" rel="noopener">' + esc(path) + '</a>'
+        : esc(path)).join(', ')
+      return `<li><small>${r.topics.map(t => esc(tr(t))).join(' · ')}</small>
+        <a translate="no" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>
+        <div translate="no">${meta}</div><small>${esc(tr('Used in'))} · <span translate="no">${uses}</span></small></li>`
+    }).join('') || '<li>' + esc(tr('No matching sources')) + '</li>'
+  }
+  query.oninput = topic.onchange = filter
+  filter()
+}
+
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Household nutrition</h2>
+ <div class="actions"><a href="/docs/households/README.md">Methods</a><a href="/docs/households/care.md">Childcare</a><a href="#sources">Sources</a>
+ ${['worlds','annual','losses','lineage','feeding'].map(n=>'<a download href="/docs/households/'+n+'.csv">'+n+'.csv ↓</a>').join('')}</div>
+ <h2>Field trial</h2>
  <p>Three seeds, each with a control and a field trial. The trial changes travel and carrying costs, feeding, pregnancy and soil depletion together. Both versions use matched weather within each pair.</p>
  <table><thead><tr><th>Seed</th><th>Control</th><th>Trial</th><th>Δ people</th></tr></thead><tbody>${reports.map(({ seed, control, field }) => `<tr><td>${seed}</td><td>${control.population}</td><td>${field.population}</td><td>${field.population - control.population}</td></tr>`).join('')}</tbody></table>
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
@@ -190,6 +239,8 @@ function editor(match) {
  <label class="check"><input name="magic" type="checkbox" checked> Magic</label>
  <small>Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.</small>
  <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
+ ${select('households','Household nutrition',diets,'control')}
+ <small>Experimental rules include nursing up to age three. Only outside arrivals allow new people from beyond the island.</small>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
  <p id="rules"></p></div>
@@ -202,6 +253,7 @@ function updateEditor(f) {
   const rival = e.mode.value !== 'solo'
   if (rival) e.count.value = 6
   e.count.disabled = rival
+  e.households.disabled = !e.nutrition.checked
   const total = camps(f).reduce((s, c) => s + c.size, 0)
   f.querySelectorAll('.camp').forEach((el, i) => (el.hidden = i >= +e.count.value))
   f.querySelector('#budget').textContent = total + (rival ? ' / 72' : '') + ' founders'
@@ -338,7 +390,7 @@ function result(g) {
      : '<h3>Preparing the first season…</h3><p>Each sample covers a quarter of a year.</p>'
  }
  </div><aside class="sheet">
- <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>${c.magic ? 'Magic on' : 'Magic off'}<br>Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>${c.magic ? 'Magic on' : 'Magic off'}<br>${c.nutrition ? esc(tr(diets[c.households || 'control'])) + '<br>' : ''}Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
@@ -369,10 +421,16 @@ async function render(poll = false) {
       user = who.user
       release = who.release
     }
-    let html,
+    let rows, html,
       again = false
     if (path === 'home') html = dev ? await research() : landing()
     else if (path === 'guide') html = guide()
+    else if (path === 'sources') {
+      const response = await fetch('/docs/sources.json')
+      if (!response.ok) throw Error('Could not load sources')
+      rows = await response.json()
+      html = sources(rows)
+    }
     else if (path === 'data') html = await datasets()
     else if (path === 'methods') html = methods()
     else if (path === 'privacy') html = privacy()
@@ -400,6 +458,7 @@ async function render(poll = false) {
     if (serial !== epoch) return
     if (!poll || document.activeElement === document.body) frame(html)
     else if (again === false) frame(html)
+    if (rows) bindSources(rows)
     if (again) timer = setTimeout(() => render(true), 2400)
     if (!poll) scrollTo(0, 0)
     if (document.querySelector('#new')) updateEditor(document.querySelector('#new'))
@@ -430,6 +489,7 @@ root.addEventListener('change', (e) => {
       return
     }
     localize(root)
+    root.querySelector('#query')?.oninput()
     if (viewer) {
       const url = new URL(viewer.src)
       url.searchParams.set('lang', language)
@@ -464,6 +524,7 @@ root.addEventListener('submit', async (e) => {
         innovation: !!innovation,
         magic: !!values.magic,
         nutrition: !!values.nutrition,
+        households: values.households,
         camps: camps(form),
       })
       location.hash = 'world/' + id

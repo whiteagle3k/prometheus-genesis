@@ -177,9 +177,19 @@ export function eat(c, p, onTrail = false, limit = dayFood) {
 }
 export function expenditure(w, p, distance, winter) {
   const age = (w.time - p.born) / yearHours(w)
+  if(w.households && age<18){
+    // FAO/WHO/UNU total daily expenditure already includes activity.
+    // Include growth in infancy and a small deposition allowance thereafter.
+    const kg = p.body.mass
+    const kcal=age<.5 ? 500+140*age : age<.75 ? 615 : age<1 ? 686 : age<2 ? 894 :
+      (p.sex?263.4+65.3*kg-.454*kg*kg:310.2+63.3*kg-.263*kg*kg)+25
+    return Math.round(kcal*winter/DAY)
+  }
   const growth = age < 3 ? 0.48 + 0.1 * age : age < 16 ? 0.78 + (0.22 * (age - 3)) / 13 : 1
-  const base =
-    w.calibration?.meals && age >= 18
+  const budget=w.households?.energy
+  const base = budget
+    ? adultReference(p,w.calibration,true)*(p.body?.demand ?? 1)*winter
+    : w.calibration?.meals && age >= 18
       ? adultReference(p, w.calibration, w.access?.people) * (p.body?.demand ?? 1) * winter
       : 2050 * (p.body?.demand ?? 1) * growth * (p.sex ? 0.96 : 1.04) * winter
   const pregnancy = p.due ? 450 * clamp(1 - (p.due - w.time) / (0.75 * yearHours(w))) : 0
@@ -187,7 +197,7 @@ export function expenditure(w, p, distance, winter) {
     age < 3
       ? 0
       : distance *
-        (w.access?.people ? 30*w.region.km : 14 + (w.region ? 36 * w.region.km * (1-1/w.region.strip) : 0)) *
+        (budget ? 30*(w.region?.km ?? 0.22) : w.access?.people ? 30*w.region.km : 14 + (w.region ? 36 * w.region.km * (1-1/w.region.strip) : 0)) *
         ((p.body?.mass ?? 60) / 60) *
         (w.fieldwork?.logistics && p.cargo === 'meat'
           ? 1 + (1.6 * p.load) / (p.body?.mass ?? 60)
@@ -207,6 +217,7 @@ export function spend(w, c, p, distance, winter) {
   p.lastKcal = cost
   const i = p.action === 'home' ? source[p.cargo] : activity[p.action]
   if (w.calibration) watchDemand(w.calibration, p, (w.time - p.born) / yearHours(w), cost, i)
+  w.onCost?.(p, cost, i)
   if (i !== undefined) c.diet.hours[i]++
   return cost / hungerKcal
 }

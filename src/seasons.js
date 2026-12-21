@@ -52,6 +52,10 @@ export function weatherCaches(w) {
   }
   f.caches = f.caches.filter((a) => totalKcal(a.stock))
 }
+// A winter of local storage capacity, not a guaranteed quantity of food.
+function cacheDays(w) {
+  return w.households?.stores ? (w.yearDays ? 90 : 12) : (w.yearDays ? 60 : 8)
+}
 export function preserve(w, c, alive) {
   const f = w.region ?? w.provisioning
   if (!f.storage || !c.size) return
@@ -77,7 +81,7 @@ export function preserve(w, c, alive) {
   }
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
   const batch = Math.floor(
-    Math.min(stock - daily * 1.5, (w.yearDays ? 60 : 8) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
+    Math.min(stock - daily * 1.5, cacheDays(w) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
   )
   if (batch < dayFood) return
   if (!a) {
@@ -99,7 +103,9 @@ export function gatherNeed(w, c, need) {
   if (!(w.region ?? w.provisioning)?.storage || season(w) === 3 || !c.size) return need
   const a = local(w, c)
   const days = a ? totalKcal(a.stock) / (c.size * dayFood) : 0
-  if (days >= (w.yearDays ? 60 : 8) || c.food >= 3.5 * c.size) return need
+  if (days >= cacheDays(w) || c.food >= 3.5 * c.size) return need
+  if(w.households?.stores && season(w)===2)
+    return Math.max(need,0.94+0.18*(1-days/cacheDays(w)))
   return Math.max(need, season(w) === 2 ? 0.94 : 0.78)
 }
 

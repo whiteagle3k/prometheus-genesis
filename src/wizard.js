@@ -10,6 +10,14 @@ import { defaultSetup, zones, geographies, supplies, validateSetup } from './sce
 import { icon, logo } from './icons.js'
 const names = initialSites.map((s, i) => settlement(i, s, null, 0, 8).name)
 import { populations, colors } from './ancestry.js'
+export const householdPresets = {
+  local: 'Nursing and camp visits',
+  open: 'Camp visits and outside arrivals',
+  family: 'Camp visits and shared travel food',
+  packed: 'Camp visits and packed child meals',
+  protected: 'Child meals and foster care',
+  shared: 'Shared childcare',
+}
 const maps = new Map()
 // Read the actual height function without switching the active world's path map.
 function paint(canvas, setup, selected) {
@@ -263,6 +271,7 @@ export function builder(start, undo, lab, race) {
         [
           ['forager', tr('Foragers · Demography')],
           ['wildlands', tr('Wolf territories and prey')],
+          ...Object.entries(householdPresets).map(([id, title]) => [id, tr(title)]),
           ['herds', tr('Herds and wolves')],
           ['spatial', tr('Foraging routes')],
           ['linked', tr('Connected camps')],
@@ -286,6 +295,12 @@ export function builder(start, undo, lab, race) {
         forager: tr(
           'Explore survival by age, family size and 26 inherited traits. Compare results with recorded populations in Evolution (E).',
         ),
+        local: tr('Test nursing, child priority and visits between camps on a closed island.'),
+        open: tr('Allow up to six adults from outside the island to settle with camps that can support them.'),
+        family: tr('Caregivers share travel rations with young children and try to return when they get hungry.'),
+        shared: tr('Nearby relatives and other helpers can nurse, watch and teach children. Only lactating adults can share milk.'),
+        protected: tr('An orphan can stay with a nearby caregiver and share food at their camp.'),
+        packed: tr('Children aged six months to three years can take a meal from surplus camp stores.'),
         wildlands: tr('Wolves adjust their patrols and hunt separately. Young deer and boar leave to find new homes.'),
         herds: tr('Deer remember pastures. Watch for warning signals and see where wolves catch their prey.'),
         spatial: tr('People remember food patches and weigh the trip home. Wolves patrol and revisit kills.'),
@@ -311,7 +326,7 @@ export function builder(start, undo, lab, race) {
         ),
       }[rules] +
       '</p>' +
-      (['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional','wildlands','herds','spatial','linked','valley'].includes(rules)
+      (Object.hasOwn(householdPresets,rules) || ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional','wildlands','herds','spatial','linked','valley'].includes(rules)
         ? '<p>' + tr('Work model · Men start with more spear practice on average, women with more gathering practice. Strength, pregnancy and infant care influence risky hunts. This is a hypothesis.') + '</p>'
         : '') +
       '<div class="review">' +
@@ -567,7 +582,7 @@ export function builder(start, undo, lab, race) {
       challenge = false
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
-      rules = first || w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
+      rules = !first && Object.hasOwn(householdPresets, w.households?.profile) ? w.households.profile : first || w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs
         ? 'packs'
         : w.innovation
           ? 'combined'

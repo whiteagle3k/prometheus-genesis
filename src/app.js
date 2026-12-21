@@ -31,7 +31,7 @@ import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
 import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
-import { builder } from './wizard.js'
+import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
 import { relations, grievance } from './encounters.js'
 import { Timeline } from './timeline.js'
@@ -75,12 +75,14 @@ let movementLimit = 12,
   bookTab = 0,
   campTab = 0
 const newWorld = (seed, preset, setup = null, magic = false) => {
-  const connections = ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
+  const households = Object.hasOwn(householdPresets, preset) && preset
+  const connections = households ? 'wildlands' : ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
   const kind = connections ? 'regional' : preset
   return Timeline.fresh(
     create(seed, 12, {
       audit: true,
       connections,
+      households,
       magic,
       cooperation: true,
       exchange: true,
@@ -103,6 +105,7 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
   )
 }
 const experiment = (world) =>
+  householdPresets[world.households?.profile] ? tr(householdPresets[world.households.profile]) :
   world.dynamics ? tr('Wolf territories and prey') :
   world.herds ? tr('Herds and wolves') :
   world.access ? tr('Foraging routes') :
@@ -1230,6 +1233,8 @@ function person() {
     (w.nutrition && !p.died ? line(tr('Food deficit'), kcal(p.hunger * hungerKcal)) +
       (w.provisioning ? line(tr('Body energy reserve'), kcal(p.reserve || 0)) : '') +
       (p.lastKcal ? line(tr('Spent last hour'), kcal(p.lastKcal)) : '') : '') +
+    (p.lastHelper!=null ? line(tr('Last caregiver'),html(w.people[p.lastHelper].name)) : '') +
+    (p.lastNurse!=null ? line(tr('Last milk donor'),html(w.people[p.lastNurse].name)) : '') +
     gauge(tr('Hydration'), Math.max(0, 100 - p.thirst), '#7cbce0') +
     gauge(tr('Energy'), p.energy, '#b6a3dd') +
     (p.due ? para(tr('Expecting a child')) : '') +

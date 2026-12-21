@@ -4,6 +4,33 @@ const vocabulary = `Language|Язык|语言|언어
 EvoSim home|Главная EvoSim|EvoSim 主页|EvoSim 홈
 Research ↗|Исследования ↗|研究 ↗|연구 ↗
 Play EvoSim ↗|Играть ↗|开始游戏 ↗|게임 시작 ↗
+Sources|Источники|资料来源|출처
+Explore the studies, datasets and reference materials behind the simulation. Each link lists where we used it.|Здесь собраны исследования, данные и справочные материалы. У каждой ссылки указано, где мы её использовали.|查阅模拟所依据的研究、数据集和参考资料。每个链接均列出引用位置。|시뮬레이션에 사용된 연구, 데이터 및 참고 자료를 살펴보세요. 각 링크에 인용 위치가 표시됩니다.
+Title, author or DOI|Название, автор или DOI|标题、作者或 DOI|제목, 저자 또는 DOI
+Topic|Тема|主题|주제
+All topics|Все темы|所有主题|모든 주제
+Links|Ссылки|链接|링크
+Used in|Где использовано|引用位置|인용 위치
+No matching sources|Ничего не найдено|没有匹配的资料|일치하는 자료가 없습니다
+Could not load sources|Не удалось загрузить источники|无法加载资料|자료를 불러올 수 없습니다
+Household nutrition|Питание семьи|家庭营养|가족 영양
+Food and energy|Пища и энергия|食物与能量|식량과 에너지
+Social networks|Социальные связи|社会网络|사회적 관계
+Island communities|Островные сообщества|岛屿社群|섬 공동체
+Wildlife|Дикие животные|野生动物|야생 동물
+Human evolution|Эволюция человека|人类演化|인류 진화
+Geography|География|地理|지리
+Modelling|Моделирование|建模|모델링
+Software and assets|Программы и материалы|软件与素材|소프트웨어 및 자료
+Childcare|Уход за детьми|儿童照护|아동 돌봄
+Shared childcare|Общая забота о детях|共同育儿|공동 육아
+Child meals and foster care|Детский паёк и опека|儿童口粮与寄养|어린이 식량과 위탁 돌봄
+Original calorie model|Исходная модель калорий|原始热量模型|기존 열량 모델
+Nursing and camp visits|Вскармливание и визиты между стоянками|哺乳与营地互访|수유와 야영지 교류
+Camp visits and outside arrivals|Визиты и прибытие извне|营地互访与外来人口|야영지 교류와 외부 이주
+Camp visits and shared travel food|Визиты и общий паёк в пути|营地互访与共享路粮|야영지 교류와 이동 식량 공유
+Camp visits and packed child meals|Визиты и детский паёк в пути|营地互访与儿童路粮|야영지 교류와 어린이 이동 식량
+Experimental rules include nursing up to age three. Only outside arrivals allow new people from beyond the island.|В экспериментальных вариантах кормление грудью длится до трёх лет. Только в варианте с прибытием извне на остров могут переселиться люди из других мест.|实验规则包含三岁前的哺乳。只有选择外来人口时，岛外居民才可迁入。|실험 규칙은 세 살까지 수유를 포함합니다. 외부 이주를 선택한 경우에만 섬 밖에서 사람들이 들어올 수 있습니다.
 Methods|Методы|方法|방법
 Data|Данные|数据|데이터
 Field guide|Путеводитель|探索指南|탐험 안내
