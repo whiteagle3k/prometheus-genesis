@@ -1063,6 +1063,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   distance = zoom
   addEventListener('resize', resize)
   let manualZoom = false
+  const closeRange = () => camera.aspect < 0.93 ? 21 : 13
+  const closeFollow = () => autoAngle && zoom <= closeRange() && distance <= closeRange()
   function focus(p, follow = false) {
     manualZoom = false
     if (p.type === 'mineral') {
@@ -1129,6 +1131,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   function scale(f) {
     manualZoom = true
     zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
+    if (autoAngle && zoom > closeRange()) {
+      aimAngle = angle
+      aimPitch = pitch
+    }
   }
   let drag,
     pointers = new Map(),
@@ -1147,7 +1153,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
       if (pinch && d) scale(pinch / d)
       pinch = d
-      drag.moved = true
+      if (drag) drag.moved = true
       return
     }
     if (!drag) return
@@ -1157,20 +1163,31 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     drag.moved = true
     drag.x = e.clientX
     drag.y = e.clientY
-    if (drag.rotate || following != null) {
+    if (drag.rotate) {
       autoAngle = false
       aimAngle -= dx * 0.006
       aimPitch = clamp(aimPitch + dy * 0.005, 0.26, 1.47)
     } else {
+      if (following != null) {
+        following = null
+        autoAngle = false
+        tx = x
+        tz = z
+        onPan()
+      }
       const f = (0.64 * distance) / innerHeight
       tx = clamp(tx - f * (dx * cos(angle) + (dy * sin(angle)) / sin(pitch)), -bounds.x, bounds.x)
       tz = clamp(tz - f * (-dx * sin(angle) + (dy * cos(angle)) / sin(pitch)), -bounds.z, bounds.z)
-      onPan()
     }
   }
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId)
     pinch = null
+    if (pointers.size) {
+      const remaining = pointers.values().next().value
+      drag = { x:remaining.clientX, y:remaining.clientY, moved:true, rotate:false }
+      return
+    }
     if (drag && !drag.moved && !drag.rotate) {
       let best = Math.max(10, (innerHeight / distance) * 0.93),
         pick
@@ -1262,7 +1279,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const spot = follow.type === 'animal' ? poses.wild.get(follow.uid) : poses.get(follow.id)
       const other = spot?.quarry || spot?.threat || spot?.other || escaping
       if (other && !other.dead && !other.died) quarry = other
-      if (spot?.rush && autoAngle && !manualZoom) {
+      if (spot?.rush && closeFollow() && !manualZoom) {
         // Keep the side-on action legible if another herd crosses the rush.
         const s = sin(spot.a),
           c = cos(spot.a)
@@ -1296,7 +1313,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         tx += (px - tx) * middle * weight
         tz += (pz - tz) * middle * weight
       }
-      if (autoAngle && spot) {
+      if (closeFollow() && framing <= closeRange() && spot && slow) {
         let dir
         if (follow.action === 'study' && spot.a != null) {
           aimPitch = 0.39

@@ -3128,3 +3128,175 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
     display: none;
   }
 }
+
+/* The calendar and resource strip share one stable footprint. */
+#worldBar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 366px;
+  pointer-events: auto;
+  border-radius: 17px;
+  font-variant-numeric: tabular-nums;
+}
+#worldBar #calendar {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:static;
+  transform:none;
+  padding:6px 12px 4px;
+  gap:10px;
+}
+#worldBar #calendar svg { width:18px; height:18px }
+#worldBar #calendar b { font-size:15px }
+#stocks { display:flex; align-items:center; justify-content:space-evenly; padding:2px 6px 4px; border-top:var(--hair) }
+#stocks .metric { padding:4px 8px; gap:5px; font-size:13px; white-space:nowrap; flex:1; min-height:28px }
+#stocks svg { color:var(--gold) }
+#stocks .animals svg { color:#b3cde5 }
+#stocks .population svg { color:#a0e9d8 }
+#stocks .stores svg { color:#c0e493 }
+#stocks .debt svg, .loss { color:#ffa889 }
+#stocks .critical { background:#81352888; color:#ffbd9d }
+#stocks .unit { font-size:10px; font-weight:400; color:#b8cacf }
+#timeline [data-a^="month"] { color:#a8e7d8; background:#50998d24; min-width:41px }
+#timeline [data-a^="month"]:disabled { color:var(--muted);background:none }
+#reviewBar { width:100%; border-bottom:var(--hair); padding-bottom:4px }
+#reviewBar button { width:100%; justify-content:space-between; color:var(--gold); height:auto; min-height:38px; font-size:13px }
+#reviewBar span { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; flex:1 }
+#reviewBar small { color:var(--muted); font-size:11px }
+#replay { max-width:100%; overflow:hidden; text-overflow:ellipsis }
+#recent .event { padding:6px; background:linear-gradient(90deg,#0d1b25a6,transparent); border-radius:5px }
+#recent .event:hover { background:#10232ded }
+#recent .event:hover:after { content:'↶'; margin-left:auto; color:var(--gold); font-size:16px; line-height:1 }
+#panel .historyButton { background:#6dd2bc18; color:#a8ead6; justify-content:flex-start; font-weight:600 }
+.historyButton svg:last-child { margin-left:auto }
+.historyTitle, .historyFilters, .historyCounts, .balance div, .historyEntry, .links, .dropLink {
+  display:flex; align-items:center; gap:6px; min-width:0;
+}
+.historyTitle { margin:2px 0 12px; font-size:18px; overflow-wrap:anywhere; gap:12px }
+.historyTitle button { color:var(--gold); padding:6px; font-size:13px; flex-shrink:0; gap:4px }
+.historyFilters, .historyCounts { gap:3px; margin-bottom:10px; align-items:stretch }
+.historyFilters button, .historyCounts button { flex:1; font-size:12px; padding:7px 2px; min-width:0; background:#c9ebff0a; color:#cedfe1; overflow-wrap:anywhere }
+.historyFilters [aria-pressed=true], .historyCounts [aria-pressed=true], .dropLink[aria-pressed=true] {
+  background:#96e6c922; box-shadow:inset 0 0 0 1px #98dbca80; color:#b5fbe3;
+}
+.balance { font-variant-numeric:tabular-nums; margin:14px 0 8px }
+.balance div { justify-content:space-between; margin:4px 0 }
+.balance strong { font-size:19px; color:var(--ivory) }
+.stepsChart { width:100%; margin-top:4px; background:linear-gradient(#e1fff809 1px,transparent 1px) 0 0/100% 16px }
+.historyCounts button { flex-direction:column; gap:1px; font-size:11px; justify-content:flex-start }
+.historyCounts b { font-size:17px }
+.gain { color:#97eac9 }
+.dropLink { width:100%; text-align:left; padding:9px 10px; background:#f78b621a; color:#ffb996; font-size:13px }
+.dropLink span { flex:1 }
+.links { flex-wrap:wrap; margin:10px 0 }
+.links button { padding:6px 9px; font-size:12px; background:#92cbd417; color:#cde8ed; overflow-wrap:anywhere; max-width:100% }
+.links i { width:7px; height:7px; flex-shrink:0; border-radius:50% }
+.historyEntry { border-bottom:var(--hair); padding:3px 0 }
+.eventLink { text-align:left; flex-direction:column; align-items:flex-start; gap:4px; flex:1; font-size:13px; overflow-wrap:anywhere; padding:7px 4px; min-width:0 }
+.eventLink b { padding-right:4px }
+.incident { background:#2644506b; border:var(--hair); padding:13px; border-radius:14px }
+.incident h2 { font-size:17px; line-height:1.35; margin:7px 0; overflow-wrap:anywhere }
+#panel .playEvent { background:var(--gold); color:#18232d; font-weight:600 }
+.incident .links { margin-bottom:0 }
+@media (min-width:761px) and (min-height:611px) {
+  #worldBar { top:-10px }
+  #story, #watchNow { top:96px }
+  #playback { width:min(530px,96vw) }
+  #hud:has(#replay:not([hidden])) #follow { bottom:calc(var(--dock) + 35px) }
+  .open #story { display:none }
+}
+@media (min-width:901px) and (max-width:1010px) and (min-height:611px) {
+  #tools { bottom:calc(var(--dock) + 10px) }
+}
+@media (min-width:1261px) and (min-height:611px) {
+  #chronicle { max-width:calc(50vw - 315px) }
+}
+@media(min-width:761px) and (max-width:1130px) {
+  #brand span { display:none }
+  #worldBar { left:36%; min-width:0 }
+  #stocks .metric { padding-inline:6px }
+}
+@media (max-width:940px) and (min-width:761px) {
+  #worldBar { left:33% }
+  #stocks .metric { font-size:12px; padding-inline:4px }
+  #stocks .unit { display:none }
+  #brand svg { width:33px }
+  nav .tool { width:32px }
+}
+@media(max-width:760px) and (min-height:611px) {
+  #worldBar { top:56px; min-width:0; width:min(100%,396px) }
+  #worldBar #calendar { padding:4px 7px; gap:8px }
+  #stocks { padding:1px 3px 2px }
+  #stocks .metric { padding:3px 4px; min-height:25px; font-size:12px; gap:4px }
+  #story,#watchNow { top:130px }
+  #stocks .unit { display:none }
+  #chronicle { bottom:calc(var(--dock) + 8px) }
+}
+@media(max-width:520px), (min-width:761px) and (max-width:910px) {
+  #timeline { gap:2px }
+  #timeline button, #timeline [data-a='latest'],#timeline [data-a='zoomTime'],#timeline [data-a^='month'] {
+    font-size:11px; padding-inline:3px; min-width:0; flex-shrink:0; width:auto;
+  }
+  #timeline [data-a='zoomTime'] { max-width:14vw }
+  #seek { margin-inline:3px }
+}
+@media(max-width:370px) {
+  #stocks .metric { font-size:11px; padding-inline:2px; gap:2px }
+  #stocks svg { width:14px }
+  #timeline { gap:1px }
+  #timeline button, #timeline [data-a='latest'], #timeline [data-a='zoomTime'], #timeline [data-a^='month'] {
+    font-size:10px; padding-inline:2px
+  }
+  #timeline [data-a='latest'] { gap:2px }
+}
+@media(max-height:610px) {
+  #worldBar { left:32%; min-width:0; top:0 }
+  #worldBar #calendar { padding-block:2px; font-size:11px }
+  #worldBar #calendar b {font-size:12px}
+  #worldBar #calendar em, #brand span, #stocks .unit { display:none }
+  #stocks .metric { padding:2px 4px; font-size:11px; min-height:20px; gap:2px }
+  #stocks .metric svg { width:13px }
+  #stocks {padding:0 3px 1px}
+  #story,#watchNow {top:65px}
+}
+@media(max-height:610px) and (max-width:730px) {
+  #brand {display:none}
+  #worldBar {position:static;transform:none}
+  nav .tool {width:28px}
+  header {left:4px;right:4px}
+}
+
+#worldBar { z-index: 4 }
+#stocks .debt b { color:#ffb899 }
+#stocks .metric b { white-space:nowrap }
+.marker .netChange { border-radius:5px; background:#0b1c23; padding:2px 4px; font-size:11px }
+.historyCounts b.neutral { color:var(--muted) }
+#timeZoom .calendarSteps { padding:5px 0 7px; border-bottom:var(--hair); margin-bottom:6px; color:#91dfca }
+#timeZoom .calendarSteps span { color:var(--muted) }
+#panel .evidenceList { padding:4px 0; font-size:12px }
+#panel .evidenceList div { display:flex; justify-content:space-between; gap:8px; padding:3px 0 }
+#panel .evidenceList strong { text-align:right; font-variant-numeric:tabular-nums }
+#panel .evidenceList small { margin:2px 0 6px }
+#panel .stockDetail .line { font-variant-numeric:tabular-nums }
+#panel .stockDetail .person {padding:8px 0;gap:7px}
+.stockDetail .loss {font-size:12px}
+#panel .stockDetail .person em {text-align:right}
+#reviewBar small { white-space:nowrap }
+@media (max-width:560px) and (max-height:610px) {
+  #worldBar { position:absolute; transform:translateX(-50%); top:50px; left:50%; width:98%; max-width:370px }
+  header { justify-content:center }
+  #story,#watchNow { top:108px }
+  #stocks .metric { padding:2px; min-width:0 }
+  #panel:not(.folded) { max-height:min(38dvh, calc(100dvh - var(--dock) - 108px)) }
+}
+@media(min-width:561px) and (max-width:760px) and (max-height:610px) {
+  #worldBar { position:static; transform:none; min-width:0 }
+  #brand {display:none}
+  header { left:5px;right:5px }
+  #stocks .metric {padding-inline:3px}
+  nav .tool {width:27px}
+}

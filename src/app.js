@@ -35,6 +35,8 @@ import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
 import { relations, grievance } from './encounters.js'
+import { historyPanel, describeEvent } from './historyPanel.js'
+import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
 import { Timeline } from './timeline.js'
 import { ecologyPanels } from './ecologyPanel.js'
 import { regionalRun, regionalPanel, scenarios } from './region.js'
@@ -127,6 +129,8 @@ let timeline = newWorld(6648, 'combined', null, launch === 'watch'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
+  fastForward = null,
+  replayEvent = null,
   speed = 1,
   paused = false,
   mode = '',
@@ -144,6 +148,9 @@ const two = (n) => String(n).padStart(2, '0')
 const date = (n) =>
   tr('Year {0}', 1 + Math.floor(n / yearHours(w))) + ' · ' + tr('Day {0}', 1 + Math.floor((n % yearHours(w)) / 24))
 const hour = (n) => two(Math.floor(n % 24)) + ':' + two(Math.floor((n % 1) * 60))
+const historyView = historyPanel(date,hour)
+const historyButton = (scope,id=0) => btn('journal:'+scope+':'+id, tr('Explore history'),
+  icon('rewind',17)+tr(scope==='person'?'Life history':scope==='camp'?'Camp history':'Population history')+icon('next',15),'wide historyButton')
 const line = (t, n) => '<div class="line"><span>' + t + '</span><b>' + n + '</b></div>'
 const sub = (t) => '<h3>' + t + '</h3>'
 const para = (t) => '<p>' + t + '</p>'
@@ -158,19 +165,22 @@ function note(t) {
 }
 hud.innerHTML = `
 <header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>LATE PLEISTOCENE</small></span></button>
-<div id="calendar" class="glass"></div>
+<div id="worldBar" class="glass"><div id="calendar"></div><div id="stocks"></div></div>
 <nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}${languagePicker()}</nav></header>
 <button id="labTab" data-a="lab" hidden>Field lab · L</button>
 <div id="markers"></div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
 <div id="playback" class="glass">
 <div id="timeZoom" hidden></div>
+<div id="reviewBar" hidden></div>
 <div id="timeline">
 <button data-a="fork" id="forkButton" title="A/B experiments · B">A/B</button>
 <button data-a="zoomTime" aria-expanded="false" aria-controls="timeZoom" title="Time zoom · T">Time</button>
+${btn('month:-1', 'Back one month · [', '−1mo')}
 ${btn('yesterday', 'Back one day · Shift + ←', '−1d')}
 <input id="seek" type="range" min="8" max="8" step="1" value="8" aria-label="Island timeline">
 ${btn('tomorrow', 'Forward one day · Shift + →', '+1d')}
+${btn('month:1', 'Forward one month · ]', '+1mo')}
 ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 </div>
 <output id="replay" hidden></output>
@@ -346,6 +356,10 @@ function release() {
   v.release()
   details.describe()
 }
+function panCamera() {
+  release()
+  caption()
+}
 function track() {
   if (!target) return
   if (target === 'person') {
@@ -394,6 +408,8 @@ function sceneKey() {
   return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null)
 }
 function syncScene() {
+  fastForward = replayEvent = guideHunt = null
+  historyView.clear()
   idea=revisitIdea=null
   release()
   watching = null
@@ -402,7 +418,7 @@ function syncScene() {
   activate(layoutFor(w.setup))
   if (sceneGeo === geo) return
   v.dispose()
-  v = view($('#world'), select, () => {}, w.sites, w.setup?.geo === 'earth')
+  v = view($('#world'), select, panCamera, w.sites, w.setup?.geo === 'earth')
   sceneGeo = geo
   labelBrand()
 }
@@ -413,7 +429,7 @@ function labelBrand() {
       : tr('LATE PLEISTOCENE')
 }
 try {
-  v = view($('#world'), select, () => {}, w.sites)
+  v = view($('#world'), select, panCamera, w.sites)
 } catch (e) {
   hud.innerHTML =
     '<div class="error">Genesis requires WebGL 2. Try Chrome with hardware acceleration enabled.</div>'
@@ -529,6 +545,8 @@ const wizard = builder(
 )
 function restoreSession(data, branchSeed) {
   const restored = attachHistory(Timeline.restore(data, branchSeed))
+  if (branchSeed === undefined && Array.isArray(data.playback?.reports))
+    archive(restored, data.playback.reports)
   if (restored.origin.gameId) {
     try {
       reconnect(restored, localStorage)
@@ -542,7 +560,10 @@ const experiments = experimentPanel(
   (at) => date(at) + ' · ' + hour(at),
   (next, message) => {
     // A fork never changes the map. Retain the camera, zoom and subject.
-    if(timeline!==next)job=null
+    if(timeline!==next) {
+      job=fastForward=replayEvent=guideHunt=null
+      historyView.clear()
+    }
     timeline = next
     w = next.current
     paused = true
@@ -562,6 +583,9 @@ const transport = (name) => $('#playback [data-a="' + name + '"]')
 let watching = null
 let guideHunt = null
 function changeSpeed(value) {
+  fastForward = null
+  if (mode === 'journal') openPanel('')
+  if (replayEvent?.done) replayEvent = null
   watching = null
   if (timeline.pending) seek(w.time)
   speed = value
@@ -873,14 +897,31 @@ function updateTimeline() {
   slider.setAttribute('aria-valuetext', stamp)
   transport('yesterday').disabled = transport('previous').disabled = target <= start
   transport('reverse').disabled = target <= start && !reverse
-  transport('tomorrow').disabled = target >= end
+  transport('month:-1').disabled = target <= start
+  transport('month:1').disabled = false
+  transport('tomorrow').disabled = false
   transport('latest').disabled = !timeline.reviewing && !timeline.pending
   transport('reverse').setAttribute('aria-pressed', String(reverse))
   const status = $('#replay')
-  status.hidden = !reverse && !timeline.reviewing && !timeline.pending
+  const review = $('#reviewBar')
+  review.hidden = !replayEvent || !!mode
+  if (!review.hidden) {
+    const e = replayEvent.event
+    const text = describeEvent(replayEvent.world,e)
+    const label = date(e.at) + ' · ' + hour(e.at)
+    const markup = '<button data-a="returnHistory">'+icon('book',15)+'<span><small>'+label+'</small>'+html(text)+'</span>'+icon('next',14)+'</button>'
+    if (review.dataset.label !== markup) {
+      review.dataset.label=markup
+      review.innerHTML=markup
+    }
+  }
+  status.hidden = !reverse && !timeline.reviewing && !timeline.pending && !fastForward
   if (status.hidden) status.textContent = ''
   const pending = timeline.pending
-  if (pending && !reverse) {
+  if (fastForward) {
+    const percent = Math.floor(100*(w.time-fastForward.start)/(fastForward.to-fastForward.start))
+    status.textContent = tr('Seeking {0}%',percent)+' · '+date(fastForward.to)+' · '+hour(fastForward.to)+' · '+tr('Pause to cancel')
+  } else if (pending && !reverse) {
     const percent = Math.floor(
       (100 * (pending.world.time - pending.from)) / Math.max(1, pending.target - pending.from),
     )
@@ -895,7 +936,9 @@ function updateTimeline() {
         : tr('{0}h behind', hours))
   }
 }
-function seek(time, id = null, ideaTime = null) {
+function seek(time, id = null, ideaTime = null, replay = null) {
+  replayEvent = replay
+  fastForward = guideHunt = null
   idea=null
   revisitIdea=ideaTime
   job = null
@@ -907,12 +950,30 @@ function seek(time, id = null, ideaTime = null) {
   timeline.seek(time)
   finishSeek()
 }
+function jumpTo(at) {
+  if (mode==='journal') openPanel('')
+  if (at <= timeline.latest.time) return seek(at)
+  // Reuse the frontier and run normal decisions in bounded slices. No
+  // forecast, clock edit, branch or change to the user's playback rate.
+  seek(timeline.latest.time)
+  fastForward={start:w.time,to:at}
+  paused=false
+  controls()
+}
+function replay(event) {
+  const reading = {event,world:historyView.world(),starting:true}
+  release()
+  openPanel('')
+  speed=1
+  seek(event.at-2,null,null,reading)
+}
 function finishSeek() {
   if (!timeline.rebuild()) {
     controls()
     return
   }
   w = timeline.current
+  if (mode === 'journal' && !replayEvent) openPanel('')
   if (mode === 'camp' && !w.tribes[tribe]) {
     release()
     openPanel('people')
@@ -927,6 +988,23 @@ function finishSeek() {
     const event=moments(w).find(e=>e.at===revisitIdea)
     revisitIdea=null
     if(event)return showIdea(event)
+  }
+  if (replayEvent?.starting) {
+    const e = replayEvent.event
+    const p = w.people[e.id] || w.people[replayEvent.world.people[e.id]?.parents[0]]
+    if (p && !p.died) followActor(p)
+    else {
+      const c = w.tribes[e.from ?? e.tribe]
+      if (c) {
+        tribe=c.id
+        target='camp'
+        v.focus(c)
+      }
+    }
+    replayEvent.starting = false
+    replayEvent.done = w.time >= e.at
+    paused = replayEvent.done
+    last = performance.now()
   }
   if (jumpPerson != null) {
     const actor = w.people[jumpPerson] || w.people[timeline.latest.people[jumpPerson]?.parents[0]]
@@ -1024,7 +1102,9 @@ function events(list, full) {
   return list
     .map((e) => {
       const jump = full && e.at > timeline.start
-      const row = `<button class="event" data-a="${e.id != null ? 'person:' + e.id : e.tribe != null ? 'camp:' + e.tribe : 'book'}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${html(e.display ?? recordText(e.text, e.type))}</span></button>`
+      const action = e.at >= timeline.start ? 'watchEvent:'+e.at+':'+(e.id??'')+':'+(e.tribe??'')+':'+(e.type??'') :
+        e.id != null ? 'person:'+e.id : e.tribe != null ? 'camp:'+e.tribe : 'book'
+      const row = `<button class="event" data-a="${action}" style="--c:${color(e.tribe)}"><i></i><time>${full ? date(e.at) + ' · ' : ''}${hour(e.at)}</time><span>${html(e.display ?? recordText(e.text, e.type))}</span></button>`
       return jump
         ? '<div class="logged">' +
             row +
@@ -1104,6 +1184,7 @@ function person() {
   const opponent = clash ? w.people[clash.id === p.id ? clash.peer : clash.id] : null
   const top =
     `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.star ? '★ ' : ''}${html(p.name)}</h2><small>${html(w.tribes[p.tribe].name)} · ${tr('{0} yr', age(w, p))} · ${tr(p.sex ? 'F' : 'M')}</small></div></div>` +
+    historyButton('person',p.id) +
     (!lab ? heroActions(timeline, p, (at) => date(at) + ' · ' + hour(at)) : '') +
     '<div class="focus">' +
     tr(actions[p.action]) +
@@ -1403,6 +1484,7 @@ function tribeView() {
     members = w.people.filter((p) => p.tribe === tribe && !p.died)
   return (
     sub(html(c.name) + ' · ' + originName(c)) +
+    historyButton('camp',c.id) +
     (!lab && !timeline.reviewing && c.size
       ? btn('rename', tr('Rename this camp'), tr('Rename camp'), 'wide')
       : '') +
@@ -1503,6 +1585,7 @@ function population() {
       [tr('Births'), w.counts.births],
       [tr('Deaths'), w.counts.deaths],
     ]) +
+    historyButton('world') +
     line(tr('Rules'), experiment(w)) +
     treeButton('world') +
     btn('evolution', tr('Evolution'), tr('Evolution · E'), 'wide') +
@@ -1521,6 +1604,7 @@ function population() {
       )
       .join('') || para(tr('No one remains on the island.'))) +
     sub(tr('Settlement history')) +
+    w.tribes.filter(c=>!c.size).map(c=>btn('journal:camp:'+c.id,tr('Camp history'),icon('rewind',16)+html(c.name)+' · '+tr('Abandoned'),'wide')).join('') +
     line(tr('New camps'), w.tribes.filter((c) => c.parent != null).length) +
     (w.region?line(tr('Camp moves'), w.region.moves):'') +
     line(tr('Individual moves'), w.movements.filter((m) => m.kind === 'migration').length) +
@@ -1533,6 +1617,7 @@ function population() {
           at: m.at,
           tribe: m.to ?? m.from,
           id: m.ids[0],
+          type:m.kind,
           display:
             m.kind==='seasonal'
               ? tr('{0} moved {1} km', w.tribes[m.from].name, m.km.toFixed(1))
@@ -1633,6 +1718,8 @@ function save(slot) {
       !snapshot.people[selected].died && (slot || !timeline.reviewing)) {
     snapshot.playback = { ...snapshot.playback, person: selected }
   }
+  const reports = archived(timeline,snapshot.time)
+  if (reports.length) snapshot.playback = { ...snapshot.playback, reports }
   if (slot && database) {
     const copy = structuredClone(snapshot)
     const tx = database.transaction('snapshots', 'readwrite')
@@ -1649,7 +1736,8 @@ function save(slot) {
     try {
       localStorage.setItem(prefix + slot, JSON.stringify(snapshot))
     } catch (error) {
-      if (!snapshot.replayPoint) throw error
+      if (!snapshot.replayPoint && !reports.length) throw error
+      if (snapshot.playback) delete snapshot.playback.reports
       delete snapshot.replayPoint
       localStorage.setItem(prefix + slot, JSON.stringify(snapshot))
     }
@@ -1813,7 +1901,9 @@ function help() {
     line(tr('Zoom'), tr('Scroll or pinch')) +
     line(tr('Pan'), tr('Drag')) +
     line(tr('Orbit'), tr('Right drag or Shift + drag')) +
-    line(tr('While following'), tr('Drag to orbit')) +
+    line(tr('While following'), tr('Left drag to pan and stop following')) +
+    line(tr('Jump one month'), '[ / ]') +
+    para(tr('Select an event to watch the lead-up. Select the replay caption to see related people and camps.')) +
     line(tr('Island view'), 'Esc') +
     btn('boxes',tr('Collision boxes'),tr('Collision boxes')+' · C') +
     sub(tr('Time')) +
@@ -1839,6 +1929,7 @@ function help() {
       ),
     ) +
     sub(tr('Experiment design')) +
+    historyButton('world') +
     line(tr('Rules'), experiment(w)) +
     para(
       tr(
@@ -1965,6 +2056,8 @@ function refresh() {
     camp: w.tribes[tribe]?.name || tr('Camp'),
     people: tr('Population'),
     region: tr('Regional history'),
+    supply: tr('Camp supplies'),
+    journal: tr('Explore history'),
     book: tr('Island chronicle'),
     save: tr('World snapshots'),
     person: tr('Following'),
@@ -1991,7 +2084,10 @@ function refresh() {
     camp: tribeView,
     people: population,
     region,
+    supply: supplyPanel,
+    journal: historyView.body,
     book: () =>
+      historyButton('world') +
       tabs([tr('Events'), tr('Milestones'), tr('Encounters')], bookTab, 'history') +
       (bookTab === 2
         ? encounters()
@@ -2041,6 +2137,18 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if (fastForward && !['plus','minus','north'].includes(a)) {
+    fastForward = null
+    paused = true
+    acc = 0
+    controls()
+    if (a === 'pause') return
+  }
+  if (replayEvent && !['returnHistory','pause','plus','minus','north'].includes(a) && !a.startsWith('speed:')) replayEvent=null
+  if (a.startsWith('stock:')) {
+    const k=a.slice(6)
+    return action(k==='camps'?'journal:world:0':k==='animals'?'eco:0':k==='living'?'people':'supply')
+  }
   if (a.startsWith('tree:')) {
     if (!timeline.pending && !tree.visible) tree.open(w, a.slice(5), target === 'person' ? selected : null, tribe, date(w.time))
     return
@@ -2089,6 +2197,39 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'journal':
+      if (timeline.pending) return
+      paused=true
+      reverse=false
+      watching=job=guideHunt=replayEvent=null
+      historyView.start(timeline,n,Number(personId))
+      openPanel('journal')
+      return
+    case 'past':
+      if (mode !== 'journal') return
+      historyView.open(n,personId)
+      if(n!=='more') panel.scrollTop=0
+      refresh()
+      return
+    case 'returnHistory':
+      if(!replayEvent || timeline.pending) return
+      paused=true
+      replayEvent=null
+      openPanel('journal')
+      return
+    case 'scene':
+      return replay(historyView.event(i))
+    case 'watchEvent': {
+      const [, , id, camp, type] = a.split(':')
+      const scope=camp===''?'world':'camp'
+      historyView.start(timeline,scope,+camp)
+      const event=historyView.find(i,id,type)
+      if (event) {
+        historyView.open('event',event.index)
+        return replay(event)
+      }
+      return seek(i-1,id===''?null:+id)
+    }
     case 'endIdeas':
       endIdeas()
       controls()
@@ -2342,6 +2483,7 @@ function action(a, yes = false) {
     case 'close':
       openPanel('')
       break
+    case 'supply':
     case 'region':
     case 'evolution':
     case 'people':
@@ -2363,6 +2505,8 @@ function action(a, yes = false) {
       changeSpeed(i)
       return
     case 'pause':
+      if (mode==='journal') openPanel('')
+      if (replayEvent?.done) replayEvent=null
       if (timeline.pending) {
         seek(w.time)
         return
@@ -2384,6 +2528,7 @@ function action(a, yes = false) {
       finishSeek()
       return
     case 'latest':
+      if (mode==='journal') openPanel('')
       seek(timeline.latest.time)
       return
     case 'lastDay':
@@ -2396,8 +2541,11 @@ function action(a, yes = false) {
     case 'yesterday':
       seek(timeline.target - DAY)
       return
+    case 'month':
+      jumpTo(shiftMonth(w,timeline.target,i))
+      return
     case 'tomorrow':
-      seek(timeline.target + DAY)
+      jumpTo(timeline.target + DAY)
       return
     case 'previous':
       seek(timeline.target - 1)
@@ -2407,6 +2555,8 @@ function action(a, yes = false) {
       seek(i - 1, personId === '' ? null : Number(personId))
       return
     case 'step':
+      if(mode==='journal') openPanel('')
+      replayEvent=null
       if (timeline.pending) {
         seek(timeline.target + 1)
         return
@@ -2416,6 +2566,7 @@ function action(a, yes = false) {
       v.before(w)
       prepareJob(w, job)
       timeline.advance()
+      archive(timeline)
       w = timeline.current
       playJob()
       collectAwards()
@@ -2532,6 +2683,8 @@ addEventListener('keydown', (e) => {
   )
     return
   const a = {
+    BracketLeft: 'month:-1',
+    BracketRight: 'month:1',
     KeyT: 'zoomTime',
     KeyG: target === 'person' ? 'tree:person' : target === 'camp' ? 'tree:camp' : 'tree:world',
     KeyE: 'evolution',
@@ -2554,6 +2707,53 @@ addEventListener('keydown', (e) => {
 })
 let lastTime = -1,
   lastMinute = -1
+function supplyPanel() {
+  const amounts = c => {
+    const people = w.people.filter(p=>!p.died && p.tribe===c.id)
+    return { c, hungry:people.filter(p=>p.hunger>95).length,
+      deficit: Math.round(people.reduce((n,p)=>n+p.hunger*hungerKcal,0)) }
+  }
+  const camps=w.tribes.filter(c=>c.size).map(amounts).sort((a,b)=>b.hungry-a.hungry || b.deficit-a.deficit)
+  const data=resources(w)
+  return '<div class="stockDetail">'+
+    line(tr('In storage'),w.nutrition?kcal(data.food):data.food)+
+    (w.nutrition?line(tr('Food deficit'),kcal(data.deficit))+para(tr('Deficit adds up current hunger, even if food is stored.')):'')+
+    line(tr('Severely hungry'),data.hungry)+
+    sub(tr('Camps'))+
+    camps.map(({c,hungry,deficit})=>
+      `<button class="person" data-a="camp:${c.id}" style="--c:${c.color}">${icon('camp'+dominant(c),18)}
+      <span>${html(c.name)}<small>${tr('Food')} · ${c.diet?kcal(totalKcal(c.diet.stock)):Math.floor(c.food)} · ${tr('Water')} ${Math.floor(c.water)}</small></span>
+      <em>${w.nutrition?'−'+kcal(deficit):''}<small class="loss">${hungry?'⚠ '+hungry:''}</small></em>${icon('next',14)}</button>`).join('')+
+    (data.hungry?sub(tr('Severely hungry'))+w.people.filter(p=>!p.died&&p.hunger>95).map(p=>personRow(p,w.tribes[p.tribe].name)).join(''):'')+'</div>'
+}
+function updateStocks() {
+  const data = resources(w)
+  const bar=$('#stocks')
+  // Keep the same buttons under the pointer while counts change at 1000×.
+  function metric(key,symbol,label,value,tone) {
+    let node=bar.querySelector('[data-a="stock:'+key+'"]')
+    if(!node) {
+      node=document.createElement('button')
+      node.dataset.a='stock:'+key
+      node.innerHTML=icon(symbol,16)+'<b></b><span class="unit"></span>'
+      bar.append(node)
+    }
+    const short=value>=1e6 ? +(value/1e6).toFixed(1)+'M' : value>=10000 ? +(value/1e3).toFixed(1)+'k' : value
+    const title=tr(label)+' · '+value.toLocaleString()
+    node.className='metric '+tone
+    node.title=title
+    node.setAttribute('aria-label',title)
+    const unit=node.querySelector('.unit')
+    unit.hidden=!w.nutrition || !['fire','food'].includes(symbol)
+    if(!unit.hidden)unit.textContent=tr('kcal')
+    node.querySelector('b').textContent=(symbol==='fire' && w.nutrition && value>0 ? '−':'')+short
+  }
+  metric('living','people','People',data.living,'population')
+  metric('camps','camp0','Camps',data.camps,'sites')
+  metric('animals','paw','Wildlife',data.animals,'animals')
+  metric('stores','food',w.nutrition?'Stored food (kcal)':'Food',data.food,'stores')
+  metric('debt','fire',w.nutrition?'Total food deficit (kcal)':'Severely hungry',data.deficit??data.hungry,'debt'+(data.hungry?' critical':''))
+}
 function update(force = false) {
   const n = w.time + (reverse ? 0 : Math.min(acc, 0.9999))
   const precise = speed < 0.25
@@ -2576,7 +2776,8 @@ function update(force = false) {
   track()
   caption()
   updateTimeline()
-  $('#recent').innerHTML = events(w.events.slice(0, 3))
+  updateStocks()
+  if(force || !$('#recent').matches(':hover, :focus-within')) $('#recent').innerHTML = events(w.events.slice(0, 3))
   const active = w.tribes.filter((c) => c.size)
   const markers = $('#markers'),
     key = JSON.stringify(active.map((c) => [c.id, c.name]))
@@ -2589,10 +2790,25 @@ function update(force = false) {
       )
       .join('')
   }
-  for (const c of active) $('#camp' + c.id + ' b').textContent = c.size
+  const net=campDeltas(w,timeline.start)
+  for (const c of active) {
+    const marker=$('#camp'+c.id)
+    marker.querySelector('b').textContent=c.size
+    const n=net[c.id]
+    let badge=marker.querySelector('.netChange')
+    if(!n) badge?.remove()
+    else {
+      if(!badge) badge=marker.appendChild(document.createElement('em'))
+      badge.className='netChange '+(n>0?'gain':'loss')
+      badge.textContent=(n>0?'+':'')+n
+      badge.title=tr('Change over the past month')
+    }
+  }
   if (mode && mode !== 'save' && mode !== 'help' && !force && !panel.matches(':active')) refresh()
 }
 function markers() {
+  const bar = $('#worldBar').getBoundingClientRect()
+  const watch = $('#watchNow').getBoundingClientRect()
   const placed = []
   for (const c of w.tribes) {
     if (!c.size) continue
@@ -2611,7 +2827,9 @@ function markers() {
       if (Math.abs(box.left - left) < half + box.half && Math.abs(box.bottom - bottom) < h)
         bottom = box.bottom - h
     }
-    if (bottom < h + 64) {
+    const blocked = (box) =>
+      box.width && bottom - h < box.bottom + 4 && left + half > box.left && left - half < box.right
+    if (bottom < h + 64 || blocked(bar) || blocked(watch)) {
       el.hidden = true
       continue
     }
@@ -2766,9 +2984,9 @@ function frame(now) {
     }
   } else if (!paused) {
     clock += dt * clamp(Math.sqrt(speed), 1, 3)
-    acc += (dt * speed) / 3
+    acc = fastForward ? fastForward.to-w.time : acc+(dt * speed)/3
     const start = performance.now()
-    const fast = speed > 1000
+    const fast = !!fastForward || speed > 1000
     while (acc >= 1) {
       if (!fast) v.before(w)
       const previousAttacks = w.relations?.external || 0
@@ -2776,11 +2994,21 @@ function frame(now) {
       const protect = !timeline.reviewing && timeline.origin.heroes
       const safe = protect ? w.people.filter((p) => p.star && !p.died && !danger(w, p)) : []
       const reached = timeline.advance()
+      if (!reached) archive(timeline)
       w = timeline.current
       playJob()
-      if (w.people[selected]?.star && speed===0.5 && !job) speed=1
+      if (!fastForward && w.people[selected]?.star && speed===0.5 && !job) speed=1
       acc--
       collectAwards()
+      if (replayEvent && w.time >= replayEvent.event.at) {
+        replayEvent.done=true
+        paused=true
+        acc=0
+        v.before(w)
+        update(true)
+        controls()
+        break
+      }
       if (stopAtEnd()) break
       if (protect) {
         const p = w.people.find((p) => p.star && p.died === w.time) ?? safe.find((p) => danger(w, p))
@@ -2840,6 +3068,15 @@ function frame(now) {
         note(recordText(attack.text, attack.type))
         break
       }
+      if (fastForward && w.time >= fastForward.to) {
+        fastForward=null
+        paused=true
+        acc=0
+        v.before(w)
+        controls()
+        update(true)
+        break
+      }
       if (reached) {
         paused = true
         acc = 0
@@ -2855,6 +3092,7 @@ function frame(now) {
         break
       }
     }
+    if (paused) fastForward=null
     if (fast) v.before(w)
   }
   v.draw(
@@ -2864,7 +3102,7 @@ function frame(now) {
     clock,
     target === 'person' ? selected : null,
     ...details.offset(),
-    speed <= 1 && !reverse,
+    speed <= 1 && !reverse && !fastForward,
     guideEscape(),
   )
   tasks()

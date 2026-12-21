@@ -6,7 +6,7 @@ import { html } from './names.js'
 // small handle to reopen the same subject without calling camera.focus() again.
 export function observer(panel, handle, tool) {
   const playback = document.querySelector('#playback')
-  const calendar = document.querySelector('#calendar')
+  const calendar = document.querySelector('#worldBar')
   const header = document.querySelector('#hud header')
   const tools = document.querySelector('#tools')
   const mobile = matchMedia('(max-width: 760px), (max-height: 610px)')

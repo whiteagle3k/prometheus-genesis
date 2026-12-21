@@ -1,5 +1,17 @@
 # Genesis
 
+## Investigate a change in population
+
+Open [Annual.html](Annual.html) in a fresh session. Pause, return to the island view and choose **Time → +3 mo**. In the seeded run, select **Heron → Camp history → Largest drop** to see two deaths within one day. Select a person or camp in an incident to follow that thread. Related events indicate a shared participant or a nearby event at the same camp. They do not establish causation.
+
+- The number beside each camp's population is the net change over the last calendar month. The top strip opens population, camps, wildlife, stores and food deficit. Deficit measures the energy needed to satisfy current hunger across all living people, even when the camp has food in storage.
+- Select a recent event or **Watch event** to replay the previous two simulated hours at 1×. The replay pauses at the event. Use its caption to return to the investigation, or **Latest** (End) to return to the latest simulated hour.
+- Use **[** and **]** to jump by one month. **Time** also offers three-month and one-year jumps. Beyond recorded time the simulation runs every step at full speed until it reaches the target. Pause interrupts the run.
+- Drag with the left mouse button to pan and detach the camera. Right-drag or Shift-drag to rotate and tilt. Automatic turning only operates at close range at 1× or slower.
+
+Demographic events are reconstructed from people and movements. Saves keep up to 1,200 additional recent reports when storage permits. Older saves can lack reports and measurements of camp stores from the day before a death.
+
+
 [Source register](docs/references.md) · [Three-generation trials](docs/founders/index.html) · [Household nutrition and mobility trials](docs/households/README.md)
 
 The public **Sources** page on both sites reads [the same register](docs/sources.json). Add a Markdown link in the relevant research note for every external study, dataset or reference used. State which measurement or decision it supports and identify assumptions separately. Run `python3 tools/sources.py` from this directory. You can enrich an entry in the JSON file with a reviewed title, first author, year or DOI and rerun the tool. Commit both generated files. The check `python3 tools/sources.py --check` runs offline and fails on uncatalogued changes. Link counts include multiple access points for some papers.

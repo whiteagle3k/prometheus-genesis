@@ -1,5 +1,6 @@
 import { translate as tr, bindLabels } from './i18n.js'
 import { DAY, yearHours } from './species.js'
+import { shiftMonth } from './chronicle.js'
 import { clamp } from './island.js'
 
 // Internal speed 1 advances a model hour in three seconds.
@@ -71,6 +72,9 @@ export function census(w) {
 export function timeZoom(el, api) {
   const q = (s) => el.querySelector(s)
   el.innerHTML = `<div class="zoomHead"><b>Time zoom</b><output id="actual"></output><button aria-label="Close time zoom" data-zoom="close">×</button></div>
+  <div class="zoomRow calendarSteps"><span>Jump</span>
+    <button data-a="month:-12">−1 yr</button><button data-a="month:-3">−3 mo</button>
+    <button data-a="month:3">+3 mo</button><button data-a="month:12">+1 yr</button></div>
   <div class="zoomHead"><span>Target speed</span><strong id="rate"></strong></div>
   <input id="rateKnob" type="range" min="0" max="500" step="1" aria-label="Playback speed">
   <div class="zoomRow">${['Real time', '1 min', '1 hour', '1 day', '1 year', '5 years'].map((s, i) => '<button data-zoom="rate" value="' + i * 100 + '">' + s + '</button>').join('')}</div>
@@ -79,7 +83,7 @@ export function timeZoom(el, api) {
   <div class="zoomHead"><b>Recorded population</b><output id="populationAt"></output></div>
   <div id="trace"><svg viewBox="0 0 400 48" preserveAspectRatio="none"><path fill="#66d1b51c" stroke="#76d1b7" stroke-width="1.5"/><path stroke="#ffcd87" stroke-width="1.6"/></svg><input aria-label="Preview recorded hour" id="previewHour" type="range" step="1"></div>
   <div class="zoomHead"><span id="fromDate"></span><strong id="traceDate"></strong><span id="toDate"></span></div>
-  <div class="zoomRow"><button data-zoom="scan">Scan</button><button data-zoom="all">All</button><button data-zoom="year">Year</button><button data-zoom="day">Day</button><button data-zoom="inspect">Open hour</button></div>`
+  <div class="zoomRow"><button data-zoom="scan">Scan</button><button data-zoom="all">All</button><button data-zoom="year">Year</button><button data-zoom="month">Month</button><button data-zoom="day">Day</button><button data-zoom="inspect">Open hour</button></div>`
   const labelZoom = bindLabels(el)
   const knob = q('#rateKnob'),
     slider = q('#previewHour')
@@ -104,6 +108,7 @@ export function timeZoom(el, api) {
     base = api.now()
     q('#actual').textContent = ''
   }
+  const monthSpan = () => timeline.latest.time - shiftMonth(timeline.latest,timeline.latest.time,-1)
   function chart() {
     const world = timeline.latest,
       YEAR = yearHours(world),
@@ -151,10 +156,10 @@ export function timeZoom(el, api) {
             : tr('Year {0}', Math.floor(t / YEAR) + 1)
       q('#fromDate').textContent = short(left)
       q('#toDate').textContent = short(right)
-      for (const b of el.querySelectorAll('[data-zoom="day"],[data-zoom="year"],[data-zoom="all"]'))
+      for (const b of el.querySelectorAll('[data-zoom="day"],[data-zoom="month"],[data-zoom="year"],[data-zoom="all"]'))
         b.setAttribute(
           'aria-pressed',
-          String({ day: DAY, year: YEAR, all: Infinity }[b.dataset.zoom] === span),
+          String({ day: DAY, month: monthSpan(), year: YEAR, all: Infinity }[b.dataset.zoom] === span),
         )
     }
     slider.value = hour
@@ -204,6 +209,7 @@ export function timeZoom(el, api) {
     const b = e.target.closest('button')
     if (!b) return
     const k = b.dataset.zoom
+    if (!k) return
     if (k === 'close') return close()
     if (k === 'rate') return choose(+b.value)
     if (['hunt', 'wood', 'cargo'].includes(k)) {
@@ -223,7 +229,7 @@ export function timeZoom(el, api) {
       if (scanning) at = slider.valueAsNumber >= right ? left : slider.valueAsNumber
     } else {
       scanning = false
-      span = { all: Infinity, year: yearHours(timeline.latest), day: DAY }[k]
+      span = { all: Infinity, year: yearHours(timeline.latest), month: monthSpan(), day: DAY }[k]
       lastKey = null
     }
     chart()
