@@ -42,6 +42,8 @@ try {
     await card.locator('.btn').click()
     const detail = viewer.locator(selector).first()
     await detail.waitFor()
+    assert.equal(new URL(await page.locator('iframe').getAttribute('src'), host).searchParams.get('intro'), 'off')
+    assert.ok(await viewer.locator('#welcome[open]').isHidden())
     if (text) await viewer.locator(selector).filter({hasText:text}).first().waitFor()
     if (key === 'wolves') {
       await viewer.locator('[data-a=pause]').filter({hasText:/Resume/}).first().waitFor()

@@ -53,7 +53,7 @@ Privacy|Конфиденциальность|隐私|개인정보
 Field simulation / Late Pleistocene|Симуляция / Поздний плейстоцен|实地模拟 / 晚更新世|현장 시뮬레이션 / 후기 플라이스토세
 One island.|Один остров.|一座岛屿，|하나의 섬,
 Many futures.|Сотни судеб.|无数未来。|수많은 미래.
-Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.|Разместите шесть стоянок у реки. Проследите за охотником и его семьёй. Какие решения скажутся на жизни потомков?|在河边建立六个营地。跟随猎人，见证家庭的成长，看看哪些选择仍会影响后代。|강가에 야영지 여섯 곳을 세우세요. 사냥꾼을 따라가고 가족이 늘어나는 모습을 보며 어떤 선택이 후대에 영향을 주는지 알아보세요.
+Who will bring dinner home? The islanders make their own decisions. Follow a hunt, rewind time or try a lean year to see what changes.|Кто принесёт ужин? Жители острова сами принимают решения. Проследите за охотой, отмотайте время назад или узнайте, что изменит неурожай.|今晚谁能带回食物？岛上的人会自己做决定。跟着猎人去打猎，倒回时间，或看看歉收年会带来什么变化。|오늘 저녁거리는 누가 가져올까요? 섬 주민들은 스스로 결정해요. 사냥을 따라가거나 시간을 되감아 보세요. 흉년이 들면 무엇이 달라지는지도 살펴보세요.
 Watch now|Смотреть сейчас|立即观看|지금 관찰하기
 First words and inventions|Первые слова и изобретения|最初的词语和发明|첫 단어와 발명
 Compare historical counts|Сверить с историческими данными|比较历史人口数据|역사적 인구 자료 비교
@@ -77,7 +77,7 @@ Investigate|Исследуйте|研究|연구
 Check the evidence|Проверьте данные|核对证据|근거 확인
 Compare runs and look for the cost of survival in the island records.|Сравните результаты прогонов и узнайте, чего стоило выживание на острове.|比较多次模拟，从岛屿记录中了解生存的代价。|실행 결과를 비교하고 섬의 기록에서 생존의 대가를 찾아보세요.
 Follow a wolf pack, trace a family or see how a greeting spreads.|Проследите за волчьей стаей, изучите родословную или узнайте, как передаётся приветствие.|观察狼群追猎，追溯家族，或了解第一声问候。|늑대 무리의 추격을 보고 가족의 뿌리와 첫인사를 찾아보세요.
-Make a prediction, open the scene in 3D and come back to check your answer.|Выберите ответ, откройте сцену в 3D и вернитесь, чтобы проверить догадку.|先猜一猜，打开 3D 场景观察，再回来核对答案。|먼저 답을 고르고 3D 장면을 관찰한 뒤 돌아와 답을 확인하세요.
+Try the quiz. Pick an answer, watch in 3D and come back to check. You spend nothing and the scene plays out on its own.|Мини-викторина. Выберите ответ, посмотрите сцену в 3D и вернитесь, чтобы проверить догадку. Вы ничего не тратите и не влияете на события.|来做个小测验吧。选好答案，观看 3D 场景，再回来核对。答题不消耗任何资源，也不会改变结果。|퀴즈를 풀어 보세요. 답을 고른 뒤 3D 장면을 보고 돌아와 정답을 확인하세요. 답을 골라도 자원이 줄거나 결과가 달라지지 않아요.
 Explored|Проверено|已核对|확인한 답
 Open in 3D|Открыть в 3D|打开 3D 场景|3D로 보기
 ← Field guide|← Путеводитель|← 探索指南|← 탐험 안내

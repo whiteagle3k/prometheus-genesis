@@ -12,7 +12,7 @@ try {
   const q = (s) => page.locator(s).first()
   const act = (a) => q('[data-a="' + a + '"]:visible').click()
   page.setDefaultTimeout(75000)
-  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?intro=off', import.meta.url).href)
   await q('[data-step="quick"]').click()
   await act('pause')
   await act('ecology')

@@ -31,7 +31,7 @@ try {
   })
   const start = async (width, height) => {
     await page.setViewportSize({ width, height })
-    await page.goto(new URL('../Genesis.html?launch=watch', import.meta.url).href)
+    await page.goto(new URL('../Genesis.html?launch=watch&intro=off', import.meta.url).href)
   }
   const advance = async (count) =>
     page.evaluate((n) => {

@@ -1,4 +1,6 @@
 import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
+import { introduction } from './welcome.js'
+import { changePanel, markChanges } from './changes.js'
 import { carving } from './illustrations.js'
 import { atlas } from './atlas.js'
 import { familyTree } from './familyTree.js'
@@ -169,7 +171,8 @@ function note(t) {
 }
 hud.innerHTML = `
 <header><button id="brand" data-a="home" title="Island view">${logo}<span>GENESIS<small>LATE PLEISTOCENE</small></span></button>
-<div id="worldBar" class="glass"><div id="calendar"></div><div id="stocks"></div></div>
+<div id="worldBar" class="glass"><div class="dateRow"><div id="calendar"></div>
+<button id="progressButton" data-a="changes">${icon('rewind',15)}<span></span></button></div><div id="stocks"></div></div>
 <nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}${languagePicker()}</nav></header>
 <button id="labTab" data-a="lab" hidden>Field lab · L</button>
 <button class="glass" id="album" data-a="album" aria-label="Field journal">${carving('album',26)}
@@ -257,7 +260,7 @@ let raceFrame = null
 const playRace = document.createElement('button')
 playRace.id = 'playRace'
 playRace.onclick = () => enterRace()
-$('#liveJobs').prepend(playRace)
+$('#liveJobs').append(playRace)
 const wildActions = document.createElement('div')
 wildActions.id = 'wildActions'
 wildActions.hidden = true
@@ -313,6 +316,29 @@ function collectAwards() {
   }
   save(0)
 }
+// Only the explicitly chosen first hunt pauses at a successful handoff.
+// Follow the existing job as it changes hands, without predicting its outcome.
+let guidedHunt = null
+const firstDelivery = $('#story').appendChild(document.createElement('button'))
+firstDelivery.id = 'firstDelivery'
+firstDelivery.hidden = true
+firstDelivery.dataset.a = 'changes'
+const welcome = introduction(person => {
+  last = performance.now()
+  if (!person) return
+  fastForward = watching = replayEvent = guideHunt = null
+  acc = 0
+  if (target !== 'person' || selected !== person.id) followActor(person)
+  openPanel('')
+  job = followJob(w, person)
+  guidedHunt = job?.stage === 'hunt' ? job : null
+  changeSpeed(0.5)
+})
+function welcomeWorld(manual = false) {
+  if (lab || timeline.pending) return
+  const p = target === 'person' && !w.people[selected]?.died ? w.people[selected] : nextSubject(w)
+  welcome.show(timeline, p, p?.action === 'hunt' && p.hunting != null, manual)
+}
 function playJob() {
   if (!job) return
   if (target !== 'person' || mode || job.actor !== selected) {
@@ -320,7 +346,9 @@ function playJob() {
     return
   }
   const stage = job.stage
+  const guided = job === guidedHunt
   job = followResult(w, job)
+  guidedHunt = guided ? job : null
   if (job && (job.actor !== selected || stage !== job.stage)) {
     const p = w.people[job.actor]
     if (job.actor !== selected || job.stage === 'carry') followActor(p)
@@ -359,6 +387,8 @@ function caption() {
     w,
     scene || !!mode || !!lab || !!timeline.pending || reverse || !!watching || !!(target && target !== 'person'),
   )
+  firstDelivery.hidden = !(job?.stage === 'done' && job === guidedHunt)
+  if (!firstDelivery.hidden) firstDelivery.textContent = '✓ ' + tr('Food delivered') + ' · ' + tr('What changed?') + ' →'
   const wildlife = w.foodWeb && target === 'animal' && !mode && !lab && !timeline.pending && !reverse && !watching
   wildActions.hidden = !wildlife
   if (wildlife) {
@@ -552,6 +582,8 @@ const wizard = builder(
       changeSpeed(0.5)
     }
     if (random) note(tr('Random world · Open setup to edit or return'))
+    // Finish closing the setup dialog before handing focus to the welcome.
+    if (launch !== 'fate') queueMicrotask(() => welcomeWorld())
   },
   () => {
     timeline = beforeRandom
@@ -643,7 +675,7 @@ function showIdea(event){
   openPanel('')
   update(true)
 }
-function runIdeas(tech, stage = 'teach'){
+function runIdeas(tech, stage = tech ? 'teach' : null){
   if(lab||!w.innovation||timeline.pending)return
   idea=null
   job=null
@@ -817,7 +849,8 @@ function watchActivity() {
     return true
   }
   if(watching.kind==='ideas'){
-    const event=moments(w).find(e=>e.at===w.time && (!watching.tech || (e.type===watching.stage&&e.tech===watching.tech)))
+    const event = moments(w).find(e => e.at === w.time &&
+      (!watching.stage || e.type === watching.stage) && (!watching.tech || e.tech === watching.tech))
     if(event){
       showIdea(event)
       save(0)
@@ -1068,7 +1101,8 @@ function finishSeek() {
     if (w.time === at && actor && !actor.dead && !actor.died) frameSubject(key,actor)
   }
   if(revisitIdea!=null){
-    const event=moments(w).find(e=>e.at===revisitIdea)
+    const event = moments(w).find(e => typeof revisitIdea === 'number' ? e.at === revisitIdea :
+      e.at === revisitIdea.at && e.type === 'invent' && e.tech === revisitIdea.tech)
     revisitIdea=null
     if(event)return showIdea(event)
   }
@@ -1107,6 +1141,12 @@ function controls() {
   document.body.classList.toggle('accelerated', speed >= 100 || !!fastForward)
   updateTimeline()
   zoom.sync()
+  const progress = $('#progressButton')
+  progress.hidden = !!lab
+  progress.disabled = !!timeline.pending
+  progress.setAttribute('aria-expanded', String(mode === 'changes'))
+  markChanges(progress, timeline, mode === 'changes')
+  progress.querySelector('span').textContent = tr('Changes')
   const fork = $('#forkButton')
   fork.hidden = !!lab
   fork.textContent = timeline.origin.gameId ? '◆ ' + balance(timeline) : 'A/B'
@@ -1765,7 +1805,9 @@ const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname ==
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
 const chaseLaunch = launch === 'chase' && localGame
-const storageName = chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+// Keep the offline Watch now shortcut separate from the player's sandbox.
+// Embedded snapshots must keep their server-injected slot prefix.
+const storageName = localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
 const prefix = storageName === 'genesis-observer-en-v7' ? 'genesis-en-v7-' : storageName + '-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
@@ -1971,12 +2013,14 @@ function saves() {
 }
 function help() {
   return (
-    sub(tr('Decisions · B')) +
-    para(
-      tr(
-        'Start with ◆ 10 and save up to ◆ 20. Open a person for a lesson or first aid and a camp for ashfall. Decisions survive reloads.',
-      ),
-    ) +
+    (!lab && !timeline.pending && nextSubject(w)
+      ? btn('welcome', tr('How to play'), tr('How to play') + icon('next',16), 'wide') : '') +
+    (!lab ? btn('changes',tr('What changed?'),tr('What changed?')+icon('next',16),'wide') : '') +
+    (timeline.origin.gameId
+      ? sub(tr('Decisions · B')) + para(tr(
+          'Start with ◆ 10 and save up to ◆ 20. Open a person for a lesson or first aid and a camp for ashfall. Decisions survive reloads.',
+        ))
+      : sub(tr('A/B experiments · B')) + para(tr('Use A/B to change one condition, compare two futures and keep one.'))) +
     sub(tr('Time zoom · T')) +
     para(
       tr(
@@ -2161,6 +2205,7 @@ function refresh() {
     book: tr('Island chronicle'),
     save: tr('World snapshots'),
     person: tr('Following'),
+    changes: tr('What changed?'),
     help: tr('Field guide'),
   }[mode]
   const body = {
@@ -2186,6 +2231,7 @@ function refresh() {
     region,
     supply: supplyPanel,
     album: () => journal.body(timeline),
+    changes: () => changePanel(timeline, date, hour),
     journal: historyView.body,
     book: () =>
       historyButton('world') +
@@ -2250,6 +2296,8 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if (welcome.open) return
+  if (a === 'welcome') return welcomeWorld(true)
   if (a === 'cinema') return cinema(reveal.hidden)
   if (a === 'album' && (lab || timeline.pending || $('#album').hidden)) return
   if (fastForward && !['plus','minus','north'].includes(a)) {
@@ -2312,6 +2360,14 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'changes':
+      if (timeline.pending || lab) return
+      if (mode === 'changes') return openPanel('')
+      paused = true
+      reverse = false
+      watching = null
+      openPanel('changes')
+      return
     case 'findSketch':
     case 'sketch':
       return watchSketch(n, k === 'findSketch')
@@ -2371,8 +2427,11 @@ function action(a, yes = false) {
       return
     }
     case 'pastIdea':
-      seek(i,null,i)
+      if (mode === 'changes') openPanel('')
+      seek(i, null, personId ? { at:i, tech:personId } : i)
       return
+    case 'newTool':
+      return runIdeas(null, 'invent')
     case 'nextIdea':
       runIdeas()
       return
@@ -2404,6 +2463,7 @@ function action(a, yes = false) {
       refresh()
       return
     case 'fork':
+      if (mode === 'changes') openPanel('')
       if (lab) {
         note(tr('Return to your own world to experiment.'))
         return
@@ -2783,6 +2843,7 @@ document.addEventListener('change', (e) => {
   labelRename()
   zoom.relabel()
   wizard.relabel()
+  welcome.relabel()
   $('#notice').classList.remove('show')
   controls()
   update(true)
@@ -2790,7 +2851,7 @@ document.addEventListener('change', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.target.closest('[data-language]')) return
-  if (tree.visible || raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
+  if (welcome.open || tree.visible || raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
     return
   if (e.altKey || e.ctrlKey || e.metaKey) return
   if (!reveal.hidden && e.code === 'Escape') return cinema(false)
@@ -2901,6 +2962,7 @@ function update(force = false) {
   }
   if (!force && lastTime === w.time) return
   lastTime = w.time
+  markChanges($('#progressButton'), timeline, mode === 'changes')
   track()
   caption()
   updateTimeline()
@@ -3097,6 +3159,21 @@ let last = performance.now(),
 document.addEventListener('visibilitychange', () => {
   last = performance.now()
 })
+function drawWorld(dt) {
+  v.draw(
+    w,
+    clamp(acc),
+    dt,
+    clock,
+    target === 'person' ? selected : null,
+    ...details.offset(),
+    speed <= 1 && !reverse && !fastForward,
+    target === 'animal' && kind === 7 ? escapingPrey(w.animals.find(a => a.uid === animalId)) : undefined,
+    speed >= 100 || !!fastForward,
+  )
+}
+let welcomeFrame = 0
+addEventListener('resize', () => { welcomeFrame = 0 })
 function frame(now) {
   if (
     document.hidden ||
@@ -3118,6 +3195,18 @@ function frame(now) {
     requestAnimationFrame(frame)
     return
   }
+  if (welcome.open) {
+    // Let the first frame and camera settle behind the paused dialog.
+    // No model ticks, searches, job changes or earned sketches here.
+    last = now
+    if (welcomeFrame < 1 || v.inFlight) {
+      drawWorld(dt)
+      welcomeFrame += dt
+    }
+    requestAnimationFrame(frame)
+    return
+  }
+  welcomeFrame = 0
   zoom.update(now, dt)
   last = now
   if (timeline.pending) {
@@ -3153,6 +3242,14 @@ function frame(now) {
       if (!fastForward && w.people[selected]?.star && speed===0.5 && !job) speed=1
       acc--
       collectAwards()
+      if (job?.stage === 'done' && job === guidedHunt && speed <= 1 && !fastForward) {
+        paused = true
+        acc = 0
+        v.before(w)
+        controls()
+        update(true)
+        break
+      }
       if (replayEvent && w.time >= replayEvent.event.at) {
         replayEvent.done=true
         paused=true
@@ -3262,17 +3359,7 @@ function frame(now) {
     }
     if (fast) v.before(w)
   }
-  v.draw(
-    w,
-    clamp(acc),
-    dt,
-    clock,
-    target === 'person' ? selected : null,
-    ...details.offset(),
-    speed <= 1 && !reverse && !fastForward,
-    target === 'animal' && kind === 7 ? escapingPrey(w.animals.find(a => a.uid === animalId)) : undefined,
-    speed >= 100 || !!fastForward,
-  )
+  drawWorld(dt)
   chart(now,w,!!mode || !reveal.hidden || !!lab || !!watching)
   const observing = !paused && !mode && !watching && !idea && !lab && !reverse && !timeline.pending &&
     !fastForward && speed <= 1 && !v.inFlight && v.distance < 38 && reveal.hidden
@@ -3379,15 +3466,16 @@ else if (guide === 'chase') {
 else if (launch === 'watch') {
   watchPerson()
   changeSpeed(0.5)
+  if (!previous) welcomeWorld()
 } else if (!previous) {
   wizard.show(w, true)
   if (launch === 'fate') wizard.startFate()
 }
 requestAnimationFrame(frame)
 setInterval(() => {
-  if (!raceFrame && !paused && !wizard.open) save(0)
+  if (!raceFrame && !paused && !wizard.open && !welcome.open) save(0)
 }, 30000)
 addEventListener('pagehide', () => {
   if (raceFrame && launch === 'race') return
-  if (!wizard.open || previous || w.time > 8) save(0)
+  if (!welcome.open && (!wizard.open || previous || w.time > 8)) save(0)
 })

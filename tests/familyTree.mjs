@@ -32,7 +32,7 @@ try {
     assert.ok(tools.y + tools.height <= area.y + 1 || tools.y >= area.y + area.height - 1)
     assert.deepEqual(errors, [])
   }
-  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?intro=off', import.meta.url).href)
   await q('#wizard [data-step=quick]').click()
   await act('pause')
   await act('home')

@@ -61,7 +61,7 @@ try {
   console.log('First launch, five pairs, JSON/CSV, reload and independent slots verified')
   await page.setViewportSize({ width: 1440, height: 900 })
   page.setDefaultTimeout(18000)
-  const url = new URL('../Genesis.html', import.meta.url).href
+  const url = new URL('../Genesis.html?intro=off', import.meta.url).href
   await page.goto(url)
   const next = () => q('#wizard [data-step=next]').click()
   await q('#wizard [value=ridge]').click()

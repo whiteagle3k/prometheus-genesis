@@ -19,7 +19,7 @@ try {
   const count = () => el('#album b').textContent()
   const stamp = () => el('#seek').inputValue()
   const isVisible = s => el(s+':visible').first().waitFor()
-  await page.goto(new URL('../Genesis.html',import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?intro=off',import.meta.url).href)
   await el('[data-step=quick]').click()
   await act('pause')
   await page.keyboard.press('j')

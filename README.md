@@ -10,7 +10,9 @@ EvoSim is a survival game and an agent-based simulation of life in the Late Plei
 
 ## Your first five minutes
 
-Choose **Quick start** and look for Kina fishing by the river. Open the **Field journal** with `J` and choose **Watch now**. Follow a scene for two seconds at 1× or slower to collect a sketch. Each sketch takes you back to the moment you first saw it.
+Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline. Follow Meiron and see who brings dinner home. When the game pauses at camp, open **Changes** by the clock to see what happened elsewhere on the island. Select the first signal to replay it.
+
+For a different start, choose **Quick start** in **Genesis.html** and look for Kina fishing by the river. Open the **Field journal** with `J` and choose **Watch now**. Follow a scene for two seconds at 1× or slower to collect a sketch. Each sketch takes you back to the moment you first saw it.
 
 | Kina aims for a trout | A wolf closes in on a deer |
 | --- | --- |
@@ -72,6 +74,7 @@ The first argument is the **target year**. Each command prints annual measuremen
 
 | Starting point | Rules | Year length | Magic |
 | --- | --- | ---: | --- |
+| Watch now | Foragers with inventions | 48 days | On |
 | Quick start | [Three generations](docs/founders/README.md) | 365 days | On by default |
 | Command line | [Wildlands](docs/wildlands/README.md) | 365 days | Off |
 | Storage experiment | [Foragers with inventions](docs/paired-research.md) | 48 days | Off |

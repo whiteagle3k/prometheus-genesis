@@ -16,7 +16,7 @@ const host = live ? 'https://evosim.ai' : 'http://127.0.0.1:' + server.address()
 const dev = live ? 'https://evosim.dev' : host + '/dev'
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args: ['--enable-unsafe-swiftshader', '--disable-background-networking'],
+  args: ['--window-size=1440,1120', '--enable-unsafe-swiftshader', '--disable-background-networking'],
 })
 const tests = []
 try {
@@ -89,6 +89,7 @@ try {
     new URL(await page.locator('iframe').getAttribute('src'), host).searchParams
   assert.equal((await source()).get('launch'), 'watch')
   assert.equal((await source()).get('lang'), 'ru')
+  assert.equal((await source()).get('intro'), null)
   assert.ok(!(await viewer.locator('#wizard').isVisible()))
   async function checkViewport() {
     await page.waitForTimeout(300)
@@ -98,6 +99,22 @@ try {
     assert.equal(bounds.width, width)
   }
   await checkViewport()
+  await viewer.locator('#welcome[open]').waitFor()
+  await shot('watchIntroMobile')
+  // Only the active viewer can acknowledge the welcome, using the exact message.
+  await page.evaluate(() => {
+    const source = document.querySelector('iframe').contentWindow
+    const data = 'evosim:welcome:v1:done'
+    for (const message of [
+      { origin: 'null', source: window, data },
+      { origin: location.origin, source, data },
+      { origin: 'null', source, data: 'evosim:welcome:v1:other' },
+    ]) window.dispatchEvent(new MessageEvent('message', message))
+  })
+  assert.equal(await page.evaluate(() => localStorage.getItem('evosim:welcome:v1')), null)
+  await viewer.locator('#welcome [data-welcome="skip"]').click()
+  await page.waitForFunction(() => localStorage.getItem('evosim:welcome:v1') === 'done')
+  await viewer.locator('#welcome[open]').waitFor({ state: 'hidden' })
   await shot('watchMobile')
   await viewer.locator('#guessYes').click()
   await viewer.locator('#evidence').click()
@@ -118,12 +135,14 @@ try {
   await lang('ko')
   assert.equal((await source()).get('lang'), 'ko')
   assert.equal((await source()).get('launch'), 'watch')
+  assert.equal((await source()).get('intro'), 'off')
   await click('.play a')
   await page.locator('h1').waitFor()
   assert.equal(await page.inputValue('#language'), 'ko')
   await click('a[href="#seasons"]')
   await viewer.locator('#follow').waitFor()
   assert.equal((await source()).get('launch'), 'seasons')
+  assert.equal((await source()).get('intro'), 'off')
   await viewer.locator('[data-a="ecology"]:visible').first().click()
   await viewer.locator('[data-a="eco:3"]:visible').first().click()
   await viewer.locator('.seasonStats').waitFor()
@@ -185,6 +204,7 @@ try {
   await shot('guestFate')
   await page.reload()
   await viewer.locator('#nameHero').waitFor()
+  assert.equal((await source()).get('intro'), 'off')
   assert.equal(await viewer.locator('#forkButton').innerText(), '◆ 10')
   await click('.play a')
   await page.locator('h1').waitFor()

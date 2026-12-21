@@ -15,7 +15,7 @@ try {
     if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE + '/' + n + '.jpg' })
   }
   page.setDefaultTimeout(45000)
-  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?intro=off', import.meta.url).href)
   await q('[data-step="quick"]').click()
   await act('pause')
   await act('ecology')

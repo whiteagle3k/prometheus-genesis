@@ -27,6 +27,8 @@ New world requests accept a boolean `magic` field that defaults to true. Use `fa
 
 ## Guest modes
 
+The site remembers a dismissed introduction in local storage as `evosim:welcome:v1=done`. If storage is unavailable, the preference lasts until the page reloads. Guide scenes and event replays skip the introduction. Only the active sandboxed viewer can acknowledge it. The game keeps its own saves inside the isolated viewer.
+
 The field guide at `/#guide` opens six guest scenes. Predictions stay in session storage for this tab. The scene itself restarts on every visit. Run `node web/guide-browser.mjs` to check the local guide or add `--live` for the public game site. The checks use a fresh browser context with no account. When changing simulation rules, recheck the predicted outcomes against the actual hunts, family links and innovation records.
 
 New full simulations use Wolf territories and prey. The interactive study at /docs/wildlands/index.html separates breeding pairs from lone survivors and tracks territorial search, solo hunts, seasonal diet and local recolonisation. The previous preset was Herds and wolves. The study at /docs/herds/index.html compares seasonal groups, pasture returns, terrain and predator selection. Background charts show collective warnings and pasture returns. The preceding study used Foraging routes. The report at /docs/access/index.html compares movement, encounters, attack success, food delivery and winter access. The previous experiment used Connected camps. The background charts track visits, births with parents from different camps and wolf starvation. The interactive study at /docs/networks/index.html includes raw observations, methods and a year 50 save. Existing games retain their original rules.

@@ -17,7 +17,13 @@ Open the linked HTML files from a local checkout. Run commands from the reposito
 
 ## Watch the island
 
-Open [Genesis.html](../Genesis.html) and choose **Quick start**. The first shot follows someone already at work. Select the face beside their name to open the details, or **Portrait** to see a close-up. During a hunt, pick **Catch** or **Escape** before the outcome is known.
+Open [Watch now](https://evosim.ai/#watch) or launch [Watch.html](../Watch.html) offline. The first visit starts on pause. Select **Follow Meiron** to track a hunt and follow the food if someone carries it home. The guided scene pauses at delivery. Close the introduction to watch freely, or reopen it under **? → How to play**. The offline shortcut has its own save slots.
+
+**Caught** and **Escapes** are optional quiz answers. A guess never changes the hunt and costs nothing. Select the face beside a name for details or **Portrait** for a close-up.
+
+Open **Changes** beside the clock to compare the starting population and camps with the hour on screen. The button lights up for a new signal or invention. Choose a recorded discovery to revisit it, then use **Latest** to return. **Find the next invention** runs the simulation forward until a new technique appears or 20 model years pass. Pause to stop the search. Running it from the present advances your world.
+
+For a different start, open [Genesis.html](../Genesis.html) and choose **Quick start**. Follow Kina by the river to collect your first sketch.
 
 - **J** opens the illustrated field journal. Choose **Watch now** to follow a live scene at ¼×. Stay close for two seconds during playback at 1× or slower to collect the sketch.
 - **Find · up to 7 days** runs the simulation until that scene actually happens or the time limit is reached. Pause to cancel. Searching through recorded history stops at the present. A search from the present advances the world and can affect ongoing challenges.
@@ -406,6 +412,7 @@ node tests/race.mjs
 node tests/fate.mjs
 node tests/ideas.mjs
 node tests/field-notes.mjs
+node tests/welcome.mjs
 node experiments/reproduce.mjs docs/storage-study.json | cmp - docs/storage-study.csv
 node tests/annual.mjs
 node tests/seasons.mjs

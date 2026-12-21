@@ -28,7 +28,7 @@ try {
         .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 2)
         .map((el) => [el.id || el.className, el.scrollWidth, el.clientWidth]),
     )
-  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?intro=off', import.meta.url).href)
   assert.equal(await lang.inputValue(), 'en')
   const picker = wizard.locator('[data-language]')
   for (const [i, code] of ['ru', 'zh', 'ko'].entries()) {

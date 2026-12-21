@@ -104,7 +104,7 @@ try {
       y.toFixed(),
     )
   }
-  await page.goto(new URL('../Genesis.html', import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?intro=off', import.meta.url).href)
   await page.locator('#wizard [data-step="quick"]').tap()
   await tap('pause')
   // Choose the same portrait subject regardless of the opening activity.

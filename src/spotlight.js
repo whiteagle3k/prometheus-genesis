@@ -183,7 +183,7 @@ export function moment(w, p) {
         'hunt',
         tr(prey.profile.name) +
           ' · ' +
-          say('Can they catch it?', 'Поймают или сбежит?', '能逃掉吗？', '도망칠까요?'),
+          say('What happens next?', 'Поймают или сбежит?', '能逃掉吗？', '도망칠까요?'),
         'guess',
       ]
   }
@@ -253,7 +253,12 @@ export function spotlight(hud, handle, next, displayBust, pin) {
   const box = document.createElement('section')
   box.id = 'story'
   box.className = 'glass'
-  box.innerHTML = `<strong></strong><div><button id="guessYes"></button><button id="guessNo"></button><button id="evidence">${icon('book', 16)}<span></span></button></div>`
+  box.innerHTML = `<strong id="huntQuestion"></strong>
+    <small id="huntQuiz" hidden><b></b> · <span></span></small>
+    <div><button id="guessYes" aria-describedby="huntQuestion huntQuiz"></button>
+    <button id="guessNo" aria-describedby="huntQuestion huntQuiz"></button>
+    <button id="evidence">${icon('book', 16)}<span></span></button></div>`
+  const quiz = box.querySelector('#huntQuiz')
   const watch = document.createElement('button')
   watch.id = 'watchNow'
   watch.className = 'glass'
@@ -412,9 +417,25 @@ export function spotlight(hud, handle, next, displayBust, pin) {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('accelerated'))
         headline.animate([{opacity:0.25,transform:'translateY(4px)'},{opacity:1,transform:'none'}],180)
     }
-    yes.hidden = no.hidden = stage !== 'guess'
-    yes.textContent = say('Catch', 'Поймают', '抓住', '잡는다')
-    no.textContent = say('Escape', 'Сбежит', '逃走', '도망간다')
+    quiz.hidden = yes.hidden = no.hidden = stage !== 'guess'
+    if (!quiz.hidden && quiz.lang !== language) {
+      quiz.lang = language
+      quiz.querySelector('b').textContent = say('Quick quiz', 'Викторина', '趣味问答', '깜짝 퀴즈')
+      quiz.querySelector('span').textContent = say(
+        'Your guess won’t change the hunt.',
+        'Ответ не влияет на охоту.',
+        '你的答案不会改变狩猎结果。',
+        '답은 사냥 결과에 영향을 주지 않아요.',
+      )
+      yes.title = no.title = say(
+        'Guess for fun or just watch. No cost, no prizes.',
+        'Угадай или просто смотри. Участие бесплатное, призов нет.',
+        '猜一猜，或者看看就好。无需付费，也没有奖品。',
+        '가볍게 맞혀 보거나 그냥 지켜보세요. 참가비나 상품은 없어요.',
+      )
+      yes.textContent = say('Caught', 'Поймают', '会抓住', '잡는다')
+      no.textContent = say('Escapes', 'Сбежит', '会逃走', '도망간다')
+    }
     yes.setAttribute('aria-pressed', String(prediction?.guess === 'caught'))
     no.setAttribute('aria-pressed', String(prediction?.guess === 'escaped'))
     more.querySelector('span').textContent =

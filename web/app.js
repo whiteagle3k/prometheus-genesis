@@ -64,7 +64,7 @@ function landing() {
   return `<section class="intro"><div class="lead">
  <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
  <h1>One island.<br><em>Many futures.</em></h1>
- <p>Settle six camps by the river. Follow a hunter, watch families grow and discover which choices still matter generations later.</p>
+ <p>Who will bring dinner home? The islanders make their own decisions. Follow a hunt, rewind time or try a lean year to see what changes.</p>
  <div class="actions">${action('#watch', 'Watch now &nbsp; →')}${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#seasons', 'Seasonal camps', 'link setup')+action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="tiles">
@@ -450,8 +450,25 @@ async function eventArchive(path) {
     <div class="actions">${page.next?link({before:page.next},'Earlier events'):''}
     ${params.has('before')?link({},'Most recent'):''}</div></section>`
 }
+// The sandbox has an opaque origin and no access to the site's preferences.
+// Remember a single dismiss action, never any data supplied by the game.
+const welcomeKey = 'evosim:welcome:v1'
+let welcomed = false
+try {
+  welcomed = localStorage.getItem(welcomeKey) === 'done'
+} catch {}
+addEventListener('message', (event) => {
+  if (event.origin !== 'null' || event.data !== 'evosim:welcome:v1:done') return
+  const viewer = root.querySelector('.play iframe[sandbox]')
+  if (!viewer || event.source !== viewer.contentWindow) return
+  welcomed = true
+  try {
+    localStorage.setItem(welcomeKey, 'done')
+  } catch {}
+})
 function play(path, launch = 'watch', trip, event) {
-  return `<section class="play"><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+  const intro = welcomed || trip || event ? '&amp;intro=off' : ''
+  return `<section class="play"><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${intro}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active, lastTrip
 function error(e) {
@@ -561,6 +578,7 @@ root.addEventListener('change', (e) => {
     if (viewer) {
       const url = new URL(viewer.src)
       url.searchParams.set('lang', language)
+      if (welcomed) url.searchParams.set('intro', 'off')
       viewer.src = url.href
     }
   }
