@@ -1,3 +1,4 @@
+import { archive, records } from '../src/chronicle.js'
 import { create, tick, YEAR } from '../src/world.js'
 import { yearHours } from '../src/species.js'
 import { cached } from '../src/seasons.js'
@@ -97,15 +98,34 @@ function measure(w) {
   }
 }
 
-export function advance(config, blob) {
+// Build the server ledger before the world's 160-entry display buffer rolls over.
+// Preserve the model's own state and random streams byte for byte.
+export function reports(world, start, batch = []) {
+  return records(world, start, batch).map(e => ({
+    ...e,
+    names: e.ids.map(id => world.people[id]?.name),
+    sites: e.camps.map(id => world.tribes[id]?.name),
+    reason: e.type === 'death' ? world.people[e.id]?.reason : undefined,
+  }))
+}
+
+export function advance(config, blob, journal = false) {
   const worlds = blob
     ? JSON.parse(gunzipSync(blob)).map(hydrate)
     : [launch(config, false), ...(config.mode === 'solo' ? [] : [launch(config, true)])]
   const before = worlds.map(measure)
+  const entries = []
   for (const world of worlds) {
-    for (let i = 0; i < yearHours(world) / 4; i++) tick(world)
+    const start = world.time + Number(!!blob)
+    const batch = [], reading = { latest: world }
+    if (journal) archive(reading, [], batch)
+    for (let i = 0; i < yearHours(world) / 4; i++) {
+      tick(world)
+      if (journal) archive(reading, [], batch)
+    }
+    if (journal) entries.push(reports(world, start - 1, batch).filter(e => e.at >= start))
   }
-  return { blob: gzipSync(JSON.stringify(worlds), { level: 1 }), before, after: worlds.map(measure) }
+  return { ...(journal ? { entries, hour: worlds[0].time } : {}), blob: gzipSync(JSON.stringify(worlds), { level: 1 }), before, after: worlds.map(measure) }
 }
 
 export function snapshot(blob, lane = 0) {
@@ -113,9 +133,9 @@ export function snapshot(blob, lane = 0) {
   return (w.magic?.migratedAt ? new Timeline(w) : Timeline.fresh(w)).snapshot()
 }
 
-parentPort?.on('message', ({ config, blob }) => {
+parentPort?.on('message', ({ config, blob, journal }) => {
   try {
-    parentPort.postMessage(advance(config, blob))
+    parentPort.postMessage(advance(config, blob, journal))
   } catch (e) {
     parentPort.postMessage({ error: e.name })
   }

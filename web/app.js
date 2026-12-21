@@ -27,6 +27,7 @@ const abundance = { normal: 'Balanced', scarce: 'Sparse', rich: 'Abundant' }
 const species = ['Homo sapiens', 'Neanderthals', 'Denisovans']
 const logo = `<a class="brand" href="#home" aria-label="EvoSim home"><svg width="37" height="37" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="21" cy="21" r="19"/><path d="M4 28 16 11 28 29M17 29 28 15 38 29M9 33H32"/><circle cx="25" cy="9" r="2" fill="currentColor" stroke="none"/></svg>EvoSim${dev ? '<i>.dev</i>' : ''}</a>`
 let user,
+  journal,
   release,
   timer,
   epoch = 0
@@ -392,11 +393,65 @@ function result(g) {
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
- ${last ? '<div class="actions">' + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
+ ${last ? '<div class="actions">' + (journal ? action('#archive/' + id, 'Event archive','btn ghost') : '') + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
  <button class="remove" data-action="delete">Delete world</button></aside></div>`
 }
-function play(path, launch = 'watch', trip) {
-  return `<section class="play"><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${launch ? '&amp;launch=' + launch : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+async function eventArchive(path) {
+  const [id, search] = path.slice(8).split('?')
+  const params = new URLSearchParams(search)
+  const [g,page,{recordText},{setLanguage,translate}] = await Promise.all([
+    api('worlds/'+id),api('worlds/'+id+'/events?'+params),
+    import('/src/recordText.js'),import('/src/i18n.js'),
+  ])
+  setLanguage(language,false)
+  document.title=dev?'EvoSim · Research notebook':'EvoSim · Living islands'
+  const bot=params.get('lane')==='1'
+  const days=g.config.yearDays || 48
+  const stamp=at=>[translate('Year')+' '+(1+Math.floor(at/(days*24))),translate('Day')+' '+(1+Math.floor(at/24)%days),
+    String(at%24).padStart(2,'0')+':00'].join(' · ')
+  function link(fields,label,active=false) {
+    const next=new URLSearchParams(params)
+    next.delete('before')
+    for(const [key,value] of Object.entries(fields)){
+      if(value==null)next.delete(key)
+      else next.set(key,value)
+    }
+    return action('#archive/'+id+'?'+esc(next.toString()),label,active?'btn small':'btn small ghost')
+  }
+  const who=(e,i)=>e.names[i] || '#'+e.ids[i]
+  function title(e) {
+    if(e.text)return recordText(e.text,e.type)
+    if(e.type==='death')return who(e,0)+' · '+translate('Died')+' · '+recordText(e.reason)
+    if(e.type==='birth')return translate('{0} and {1} · welcomed {2}',who(e,1),who(e,2),who(e,0))
+    if(e.type==='arrival')return translate('{0} arrived from outside',who(e,0))
+    if(e.type==='seasonal')return translate('{0} moved {1} km',e.sites[0],e.km.toFixed(1))
+    if(e.type==='abandonment')return translate('{0} is empty',e.sites[0])
+    if(e.type==='founding')return translate('{0} left {1} to found {2}',e.ids.length,...e.sites)
+    return translate('{0} → {1} · {2} people',...e.sites,e.ids.length)
+  }
+  const reset={person:null,camp:null,kind:null,until:null}
+  const filters=[['death','Deaths'],['birth','Births'],['migration','Migration'],['founding','New camps']]
+    .map(([kind,label])=>link({kind:params.get('kind')===kind?null:kind},label,params.get('kind')===kind)).join('')
+  const ids=['camp','person'].filter(k=>params.has(k)).map(k=>link({[k]:null},
+    esc(translate(k==='camp'?'Camp':'Person')+' #'+params.get(k))+' ×',true)).join('')
+  const controls=g.config.mode==='solo'?'':link({...reset,lane:0},'You',!bot)+link({...reset,lane:1},'Bot',bot)
+  const rows=page.rows.map(({id:ref,detail:e})=>{
+    const people=e.ids.map((n,i)=>link({person:n},'<span translate="no">'+esc(who(e,i))+'</span>',params.get('person')===String(n)))
+    const camps=e.camps.map((n,i)=>link({camp:n},'<span translate="no">⌂ '+esc(e.sites[i])+'</span>',params.get('camp')===String(n)))
+    const replay=g.release===release?action('#view/'+id+'/'+(bot?'rival':'snapshot')+'/'+ref,'Watch event','btn small'):''
+    return `<article><div><small>${stamp(e.at)}</small><h3 translate="no">${esc(title(e))}</h3>
+      <div class="actions">${camps.join('')}${people.join('')}</div></div>${replay}</article>`
+  }).join('')
+  return `<section class="eventArchive"><div class="subhead">
+    ${action('#world/'+id,'← Return','link')}<h1>Event archive</h1><h2 translate="no">${esc(g.title)}</h2></div>
+    <div class="actions">${controls}${link(reset,'All events')}${filters}${ids}</div>
+    ${page.pending?'<p>Indexing new events…</p>':''}
+    ${rows || '<p>No matching events</p>'}
+    <div class="actions">${page.next?link({before:page.next},'Earlier events'):''}
+    ${params.has('before')?link({},'Most recent'):''}</div></section>`
+}
+function play(path, launch = 'watch', trip, event) {
+  return `<section class="play"><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active, lastTrip
 function error(e) {
@@ -418,6 +473,7 @@ async function render(poll = false) {
       if (serial !== epoch) return
       user = who.user
       release = who.release
+      journal = who.journal
     }
     let rows, html,
       again = false
@@ -450,7 +506,12 @@ async function render(poll = false) {
       active = g
       html = result(g)
       again = g.state === 'running'
-    } else if (/^view\/[a-f0-9-]{36}\/(snapshot|rival)$/.test(path)) html = play(path.slice(5))
+    } else if (/^archive\/[a-f0-9-]{36}(?:\?.*)?$/.test(path)) {
+      html = await eventArchive(path)
+    } else if (/^view\/[a-f0-9-]{36}\/(snapshot|rival)(?:\/\d{1,18})?$/.test(path)) {
+      const [,id,lane,event]=path.split('/')
+      html=play(id+'/'+lane,'watch',null,event)
+    }
     else {
       location.hash = 'worlds'
       return

@@ -3104,6 +3104,7 @@ function frame(now) {
     ...details.offset(),
     speed <= 1 && !reverse && !fastForward,
     guideEscape(),
+    speed >= 100 || !!fastForward,
   )
   tasks()
   ideas.position(w,v)
@@ -3168,7 +3169,16 @@ if (previous) {
 }
 controls()
 update(true)
-if (guide === 'lab') openLab()
+// The authenticated viewer may pin one server event in its isolated copy.
+const pinned = previous?.playback?.event
+if (pinned && w.time >= pinned.at && pinned.at >= timeline.start) {
+  historyView.start(timeline, 'world', 0)
+  const entry = historyView.find(pinned.at, pinned.id ?? '', pinned.type, pinned.text)
+  if (entry) {
+    historyView.open('event', entry.index)
+    replay(entry)
+  }
+} else if (guide === 'lab') openLab()
 else if (guide === 'tree') {
   const child = w.people[6]
   followActor(child)

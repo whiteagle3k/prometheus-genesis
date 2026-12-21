@@ -68,7 +68,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   scene.add(fireLight, rim)
   let near = false,
     lastShadow = -1
-  function sunlight(x, z, clock, range, day, rain) {
+  function sunlight(x, z, clock, range, day, rain, motion) {
     const close = range < 55
     const blend = clamp((58 - range) / 26)
     const morning = 1 - Math.abs(2 * day - 1)
@@ -105,8 +105,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       for (const m of meshes) m.castShadow = close && (m.material === material || m === shrubs)
       renderer.shadowMap.needsUpdate = true
     }
-    if (close && (clock - lastShadow > 0.095 || clock < lastShadow)) {
-      lastShadow = clock
+    if (close && (motion - lastShadow > 0.095 || motion < lastShadow)) {
+      lastShadow = motion
       renderer.shadowMap.needsUpdate = true
     }
     sun.color.set(0x90adff).lerp(tint.set(0xffe6bc), day)
@@ -1225,7 +1225,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       scale(0.52)
     }
   }
-  function draw(w, t, dt, clock, selected, offset, offsetY, slow = false, escaping) {
+  // Only actor motion follows the simulation rate during time compression.
+  let ambientTime = 0, lastMotion = 0
+  function draw(w, t, dt, motion, selected, offset, offsetY, slow = false, escaping, quiet = false) {
+    if (!quiet) ambientTime += Math.max(0, motion - lastMotion)
+    lastMotion = motion
+    const clock = ambientTime
     places(w)
     if (slow && (!tracks || frameWorld !== w || frameHour !== w.time)) {
       tracks = forecast(w, layout)
@@ -1234,7 +1239,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     } else if (!slow) {
       tracks = frameWorld = null
     }
-    gesture = clock
+    gesture = motion
     camps = w.tribes.filter((c) => c.size)
     huts.forEach((hut, i) => {
       const camp = camps.find((c) => sites[i].x === c.x && sites[i].z === c.z)
@@ -1411,13 +1416,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       camera.setViewOffset(innerWidth, innerHeight, offset, offsetY, innerWidth, innerHeight)
     else if (camera.view?.enabled) camera.clearViewOffset()
     camera.updateMatrixWorld()
-    const day = clamp((sin(((((w.time + t) % 24) - 6) * PI) / 12) + 0.19) * 1.8)
-    const rain = w.weather
+    const day = quiet ? 1 : clamp((sin(((((w.time + t) % 24) - 6) * PI) / 12) + 0.19) * 1.8)
+    const rain = !quiet && w.weather
     uniforms.time.value = clock
     uniforms.day.value = day
     uniforms.rain.value = rain ? 1 : 0
     grass(x, z, distance)
-    sunlight(x, z, clock, distance, day, rain)
+    sunlight(x, z, clock, distance, day, rain, motion)
     autumn.value = season(w) === 2 && w.setup?.zone !== 'tropics' ? 0.86 : 0
     ground.material.color.set(zoneFor(w).tint[season(w)])
     for (const m of meshes) m.count = 0
@@ -1518,7 +1523,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     }
     // Surface flashes give the observer a way to spot productive pools.
-    if (distance < 100)
+    if (!quiet && distance < 100)
       for (const reach of w.fish) {
         for (let j = 0; j < Math.ceil(reach.available / 10); j++) {
           const beat = clock * (0.82 + 0.14 * cos(j)) + reach.uid + j * 2.4

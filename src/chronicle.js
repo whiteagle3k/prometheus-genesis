@@ -90,10 +90,10 @@ function sample(c, at) {
     water: Math.floor(c.water),
   }
 }
-export function archive(t, saved = []) {
+export function archive(t, saved = [], batch = null) {
   if (t.reviewing) return
   const w = t.latest
-  let log = journals.get(t)
+  let log = batch ?? journals.get(t)
   if (!log) {
     log = saved.slice(-1200)
     journals.set(t, log)
@@ -133,7 +133,7 @@ export function archive(t, saved = []) {
     if (e.at !== w.time) break
     log.push(e)
   }
-  if (log.length > 1400) log.splice(0, log.length - 1200)
+  if (!batch && log.length > 1400) log.splice(0, log.length - 1200)
 }
 export function archived(t, at) {
   return (journals.get(t) || []).filter((e) => e.at <= at).slice(-1200)

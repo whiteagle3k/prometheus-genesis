@@ -1,6 +1,14 @@
 // The page renderer only translates authored UI text. Personal data is
 // explicitly excluded, and option values and exported records stay canonical.
 const vocabulary = `Language|Язык|语言|언어
+Event archive|Архив событий|事件档案|사건 기록
+All events|Все события|全部事件|전체 사건
+Migration|Переселения|迁徙|이주
+Watch event|Посмотреть событие|观看事件|사건 보기
+Earlier events|Ранее|更早的事件|이전 사건
+Most recent|К последним событиям|最近事件|최신 사건
+No matching events|Подходящих событий нет|没有匹配的事件|일치하는 사건 없음
+Indexing new events…|Индексируем новые события…|正在索引新事件…|새 사건 색인 중…
 EvoSim home|Главная EvoSim|EvoSim 主页|EvoSim 홈
 Research ↗|Исследования ↗|研究 ↗|연구 ↗
 Play EvoSim ↗|Играть ↗|开始游戏 ↗|게임 시작 ↗

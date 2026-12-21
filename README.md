@@ -7,6 +7,7 @@ Open [Annual.html](Annual.html) in a fresh session. Pause, return to the island 
 - The number beside each camp's population is the net change over the last calendar month. The top strip opens population, camps, wildlife, stores and food deficit. Deficit measures the energy needed to satisfy current hunger across all living people, even when the camp has food in storage.
 - Select a recent event or **Watch event** to replay the previous two simulated hours at 1×. The replay pauses at the event. Use its caption to return to the investigation, or **Latest** (End) to return to the latest simulated hour.
 - Use **[** and **]** to jump by one month. **Time** also offers three-month and one-year jumps. Beyond recorded time the simulation runs every step at full speed until it reaches the target. Pause interrupts the run.
+- At 100× or faster and during calendar fast-forward, the display holds steady daylight and still water. Weather, darkness and all biological effects continue in the model.
 - Drag with the left mouse button to pan and detach the camera. Right-drag or Shift-drag to rotate and tilt. Automatic turning only operates at close range at 1× or slower.
 
 Demographic events are reconstructed from people and movements. Saves keep up to 1,200 additional recent reports when storage permits. Older saves can lack reports and measurements of camp stores from the day before a death.

@@ -259,7 +259,7 @@ export function historyPanel(date, hour) {
     body,
     event: (i) => rows[i],
     world: () => world,
-    find(at, id, type) {
+    find(at, id, type, text) {
       const match = rows.filter(
         (e) =>
           e.at === at &&
@@ -267,6 +267,7 @@ export function historyPanel(date, hour) {
           (state.scope !== 'camp' || e.camps.includes(state.id)),
       )
       return (
+        match.find((e) => text && e.type === type && e.text === text) ??
         match.find((e) => e.type === type && (id === '' || e.id === +id)) ??
         match.find((e) => e.type === type) ??
         match[0]

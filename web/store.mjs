@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
+import { outbox } from './journal.mjs'
 import { Worker } from 'node:worker_threads'
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -53,6 +54,8 @@ export function database(dir) {
 const beforePacks = 'b2340f9c71d9a0e6'
 const beforeSpecialization = 'b350ca331c070c6b'
 function upgradeCompatibleWorlds(db) {
+  // The new engine observes the same ticks. It does not change model rules.
+  db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census and new food web both require opt-in rules.
   db.prepare(`UPDATE games SET release=? WHERE release IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) AND state IN ('running','paused')`).run(
     release,
@@ -86,7 +89,7 @@ function upgradeCompatibleWorlds(db) {
 
 // One SQLite writer. Each worker turn advances one season in all lanes.
 // Pause, deletion and shutdown can only discard uncommitted calculations.
-export function scheduler(db, onCommit = () => {}) {
+export function scheduler(db, onCommit = () => {}, storage) {
   upgradeCompatibleWorlds(db)
   db.prepare(
     "UPDATE games SET state='archived' WHERE release<>? AND state IN ('running','paused')",
@@ -101,12 +104,13 @@ export function scheduler(db, onCommit = () => {}) {
     busy,
     deadline,
     stopped = false
+  const queue = storage && outbox(db, storage, wake)
   function fail(job) {
     db.prepare("UPDATE games SET state='failed' WHERE id=? AND state='running'").run(job.id)
     console.error('Worker failed processing a season', job.id)
   }
   function wake() {
-    if (stopped || busy) return
+    if (stopped || busy || queue?.full()) return
     const job = next.get()
     if (!job) return
     busy = job
@@ -131,25 +135,36 @@ export function scheduler(db, onCommit = () => {}) {
           const series = JSON.parse(current.series)
           if (!series.length) series.push(result.before)
           series.push(result.after)
-          if (
-            save.run(JSON.stringify(series), result.blob, Date.now(), current.id, current.elapsed)
-              .changes
-          )
+          db.exec('BEGIN IMMEDIATE')
+          let saved
+          try {
+            saved = save.run(JSON.stringify(series), result.blob, Date.now(), current.id, current.elapsed).changes
+            if (saved) queue?.add(current.id, current.elapsed + 1, result)
+            db.exec('COMMIT')
+          } catch (error) {
+            db.exec('ROLLBACK')
+            throw error
+          }
+          if (saved) {
+            queue?.kick()
             onCommit(current.id)
+          }
         }
         setImmediate(wake)
       })
     }
     deadline = setTimeout(() => worker.terminate(), 120000)
-    worker.postMessage({ config: JSON.parse(job.config), blob: job.checkpoint })
+    worker.postMessage({ config: JSON.parse(job.config), blob: job.checkpoint, journal: !!queue })
   }
   wake()
   return {
     wake,
+    flush: () => queue?.kick(),
     async close() {
       stopped = true
       clearTimeout(deadline)
       await worker?.terminate()
+      await queue?.close()
     },
   }
 }

@@ -84,7 +84,7 @@ function validate(data) {
   }
 }
 
-export function api(db, wake, production) {
+export function api(db, wake, production, storage, flush) {
   const limits = new Map()
   const name = production ? '__Host-evosim' : 'evosim'
   let active = 0
@@ -99,7 +99,7 @@ export function api(db, wake, production) {
       limits.set(key, { until: now + ms, n: 1 })
     } else check(++info.n <= count, 429, 'Too many attempts. Please wait a few minutes.')
   }
-  return async function handle({ method, path, body = {}, ip, cookie = '', setCookie }) {
+  return async function handle({ method, path, query = new URLSearchParams(), viewer = false, body = {}, ip, cookie = '', setCookie }) {
     const post = method === 'POST'
     check(post || method === 'GET', 405, 'Method not allowed.')
     check(body && typeof body === 'object' && !Array.isArray(body))
@@ -125,7 +125,7 @@ export function api(db, wake, production) {
       )
     }
     limit('all:' + ip, 300, 60000)
-    if (path === '/api/me' && !post) return { user: user?.handle || null, release }
+    if (path === '/api/me' && !post) return { user: user?.handle || null, release, journal: !!storage }
     if (post && path === '/api/logout') {
       db.prepare('DELETE FROM sessions WHERE token=?').run(session)
       set('')
@@ -190,6 +190,7 @@ export function api(db, wake, production) {
           )
           if (removing) {
             db.prepare('DELETE FROM users WHERE id=?').run(id)
+            flush?.()
             set('')
             return {}
           }
@@ -241,7 +242,7 @@ export function api(db, wake, production) {
       wake()
       return { id }
     }
-    const match = /^\/api\/worlds\/([a-f0-9-]{36})(?:\/(pause|resume|delete|snapshot|rival))?$/.exec(
+    const match = /^\/api\/worlds\/([a-f0-9-]{36})(?:\/(pause|resume|delete|snapshot|rival|events))?$/.exec(
       path,
     )
     check(match, 404, 'World not found.')
@@ -249,6 +250,32 @@ export function api(db, wake, production) {
     const game = db.prepare('SELECT ' + columns + ' FROM games WHERE owner=? AND id=?').get(user.id, id)
     check(game, 404, 'World not found.')
     if (!action && !post) return parse(game)
+    const published = () => db.prepare('SELECT season FROM event_cursor WHERE game=?').get(id)?.season ?? 0
+    const stillOwned = () => check(db.prepare('SELECT 1 FROM games WHERE owner=? AND id=?').get(user.id,id),404,'World not found.')
+    if (action === 'events' && !post) {
+      check(storage,404,'History unavailable.')
+      limit('events:'+user.id,120,60000)
+      const lane=query.get('lane') ?? '0'
+      check(lane==='0' || (lane==='1' && JSON.parse(game.config).mode!=='solo'))
+      const options={}
+      for(const field of ['person','camp','until']){
+        if(!query.has(field)) continue
+        check(/^\d{1,9}$/.test(query.get(field)))
+        options[field]=Number(query.get(field))
+      }
+      if(query.has('kind')){
+        options.kind=query.get('kind')
+        check(/^[A-Za-z0-9_-]{1,48}$/.test(options.kind))
+      }
+      if(query.has('before')){
+        options.before=query.get('before')
+        check(/^\d{1,9}\.\d{1,18}$/.test(options.before))
+      }
+      const season=published()
+      const page=await (await storage).list(id,Number(lane),season,options)
+      stillOwned()
+      return {...page, pending:season<game.elapsed}
+    }
     if (['snapshot', 'rival'].includes(action) && !post) {
       limit('download:' + ip, 30, 60000)
       check(
@@ -256,7 +283,21 @@ export function api(db, wake, production) {
         409,
         'Snapshot unavailable.',
       )
+      let scene
+      if (viewer && query.has('event')) {
+        const event=query.get('event')
+        check(storage && game.release===release && /^\d{1,18}$/.test(event))
+        scene=await (await storage).scene(id,Number(action==='rival'),published(),event)
+        stillOwned()
+        check(scene,404,'Event not found.')
+      } else if (viewer && storage && published()) {
+        // The latest copy still opens from SQLite during a journal outage.
+        const reports=await (await storage).recent(id,Number(action==='rival'),published()).catch(()=>[])
+        stillOwned()
+        scene={reports}
+      }
       return {
+        scene,
         compressed: db.prepare('SELECT checkpoint FROM games WHERE owner=? AND id=?').get(user.id, id)
           .checkpoint,
         lane: Number(action === 'rival'),
@@ -265,6 +306,7 @@ export function api(db, wake, production) {
     check(post, 405, 'Method not allowed.')
     if (action === 'delete') {
       db.prepare('DELETE FROM games WHERE id=? AND owner=?').run(id, user.id)
+      flush?.()
       return {}
     }
     const state = action === 'resume' ? 'running' : 'paused'

@@ -151,7 +151,7 @@ export function timeZoom(el, api) {
       const short = (t) =>
         span === DAY
           ? api.hour(t)
-          : end - start < YEAR || span === YEAR
+          : end - start < YEAR || span <= YEAR
             ? tr('Day {0}', (Math.floor(t / DAY) % (YEAR / DAY)) + 1)
             : tr('Year {0}', Math.floor(t / YEAR) + 1)
       q('#fromDate').textContent = short(left)

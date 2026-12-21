@@ -1110,3 +1110,14 @@ nav, footer {
   .guide-head p { font-size: 16px }
   .expedition-actions .small { padding: 10px 14px }
 }
+
+.eventArchive { max-width: 990px; margin: auto; padding-bottom: 48px }
+.eventArchive article { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:20px 0; border-top:1px solid #87bcb436; max-width:none; margin:0 }
+.eventArchive h3 { margin:6px 0 12px; font-size:18px }
+.eventArchive article > a { flex-shrink:0 }
+.eventArchive .actions { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px }
+.eventArchive article .actions { margin:0 }
+.eventArchive article .actions a { font-size:13px; padding:6px 12px; min-height:32px }
+@media (max-width:560px) {
+  .eventArchive article { align-items:flex-start; flex-direction:column; gap:12px }
+}

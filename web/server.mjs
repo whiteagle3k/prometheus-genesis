@@ -4,12 +4,14 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { api, RequestError } from './api.mjs'
 import { database, scheduler, release } from './store.mjs'
+import { connectJournal } from './journal.mjs'
 import { snapshot } from './engine.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const whitelist = new Map([
   ['site.css', 'text/css'],
   ['app.js', 'text/javascript'],
+  ...['recordText', 'messages', 'i18n'].map(name=>['src/'+name+'.js','text/javascript']),
   ['guide.js', 'text/javascript'],
   ['guide-art.js', 'text/javascript'],
   ['language.js', 'text/javascript'],
@@ -95,7 +97,7 @@ const whitelist = new Map([
   ['docs/paired.json', 'application/json'],
   ['docs/island-controls.csv', 'text/csv'],
 ])
-const read = (name) => readFileSync(join(root, name.startsWith('docs/') ? '..' : '.', name))
+const read = (name) => readFileSync(join(root, /^(docs|src)\//.test(name) ? '..' : '.', name))
 const basePolicy =
   "default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'; object-src 'none'"
 const sandboxPolicy =
@@ -154,10 +156,11 @@ function viewer(copy, language, guestFate = false, guestIdeas = false, guestCalo
   )
 }
 
-export function application({ dir, production = false } = {}) {
+export function application({ dir, production = false, journal = false } = {}) {
   const db = database(dir)
-  const { wake, close } = scheduler(db)
-  const handle = api(db, wake, production)
+  const storage = journal ? connectJournal() : null
+  const { wake, close, flush } = scheduler(db, undefined, storage)
+  const handle = api(db, wake, production, storage, flush)
   const request = async (req, res) => {
     const send = (status, content, type = 'application/json') => {
       res.statusCode = status
@@ -181,6 +184,7 @@ export function application({ dir, production = false } = {}) {
       )
         throw new RequestError(400, 'Invalid host.')
       const path = req.url.split('?')[0]
+      const params = new URLSearchParams(req.url.slice(path.length))
       if (!['GET', 'HEAD', 'POST'].includes(method))
         throw new RequestError(405, 'Method not supported.')
       const post = method === 'POST'
@@ -192,6 +196,7 @@ export function application({ dir, production = false } = {}) {
         const result = await handle({
           method,
           path,
+          query:params,
           body: post ? await payload(req) : undefined,
           ip,
           cookie: headers.cookie,
@@ -256,13 +261,22 @@ export function application({ dir, production = false } = {}) {
         if (show) {
           const result = await handle({
             method: 'GET',
+            query:params,
+            viewer:true,
             path: '/api/worlds/' + show[1] + '/' + show[2],
             ip,
             cookie: headers.cookie,
           })
           copy = snapshot(result.compressed, result.lane)
+          if (result.scene) {
+            const { event, reports, prior } = result.scene
+            if (prior) {
+              const { replay, ...point } = snapshot(prior, result.lane)
+              copy.replayPoint = point
+            }
+            copy.playback = { event, reports:reports.filter(e=>!['seasonal','arrival'].includes(e.type)) }
+          }
         }
-        const params = new URLSearchParams(req.url.slice(req.url.indexOf('?') + 1))
         const guestIdeas = params.get('launch') === 'ideas'
         const guestCalories = params.get('launch') === 'calories'
         const guestField = params.get('launch') === 'fieldwork'
@@ -293,7 +307,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   process.umask(0o077)
   const production = process.env.NODE_ENV === 'production'
   if (production && !process.env.EVOSIM_DATA) throw Error('Set EVOSIM_DATA')
-  const app = application({ dir: process.env.EVOSIM_DATA || join(root, '.data'), production })
+  const app = application({ dir: process.env.EVOSIM_DATA || join(root, '.data'), production, journal: process.env.EVOSIM_EVENTS === '1' })
   const server = createServer({ requestTimeout: 15000, headersTimeout: 10000 }, app.request)
   server.listen(Number(process.env.PORT || 8080), '127.0.0.1', () =>
     console.log('EvoSim ready on loopback', server.address().port, release),
