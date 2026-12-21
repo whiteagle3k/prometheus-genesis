@@ -1,4 +1,4 @@
-import { faceTowards, settleStride } from './motion.js'
+import { settleStride } from './motion.js'
 import { CollisionField, populate, bodyBox, animalSize } from './collisions.js'
 import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
@@ -52,7 +52,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   const { ground, uniforms, forest, huts, height, trees, rocks, layout } = island(scene, sites, earth)
   const field = new CollisionField()
   for (const tree of trees) field.add(tree, tree.h*0.076, tree.h*0.076, tree.h*0.72, true)
-  for (const rock of rocks) field.add(rock, rock.k*1.24, rock.k, rock.k*0.95, true)
+  for (const rock of rocks) field.addRock(rock)
   const fire = hearths(scene, sites.length, uniforms.time)
   const portraitLens = lens(renderer, scene, camera)
   const grass = meadow(scene, height, uniforms.time)
@@ -614,11 +614,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const actors=[]
     const add = p => {
       const pose=requested(p,t)
-      const old = field.prior.get(p)
-      if (old?.angle != null && elapsed > 0 && elapsed <= 1.01)
-        pose[3].facing = faceTowards(old.angle, pose[3].facing, elapsed)
       positions.set(p,pose)
-      actors.push(bodyBox(w,p,pose))
+      const box = bodyBox(w,p,pose)
+      const plan = tracks ? tracks.poses : poses
+      box.goal = p.type === 'animal' ? plan.wild.get(p.uid) || tracks?.get(p) || p : plan.get(p.id) || p
+      actors.push(box)
     }
     for (const p of w.people) if (!p.died) add(p)
     for (const a of w.animals) if (!a.dead) add(a)
@@ -754,7 +754,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   function human(p, w, t, select) {
     const [x, z, v, frame] = position(p, t),
-      y = height(x, z) + 0.035
+      y = height(x, z) + 0.035 + field.rise(field.prior.get(p))
     const years = age(w, p),
       metrics = physique(p, years),
       k = metrics.scale
@@ -889,7 +889,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     )
       return
     footfalls(path, x, z, size, a.uid)
-    const part = model(x, height(x, z), z, path.facing, size)
+    const y = height(x, z) + field.rise(field.prior.get(a))
+    const part = model(x, y, z, path.facing, size)
     const fur = [
       0xb56837, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938, 0xd87028, 0x72787a, 0x65402d,
       0x867b73,
@@ -906,7 +907,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       wildlifeDetail.draw(
         a,
         x,
-        height(x, z),
+        y,
         z,
         size,
         phase,
@@ -1207,7 +1208,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       scale(0.52)
     }
   }
-  function draw(w, t, dt, clock, selected, offset, offsetY, slow = false) {
+  function draw(w, t, dt, clock, selected, offset, offsetY, slow = false, escaping) {
     places(w)
     if (slow && (!tracks || frameWorld !== w || frameHour !== w.time)) {
       tracks = forecast(w, layout)
@@ -1259,7 +1260,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     } else if (follow) {
       ;[tx, tz] = position(follow, t)
       const spot = follow.type === 'animal' ? poses.wild.get(follow.uid) : poses.get(follow.id)
-      const other = spot?.quarry || spot?.threat || spot?.other
+      const other = spot?.quarry || spot?.threat || spot?.other || escaping
       if (other && !other.dead && !other.died) quarry = other
       if (spot?.rush && autoAngle && !manualZoom) {
         // Keep the side-on action legible if another herd crosses the rush.

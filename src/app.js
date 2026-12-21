@@ -65,7 +65,7 @@ import { create, familyStats, DAY, age, actions, season, beasts } from './world.
 import { view } from './view.js'
 import { observer } from './observer.js'
 import { species } from './species.js'
-import { clamp, dist } from './island.js'
+import { clamp, dist, clearPath } from './island.js'
 import { traits, midparent, copies } from './traits.js'
 import { icon, logo, face } from './icons.js'
 const $ = (s) => document.querySelector(s),
@@ -327,7 +327,7 @@ function caption() {
     deer.hidden = !w.animals.some((a) => a.range && !a.dead)
     wolf.hidden = !w.animals.some((a) => a.kind === 7 && !a.dead)
     deer.textContent = tr('Deer migration')
-    wolf.textContent = tr('Wolf chase')
+    wolf.textContent = tr(kind === 7 ? 'Next chase' : 'Wolf chase')
     stocks.dataset.a = w.nutrition ? 'eco:3' : 'eco:1'
     stocks.textContent = w.nutrition ? tr('Food & packs') : tr('Resources')
   }
@@ -560,6 +560,7 @@ const experiments = experimentPanel(
 const slider = $('#seek')
 const transport = (name) => $('#playback [data-a="' + name + '"]')
 let watching = null
+let guideHunt = null
 function changeSpeed(value) {
   watching = null
   if (timeline.pending) seek(w.time)
@@ -630,6 +631,10 @@ function wildState(a) {
 }
 function watchWild(who, searching = false) {
   if (!w.foodWeb || timeline.pending || lab) return false
+  guideHunt = null
+  const nextChase = who === 'wolf' && target === 'animal' && kind === 7
+  const current = nextChase && w.animals.find(a => a.uid === animalId)
+  const exclude = searching ? watching.exclude : current ? chased(w, current)?.uid : null
   let subject
   if (who === 'scout') {
     subject = w.animals.find(a=>!a.dead && a.scoutUntil>w.time)
@@ -646,7 +651,8 @@ function watchWild(who, searching = false) {
     for (const wolf of w.animals) {
       if (wolf.dead || wolf.kind !== 7 || !wolf.adult(w.time)) continue
       const prey = chased(w, wolf)
-      if (prey && dist(wolf, prey) < nearest) {
+      if (!prey || prey.uid === exclude || wolf.mate || wolf.migrating || wolf.flee > w.time) continue
+      if (dist(wolf, prey) < Math.min(17, nearest) && clearPath(wolf, prey)) {
         subject = wolf
         nearest = dist(wolf, prey)
       }
@@ -665,7 +671,7 @@ function watchWild(who, searching = false) {
   if (!searching) {
     openPanel('')
     changeSpeed(1000)
-    watching = { kind: 'wild', who, until: w.time + yearHours(w) }
+    watching = { kind: 'wild', who, exclude, until: w.time + yearHours(w) }
     controls()
     note(tr('Finding the next scene · up to one year'))
   }
@@ -1579,8 +1585,9 @@ const annualLaunch = launch === 'annual' && (localGame || location.pathname === 
 const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname === '/view/demo')
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
-const storageName = seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
-const prefix = seasonLaunch ? 'genesis-seasons-v1-' : annualLaunch ? 'genesis-annual-v1-' : fieldLaunch ? 'genesis-fieldwork-v1-' : calorieLaunch ? 'genesis-calories-v1-' : wildlifeLaunch ? 'genesis-wildlife-v1-' : ideaLaunch ? 'genesis-ideas-v1-' : research ? 'genesis-research-v1-' : launch === 'fate' ? 'genesis-fate-v1-' : 'genesis-en-v7-'
+const chaseLaunch = launch === 'chase' && localGame
+const storageName = chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const prefix = storageName === 'genesis-observer-en-v7' ? 'genesis-en-v7-' : storageName + '-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
 let database,
@@ -2625,7 +2632,7 @@ function tasks() {
   preyTag.hidden = true
   if (target === 'animal' && kind === 7 && w.foodWeb && !mode) {
     const wolf = w.animals.find((a) => a.uid === animalId && !a.dead)
-    const prey = wolf && chased(w, wolf)
+    const prey = wolf && (chased(w, wolf) || guideEscape())
     if (prey) {
       const [x, y, visible] = v.locate(prey, clamp(acc), 1.65 * prey.profile.scale)
       if (visible && y >= 105 && y < innerHeight - 125 && x >= 0 && x <= innerWidth) {
@@ -2792,17 +2799,26 @@ function frame(now) {
         }
       }
       if (guideHunt) {
-        const { wolf, pack, until } = guideHunt
-        if (target !== 'animal' || wolf.uid !== animalId || w.time > until || !w.animals.includes(wolf))
+        const { wolf, pack, until, prey } = guideHunt
+        const result = w.foodWeb?.outcomes?.[pack]
+        if (target !== 'animal' || wolf.uid !== animalId || w.time > until ||
+            !w.animals.includes(wolf) || (guideHunt.end != null && w.time > guideHunt.end)) {
           guideHunt = null
-        else if (w.foodWeb.outcomes?.[pack]?.at === w.time) {
-          guideHunt = null
-          paused = true
-          acc = 0
-          v.before(w)
-          controls()
-          update(true)
-          break
+        } else {
+          // A miss starts the flight. Stay on both actors long enough
+          // to see the escape, then pause with the recorded result.
+          if (result?.at === w.time && guideHunt.end == null) {
+            const escaping = !result.caught && prey?.flee > w.time && !prey.dead
+            guideHunt.end = w.time + (escaping ? 2 : 0)
+          }
+          if (guideHunt.end === w.time) {
+            paused = true
+            acc = 0
+            v.before(w)
+            controls()
+            update(true)
+            break
+          }
         }
       }
       if (stopAtClue() || watchActivity()) break
@@ -2849,6 +2865,7 @@ function frame(now) {
     target === 'person' ? selected : null,
     ...details.offset(),
     speed <= 1 && !reverse,
+    guideEscape(),
   )
   tasks()
   ideas.position(w,v)
@@ -2863,10 +2880,14 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const previous = read(0)
-// Guide bookmarks only run in a fresh guest iframe. The replay still uses
-// the normal model and pauses on the observed outcome, never a scripted kill.
-const guide = !previous && location.pathname === '/view/demo' ? launch : null
-let guideHunt
+// The guest guide and the offline chase use the normal model and pause
+// on the observed outcome. Saved sessions keep their own playback state.
+const guide = !previous && (location.pathname === '/view/demo' || chaseLaunch) ? launch : null
+function guideEscape() {
+  const hunt = guideHunt
+  if (hunt?.end == null || w.time > hunt.end || target !== 'animal' || hunt.wolf.uid !== animalId) return
+  if (hunt.prey?.flee > w.time && !hunt.prey.dead && w.animals.includes(hunt.prey)) return hunt.prey
+}
 if (guide === 'chase' || guide === 'tree') {
   timeline = guide === 'chase'
     ? newWorld(731, 'annual')
@@ -2918,7 +2939,7 @@ else if (guide === 'tree') {
 else if (guide === 'chase') {
   if (watchWild('wolf')) {
     const wolf = w.animals.find(a => a.uid === animalId)
-    guideHunt = { wolf, pack: huntingKey(wolf), until: w.time + 12 }
+    guideHunt = { wolf, prey: chased(w, wolf), pack: huntingKey(wolf), until: w.time + 12 }
   }
 } else if(seasonLaunch){
   if(!previous){watchPerson();changeSpeed(.5)}

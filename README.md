@@ -40,7 +40,7 @@ The earlier calendar study uses **Foragers · 365 days**. In **Food & packs**, i
 
 [Follow the wolf hunt in 3D](Calories.html) · [The last hearth — 5,000 years](docs/calories/index.html) · [Calorie model, controls and data](docs/calories/README.md)
 
-[Follow a deer herd in 3D](Wildlife.html) · [Where did the wolves go?](docs/food-web.html) · [Food web methods](docs/food-web.md)
+[Watch a wolf chase an Alpine ibex](Chase.html) · [Follow a deer herd in 3D](Wildlife.html) · [Where did the wolves go?](docs/food-web.html) · [Food web methods](docs/food-web.md)
 
 [Watch the first signal and invention](Discoveries.html) · [A century of living knowledge](docs/living-knowledge.html) · [Historical counts](docs/communities.html) · [Methods](docs/communities.md)
 

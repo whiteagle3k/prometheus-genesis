@@ -88,8 +88,8 @@ Two hours to escape|Два часа на побег|两小时逃生|탈출까지
 The pack closes in on an Alpine ibex. Who wins this chase?|Стая настигает горного козла. Кто победит в этой погоне?|狼群逼近一只阿尔卑斯北山羊。谁会赢？|늑대 무리가 알프스산양을 뒤쫓습니다. 누가 이길까요?
 The ibex|Горный козёл|北山羊|산양
 The wolves|Волки|狼群|늑대 무리
-The ibex escapes. Try the next chase with the same pack. A failed hunt still costs energy.|Козёл ускользнул. Понаблюдайте за следующей охотой этой стаи. Даже неудачная погоня требует энергии.|北山羊逃脱了。再看看这群狼的下一次追猎。失败的狩猎也会消耗能量。|산양이 달아났어요. 같은 무리의 다음 사냥도 지켜보세요. 실패한 사냥에도 에너지가 듭니다.
-Watch the wolf’s status. The chase pauses at the outcome.|Следите за статусом волка. В конце погони время остановится.|观察狼的状态。追猎结束时模拟会暂停。|늑대의 상태를 보세요. 결과가 나오면 잠시 멈춥니다.
+The ibex escapes. Even a failed hunt costs energy. Choose “Next chase” to follow another hunt.|Козёл ускользнул. Даже неудачная охота требует энергии. Нажмите «Следующая погоня», чтобы увидеть другую охоту.|北山羊逃脱了。即使捕猎失败也会消耗能量。选择“下一次追猎”观看另一场捕猎。|아이벡스가 탈출했어요. 사냥에 실패해도 에너지는 소모됩니다. “다음 추격”을 눌러 다른 사냥을 지켜보세요.
+Watch the gap between the wolf and the ibex until the scene pauses.|Следите за расстоянием между волком и козлом до паузы.|观察狼和北山羊之间的距离，直到画面暂停。|화면이 멈출 때까지 늑대와 아이벡스 사이의 거리를 지켜보세요.
 Did you say “arta”?|Ты сказал «арта»?|你说的是“arta”吗？|방금 “arta”라고 했어?
 Tasha tries a new greeting. How many people know it when Miden recognizes it?|Таша пробует новое приветствие. Сколько человек его уже знают, когда Миден узнаёт этот звук?|Tasha 尝试了新的问候语。等到 Miden 听懂时，已有几个人会说？|Tasha가 새로운 인사말을 써 봅니다. Miden이 알아들을 때는 몇 명이 이 말을 쓸까요?
 Two|Двое|两人|두 명

@@ -144,11 +144,10 @@ export function settleStride(box, old, frame, elapsed, size) {
     const desired = Math.min(walk, distance / elapsed)
     walk = old.walk + (desired - old.walk) * (1 - Math.exp(-32 * elapsed))
     if (walk < 0.001 && !desired) walk = 0
-    if (!wild) {
-      if (box.side && desired && !frame.thrust && !frame.inside)
-        facing = Math.atan2(dx, dz)
-      facing = faceTowards(old.heading, facing, elapsed)
-    }
+    if (desired && (box.side || box.bypass) && !frame.thrust && !frame.inside)
+      facing = Math.atan2(dx, dz)
+    facing = faceTowards(old.heading, facing, elapsed)
+    if (frame.run) frame.run *= Math.min(1, walk * 1.5)
     // Preserve the planted foot across hours and when a detour is longer
     // than the planned route. A correction at a spawn is not a stride.
     cycles = old.cycles + Math.min(distance / ((frame.stride || 1.32) * size), elapsed * (7 + 7 * (frame.run || 0)))

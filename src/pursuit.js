@@ -153,11 +153,14 @@ export function locomotion(from, to, t) {
   const start = rush ? (fleeing ? 0.303 : 0.405) : (fleeing ? 0.29 : 0.46) * (1 - duration)
   const end = rush ? (fleeing ? 0.709 : 0.837) : start + duration
   const u = clamp((t - start) / (end - start))
-  const travel = run * smooth(u) + (1 - run) * t
-  const effort = run * smooth(u * 5) * smooth((1 - u) * 5)
+  // Keep the stride going through successive legs of a chase. A final
+  // strike still has its own wind-up, contact and recovery.
+  const sustained = !rush && from.mode && (from.mode === to.mode || from.other?.type === 'animal') && !to.rush
+  const travel = sustained ? t : run * smooth(u) + (1 - run) * t
+  const effort = sustained ? run : run * smooth(u * 5) * smooth((1 - u) * 5)
   const speed = clamp(distance) * (1 - run + effort)
   const heading = distance > 0.01 ? atan2(to.x - from.x, to.z - from.z) : (from.a ?? 0)
-  const angle = turn(from.a ?? heading, heading, smooth((t - start + 0.12) / 0.19))
+  const angle = sustained ? heading : turn(from.a ?? heading, heading, smooth((t - start + 0.12) / 0.19))
   return {
     x: from.x + (to.x - from.x) * travel,
     z: from.z + (to.z - from.z) * travel,

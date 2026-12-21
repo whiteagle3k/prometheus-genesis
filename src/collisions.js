@@ -1,5 +1,6 @@
 // The population model advances an hour at a time. Resolve the smaller,
 // continuous footprints in scene units, once per frame for every observer.
+import { detour } from './navigation.js'
 import { passable } from './island.js'
 import { shelterCount, storeSite } from './staging.js'
 import { physique } from './appearance.js'
@@ -68,8 +69,11 @@ export function crosses(a, x, z, b) {
 
 const overlaps = (a, b) =>
   abs(a.x - b.x) < a.rx + b.rx - 1e-7 && abs(a.z - b.z) < a.rz + b.rz - 1e-7
-const ignore = (a, b) => b.removed || a.owner === b.owner || (a.door && a.door === b.owner)
-const turns = [0.36, 0.74, 1.08, 1.57, 1.96].map((r) => [sin(r), cos(r)])
+const ignore = (a, b) =>
+  b.removed ||
+  a.owner === b.owner ||
+  (a.door && a.door === b.owner) ||
+  (b.step && a.stepHeight >= b.h)
 
 // All previous positions are reserved first. A mover can follow another
 // into a vacated space only if the two swept boxes stay disjoint.
@@ -86,8 +90,36 @@ export class CollisionField {
     const grid = permanent ? this.terrain : this.objects
     grid.add({ owner, x: owner.x, z: owner.z, rx, rz, h })
   }
-  scan(a, pad) {
+  addRock(rock) {
+    // The stone mesh is an icosahedron sunk 0.07 into the ground.
+    // Only the central solid part needs to block an upright body.
+    const k = rock.k
+    this.terrain.add({
+      owner: rock,
+      x: rock.x,
+      z: rock.z,
+      rx: k * 1.02,
+      rz: k * 0.82,
+      h: max(0, k * 0.95 * 0.851 - 0.07),
+      step: true,
+    })
+  }
+  rise(a) {
+    if (!a?.stepHeight) return 0
     const near = this.nearby
+    near.length = 0
+    this.terrain.collect(near, a.x, a.z, a.rx, a.rz)
+    let up = 0
+    for (const b of near) {
+      if (!b.step || b.h > a.stepHeight) continue
+      const x = (a.x - b.x) / (b.rx + a.rx),
+        z = (a.z - b.z) / (b.rz + a.rz)
+      const t = max(0, 1 - x * x - z * z)
+      up = max(up, b.h * t * t * (3 - 2 * t))
+    }
+    return up
+  }
+  scan(a, pad, near = this.nearby) {
     near.length = 0
     for (const grid of [this.terrain, this.objects, this.moving])
       grid.collect(near, a.x, a.z, a.rx + pad, a.rz + pad)
@@ -107,7 +139,7 @@ export class CollisionField {
     // If an obstacle appeared under a standing actor (e.g. a new
     // carcass), try the nearest contact edge before the spawn search.
     if (a.budget != null) {
-      const obstacle = this.scan(a, 0).find(b => !ignore(a, b) && overlaps(a, b))
+      const obstacle = this.scan(a, 0).find((b) => !ignore(a, b) && overlaps(a, b))
       if (obstacle) {
         const dx = a.rx + obstacle.rx - abs(x - obstacle.x)
         const dz = a.rz + obstacle.rz - abs(z - obstacle.z)
@@ -130,15 +162,34 @@ export class CollisionField {
     a.z = z
     a.blocked = true
   }
+  route(a, goal) {
+    const obstacles = []
+    const seen = new Set()
+    for (const b of this.scan(a, 5.5, [])) {
+      if (ignore(a, b) || seen.has(b)) continue
+      seen.add(b)
+      const rx = a.rx + b.rx - 1e-7,
+        rz = a.rz + b.rz - 1e-7
+      obstacles.push({
+        mobile: b.tx != null,
+        left: b.x - rx,
+        right: b.x + rx,
+        bottom: b.z - rz,
+        top: b.z + rz,
+      })
+    }
+    return detour(a, goal, obstacles, this.walkable)
+  }
   advance(a, budget) {
-    const dx = a.tx - a.x,
-      dz = a.tz - a.z,
+    const target = a.bypass && a.goal ? a.goal : { x: a.tx, z: a.tz }
+    const dx = target.x - a.x,
+      dz = target.z - a.z,
       d = hypot(dx, dz)
     if (d < 1e-10 || budget <= 0) return
     const step = min(d, budget),
       u = (dx / d) * step,
       v = (dz / d) * step
-    const near = this.scan(a, step)
+    const near = this.scan(a, budget)
     const attempt = (sx, sz) => {
       const x = a.x + sx,
         z = a.z + sz
@@ -150,21 +201,42 @@ export class CollisionField {
       a.z = z
       return true
     }
+    const follow = () => {
+      const point = a.route?.at(-1)
+      if (!point) return false
+      const x = point.x - a.x,
+        z = point.z - a.z,
+        length = hypot(x, z)
+      if (!length) return false
+      const scale = min(1, budget / length)
+      if (!attempt(x * scale, z * scale)) return false
+      if (length <= budget) a.route = a.route.slice(0, -1)
+      a.bypass = true
+      a.side = 1
+      return true
+    }
+    if (follow()) return
+    a.route = null
     if (attempt(u, v)) {
       if (d <= budget) a.side = 0
       return
     }
-    // Prefer the same shoulder on consecutive frames. Two people facing
-    // one another then pass on opposite sides in world coordinates.
-    const side = a.side || 1
-    const fraction = min(1, 0.65 / step)
-    for (const k of [side, -side])
-      for (const [s, c] of turns) {
-        if (attempt((u * c - v * s * k) * fraction, (v * c + u * s * k) * fraction)) {
-          a.side = k
-          return
-        }
-      }
+    if (!a.retry) {
+      const goal = a.goal || { x: a.tx, z: a.tz }
+      a.route = this.route(a, goal)
+      a.retry = 0.16
+      if (follow()) return
+    }
+    // Slide tangentially while waiting for a moving neighbour. Do not
+    // reverse or orbit a blocked target with the walk cycle still playing.
+    a.side = 1
+    if (abs(u) > abs(v)) {
+      if (abs(u) > 1e-9 && attempt(u, 0)) return
+      if (abs(v) > 1e-9 && attempt(0, v)) return
+    } else {
+      if (abs(v) > 1e-9 && attempt(0, v)) return
+      if (abs(u) > 1e-9 && attempt(u, 0)) return
+    }
     for (const k of [0.5, 0.2, 0.05]) if (attempt(u * k, v * k)) break
   }
   solve(actors, elapsed) {
@@ -180,10 +252,18 @@ export class CollisionField {
         a.x = last.x
         a.z = last.z
         a.side = last.side
+        // Once off the straight segment, finish toward its endpoint.
+        // Pulling back to the blocked interpolated point causes oscillation.
+        if (a.goal && a.goal.x === last.goalX && a.goal.z === last.goalZ) {
+          a.retry = max(0, (last.retry || 0) - elapsed)
+          a.route = last.route
+          a.bypass = last.bypass
+        }
         // A delayed walker may still be in the doorway when the plan
         // switches to outdoor work. Keep access only until fully outside.
         if (
-          !a.door && last.door &&
+          !a.door &&
+          last.door &&
           abs(a.x - last.door.x) < hutRadius + a.rx &&
           abs(a.z - last.door.z) < hutRadius + a.rz
         )
@@ -192,7 +272,13 @@ export class CollisionField {
         // Reserve the previous outline first. Even a tiny rotation can
         // expand a long body into a neighbour. Respawning either animal
         // at the next available point makes the whole herd jitter.
-        if (a.angle != null && last.angle != null && a.h === last.h && a.angle !== last.angle) {
+        if (
+          a.angle != null &&
+          last.angle != null &&
+          a.h === last.h &&
+          a.angle !== last.angle &&
+          (a.rx !== last.rx || a.rz !== last.rz)
+        ) {
           a.rotation = { rx: a.rx, rz: a.rz, angle: a.angle }
           a.rx = last.rx
           a.rz = last.rz
@@ -203,9 +289,25 @@ export class CollisionField {
         // The extra allowance helps moving actors catch up after detours.
         // At rest their resolved stance is the anchor. Repeatedly steering
         // back towards an occupied waypoint makes an idle body shake.
-        a.budget = delta > 1e-10
-          ? min(delta + elapsed * 4, elapsed * (a.sprinting ? 40 : 22))
-          : 0
+        // Only use a full sprint to catch up if actually far behind.
+        // On a slow approach a fixed boost at a corner looks like a jump.
+        const correction = a.sprinting
+          ? min(7 * elapsed, delta + elapsed * (1 + 4 * hypot(last.tx - last.x, last.tz - last.z)))
+          : 4 * elapsed
+        a.budget =
+          delta > 1e-10 ? min(delta + correction, elapsed * (a.sprinting ? 40 : 22)) : 0
+      }
+      if (a.goal && a.bypass && a.budget && !a.route?.length) {
+        // After rounding the corner, spread the remaining distance over
+        // the rest of the leg instead of racing ahead and stopping.
+        const remaining = hypot(a.tx - a.goal.x, a.tz - a.goal.z)
+        const targetStep = hypot(a.tx - last.tx, a.tz - last.tz)
+        const distance = hypot(a.x - a.goal.x, a.z - a.goal.z)
+        a.budget = min(a.budget, (targetStep * distance) / (remaining + targetStep))
+      }
+      if (a.goal) {
+        a.goalX = a.goal.x
+        a.goalZ = a.goal.z
       }
       this.place(a)
       next.set(a.owner, a)
@@ -247,30 +349,28 @@ export function animalSize(a, time) {
 export function bodyBox(w, p, [x, z, , frame]) {
   if (p.type === 'animal') {
     const size = animalSize(p, w.time)
-    const length = p.kind === 9 ? 1.24 : 0.94
-    const angle = frame.facing ?? p.angle
-    // Bound a turned elephant's elliptical torso. A diagonal capsule
-    // overstates both extents and can leave no position inside the herd.
-    const radius = 0.37,
-      span = length - radius
+    // A compact upright collider leaves room for the head, tail and
+    // paws to swing. Turning in cover no longer widens a solid rectangle.
+    const radius = size * (p.kind === 9 ? 0.54 : p.kind === 3 || p.kind === 8 ? 0.41 : 0.32)
+    const clearance = p.kind === 4 ? 0.7 : p.kind === 7 ? 0.52 : 0.37
     return {
       owner: p,
       x,
       z,
-      rx: size * (p.kind === 9 ? hypot(radius * cos(angle), length * sin(angle)) : radius + span * abs(sin(angle))),
-      rz: size * (p.kind === 9 ? hypot(radius * sin(angle), length * cos(angle)) : radius + span * abs(cos(angle))),
+      rx: radius,
+      rz: radius,
+      stepHeight: size * clearance,
       sprinting: frame.run > 0,
       strideScale: max(0.47, size),
       h: size * 1.52,
-      angle,
+      angle: frame.facing ?? p.angle,
     }
   }
   const metrics = physique(p, floor((w.time - p.born) / yearHours(w)))
   const scale = metrics.scale
   const rest = frame?.sleep > 0.52
-  // Reserve hand clearance on approach too. Picking up a load must not
-  // suddenly expand the body into a bush or the next gatherer.
-  const radius = rest && frame.door ? 0.21 * scale : scale * (0.28 * metrics.width + 0.07)
+  // Hands and carried items can overhang the footprint.
+  const radius = rest && frame.door ? 0.21 * scale : scale * (0.225 * metrics.width + 0.025)
   const span = rest && !frame.door ? scale * 0.58 : 0
   const angle = frame?.facing ?? p.angle
   return {
@@ -280,6 +380,7 @@ export function bodyBox(w, p, [x, z, , frame]) {
     rx: radius + span * abs(sin(angle)),
     rz: radius + span * abs(cos(angle)),
     sprinting: frame?.run > 0,
+    stepHeight: rest ? 0 : scale * 0.32,
     strideScale: scale,
     h: scale * (rest ? 0.51 : 1.56),
     door: frame?.door,
@@ -292,12 +393,13 @@ export function populate(field, w, layout, covered) {
     if (c.size) {
       field.add(c, 1.11, 1.11, 0.65)
       field.add(storeSite(c), 1.69, 0.62, 1.15)
-      for (const h of layout(c).slice(0, shelterCount(c.size))) field.add(h, hutRadius, hutRadius, 2.38)
+      for (const h of layout(c).slice(0, shelterCount(c.size)))
+        field.add(h, hutRadius, hutRadius, 2.38)
     }
   for (const g of w.groves)
     if (!covered.has(g)) {
       const k = g.mature > w.time ? 0.42 : 1
-      field.add(g, 0.51 * k, 0.51 * k, 0.86 * k)
+      field.add(g, 0.14 * k, 0.14 * k, 0.86 * k)
     }
   for (const b of w.wood)
     if (b.available) {

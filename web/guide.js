@@ -13,8 +13,8 @@ export const expeditions = [
     key: 'wolves', launch: 'chase', title: 'Two hours to escape',
     question: 'The pack closes in on an Alpine ibex. Who wins this chase?',
     options: ['The ibex', 'The wolves'], answer: 0,
-    explanation: 'The ibex escapes. Try the next chase with the same pack. A failed hunt still costs energy.',
-    clue: 'Watch the wolf’s status. The chase pauses at the outcome.',
+    explanation: 'The ibex escapes. Even a failed hunt costs energy. Choose “Next chase” to follow another hunt.',
+    clue: 'Watch the gap between the wolf and the ibex until the scene pauses.',
   },
   {
     key: 'voice', launch: 'ideas', title: 'Did you say “arta”?',

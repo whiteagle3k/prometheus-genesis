@@ -43,6 +43,13 @@ try {
     const detail = viewer.locator(selector).first()
     await detail.waitFor()
     if (text) await viewer.locator(selector).filter({hasText:text}).first().waitFor()
+    if (key === 'wolves') {
+      await viewer.locator('[data-a=pause]').filter({hasText:/Resume/}).first().waitFor()
+      assert.equal(await viewer.locator('#seek').inputValue(), '162')
+      assert.match(await detail.innerText(), /Alpine ibex escaped/)
+      await viewer.locator('#wildActions [data-a="watchWild:wolf"]').filter({hasText:/Next chase/}).click()
+      await detail.filter({hasText:/Pack chasing Red deer/}).waitFor()
+    }
     if (key === 'voice') {
       await detail.locator('[data-a=nextIdea]').click()
       await viewer.locator('#ideaCard[data-stage=shared] [data-a=nextIdea]').click()
