@@ -553,6 +553,9 @@ root.addEventListener('change', (e) => {
       e.target.value = language
       return
     }
+    // Event titles contain personal names and are localized by the simulator.
+    // Rebuild them with the current filters when the language changes.
+    if (root.querySelector('.eventArchive')) return render()
     localize(root)
     root.querySelector('#query')?.oninput()
     if (viewer) {

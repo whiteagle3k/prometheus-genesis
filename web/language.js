@@ -1,6 +1,7 @@
 // The page renderer only translates authored UI text. Personal data is
 // explicitly excluded, and option values and exported records stay canonical.
 const vocabulary = `Language|Язык|语言|언어
+New camps|Новые стоянки|新营地|새 야영지
 Event archive|Архив событий|事件档案|사건 기록
 All events|Все события|全部事件|전체 사건
 Migration|Переселения|迁徙|이주
