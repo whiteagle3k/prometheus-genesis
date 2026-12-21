@@ -139,3 +139,20 @@ test('A newly appearing carcass displaces a bystander only to its nearest edge',
   assert.ok(Math.abs(moved.x - .86) < 1e-8)
   assert.equal(moved.z, 0)
 })
+
+test('Displaced idle people and animals keep their footing when the crowd shifts', () => {
+  for (const elapsed of [1 / 180, 1 / 216000]) {
+    const field = open()
+    const targets = Array.from({length: 12}, (_, id) => ({id, kind: id % 2 ? 7 : undefined}))
+    const placed = field.solve(targets.map(p => box(p, 0, 0)), -1)
+    // The central spot becomes free. A standing actor has no new route.
+    const still = targets.filter(p => Math.hypot(placed.get(p).x, placed.get(p).z) > 0)
+    for (let frame = 0; frame < 60; frame++) {
+      const current = field.solve(still.map(p => box(p, 0, 0)), elapsed)
+      for (const p of still) {
+        assert.equal(current.get(p).x, placed.get(p).x)
+        assert.equal(current.get(p).z, placed.get(p).z)
+      }
+    }
+  }
+})

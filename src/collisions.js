@@ -154,15 +154,6 @@ export class CollisionField {
       if (d <= budget) a.side = 0
       return
     }
-    // Stop at the edge of a stationary work target. Do not keep
-    // orbiting through a crowd when the requested pose has not moved.
-    if (
-      !a.travelling &&
-      near.some(
-        (b) => !ignore(a, b) && abs(a.tx - b.x) < a.rx + b.rx && abs(a.tz - b.z) < a.rz + b.rz,
-      )
-    )
-      return
     // Prefer the same shoulder on consecutive frames. Two people facing
     // one another then pass on opposite sides in world coordinates.
     const side = a.side || 1
@@ -198,7 +189,6 @@ export class CollisionField {
         )
           a.door = last.door
         const delta = hypot(a.tx - last.tx, a.tz - last.tz)
-        a.travelling = delta > 1e-10
         // Reserve the previous outline first. Even a tiny rotation can
         // expand a long body into a neighbour. Respawning either animal
         // at the next available point makes the whole herd jitter.
@@ -210,7 +200,12 @@ export class CollisionField {
         }
         // An hourly decision may move a waypoint to the other side of a
         // rack. Travel there over several frames, even on an empty path.
-        a.budget = min(delta + elapsed * 4, elapsed * (a.sprinting ? 40 : 22))
+        // The extra allowance helps moving actors catch up after detours.
+        // At rest their resolved stance is the anchor. Repeatedly steering
+        // back towards an occupied waypoint makes an idle body shake.
+        a.budget = delta > 1e-10
+          ? min(delta + elapsed * 4, elapsed * (a.sprinting ? 40 : 22))
+          : 0
       }
       this.place(a)
       next.set(a.owner, a)

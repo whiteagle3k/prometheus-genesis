@@ -13,14 +13,17 @@ export function expression(p, seconds, g) {
   const period = 3.18 + (p.id % 7) * 0.235
   const phase = ((t % period) + period) % period
   const blink = (a) => ease(a / 0.068) * (1 - ease((a - 0.083) / 0.12))
-  const beat = t * (0.39 + 0.19 * fear)
+  const beat = t * 0.39 + 0.19 * fear
   function glance(x) {
     const i = Math.floor(x)
     const target = (k) => sin(k * 13.371 + p.id * 4.12)
     return target(i) + (target(i + 1) - target(i)) * ease((x - i - 0.86) / 0.14)
   }
   const alert = fear * (1 - rest)
-  const breath = sin(t * (1.92 + 1.65 * strain + 0.85 * tired))
+  // Crossfade steady rhythms. Multiplying the entire elapsed clock by
+  // a changing work effort made the head shake faster as a session aged.
+  const effort = clamp(0.66 * strain + 0.34 * tired)
+  const breath = (1 - effort) * sin(t * 1.92) + effort * sin(t * 3.57)
   const smile = friendly * (0.72 + 0.26 * sin(t * 2.2)) * (1 - tired) * (1 - alert)
   const narrow = 0.19 * focus + 0.23 * strain + 0.33 * tired + 0.13 * smile - 0.34 * alert
   const look = (1 - rest) * (1 - 0.78 * focus) * (1 + alert * 0.55)

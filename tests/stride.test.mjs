@@ -30,3 +30,23 @@ test('Alternating detours do not whip a walker around or abruptly stop the gait'
     old = next
   }
 })
+
+test('Standing work and breathing stay smooth even after hours of playback', async () => {
+  const { expression } = await import('../src/expression.js')
+  const { pose } = await import('../src/motion.js')
+  for (const action of ['fish', 'forage', 'wood', 'butcher', 'care']) {
+    const p = {id: 54, action, work: {at: 8, action}}
+    for (const start of [0, 90, 14400]) {
+      let last
+      for (let i = 0; i < 180; i++) {
+        const t = start + i / 60
+        const current = expression(p, t, pose(p, 8, t, 0, false))
+        if (last) {
+          assert.ok(Math.abs(current.nod - last.nod) < .008)
+          assert.ok(Math.abs(current.breath - last.breath) < .32)
+        }
+        last = current
+      }
+    }
+  }
+})
