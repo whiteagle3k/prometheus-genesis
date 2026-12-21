@@ -4,7 +4,7 @@
 
 In the default run, the two camps first met in **year 44, day 20, at 21:00**. Members of both groups had already learned to hunt together within their own groups. The first contact came from a local encounter. The simulation has no scheduled meeting.
 
-[Download the annual observations](seed-731.csv) · [Return to the field guide](../README.md)
+[Download the annual observations](seed-731.csv) · [Return to the field guide](field-guide.md)
 
 ![A camp and the competing signals used by its members](culture.jpg)
 

@@ -1,6 +1,6 @@
 # Wildlife, scarcity and encounters
 
-[Open Genesis](../Genesis.html) · [Field guide](../README.md) · [Wildlife controls and breeding census](ecology-controls.md)
+[Open Genesis](../Genesis.html) · [Field guide](field-guide.md) · [Wildlife controls and breeding census](ecology-controls.md)
 
 [Wolf packs and human food supplies](wolves.md) · [Compare nine paired islands](competition.html)
 

@@ -1,6 +1,6 @@
 # Earth and random starts
 
-[Open Genesis](../Genesis.html) · [Wizard guide](../README.md) · [Lower Danube in 3D](danube.jpg)
+[Open Genesis](../Genesis.html) · [Wizard guide](field-guide.md#set-up-a-world) · [Lower Danube in 3D](danube.jpg)
 
 ![Earth mode, centered on the lower Danube](earth.jpg)
 

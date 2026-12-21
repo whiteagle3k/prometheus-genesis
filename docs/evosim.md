@@ -1,6 +1,6 @@
 # What the two EvoSim projects suggest for Genesis
 
-[Island setup](../README.md) · [Paired weather results](paired.json) · [Wildlife and mutation controls](island-controls.csv)
+[Island setup](field-guide.md#set-up-a-world) · [Paired weather results](paired.json) · [Wildlife and mutation controls](island-controls.csv)
 
 This comparison uses public source code and project descriptions. The third-party builds were not executed. Genesis uses its own implementation, visuals and data.
 

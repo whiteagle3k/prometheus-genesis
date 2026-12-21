@@ -36,4 +36,4 @@ node experiments/affinity.mjs temperate 6648
 node experiments/affinity.mjs subarctic 6648
 ```
 
-The runner uses Wildlands, Three Rivers, balanced supplies and six camps of twelve. It checks mineral depletion, parent-to-child transmission, the absence of learned methods in newborns and the absence of successful repeats below the threshold. The JSON includes each lesson, the top users and population snapshots. See the [fictional rules](../README.md#inherited-sensitivity) for the assumptions.
+The runner uses Wildlands, Three Rivers, balanced supplies and six camps of twelve. It checks mineral depletion, parent-to-child transmission, the absence of learned methods in newborns and the absence of successful repeats below the threshold. The JSON includes each lesson, the top users and population snapshots. See the [fictional rules](field-guide.md#inherited-sensitivity) for the assumptions.
