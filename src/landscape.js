@@ -16,7 +16,7 @@ export function pigment() {
 
 // Each sample shares a normal with the adjacent cells. Keep the actual
 // triangles unchanged for pointer picking, feet and the water line.
-export function landscape(ground, trees, sites, height, grain) {
+export function landscape(ground, trees, sites, height, grain, huts, rocks) {
   const { geometry, material } = ground
   const p = geometry.attributes.position
   const normal = geometry.attributes.normal
@@ -32,7 +32,11 @@ export function landscape(ground, trees, sites, height, grain) {
         shade[index(x, z)] += amount * Math.max(0, 1 - d) ** 2
       }
   }
-  for (const t of trees) occlude(t.x, t.z, 0.8 + t.h * 0.8, 0.58)
+  for (const t of trees) {
+    occlude(t.x, t.z, 0.8 + t.h * 0.69, 0.48)
+    occlude(t.x + t.h * 0.41, t.z + t.h * 0.34, t.h * 0.61, 0.44)
+  }
+  for (const rock of rocks) occlude(rock.x, rock.z, 0.48 + rock.k * 1.53, rock.k * 0.72)
   const up = new T.Vector3()
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -47,49 +51,83 @@ export function landscape(ground, trees, sites, height, grain) {
       normal.setXYZ(i, up.x, up.y, up.z)
     }
     const cavity = clamp((l + r + b + f) * 0.25 - h, 0, 0.8)
-    let d = 100
-    for (const c of sites) d = Math.min(d, (x - c.x) ** 2 + (z - c.z) ** 2)
-    field.setXYZ(i, normal.getY(i), Math.sqrt(d), Math.exp(-shade[index(x, z)] - 0.88 * cavity))
+    // Pack the closest clearing and its distance (0..10) into one channel.
+    // Decode at vertices so boundaries between sites interpolate normally.
+    let d = 100,
+      site = 0
+    for (let j = 0; j < sites.length; j++) {
+      const c = sites[j]
+      const r2 = (x - c.x) ** 2 + (z - c.z) ** 2
+      if (r2 < d) {
+        d = r2
+        site = j + 1
+      }
+    }
+    field.setXYZ(
+      i,
+      normal.getY(i),
+      16 * site + Math.sqrt(d),
+      Math.exp(-shade[index(x, z)] - 0.88 * cavity),
+    )
+  }
+  // Empty clearings have no fire scar or paths. The view switches huts when
+  // a group relocates or the player scrubs back to an earlier settlement.
+  const occupied = new Float32Array(sites.length + 1)
+  ground.onBeforeRender = () => {
+    for (let i = 0; i < huts.length; i++) occupied[i + 1] = huts[i].visible ? 1 : 0
   }
   material.flatShading = false
   material.vertexColors = false
+  material.customProgramCacheKey = () => 'landscape:' + occupied.length
   material.onBeforeCompile = (s) => {
     s.uniforms.grain = { value: grain }
+    s.uniforms.occupied = { value: occupied }
     s.vertexShader =
+      'uniform float occupied[' + occupied.length + '];\n' +
       'attribute vec3 color; varying vec3 land,biome;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nland=position;biome=color;',
+        `#include <begin_vertex>
+        land=position;
+        biome=color;
+        biome.y=mix(10.,mod(color.y,16.),occupied[int(color.y/16.)]);`,
       )
     s.fragmentShader =
       'varying vec3 land,biome;uniform sampler2D grain;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
-      vec2 uv=land.xz+land.y*vec2(.34,.61);
-      float broad=texture2D(grain,uv*.00057).r;
-      float patchy=texture2D(grain,uv*.0027).r;
-      float moss=texture2D(grain,uv*.013).r;
-      float fleck=texture2D(grain,uv*.061).r;
+      // Horizontal pigment follows the plain. Give steep faces a second,
+      // upright projection so patterns do not stretch into vertical stripes.
+      vec2 uv=land.xz;
+      vec2 ledge=vec2(land.x+.58*land.z,land.y-.18*land.z);
+      float broad=texture2D(grain,uv*.00049).r;
+      float patchy=texture2D(grain,uv*.0023).r;
+      float moss=texture2D(grain,uv*.012).r;
+      float fleck=texture2D(grain,uv*.056).r;
       float grit=texture2D(grain,uv*.26).r;
-      float n=.38*patchy+.36*moss+.17*fleck+.09*grit-.5;
+      float seam=texture2D(grain,ledge*vec2(.0023,.0051)).r;
+      float chip=texture2D(grain,ledge*.022).r;
+      float n=.46*patchy+.32*moss+.16*fleck+.06*grit-.5;
       float bank=land.y+.68*n+.08*(fleck-.5);
-      float stone=smoothstep(.04,.31,1.-biome.x-.22*n+.02*max(land.y-4.,0.));
-      float snow=smoothstep(8.7,12.,land.y+10.*n+land.x*.048+2.*(broad-.5))*smoothstep(.29,.83,biome.x+n*.88);
-      float gold=smoothstep(.19,.89,.64*broad+.36*patchy+.46*n);
-      vec3 grass=mix(vec3(.046,.16,.096),vec3(.39,.46,.104),gold);
-      grass=mix(grass,vec3(.52,.38,.123),.53*smoothstep(.56,.85,moss+.14*n));
-      vec3 sand=mix(vec3(.153,.136,.083),vec3(.69,.51,.31),smoothstep(.0,.48,bank));
-      vec3 albedo=mix(sand,grass,smoothstep(.46,1.1,bank));
-      float stratum=sin(land.y*8.+uv.x*.67+12.*n)*.065;
-      vec3 rock=mix(vec3(.077,.086,.102),vec3(.39,.32,.256),clamp(.45+1.55*n+stratum,0.,1.));
+      float crag=.33*seam+.19*chip+.31*patchy+.17*moss-.5;
+      float stone=smoothstep(.04,.31,1.-biome.x-.22*crag+.028*max(land.y-4.,0.));
+      float snow=smoothstep(8.7,12.,land.y+7.*crag+land.x*.048+2.*(broad-.5))*smoothstep(.32,.77,biome.x+crag*.65);
+      float gold=smoothstep(.18,.83,.76*broad+.24*patchy+.41*n);
+      vec3 grass=mix(vec3(.042,.178,.098),vec3(.39,.49,.108),gold);
+      grass=mix(grass,vec3(.56,.412,.12),.52*smoothstep(.5,.82,.59*patchy+.41*moss+.28*n));
+      vec3 sand=mix(vec3(.25,.201,.128),vec3(.72,.544,.312),smoothstep(-.072,.36,bank));
+      vec3 albedo=mix(sand,grass,smoothstep(.43,1.12,bank));
+      float stratum=sin(ledge.y*3.+uv.x*.31+4.*crag)*.087;
+      vec3 rock=mix(vec3(.058,.079,.102),vec3(.45,.36,.269),clamp(.45+1.54*crag+stratum,0.,1.));
       albedo=mix(albedo,rock,stone);
-      albedo=mix(albedo,vec3(.83,.88,.92),snow);
+      albedo=mix(albedo,vec3(.81,.87,.94),snow);
       float path=biome.y+2.6*n+.38*fleck;
       vec3 soil=mix(vec3(.171,.078,.034),vec3(.49,.298,.137),clamp(.45+n*1.6+.47*(grit-.5),0.,1.));
       soil*=.33+.67*smoothstep(.65,1.88,path);
       albedo=mix(albedo,soil,(1.-smoothstep(3.92,6.68,path))*smoothstep(.18,.68,bank));
-      diffuseColor.rgb*=albedo*(.75+.46*moss+.36*(fleck-.5)+.37*(grit-.5))*biome.z;
+      float detail=mix(.37*(moss-.5)+.28*(fleck-.5),.30*(chip-.5),stone)+.25*(grit-.5);
+      diffuseColor.rgb*=albedo*(1.+detail*(1.-.6*snow))*biome.z;
     `,
       )
   }
@@ -104,40 +142,51 @@ export function sea(uniforms, span) {
     float noise(vec2 q){return texture2D(grain,q/256.).r;}
     void main(){
       vec2 uv=p/${span}.+.5;
-      float d=texture2D(coast,uv).r;
-      float t=time*.52;
+      vec3 look=cameraPosition-vec3(p.x,0.,p.y);
+      vec3 eye=normalize(look);
+      float fresnel=pow(1.-clamp(eye.y,.0,1.),3.);
+      // A low-frequency average of depth distinguishes narrow streams
+      // and the lee of headlands from beaches exposed to the swell.
+      float depth=1.-texture2D(coast,uv).r;
+      float shelter=smoothstep(.70,.936,textureLod(coast,uv,5.75).r);
+      float t=time*.43;
       float swell=noise(p*.43+vec2(.24,-.38)*t);
       float wave=noise(p*vec2(1.7,4.7)+vec2(.22,-.76)*t+swell);
-      float rip=noise(p*vec2(3.1,12.)+wave*1.8+t*1.47);
-      vec3 eye=normalize(cameraPosition-vec3(p.x,0.,p.y));
-      float fresnel=pow(1.-clamp(eye.y,.0,1.),3.);
-      float deep=noise(p*.052)+.5*noise(p*.118);
-      float depth=d+.049*(swell-.5)+.073*(deep-.75);
-      float close=1.-smoothstep(20.,96.,length(cameraPosition-vec3(p.x,0.,p.y)));
-      vec3 col=mix(vec3(.014,.093,.162),vec3(.016,.256,.328),.18+.36*deep);
-      col=mix(col,vec3(.046,.37,.391),smoothstep(.04,.66,depth));
-      col=mix(col,vec3(.25,.55,.473),smoothstep(.60,.94,depth));
-      col=mix(col,vec3(.53,.65,.473),smoothstep(.93,1.04,depth));
-      float bands=noise(vec2(p.x*3.,p.y*9.)+wave*1.65+t*.68);
-      vec3 blue=mix(vec3(.014,.159,.193),vec3(.275,.502,.383),smoothstep(.72,1.04,depth));
-      blue+=vec3(.07,.135,.119)*(bands-.38)+vec3(.01,.048,.045)*swell;
-      col=mix(col,blue,close*.91);
-      vec2 drift=vec2(swell-.5,wave-.5);
-      vec3 norm=normalize(vec3(.2*drift.x,1.,.34*drift.y+.29*(rip-.5)));
+      float rip=noise(p*vec2(2.1,13.)+wave*1.12+t*.83);
+      float light=noise(p*.052)+.5*noise(p*.118)-.75;
+      float under=depth+.05*(swell-.5)+.095*light;
+      vec3 deep=vec3(.048,.179,.278)+light*vec3(.024,.068,.087);
+      vec3 shelf=mix(vec3(.036,.409,.47),deep,smoothstep(.37,1.08,under));
+      vec3 sea=mix(vec3(.235,.707,.645),shelf,smoothstep(.037,.53,under));
+      vec3 pool=mix(vec3(.275,.55,.461),vec3(.038,.263,.303),smoothstep(.028,.39,under));
+      vec3 col=mix(sea,pool,shelter);
+      // Gravel bars show through the water, without drawing a breaking
+      // wave across the middle of every ford.
+      float shallow=1.-smoothstep(.008,.113,under);
+      float bed=noise(p*4.6+.24*wave);
+      col=mix(col,vec3(.64,.67,.462)+.21*(bed-.5),shallow*(.47+.22*shelter));
+      vec2 reflected=uv-(eye.xz+.48*vec2(wave-.5,rip-.5))*1.28/${span}.;
+      float bank=smoothstep(.957,1.,texture2D(coast,reflected).r);
+      col*=1.-.18*bank;
+      vec3 norm=normalize(vec3(.145*(swell-.5),1.,.21*(wave-.5)+.17*(rip-.5)));
       float gleam=max(0.,dot(norm,normalize(eye+vec3(-.44,.55,-.71))));
       vec3 sky=mix(vec3(.52,.76,.86),vec3(.91,.83,.68),fresnel);
-      col=mix(col,sky,clamp(fresnel*.87+.28*(rip-.44)+.12*(wave-.48),0.,1.));
-      float shore=depth+.036*wave+.024*rip+.018*sin(p.x*1.5+t*3.);
-      float lip=1.-smoothstep(.003,.023+fwidth(shore)*.4,abs(shore-.983));
-      float wake=1.-smoothstep(.01,.079,abs(shore-.917-.035*sin(t*2.+4.*swell)));
-      col=mix(col,vec3(.83,.94,.87),clamp(lip*.8+wake*smoothstep(.48,.89,wave)*.63,0.,1.)*(1.-close*.84));
-      col+=vec3(.99,.88,.66)*(.29*pow(gleam,165.)+.085*pow(gleam,14.)+.25*smoothstep(.81,.99,rip));
-      col+=close*vec3(.57,.72,.7)*smoothstep(.795,.98,bands+.14*wave);
+      col=mix(col,sky,clamp(fresnel*.87+.13*(rip-.45)+.105*(wave-.48),0.,1.));
+      float shore=depth+.029*(wave-.5)+.017*(rip-.5)+.034*(swell-.5);
+      float aa=.45*fwidth(shore);
+      float lip=1.-smoothstep(.012,.036+aa,abs(shore-.066));
+      float wake=1.-smoothstep(.01,.054+aa,abs(shore-.134-.047*sin(t*1.7+4.*swell)));
+      float foam=lip*(.24+.88*swell)+wake*smoothstep(.43,.88,wave)*.69;
+      col=mix(col,vec3(.84,.966,.896),clamp(foam*(1.-shelter*shelter),0.,1.));
+      float shine=smoothstep(.72,.975,rip+.15*(wave-.5));
+      col+=vec3(1.,.9,.68)*(.115*pow(gleam,166.)+.052*pow(gleam,14.)+.25*shine);
       col=mix(col,vec3(.31,.43,.48),rain*.46);
-      col*=mix(vec3(.16,.27,.39),vec3(1.),day);
+      col*=mix(vec3(.23,.36,.53),vec3(1.),day);
       vec3 horizon=mix(vec3(.146,.22,.33),mix(vec3(.99,.88,.71),vec3(.62,.72,.72),rain),day);
       col=mix(col,horizon,(1.-smoothstep(.0,.11,eye.y)));
-      gl_FragColor=vec4(col,1.);
+      // Match the direct overview and the lens pass (linear render target).
+      gl_FragColor=sRGBTransferEOTF(vec4(col,1.));
+      #include <colorspace_fragment>
     }`,
   })
 }
@@ -169,7 +218,8 @@ export function sky(scene, uniforms) {
         col=mix(col,nearSky,smoothstep(.45,.75,cloud)*.68);
         float shine=max(0.,dot(n,normalize(vec3(-.72,.34,-.53))));
         col+=vec3(1.,.79,.44)*day*(1.-rain)*(.32*pow(shine,32.)+pow(shine,775.));
-        gl_FragColor=vec4(col,1.);
+        gl_FragColor=sRGBTransferEOTF(vec4(col,1.));
+        #include <colorspace_fragment>
       }`,
     }),
   )

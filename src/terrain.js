@@ -11,10 +11,9 @@ export function island(scene, camps, earth) {
     color = (c) => new T.Color(c)
   let pos = [],
     rgb = []
-  function tri(a, b, c, tint) {
+  function tri(a, b, c, tint, second = tint, third = tint) {
     pos.push(...a, ...b, ...c)
-    const { r, g, b: blue } = tint
-    for (let i = 0; i < 3; i++) rgb.push(r, g, blue)
+    rgb.push(tint.r, tint.g, tint.b, second.r, second.g, second.b, third.r, third.g, third.b)
   }
   const bake = (name, shared) => {
     const geometry = new T.BufferGeometry()
@@ -126,6 +125,7 @@ export function island(scene, camps, earth) {
   // Swept tiers with separate drooping tips. The same boughs cast the
   // silhouette into the shadow map at both travel and portrait scale.
   function spruce(x, y, z, h, c, phase) {
+    const bud = new T.Color()
     for (let i = 0; i < 5; i++) {
       const radius = h * (0.348 - 0.05 * i)
       const level = y + h * (0.25 + 0.174 * i)
@@ -143,8 +143,10 @@ export function island(scene, camps, earth) {
       for (let j = 0; j < 18; j++) {
         const a = tip(j),
           b = tip(j + 1)
-        const tint = c.clone().multiplyScalar(0.64 + 0.17 * i + 0.18 * cos(j * 2.11 + phase))
-        tri(a, b, peak, tint)
+        const tint = c.clone().multiplyScalar(0.6 + 0.21 * i + 0.18 * cos(j * 2.11 + phase))
+        // Pale new growth catches light at the ends of the hanging branches.
+        bud.setRGB(tint.r * 1.64, tint.g * 1.36, tint.b * 1.03)
+        tri(a, b, peak, j % 2 ? tint : bud, j % 2 ? bud : tint, tint)
         tri(b, a, core, tint.multiplyScalar(0.47))
       }
     }
@@ -178,11 +180,11 @@ export function island(scene, camps, earth) {
     trunk(x, y - 0.45, z, h * 0.076, h * 0.042, h * 0.72, 0x6d4527, 5)
     if (y > 3.1 || z < -6 || r() < 0.42) {
       const a = r() * 4,
-        b = color(0x143e36).lerp(color(0x527c48), r() * 0.86)
+        b = color(0x195344).lerp(color(0x52814d), r() * 0.86)
       trees.push({ x, y, z, h, c: b, pine: true })
       spruce(x, y, z, h, b, a)
     } else {
-      const c = color(0x245345).lerp(color(0x99ac41), r())
+      const c = color(0x256249).lerp(color(0xa6b646), r())
       if (r() < 0.1) c.set(0xd99637)
       trees.push({ x, y, z, h, c, pine: false })
       for (let j = 0; j < 6; j++) {
@@ -192,7 +194,7 @@ export function island(scene, camps, earth) {
           v = z + cos(a) * radius
         const level = y + h * (j === 5 ? 0.96 : 0.63 + 0.13 * sin(3 * a))
         const size = h * (0.26 + 0.062 * sin(a * 7))
-        const tint = c.clone().multiplyScalar(0.78 + ((level - y) / h) * 0.35 + 0.23 * sin(a * 5))
+        const tint = c.clone().multiplyScalar(0.42 + ((level - y) / h) * 0.79 + 0.23 * sin(a * 5))
         rock(u, level, v, size * 1.17, size, size, tint, j === 5 ? treeShapes : stones)
       }
     }
@@ -229,7 +231,6 @@ export function island(scene, camps, earth) {
   pos = []
   rgb = []
   const grain = pigment()
-  landscape(ground, trees, camps, height, grain)
   const plans = new Map()
   function layout(c) {
     const key = c.x + ',' + c.z
@@ -426,6 +427,7 @@ export function island(scene, camps, earth) {
     }
     return group
   })
+  landscape(ground, trees, camps, height, grain, huts, rocks)
   const water = earth
     ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
     : new T.PlaneGeometry(12000, 12000, 1, 1)
@@ -442,7 +444,10 @@ export function island(scene, camps, earth) {
       field[z * size + x] = 255 * clamp(1 + height(u, v) / 6.4) * fade
     }
   const map = new T.DataTexture(field, size, size, T.RedFormat)
-  map.magFilter = map.minFilter = T.LinearFilter
+  // The water shader also samples a coarse mip to measure shore exposure.
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
   map.needsUpdate = true
   const uniforms = {
     time: { value: 0 },

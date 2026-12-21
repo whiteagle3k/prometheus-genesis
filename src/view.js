@@ -1,4 +1,5 @@
 import { settleStride } from './motion.js'
+import { cameraFlight, easeTurn, nearestAngle, terrainPitch } from './camera.js'
 import { CollisionField, populate, bodyBox, animalSize } from './collisions.js'
 import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
@@ -55,7 +56,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   for (const rock of rocks) field.addRock(rock)
   const fire = hearths(scene, sites.length, uniforms.time)
   const portraitLens = lens(renderer, scene, camera)
-  const grass = meadow(scene, height, uniforms.time)
+  const grass = meadow(scene, height, uniforms.time, sites, huts)
   ground.castShadow = false
   scene.fog = new T.FogExp2(0xffe6be, 0)
   scene.add(sun.target)
@@ -72,8 +73,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const close = range < 55
     const blend = clamp((58 - range) / 26)
     const morning = 1 - Math.abs(2 * day - 1)
-    scene.fog.density = blend * (rain ? 0.023 : 0.012)
-    scene.fog.color.set(0x465b76).lerp(tint.set(rain ? 0x99b3ae : 0xffe3af), day)
+    scene.fog.density = blend * (rain ? 0.023 : 0.008)
+    scene.fog.color.set(0x465b76).lerp(tint.set(rain ? 0x99b3ae : 0xebe2ce), day)
     bounce.position.copy(camera.position).sub(sun.target.position)
     bounce.position.y = Math.abs(bounce.position.y) * 0.65 + 1
     bounce.intensity = blend * (0.13 + 0.87 * day)
@@ -1039,15 +1040,50 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     following = null,
     autoAngle = false
   const overview = () => (terrainScale / 1.42) * Math.max(235, (375 * innerHeight) / innerWidth)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let flight = null, tilt = 0, lift = 0, lastPan = -Infinity
+  let lensX = 0, lensY = 0, resized = true
+  function depart() {
+    // Resolve the final target after poses and chase framing are available.
+    flight = { time: 0, orbit: true }
+    lastPan = -Infinity
+  }
+  function takeControl() {
+    flight = null
+    tx = x
+    tz = z
+    zoom = distance
+    aimAngle = angle
+    aimPitch = pitch
+    autoAngle = false
+    if (following != null) {
+      following = null
+      onPan()
+    }
+  }
+  function panTo(px, pz) {
+    if (!Number.isFinite(px) || !Number.isFinite(pz)) return
+    const now = performance.now()
+    if (now - lastPan > 180 || following != null) {
+      takeControl()
+      depart()
+    } else flight = null // Let a continuous minimap drag steer directly.
+    lastPan = now
+    tx = clamp(px, -bounds.x, bounds.x)
+    tz = clamp(pz, -bounds.z, bounds.z)
+  }
   function home() {
+    depart()
     following = null
+    autoAngle = false
     tx = 0
     tz = 15
     zoom = overview()
     aimPitch = 0.79
-    aimAngle = 0
+    aimAngle = nearestAngle(angle, 0)
   }
   function resize() {
+    resized = true
     const wasPortrait = camera.aspect < 0.93
     camera.aspect = innerWidth / innerHeight
     const portrait = camera.aspect < 0.93
@@ -1056,17 +1092,20 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(1.7, devicePixelRatio))
     renderer.setSize(innerWidth, innerHeight, false)
-    if (zoom > 110) zoom = distance = overview()
+    if (zoom > 110) zoom = overview()
   }
   resize()
   home()
   distance = zoom
+  flight = null
   addEventListener('resize', resize)
   let manualZoom = false
   const closeRange = () => camera.aspect < 0.93 ? 21 : 13
   const closeFollow = () => autoAngle && zoom <= closeRange() && distance <= closeRange()
   function focus(p, follow = false) {
+    depart()
     manualZoom = false
+    aimAngle = angle
     if (p.type === 'mineral') {
       autoAngle = false
       tx = p.x
@@ -1084,11 +1123,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (follow && p.type !== 'animal') {
       zoom = p.load ? 8.21 : 7.45
       aimPitch = 0.32
-      aimAngle = p.angle + 0.43
+      aimAngle = nearestAngle(angle, p.angle + 0.43)
     }
     if (follow && ['wood', 'forage', 'butcher'].includes(p.action) && p.work) {
       zoom = 9.6
-      aimAngle = -1.05
+      aimAngle = nearestAngle(angle, -1.05)
       aimPitch = 0.76
     }
     if (follow && p.action === 'fish' && p.work) {
@@ -1097,7 +1136,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     if (follow && p.action === 'hunt' && p.work) {
       zoom = 9.55
-      aimAngle = 0.08
+      aimAngle = nearestAngle(angle, 0.08)
       aimPitch = 0.41
     }
     if (follow && p.type !== 'animal' && camera.aspect < 0.93) zoom *= 1.67
@@ -1123,7 +1162,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
         if (score < best) {
           best = score
-          aimAngle = angle + Math.atan2(sin(yaw - angle), cos(yaw - angle))
+          aimAngle = nearestAngle(angle, yaw)
         }
       }
     }
@@ -1131,7 +1170,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   function scale(f) {
     manualZoom = true
     zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
-    if (autoAngle && zoom > closeRange()) {
+    if (zoom > closeRange() && (autoAngle || flight)) {
+      if (flight) flight.orbit = false
       aimAngle = angle
       aimPitch = pitch
     }
@@ -1160,21 +1200,23 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
     if (!drag.moved && Math.hypot(dx, dy) < 3) return
+    if (!drag.panning && !drag.rotate) {
+      takeControl()
+      drag.panning = true
+    }
     drag.moved = true
     drag.x = e.clientX
     drag.y = e.clientY
     if (drag.rotate) {
+      if (flight?.orbit || autoAngle) {
+        if (flight) flight.orbit = false
+        aimAngle = angle
+        aimPitch = pitch
+      }
       autoAngle = false
       aimAngle -= dx * 0.006
       aimPitch = clamp(aimPitch + dy * 0.005, 0.26, 1.47)
     } else {
-      if (following != null) {
-        following = null
-        autoAngle = false
-        tx = x
-        tz = z
-        onPan()
-      }
       const f = (0.64 * distance) / innerHeight
       tx = clamp(tx - f * (dx * cos(angle) + (dy * sin(angle)) / sin(pitch)), -bounds.x, bounds.x)
       tz = clamp(tz - f * (-dx * sin(angle) + (dy * cos(angle)) / sin(pitch)), -bounds.z, bounds.z)
@@ -1220,6 +1262,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     )
     const hit = ray.intersectObject(ground)[0]
     if (hit) {
+      depart()
       tx = hit.point.x
       tz = hit.point.z
       scale(0.52)
@@ -1262,7 +1305,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     }
     resolveFrame(w,t)
-    const a = 1 - Math.exp(-dt * 10.5),
+    const instant = reduced.matches,
+      a = instant ? 1 : 1 - Math.exp(-dt * 13),
       follow =
         typeof following === 'string'
           ? following.startsWith('mineral:')
@@ -1318,7 +1362,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         tx += (px - tx) * middle * weight
         tz += (pz - tz) * middle * weight
       }
-      if (closeFollow() && framing <= closeRange() && spot && slow) {
+      const composing = flight ? flight.orbit && !flight.path && autoAngle : closeFollow()
+      if (composing && framing <= closeRange() && spot && slow && !instant) {
         let dir
         if (follow.action === 'study' && spot.a != null) {
           aimPitch = 0.39
@@ -1344,7 +1389,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           aimPitch = spot.item.type === 'animal' ? 0.39 : 0.594
           dir = 0.08
         }
-        if (dir != null) aimAngle += Math.atan2(sin(dir - aimAngle), cos(dir - aimAngle))
+        if (dir != null) aimAngle = nearestAngle(angle, dir)
       }
       if (follow.action === 'study' && spot?.a != null) {
         tx += 0.55 * sin(spot.a)
@@ -1372,7 +1417,52 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           : follow?.body
             ? Math.max(0.43, (0.98 * follow.body.height) / 163)
             : 0.89
-    distance += (framing - distance) * a
+    const pan = chaseLane && !instant ? 1 - Math.exp(-dt * 22) : a
+    if (instant) flight = null
+    const orbit = flight?.orbit
+    if (flight) {
+      if (!flight.path) {
+        flight.x = tx
+        flight.z = tz
+        flight.distance = framing
+        flight.path = cameraFlight(
+          { x, z, angle, pitch, distance },
+          { x: tx, z: tz, angle: aimAngle, pitch: aimPitch, distance: framing },
+          camera.aspect,
+        )
+        // A slow frame before selection belongs to the previous shot.
+        flight.time = Math.min(dt, 1 / 30)
+      } else {
+        flight.time += dt
+        flight.x += (tx - flight.x) * pan
+        flight.z += (tz - flight.z) * pan
+        flight.distance += (framing - flight.distance) * a
+      }
+      const shot = flight.path.sample(flight.time, flight.x, flight.z, flight.distance)
+      x = shot.x
+      z = shot.z
+      distance = shot.distance
+      if (orbit) {
+        angle = shot.angle
+        pitch = shot.pitch
+      }
+      if (flight.time >= flight.path.duration) flight = null
+    } else {
+      x += (tx - x) * pan
+      z += (tz - z) * pan
+      distance += (framing - distance) * a
+    }
+    if (!orbit) {
+      if (autoAngle && !instant) {
+        if (slow && closeFollow() && framing <= closeRange()) {
+          angle = easeTurn(angle, aimAngle, dt, 1.45)
+          pitch = easeTurn(pitch, aimPitch, dt, 0.63)
+        }
+      } else {
+        angle += (aimAngle - angle) * a
+        pitch += (aimPitch - pitch) * a
+      }
+    }
     cut.value =
       follow && (distance < 38 || chaseWidth > 0)
         ? follow.type !== 'animal' && poses.get(follow.id)?.asleep
@@ -1388,32 +1478,39 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
             )
         : 0
     if (follow) tracking.value.set(tx, height(tx, tz) + focalHeight, tz)
-    const pan = chaseLane ? 1 - Math.exp(-dt * 22) : a
-    x += (tx - x) * pan
-    z += (tz - z) * pan
-    angle += (aimAngle - angle) * a
-    pitch += (aimPitch - pitch) * a
-    y += ((Math.max(0, height(x, z)) + focalHeight) * clamp((115 - distance) / 74) - y) * a
+    const groundY = Math.max(0, height(x, z))
+    const local = clamp((115 - distance) / 74)
+    y += ((groundY + focalHeight) * local - y) * a
+    y = Math.max(y, (groundY + 0.22) * local)
+    // Clear the crest immediately, then settle gently instead of dropping
+    // the camera as soon as the last obstructing triangle goes out of view.
+    const decay = instant ? 0 : Math.exp(-dt * 8)
+    tilt = Math.max(terrainPitch(height, x, y, z, angle, pitch, distance), tilt * decay)
+    const elevation = Math.min(1.53, pitch + tilt)
     camera.position.set(
-      x + sin(angle) * cos(pitch) * distance,
-      y + sin(pitch) * distance,
-      z + cos(angle) * cos(pitch) * distance,
+      x + sin(angle) * cos(elevation) * distance,
+      y + sin(elevation) * distance,
+      z + cos(angle) * cos(elevation) * distance,
     )
-    if (distance < 55) {
-      // A low-angle close-up can pass behind the near bank during an orbit.
-      // Lift just enough to keep the optical path above the local surface.
-      const dx = camera.position.x - x,
-        dz = camera.position.z - z
-      for (let j = 1; j <= 12; j++) {
-        const f = j / 12,
-          bank = height(x + dx * f, z + dz * f)
-        camera.position.y = Math.max(camera.position.y, y + (bank + 0.18 - y) / f)
-      }
-    }
+    const eye = camera.position
+    lift = Math.max(0, height(eye.x, eye.z) + 0.4 - eye.y, lift * decay)
+    eye.y += lift
     camera.lookAt(x, y, z)
     if (follow) sight.copy(camera.position).sub(tracking.value).normalize()
-    if (offset || offsetY)
-      camera.setViewOffset(innerWidth, innerHeight, offset, offsetY, innerWidth, innerHeight)
+    // Slide the composition with the panel without changing the lens or
+    // rotating the camera. On small screens keep the subject above the sheet.
+    const shift = instant || resized ? 1 : 1 - Math.exp(-dt * 19)
+    lensX += (offset - lensX) * shift
+    lensY += (offsetY - lensY) * shift
+    if (innerWidth <= 760 || innerHeight <= 610) {
+      lensX = Math.max(lensX, offset - innerWidth * 0.09)
+      lensY = Math.max(lensY, offsetY - innerHeight * 0.06)
+    }
+    if (Math.abs(lensX - offset) < 0.1) lensX = offset
+    if (Math.abs(lensY - offsetY) < 0.1) lensY = offsetY
+    resized = false
+    if (lensX || lensY)
+      camera.setViewOffset(innerWidth, innerHeight, lensX, lensY, innerWidth, innerHeight)
     else if (camera.view?.enabled) camera.clearViewOffset()
     camera.updateMatrixWorld()
     const day = quiet ? 1 : clamp((sin(((((w.time + t) % 24) - 6) * PI) / 12) + 0.19) * 1.8)
@@ -1721,7 +1818,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         attr.needsUpdate = true
       }
     }
-    portraitLens.render(distance)
+    portraitLens.render(lift > 0.01 ? Math.hypot(eye.x - x, eye.y - y, eye.z - z) : distance)
   }
   return {
     dispose() {
@@ -1757,8 +1854,18 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     },
     focus,
     home,
+    panTo,
     scale,
     before,
+    get inFlight() {
+      return !!flight
+    },
+    get centerX() {
+      return x
+    },
+    get centerZ() {
+      return z
+    },
     get distance() {
       return distance
     },
@@ -1767,13 +1874,19 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     },
     north() {
       autoAngle = false
-      aimAngle = 0
+      if (flight) flight.orbit = false
+      aimAngle = nearestAngle(angle, 0)
     },
     track(id) {
       following = id
     },
     release() {
       following = null
+      if (autoAngle && !flight) {
+        aimAngle = angle
+        aimPitch = pitch
+      }
+      autoAngle = false
     },
   }
 }

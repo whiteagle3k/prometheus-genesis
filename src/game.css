@@ -1,0 +1,276 @@
+/* Island interface. Brass highlights identify time and milestones. Green
+   indicates a subject the player can watch right now. */
+:root {
+  --gold:#f7d18f;
+  --ivory:#fff6e2;
+  --muted:#aec6c3;
+  --pane:linear-gradient(145deg,#193638f7,#0b2128f5 65%,#0b1a20f7);
+  --rim:1px solid #efcd8a52;
+  --carved:inset 0 1px 0 #fff5c616,inset 0 -2px 3px #010e185c,0 2px 4px #07111c30,0 9px 26px #00151d45;
+  --metal:linear-gradient(162deg,#ffebad,#eeb96c 92%);
+  --jade:#a0e3c9;
+  --ease:cubic-bezier(.22,.74,.24,1);
+}
+#hud .glass,#panel,#notice,#hud .marker,#fact,#rename {
+  background:var(--pane);
+  border:var(--rim);
+  box-shadow:var(--carved);
+  border-radius:13px;
+}
+#vignette {
+  background:linear-gradient(#00141bc2,transparent 17%,transparent 73%,#00161eb0),
+    radial-gradient(ellipse at 0% 100%,#051b1f70,transparent 31%);
+  box-shadow:inset 0 0 85px #07161b38
+}
+#hud button,#panel button { transition:background-color .15s,color .15s,box-shadow .16s,scale .16s var(--ease),border-color .2s }
+#hud button:not(:disabled):active,#panel button:not(:disabled):active { scale:.96 }
+#hud .tool:hover,#panel .tool:hover {background:#fff0bf17;color:var(--gold)}
+#hud .tool.active, #panel .tabs button.active {color:var(--gold);background:#ffd2871a;box-shadow:inset 0 -2px var(--gold)}
+#brand>svg {filter:drop-shadow(0 2px 5px #01192188)}
+#brand span {text-shadow:0 2px 8px #081d1e}
+#hud #worldBar {border-radius:8px 8px 18px 18px; border-top-color:#ffe8b884}
+#worldBar #calendar {background:linear-gradient(90deg,transparent,#62887729,transparent)}
+#worldBar #calendar svg {color:#ffd47d;filter:drop-shadow(0 0 5px #ffcd6155)}
+#stocks .population {--glint:#75adac}
+#stocks .sites {--glint:#b48251}
+#stocks .animals {--glint:#dae9f4}
+#stocks .debt {--glint:#ffe290}
+#stocks .metric svg {filter:drop-shadow(0 1px 1px #041619aa)}
+#stocks .metric {font-variant-numeric:tabular-nums}
+#hud #story,#hud #watchNow {border-color:#edcf915e;background:linear-gradient(150deg,#183639ef,#0c2127f2)}
+#hud #story {border-radius:10px 10px 22px 22px;gap:7px}
+#story strong {font:normal 19px/1.18 Georgia,serif;text-wrap:balance;color:#fff4d8}
+#hud #watchNow {border-radius:24px;padding-inline:18px}
+#story #evidence,#portrait {background:#8ad6be15;color:var(--jade)}
+#story #guessYes,#story #guessNo {border:1px solid #f4d29366}
+#story [aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--gold)}
+#hud #liveJobs,#hud #album,#hud #sketchToast {left:24px;width:192px}
+#hud #liveJobs {top:163px;padding:6px;gap:3px}
+#hud #liveJobs button {padding:8px 10px;gap:9px;color:#e4f0e2}
+#hud #liveJobs #playRace {color:#342519;background:var(--metal);box-shadow:inset 0 1px 2px #fff1bc9e}
+#hud #liveJobs #ideas {background:linear-gradient(110deg,#27574c,#1c403d);color:var(--jade)}
+#ideas:before {content:'✧';font-size:18px;line-height:14px;width:16px}
+#liveJobs [data-job] svg {color:#b4d7b6}
+#liveJobs [data-job] b {margin-left:auto;font-size:12px;color:var(--jade);font-variant-numeric:tabular-nums}
+#hud #liveJobs button:hover {background-color:#e3ddaf1a}
+#wildActions {flex-direction:column}
+#hud #album,#hud #sketchToast {position:absolute;top:93px;display:grid;grid-template-columns:30px 1fr auto;
+  text-align:left;padding:11px 13px 10px;gap:8px 9px;color:var(--gold);z-index:3;pointer-events:auto}
+#hud #album {background:linear-gradient(118deg,#2c4841f7,#0b252df7);border-color:#ffdd948a}
+#album svg {grid-row:span 2;filter:drop-shadow(0 2px 2px #031815c2)}
+#album span {font:16px Georgia,serif;letter-spacing:.15px;white-space:nowrap;color:var(--ivory)}
+#album b {font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:1px}
+#album em {display:flex;gap:4px;grid-column:span 2}
+#album i {height:4px;border-radius:4px;background:#d6e0cb36;flex:1}
+#album .filled {background:var(--metal);box-shadow:0 0 7px #fbb63963}
+#album.drawing:after {content:"";position:absolute;inset:auto 0 0;border-radius:10px;height:3px;transform-origin:left;
+  transform:scaleX(var(--draw));background:var(--jade);box-shadow:0 0 7px #76f5bc}
+#hud #album:hover {border-color:#ffeab3;box-shadow:0 0 22px #ffe2a236}
+#hud #sketchToast {z-index:5;grid-template-columns:62px 1fr;padding:6px;min-height:60px;background:#153636}
+#sketchToast svg {width:62px;border-radius:7px}
+#sketchToast small {font-size:11px;color:var(--jade)}
+#sketchToast b {display:block;font:16px Georgia,serif}
+#panel .folioHead {display:flex;align-items:center;gap:15px;margin-bottom:16px}
+.folioHead b {font:22px Georgia;color:var(--gold);white-space:nowrap}
+#panel .folioHead p {font-size:13px;line-height:1.45;margin:0}
+.folio {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.folio button {flex-direction:column;justify-content:flex-start;gap:7px;padding:5px 5px 9px;min-width:0;
+  background:#769b8f12;border:1px solid #accbb231;overflow:hidden}
+.folio button:not(:disabled):hover {background:#719f942b;border-color:#95d8bb}
+.folio svg {width:100%;border-radius:5px}
+.folio .dormant svg {filter:sepia(.75) grayscale(.6);opacity:.45}
+.folio .ink {background:#d9b46912;border-color:#e6c38775}
+.folio .ink span {color:var(--gold)}
+.folio .dormant {color:var(--muted)}
+.folio .live svg {filter:saturate(.7);opacity:.88}
+.folio .live {border-color:#86debe60}
+.folio .dormant span {color:#b4c9cf;font-weight:500}
+.folio .ink b {color:var(--gold)}
+.folio .live span {color:var(--jade)}
+.folio b {font:16px/1.1 Georgia,serif}
+.folio small {font-size:11px;overflow-wrap:anywhere}
+.folio span {margin-top:auto;font-size:12px;font-weight:600}
+#hud #follow {border-radius:32px 13px 13px 32px;width:max-content;max-width:min(420px,90vw);gap:3px;padding:3px 6px 3px 3px}
+#follow [data-a=reopen] {padding:0 9px 0 0;gap:10px;border-radius:28px 8px 8px 28px}
+#follow b {font:18px/1.14 Georgia,serif}
+#follow small {color:var(--jade)}
+.cameo {border-radius:50%;box-shadow:inset 0 0 0 2px #061d23,0 0 0 1px var(--c);background:#19393a;
+  color:var(--c);width:45px;height:45px;display:grid;place-items:center;overflow:hidden;flex:none}
+#follow .cameo svg {color:var(--c)}
+.cameo svg[viewBox='0 0 60 60'] {width:100%;height:auto}
+#hud #playback {border-radius:14px;border:1px solid #f7d18f6e;box-shadow:var(--carved),0 0 0 3px #06171655}
+#timeline button {color:#dbe5d8}
+#playback #transport #pause,#playback #transport #pause.stopped {
+  background:var(--metal);color:#322617;border-radius:25px;padding:0 8px;gap:4px;
+  box-shadow:0 2px 4px #021019aa,inset 0 0 0 2px #5e451a69,inset 0 0 0 3px #fff4bcaa;border:0}
+#playback #transport #pause {width:38px;flex:0 0 auto}
+#playback #transport #pause.stopped {width:auto;padding-inline:10px 13px}
+#playback #transport .active[data-a^="speed:"] {box-shadow:inset 0 -2px #91e2bc; background:linear-gradient(180deg,#74e5ca0d,#74e5ca30);
+  color:#b5ffe1;border-radius:7px}
+#playback #transport {gap:3px}
+#recent .event {background:linear-gradient(90deg,#0b242ad9 0%,#0d2429a6 70%,transparent);
+  margin:2px 0;min-height:29px;gap:9px}
+#recent .event:hover {background:#142c2eef}
+#recent .event i {box-shadow:0 0 6px var(--c)}
+#recent time {color:#cae2d9}
+#chronicle .caption {text-shadow:0 1px 5px #031d25,0 1px 2px #031d25}
+#panel {background:linear-gradient(152deg,#1d3938fa,#10282cf7 32%,#0b2026fa);scrollbar-color:#e9d39f5c transparent}
+#panel .ptop {background:linear-gradient(125deg,#22413f,#10282b);border-bottom:var(--rim)}
+#panel .person {border-radius:7px}
+#panel .person:hover {background:#8bd1bb16}
+#panel .profile svg {width:68px;height:68px;filter:drop-shadow(0 2px 5px #071822a8)}
+#atlas {position:absolute;bottom:108px;right:34px;width:172px;height:128px;border-radius:50%;outline-offset:4px;
+  pointer-events:auto;cursor:crosshair;touch-action:none;box-shadow:0 0 0 3px #102d30,0 0 0 4px #e6ca82a6,0 6px 22px 3px #04151c66;
+  border:1px solid #e8ce86b3}
+#atlas:hover {box-shadow:0 0 0 3px #102d30,0 0 0 4px #ffe7b0,0 5px 30px #112935}
+#hud {transition:opacity .24s var(--ease)}
+.cinema #hud {opacity:0}
+.cinema #vignette {opacity:.28}
+#vignette {transition:opacity .3s ease}
+#reveal {position:fixed;right:15px;bottom:15px;width:38px;height:38px;border-radius:50%;color:var(--gold);
+  background:#10252cbb;opacity:.48;z-index:8}
+#reveal:hover,#reveal:focus-visible {opacity:1}
+@keyframes rise {from {opacity:0;translate:0 8px}}
+@keyframes unveil {from {opacity:0;translate:5px 0}}
+@keyframes discover {from {opacity:0;scale:.94} 35% {scale:1.03} to {scale:1}}
+@media(prefers-reduced-motion:no-preference) {
+  #panel,#atlas {animation:unveil .23s var(--ease)}
+  #follow,#story,#watchNow,#timeZoom,#reviewBar,#fact[open] {animation:rise .21s var(--ease)}
+  #sketchToast {animation:discover .4s var(--ease)}
+
+}
+@media(prefers-reduced-motion:reduce) {
+  #hud,#vignette,#hud button,#panel button {transition:none}
+}
+@media(min-width:761px) and (max-width:1220px) and (min-height:611px) {
+  #hud #tools {bottom:calc(var(--dock) + 10px)}
+  #atlas {bottom:calc(var(--dock) + 82px)}
+  #hud #tools .tool {width:34px}
+  #hud #tools {gap:4px}
+}
+@media(min-width:761px) and (max-width:930px) and (min-height:611px) {
+  #hud #album {left:16px;top:88px}
+  #hud #story {max-width:calc(100vw - 430px)}
+  #hud #liveJobs {left:15px;right:auto;transform:none;width:190px;top:155px;bottom:auto;
+    flex-direction:column;flex-wrap:nowrap;margin:0}
+  #hud #chronicle {left:15px}
+}
+@media(min-width:761px) and (max-height:730px) and (min-height:611px) {
+  #hud #liveJobs button {padding-block:5px}
+  #hud #liveJobs {top:155px}
+  #recent .event:nth-child(3) {display:none}
+}
+@media(max-width:760px),(max-height:610px) {
+  #hud #album {left:53px;top:14px;width:43px;height:41px;padding:2px;gap:2px;place-items:center;
+    grid-template-columns:1fr;background:#0d252bf0}
+  #album svg {height:19px;width:22px}
+  #album span,#album em {display:none}
+  #album b {font-size:10px;line-height:1}
+  #hud #sketchToast {left:9px;top:10px;padding:4px;min-height:44px;width:calc(100vw - 274px);max-width:186px;pointer-events:none}
+  #sketchToast small {display:none}
+  #sketchToast svg {width:46px}
+  #hud #sketchToast {grid-template-columns:46px 1fr;gap:5px}
+  #sketchToast b {font-size:12px}
+  #hud #brand span {display:none}
+  #hud #follow {max-width:calc(100vw - 66px);gap:1px}
+  .cameo {width:37px;height:37px}
+  #follow b {font-size:16px}
+  #follow [data-a=reopen] {gap:6px;padding-right:2px}
+  #follow #portrait {padding-inline:6px}
+  #hud #story {padding:6px 8px;gap:5px;border-radius:12px}
+  #story strong {font-size:16px}
+  #playback #transport #pause {width:34px;min-width:0}
+  #playback #transport #pause.stopped {padding:0 7px 0 4px;gap:0}
+  #playback #transport {gap:1px}
+  #hud #liveJobs {padding:3px;width:fit-content;gap:2px}
+  #hud #liveJobs button {padding:5px;gap:4px;font-size:12px;min-height:30px}
+  #hud #liveJobs button b {margin-left:0}
+  #wildActions {flex-direction:row;flex-wrap:wrap}
+  #hud #liveJobs #ideas:before {display:none}
+  #hud #liveJobs [data-job] span {display:none}
+  .folio b {font-size:14px}
+  .folioHead b {font-size:18px}
+  #panel .folioHead p {font-size:12px}
+}
+@media(max-width:760px) and (min-height:611px) {
+  #hud #liveJobs {left:8px;top:auto;bottom:calc(var(--dock) + 56px)}
+  #hud #chronicle {bottom:calc(var(--dock) + 8px);left:9px;width:calc(100vw - 68px)}
+  #chronicle .caption,#recent .event:nth-child(n+2) {display:none}
+  #hud #story {max-width:min(92vw,400px)}
+}
+@media(max-width:389px) {
+  #hud #brand {visibility:hidden}
+  #hud #album {left:8px}
+  #hud #sketchToast {width:52px;grid-template-columns:46px}
+  #sketchToast span {display:none}
+  #hud #liveJobs button {font-size:11px;gap:3px;padding-inline:4px}
+  #hud #liveJobs [data-job] svg {width:15px}
+}
+@media(max-height:610px) {
+  #hud #album {top:8px;left:8px}
+  #hud #brand {visibility:hidden}
+  #hud #liveJobs {left:6px;max-width:32vw}
+  #hud #liveJobs button {font-size:11px;padding:3px;min-height:26px}
+  #hud #tools .tool {height:30px}
+}
+@media(max-height:610px) and (max-width:560px) {
+  #hud #liveJobs {max-width:calc(100vw - 70px)}
+  #hud header {justify-content:flex-end}
+  #hud #story {top:115px}
+  #hud #sketchToast {top:7px}
+}
+@media(max-height:610px) and (min-width:561px) and (max-width:730px) {
+  #hud #album {top:64px;left:auto;right:6px}
+  #hud #sketchToast {display:none}
+}
+
+@media(max-width:760px),(max-height:610px) {
+  #panel .folio {grid-template-columns:1fr;gap:6px}
+  #panel .folioHead {margin-bottom:10px;gap:9px}
+  .folio button {display:grid;grid-template-columns:65px 1fr;grid-template-rows:auto auto auto;
+    gap:2px 9px;text-align:left;padding:5px}
+  .folio svg {grid-row:1 / 4}
+  .folio b {align-self:end;font-size:15px}
+  .folio span,.folio small {grid-column:2;margin:0;font-size:11px}
+  .folio button:not(.ink) span {grid-row:2 / 4;align-self:start}
+}
+/* Keep the action strip clear of the transport in compact windows. */
+@media(max-height:610px) and (max-width:560px) {
+  #hud #liveJobs {top:auto}
+}
+@media(max-height:610px) and (min-width:561px) and (max-width:780px) {
+  #hud #album {top:59px;right:57px;left:auto}
+  #hud #sketchToast {display:none}
+}
+@media(max-height:610px) and (min-width:561px) {
+  #hud #liveJobs {bottom:auto;top:158px}
+}
+@media(min-height:611px) and (min-width:761px) and (max-width:950px) {
+  #hud #tools {right:14px;bottom:var(--dock);flex-direction:column}
+  #hud #tools .glass {flex-direction:column}
+  #hud #chronicle {bottom:calc(var(--dock) + 70px)}
+  #hud #compass {display:none}
+}
+@media(max-width:360px) {
+  #hud #follow .tool,#hud #nextStory {width:29px;min-width:29px;padding-inline:0}
+  #hud #follow #portrait {padding-inline:3px;font-size:11px}
+  #hud #follow .cameo {width:32px;height:32px}
+  #follow small {font-size:11px}
+}
+/* The settled controls stay under the pointer when the simulation advances. */
+#hud .marker {border-color:color-mix(in srgb,var(--c) 55%,#18383b)}
+#hud .marker:hover {border-color:var(--ivory);box-shadow:0 0 15px #fff3c03b}
+#hud #story[data-result=hit] {border-color:#9ae5b9;background:linear-gradient(150deg,#175344f5,#0e2429f5)}
+#hud #story[data-result=hit] strong:before {content:'✦ ';color:var(--gold)}
+#hud #story[data-result=miss] {border-color:#ffc28b}
+#hud #story[data-result=miss] strong {color:#ffd2a9}
+#hud #story #guessYes[aria-pressed=true],#hud #story #guessNo[aria-pressed=true] {
+  background:var(--metal);color:#322617;box-shadow:0 1px 5px #07171966
+}
+@media (prefers-reduced-motion:no-preference) {
+  #hud #story {transition:border-color .22s}
+  #hud .marker,#hud #liveJobs,#hud #album {animation:appear .24s var(--ease)}
+  .accelerated #hud .marker,.accelerated #liveJobs,.accelerated #story,
+  .accelerated #follow,.accelerated #watchNow {animation:none}
+}
+@keyframes appear {from {opacity:0}}

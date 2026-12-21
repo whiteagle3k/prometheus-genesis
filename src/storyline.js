@@ -1,3 +1,4 @@
+import { carving } from './illustrations.js'
 import { atWork, sleeping, atBed } from './staging.js'
 import { language, translate as tr } from './i18n.js'
 
@@ -122,6 +123,7 @@ export function jobButtons(node, watch) {
   for (const key in labels) {
     const b = document.createElement('button')
     b.dataset.job = key
+    b.innerHTML = carving({camp:'camps',work:'work',delivery:'delivery',hunt:'hunt'}[key],17)+'<span></span><b></b>'
     b.onclick = () => watch(key)
     node.append(b)
     buttons[key] = b
@@ -132,7 +134,10 @@ export function jobButtons(node, watch) {
     const offered = activities(w)
     for (const [key, b] of Object.entries(buttons)) {
       b.hidden = !offered[key].length
-      b.textContent = labels[key]() + ' · ' + offered[key].length
+      b.querySelector('span').textContent = labels[key]()
+      b.querySelector('b').textContent = offered[key].length
+      b.title = labels[key]() + ' · ' + offered[key].length
+      b.setAttribute('aria-label', b.title)
     }
     node.hidden = !node.querySelector('#ideas:not([hidden])') && !Object.values(offered).some((g) => g.length)
   }

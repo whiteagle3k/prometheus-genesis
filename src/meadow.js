@@ -1,27 +1,33 @@
 import * as T from 'three'
-import { rand } from './island.js'
+import { clamp, rand } from './island.js'
 
 // A small, rolling window of hand-shaped grass, seed heads, flowers and scree.
 // A tile owns its seed so panning, replay and switching subjects leave no trace.
-export function meadow(scene, height, time) {
+export function meadow(scene, height, time, sites = [], huts = []) {
   const size = 6,
     tiles = new Map()
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const center = { value: new T.Vector2() }
+  const reach = { value: 0 }
+  const occupied = new Uint8Array(sites.length)
+  // Only tiles touched by a new or vacated camp need to change.
+  const touches = (c, i, j) =>
+    Math.abs(c.x - (i + 0.5) * size) <= 9 && Math.abs(c.z - (j + 0.5) * size) <= 9
   mat.onBeforeCompile = (s) => {
     s.uniforms.breeze = time
     s.uniforms.originXZ = center
+    s.uniforms.reach = reach
     s.vertexShader =
-      'uniform float breeze; uniform vec2 originXZ; attribute float flex;\n' +
+      'uniform float breeze,reach; uniform vec2 originXZ; attribute float flex;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
       vec2 p=position.xz;
-      float farEdge=smoothstep(9.,14.,distance(originXZ,p));
+      float farEdge=smoothstep(reach*.67,reach,distance(originXZ,p));
       float gust=sin(dot(p,vec2(1.7,.64))+breeze*1.72)+.37*sin(p.y*3.1+breeze*3.);
       transformed.xz+=flex*vec2(.24*gust,.08*gust);
-      transformed.y-=farEdge*.52;`,
+      transformed.y-=.82*max(farEdge,1.-smoothstep(0.,12.,reach));`,
       )
   }
   const swatches = [0x658442, 0x899e40, 0x549357, 0x879e52, 0xc0ad57, 0x748f48].map(
@@ -31,13 +37,17 @@ export function meadow(scene, height, time) {
   const pebble = [0x9a8b75, 0x665549, 0x967f6d, 0xc4ad89].map((c) => new T.Color(c))
   const { sin, cos } = Math
   function patch(i, j) {
+    const camps = sites.filter((c, k) => occupied[k] && touches(c, i, j))
+    let worn = 0
     const state = { seed: (Math.imul(i, 4787263) ^ Math.imul(j, 3489491) ^ 0x7affea1) >>> 0 }
     const r = () => rand(state)
     const points = [],
       colors = [],
       flex = []
     function vertex(x, y, z, c, k, f = 0) {
-      points.push(x, y, z)
+      // Keep consuming the same seed sequence, even under a shelter.
+      if (worn >= 1) return
+      points.push(x, y - 0.7 * worn, z)
       colors.push(c.r * k, c.g * k, c.b * k)
       flex.push(f)
     }
@@ -111,6 +121,11 @@ export function meadow(scene, height, time) {
       if (y < -0.11 || y > 6.5) continue
       const field =
         sin(x * 1.46 + cos(3 * z)) + cos(z * 2.9 + x * 0.9) + 0.65 * sin(z * 0.7 - x * 0.87)
+      worn = 0
+      for (const c of camps) {
+        const d2 = (x - c.x) ** 2 + (z - c.z) ** 2
+        worn = Math.max(worn, clamp((33 + field - d2) / 9))
+      }
       const tint = Math.floor(r() * 6)
       if (y < 0.47 && field > 0.48 && r() < 0.59) {
         rushes(x, y, z, swatches[tint])
@@ -132,7 +147,7 @@ export function meadow(scene, height, time) {
         const a = k * 2.399 + n,
           dx = sin(a),
           dz = cos(a),
-          width = 0.009 + 0.012 * r()
+          width = 0.015 + 0.014 * r()
         const len = h * (0.39 + r() * 0.77),
           d = h * (0.17 + 0.59 * r())
         const u = x + d * 0.49 * dx,
@@ -162,25 +177,43 @@ export function meadow(scene, height, time) {
     scene.add(mesh)
     return mesh
   }
-  let oldX, oldZ
+  let oldX, oldZ, oldRing
   return (x, z, range) => {
     center.value.set(x, z)
+    // Reveal the inner nine tiles first. Avoid generating all 25 patches
+    // on the frame that also switches to the close-up lens.
+    reach.value = 12 * clamp((42 - range) / 10)
+    const ring = Math.ceil(reach.value / size)
     const u = Math.floor(x / size),
       v = Math.floor(z / size)
     const near = range < 42
-    if (near && oldX === u && oldZ === v) return
     if (!near && !tiles.size) return
+    const changed = []
+    for (let k = 0; k < huts.length; k++) {
+      const active = huts[k].visible ? 1 : 0
+      if (occupied[k] === active) continue
+      occupied[k] = active
+      changed.push(sites[k])
+    }
+    if (near && !changed.length && oldX === u && oldZ === v && oldRing === ring) return
+    oldRing = ring
     oldX = near ? u : null
     oldZ = near ? v : null
     for (const [key, t] of tiles) {
-      if (near && Math.abs(t.i - u) <= 2 && Math.abs(t.j - v) <= 2) continue
+      if (
+        near &&
+        Math.abs(t.i - u) <= ring &&
+        Math.abs(t.j - v) <= ring &&
+        !changed.some((c) => touches(c, t.i, t.j))
+      )
+        continue
       scene.remove(t.mesh)
       t.mesh.geometry.dispose()
       tiles.delete(key)
     }
     if (!near) return
-    for (let i = u - 2; i <= u + 2; i++)
-      for (let j = v - 2; j <= v + 2; j++) {
+    for (let i = u - ring; i <= u + ring; i++)
+      for (let j = v - ring; j <= v + ring; j++) {
         const key = i + ':' + j
         if (!tiles.has(key)) tiles.set(key, { i, j, mesh: patch(i, j) })
       }

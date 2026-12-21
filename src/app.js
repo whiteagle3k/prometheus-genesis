@@ -1,3 +1,6 @@
+import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
+import { carving } from './illustrations.js'
+import { atlas } from './atlas.js'
 import { familyTree } from './familyTree.js'
 import { affinity, receptive, threshold } from './affinity.js'
 import { masterLine } from './crystalCulture.js'
@@ -67,12 +70,13 @@ import { create, familyStats, DAY, age, actions, season, beasts } from './world.
 import { view } from './view.js'
 import { observer } from './observer.js'
 import { species } from './species.js'
-import { clamp, dist, clearPath } from './island.js'
+import { clamp, dist } from './island.js'
 import { traits, midparent, copies } from './traits.js'
 import { icon, logo, face } from './icons.js'
 const $ = (s) => document.querySelector(s),
   hud = $('#hud'),
   panel = $('#panel')
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const speeds = [0.25, 1, 5, 25, 100, 1000]
 let movementLimit = 12,
   bookTab = 0,
@@ -168,6 +172,10 @@ hud.innerHTML = `
 <div id="worldBar" class="glass"><div id="calendar"></div><div id="stocks"></div></div>
 <nav class="glass">${tool('people', 'Island population')}${tool('ecology', 'Resources and wildlife', 'paw')}${tool('book', 'Island chronicle')}${tool('save', 'World snapshots')}${tool('help', 'Field guide')}${languagePicker()}</nav></header>
 <button id="labTab" data-a="lab" hidden>Field lab · L</button>
+<button class="glass" id="album" data-a="album" aria-label="Field journal">${carving('album',26)}
+<span>Field journal</span><b></b><em aria-hidden="true">${'<i></i>'.repeat(6)}</em></button>
+<button class="glass" id="sketchToast" data-a="album" aria-live="polite" hidden></button>
+<canvas id="atlas" tabindex="0" role="application" aria-label="Drag to pan · Arrow keys" title="Drag to pan · Arrow keys" width="420" height="312" hidden></canvas>
 <div id="markers"></div>
 <div id="chronicle"><button class="caption" data-a="book">${icon('book', 17)} Chronicle ${icon('next', 13)}</button><div id="recent"></div></div>
 <div id="playback" class="glass">
@@ -187,8 +195,26 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
-<div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}</div></div>
+<div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${btn('cinema','Hide controls · H',carving('frame'),'tool')}</div></div>
 <div id="liveJobs" class="glass" hidden></div><div id="tasks"></div><div id="follow" class="glass" hidden></div>`
+const reveal = document.body.appendChild(document.createElement('button'))
+reveal.id = 'reveal'
+reveal.innerHTML = carving('frame')
+reveal.dataset.a = 'cinema'
+reveal.hidden = true
+function cinema(on) {
+  reveal.hidden = !on
+  if (on) {
+    zoom.close()
+    if (mode) openPanel('')
+    reveal.title = tr('Show controls · H')
+    reveal.setAttribute('aria-label', reveal.title)
+  }
+  document.body.classList.toggle('cinema', on)
+  hud.inert = on
+}
+const journal = fieldNotes($('#album'), $('#sketchToast'), date, hour)
+const chart = atlas($('#atlas'), () => v)
 const labelHud = bindLabels(hud)
 const details = observer(panel, $('#follow'), tool)
 let job = null
@@ -321,7 +347,11 @@ function caption() {
     nameHero.textContent = actor.star ? '★' : offer ? '☆ '+tr('Name and follow') : '☆'
   }
   if(idea && (idea.at!==w.time || mode || idea.id!==selected || target!=='person')) idea=null
-  const scene=!!idea || watching?.kind==='ideas'
+  const scene=!!idea || watching?.kind==='ideas' || !!fastForward?.sketch
+  const album = $('#album')
+  album.hidden = !!(lab || scene || timeline.pending || watching || fastForward || reverse)
+  if (!album.hidden) journal.sync(timeline)
+  if (album.hidden || mode) $('#sketchToast').hidden = true
   ideas.show(w,idea,watching?.kind==='ideas',date(w.time)+' · '+hour(w.time),timeline.start)
   const title = raceTitle()
   if (playRace.textContent !== title) playRace.innerHTML = icon('fire', 15) + title
@@ -376,7 +406,7 @@ function track() {
               : p.action === 'explore' && p.visit != null
                 ? tr('Visiting another camp') + ' · ' + w.tribes[p.visit].name
                 : tr(actions[p.action])
-      details.describe((p.star ? '★ ' : '') + p.name, doing)
+      details.describe((p.star ? '★ ' : '') + p.name, doing, face(p, age(w, p)), color(p.tribe))
       return
     }
   } else if (target === 'animal') {
@@ -384,7 +414,7 @@ function track() {
     if (animal) {
       v.track('wild:' + animalId)
       const state = w.foodWeb && wildState(animal)
-      details.describe(tr(species[kind].name) + (state ? ' #' + animalId : ''), state || '#' + animalId)
+      details.describe(tr(species[kind].name) + (state ? ' #' + animalId : ''), state || '#' + animalId, carving('animals',25))
       return
     }
   } else if (target === 'magic') {
@@ -397,7 +427,7 @@ function track() {
   } else if (w.tribes[tribe]) {
     const c = w.tribes[tribe]
     v.track('camp:' + tribe)
-    details.describe(c.name, tr('Population · {0}', c.size))
+    details.describe(c.name, tr('Population · {0}', c.size), carving('camps',25), c.color)
     return
   }
   release()
@@ -545,6 +575,7 @@ const wizard = builder(
 )
 function restoreSession(data, branchSeed) {
   const restored = attachHistory(Timeline.restore(data, branchSeed))
+  if (branchSeed === undefined) readSketches(restored,data.playback?.sketches)
   if (branchSeed === undefined && Array.isArray(data.playback?.reports))
     archive(restored, data.playback.reports)
   if (restored.origin.gameId) {
@@ -642,6 +673,8 @@ function wildState(a) {
   if (a.kind !== 7) return ''
   const prey = chased(w, a)
   if (prey) return tr('Pack chasing {0}', tr(species[prey.kind].name))
+  const escaping = wolfEncounter(w,a)
+  if (escaping) return tr('{0} escaped', tr(species[escaping.kind].name))
   const last = w.foodWeb.outcomes?.[huntingKey(a)]
   if (last && w.time - last.at < 4)
     return tr(last.caught ? 'Pack caught {0}' : '{0} escaped', tr(species[last.kind].name))
@@ -658,7 +691,7 @@ function watchWild(who, searching = false) {
   guideHunt = null
   const nextChase = who === 'wolf' && target === 'animal' && kind === 7
   const current = nextChase && w.animals.find(a => a.uid === animalId)
-  const exclude = searching ? watching.exclude : current ? chased(w, current)?.uid : null
+  const exclude = searching ? watching.exclude : current ? wolfEncounter(w,current)?.uid : null
   let subject
   if (who === 'scout') {
     subject = w.animals.find(a=>!a.dead && a.scoutUntil>w.time)
@@ -673,10 +706,9 @@ function watchWild(who, searching = false) {
   } else {
     let nearest = Infinity
     for (const wolf of w.animals) {
-      if (wolf.dead || wolf.kind !== 7 || !wolf.adult(w.time)) continue
-      const prey = chased(w, wolf)
-      if (!prey || prey.uid === exclude || wolf.mate || wolf.migrating || wolf.flee > w.time) continue
-      if (dist(wolf, prey) < Math.min(17, nearest) && clearPath(wolf, prey)) {
+      const prey = wolfEncounter(w,wolf)
+      if (!prey || prey.uid === exclude || (prey.evade > w.time && !w.herds)) continue
+      if (dist(wolf, prey) < nearest) {
         subject = wolf
         nearest = dist(wolf, prey)
       }
@@ -920,7 +952,8 @@ function updateTimeline() {
   const pending = timeline.pending
   if (fastForward) {
     const percent = Math.floor(100*(w.time-fastForward.start)/(fastForward.to-fastForward.start))
-    status.textContent = tr('Seeking {0}%',percent)+' · '+date(fastForward.to)+' · '+hour(fastForward.to)+' · '+tr('Pause to cancel')
+    const destination = fastForward.sketch ? sceneTitle(fastForward.sketch) : date(fastForward.to)+' · '+hour(fastForward.to)
+    status.textContent = tr('Seeking {0}%',percent)+' · '+destination+' · '+tr('Pause to cancel')
   } else if (pending && !reverse) {
     const percent = Math.floor(
       (100 * (pending.world.time - pending.from)) / Math.max(1, pending.target - pending.from),
@@ -936,7 +969,51 @@ function updateTimeline() {
         : tr('{0}h behind', hours))
   }
 }
-function seek(time, id = null, ideaTime = null, replay = null) {
+let revisitSketch = null
+function watchSketch(key, search) {
+  if (lab || timeline.pending) return
+  const page = journal.lookup(timeline, key)
+  if (page) {
+    openPanel('')
+    speed = 0.25
+    seek(page.at, null, null, null, page)
+    return
+  }
+  const actor = subject(w, key)
+  if (actor) return startSketch(key,actor)
+  // Only an explicit search advances time. A live link can become stale
+  // between pointer-down and click, so never turn it into a time jump.
+  if (!search) return refresh()
+  const limit = w.time + 7 * DAY
+  const to = timeline.reviewing ? Math.min(timeline.latest.time,limit) : limit
+  fastForward = {start:w.time, to, sketch:key}
+  guideHunt = watching = null
+  reverse = paused = false
+  release()
+  openPanel('')
+}
+function startSketch(key,actor) {
+  fastForward = guideHunt = null
+  acc = 0
+  v.before(w)
+  frameSubject(key, actor)
+  changeSpeed(0.25)
+}
+function frameSubject(key, actor) {
+  if (key === 'wolf') {
+    target = 'animal'
+    kind = actor.kind
+    animalId = actor.uid
+    v.focus(actor,true)
+    job = null
+  } else {
+    followActor(actor)
+    job = followJob(w,actor)
+  }
+  openPanel('')
+}
+function seek(time, id = null, ideaTime = null, replay = null, sketch = null) {
+  revisitSketch = sketch
   replayEvent = replay
   fastForward = guideHunt = null
   idea=null
@@ -984,6 +1061,12 @@ function finishSeek() {
     reverse = false
     acc = 0
   }
+  if (revisitSketch) {
+    const {key, id, at} = revisitSketch
+    revisitSketch = null
+    const actor = key === 'wolf' ? w.animals.find(a => a.uid === id) : w.people[id]
+    if (w.time === at && actor && !actor.dead && !actor.died) frameSubject(key,actor)
+  }
   if(revisitIdea!=null){
     const event=moments(w).find(e=>e.at===revisitIdea)
     revisitIdea=null
@@ -1021,6 +1104,7 @@ slider.addEventListener('input', () => {
   seek(Number(slider.value))
 })
 function controls() {
+  document.body.classList.toggle('accelerated', speed >= 100 || !!fastForward)
   updateTimeline()
   zoom.sync()
   const fork = $('#forkButton')
@@ -1086,6 +1170,11 @@ function select(id) {
   openPanel('person')
 }
 function openPanel(next, reopen = false) {
+  if (next && !reveal.hidden) cinema(false)
+  const dock = $('#playback')
+  const resizing = !!mode !== !!next && !reduceMotion.matches &&
+    matchMedia('(min-width:761px) and (max-width:1260px) and (min-height:611px)').matches
+  const from = resizing && dock.getBoundingClientRect()
   movementLimit = 12
   mode = next
   if (next) job = null
@@ -1095,6 +1184,11 @@ function openPanel(next, reopen = false) {
   details.open(!reopen && !!target && target === mode)
   panel.scrollTop = 0
   document.body.classList.toggle('open', !!mode)
+  if (resizing) {
+    dock.getAnimations().forEach(animation => animation.cancel())
+    const offset = from.left - dock.getBoundingClientRect().left
+    if (offset) dock.animate([{translate:offset+'px 0'},{translate:'0px 0'}],{duration:225,easing:'ease-out'})
+  }
   controls()
   refresh()
 }
@@ -1718,6 +1812,8 @@ function save(slot) {
       !snapshot.people[selected].died && (slot || !timeline.reviewing)) {
     snapshot.playback = { ...snapshot.playback, person: selected }
   }
+  const pages = sketches(timeline,snapshot.time)
+  if (pages.length) snapshot.playback = { ...snapshot.playback, sketches:pages }
   const reports = archived(timeline,snapshot.time)
   if (reports.length) snapshot.playback = { ...snapshot.playback, reports }
   if (slot && database) {
@@ -1898,6 +1994,8 @@ function help() {
         'Select a camp banner and choose a person to follow. You can also click a figure directly on the island.',
       ),
     ) +
+    line(tr('Field journal'), 'J') +
+    btn('cinema', tr('Hide controls · H'), carving('frame',18)+tr('Hide controls · H'),'wide') +
     line(tr('Zoom'), tr('Scroll or pinch')) +
     line(tr('Pan'), tr('Drag')) +
     line(tr('Orbit'), tr('Right drag or Shift + drag')) +
@@ -2044,6 +2142,7 @@ function encounters() {
     (events(r.history, true) || empty())
   )
 }
+let panelHTML = ''
 function refresh() {
   if (!mode) return
   const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date })
@@ -2057,6 +2156,7 @@ function refresh() {
     people: tr('Population'),
     region: tr('Regional history'),
     supply: tr('Camp supplies'),
+    album: tr('Field journal'),
     journal: tr('Explore history'),
     book: tr('Island chronicle'),
     save: tr('World snapshots'),
@@ -2085,6 +2185,7 @@ function refresh() {
     people: population,
     region,
     supply: supplyPanel,
+    album: () => journal.body(timeline),
     journal: historyView.body,
     book: () =>
       historyButton('world') +
@@ -2097,7 +2198,7 @@ function refresh() {
     save: saves,
   }[mode]()
   const scroll = panel.scrollTop
-  panel.innerHTML =
+  const nextHTML =
     '<div class="ptop">' +
     (mode === 'animal'
       ? tool('ecology', tr('All species'), 'back')
@@ -2115,6 +2216,18 @@ function refresh() {
     '</div><div class="inner" id="panelContent">' +
     body +
     '</div>'
+  if (nextHTML === panelHTML) return
+  const focused = panel.contains(document.activeElement) && document.activeElement.dataset.a
+  const screen = [mode, mode === 'person' ? selected : mode === 'camp' ? tribe : mode === 'animal' ? animalId : '',
+    mode === 'camp' ? campTab : mode === 'book' ? bookTab : mode === 'ecology' ? ecoTab : ''].join(':')
+  panel.innerHTML = panelHTML = nextHTML
+  if (focused && panel.dataset.screen === screen)
+    Array.from(panel.querySelectorAll('[data-a]')).find(el => el.dataset.a === focused)?.focus({preventScroll:true})
+  if (panel.dataset.screen !== screen && !reduceMotion.matches) {
+    $('#panelContent').animate([{opacity:0.3, transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+      {duration:185,easing:'ease-out'})
+  }
+  panel.dataset.screen = screen
   panel.scrollTop = scroll
 }
 const rename = document.body.appendChild(document.createElement('dialog'))
@@ -2137,6 +2250,8 @@ localForm(rename.querySelector('form'), () => {
   save(0)
 })
 function action(a, yes = false) {
+  if (a === 'cinema') return cinema(reveal.hidden)
+  if (a === 'album' && (lab || timeline.pending || $('#album').hidden)) return
   if (fastForward && !['plus','minus','north'].includes(a)) {
     fastForward = null
     paused = true
@@ -2197,6 +2312,12 @@ function action(a, yes = false) {
   const [k, n, personId] = a.split(':'),
     i = Number(n)
   switch (k) {
+    case 'findSketch':
+    case 'sketch':
+      return watchSketch(n, k === 'findSketch')
+    case 'album':
+      openPanel(mode === 'album' ? '' : 'album')
+      return
     case 'journal':
       if (timeline.pending) return
       paused=true
@@ -2672,6 +2793,8 @@ addEventListener('keydown', (e) => {
   if (tree.visible || raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
     return
   if (e.altKey || e.ctrlKey || e.metaKey) return
+  if (!reveal.hidden && e.code === 'Escape') return cinema(false)
+  if (e.repeat && (e.code === 'KeyH' || e.code === 'KeyJ')) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
     zoom.close()
     return
@@ -2685,6 +2808,8 @@ addEventListener('keydown', (e) => {
   const a = {
     BracketLeft: 'month:-1',
     BracketRight: 'month:1',
+    KeyH: 'cinema',
+    KeyJ: 'album',
     KeyT: 'zoomTime',
     KeyG: target === 'person' ? 'tree:person' : target === 'camp' ? 'tree:camp' : 'tree:world',
     KeyE: 'evolution',
@@ -2705,6 +2830,7 @@ addEventListener('keydown', (e) => {
     action(a)
   }
 })
+let lastRecent = ''
 let lastTime = -1,
   lastMinute = -1
 function supplyPanel() {
@@ -2735,7 +2861,7 @@ function updateStocks() {
     if(!node) {
       node=document.createElement('button')
       node.dataset.a='stock:'+key
-      node.innerHTML=icon(symbol,16)+'<b></b><span class="unit"></span>'
+      node.innerHTML=carving(key,17)+'<b></b><span class="unit"></span>'
       bar.append(node)
     }
     const short=value>=1e6 ? +(value/1e6).toFixed(1)+'M' : value>=10000 ? +(value/1e3).toFixed(1)+'k' : value
@@ -2760,16 +2886,18 @@ function update(force = false) {
   const stamp = Math.floor(n * (precise ? 3600 : 60))
   if (force || stamp !== lastMinute) {
     lastMinute = stamp
-    $('#calendar').innerHTML =
-      icon(w.weather ? 'rain' : w.time % 24 < 6 || w.time % 24 >= 21 ? 'moon' : 'sun', 24) +
-      '<b>' +
-      hour(n) +
-      (precise ? ':' + two(stamp % 60) : '') +
-      '</b><span>' +
-      date(w.time) +
-      '</span><em>' +
-      tr(zoneFor(w).seasons[season(w)]) +
-      '</em>'
+    const calendar = $('#calendar')
+    const symbol = speed >= 100 || fastForward ? 'clock' : w.weather ? 'rain' :
+      w.time % 24 < 6 || w.time % 24 >= 21 ? 'moon' : 'sun'
+    if (symbol !== calendar.dataset.symbol) {
+      calendar.dataset.symbol = symbol
+      calendar.innerHTML = carving(symbol,24)+'<b></b><span></span><em></em>'
+    }
+    const fields = [hour(n)+(precise ? ':'+two(stamp%60) : ''), date(w.time), tr(zoneFor(w).seasons[season(w)])]
+    fields.forEach((text,i) => {
+      const field = calendar.children[i+1]
+      if (field.textContent !== text) field.textContent = text
+    })
   }
   if (!force && lastTime === w.time) return
   lastTime = w.time
@@ -2777,11 +2905,19 @@ function update(force = false) {
   caption()
   updateTimeline()
   updateStocks()
-  if(force || !$('#recent').matches(':hover, :focus-within')) $('#recent').innerHTML = events(w.events.slice(0, 3))
+  const recent = $('#recent')
+  if (force || !recent.matches(':hover, :focus-within')) {
+    const rows = events(w.events.slice(0,3))
+    if (lastRecent !== rows) {
+      recent.innerHTML = lastRecent = rows
+      if (recent.firstChild && !reduceMotion.matches && speed < 100 && !fastForward && !reverse)
+        recent.firstChild.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],240)
+    }
+  }
   const active = w.tribes.filter((c) => c.size)
   const markers = $('#markers'),
-    key = JSON.stringify(active.map((c) => [c.id, c.name]))
-  if (markers.dataset.key !== key || force) {
+    key = JSON.stringify(active.map(c => [c.id, c.name, c.color, dominant(c), originName(c)]))
+  if (markers.dataset.key !== key) {
     markers.dataset.key = key
     markers.innerHTML = active
       .map(
@@ -2807,6 +2943,11 @@ function update(force = false) {
   if (mode && mode !== 'save' && mode !== 'help' && !force && !panel.matches(':active')) refresh()
 }
 function markers() {
+  $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
+  const layer = $('#markers')
+  const hidden = v.distance < 48
+  if (layer.hidden !== hidden) layer.hidden = hidden
+  if (hidden) return
   const bar = $('#worldBar').getBoundingClientRect()
   const watch = $('#watchNow').getBoundingClientRect()
   const dock = $('#playback').getBoundingClientRect()
@@ -2817,7 +2958,7 @@ function markers() {
     if (!el) continue
     const [x, y, visible] = v.project(c.x, 4, c.z)
     el.hidden =
-      x < 0 || x > innerWidth || !visible || v.distance < 48 || y < 115 || y > innerHeight - 35
+      x < 0 || x > innerWidth || !visible || y < 115 || y > innerHeight - 35
     if (el.hidden) continue
     const half = el.offsetWidth / 2 + 4,
       h = el.offsetHeight + 5
@@ -2852,7 +2993,6 @@ function markers() {
     el.style.left = left + 'px'
     el.style.top = y - 8 + 'px'
   }
-  $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
 }
 const taskNodes = []
 const preyTag = document.createElement('button')
@@ -2863,7 +3003,7 @@ function tasks() {
   preyTag.hidden = true
   if (target === 'animal' && kind === 7 && w.foodWeb && !mode) {
     const wolf = w.animals.find((a) => a.uid === animalId && !a.dead)
-    const prey = wolf && (chased(w, wolf) || guideEscape())
+    const prey = wolf && (chased(w, wolf) || escapingPrey(wolf))
     if (prey) {
       const [x, y, visible] = v.locate(prey, clamp(acc), 1.65 * prey.profile.scale)
       if (visible && y >= 105 && y < innerHeight - 125 && x >= 0 && x <= innerWidth) {
@@ -2876,7 +3016,7 @@ function tasks() {
     }
   }
   const show = $('#showTasks').checked
-  const spots = show
+  const spots = show && !$('#markers').hidden
     ? Array.from(document.querySelectorAll('.marker:not([hidden])'), (el) => {
         const box = el.getBoundingClientRect()
         return { x: box.x + box.width / 2, y: box.bottom }
@@ -3081,12 +3221,23 @@ function frame(now) {
         note(recordText(attack.text, attack.type))
         break
       }
+      if (fastForward?.sketch) {
+        const actor = subject(w,fastForward.sketch)
+        if (actor) {
+          startSketch(fastForward.sketch,actor)
+          break
+        }
+      }
       if (fastForward && w.time >= fastForward.to) {
+        const missed = fastForward.sketch
         fastForward=null
         paused=true
         acc=0
         v.before(w)
-        controls()
+        if (missed) {
+          openPanel('album')
+          note(sceneTitle(missed)+' · '+tr('Scene not seen in this period'))
+        } else controls()
         update(true)
         break
       }
@@ -3105,7 +3256,10 @@ function frame(now) {
         break
       }
     }
-    if (paused) fastForward=null
+    if (paused && fastForward) {
+      fastForward = null
+      controls()
+    }
     if (fast) v.before(w)
   }
   v.draw(
@@ -3116,9 +3270,14 @@ function frame(now) {
     target === 'person' ? selected : null,
     ...details.offset(),
     speed <= 1 && !reverse && !fastForward,
-    guideEscape(),
+    target === 'animal' && kind === 7 ? escapingPrey(w.animals.find(a => a.uid === animalId)) : undefined,
     speed >= 100 || !!fastForward,
   )
+  chart(now,w,!!mode || !reveal.hidden || !!lab || !!watching)
+  const observing = !paused && !mode && !watching && !idea && !lab && !reverse && !timeline.pending &&
+    !fastForward && speed <= 1 && !v.inFlight && v.distance < 38 && reveal.hidden
+  journal.observe(timeline, observing && (target === 'person' ? w.people[selected] :
+    target === 'animal' && kind === 7 ? w.animals.find(a => a.uid === animalId) : null), dt)
   tasks()
   ideas.position(w,v)
   if (
@@ -3135,10 +3294,12 @@ const previous = read(0)
 // The guest guide and the offline chase use the normal model and pause
 // on the observed outcome. Saved sessions keep their own playback state.
 const guide = !previous && (location.pathname === '/view/demo' || chaseLaunch) ? launch : null
-function guideEscape() {
+function escapingPrey(wolf) {
   const hunt = guideHunt
-  if (hunt?.end == null || w.time > hunt.end || target !== 'animal' || hunt.wolf.uid !== animalId) return
-  if (hunt.prey?.flee > w.time && !hunt.prey.dead && w.animals.includes(hunt.prey)) return hunt.prey
+  if (hunt?.end != null && w.time <= hunt.end && hunt.wolf.uid === wolf?.uid &&
+      hunt.prey?.flee > w.time && !hunt.prey.dead && w.animals.includes(hunt.prey)) return hunt.prey
+  const prey = wolfEncounter(w,wolf)
+  if (prey?.flee > w.time) return prey
 }
 if (guide === 'chase' || guide === 'tree') {
   timeline = guide === 'chase'

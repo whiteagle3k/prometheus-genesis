@@ -45,7 +45,8 @@ export function lens(renderer, scene, camera) {
     void main(){
       float z=depthAt(p);
       float coc=smoothstep(.17,.8,abs(z-focus)/focus)*amount;
-      vec3 col=texture2D(colorMap,p).rgb;
+      vec3 source=texture2D(colorMap,p).rgb;
+      vec3 col=source;
       vec3 light=col;
       float wt=1.;
       vec2 dir=vec2(1.,0.);
@@ -58,7 +59,9 @@ export function lens(renderer, scene, camera) {
         col+=c*k; wt+=k;
         light+=c;
       }
-      col/=wt;
+      // Fade the first subpixel taps in as the subject leaves focus.
+      float blur=smoothstep(.02,.15,coc);
+      col=mix(source,col/wt,blur);
       if(coc<.73){
         float r=min(.36,z*.029);
         vec2 delta=inverseSize*(r*1.14/(z*inverseSize.y));
@@ -66,15 +69,17 @@ export function lens(renderer, scene, camera) {
                 +crease(delta*vec2(-.14,.41),z,r)
                 +crease(delta*vec2(.61,-.77),z,r)
                 +crease(delta*vec2(.77,.61),z,r);
-        col*=1.-vec3(.143,.132,.108)*ao*min(1.,amount);
+        col*=1.-vec3(.143,.132,.108)*ao*min(1.,amount)*(1.-smoothstep(.52,.73,coc));
       }
       // Soft film shoulder and cool skylight in the shadows.
-      col+=max(light/13.-.64,0.)*.095;
+      col+=max(light/13.-.64,0.)*.095*blur;
       col=max(vec3(.0),col*1.06-.009);
       col=mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.09);
       col+=vec3(.004,.009,.017)*(1.-col);
       col*=1.-.26*dot(p-.5,p-.5);
-      gl_FragColor=vec4(col,1.);
+      // Fade the whole grade (including the vignette) to the direct pass
+      // at a fixed camera distance, independent of screen density.
+      gl_FragColor=vec4(mix(col,source,smoothstep(32.,41.,focus)),1.);
       #include <colorspace_fragment>
     }`,
     }),
@@ -92,8 +97,18 @@ export function lens(renderer, scene, camera) {
       uniforms.focus.value = distance
       uniforms.amount.value = Math.min(1, (41 - distance) / 18) * Math.min(1.7, size.y / 740)
       renderer.setRenderTarget(target)
-      renderer.render(scene, camera)
-      renderer.setRenderTarget(null)
+      // Three blends fog in output space. Over dark trees the linear target
+      // looks hazier than the sRGB canvas at the same density. Match that
+      // boundary approximately, retaining the original haze up close.
+      const fog = scene.fog?.isFogExp2 ? scene.fog : null
+      const density = fog?.density
+      try {
+        if (fog) fog.density *= 1 - 0.2 * T.MathUtils.smoothstep(distance, 32, 41)
+        renderer.render(scene, camera)
+      } finally {
+        if (fog) fog.density = density
+        renderer.setRenderTarget(null)
+      }
       renderer.render(screen, flat)
     },
     dispose() {

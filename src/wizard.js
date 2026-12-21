@@ -22,10 +22,9 @@ export const householdPresets = {
 }
 const maps = new Map()
 // Read the actual height function without switching the active world's path map.
-function paint(canvas, setup, selected) {
+export function terrainMap(setup) {
   const layout = layoutFor(setup)
   const key = layout + setup.zone
-  const ctx = canvas.getContext('2d')
   if (!maps.has(key)) {
     const cols = 420,
       rows = 312,
@@ -52,7 +51,7 @@ function paint(canvas, setup, selected) {
       for (let x = 0; x < cols; x++)
         pixels[z * cols + x] = height((x - cols / 2) / 1.5, (z - rows / 2) / 1.5, layout)
     const mask = setup.geo === 'earth' ? terrainFor(layout).mask : null
-    const img = ctx.createImageData(cols, rows)
+    const img = new ImageData(cols, rows)
     for (let i = 0; i < pixels.length; i++) {
       const bank = mask?.[Math.round(Math.floor(i / cols) / 1.5) * 281 + Math.round((i % cols) / 1.5)]
       const h = bank >= 2 ? -0.8 : pixels[i],
@@ -77,7 +76,11 @@ function paint(canvas, setup, selected) {
     if (maps.size >= 6) maps.delete(maps.keys().next().value)
     maps.set(key, layer)
   }
-  ctx.drawImage(maps.get(key), 0, 0, 840, 624)
+  return maps.get(key)
+}
+function paint(canvas, setup, selected) {
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(terrainMap(setup), 0, 0, 840, 624)
   ctx.save()
   ctx.translate(420, 312)
   ctx.lineWidth = 4
@@ -204,7 +207,7 @@ export function builder(start, undo, lab, race) {
   function fields() {
     if (page === 0)
       return (
-        `<div class="picks modes"><button data-step="island" aria-pressed="${!earth()}">Island</button><button data-step="earth" aria-pressed="${earth()}">Earth</button><button data-step="random" title="Start a random world immediately">⚄ Random</button></div>` +
+        `<div class="picks modes"><button data-step="island" aria-pressed="${!earth()}">Island</button><button data-step="earth" aria-pressed="${earth()}">Earth</button><button data-step="random" title="Start a random world immediately">Random</button></div>` +
         `<label class="magicSwitch"><input type="checkbox" role="switch" id="magic" ${magic ? 'checked' : ''}>
           <span><b>Magic</b><small>Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.</small></span></label>` +
         (earth()

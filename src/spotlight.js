@@ -354,14 +354,16 @@ export function spotlight(hud, handle, next, displayBust, pin) {
   function show(w, p, hidden, overview, job) {
     portrait.hidden = box.hidden = another.hidden = hidden || !p || !!p.died
     watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
-    if (!watch.hidden) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
+    if (!watch.hidden && watch.textContent !== tr('Watch a person')) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
     if (box.hidden) {
       prediction = interrupted = null
       return
     }
     const [key, title, stage] = moment(w, p)
     path.hidden = !job
-    if (job) {
+    const pathKey = job && [job.stage,job.source,job.carcass,p.name,language].join()
+    if (job && path.dataset.key !== pathKey) {
+      path.dataset.key = pathKey
       const inStory = job.source != null || job.carcass != null
       const steps = inStory ? ['hunt', 'cut', 'carry', 'done'] : ['carry', 'done']
       path.replaceChildren()
@@ -401,8 +403,15 @@ export function spotlight(hud, handle, next, displayBust, pin) {
           ? say('Called it! ', 'Точно! ', '猜对了！', '정답! ')
           : say('Plot twist! ', 'Вот это поворот! ', '反转！', '반전! ')
     }
-    box.querySelector('strong').textContent =
-      response + (job?.stage === 'done' ? deliveryLabel(w, p, job.load, job.cargo) : title)
+    const result = prediction && stage !== 'guess' ? (prediction.guess === stage ? 'hit' : 'miss') : ''
+    if (box.dataset.result !== result) box.dataset.result = result
+    const headline = box.querySelector('strong')
+    const text = response + (job?.stage === 'done' ? deliveryLabel(w, p, job.load, job.cargo) : title)
+    if (headline.textContent !== text) {
+      headline.textContent = text
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('accelerated'))
+        headline.animate([{opacity:0.25,transform:'translateY(4px)'},{opacity:1,transform:'none'}],180)
+    }
     yes.hidden = no.hidden = stage !== 'guess'
     yes.textContent = say('Catch', 'Поймают', '抓住', '잡는다')
     no.textContent = say('Escape', 'Сбежит', '逃走', '도망간다')

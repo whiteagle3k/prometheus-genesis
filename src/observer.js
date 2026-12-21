@@ -15,10 +15,12 @@ export function observer(panel, handle, tool) {
   let lastHandle = ''
   handle.innerHTML =
     '<button data-a="reopen" title="Reopen details" aria-controls="panel">' +
-    icon('eye', 18) +
+    '<i class="cameo"></i>' +
     '<span></span></button>' +
     tool('release', 'Stop following', 'close')
   const label = handle.querySelector('span')
+  const cameo = handle.querySelector('.cameo')
+  let likeness
   const reopen = handle.querySelector('[data-a="reopen"]')
   const stop = handle.querySelector('[data-a="release"]')
   function sync() {
@@ -47,7 +49,15 @@ export function observer(panel, handle, tool) {
   addEventListener('resize', measure)
   measure()
   return {
-    describe(name, detail) {
+    describe(name, detail, artwork = '', tint = '') {
+      if (name && likeness !== artwork) {
+        likeness = artwork
+        cameo.innerHTML = artwork || icon('eye', 18)
+        if (!handle.hidden && !document.body.classList.contains('accelerated') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          cameo.animate([{opacity:0.5,scale:0.9},{opacity:1,scale:1}], {duration:180,easing:'ease-out'})
+      }
+      if (name) cameo.style.setProperty('--c', tint || '#94d2cc')
       summary = name ? '<b>' + html(name) + '</b><small>' + html(String(detail)) + '</small>' : ''
       sync()
     },
@@ -79,6 +89,7 @@ export function observer(panel, handle, tool) {
     // THREE's setViewOffset takes the displacement of the viewport, so an
     // obstruction at the bottom moves the projected target up by half its depth.
     offset() {
+      if (document.body.classList.contains('cinema')) return [0,0]
       if (!mobile.matches)
         return [panel.hidden ? 0 : (innerWidth - panel.getBoundingClientRect().left) / 2, 0]
       if (panel.hidden && !summary) return [0, 0]

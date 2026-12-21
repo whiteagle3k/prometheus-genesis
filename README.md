@@ -1,5 +1,14 @@
 # Genesis
 
+## Watch the island
+
+Open [Genesis.html](Genesis.html) and choose **Quick start**. The first shot follows someone already at work. Select the face beside their name to open the details, or **Portrait** to see a close-up. During a hunt, pick **Catch** or **Escape** before the outcome is known.
+
+- **J** opens the illustrated field journal. Choose **Watch now** to follow a live scene at ¼×. Stay close for two seconds during playback at 1× or slower to collect the sketch.
+- **Find · up to 7 days** runs the simulation until that scene actually happens or the time limit is reached. Pause to cancel. Searching through recorded history stops at the present. A search from the present advances the world and can affect ongoing challenges.
+- Select a collected sketch to return to its first observed hour with the same subject in view, paused at ¼×. **Latest** goes back to the present. Bookmarks are saved with the world, separate from the model and its random streams. A manual save in the past excludes later sketches.
+- The close-up map on larger screens shows occupied camps, camera position and direction. Click or drag it to leave a subject and pan. **H** hides the interface. Use **H**, **Esc** or the corner button to bring it back. The camera respects the system preference for reduced motion.
+
 ## Investigate a change in population
 
 Open [Annual.html](Annual.html) in a fresh session. Pause, return to the island view and choose **Time → +3 mo**. In the seeded run, select **Heron → Camp history → Largest drop** to see two deaths within one day. Select a person or camp in an incident to follow that thread. Related events indicate a shared participant or a nearby event at the same camp. They do not establish causation.
