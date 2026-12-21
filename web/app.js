@@ -115,6 +115,12 @@ async function datasets() {
  <table><thead><tr><th>Seed</th><th>Control</th><th>Trial</th><th>Δ people</th></tr></thead><tbody>${reports.map(({ seed, control, field }) => `<tr><td>${seed}</td><td>${control.population}</td><td>${field.population}</td><td>${field.population - control.population}</td></tr>`).join('')}</tbody></table>
  <p>These are the final populations after 50 model years in an earlier ruleset. One pair cannot tell us which change mattered. The current model may give different results.</p>
  <a download class="btn" href="/docs/paired.json">Download trial data ↓ JSON</a>
+ <h2>Life across generations</h2>
+ <a class="btn" href="/docs/refuge/index.html">Alliances and refuge</a>
+ <a class="btn" href="/docs/exchange/index.html">Food between camps</a>
+ <a class="btn" href="/docs/survival/index.html">Island survival</a>
+ <a class="btn" href="/docs/dynasties/index.html">Crystal dynasties</a>
+ <a class="btn" href="/docs/affinity.md">Inherited sensitivity</a>
  <h2>Who changes the food web?</h2><p>Compare species counts in a closed island simulation with and without people. Filter the annual records by seed and scenario. Which land animals decline even when there are no hunters?</p>
  <a class="btn" href="/docs/wildlands/index.html">Wolf territories and prey</a>
  <a class="btn" href="/docs/herds/index.html">Herds and wolves</a>

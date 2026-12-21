@@ -234,6 +234,19 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
     const seasons = await http('/view/demo?launch=seasons')
     assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
+    for (const study of ['dynasties', 'survival', 'exchange', 'refuge']) {
+      const report = await http('/docs/' + study + '/index.html')
+      assert.equal(report.status, 200)
+      assert.match(report.headers['Content-Security-Policy'], /sandbox allow-scripts allow-downloads;/)
+      assert.equal((await http('/docs/' + study + '/README.md')).status, 200)
+      if (study === 'exchange' || study === 'refuge') {
+        assert.match(report.data, /<script>const observations = /)
+        assert.doesNotMatch(report.data, /src="series.js"/)
+        const csv = await http('/docs/' + study + '/worlds.csv')
+        assert.equal(csv.data.trim().split('\n').length, study === 'exchange' ? 55 : 19)
+      }
+    }
+    assert.equal((await http('/docs/refuge/series.js')).status, 404)
     const wildPage = await http('/docs/wildlands/index.html')
     assert.ok(wildPage.data.includes('Wolf territories and prey'))
     assert.ok(wildPage.data.includes('href="/view/demo"'))

@@ -144,6 +144,12 @@ Compare field studies and island diets|Сопоставить полевые д�
 Wolf travel (km)|Путь волков (км)|狼群行程（公里）|늑대 이동 거리(km)
 Patch revisits|Возвраты к местам сбора|重新到访采集点|채집지 재방문
 Empty or replaced patches|Истощённые или сменившиеся участки|耗尽或更替的采集点|고갈되거나 바뀐 채집지
+Life across generations|Жизнь поколений|世代生活|세대를 잇는 삶
+Alliances and refuge|Союзы и убежища|联盟与庇护|동맹과 피난처
+Food between camps|Обмен между стоянками|营地间食物往来|야영지 간 식량 교환
+Island survival|Выживание на острове|岛屿生存|섬에서 살아남기
+Crystal dynasties|Династии магов|水晶家族|수정의 가문
+Inherited sensitivity|Наследуемая чувствительность|遗传敏感性|유전되는 감수성
 Wolf territories and prey|Волчьи угодья и добыча|狼群领地与猎物|늑대의 영역과 먹이
 Solo hunting trips|Одиночные выходы на охоту|独自狩猎次数|단독 사냥 횟수
 Returns to the pack|Возвращения в стаю|归队次数|무리 복귀 횟수

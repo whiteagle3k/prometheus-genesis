@@ -21,6 +21,17 @@ const whitelist = new Map([
     'text/plain',
   ]),
   ['docs/communities.html', 'text/html'],
+  ['docs/affinity.md', 'text/plain'],
+  ...Object.entries({
+    dynasties: ['census', 'lines', 'people', 'timeline'],
+    survival: ['annual', 'hunger', 'lineage', 'worlds'],
+    exchange: ['hunger', 'lineage', 'worlds'],
+    refuge: ['worlds'],
+  }).flatMap(([study, files]) => [
+    [`docs/${study}/index.html`, 'text/html'],
+    [`docs/${study}/README.md`, 'text/plain'],
+    ...files.map(file => [`docs/${study}/${file}.csv`, 'text/csv']),
+  ]),
   ['docs/wildlands/index.html','text/html'],
   ['docs/wildlands/README.md','text/plain'],
   ['docs/wildlands/census.ndjson','application/x-ndjson'],
@@ -209,7 +220,15 @@ export function application({ dir, production = false } = {}) {
         const name = path.slice(1)
         if (name.endsWith('.html')) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
+          // The sandbox only allows inline scripts. Bundle the fixed local
+          // observations into these two reports without changing that policy.
+          const series = name === 'docs/exchange/index.html' || name === 'docs/refuge/index.html'
+            ? read(name.replace('index.html', 'series.js')).toString()
+            : null
           const html = read(name).toString()
+            .replace('<script src="series.js"></script>', tag => series
+              ? '<script>' + series.replace(/<\/script/gi, '<\\/script') + '</script>'
+              : tag)
             .replace('../../Genesis.html', '/view/demo')
             .replace('../Discoveries.html', '/view/demo?launch=ideas')
             .replace('../../Seasons.html', '/view/demo?launch=seasons')
