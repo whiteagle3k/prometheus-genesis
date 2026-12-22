@@ -1,6 +1,6 @@
 import { patrolRadius } from './dynamics.js'
 import { fieldRates } from './access.js'
-import { translate as tr } from './i18n.js'
+import { language, translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { gridFor, bounds } from './island.js'
 import { layoutFor } from './earth.js'
@@ -8,6 +8,8 @@ import { fieldMeatKcal, wolfReference, berryLoad, nutLoad } from './calibration.
 import { cached } from './seasons.js'
 import { totalKcal } from './nutrition.js'
 import { scentLife } from './territory.js'
+import { yearHours } from './species.js'
+import { mouseCount } from './woodMice.js'
 
 const number = (n) => Math.round(n).toLocaleString('en-US')
 export const kcal = (n) => number(n) + ' kcal'
@@ -191,10 +193,51 @@ export function territories(w, { btn, sub, para }) {
   )
 }
 
+export function islandArmTitle(w) {
+  switch (w.frontier?.mode) {
+    case 'closed': return tr('B · Closed island')
+    case 'open': return tr('C · Occasional arrivals')
+    case 'noMice': return tr('D · Closed island without mice')
+    default: return tr('A · Previous rules')
+  }
+}
+
+function islandReadings(w, { sub, para, pack, btn, referenceCopy }) {
+  const f = w.frontier
+  if (!f && !(referenceCopy && w.persistence?.mode === 'combined')) return ''
+  const wolves = w.animals.filter(a => a.kind === 7 && !a.dead)
+  const pups = wolves.filter(a => w.time - a.born < yearHours(w))
+  const m = f?.mice
+  const count = n => Math.round(n).toLocaleString(language)
+  const pair = (a, b) => count(a) + ' / ' + count(b)
+  const mousePopulation = m ? mouseCount(m) : 0
+  const watch = (who, text) => btn('watchWild:' + who, text, text, 'wide')
+  const header = sub(islandArmTitle(w) + ' · ' + html(String(w.origin))) +
+    pack([[tr('Wolves'), count(wolves.length)], [tr('Pups under one'), count(pups.length)],
+      [tr('Wood mice'), m ? count(mousePopulation) : tr('Off')]]) +
+    (pups.length ? watch('pup', tr('Follow a wolf pup')) : '')
+  if (!f) return header
+  return header +
+    (wolves.length && mousePopulation
+      ? para(tr('Mice are tracked by colony. The camera follows the wolf pup.')) +
+        watch('mouse', tr('Find a pup hunting mice')) : '') +
+    sub(tr('Catches / attempts since the start')) +
+    (m ? row(tr('Mice · all wolves'), pair(m.caught, m.attempts)) +
+      row(tr('Mice · pups only'), pair(m.pupCaught, m.pupAttempts)) : '') +
+    row(tr('Hares · pups alone'), pair(f.hareCatches, f.hareAttempts)) +
+    row(tr('Food passed to pups'), count(f.sharedKcal) + ' kcal') +
+    sub(tr('Hunting and camp visits')) +
+    row(tr('Young deer and boar · humans / wolves'), pair(f.youngHuman, f.youngWolf)) +
+    row(tr('Carcass preparation · hours'), count(f.dressingHours)) +
+    row(tr('Extra summer trips'), count(f.visitors?.trips ?? 0)) +
+    (f.open ? row(tr('Arrivals / chances to cross'), pair(f.visitors?.arrivals ?? 0, f.visitors?.attempts ?? 0)) : '')
+}
+
 export function foodPanel(w, ui) {
   const { sub, para } = ui
   const eaten = [0, 1, 2].map((i) => w.tribes.reduce((s, c) => s + c.diet.eaten[i], 0))
   return (
+    islandReadings(w, ui) +
     sub(tr('Energy from meals')) +
     shares(eaten) +
     row(tr('All camps'), kcal(totalKcal(eaten))) +

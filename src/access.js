@@ -1,3 +1,4 @@
+import { gatheringLimit } from './islandDiet.js'
 import { packStep } from './disturbance.js'
 import { clamp, dist, clearPath, spot, returnSteps } from './island.js'
 import { yearHours } from './species.js'
@@ -86,7 +87,7 @@ export function patchChoice(w, p, c, local, visibility, energy) {
       p,
       c,
       g,
-      discount * Math.min(load, g.available) * energy(g.kind, c.diet),
+      discount * Math.min(w.frontier?.diet ? gatheringLimit(w,p,g,load) : load, g.available) * energy(g.kind, c.diet),
       2,
     )
     if (value > rate) {

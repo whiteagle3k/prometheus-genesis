@@ -99,6 +99,7 @@
     "usedIn": [
       "docs/founders/README.md",
       "docs/households/README.md",
+      "docs/island-visitors.md",
       "docs/networks/README.md"
     ],
     "year": "2011"
@@ -460,6 +461,19 @@
     "year": "2021"
   },
   {
+    "author": "E. Prado-Nóvoa et al.",
+    "doi": "10.1016/j.jaa.2016.12.002",
+    "title": "Efficiency of gathering and its archaeological implications for an European Early Palaeolithic population",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jaa.2016.12.002",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2017
+  },
+  {
     "author": "Marcos Pinheiro",
     "doi": "10.18564/jasss.4835",
     "title": "Egalitarian Sharing Explains Food Distributions in a Small-Scale Society",
@@ -471,6 +485,18 @@
       "docs/survival/README.md"
     ],
     "year": "2022"
+  },
+  {
+    "author": "E. Prado-Nóvoa et al.",
+    "title": "Energetic efficiency of acorn gathering for the Atapuerca Middle Pleistocene populations (poster)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://cir.cenieh.es/bitstream/20.500.12136/962/4/Energetic%20efficiency%20of%20acorn%20gathering%20for%20the%20Atapuerca%20Middle%20Pleistocene%20populations_Poster.pdf#page=1",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2016
   },
   {
     "author": "Bryce",
@@ -559,6 +585,19 @@
     "year": "2020"
   },
   {
+    "author": "R. R. Bishop et al.",
+    "doi": "10.1007/s00334-022-00882-1",
+    "title": "Getting to the root of the problem: new evidence for the use of plant root foods in Mesolithic hunter-gatherer subsistence in Europe",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s00334-022-00882-1",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2023
+  },
+  {
     "author": "Zhu",
     "doi": "10.1038/s41559-021-01548-3",
     "title": "Global hunter-gatherer population densities constrained by influence of seasonality on diet composition",
@@ -586,11 +625,13 @@
     "doi": "10.1086/jar.44.2.3630053",
     "title": "Hadza Hunting, Butchering, and Bone Transport and Their Archaeological Implications",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Wildlife"
     ],
     "url": "https://www.journals.uchicago.edu/doi/abs/10.1086/jar.44.2.3630053",
     "usedIn": [
-      "docs/annual/README.md"
+      "docs/annual/README.md",
+      "docs/island-hunting.md"
     ],
     "year": 1988
   },
@@ -698,6 +739,7 @@
       "docs/annual-wolves.md",
       "docs/field-data/README.md",
       "docs/herds/README.md",
+      "docs/island-hunting.md",
       "docs/networks/README.md"
     ],
     "year": "2002"
@@ -895,6 +937,19 @@
     "year": "2012"
   },
   {
+    "author": "Kurek et al.",
+    "doi": "10.3897/neobiota.93.128008",
+    "title": "Phenological gap in fruiting period and dispersal of seeds from alien fleshy-fruited plants by medium-sized carnivores in temperate forests of Central Europe",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.3897/neobiota.93.128008",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2024
+  },
+  {
     "author": "Salles T et al.",
     "doi": "10.1038/s41467-024-47662-1",
     "title": "Physiography, foraging mobility, and the first peopling of Sahul",
@@ -945,6 +1000,31 @@
       "docs/hunting-research.md"
     ],
     "year": "2018"
+  },
+  {
+    "author": "N. Blurton Jones, K. Hawkes & J. F. O’Connell",
+    "doi": "10.1017/CBO9780511542466.009",
+    "title": "Some current ideas about the evolution of the human life history",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1017/CBO9780511542466.009",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 1999
+  },
+  {
+    "author": "N. Blurton Jones, K. Hawkes & J. F. O’Connell",
+    "title": "Some current ideas about the evolution of the human life history (field returns table)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://collections.lib.utah.edu/dl_files/c2/1a/c21ac8166da4456225f31cae41f306195932a89c.pdf#page=9",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 1999
   },
   {
     "title": "Territory surveillance",
@@ -1150,6 +1230,7 @@
     ],
     "url": "https://jasss.soc.surrey.ac.uk/20/4/9.html",
     "usedIn": [
+      "docs/island-visitors.md",
       "docs/networks/README.md"
     ],
     "year": "2017"
@@ -1179,9 +1260,23 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/28982795/",
     "usedIn": [
+      "docs/island-visitors.md",
       "docs/networks/README.md"
     ],
     "year": "2017"
+  },
+  {
+    "author": "N. P. Cooke et al.",
+    "doi": "10.1126/sciadv.abh2419",
+    "title": "Ancient genomics reveals tripartite origins of Japanese populations",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34533991/",
+    "usedIn": [
+      "docs/island-visitors.md"
+    ],
+    "year": 2021
   },
   {
     "author": "Blurton Jones NG",
@@ -1286,6 +1381,34 @@
     "year": "1997"
   },
   {
+    "author": "Skov",
+    "doi": "10.1038/s41586-022-05283-y",
+    "title": "Genetic insights into the social organization of Neanderthals",
+    "topics": [
+      "Social networks",
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41586-022-05283-y",
+    "usedIn": [
+      "docs/island-visitors.md",
+      "docs/literature.md"
+    ],
+    "year": 2022
+  },
+  {
+    "author": "L. G. Simões et al.",
+    "doi": "10.1073/pnas.2310545121",
+    "title": "Genomic ancestry and social dynamics of the last hunter-gatherers of Atlantic France",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38408241/",
+    "usedIn": [
+      "docs/island-visitors.md"
+    ],
+    "year": 2024
+  },
+  {
     "title": "Gurven and Kaplan, Table 2",
     "topics": [
       "Social networks",
@@ -1318,7 +1441,8 @@
     ],
     "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0102806",
     "usedIn": [
-      "docs/exchange/README.md"
+      "docs/exchange/README.md",
+      "docs/island-visitors.md"
     ],
     "year": 2014
   },
@@ -1812,6 +1936,17 @@
     ]
   },
   {
+    "author": "Animal Diversity Web",
+    "title": "Apodemus sylvaticus (long-tailed field mouse)",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.animaldiversity.org/accounts/Apodemus_sylvaticus/",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ]
+  },
+  {
     "title": "Białowieża field observations",
     "topics": [
       "Wildlife"
@@ -1831,6 +1966,19 @@
     "usedIn": [
       "docs/food-web.md"
     ]
+  },
+  {
+    "author": "C. Wikenros et al.",
+    "doi": "10.1371/journal.pone.0077373",
+    "title": "Biomass Flow and Scavengers Use of Carcasses after Re-Colonization of an Apex Predator",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1371/journal.pone.0077373",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ],
+    "year": 2013
   },
   {
     "title": "Brown bear",
@@ -1887,9 +2035,23 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10576808/",
     "usedIn": [
+      "docs/island-hunting.md",
       "docs/wolves.md"
     ],
     "year": "2023"
+  },
+  {
+    "author": "T. Borowik & B. Jędrzejewska",
+    "doi": "10.1016/j.mambio.2017.10.005",
+    "title": "Europe-wide consistency in density-dependence of red deer (Cervus elaphus) fertility",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1016/j.mambio.2017.10.005",
+    "usedIn": [
+      "docs/island-herds.md"
+    ],
+    "year": 2018
   },
   {
     "title": "European bison",
@@ -2118,6 +2280,16 @@
     "year": 2017
   },
   {
+    "title": "Mech (2014), A Gray Wolf Delivers Live Prey to a Pup",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.canadianfieldnaturalist.ca/index.php/cfn/article/download/1584/1601/6295",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ]
+  },
+  {
     "author": "Leonard JA",
     "doi": "10.1016/j.cub.2007.05.072",
     "title": "Megafaunal extinctions and the disappearance of a specialized wolf ecomorph.",
@@ -2236,6 +2408,19 @@
     "year": "2022"
   },
   {
+    "author": "C. Bieber & T. Ruf",
+    "doi": "10.1111/j.1365-2664.2005.01094.x",
+    "title": "Population dynamics in wild boar Sus scrofa: ecology, elasticity of growth rate and implications for the management of pulsed resource consumers",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1111/j.1365-2664.2005.01094.x",
+    "usedIn": [
+      "docs/island-herds.md"
+    ],
+    "year": 2005
+  },
+  {
     "author": "Peterson RO et al.",
     "doi": "10.2307/1383091",
     "title": "Population limitation and the wolves of Isle Royale",
@@ -2273,6 +2458,32 @@
       "docs/food-web.md"
     ],
     "year": 2009
+  },
+  {
+    "author": "V. Palacios & L. D. Mech",
+    "doi": "10.1007/s10344-010-0408-7",
+    "title": "Problems with studying wolf predation on small prey in summer via global positioning system collars",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1007/s10344-010-0408-7",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ],
+    "year": 2011
+  },
+  {
+    "author": "A. Di Rosso et al.",
+    "doi": "10.4404/hystrix-00637-2023",
+    "title": "Pup feeding habits of a mixed wolf-hybrid pack living in a human-modified landscape in Central Italy",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.4404/hystrix-00637-2023",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ],
+    "year": 2023
   },
   {
     "title": "Red deer",
@@ -2375,6 +2586,19 @@
     "year": "2024"
   },
   {
+    "author": "A. Malmsten et al.",
+    "doi": "10.1186/s13028-017-0321-0",
+    "title": "The reproductive pattern and potential of free ranging female wild boars (Sus scrofa) in Sweden",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1186/s13028-017-0321-0",
+    "usedIn": [
+      "docs/island-herds.md"
+    ],
+    "year": 2017
+  },
+  {
     "author": "Peterson RO and Page RE",
     "doi": "10.2307/1381751",
     "title": "The rise and fall of Isle Royale wolves, 1975–1986",
@@ -2463,6 +2687,19 @@
     ]
   },
   {
+    "author": "ENETWILD consortium",
+    "doi": "10.2903/sp.efsa.2023.EN-7892",
+    "title": "Wild ungulate density data generated by camera trapping in 37 European areas: first output of the European Observatory of Wildlife (EOW)",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.2903/sp.efsa.2023.EN-7892",
+    "usedIn": [
+      "docs/island-herds.md"
+    ],
+    "year": 2023
+  },
+  {
     "author": "L. David Mech",
     "doi": "10.2307/3803048",
     "title": "Winter severity and wolf predation on a formerly wolf-free elk herd",
@@ -2477,6 +2714,17 @@
     "year": "2001"
   },
   {
+    "author": "International Wolf Center",
+    "title": "Wolf FAQs · Diet and food requirements",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://wolf.org/wolf-info/basic-wolf-info/wolf-faqs/",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ]
+  },
+  {
     "author": "Jędrzejewski W",
     "doi": "10.1007/bf00317805",
     "title": "Wolf predation and snow cover as mortality factors in the ungulate community of the Bialowieża National Park, Poland.",
@@ -2489,6 +2737,30 @@
       "docs/wildlands/README.md"
     ],
     "year": "1992"
+  },
+  {
+    "author": "S. Halle",
+    "doi": "10.1007/BF00317312",
+    "title": "Wood mice (Apodemus sylvaticus L.) as pioneers of recolonization in a reclaimed area",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28313869/",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ],
+    "year": 1993
+  },
+  {
+    "author": "Mammal Society",
+    "title": "Wood mouse · Apodemus sylvaticus",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://mammal.org.uk/british-mammals/wood-mouse",
+    "usedIn": [
+      "docs/island-hunting.md"
+    ]
   },
   {
     "title": "Yellowstone elk hunts",
@@ -2931,19 +3203,6 @@
     "usedIn": [
       "README.md"
     ]
-  },
-  {
-    "author": "Skov",
-    "doi": "10.1038/s41586-022-05283-y",
-    "title": "Genetic insights into the social organization of Neanderthals",
-    "topics": [
-      "Modelling"
-    ],
-    "url": "https://www.nature.com/articles/s41586-022-05283-y",
-    "usedIn": [
-      "docs/literature.md"
-    ],
-    "year": 2022
   },
   {
     "author": "Smith KM",

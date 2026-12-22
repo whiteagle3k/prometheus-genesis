@@ -17,6 +17,7 @@ import { natureVisual } from './natureVisual.js'
 import { lens } from './lens.js'
 import { troutGeometry } from './brook.js'
 import { fauna } from './fauna.js'
+import { mouseStrike, drawMouse } from './mouseScene.js'
 import { boar } from './boar.js'
 import { meadow, shrubGeometry } from './meadow.js'
 import { island } from './terrain.js'
@@ -582,6 +583,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     for (const p of w.animals) prev.set(p, { x: p.x, z: p.z, a: p.angle })
   }
   function wildPosition(p, t) {
+    // Let the pup plant its paws before interpolating to its next position.
+    if (tracks && p.mouseHunt===posesAt) t=clamp((t-0.54)/0.46)
     const current = poses?.wild.get(p.uid)
     const from = tracks
       ? current || { x: p.x, z: p.z, a: p.angle }
@@ -979,10 +982,17 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     ][k]
     const [sx, sy, visible] = project(x, height(x, z) + size, z)
     if (visible) clickable.push([sx, sy, 'wild:' + a.uid])
-    if (!movie && following === 'wild:' + a.uid) {
+    if (!movie && following === 'wild:' + a.uid && !(a.mouseHunt===time && tracks)) {
       mark(x, z, Math.max(0.68, size * 1.35))
     }
     part(shadow, 0, 0.04, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
+    let strike
+    if (k===7 && a.mouseHunt===time && tracks && distance<25 && t<0.56 &&
+        (following==='wild:'+a.uid || Math.hypot(x-tx,z-tz)<15)) {
+      const side=a.uid%2 ? 1 : -1
+      strike=mouseStrike(t,a.mouseCatch===time,side)
+      drawMouse(strike,x,z,path.facing,size,side,height,model,round,shadow)
+    }
     if (
       distance < 58 &&
       (following === 'wild:' + a.uid || Math.hypot(x - tx, z - tz) < 25) &&
@@ -999,6 +1009,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         path.run,
         path.facing,
         poses.wild.has(a.uid),
+        strike,
       )
     )
       return
@@ -1224,15 +1235,18 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     following = follow ? (p.type === 'animal' ? 'wild:' + p.uid : p.id) : null
     if (p.type === 'animal') {
       zoom = Math.max(6.8, (p.kind === 9 ? 10 : 9) * p.profile.scale) * (innerWidth < 700 ? 1.7 : 1)
+      const pouncing=p.mouseHunt!=null && p.mouseHunt===posesAt
+      if (pouncing) zoom=innerWidth<700 ? 5.8 : 4.1
       // Look across the animal's path from the clearer side of a ridge.
       // Choose once on selection so turning prey can't spin the camera.
       aimPitch = p.kind === 9 ? 0.435 : 0.31
       const floor = height(p.x, p.z)
-      const other = poses?.wild.get(p.uid)?.other
+      const other = pouncing ? null : poses?.wild.get(p.uid)?.other
       const axis = other ? Math.atan2(other.x - p.x, other.z - p.z) : p.angle
       if (other) aimPitch = 0.43
+      if (pouncing) aimPitch = 0.72
       let best = Infinity
-      for (const turn of other
+      for (const turn of pouncing ? [1.32,-1.32] : other
         ? [1.38, -1.38, 1.86, -1.86]
         : [0.91, -0.91, 1.49, -1.49, 2.13, -2.13]) {
         const yaw = axis + turn
@@ -1434,6 +1448,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
               ? null
               : w.animals.find((b) => 'wild:' + b.uid === following && !b.dead)
           : w.people[following]
+    const pouncing=slow && !sceneFrame && follow?.mouseHunt===w.time && !manualZoom
+    const closePaws=pouncing ? 1-ease((t-0.47)/0.38) : 0
     let framing = zoom,
       chaseWidth = 0
     quarry = null
@@ -1464,7 +1480,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     } else if (follow) {
       ;[tx, tz] = position(follow, t)
       const spot = follow.type === 'animal' ? poses.wild.get(follow.uid) : poses.get(follow.id)
-      const other = spot?.quarry || spot?.threat || spot?.other || escaping
+      const other = pouncing ? null : spot?.quarry || spot?.threat || spot?.other || escaping
       if (other && !other.dead && !other.died) quarry = other
       if (spot?.rush && closeFollow() && !manualZoom) {
         // Keep the side-on action legible if another herd crosses the rush.
@@ -1501,7 +1517,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         tz += (pz - tz) * middle * weight
       }
       const composing = flight ? flight.orbit && !flight.path && autoAngle : closeFollow()
-      if (composing && framing <= closeRange() && spot && slow && !instant) {
+      if (closePaws) {
+        const facing=position(follow,t)[3].facing, ahead=0.46*animalSize(follow,w.time)*closePaws
+        tx+=sin(facing)*ahead
+        tz+=cos(facing)*ahead
+        chaseLane=(px,pz,r)=>Math.hypot(px-tx,pz-tz)<(1.05+r)*closePaws
+      }
+      if (!pouncing && composing && framing <= closeRange() && spot && slow && !instant) {
         let dir
         if (follow.action === 'study' && spot.a != null) {
           aimPitch = 0.39
@@ -1548,7 +1570,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const focalHeight =
       follow?.type === 'animal'
         ? follow.body *
-          follow.profile.scale *
+          follow.profile.scale * (1-0.52*closePaws) *
           (0.46 + 0.54 * Math.sqrt(clamp((w.time - follow.born) / follow.maturity)))
         : follow && poses.get(follow.id)?.asleep
           ? 0.35
@@ -1661,6 +1683,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     uniforms.rain.value = rain ? 1 : 0
     grass(x, z, distance, shelters)
     sunlight(x, z, clock, distance, day, rain, motion)
+    if (closePaws) {
+      const fill=closePaws*(1-day)
+      hemi.intensity+=0.7*fill
+      bounce.intensity+=1.3*fill
+      rim.intensity+=0.7*fill
+    }
     autumn.value = season(w) === 2 && w.setup?.zone !== 'tropics' ? 0.86 : 0
     ground.material.color.set(zoneFor(w).tint[season(w)])
     if (w.natureDynamics && !weatherEffects)

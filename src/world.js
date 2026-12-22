@@ -1,3 +1,7 @@
+import { seedIslandHerds } from './islandHerds.js'
+import { rankHarvest } from './islandDiet.js'
+import { islandVisitors } from './islandVisitors.js'
+import { startMice } from './woodMice.js'
 import { familyStarts, seedFamilies } from './founders.js'
 import { householdRules, childrenFirst, nurse, emergencyMeal, trailMeal, packMeal, fosterCarer, fosterMeal, supervise } from './households.js'
 import { alliances as newAlliances, huntingGround } from './alliances.js'
@@ -215,6 +219,7 @@ export function create(
     avoidCamps = false,
     fieldcraft = false,
     persistence = false,
+    frontier = false,
     magic = false,
     cooperation = false,
     exchange = false,
@@ -478,6 +483,17 @@ export function create(
       throw Error('Persistence trials require regional wildlands and a 365-day year')
     w.persistence = {mode:persistence,wolves:persistence!=='mobility',mobility:persistence!=='wolves'}
     if (w.persistence.mobility) w.seasonalMoves=seasonalRules()
+  }
+  if (frontier) {
+    if (persistence!=='combined' || households!=='generations' || !['closed','open','noMice'].includes(frontier))
+      throw Error('Island trials require combined annual persistence and three generations')
+    w.frontier = {
+      mode:frontier, herds:true, diet:true, partners:true, open:frontier==='open',
+      mice:frontier==='noMice' ? null : startMice(w), seed:w.origin^0x26bf541,
+      hareAttempts:0, hareCatches:0, sharedKcal:0, dressingHours:0,
+      youngHuman:0, youngWolf:0, youngHumanKg:0, youngWolfKg:0,
+    }
+    seedIslandHerds(w)
   }
   if (fieldcraft) {
     if (yearDays !== 48 || !network) throw Error('Fieldcraft requires short-year camps')
@@ -964,6 +980,7 @@ function act(w, p, alive) {
     if (ground && !grove) options.push(['explore',0.94,'Shared hunting grounds',ground])
   }
   if (c.diet) prefer(c, options)
+  if (w.frontier?.diet && !child) rankHarvest(w,p,c,options)
   if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
   if (w.provisioning && !w.access?.people) {
@@ -1294,5 +1311,6 @@ export function tick(w) {
   // Newborns join the census after this hour's decisions.
   else for (let i = initialCount; i < w.people.length; i++) w.tribes[w.people[i].tribe].size++
   if (day && w.households?.open) outsideContact(w,roster(w))
+  if (day && w.frontier) islandVisitors(w,roster(w),birth,experience,log)
   if (day && w.magic?.society) council(w, roster(w), log)
 }

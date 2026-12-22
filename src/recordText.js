@@ -24,6 +24,8 @@ export function recordText(s, type) {
     return m[1] + ' · ' + t(m[2])
   if(type==='migration' && (m=/^(.+) · seasonal move · ([0-9.]+) km$/.exec(s)))
     return t('{0} moved {1} km',m[1],m[2])
+  if (type === 'migration' && (m = /^(.+) arrived from another community$/.exec(s)))
+    return t('{0} arrived from outside', m[1])
   if (type === 'camp' && (m = /^(.+) · at the hearth · (\d+) people$/.exec(s)))
     return t('{0} · at the hearth · {1} people', m[1], m[2])
   if (type === 'abandonment' && s.endsWith(' is empty')) return t('{0} is empty', s.slice(0, -9))

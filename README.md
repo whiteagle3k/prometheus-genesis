@@ -85,6 +85,9 @@ The first argument is the **target year**. Each command prints annual measuremen
 | Command line | [Wildlands](docs/wildlands/README.md) | 365 days | Off |
 | Storage experiment | [Foragers with inventions](docs/paired-research.md) | 48 days | Off |
 | [Wolves and seasonal migration](docs/annual-persistence/README.md) | Four scenarios on each of two islands | 365 days | Off |
+| [Small prey and island communities](docs/island-trials/README.md) | Four scenarios on each of twelve islands | 365 days | Off |
+
+The [twelve-island experiment](docs/island-trials/index.html) tracks individual islands for 200 years. Compare each island with and without wood mice, inspect young wolves' catches and see how a few arrivals affect the next generation. The [annual observations](docs/island-trials/annual.csv) and [paired differences](docs/island-trials/paired.csv) are available as CSV.
 
 Open the [interactive island comparison](docs/annual-persistence/index.html) locally with its adjacent `series.js`. Follow the last wolf pair, inspect the final 30 days of feeding, then compare how the camps moved and grew over 200 years.
 

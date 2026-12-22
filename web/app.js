@@ -170,6 +170,15 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Can small prey sustain a wolf pack?</h2>
+ <p>Explore 12 islands over 200 years. Track what pups catch and see how seasonal food and new arrivals affect the camps.</p>
+ <div class="actions"><a class="btn" href="/docs/island-trials/index.html">Compare 12 islands</a>
+ <a href="/docs/island-trials/README.md">Methods</a><a href="/docs/island-hunting.md">Hunting and small prey</a>
+ <a href="/docs/island-herds.md">Herd recovery</a><a href="/docs/island-diet.md">Seasonal foods</a>
+ <a href="/docs/island-visitors.md">Camp networks</a>
+ <a download href="/docs/island-trials/annual.csv">annual.csv ↓</a>
+ <a download href="/docs/island-trials/paired.csv">paired.csv ↓</a>
+ <a download href="/docs/island-trials/food.csv">food.csv ↓</a></div>
  <h2>How long can two wolf packs survive?</h2>
  <p>Follow two islands for 200 years of 365 days each. Compare changes to wolf behaviour and seasonal camp moves, separately and together.</p>
  <div class="actions"><a class="btn" href="/docs/annual-persistence/index.html">Compare four scenarios</a>

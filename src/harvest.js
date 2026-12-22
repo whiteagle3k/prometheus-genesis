@@ -1,5 +1,6 @@
 import { partners } from './alliances.js'
-import { carryingLimit, cuttingTime, encircled, reportKill } from './annual.js'
+import { carryingLimit, cuttingTime, encircled, huntable, reportKill } from './annual.js'
+import { gatheringLimit } from './islandDiet.js'
 import { deliver } from './nutrition.js'
 import { clamp, dist, rand, spot } from './island.js'
 import { practice, use } from './innovation.js'
@@ -37,6 +38,13 @@ export function collect(w, p, target, log) {
     return
   }
   if (meat && w.fieldwork) w.fieldwork.cuttingHours++
+  // Charge shared preparation once per carcass, even with multiple porters.
+  if (meat && target.dressing>0) {
+    target.dressing--
+    w.frontier.dressingHours++
+    effort(w,p,target,1)
+    return
+  }
   // Experimental labor saving for underground foods only. effort() still
   // charges energy and records tool use, and every harvest risks injury.
   const dig = w.fastDigging && w.innovation && p.action === 'forage' &&
@@ -82,7 +90,7 @@ export function collect(w, p, target, log) {
         : 3 + Math.floor(3 * p.skills.gather) + (use(w, p, 'sling') ? 2 : 0)
   p.load =
     p.action === 'forage'
-      ? target.harvest(w, limit)
+      ? target.harvest(w, w.frontier?.diet ? gatheringLimit(w,p,target,limit) : limit)
       : meat
         ? takeMeat(w, target, limit, 'human')
         : target.take(limit)
@@ -158,7 +166,7 @@ export function fish(w, p, reach, log) {
 }
 export function hunt(w, p, target, alive, log) {
   const s = target.profile
-  if (target.dead || !target.adult(w.time) || !s.party || dist(p, target) > 1.5) return
+  if (!huntable(w,target) || dist(p, target) > 1.5) return
   const party = alive.filter(
     (q) =>
       !q.died &&

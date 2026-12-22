@@ -9,7 +9,7 @@ import { affinity, receptive, threshold } from './affinity.js'
 import { masterLine } from './crystalCulture.js'
 import { effects, colors, specialistUses, uses } from './magic.js'
 import { hungerKcal, totalKcal } from './nutrition.js'
-import { campDiet, kcal } from './nutritionPanel.js'
+import { campDiet, kcal, islandArmTitle } from './nutritionPanel.js'
 import { huntingKey } from './dynamics.js'
 import { chased } from './wolves.js'
 import { ideaPanel, moments } from './ideas.js'
@@ -40,7 +40,7 @@ import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
-import { annualIsland, annualSeeds, annualVariants } from './annualPersistence.js'
+import { annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -88,11 +88,13 @@ let movementLimit = 12,
 const newWorld = (seed, preset, setup = null, magic = false) => {
   const households = Object.hasOwn(householdPresets, preset) && preset
   const connections = households ? 'wildlands' : ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
-  const kind = connections ? 'regional' : preset
+  // The field guide follows a recorded sequence of speakers and inventions.
+  // Recreate its original rules so every step still arises in the simulation.
+  const kind = connections ? 'regional' : preset === 'discoveries' ? 'combined' : preset
   return Timeline.fresh(
     create(seed, 12, {
       avoidCamps: true,
-      fieldcraft: ['combined', 'calibrated', 'calories', 'wildlife', 'forager', 'packs'].includes(kind),
+      fieldcraft: ['combined', 'calibrated', 'calories', 'wildlife', 'forager', 'packs'].includes(preset),
       audit: true,
       connections,
       households,
@@ -117,7 +119,21 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
     }),
   )
 }
+const studyParams = new URLSearchParams(location.search)
+const launch = studyParams.get('launch')
+const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
+const studySeed = Number(studyParams.get('seed'))
+const studyArm = studyParams.get('arm')
+const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
+const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
+const studyLaunch = launch === 'persistence' && (localGame || location.pathname === '/view/demo') &&
+  (legacyStudy || islandStudy)
+// The same joint rules were D in the two-island comparison and A in the new one.
+// The study marker changes the label only. Both references share their saved slots.
+const referenceCopy = studyLaunch && studyArm === 'combined' &&
+  (!legacyStudy || studyParams.get('study') === 'islands')
 const experiment = (world) =>
+  world.frontier || (referenceCopy && world.persistence?.mode === 'combined') ? islandArmTitle(world) :
   world.persistence ? tr(({wolves:'B · Wolf families',mobility:'C · Camp travel',combined:'D · Both changes'})[world.persistence.mode]) :
   householdPresets[world.households?.profile] ? tr(householdPresets[world.households.profile]) :
   world.dynamics ? tr('Wolf territories and prey') :
@@ -135,8 +151,7 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-const launch = new URLSearchParams(location.search).get('launch')
-let timeline = newWorld(6648, 'combined', null, launch === 'watch'),
+let timeline = newWorld(6648, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined', null, launch === 'watch'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -450,7 +465,9 @@ function travelLabel(p) {
   if (p.action === 'hunt' && (p.reason === 'Following tracks' || p.reason === 'Moving into ambush')) return tr(p.reason)
   return ''
 }
+let strikeDue
 function track() {
+  strikeDue=undefined
   if (movie.directing || !target) return
   if (target === 'person') {
     const p = w.people[selected]
@@ -474,6 +491,7 @@ function track() {
     if (animal) {
       v.track('wild:' + animalId)
       const state = w.foodWeb && wildState(animal)
+      if (animal.mouseHunt===w.time && speed<=1 && acc<0.31) strikeDue=w.time
       details.describe(tr(species[kind].name) + (state ? ' #' + animalId : ''), state || '#' + animalId, carving('animals',25))
       return
     }
@@ -733,6 +751,10 @@ function wildState(a) {
   }
   if (a.range) return tr(a.rangeName === 'summer' ? 'Summer range' : 'Winter range')
   if (a.kind !== 7) return ''
+  if (a.mouseHunt === w.time) {
+    if (acc<0.31 && speed<=1) return tr('Stalking a wood mouse')
+    return tr(a.mouseCatch === w.time ? 'Caught a wood mouse' : 'Missed a wood mouse')
+  }
   const prey = chased(w, a)
   if (prey) return tr('Pack chasing {0}', tr(species[prey.kind].name))
   const escaping = wolfEncounter(w,a)
@@ -755,7 +777,12 @@ function watchWild(who, searching = false) {
   const current = nextChase && w.animals.find(a => a.uid === animalId)
   const exclude = searching ? watching.exclude : current ? wolfEncounter(w,current)?.uid : null
   let subject
-  if (who === 'scout') {
+  if (who === 'pup') {
+    subject = w.animals.find(a => !a.dead && a.kind === 7 && w.time - a.born < yearHours(w))
+  } else if (who === 'mouse') {
+    subject = w.animals.find(a => !a.dead && a.kind === 7 && a.mouseHunt === w.time &&
+      w.time - a.born < yearHours(w))
+  } else if (who === 'scout') {
     subject = w.animals.find(a=>!a.dead && a.scoutUntil>w.time)
   } else if (who === 'disperse') {
     subject = w.animals.find(a=>!a.dead && a.transfer)
@@ -783,12 +810,13 @@ function watchWild(who, searching = false) {
     v.before(w)
     observeAnimal(subject, subject.kind)
     openPanel('')
-    changeSpeed(who === 'deer' ? 5 : 1)
+    changeSpeed(who === 'deer' ? 5 : who === 'mouse' ? 0.25 : 1)
+    if (who === 'mouse') note(wildState(subject))
     return true
   }
   if (!searching) {
     openPanel('')
-    changeSpeed(1000)
+    changeSpeed(who === 'mouse' ? 3*yearHours(w) : 1000)
     watching = { kind: 'wild', who, exclude, until: w.time + yearHours(w) }
     controls()
     note(tr('Finding the next scene · up to one year'))
@@ -1861,14 +1889,8 @@ function population() {
 }
 const research = launch === 'research' && (location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const ideaLaunch=launch==='ideas'
-const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
 const seasonLaunch = launch === 'seasons' && (localGame || location.pathname === '/view/demo')
 const annualLaunch = launch === 'annual' && (localGame || location.pathname === '/view/demo')
-const studyParams = new URLSearchParams(location.search)
-const studySeed = Number(studyParams.get('seed'))
-const studyArm = studyParams.get('arm')
-const studyLaunch = launch === 'persistence' && (localGame || location.pathname === '/view/demo') &&
-  annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname === '/view/demo')
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
@@ -1914,7 +1936,7 @@ prepareSlots()
 function save(slot) {
   if (lab) return false
   // Study links always start at the common opening census. Keep manual
-  // snapshots, but don't fill local storage with eight unused autosaves.
+  // snapshots, but don't fill local storage with unused study autosaves.
   if (studyLaunch && !slot) return true
   const snapshot = timeline.snapshot(!!slot)
   if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
@@ -2263,7 +2285,7 @@ function encounters() {
 let panelHTML = ''
 function refresh() {
   if (!mode) return
-  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date })
+  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date, referenceCopy })
   const title = {
     evolution: tr('Evolution'),
     lab: tr('Field lab'),
@@ -3043,7 +3065,10 @@ function update(force = false) {
       if (field.textContent !== text) field.textContent = text
     })
   }
-  if (!force && lastTime === w.time) return
+  if (!force && lastTime === w.time) {
+    if (strikeDue===w.time && acc>=0.31) track()
+    return
+  }
   lastTime = w.time
   markChanges($('#progressButton'), timeline, mode === 'changes')
   track()

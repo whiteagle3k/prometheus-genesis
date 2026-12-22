@@ -7,6 +7,7 @@ import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, specie
 
 import { fieldMeatKcal, wolfReference } from './calibration.js'
 import {canEat,consume} from './reserves.js'
+import { shareWithPup, pounce, chaseHare } from './woodMice.js'
 import { meatKcal } from './nutrition.js'
 import { rangeMove, rememberKill, wolfHours, wolfDailyKcal } from './territory.js'
 import { edible, yieldOf, quarry } from './foodWeb.js'
@@ -353,6 +354,15 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     const meal = near(a,w.carcasses,1.5,c=>c.available && c.expires>w.time && clearPath(a,c))
     if (meal && feedPack(w,[a],meal)) return
   }
+  if (w.frontier && a!==leader) {
+    if (shareWithPup(w,a,group)) return
+    const hare=chaseHare(w,a,near)
+    if (hare!==undefined) {
+      if (hare) finishKill(w,hare,[a],Carcass,people)
+      return
+    }
+    if (pounce(w,a)) return
+  }
   if (!leader || leader.dead || leader.pack !== a.pack) return
   if (a !== leader) {
     if (dist(a, leader) > 2.6) packStep(w,a, leader, w.access?.packs ? wolfStride(w,a)*1.25 : a.pace * 1.55)
@@ -392,6 +402,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
         )
       return
     }
+    if (w.frontier && pounce(w,a)) return
     if ((w.packs.rest?.[key] ?? 0) > w.time) {
       if(spatial)w.access.resting++
       return
@@ -445,9 +456,13 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     prey.dest = spot(w.packs, prey, 15, 7)
     return
   }
+  if (w.ranges) rememberKill(w, a)
+  finishKill(w,prey,present,Carcass,people)
+}
+
+function finishKill(w,prey,present,Carcass,people) {
   prey.take(1)
   w.wildlife[prey.kind].lost++
-  if (w.ranges) rememberKill(w, a)
   claim(w, 'wolf', prey, people)
   const meat = new Carcass(w, prey, edible(w, prey), 'wolf')
   if (feedPack(w, present, meat) > 1) w.packs.shared++

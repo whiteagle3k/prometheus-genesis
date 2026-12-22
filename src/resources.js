@@ -1,3 +1,6 @@
+import { herdCapacity, herdOpportunity } from './islandHerds.js'
+import { seasonalCrop, dormantCrop } from './islandDiet.js'
+import { mouseDay } from './woodMice.js'
 import { packStep, occupiedCamps, disturbed, leaveCamp, quietSpot, settleWildlife } from './disturbance.js'
 import { seedAffinities } from './affinity.js'
 import { packDay, survey, startDispersal, relocate, recruitment, returnScout } from './dynamics.js'
@@ -141,6 +144,14 @@ export class Carcass extends Resource {
     }
     this.kind = animal.kind
     this.source = animal.uid
+    if (w.frontier && (origin==='human' || origin==='wolf')) {
+      if (animal.kind<2 && !animal.adult(w.time)) {
+        const key=origin==='human' ? 'youngHuman' : 'youngWolf'
+        w.frontier[key]++
+        w.frontier[key+'Kg']+=amount
+      }
+      if (origin==='human' && amount>20) this.dressing=amount>65 ? 2 : 1
+    }
     const hours = w.links?.wolves && amount >= 20 ? [60, 30, 72, 120] : [32, 18, 38, 64]
     this.expires = w.time + hours[season(w)]
   }
@@ -179,6 +190,7 @@ export class Grove extends LivingResource {
   daily(w) {
     if (w.field) addSoil(w, this, w.weather ? 0.24 : 0.12, 'weathering')
     if (w.foodWeb) growBrowse(w, this)
+    if (w.frontier?.diet && seasonalCrop(w,this)) return
     if (w.calibration?.forest && (this.kind === 8 || this.kind === 11)) return growCrop(w, this)
     if (w.time < this.mature || w.time < this.rest) return
     const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1) * (w.conditions?.growth ?? 1)
@@ -449,6 +461,7 @@ export function hydrate(w) {
   return w
 }
 export function grow(w) {
+  if (w.frontier?.mice) mouseDay(w)
   if (w.calibration?.forest && w.time > yearHours(w) && w.time % yearHours(w) === DAY) cropYear(w)
   for (const s of w.springs) s.daily(w)
   for (const reach of w.fish) reach.daily(w)
@@ -473,6 +486,7 @@ export function grow(w) {
     const index = Math.floor(rand(w) * w.groves.length),
       old = w.groves[index]
     if (!old || old.available || w.time < old.mature) continue
+    if (w.frontier?.diet && dormantCrop(w,old.kind)) continue
     if (w.calibration?.forest && (old.kind === 8 || old.kind === 11)) continue
     const donor = w.groves.find((g) => g.available >= 6 && dist(g, old) < 9)
     if (!donor || (w.calibration?.forest && (donor.kind === 8 || donor.kind === 11))) continue
@@ -497,7 +511,7 @@ export function breed(w) {
       breedPacks(w, group)
       continue
     }
-    const capacity =
+    const capacity = w.frontier?.herds && k<2 ? herdCapacity(w,k,foliage) :
       w.calibration?.prey && k < 2
         ? (w.region?.herds??winterStock)[k] * abundance(w) * (1 + 0.8 * foliage)
         : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
@@ -514,7 +528,8 @@ export function breed(w) {
       if (!dam.sex || !dam.canMate(w.time)) continue
       if (
         rand(w) >
-        dailyChance(w, (1 - pressure ** 3) * dam.condition * (k === 1 ? 0.08 : k === 9 ? 0.12 : 0.56))
+        (w.frontier?.herds && k<2 ? herdOpportunity(w,dam,pressure) :
+          dailyChance(w, (1 - pressure ** 3) * dam.condition * (k === 1 ? 0.08 : k === 9 ? 0.12 : 0.56)))
       )
         continue
       const range = k === 2 ? 22 : k === 1 ? 30 : 48

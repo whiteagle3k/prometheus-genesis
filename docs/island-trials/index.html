@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People, packs and small prey | EvoSim island trials</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#163a36;--muted:#506662;--green:#006955;--line:#d5ded5;--paper:#fffefa;
+  --wash:#e6efe7;--copper:#a9421a;--slate:#4a6179;--plum:#764d87
+}
+body{background:#f4f4ed;color:var(--ink);margin:0;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+main,header,footer{max-width:1180px;padding-inline:clamp(14px,4vw,48px);margin:auto}
+header,footer,.row,nav,.brand,.rail,.jump,.head,.run,.scrub{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header,footer,.row,.head,.run{justify-content:space-between}
+header,footer{font-size:14px;padding-block:17px}
+header{border-bottom:1px solid var(--line)}
+footer{color:var(--muted);padding-bottom:32px}
+.brand,.cap,legend{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:730}
+.brand{gap:9px;color:var(--green)}
+nav{gap:23px}
+button,select,input{font:inherit;color:inherit;font-variant-numeric:inherit}
+a{color:var(--green);font-weight:640;text-underline-offset:4px}
+.file,button,select{cursor:pointer;background:var(--paper);border:1px solid #adbfba;border-radius:9px;min-height:42px}
+.file{display:inline-flex;align-items:center;text-decoration:none;padding:6px 13px;border-radius:30px}
+button:hover:enabled,select:hover,.file:hover{background:#e8f0e9;border-color:var(--green)}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #c7561e;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(26px,3vw,34px)/1.12 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(36px,4.7vw,58px);letter-spacing:-.04em;margin-block:7px 10px}
+h3{font-size:17px}
+p{color:var(--muted);max-width:84ch}
+.intro{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;padding:27px 0 20px}
+.intro .cap{color:var(--green)}
+.islet{width:205px;color:var(--green)}
+.jump{gap:8px;margin-bottom:16px}
+.jump button{font-weight:620;font-size:14px;color:var(--green);padding:5px 13px;min-height:38px;border-radius:25px;border-color:#c5d4cb}
+.jump button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+section{padding:clamp(14px,2.4vw,26px);border:1px solid var(--line);border-radius:18px;background:var(--paper);margin:14px 0}
+.control{display:grid;grid-template-columns:minmax(160px,1fr) minmax(200px,1.3fr) auto;gap:16px;align-items:end}
+.control label,fieldset{min-width:0}
+.cap,legend{display:block;color:var(--muted);padding:0;margin:0 0 6px}
+select{display:block;width:100%;padding:0 10px;min-height:44px}
+fieldset{border:0;padding:0;margin:0}
+.rail{gap:3px;flex-wrap:nowrap;background:#e8eee6;padding:3px;border-radius:11px}
+.rail button{flex:1;background:none;border:0;padding:5px 15px;min-height:38px;font-size:14px;font-weight:640;white-space:nowrap}
+.rail button[aria-pressed=true]{background:var(--ink);color:white}
+.head{gap:6px 12px;border-top:1px solid var(--line);margin:20px 0 5px;padding-top:19px}
+.badge{font-weight:680;white-space:nowrap;background:var(--wash);color:var(--green);border-radius:30px;padding:5px 13px;font-size:14px}
+.fine,summary,#note{font-size:14px;color:var(--muted)}
+.extra{margin:14px 0 0}
+.extra a{white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0 4px}
+.cards button{display:flex;flex-direction:column;text-align:left;gap:4px;padding:11px 13px;min-width:0;color:var(--tone);border-color:var(--line)}
+.cards button[aria-pressed=true]{border-color:var(--tone);background:var(--wash);box-shadow:inset 0 0 0 1px var(--tone)}
+.tag{font-size:14px;font-weight:700;line-height:1.25;display:inline-flex;align-items:center;gap:7px}
+.tag svg{flex:none}
+.cards strong{font:650 clamp(20px,2.2vw,29px)/1.2 system-ui;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cards small{color:var(--muted);font-size:12px}
+#chart{display:block;width:100%;margin-top:8px;cursor:crosshair;touch-action:pan-y}
+#chart text{fill:var(--muted);font:12px system-ui}
+.scrub{flex-wrap:nowrap;gap:9px;margin:3px 0 8px}
+.scrub button{width:43px;flex:none;font-size:21px;padding:0}
+input[type=range]{accent-color:var(--green);height:34px;min-width:0;flex:1;margin:0;cursor:ew-resize}
+.run{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);gap:10px 24px}
+.run p{max-width:58ch}
+#live{background:var(--green);font-size:14px;color:white;border-radius:9px;text-decoration:none;min-height:43px;padding:11px 16px}
+#live:hover{background:var(--ink)}
+.pairing{display:grid;grid-template-columns:1fr minmax(270px,.85fr);gap:20px;align-items:end}
+.pairing h2{margin-bottom:5px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:19px 0 14px;padding:15px 0;background:var(--wash);border-radius:11px}
+.strip>div{display:grid;gap:3px;padding:0 16px}
+.strip>div+div{border-left:1px solid #c9d7cd}
+.strip strong{line-height:1.2;font-size:clamp(18px,2.1vw,26px);letter-spacing:-.03em}
+.strip span,.seeds small{font-size:13px;color:var(--muted)}
+.seeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.seeds button{padding:9px 12px;text-align:left;border-color:var(--line);font-size:14px}
+.seeds button[aria-pressed=true]{border-color:var(--green);background:var(--wash)}
+.seeds .row{gap:5px}
+.seeds small{display:block;font-size:12px}
+.track{display:block;position:relative;background:#e2e8e1;height:6px;border-radius:5px;margin:8px 0}
+.track:after{content:'';position:absolute;left:50%;top:-3px;height:12px;width:1px;background:var(--muted)}
+.track i{display:block;position:absolute;height:100%;border-radius:4px;background:currentColor}
+.caution{border-left:3px solid #d6aa7f;padding-left:13px;margin-top:15px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0;font-size:14px}
+th,td{text-align:right;font-weight:normal;border-bottom:1px solid var(--line);padding:8px 6px}
+th:first-child{text-align:left;width:34%}
+thead th{font-weight:700;line-height:1.25}
+tbody th[colspan]{font-size:12px;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;font-weight:720;padding-top:18px}
+tbody button{padding:0;border:0;background:transparent;min-height:28px;color:var(--green);font-weight:590;text-align:left}
+tbody button:hover:enabled{background:none;text-decoration:underline;text-underline-offset:4px}
+tr.active{background:var(--wash)}
+tr.active td{font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 27px;margin:16px 0}
+.rules p{margin-top:4px}
+details{padding-top:13px;border-top:1px solid var(--line)}
+summary{font-weight:660;cursor:pointer;color:var(--ink)}
+details p{margin-top:10px}
+.short{display:none}
+@media(max-width:850px){
+  .islet{width:140px}
+  .control{grid-template-columns:1fr 1.4fr;gap:12px}
+  fieldset{grid-column:1/-1}
+  .tag{font-size:13px}
+  .cards button{padding:9px}
+  .pairing{grid-template-columns:1fr;gap:10px}
+  .seeds{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:690px){
+  header{gap:10px;padding-block:12px}nav{gap:13px}
+  .intro{display:block;padding:18px 0 13px}.islet,.wide{display:none}.short{display:inline}
+  .intro p{font-size:15px}
+  .cards,.seeds{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .rules{grid-template-columns:1fr;gap:12px}
+  .cards small,.seeds small{font-size:11px}
+  .strip>div{padding-inline:10px}
+  .strip span{font-size:12px;line-height:1.3}
+  table{font-size:12px}
+  td,th{padding:7px 2px}
+  th:first-child{width:32%}
+  .fine,#note{font-size:13px}
+  .jump{gap:5px;margin-bottom:10px}.jump button{padding:5px 10px;font-size:13px}
+  .brand,.cap,legend{font-size:10px;letter-spacing:.1em}
+  .file{padding:5px 10px}
+}
+@media(max-width:470px){
+  .control{grid-template-columns:1fr;gap:9px}
+  .rail button{padding:4px}
+  .head{margin-top:16px;padding-top:13px}
+  .tag{font-size:12px;gap:4px}
+  .badge{font-size:12px;padding:5px 9px}
+  .seeds button,.cards button{padding:8px}
+  .seeds button{font-size:13px}
+  .strip{grid-template-columns:1fr;padding:0 12px}
+  .strip>div{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+  .strip>div+div{border-left:0;border-top:1px solid #c9d7cd}
+  .strip strong{order:2}
+  .strip span{font-size:13px}
+  .row{gap:6px}.scrub{gap:6px}
+}
+@media(max-width:390px){
+  .brand{gap:4px;font-size:9px}header{font-size:12px}nav{gap:9px}
+  table{font-size:11px}th:first-child{width:30%}
+  .seeds button{font-size:12px}
+}
+@media print{
+  body{background:white}
+  nav,.jump,.scrub,.run,.control,.islet,footer{display:none}
+  section,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 34 32" width="31" height="31" aria-hidden="true" fill="currentColor">
+      <ellipse cx="5" cy="14" rx="3.3" ry="5.6" transform="rotate(-25 5 14)"/>
+      <ellipse cx="13" cy="7" rx="3.5" ry="6" transform="rotate(-9 13 7)"/>
+      <ellipse cx="22" cy="7" rx="3.5" ry="6" transform="rotate(9 22 7)"/>
+      <ellipse cx="30" cy="14" rx="3.3" ry="5.6" transform="rotate(25 30 14)"/>
+      <path d="M7 25Q17 5 28 25C33 35 23 30 17 30S2 35 7 25"/>
+    </svg>
+    EvoSim / Field notes
+  </div>
+  <nav aria-label="Study files"><a href="README.md">Methods</a><a href="annual.csv" class="file" download>Data ↓ CSV</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <div class="cap" id="scope">Matched island trials</div>
+      <h1>People, packs and small prey</h1>
+      <p>Each island starts with 72 people in six camps and eight wolves. Can mice help pups survive? Can occasional newcomers keep a small community growing?</p>
+    </div>
+    <svg class="islet" viewBox="0 0 210 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="142" cy="43" r="28" fill="#edc78d" stroke="none"/>
+      <path d="M9 87Q41 60 55 60L89 25 113 48 124 39 148 61Q180 63 201 87Z" fill="#d5e5d7" stroke-width="1.5"/>
+      <path d="M67 47 83 40 89 47 97 41 110 46M21 79Q59 55 103 63T187 77M68 87Q122 78 87 73T102 63"/>
+      <path d="M61 87 61 39M45 77 55 62 49 63 57 50 53 51 61 34 69 51 65 50 73 63 67 62 77 77ZM39 87V56M29 81 35 72 31 73 39 54 47 73 43 72 49 81ZM166 87V45M153 80 162 65 157 66 166 43 175 66 170 65 179 80Z" fill="currentColor" stroke-width="2"/>
+      <path d="M8 87H201M21 94H92M115 94H189M62 101H144M86 108H107M16 45H37M28 37H56M101 18H130" stroke-width="1.7"/>
+    </svg>
+  </div>
+  <p id="notice" role="status">To explore the trials, enable JavaScript and keep series.js beside this page. You can also download the CSV.</p>
+  <div id="report" hidden>
+    <div class="jump" role="group" aria-label="Jump to a question">
+      <button data-key="people">People</button>
+      <button data-key="huntsYear">Hunting surge</button>
+      <button data-key="possiblePairs">Potential pairs</button>
+      <button data-key="recentPair">Births and pairs</button>
+      <button data-key="wolves">Wolves</button>
+      <button data-key="pupMice">Pups hunting mice</button>
+      <button data-key="pupHareAttempts">Hare chases</button>
+      <button data-key="arrivals">Newcomers</button>
+    </div>
+    <section id="explore" aria-labelledby="heading">
+      <div class="control">
+        <label><span class="cap">Island seed</span><select id="island"></select></label>
+        <label><span class="cap">Measure</span><select id="measure"></select></label>
+        <fieldset><legend>Years shown</legend><div class="rail" id="period"></div></fieldset>
+      </div>
+      <div class="head"><h2 id="heading"></h2><output id="date" for="slider" class="badge"></output></div>
+      <p class="fine" id="definition"></p>
+      <div id="cards" class="cards" role="group" aria-label="Select a scenario to highlight its line and start it in 3D"></div>
+      <svg id="chart" role="img"></svg>
+      <div class="scrub">
+        <button id="prev" aria-label="Previous year">←</button>
+        <input id="slider" type="range" min="0" step="1" aria-label="Census year">
+        <button id="next" aria-label="Next year">→</button>
+      </div>
+      <p id="note">Select a scenario to trace its line. Drag across the graph or use the slider. The arrow keys move one year at a time.</p>
+      <div class="run">
+        <p id="start" class="fine"></p>
+        <a id="live" href="../../Genesis.html?launch=persistence&amp;study=islands">Start in 3D ↗</a>
+      </div>
+    </section>
+    <section aria-labelledby="paired">
+      <div class="pairing">
+        <div><h2 id="paired">How often did it change?</h2><p class="fine" id="contrastInfo"></p></div>
+        <label><span class="cap">Paired difference</span><select id="contrast"></select></label>
+      </div>
+      <div class="strip" aria-live="polite">
+        <div><strong id="diff"></strong><span>Mean difference</span></div>
+        <div><strong id="split"></strong><span>Higher / equal / lower</span></div>
+        <div><strong id="range"></strong><span>Smallest to largest</span></div>
+      </div>
+      <p class="fine" id="interpret"></p>
+      <div class="seeds" id="seeds" role="group" aria-label="Select an island to see its history"></div>
+      <p class="fine caution" id="caution"></p>
+      <p class="fine extra"><a href="paired.csv" download>Download the paired comparisons ↓ CSV</a></p>
+    </section>
+    <section aria-labelledby="census">
+      <div class="row"><h2 id="census">Census details</h2><span class="badge" id="stamp"></span></div>
+      <p class="fine" id="tableNote"></p>
+      <table aria-labelledby="census" aria-describedby="tableNote">
+        <thead><tr id="labels"></tr></thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <p class="fine">Year 0 is the opening census. “To date” includes all events since the start. A dash means a rule was off, the measure was unavailable or there was no previous year.</p>
+    </section>
+    <section aria-labelledby="design">
+      <h2 id="design">What changed on each island?</h2>
+      <div class="rules" id="rules"></div>
+      <h3>Why did hunting increase?</h3>
+      <p class="fine">We repeated the first three years of B with different plant rules. By year three, the median island had 77.5 residents with the new growing seasons alone, 68 with the new collection limits alone and 22 with both. This combination reduced the population on every island compared with either change alone.</p>
+      <p class="fine" style="margin-bottom:16px">In B, human hunters killed 1,514 red deer in the first year across all 12 islands. Only 233 calves were born. Some 40% of the usable meat from all human kills spoiled in the field. <a href="food.csv" download>Download the food study ↓ CSV</a></p>
+      <details>
+        <summary>Reading the evidence</summary>
+        <p>Each seed identifies a starting world. The same seed across scenarios gives a matched comparison. A change to one rule can alter subsequent decisions and the sequence of random draws.</p>
+        <p>Averages give each island equal weight. The differences above compare scenarios within the same seed first. Their range shows the smallest and largest observed differences. It does not estimate a confidence interval.</p>
+        <p>Population at a census is a snapshot. A few people or wolves may survive after the last potential pair has disappeared. Conversely, an empty annual pair count can change before next year's census.</p>
+        <p>Adults arriving from elsewhere count as residents on arrival. Their children count as births. Children with at least one newcomer parent can also appear in the count of births to parents from different camps.</p>
+        <p><a href="README.md">Read the methods and research notes ↗</a></p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer><span>365 days per year · Annual censuses</span><a href="annual.csv" download>Download the censuses ↓ CSV</a></footer>
+<script src="series.js"></script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const scenarios=[
+  {id:'combined',code:'A',label:'Earlier rules',color:'#4a6179',dash:'8 5',
+    description:'The previous joint wolf and camp movement rules. The island is closed and mice are absent.'},
+  {id:'closed',code:'B',label:'Closed island',color:'#006955',dash:'',
+    description:'Revised herds, seasonal food supply, hunting, pup feeding and contact between camps. Mice are present. Nobody arrives from outside.'},
+  {id:'open',code:'C',label:'Open island',color:'#a9421a',dash:'13 4 2 4',
+    description:'Same rules as B, with one chance of contact from outside every ten years. A crossing and an eligible host are both required.'},
+  {id:'noMice',code:'D',label:'No mice',color:'#764d87',dash:'2 4',
+    description:'Same closed island as B, with mice switched off. Pups can still chase hares and receive food from adults.'}
+]
+// Values are census counts or cumulative events, except for explicit interval measures.
+const groups=[
+  ['People and reproduction',[
+    ['people','People alive','Residents of all occupied camps at this census.'],
+    ['camps','Occupied camps','Camps with at least one resident.'],
+    ['possiblePairs','Potential pairs','Eligible combinations within a camp. One person can have several possible partners.'],
+    ['birthsYear','Births this year','Human births in the preceding 365 days.'],
+    ['birthsDecade','Births in the last ten years','Human births during the last ten years, or since the start if less time has passed.'],
+    ['recentPair','Recent birth and a potential pair','One if a child was born in the last ten years and at least one potential pair remains, zero otherwise. The mean is the fraction of islands meeting both conditions. This does not predict survival.'],
+    ['births','Births to date','Children born on the island since the start.'],
+    ['deaths','Deaths to date','Deaths of residents from all causes.'],
+    ['hunger','Hunger deaths to date','Deaths attributed to hunger.'],
+    ['hungerYear','Hunger deaths this year','Deaths attributed to hunger during the preceding 365 days.'],
+    ['huntsYear','Successful human hunts this year','Animals killed by people over the preceding 365 days. Compare with deer numbers and hunger deaths.'],
+    ['plantsYear','Plant food this year · kcal','Plant energy eaten during the preceding 365 days.'],
+    ['meatYear','Meat this year · kcal','Game meat energy eaten during the preceding 365 days.'],
+    ['fishYear','Fish this year · kcal','Fish energy eaten during the preceding 365 days.'],
+    ['moves','Camp moves to date','Seasonal residential moves completed since the start.']
+  ]],
+  ['Wolves and reproduction',[
+    ['wolves','Wolves alive','All wolves, including dependent pups and adults without a mate.'],
+    ['adultPairs','Adult wolf pairs','Mature partners in the same pack who pass the kinship check and identify each other as mates.'],
+    ['wolfYears','Years with wolves','Elapsed years until the last wolf died, or through this census if any remain.'],
+    ['pairDays','Days with a pair to date','Days with at least one confirmed adult wolf pair at the daily check.'],
+    ['litters','Litters to date','Litters born across all packs.'],
+    ['pups','Pups born to date','All wolf pups born on this island.'],
+    ['yearlings','Pups reaching one year','Pups that reached their first birthday since the start.'],
+    ['starved','Wolf starvation deaths','All wolf deaths attributed to starvation since the start.']
+  ]],
+  ['Small prey and pup hunting',[
+    ['mouseStock','Mice alive','All mouse age groups in the modelled habitat patches. Only B and C include mice.'],
+    ['miceCaught','Mice caught to date','Mouse catches by wolves of all ages.'],
+    ['pupMouseAttempts','Pup pounces on mice','Attempts to catch mice by pups aged at least 90 days and under a year, counted since the start.'],
+    ['pupMice','Mice caught by pups','Successful catches by pups under one year old, counted since the start.'],
+    ['hare','Hares alive','Mountain hares at this census.'],
+    ['pupHareAttempts','Hare chases by pups','Independent attempts by pups aged at least 120 days and under a year, counted since the start.'],
+    ['pupHares','Hares caught by pups','Successful independent hare chases by pups since the start.'],
+    ['deer','Red deer alive','All red deer at this census.'],
+    ['boar','Wild boar alive','All wild boar at this census.']
+  ]],
+  ['Visits, arrivals and families',[
+    ['intercampTrips','Visits to date','Departures to visit another camp. A traveller can fail to reach the intended site.'],
+    ['extraTrips','Extra visits to date','Departures at the additional summer opportunities. These are included in visits.'],
+    ['crossBirths','Births across origins','Children born to parents from different birth camps since the start. This can include newcomers.'],
+    ['contactWindows','Contact windows','Scheduled opportunities for contact from outside since the start. Only C permits crossings.'],
+    ['arrivals','Newcomers to date','Adults who arrived from another community outside the island. They count as residents on arrival.'],
+    ['newcomerBirths','Births to newcomers','Children born on the island with at least one newcomer parent, counted since the start.']
+  ]]
+]
+const differences=[
+  {left:1,right:0,label:'B − A · All changes together',description:'Revised closed island compared with the earlier rules.'},
+  {left:2,right:1,label:'C − B · Outside contact',description:'Occasional outside contact compared with a closed island.'},
+  {left:1,right:3,label:'B − D · Mice present',description:'Mice present compared with mice absent.'}
+]
+const mice=new Set(['mouseStock','miceCaught','pupMouseAttempts','pupMice'])
+const titles=Object.fromEntries(groups.flatMap(([,items])=>items.map(([id,name,help])=>[id,{name,help}])))
+const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:2})
+function pretty(value,signed=false) {
+  if (!Number.isFinite(value)) return '—'
+  if (value!==0 && Math.abs(value)<.005) return value>0?'<0.01':'−<0.01'
+  return (value<0?'−':signed&&value>0?'+':'')+fmt.format(Math.abs(value))
+}
+function average(values) {
+  return values.length && values.every(Number.isFinite) ? values.reduce((a,b)=>a+b,0)/values.length : null
+}
+function label(s) {
+  return '<span class="tag" style="color:'+s.color+'"><svg width="20" height="10" aria-hidden="true">'+
+    '<path d="M1 5H19" stroke="currentColor" stroke-width="3" stroke-dasharray="'+s.dash+'"/></svg>'+
+    s.code+' · '+s.label+'</span>'
+}
+function study(data) {
+  const {seeds,arms,rows}=data
+  if (!seeds.length || !seeds.every(Number.isInteger) || new Set(seeds).size!==seeds.length ||
+    !scenarios.every(s=>arms.includes(s.id))) throw Error('Missing island seeds or scenarios')
+  const records=new Map(seeds.map(seed=>[seed,scenarios.map(()=>[])]))
+  const armIndex=new Map(scenarios.map((s,i)=>[s.id,i]))
+  let end=0
+  for (const row of rows) {
+    const series=records.get(row.seed)?.[armIndex.get(row.variant)]
+    if (!series || !Number.isInteger(row.year) || row.year<0 || row.year!==series.length) throw Error('Unexpected census order')
+    series.push(row)
+    end=Math.max(row.year,end)
+  }
+  if (!end || [...records.values()].some(list=>list.some(series=>series.length!==end+1)))
+    throw Error('Incomplete annual series')
+
+  const island=el('island'), measure=el('measure'), slider=el('slider'), chart=el('chart'), contrast=el('contrast')
+  const live=el('live'), baseURL=live.href
+  const periods=[...new Set([5,20,end].filter(n=>n<=end))]
+  let horizon=end, year=end, selected=1, curves, width, left, right, top, bottom, ceiling
+  const chosen=()=>island.value==='all'?seeds:[Number(island.value)]
+  function value(key,seed,i,y) {
+    if (mice.has(key) && (i===0 || i===3)) return null
+    const series=records.get(seed)[i], r=series[y]
+    if (key==='birthsDecade'||key==='recentPair') {
+      if (!y) return null
+      const births=r.births-series[Math.max(0,y-10)].births
+      return key==='birthsDecade'?births:Number(births>0 && r.possiblePairs>0)
+    }
+    if (key.endsWith('Year')) {
+      const field=key.slice(0,-4)
+      return y===0?null:r[field]-series[y-1][field]
+    }
+    if (key==='wolfYears') return r.wolfEnd>0?r.wolfEnd/8760:r.wolves>0?y:null
+    return Number.isFinite(r[key])?r[key]:null
+  }
+  function mean(key,i,y) {
+    return average(chosen().map(seed=>value(key,seed,i,y)))
+  }
+  el('scope').textContent=seeds.length+' matched islands · '+end+' years · '+arms.length+' scenarios'
+  el('caution').textContent='Each seed contributes one comparison. These '+seeds.length+
+    ' simulated islands are a small sample. Repeated years on the same island are linked, and changing a rule can change later random events.'
+  island.add(new Option('All islands · mean','all'))
+  for (const seed of seeds) island.add(new Option('Island '+seed,seed))
+  for (const [name,items] of groups) {
+    const group=document.createElement('optgroup')
+    group.label=name
+    for (const [id,label] of items) group.append(new Option(label,id))
+    measure.append(group)
+  }
+  for (const [i,test] of differences.entries()) contrast.add(new Option(test.label,i))
+  const cards=scenarios.map((s,i)=>{
+    const button=document.createElement('button')
+    button.innerHTML=label(s)+'<strong></strong><small></small>'
+    button.onclick=()=>{selected=i; draw()}
+    el('cards').append(button)
+    return button
+  })
+  const periodsUI=periods.map(n=>{
+    const button=document.createElement('button')
+    button.textContent='0–'+n
+    button.onclick=()=>{horizon=n; year=Math.min(year,horizon); refresh()}
+    el('period').append(button)
+    return button
+  })
+  const seedButtons=seeds.map(seed=>{
+    const button=document.createElement('button')
+    button.innerHTML='<span class="row"><span>Island '+seed+'</span><b></b></span>'+
+      '<span class="track" aria-hidden="true"><i></i></span><small></small>'
+    button.onclick=()=>{
+      island.value=String(seed)
+      selected=differences[+contrast.value].left
+      refresh()
+      jumpToChart()
+    }
+    el('seeds').append(button)
+    return button
+  })
+  el('rules').innerHTML=scenarios.map(s=>'<div>'+label(s)+'<p class="fine">'+s.description+'</p></div>').join('')
+  el('labels').innerHTML='<th scope="col">Measure</th>'+scenarios.map(s=>'<th scope="col" style="color:'+s.color+
+    '">'+s.code+'<span class="wide"> · '+s.label+'</span></th>').join('')
+  const rowsUI=[]
+  for (const [name,items] of groups) {
+    const head=el('metrics').insertRow()
+    head.innerHTML='<th colspan="5">'+name+'</th>'
+    for (const [key,label] of items) {
+      const tr=el('metrics').insertRow()
+      tr.innerHTML='<th scope="row"><button>'+label+'</button></th><td></td><td></td><td></td><td></td>'
+      tr.querySelector('button').onclick=()=>{measure.value=key; refresh(); jumpToChart()}
+      rowsUI.push({key,tr})
+    }
+  }
+  function jumpToChart() {
+    measure.focus({preventScroll:true})
+    el('explore').scrollIntoView({block:'start'})
+  }
+  for (const shortcut of document.querySelectorAll('.jump button')) shortcut.onclick=()=>{
+    const key=shortcut.dataset.key
+    const early=['wolves','pupMice','pupHareAttempts','huntsYear'].includes(key)
+    measure.value=key
+    horizon=early?periods[0]:end
+    year=key==='huntsYear'?1:horizon
+    const contact=key==='arrivals'||key==='recentPair'
+    selected=contact?2:1
+    contrast.value=contact||key==='pupMice'?'1':early&&key!=='huntsYear'?'2':'0'
+    refresh()
+  }
+  function refresh() {
+    const key=measure.value, all=island.value==='all'
+    curves=scenarios.map((s,i)=>Array.from({length:horizon+1},(_,y)=>mean(key,i,y)))
+    el('heading').textContent=titles[key].name
+    el('definition').textContent=(all?'Mean across '+seeds.length+' islands. ':'Island '+island.value+'. ')+titles[key].help
+    slider.max=horizon
+    periodsUI.forEach((b,i)=>b.setAttribute('aria-pressed',periods[i]===horizon))
+    for (const b of document.querySelectorAll('.jump button')) b.setAttribute('aria-pressed',b.dataset.key===key)
+    const missing=curves.map(curve=>curve.every(v=>v==null))
+    if (missing[selected]) selected=missing.findIndex(m=>!m)
+    if (selected<0) selected=1
+    differences.forEach(({left,right},i)=>{contrast.options[i].disabled=missing[left]||missing[right]})
+    if (contrast.selectedIndex<0 || contrast.options[contrast.selectedIndex].disabled)
+      contrast.selectedIndex=[...contrast.options].findIndex(o=>!o.disabled)
+    contrast.disabled=contrast.selectedIndex<0
+    draw()
+  }
+  function paired() {
+    const key=measure.value, test=differences[+contrast.value]
+    const {left:a,right:b}=test, x=scenarios[a].code, z=scenarios[b].code
+    const values=seeds.map(seed=>{
+      const va=value(key,seed,a,year),vb=value(key,seed,b,year)
+      return {va,vb,delta:va==null||vb==null?null:va-vb}
+    })
+    const deltas=values.map(v=>v.delta).filter(Number.isFinite)
+    const max=Math.max(.001,...deltas.map(Math.abs))
+    el('contrastInfo').textContent=titles[key].name+' · Year '+year+' · All islands'
+    el('diff').textContent=pretty(average(deltas),true)
+    el('split').textContent=deltas.length?[deltas.filter(d=>d>0).length,deltas.filter(d=>d===0).length,
+      deltas.filter(d=>d<0).length].join(' / '):'—'
+    el('range').textContent=deltas.length?pretty(Math.min(...deltas),true)+' to '+pretty(Math.max(...deltas),true):'—'
+    el('interpret').textContent=deltas.length?test.description+' A positive value means '+x+' was higher than '+z+
+      '. Choose an island to see its history.':'This census has no paired observations for that measure.'
+    seedButtons.forEach((button,j)=>{
+      const {va,vb,delta}=values[j]
+      button.setAttribute('aria-pressed',island.value===String(seeds[j]))
+      const tone=delta>0?'var(--green)':delta<0?'var(--copper)':'var(--muted)'
+      const text=button.querySelector('b'), bar=button.querySelector('i')
+      text.textContent=pretty(delta,true)
+      text.style.color=bar.style.color=tone
+      bar.style.width=Math.abs(delta)/max*50+'%'
+      bar.style.left=50+Math.min(0,delta)/max*50+'%'
+      button.querySelector('small').textContent=x+' '+pretty(va)+'  ·  '+z+' '+pretty(vb)
+    })
+  }
+  function update() {
+    const all=island.value==='all', key=measure.value
+    slider.value=year
+    slider.setAttribute('aria-valuetext','Year '+year+' of '+horizon)
+    el('prev').disabled=year===0
+    el('next').disabled=year===horizon
+    el('date').textContent='Year '+year
+    el('stamp').textContent=(all?'All islands': 'Island '+island.value)+' · Year '+year
+    el('tableNote').textContent=(all?'Mean per island. ':'')+'Select a measure below to plot its history.'
+    cards.forEach((button,i)=>{
+      const n=curves[i][year], missing=curves[i].every(v=>v==null)
+      button.disabled=missing
+      button.setAttribute('aria-pressed',selected===i)
+      button.querySelector('strong').textContent=pretty(n)
+      const nonzero=chosen().filter(seed=>value(key,seed,i,year)>0).length
+      button.querySelector('small').textContent=missing?'Off or unavailable':n==null?'No prior year':
+        all?nonzero+' of '+seeds.length+' above zero':selected===i?'Highlighted':'Trace this line'
+    })
+    chart.setAttribute('aria-label',el('heading').textContent+' from year 0 to '+horizon+'. Year '+year+'. '+
+      scenarios.map((s,i)=>s.label+' '+pretty(curves[i][year])).join(', '))
+    el('marker').innerHTML='<path d="M'+px(year)+' '+top+'V'+bottom+'" stroke="#53736a" stroke-dasharray="4 3"/>'+
+      drawOrder().map(i=>curves[i][year]==null?'':'<circle cx="'+px(year)+'" cy="'+py(curves[i][year])+
+        '" r="'+(i===selected?5:3.5)+'" fill="'+scenarios[i].color+'" stroke="white" stroke-width="1.6"/>').join('')
+    const seed=chosen()[0], arm=scenarios[selected], url=new URL(baseURL)
+    url.searchParams.set('seed',seed)
+    url.searchParams.set('arm',arm.id)
+    live.href=url
+    live.textContent='Start '+arm.code+' · '+arm.label+' in 3D ↗'
+    el('start').textContent='Start island '+seed+' on its first morning.'+(all?' Choose another seed above to change the island.':'')
+    for (const {key:metric,tr} of rowsUI) {
+      tr.classList.toggle('active',metric===key)
+      scenarios.forEach((s,i)=>{
+        const cell=tr.cells[i+1], n=mean(metric,i,year), full=pretty(n)
+        const compact=width<580 && Math.abs(n)>=1000
+        cell.textContent=compact ? (Math.abs(n)>=1e6?pretty(n/1e6)+'M':pretty(n/1000)+'k') : full
+        cell.title=full
+        cell.setAttribute('aria-label',full)
+      })
+    }
+    paired()
+  }
+  const drawOrder=()=>[0,1,2,3].filter(i=>i!==selected).concat(selected)
+  const px=y=>left+(right-left)*y/horizon
+  const py=v=>bottom-(bottom-top)*v/ceiling
+  function draw() {
+    width=Math.max(210,Math.round(chart.getBoundingClientRect().width))
+    const height=width<530?216:270
+    left=35;right=width-15;top=15;bottom=height-29
+    const max=Math.max(1,...curves.flat().filter(Number.isFinite))
+    const unit=10**Math.floor(Math.log10(max/4))
+    const step=[1,2,2.5,5,10].map(v=>v*unit).find(v=>v>=max/4) || unit*10
+    ceiling=Math.ceil(max/step)*step
+    const tickText=v=>v<1000?pretty(v):v<1e6?pretty(v/1000)+'k':pretty(v/1e6)+'M'
+    left=Math.max(left,tickText(ceiling).length*8+14)
+    chart.setAttribute('viewBox','0 0 '+width+' '+height)
+    const field=[]
+    for (let j=0;j<=Math.round(ceiling/step);j++) {
+      const y=py(j*step)
+      field.push('<path d="M'+left+' '+y+'H'+right+'" stroke="#dae2db"/>',
+        '<text x="'+(left-9)+'" y="'+(y+4)+'" text-anchor="end">'+tickText(j*step)+'</text>')
+    }
+    const intervals=Math.min(horizon,width<530?4:8)
+    for (let j=0;j<=intervals;j++) {
+      const y=Math.round(horizon*j/intervals)
+      field.push('<text x="'+px(y)+'" y="'+(bottom+22)+'" text-anchor="middle">'+y+'</text>')
+    }
+    for (const i of drawOrder()) {
+      const arm=scenarios[i]
+      let line='',move=true
+      curves[i].forEach((v,y)=>{
+        if (v==null) {move=true;return}
+        line+=(move?'M':'L')+px(y).toFixed(2)+' '+py(v).toFixed(2)
+        move=false
+      })
+      if (line) field.push('<path d="'+line+'" stroke="'+arm.color+'" stroke-width="'+(i===selected?3:2)+
+        '" opacity="'+(i===selected?1:.74)+'" stroke-linejoin="round" stroke-dasharray="'+arm.dash+'" fill="none"/>')
+    }
+    chart.innerHTML=field.join('')+'<g id="marker"></g>'
+    update()
+  }
+  function seek(n) {
+    const next=Math.min(horizon,Math.max(0,n))
+    if (next!==year) {year=next;update()}
+  }
+  function point(e) {
+    const bounds=chart.getBoundingClientRect()
+    const x=(e.clientX-bounds.left)*width/bounds.width
+    seek(Math.round((x-left)*horizon/(right-left)))
+  }
+  chart.onpointerdown=e=>{
+    if (e.button!==0) return
+    chart.setPointerCapture(e.pointerId)
+    point(e)
+  }
+  chart.onpointermove=e=>{if (chart.hasPointerCapture(e.pointerId)) point(e)}
+  slider.oninput=()=>seek(+slider.value)
+  el('prev').onclick=()=>seek(year-1)
+  el('next').onclick=()=>seek(year+1)
+  contrast.onchange=paired
+  island.onchange=measure.onchange=refresh
+  el('report').hidden=false
+  refresh()
+  el('notice').hidden=true
+  window.addEventListener('resize',()=>{if (Math.round(chart.getBoundingClientRect().width)!==width) draw()})
+}
+if (window.islandTrials) {
+  try {study(window.islandTrials)}
+  catch(error) {
+    el('notice').hidden=false
+    el('report').hidden=true
+    el('notice').textContent='The census data could not be read. Check that the matching series.js file is beside this page or download the CSV.'
+    console.error(error)
+  }
+}
+</script>
+</body>
+</html>

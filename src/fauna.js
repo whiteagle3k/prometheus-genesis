@@ -626,7 +626,7 @@ export function fauna(scene, grain, height) {
     begin() {
       for (const m of batches.values()) m.count = 0
     },
-    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false) {
+    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike) {
       const k = a.kind
       const rack =
         k === 1
@@ -641,6 +641,7 @@ export function fauna(scene, grain, height) {
       const i = m.count++
       obj.position.set(x, y, z)
       obj.rotation.y = facing
+      if (strike) obj.translateZ(strike.advance * size)
       obj.scale.setScalar(size)
       obj.updateMatrix()
       m.setMatrixAt(i, obj.matrix)
@@ -665,9 +666,13 @@ export function fauna(scene, grain, height) {
         const arc = Math.max(0, Math.cos(angle))
         reach[index] = speed * Math.sin(angle) * (0.297 + gallop * 0.215) * L
         lift[index] = speed * arc * (0.157 + 0.135 * gallop) * Math.min(1, hip / 0.8)
+        if (strike && f===1) {
+          reach[index]+=0.22*strike.reach
+          lift[index]+=strike.lift
+        } else if (strike) reach[index]-=strike.advance
         const u = 0.182 * W * side,
           v = (f === 1 ? 0.406 : -0.518) * L + reach[index]
-        const rise = (height(x + size * (c * u + s * v), z + size * (c * v - s * u)) - y) / size
+        const rise = (height(obj.position.x + size * (c * u + s * v), obj.position.z + size * (c * v - s * u)) - y) / size
         return T.MathUtils.clamp(rise, -0.74 * hip, 0.72 * hip)
       }
       const [fr, fl, br, bl] = [offset(1, 1), offset(-1, 1), offset(1, -1), offset(-1, -1)]
@@ -675,7 +680,7 @@ export function fauna(scene, grain, height) {
       m.geometry.attributes.slope.setXY(
         i,
         angle((fr - fl + br - bl) / (0.728 * W)),
-        angle((fr + fl - br - bl) / (1.848 * L)),
+        angle((fr + fl - br - bl) / (1.848 * L)) - (strike?.tilt ?? 0),
       )
       m.geometry.attributes.footing.setXYZW(i, fr, fl, br, bl)
       // Look up during alarm. At rest an animal samples the ground or
@@ -683,12 +688,13 @@ export function fauna(scene, grain, height) {
       const scan = time * (0.94 + 0.08 * (a.uid % 6)) + a.uid * 2.31
       const dip =
         alert || k === 9 ? 0 : (1 - speed) * T.MathUtils.smoothstep(Math.sin(scan), -0.32, 0.65)
+      const focus = strike?.focus ?? 0
+      const nod = (alert ? 0.11 : 0) + 0.054 * Math.sin(scan * 1.8) -
+        dip * (k === 0 || k === 5 ? 0.78 : 0.38)
       m.geometry.attributes.attention.setXYZ(
         i,
-        (alert ? 0.11 : 0) +
-          0.054 * Math.sin(scan * 1.8) -
-          dip * (k === 0 || k === 5 ? 0.78 : 0.38),
-        Math.sin(scan * 0.79) * (alert ? 0.069 : 0.32 - 0.21 * speed),
+        nod * (1-focus) + (strike?.look ?? 0),
+        Math.sin(scan * 0.79) * (alert ? 0.069 : 0.32 - 0.21 * speed) * (1-focus),
         time * 2.15 + a.uid,
       )
       m.geometry.attributes.motion.setXYZW(i, speed, phase, hip, gallop)

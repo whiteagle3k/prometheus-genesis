@@ -239,6 +239,41 @@ test('Only active games created before camp avoidance migrate with their old wil
   }
 })
 
+test('Island trial data and research are available to sandboxed guest copies', async () => {
+  const app=application()
+  async function get(name,status=200){
+    const headers={}
+    const response={setHeader(k,v){headers[k]=v},end(content){this.body=String(content)}}
+    await app.request({method:'GET',url:'/docs/island-'+name,headers:{host:'localhost'},
+      socket:{remoteAddress:'127.0.0.1'}},response)
+    assert.equal(response.statusCode,status,name)
+    return {body:response.body,headers}
+  }
+  try {
+    const {body,headers}=await get('trials/index.html')
+    assert.match(headers['Content-Security-Policy'], /sandbox allow-scripts allow-downloads;/)
+    assert.doesNotMatch(body, /<script src=/)
+    assert.match(body,/\/view\/demo\?launch=persistence&amp;study=islands/)
+    await get('trials/series.js',404)
+    await get('trials/README.md')
+    for (const name of ['diet','visitors','hunting','herds']) await get(name+'.md')
+    const {seeds,arms,columns,values}=JSON.parse(body.match(/window\.islandTrials = (.+)\n/)[1])
+    assert.equal(seeds.length,12)
+    assert.deepEqual(arms,['combined','closed','open','noMice'])
+    assert.equal(values.length,12*4*201)
+    const [labels,...rows]=(await get('trials/annual.csv')).body.trimEnd().split('\n')
+    assert.equal(rows.length,values.length)
+    const keys=labels.split(',')
+    const order=columns.map(k=>keys.indexOf(k))
+    for(const [i,row] of rows.entries()){
+      const entries=row.split(',')
+      assert.deepEqual(order.map(j=>entries[j]),values[i].map(v=>String(v??'')))
+    }
+    assert.equal((await get('trials/food.csv')).body.trimEnd().split('\n').length,1+12*5*3)
+    assert.equal((await get('trials/paired.csv')).body.trimEnd().split('\n').length,1+12*3*10)
+  } finally {await app.close()}
+})
+
 test('Annual comparison serves the complete matched census and wolf loss windows offline in its sandbox', async () => {
   const app=application()
   async function get(name,status=200){
@@ -383,7 +418,12 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
     const annualCopy = await http('/view/demo?launch=persistence&seed=731&arm=combined')
     assert.equal(annualCopy.status,200)
-    assert.ok(annualCopy.data.includes('!/^genesis-persistence-v1-(6648|731)-(control|wolves|mobility|combined)-[0-3]$/'))
+    const slot = new RegExp(annualCopy.data.match(/!\/(\^genesis-persistence-v1-[^/]+)\//)[1])
+    assert.ok(slot.test('genesis-persistence-v1-731-wolves-3'))
+    assert.ok(slot.test('genesis-persistence-v1-13883-closed-0'))
+    assert.ok(slot.test('genesis-persistence-v1-2089-noMice-2'))
+    for (const invalid of ['13883-wolves-3','731-closed-4','777-open-0','2089-unknown-1'])
+      assert.ok(!slot.test('genesis-persistence-v1-'+invalid))
     assert.ok(annualCopy.data.includes('const checkpoint=null;'))
     for (const study of ['dynasties', 'survival', 'exchange', 'refuge', 'founders']) {
       const report = await http('/docs/' + study + '/index.html')
@@ -568,7 +608,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
+for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

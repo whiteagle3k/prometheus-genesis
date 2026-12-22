@@ -63,17 +63,27 @@ export function metabolicHour(w, a, mother, pack) {
     if (cost > a.kcal) b.spent -= cost - a.kcal
     a.kcal = Math.max(0, a.kcal - cost)
   }
-  if (w.time % DAY === 0 || a.meal == null) a.meal = 0
+  if (w.time % DAY === 0 || a.meal == null) {
+    a.meal = 0
+    if (w.frontier) a.given = 0
+  }
   update(w, a)
 }
 export function canEat(a) {
-  return a.meal < Math.round(7 * a.body) && a.kcal + fieldMeatKcal <= a.normal + 2 * a.daily
+  return a.meal + 1 <= Math.round(7 * a.body) && a.kcal + fieldMeatKcal <= a.normal + 2 * a.daily
 }
-export function consume(w, a, kg) {
-  a.kcal += kg * fieldMeatKcal
+export function consume(w, a, kg, energy=kg*fieldMeatKcal) {
+  a.kcal += energy
   a.meal += kg
-  w.links.wolves.eaten += kg * fieldMeatKcal
+  w.links.wolves.eaten += energy
   update(w, a)
+}
+export function transferMeal(w, provider, pup, energy) {
+  provider.kcal -= energy
+  pup.kcal += energy
+  pup.meal += energy / fieldMeatKcal
+  update(w, provider)
+  update(w, pup)
 }
 export function wolfDeath(w, a, mother, early) {
   const b = w.links.wolves

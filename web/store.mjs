@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|disturbance|dynamics|earth|encounters|exchange|field|foodWeb|founders|harvest|herds|households|huntingCamp|innovation|island|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalMoves|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
+    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|disturbance|dynamics|earth|encounters|exchange|field|foodWeb|founders|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|woodMice|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalMoves|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -57,7 +57,7 @@ const beforeCampAvoidance = 'b8911cf80f65d8d4'
 function upgradeCompatibleWorlds(db) {
   // Both fieldcraft and the annual persistence experiments are opt-in.
   // Resume previous worlds with the same configuration and checkpoint.
-  db.prepare("UPDATE games SET release=? WHERE release IN ('674ff4648c862d7b','f0d4261e7d1bb0b0') AND state IN ('running','paused')").run(release)
+  db.prepare("UPDATE games SET release=? WHERE release IN ('50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0') AND state IN ('running','paused')").run(release)
   // This release never wrote avoidCamps. Both queued games and checkpoints
   // keep their original wildlife rules when the flag is absent.
   db.prepare(

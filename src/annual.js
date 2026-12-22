@@ -36,6 +36,11 @@ export function annualStudy(cycle) {
   }
 }
 
+export function huntable(w, a) {
+  return !a.dead && !!a.profile.party && (a.adult(w.time) ||
+    (!!w.frontier && a.kind<2 && !a.dependent(w.time)))
+}
+
 // A hunter can follow fresh tracks or a partner in sight. Once contact is
 // lost the target is a fixed point, never a reference to an invisible animal.
 export function quarryFor(w, p, alive, local, visibility) {
@@ -63,7 +68,7 @@ export function quarryFor(w, p, alive, local, visibility) {
     score = 0,
     sign
   for (const a of local) {
-    if (!a.profile.party || a.dead || !a.adult(now)) continue
+    if (!huntable(w,a)) continue
     const gap = dist(p, a)
     if (gap >= visibility || a.flee > now || !clearPath(p, a)) {
       if (a.print && a.print.at > now - 5 && dist(p, a.print) < 3 && clearPath(p, a.print))
@@ -77,7 +82,9 @@ export function quarryFor(w, p, alive, local, visibility) {
       ((gap + 3 + dist(a, camp) * 0.4) * (1 + a.profile.risk))
     // Rank by a feasible first load, including the walk home. Later loads
     // require another actual trip. A sighting is not a guaranteed kill.
-    const load = w.access?.people ? Math.min(carryingLimit(p), edibleKg(w, a)) : 0
+    const yieldKg = w.access?.people ? edibleKg(w,a) : 0
+    const load = w.access?.people ? Math.min(carryingLimit(p), yieldKg) : 0
+    const dressing = w.frontier && yieldKg>20 ? (yieldKg>65 ? 2 : 1) : 0
     const benefit = w.access?.people
       ? tripRate(
           w,
@@ -85,7 +92,7 @@ export function quarryFor(w, p, alive, local, visibility) {
           camp,
           a,
           load * fieldMeatKcal,
-          (a.profile.party >= 3 ? 3 : 2) + Math.ceil(load / (2 + 2 * p.genes.dexterity)),
+          (a.profile.party >= 3 ? 3 : 2) + dressing + Math.ceil(load / (2 + 2 * p.genes.dexterity)),
           1 + (1.6 * load) / (p.body?.mass ?? 60),
         )
       : 0
