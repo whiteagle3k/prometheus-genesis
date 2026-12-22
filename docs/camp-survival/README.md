@@ -49,6 +49,8 @@ In year 86 of B, the population fell from 24 to 8. All 16 deaths were attributed
 
 To investigate this episode, filter the CSV to Calibrated, 6648, B and subtract the cumulative counters at year 85 from those at year 86. Individual routes and the distribution of provisions within camps would require a finer-grained replay.
 
+[Hunting, mobility and diet in Drobyshevsky's work](../hunting-research.md#how-could-a-camp-starve-with-719-animals-on-the-island) suggests how to separate finding prey from carrying food home.
+
 ## Ecological limit
 
 Wolves were absent by the year 23 census in all eight main runs. The first wolf-free census in Watch was year 15 versus 7 on seed 6648 and 23 versus 15 on seed 731. In Calibrated it was 18 versus 16 and 23 versus 23. Long-term competition with wolves is largely absent in these runs. Calibrated still had 661–725 wild animals per island at year 200. This count includes non-prey species and says little about what a particular camp could reach.

@@ -610,6 +610,18 @@
     "year": "2017"
   },
   {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
+    "title": "Hunting and gathering in the Palaeolithic (lecture, Russian)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://postnauka.org/video/101479",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2019
+  },
+  {
     "author": "Borg BL",
     "doi": "10.1111/1365-2656.12256",
     "title": "Impacts of breeder loss on social structure, reproduction and population growth in a social canid.",
@@ -633,6 +645,21 @@
     "usedIn": [
       "docs/field-data/README.md"
     ]
+  },
+  {
+    "author": "Zilhão J",
+    "doi": "10.1126/science.aaz7943",
+    "title": "Last Interglacial Iberian Neandertals as fisher-hunter-gatherers.",
+    "topics": [
+      "Food and energy",
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32217702/",
+    "usedIn": [
+      "docs/hunting-research.md",
+      "docs/islands.md"
+    ],
+    "year": "2020"
   },
   {
     "author": "Fry DP",
@@ -708,6 +735,19 @@
     ]
   },
   {
+    "author": "Paola Villa and Wil Roebroeks",
+    "doi": "10.1371/journal.pone.0096424",
+    "title": "Neandertal Demise: An Archaeological Analysis of the Modern Human Superiority Complex",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0096424",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2014
+  },
+  {
     "author": "Shaw",
     "doi": "10.1371/journal.pone.0040349",
     "title": "Neandertal Humeri May Reflect Adaptation to Scraping Tasks, but Not Spear Thrusting",
@@ -719,6 +759,28 @@
       "docs/hunting-research.md"
     ],
     "year": 2012
+  },
+  {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
+    "title": "Neanderthal culture (educational chapter, Russian)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://antropogenez.ru/zveno-single/64/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ]
+  },
+  {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
+    "title": "Neanderthal prey choices and the preservation of food remains (reader Q&A, Russian)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://antropogenez.ru/interview/390/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ]
   },
   {
     "author": "Tallavaara M",
@@ -796,6 +858,30 @@
     "year": 2021
   },
   {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
+    "title": "The extinction of Neanderthals, revisited (commentary, Russian)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://antropogenez.ru/single-news/article/402/",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2014
+  },
+  {
+    "author": "A. N. Vlasenko and Stanislav V. Drobyshevsky (С. В. Дробышевский)",
+    "title": "The morphofunctional adaptations of the locomotor complex and locomotor behaviour of the classic Neanderthals",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://bulletin.antropos.msu.ru/files/v4%202010%20p%2050_56.pdf#page=7",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2010
+  },
+  {
     "author": "Anderson",
     "doi": "10.1371/journal.pone.0287101",
     "title": "The Myth of Man the Hunter: Women’s contribution to the hunt across ethnographic contexts",
@@ -827,6 +913,18 @@
     "usedIn": [
       "docs/hunting-research.md"
     ]
+  },
+  {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
+    "title": "What the Neanderthals of Figueira Brava ate (book excerpt, Russian)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nplus1.ru/blog/2024/01/17/fighting-over-lunch",
+    "usedIn": [
+      "docs/hunting-research.md"
+    ],
+    "year": 2024
   },
   {
     "author": "Kuhn",
@@ -1311,19 +1409,6 @@
     "usedIn": [
       "docs/islands.md"
     ]
-  },
-  {
-    "author": "Zilhão J",
-    "doi": "10.1126/science.aaz7943",
-    "title": "Last Interglacial Iberian Neandertals as fisher-hunter-gatherers.",
-    "topics": [
-      "Island communities"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/32217702/",
-    "usedIn": [
-      "docs/islands.md"
-    ],
-    "year": "2020"
   },
   {
     "author": "Grønnow",
