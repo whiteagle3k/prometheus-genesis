@@ -1,9 +1,9 @@
-// Short-calendar residential mobility. Timing, range, carrying limits and
+// Residential mobility. Timing, range, carrying limits and
 // choice weights are scenario assumptions, separate from the regional model.
 import { dist, move, returnSteps } from './island.js'
 import { dayFood, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
-import { scout } from './seasons.js'
-import { DAY, season, YEAR } from './species.js'
+import { regionalDestination, scout } from './seasons.js'
+import { DAY, season, YEAR, yearHours } from './species.js'
 
 export const seasonalRules = () => ({ moves: 0, moveHours: 0, bySeason: [0, 0, 0, 0], cancelled: 0 })
 
@@ -17,7 +17,7 @@ function observe(w, p, c) {
         if (report.at > (reports[site]?.at ?? -1)) reports[site] = report
       delete p.siteNotes
     }
-  } else if (c.known.length && w.time - p.born >= 14 * YEAR) {
+  } else if (c.known.length && w.time - p.born >= 14 * yearHours(w)) {
     // Nearby residents need not re-survey the home site. Respect the
     // existing observation window for reports already shared at the hearth.
     const known = []
@@ -29,7 +29,7 @@ function observe(w, p, c) {
     }
     if (!known.length) return
     const notes = p.siteNotes ?? {}
-    const survey = {known, reports: notes}
+    const survey = {id:c.id, known, reports: notes}
     scout(w,p,survey)
     if (survey.scanned) p.siteNotes = notes
   }
@@ -49,6 +49,7 @@ function selectSite(w,c,urgent) {
   const survey = {known:[home.index]}
   scout(w,c,survey)
   const here = c.reports[home.index] = survey.reports[home.index]
+  if (w.persistence?.mobility) return regionalDestination(w,c,urgent)
   const winter = season(w) === 3
   const value = r => winter ? r.hardy + r.value * 0.25 : r.value
   let score = value(here) * (urgent ? 0.8 : 1.25)
@@ -70,11 +71,24 @@ function selectSite(w,c,urgent) {
 
 function depart(w,c,members) {
   const urgent = c.ledger.leanStreak >= 2
-  // Reconsider the route at the turn of a season, or after repeated shortfalls.
-  if ((!urgent && w.time % (YEAR/4) >= 2 * DAY) ||
-      w.time - (c.relocated ?? c.founded) < 9 * DAY || c.outpost ||
-      members.some(p => p.expedition || p.stay || p.errand || p.settling || p.raiding || dist(p,c) > 14)) return
-  const carriers = members.filter(p => w.time - p.born >= 14 * YEAR && p.hp > 35 && !p.load &&
+  // In the regional experiment review at dawn every week and respect
+  // the existing residence and scarcity windows. The short calendar
+  // still reviews at a seasonal boundary or after repeated shortages.
+  if (w.persistence?.mobility) {
+    if (!w.region.mobile || w.time % (7*DAY) !== 6 ||
+        w.time - (c.relocated ?? c.founded) < (urgent ? 18 : 55) * DAY) return
+  } else if ((!urgent && w.time % (YEAR/4) >= 2 * DAY) ||
+      w.time - (c.relocated ?? c.founded) < 9 * DAY) return
+  if (c.outpost || members.some(p => p.expedition || p.stay || p.errand || p.raiding ||
+      dist(p,c) > 14 || (p.settling && (!w.persistence?.mobility || w.time-p.born >= 3*yearHours(w))))) return
+  // Infants follow their carer before they can process a settling flag.
+  // Do not lead a group away while a child's mother is in a different band.
+  if (w.persistence?.mobility && members.some(p => {
+    if (w.time-p.born >= 3*yearHours(w)) return false
+    const mother = w.people[p.parents[0]]
+    return mother && !mother.died && mother.tribe !== c.id
+  })) return
+  const carriers = members.filter(p => w.time - p.born >= 14 * yearHours(w) && p.hp > 35 && !p.load &&
     !p.provisions && !p.rations && !p.flask && dist(p,c) < 5)
   if (carriers.length < Math.ceil(members.length/4) || c.food > carriers.length * 4) return
   const site = selectSite(w,c,urgent)
@@ -99,7 +113,7 @@ function depart(w,c,members) {
   // Excess water and wood stay at the old location until the move succeeds.
   c.fire = 0
   for (const p of members) {
-    p.settling = w.time - p.born >= 3 * YEAR
+    p.settling = w.time - p.born >= 3 * yearHours(w)
     p.dest = p.patch = p.path = p.bed = p.work = p.trek = p.hunting = p.trail = p.killSite = null
     p.visit = null
     p.returning = false
@@ -128,7 +142,7 @@ export function seasonalStep(w,p,c) {
     p.action = 'settle'
     p.reason = 'Moving to ' + c.name
     const loaded = p.load || p.flask || p.rations || p.bundleWood
-    const pace = w.time-p.born < 12*YEAR ? 1.65 : (p.body?.pace ?? 2.5)
+    const pace = w.time-p.born < 12*yearHours(w) ? 1.65 : (p.body?.pace ?? 2.5)
     move(p,destination,pace * (loaded ? 0.8 : 1))
     if (loaded) p.energy = Math.max(0,p.energy-1)
   }
@@ -153,8 +167,9 @@ function advance(w,c,members,log) {
   if (members.some(p => dist(p,returning ? c : destination) > 4)) return
   const origin = {x:c.x,z:c.z}
   const { x, z, spring } = destination
-  // Use the short-calendar distance convention in nutrition.expenditure.
-  const km = returnSteps(destination,c)*0.22
+  // Displacement is a lower bound. Measured walking, including detours
+  // and a cancelled move, already contributes to walkKm and expenditure.
+  const km = returnSteps(destination,c)*(w.persistence?.mobility ? w.region.km : 0.22)
   if (!returning) Object.assign(c,{x,z,spring:{...spring},relocated:w.time,wood:0,water:0})
   delete c.relocation
   for (const p of members) {
@@ -168,6 +183,11 @@ function advance(w,c,members,log) {
     p.path = p.bed = null
   }
   if (returning) return
+  if (w.persistence?.mobility) {
+    w.region.moves++
+    w.region.moveDays[season(w)]++
+    w.region.moveKm += km
+  }
   w.seasonalMoves.moves++
   w.seasonalMoves.bySeason[season(w)]++
   w.movements.push({at:w.time,kind:'seasonal',from:c.id,to:c.id,origin,destination:{x,z},
@@ -176,7 +196,7 @@ function advance(w,c,members,log) {
 }
 
 export function seasonalMoves(w,alive,log) {
-  if (!w.seasonalMoves || !w.network || w.yearDays === 365) return
+  if (!w.seasonalMoves || !w.network || (w.yearDays === 365 && !w.persistence?.mobility)) return
   const hour = w.time % DAY
   if (hour >= 6 && hour < 20 && hour%3 === 0)
     for (const p of alive) {

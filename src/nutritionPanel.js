@@ -4,7 +4,7 @@ import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { gridFor, bounds } from './island.js'
 import { layoutFor } from './earth.js'
-import { fieldMeatKcal, wolfMean, berryLoad, nutLoad } from './calibration.js'
+import { fieldMeatKcal, wolfReference, berryLoad, nutLoad } from './calibration.js'
 import { cached } from './seasons.js'
 import { totalKcal } from './nutrition.js'
 import { scentLife } from './territory.js'
@@ -252,7 +252,7 @@ function fieldPanel(w, { sub, para }) {
       hours ? kcal((24 * (f.adultEnergy[0] + f.adultEnergy[1])) / hours) : '—',
     ) +
     row(tr('Daily intake per wolf'), f.wolfHours ? ((24 * kg) / f.wolfHours).toFixed(2) + ' kg' : '—') +
-    row(tr('Reference wolf per day'), kcal(wolfMean)) +
+    row(tr('Reference wolf per day'), kcal(wolfReference(w))) +
     row(tr('Energy per kg of prey'), kcal(fieldMeatKcal)) +
     (f.forest
       ? row(tr('Oak crop years'), f.oakYears + ' / ' + f.years) +

@@ -239,6 +239,48 @@ test('Only active games created before camp avoidance migrate with their old wil
   }
 })
 
+test('Annual comparison serves the complete matched census and wolf loss windows offline in its sandbox', async () => {
+  const app=application()
+  async function get(name,status=200){
+    const headers={}
+    let body
+    const response={setHeader(k,v){headers[k]=v},end(content){body=String(content)}}
+    await app.request({method:'GET',url:'/docs/annual-persistence/'+name,headers:{host:'localhost'},
+      socket:{remoteAddress:'127.0.0.1'}},response)
+    assert.equal(response.statusCode,status,name)
+    return {body,headers}
+  }
+  try {
+    const {body,headers}=await get('index.html')
+    assert.match(headers['Content-Security-Policy'], /sandbox allow-scripts allow-downloads;/)
+    assert.doesNotMatch(body, /<script src=/)
+    assert.match(body,/\/view\/demo\?launch=persistence/)
+    await get('series.js',404)
+    await get('README.md')
+    assert.match((await get('population.svg')).body,/<svg /)
+    const columns=JSON.parse(body.match(/const columns = (.+)\n/)[1])
+    const rows=JSON.parse(body.match(/const rows = (.+)\n/)[1])
+    const history=JSON.parse(body.match(/const wolfHistory = (.+)\n/)[1])
+    assert.equal(rows.length,8*201)
+    const csv=lines=>lines.map(r=>r.join(',')+'\n').join('')
+    assert.equal((await get('annual.csv')).body,csv([columns,...rows]))
+    assert.equal((await get('wolf-history.csv')).body,csv([Object.keys(history[0]),...history.map(Object.values)]))
+    for (const seed of [6648,731]) for(const variant of ['control','wolves','mobility','combined']){
+      const set=rows.filter(r=>r[0]===variant && r[1]===seed)
+      assert.equal(set.length,201)
+      for (const [year,r] of set.entries()) {
+        assert.equal(r[2],year)
+        assert.equal(r[3],8760*year)
+        assert.equal(r[4],rows.find(q=>q[1]===seed && q[2]===year)[4])
+      }
+      const [before,last]=history.filter(r=>r.variant===variant && r.seed===seed && r.mark!=='census')
+      assert.equal(last.hour-before.hour,720)
+      assert.equal(last.hour,set[200][columns.indexOf('wolfEnd')])
+      assert.equal(last.wolves,0)
+    }
+  } finally {await app.close()}
+})
+
 test('The field comparison contains the same yearly observations as the published CSV', async () => {
   const app = application()
   async function get(name, expected=200) {
@@ -339,6 +381,10 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(ideas.data.includes('!/^genesis-ideas-v1-[0-3]$/'))
     const seasons = await http('/view/demo?launch=seasons')
     assert.ok(seasons.data.includes('!/^genesis-seasons-v1-[0-3]$/'))
+    const annualCopy = await http('/view/demo?launch=persistence&seed=731&arm=combined')
+    assert.equal(annualCopy.status,200)
+    assert.ok(annualCopy.data.includes('!/^genesis-persistence-v1-(6648|731)-(control|wolves|mobility|combined)-[0-3]$/'))
+    assert.ok(annualCopy.data.includes('const checkpoint=null;'))
     for (const study of ['dynasties', 'survival', 'exchange', 'refuge', 'founders']) {
       const report = await http('/docs/' + study + '/index.html')
       assert.equal(report.status, 200)
@@ -505,6 +551,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     }
     assert.match((await http('/view/' + id + '/snapshot', null, one.cookie)).data, /const checkpoint=/)
     assert.equal((await http('/view/' + id + '/snapshot?launch=annual', null, one.cookie)).status,404)
+    assert.equal((await http('/view/' + id + '/snapshot?launch=persistence', null, one.cookie)).status,404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=fieldwork', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=calories', null, one.cookie)).status, 404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=ideas', null, one.cookie)).status, 404)
@@ -521,7 +568,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
+for (const previous of ['674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

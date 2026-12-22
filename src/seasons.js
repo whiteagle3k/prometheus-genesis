@@ -131,15 +131,51 @@ export function scout(w, p, c) {
     const s = w.sites[index]
     if (dist(s, p) > 9 || !clearPath(p, s)) continue
     if (c.reports?.[index]?.at > w.time - 7 * DAY) continue
-    ;(c.reports ??= {})[index] = survey(w, s)
+    const report = survey(w, s)
+    if (w.persistence?.mobility) report.cache = cacheValue(w, s, c.id)
+    ;(c.reports ??= {})[index] = report
     c.scanned = w.time + 12
     break
   }
 }
+function cacheValue(w,s,id) {
+  return Math.min(180, ((local(w, { ...s, id })?.stock.reduce((a, b) => a + b, 0) || 0) / dayFood) * 2)
+}
+// Keep the same seasonal foods, scarcity response and value of nearby caches
+// for both the archived regional run and the physical walking experiment.
+export function regionalDestination(w,c,urgent) {
+  const f = w.region
+  const cacheAt = (s) => cacheValue(w,s,c.id)
+  const winter = season(w) === 3
+  const late = season(w) === 2 || winter
+  const worth = (r) => (late ? r.value * (winter ? 0.25 : 0.75) + r.hardy : r.value)
+  let score = worth(survey(w, c)) * (urgent ? 0.8 : 1.15) + cacheAt(c)
+  let best
+  for (const [id, r] of Object.entries(c.reports)) {
+    const s = w.sites[id]
+    if (!s || r.water < c.size || dist(c, s) < 14) continue
+    const recent = w.time - r.at <= 90 * DAY
+    if (!recent && (w.persistence?.mobility || !winter || !cacheAt(s))) continue
+    if (w.tribes.some((other) => other !== c && other.size && dist(other, s) < 17)) continue
+    if (w.persistence?.mobility && w.tribes.some(other =>
+      other !== c && other.relocation && !other.relocation.returning &&
+      dist(w.sites[other.relocation.site],s) < 17)) continue
+    const path = returnSteps(s, c)
+    if (path > 44) continue
+    const cache = w.persistence?.mobility ? (r.cache ?? 0) : cacheAt(s)
+    const value =
+      (recent ? worth(r) * (1 - (w.time - r.at) / (360 * DAY)) : 0) + cache - path * f.km * 2
+    if (value > score) {
+      best = s
+      score = value
+    }
+  }
+  return best
+}
 export function migrateCamp(w, c, members, log) {
   const f = w.region
   if (
-    !f.mobile ||
+    w.persistence?.mobility || !f.mobile ||
     !members.length ||
     !c.reports ||
     members.some((p) => p.settling && w.time - p.born >= 3 * yearHours(w))
@@ -154,28 +190,7 @@ export function migrateCamp(w, c, members, log) {
   if (!carrying.length || carrying.length < Math.ceil(c.size / 4)) return
   const portable = carrying.length * 4 * dayFood
   if (totalKcal(c.diet.stock) > portable) return
-  const cacheAt = (s) =>
-    Math.min(180, ((local(w, { ...s, id: c.id })?.stock.reduce((a, b) => a + b, 0) || 0) / dayFood) * 2)
-  const winter = season(w) === 3
-  const late = season(w) === 2 || winter
-  const worth = (r) => (late ? r.value * (winter ? 0.25 : 0.75) + r.hardy : r.value)
-  let score = worth(survey(w, c)) * (urgent ? 0.8 : 1.15) + cacheAt(c)
-  let best
-  for (const [id, r] of Object.entries(c.reports)) {
-    const s = w.sites[id]
-    if (!s || r.water < c.size || dist(c, s) < 14) continue
-    const recent = w.time - r.at <= 90 * DAY
-    if (!recent && (!winter || !cacheAt(s))) continue
-    if (w.tribes.some((other) => other !== c && other.size && dist(other, s) < 17)) continue
-    const path = returnSteps(s, c)
-    if (path > 44) continue
-    const value =
-      (recent ? worth(r) * (1 - (w.time - r.at) / (360 * DAY)) : 0) + cacheAt(s) - path * f.km * 2
-    if (value > score) {
-      best = s
-      score = value
-    }
-  }
+  const best = regionalDestination(w,c,urgent)
   if (!best) return
   // The departure site remains known, including its buried supplies.
   const previous = w.sites.findIndex((s) => s.x === c.x && s.z === c.z)

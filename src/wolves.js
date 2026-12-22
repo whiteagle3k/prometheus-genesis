@@ -5,7 +5,7 @@ import { revisit, strikeChance, wolfStride } from './access.js'
 import { clamp, clearPath, dist, rand, spot } from './island.js'
 import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
 
-import { fieldMeatKcal, wolfMean } from './calibration.js'
+import { fieldMeatKcal, wolfReference } from './calibration.js'
 import {canEat,consume} from './reserves.js'
 import { meatKcal } from './nutrition.js'
 import { rangeMove, rememberKill, wolfHours, wolfDailyKcal } from './territory.js'
@@ -277,7 +277,7 @@ export function breedPacks(w, wolves) {
       wolves.reduce((n, a) => n + (a.pregnancy?.count || 0), 0) + reserved.size * species[WOLF].minYoung
     const pressure = clamp((wolves.length + expected) / species[WOLF].capacity)
     const portionsPerDay = w.calibration?.packs
-      ? wolfMean / fieldMeatKcal
+      ? wolfReference(w) / fieldMeatKcal
       : w.nutrition
         ? wolfDailyKcal / meatKcal
         : 1
@@ -347,6 +347,12 @@ export function chased(w, wolf) {
 export function huntTogether(w, a, party, near, Carcass, people, herd) {
   const { leader, group } = party
   const key=huntingKey(a)
+  // A straggler or an unaccompanied weaned pup can feed at a carcass it
+  // has physically reached, even if the party leader has already moved on.
+  if (w.persistence?.wolves && a !== leader && canEat(a) && a.fedUntil<=w.time+6) {
+    const meal = near(a,w.carcasses,1.5,c=>c.available && c.expires>w.time && clearPath(a,c))
+    if (meal && feedPack(w,[a],meal)) return
+  }
   if (!leader || leader.dead || leader.pack !== a.pack) return
   if (a !== leader) {
     if (dist(a, leader) > 2.6) packStep(w,a, leader, w.access?.packs ? wolfStride(w,a)*1.25 : a.pace * 1.55)
@@ -472,6 +478,13 @@ export function feedPack(w, present, meat) {
 // stays in the birth ledger even when some pups fail to survive.
 export function pupLoss(w, pup, mother, groupSize) {
   if (!mother || mother.dead || !pup.dependent(w.time)) return false
+  if (w.persistence?.wolves) {
+    // Bridge mean litter at birth (6.5 in the scenario) to the observed
+    // 4.4 at emergence. Orphaning, lack of milk and starvation are separate.
+    const expected = (pup.profile.minYoung+pup.profile.maxYoung)/2
+    const hazard = 1-Math.pow(4.4/expected,1/pup.profile.nurse)
+    return rand(w.packs) < hazard
+  }
   const crowd = clamp((groupSize - 5) / 10)
   const risk = 0.025 + 0.086 * crowd + 0.13 * (1 - mother.condition)
   return rand(w.packs) < dailyChance(w, risk)

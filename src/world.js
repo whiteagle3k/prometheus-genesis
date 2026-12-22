@@ -214,6 +214,7 @@ export function create(
     // Published research controls retain the original geography unless requested.
     avoidCamps = false,
     fieldcraft = false,
+    persistence = false,
     magic = false,
     cooperation = false,
     exchange = false,
@@ -471,6 +472,13 @@ export function create(
   if (plantYield !== 1) for (const c of w.tribes) c.diet.plantYield = plantYield
   // Enable the short-year trials only after the common opening decisions.
   // Existing snapshots and archived experiments retain their original rules.
+  if (persistence) {
+    if (yearDays!==365 || connections!=='wildlands' || adaptation!=='regional' ||
+        !['wolves','mobility','combined'].includes(persistence))
+      throw Error('Persistence trials require regional wildlands and a 365-day year')
+    w.persistence = {mode:persistence,wolves:persistence!=='mobility',mobility:persistence!=='wolves'}
+    if (w.persistence.mobility) w.seasonalMoves=seasonalRules()
+  }
   if (fieldcraft) {
     if (yearDays !== 48 || !network) throw Error('Fieldcraft requires short-year camps')
     const keys = ['hunting', 'reports', 'camps', 'seasonal']
@@ -739,7 +747,7 @@ function act(w, p, alive) {
   }
   if (!child && !atHome && (w.time + p.id) % 3 === 0) {
     observe(w,p,c)
-    if(w.region?.mobile)scout(w,p,c)
+    if(w.region?.mobile && !w.persistence?.mobility)scout(w,p,c)
   }
   if (p.provisionNews) bringReport(w, p, c)
   if (!child && !p.errand) travel(w, p, c, atHome, log)
@@ -1139,7 +1147,7 @@ export function tick(w) {
     if (day) {
       if ((w.region || w.provisioning) && c.size) {
         if (w.region) w.region.campDays++
-        preserve(w,c,alive)
+        if (!w.persistence?.mobility || !c.relocation) preserve(w,c,alive)
       }
       if (w.provisioning && c.size) {
         shareMeal(w, c, alive)
@@ -1189,7 +1197,7 @@ export function tick(w) {
     for (const d of w.deposits) d.absorb(w.weather)
   wildlifeStep(w, day, patches, near, alive, log)
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
-  const trackHauls = w.avoidCamps === true && !!w.nutrition
+  const trackHauls = (w.avoidCamps === true || !!w.persistence?.mobility) && !!w.nutrition
   for (const p of alive) {
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
@@ -1272,7 +1280,9 @@ export function tick(w) {
     if (day || p.due === w.time || (w.dailyWindow && p.windowUntil > w.time)) family(w, p, alive)
     mood(p)
     feelings(p)
-    if (trackHauls) p.lastHaul = p.load ? { cargo: p.cargo, load: p.load } : null
+    if (trackHauls) p.lastHaul = p.load ? { cargo:p.cargo, load:p.load } :
+      w.persistence?.mobility && w.tribes[p.tribe].relocation && (p.rations || p.flask || p.bundleWood)
+        ? {cargo:'provisions',load:1} : null
     const interacted = (w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)
     if (!interacted) act(w, p, alive)
     if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')

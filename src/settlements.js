@@ -182,6 +182,8 @@ function chooseSite(w, c) {
   for (const index of c.known) {
     const s = w.sites[index]
     if (w.tribes.some((other) => other.size && dist(other, s) < 19)) continue
+    if (w.persistence?.mobility && w.tribes.some(other =>
+      other.relocation && !other.relocation.returning && dist(w.sites[other.relocation.site],s) < 19)) continue
     const steps = returnSteps(s, c)
     if (steps > 45) continue
     if (!s.spring) continue

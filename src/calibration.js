@@ -58,9 +58,12 @@ export const catchment = (580 * (8 / 16.5) * (YEAR / DAY)) / 365
 export const winterStock = [4.5, (4.5 * 37.8) / 35.4].map((density) => Math.round(density * catchment))
 export const fieldMeatKcal = Math.round((7700 / 4.184) * 0.93 * 0.9)
 export const wolfMean = Math.round(21800 / 4.184)
+// Denali, five males. GPS and accelerometry produced different estimates
+// for the same wolves. Compare the lower estimate as a sensitivity arm.
+export const wolfReference = w => w.persistence?.wolves ? Math.round(15800 / 4.184) : wolfMean
 export const wolfRequirement = (w, a) => {
   const seasonFactor = [1, 1.2, 1.17, 1][season(w)] / 1.0925
-  return Math.round(wolfMean * seasonFactor * a.body * clamp((w.time - a.born) / yearHours(w), 0.5, 1))
+  return Math.round(wolfReference(w) * seasonFactor * a.body * clamp((w.time - a.born) / yearHours(w), 0.5, 1))
 }
 export function edibleKg(w, a) {
   const age = w.time - a.born

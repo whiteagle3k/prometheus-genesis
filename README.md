@@ -84,6 +84,9 @@ The first argument is the **target year**. Each command prints annual measuremen
 | Quick start | [Three generations](docs/founders/README.md) | 365 days | On by default |
 | Command line | [Wildlands](docs/wildlands/README.md) | 365 days | Off |
 | Storage experiment | [Foragers with inventions](docs/paired-research.md) | 48 days | Off |
+| [Wolves and seasonal migration](docs/annual-persistence/README.md) | Four scenarios on each of two islands | 365 days | Off |
+
+Open the [interactive island comparison](docs/annual-persistence/index.html) locally with its adjacent `series.js`. Follow the last wolf pair, inspect the final 30 days of feeding, then compare how the camps moved and grew over 200 years.
 
 ## How much of this is history?
 

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How long can an island sustain a pack? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163734;--sub:#50645f;--rule:#d6ded4;--pine:#095d51;--paper:#fffefa;--wash:#edf2eb}
+body{margin:0;background:#f5f4ed;color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.page{max-width:1160px;margin:auto;padding:0 clamp(14px,4vw,48px) 36px}
+header,footer,.row,nav,.brand,.controls,.timeline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:18px 0;font-size:13px;border-bottom:1px solid #c9d4c8}
+footer{margin-top:22px;border-top:1px solid #c9d4c8;border-bottom:0;color:var(--sub)}
+.brand,.cap,legend{font-size:11px;font-weight:720;letter-spacing:.13em;text-transform:uppercase}
+.brand{gap:9px;color:var(--pine)}
+nav{gap:22px}
+a{color:var(--pine);font-weight:620;text-underline-offset:4px}
+.file{border:1px solid #98ada4;border-radius:20px;text-decoration:none;padding:7px 13px}
+.intro{padding:clamp(20px,3vw,34px) 0 16px}
+.stories{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.stories button{color:var(--pine);background:var(--wash);font-size:14px;padding:4px 13px;border-radius:22px;min-height:38px}
+.stories button:hover{background:#dfeadf}
+h1,h2{margin:0;font:normal clamp(27px,3vw,36px)/1.12 Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(36px,4.7vw,60px);text-wrap:balance}
+p{color:var(--sub);margin:10px 0 0;max-width:85ch}
+button,select,input{font:inherit;color:inherit}
+button,select,.file{cursor:pointer;transition:background .15s,border-color .15s}
+button,select{background:var(--paper);border:1px solid #aebfb7;border-radius:9px;min-height:43px}
+button:hover:enabled,select:hover,.file:hover{background:#e8f0e9;border-color:#78998b}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #ba5b20;outline-offset:3px}
+.controls{display:grid;grid-template-columns:1fr 2fr auto;align-items:end;gap:12px;margin-bottom:16px}
+.controls label,fieldset{min-width:0}
+.cap,legend{color:var(--sub);display:block;margin:0 0 6px;padding:0}
+fieldset{padding:0;margin:0;border:0}
+select{display:block;width:100%;padding:0 10px;font-size:16px}
+.seg{display:flex;gap:3px;background:#e0e7dc;border-radius:10px;padding:3px}
+.seg button{flex:1;background:transparent;white-space:nowrap;min-height:37px;border:0;padding:0 14px;font-size:14px;font-weight:620}
+.seg button[aria-pressed=true]{background:var(--pine);color:white}
+section{padding:clamp(14px,2.4vw,24px);background:var(--paper);border:1px solid var(--rule);border-radius:18px;margin:14px 0}
+.fine,.hint,details{font-size:14px;color:var(--sub)}
+.hint{margin:0}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.keys button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px;text-align:left;background:#fbfbf6;padding:11px 13px;border-color:var(--rule);color:var(--tone)}
+.keys button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone);background:var(--wash)}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:680;line-height:1.3}
+.keys .tag{grid-column:span 2}
+.keys strong{font:600 clamp(21px,2.3vw,30px)/1.25 system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.keys small{font-size:12px;color:var(--sub);text-align:right}
+.keys small:empty{display:none}
+#plot{display:block;width:100%;touch-action:pan-y;cursor:crosshair;margin-top:8px;overflow:visible}
+#plot text{fill:var(--sub);font:12px system-ui}
+.timeline{flex-wrap:nowrap;gap:10px;margin:6px 0 0}
+.timeline button{flex:none;width:43px;font-size:20px;padding:0}
+#scrub{flex:1;min-width:0;cursor:ew-resize;accent-color:var(--pine);height:34px;margin:0}
+.badge{font-weight:650;font-size:14px;padding:5px 11px;background:var(--wash);border-radius:16px;white-space:nowrap;color:var(--pine)}
+.guide{display:flex;flex-wrap:wrap;gap:7px 22px;margin-top:16px;color:var(--sub);font-size:13px}
+.guide span{display:inline-flex;align-items:center;gap:6px}
+.pair,.loss,.open{display:block;width:10px;height:10px;flex-shrink:0}
+.pair{border-radius:50%;border:2px solid #153f3d;background:white}
+.loss{transform:rotate(45deg);background:#9e3f22}
+.open{border:solid var(--pine);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.event{display:grid;align-items:center;grid-template-columns:135px minmax(0,1fr) 120px 150px;gap:15px;min-height:47px;font-size:14px;border-top:1px solid var(--rule)}
+.event>span:nth-last-child(-n+2){text-align:right}
+.event.heading{color:var(--sub);font-size:12px;font-weight:650;border:0;margin-top:10px;min-height:36px}
+.axis{display:flex;justify-content:space-between}
+.track{background:#e5ebe3;height:4px;position:relative;border-radius:2px}
+.track b{height:100%;display:block;background:var(--tone);border-radius:inherit}
+.track i{position:absolute;top:50%;margin:-5px 0 0 -5px}
+.track i.pair{width:12px;height:12px;margin:-6px 0 0 -6px;border-color:var(--tone)}
+.track i.loss{box-shadow:0 0 0 1px var(--paper)}
+.track.close .pair{top:calc(50% - 7px)}
+.track.close .loss,.track.close .open{top:calc(50% + 7px)}
+.compact{display:none}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;margin-top:14px}
+td,th{padding:8px 6px;text-align:right;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+thead th{border:none}
+th:first-child{text-align:left;width:32%}
+tbody th{font-weight:520}
+tbody tr.active{background:var(--wash);font-weight:700}
+tbody tr.active th{font-weight:700}
+tbody tr:hover{background:#f1f5ee}
+details{margin:16px 2px}
+summary{color:var(--ink);font-weight:660;cursor:pointer}
+details p{max-width:92ch}
+#notice{padding:14px;background:var(--paper);border-radius:8px}
+@media(max-width:800px){
+  .keys{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .keys button{padding:8px 10px}
+  .controls{grid-template-columns:minmax(90px,1fr) 2fr;gap:10px}
+  fieldset{grid-column:1/-1}
+  .event{grid-template-columns:112px minmax(0,1fr) 108px 128px;gap:11px}
+}
+@media(max-width:600px){
+  header{padding:12px 0;gap:8px}nav{gap:12px}.brand{font-size:10px;letter-spacing:.08em}
+  .intro p{font-size:14px}.intro{padding-bottom:18px}
+  .tag,.hint,.fine{font-size:13px}
+  .keys small{font-size:11px;grid-column:1/-1;text-align:left}
+  .row{gap:7px}.compact{display:inline}.wide{display:none}
+  .event{grid-template-columns:1fr 1.1fr 1.3fr;gap:4px 6px;padding:11px 0 14px;font-size:12px}
+  .event .track{grid-row:2;grid-column:1/-1;margin:7px 7px 0}
+  .event .axis{display:none}.event.heading{padding-bottom:5px}
+  .guide{gap:6px 15px;font-size:12px}
+  table{font-size:12px}th,td{padding:8px 2px}th:first-child{width:32%}
+  .timeline{gap:5px}.cap,legend{font-size:10px}
+  .seg button{padding:0 5px}
+}
+@media(max-width:385px){
+  #energy td{font-size:11px;white-space:nowrap}
+  .event{grid-template-columns:1.15fr 1fr 1.25fr}
+  .keys button{padding:7px}.keys .tag{font-size:12px}
+  .event .tag{font-size:12px}.event{column-gap:3px}
+  .file{padding:6px 9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:white}.page{padding:0}section{break-inside:avoid}nav,.timeline,.hint,footer{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 34" width="32" height="30" aria-hidden="true" fill="currentColor">
+      <ellipse cx="5" cy="14" rx="3.3" ry="5.6" transform="rotate(-25 5 14)"/>
+      <ellipse cx="13.4" cy="7" rx="3.6" ry="6" transform="rotate(-9 13 7)"/>
+      <ellipse cx="22.6" cy="7" rx="3.6" ry="6" transform="rotate(9 23 7)"/>
+      <ellipse cx="31" cy="14" rx="3.3" ry="5.6" transform="rotate(25 31 14)"/>
+      <path d="M7 25Q18 6 29 25C33 35 23 30 18 30S3 35 7 25"/>
+    </svg>
+    EvoSim / Field notes
+  </div>
+  <nav aria-label="Study files"><a href="README.md">Methods</a><a href="annual.csv" class="file" download>Data ↓ CSV</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>How long can an island sustain a pack?</h1>
+    <p>Eight wolves, 72 people and six camps. See how the first five years unfolded, then follow each island for two centuries.</p>
+  </div>
+  <p id="notice" role="status">To explore the censuses, enable JavaScript and keep series.js alongside this page. The CSV contains the observations.</p>
+  <div id="report" hidden>
+    <div class="stories" role="group" aria-label="Jump to a comparison">
+      <button id="decline">Wolf decline</button><button id="travel">Camp moves</button><button id="centuries">People after 200 years</button>
+    </div>
+    <div class="controls">
+      <label><span class="cap">Island seed</span><select id="seed"></select></label>
+      <label><span class="cap">Measure</span><select id="metric"></select></label>
+      <fieldset><legend>Years shown</legend>
+        <div class="seg"><button id="early" aria-pressed="true">0–5 · Early</button><button id="full" aria-pressed="false"></button></div>
+      </fieldset>
+    </div>
+    <section aria-labelledby="measure">
+      <div class="row"><h2 id="measure"></h2><output id="year" for="scrub" class="badge"></output></div>
+      <p class="fine" id="definition"></p>
+      <div id="keys" class="keys" role="group" aria-label="Emphasise one scenario on the graph"></div>
+      <p class="hint">Select a scenario to trace its line. Differences are relative to the control at this year.</p>
+      <svg id="plot" role="img"></svg>
+      <div class="timeline">
+        <button id="back" aria-label="Previous year">←</button>
+        <input type="range" min="0" max="5" value="2" step="1" id="scrub" aria-label="Elapsed year" aria-describedby="hint">
+        <button id="next" aria-label="Next year">→</button>
+      </div>
+      <p class="hint" id="hint">Drag across the graph or use the slider. Arrow keys move one year. Home and End jump to the limits.</p>
+      <div class="row" style="margin-top:18px"><h2 style="font-size:22px">Census details</h2><span class="badge" id="detailYear"></span></div>
+      <table aria-label="Four scenarios at the selected census"><thead id="head"></thead><tbody id="rows"></tbody></table>
+      <p class="fine">Year 0 is the opening census. Annual totals cover the preceding 365 days. A dash means no interval or no valid denominator. The control counts a move at departure. C and D count it on arrival.</p>
+      <p class="fine"><a id="live" href="../../Genesis.html?launch=persistence">Open a live copy in 3D</a> · Start from the first morning and follow the wolves. Select a scenario above to change the rules.</p>
+    </section>
+    <section aria-labelledby="history">
+      <div class="row"><h2 id="history">Pairs and the last wolf</h2><span id="horizon" class="badge"></span></div>
+      <p class="fine">This timeline uses the entire displayed window. A wolf can live on after losing a mate. A new pair may still form.</p>
+      <div class="guide">
+        <span><i class="pair"></i>Last day with a confirmed pair</span>
+        <span><i class="loss"></i>Last wolf died</span>
+        <span><i class="open"></i>Wolves still present</span>
+      </div>
+      <div id="events"></div>
+      <p class="fine">Time starts at island creation. Pairs are checked daily. Both adults must belong to the same pack, identify each other as partners and pass the kinship check. The circle marks the latest positive check. Pairing may have been intermittent.</p>
+      <p class="fine">The last wolf’s death is recorded to the hour. “Still present” means observation ended with living wolves. The timeline cannot predict how long they will persist.</p>
+    </section>
+    <section aria-labelledby="final-month">
+      <div class="row"><h2 id="final-month">The last 30 days</h2><a class="fine" download href="wolf-history.csv">Wolf records ↓ CSV</a></div>
+      <p class="fine">Each column ends when the last wolf on that island died. Even a successful hunt can bring back too little food. Intake is the share of the pack’s energy expenditure covered by food eaten over those 30 days.</p>
+      <table aria-label="Wolf energy in the last month of each scenario"><thead id="lossHead"></thead><tbody id="energy"></tbody></table>
+      <p class="fine">Deer and boar are counted across the whole island at the time of loss. Some could be out of reach, hard to kill or too small to feed a pack.</p>
+    </section>
+    <details open><summary>What changes in each scenario?</summary>
+      <p><b>A · Control</b> uses the previous wolf and relocation rules. <b>B · Wolves</b> tests a lower energy estimate and changes when young wolves can find a mate, how pups receive care and how wolves feed. <b>C · Mobility</b> requires a report from a returning scout and moves the camp only when the group arrives. <b>D · Combined</b> applies both changes.</p>
+      <p>Compare B with A and D with C to examine the wolf rules under two ways of moving camp. Compare C with A and D with B to examine camp travel. Keep the seed fixed for each comparison, then repeat on the other island.</p>
+    </details>
+    <details><summary>How to read these observations</summary>
+      <p>Each island advances in one-hour steps. The graph joins yearly observations. Changes between two censuses can be missed. The daily pair checks and hourly last-wolf record provide finer timing. Where curves coincide, select a scenario to bring it to the front.</p>
+      <p>Identical seeds match starting conditions. Decisions and subsequent events can diverge. These runs illustrate possible histories under the model. Estimating a general survival probability would require many independent islands.</p>
+    </details>
+  </div>
+</main>
+<footer><span>365 days per year · Annual censuses</span><a href="README.md">Read the study methods ↗</a></footer>
+</div>
+<script src="series.js"></script>
+<script>
+(() => {
+  if (typeof annual === 'undefined' || !Array.isArray(annual) || !annual.length) return
+  const el=id=>document.getElementById(id)
+  const seed=el('seed'), metric=el('metric'), scrub=el('scrub'), plot=el('plot')
+  const arms=[
+    {key:'control',code:'A',label:'Control',tone:'#455a69',dash:'5 4'},
+    {key:'wolves',code:'B',label:'Wolves',tone:'#a24723',dash:'13 4'},
+    {key:'mobility',code:'C',label:'Mobility',tone:'#684ca0',dash:'2 4'},
+    {key:'combined',code:'D',label:'Combined',tone:'#006b55',dash:'none'}
+  ]
+  const data=new Map()
+  for (const row of annual) {
+    const key=String(row.seed)
+    if (!data.has(key)) data.set(key,arms.map(()=>[]))
+    const i=arms.findIndex(a=>a.key===row.variant)
+    if (i>=0) data.get(key)[i][row.year]=row
+  }
+  for (const [key,runs] of data) {
+    const n=runs[0].length
+    if (n>1 && runs.every(run=>run.length===n && Array.from(run).every((r,y)=>r && r.year===y))) {
+      seed.add(new Option(key,key))
+    }
+  }
+  if (!seed.options.length) {
+    el('notice').textContent='The four scenarios need matching annual censuses. Check the CSV for individual observations.'
+    return
+  }
+  const delta=(key,r,p)=>r[key]-p[key]
+  const total=key=>(r,p)=>p ? delta(key,r,p) : null
+  const ratio=(n,d)=>d>0 ? n/d : null
+  const share=key=>(r,p)=>p?ratio(100*delta(key,r,p),delta('meat',r,p)+delta('plants',r,p)+delta('fish',r,p)):null
+  const measures={
+    wolves:['Wolves alive','All ages at the annual census, including wolves without a mate.'],
+    adultPairs:['Adult wolf pairs','Mutually paired, eligible adults sharing a pack at the census.'],
+    pairDays:['Days with a wolf pair','Days in the preceding year with at least one confirmed adult pair.',total('pairDays')],
+    packs:['Packs represented','Distinct pack identifiers among the living wolves. One survivor can retain a pack identifier.'],
+    litters:['Litters per year','Litters born during the preceding year.',total('litters')],
+    pups:['Pups born per year','Newborn wolves during the preceding year.',total('pups')],
+    yearlings:['First birthdays per year','Wolves reaching one year of age during the preceding year.',total('yearlings')],
+    wolfKills:['Wolf kills per year','Animals killed by wolves during the preceding year.',total('wolfKills')],
+    people:['People alive','Residents of all occupied camps on this island.'],
+    camps:['Occupied camps','Camps with at least one living member.'],
+    possiblePairs:['Potential human pairs','Eligible combinations within camps at this census. A person can appear in several combinations. Visits from other camps and current pregnancies are outside this count.'],
+    birthGap:['Years since last birth','Elapsed time since the last human birth anywhere on the island at this census. A dash means no birth has been recorded yet.',r=>r.lastBirth?(r.hour-r.lastBirth)/8760:null,1],
+    births:['Human births per year','Children born during the preceding year.',total('births')],
+    deaths:['Human deaths per year','All human deaths during the preceding year.',total('deaths')],
+    hunger:['Hunger deaths per year','Human deaths attributed to hunger during the preceding year.',total('hunger')],
+    hungerRate:['Hunger deaths per 1,000 person-years','Total deaths attributed to hunger since the start, divided by the time people have lived on this island. Scaled to 1,000 person-years.',r=>ratio(r.hunger*8760000,r.personHours),2],
+    moves:['Camp moves per year','Completed residential relocations across all camps during the preceding year.',total('moves')],
+    spring:['Spring moves','Moves recorded from March through May in the preceding year.',total('spring')],
+    summer:['Summer moves','Moves recorded from June through August in the preceding year.',total('summer')],
+    autumn:['Autumn moves','Moves recorded from September through November in the preceding year.',total('autumn')],
+    winter:['Winter moves','Moves recorded from December through February in the preceding year.',total('winter')],
+    frequency:['Moves per camp-year','Completed moves per 365 occupied camp-days in the preceding year.',(r,p)=>p?ratio(365*delta('moves',r,p),delta('campDays',r,p)):null,2],
+    distance:['Kilometres per move','Mean displacement per completed relocation during the preceding year. Detours can add distance.',(r,p)=>p?ratio(delta('moveKm',r,p),delta('moves',r,p)):null,2],
+    hunts:['Successful hunts per year','Wild animals killed by people during the preceding year.',total('hunts')],
+    meatShare:['Meat in the diet (%)','Percentage of food calories eaten as meat during the preceding year. Fish is counted separately.',share('meat'),1],
+    plantShare:['Plants in the diet (%)','Percentage of food calories eaten as plants during the preceding year.',share('plants'),1],
+    fishShare:['Fish in the diet (%)','Percentage of food calories eaten as fish during the preceding year.',share('fish'),1],
+    deer:['Red deer','Living red deer at the census.'],
+    boar:['Wild boar','Living wild boar at the census.'],
+    hare:['Hares','Living hares at the census.']
+  }
+  for (const [name,keys] of [
+    ['Wolves',['wolves','adultPairs','pairDays','packs','litters','pups','yearlings','wolfKills']],
+    ['People and camps',['people','camps','possiblePairs','births','birthGap','deaths','hunger','hungerRate','moves','frequency','distance']],
+    ['Food',['hunts','plantShare','meatShare','fishShare']],
+    ['Moves by season',['spring','summer','autumn','winter']],
+    ['Prey',['deer','boar','hare']]
+  ]) {
+    const opt=document.createElement('optgroup')
+    opt.label=name
+    for (const key of keys) opt.append(new Option(measures[key][0],key))
+    metric.append(opt)
+  }
+  metric.value='wolves'
+  function value(run,key,y) {
+    const read=measures[key][2]
+    const n=read?read(run[y],run[y-1]):run[y][key]
+    return Number.isFinite(n)?n:null
+  }
+  const format=(n,places=0)=>n===null?'—':n.toLocaleString('en-US',{maximumFractionDigits:places})
+  const fmt=(n,key)=>format(n,measures[key][3])
+  const heading=a=>'<span class="tag" style="color:'+a.tone+'">'+a.code+'<span class="wide">'+a.label+'</span></span>'
+  let short=true,selected=-1,last=0,series=[],curves=[],axisLeft=0,axisEnd=0
+  const cards=arms.map((a,i)=>{
+    const button=document.createElement('button')
+    button.style.setProperty('--tone',a.tone)
+    button.innerHTML='<span class="tag"><svg width="23" height="8" aria-hidden="true"><path d="M0 4H23" stroke="currentColor" stroke-width="3" stroke-dasharray="'+a.dash+'"/></svg>'+a.code+' · '+a.label+'</span><strong></strong><small></small>'
+    button.addEventListener('click',()=>{selected=selected===i?-1:i;draw()})
+    el('keys').append(button)
+    return button
+  })
+  el('head').innerHTML='<tr><th scope="col">Measure</th>'+arms.map(a=>'<th scope="col" aria-label="'+a.label+'">'+heading(a)+'</th>').join('')+'</tr>'
+  el('lossHead').innerHTML=el('head').innerHTML
+  function lastMonth(){
+    const windows=arms.map(a=>{
+      const history=wolfHistory.filter(r=>String(r.seed)===seed.value && r.variant===a.key)
+      const start=history.find(r=>r.mark==='beforeLoss'),end=history.find(r=>r.mark==='loss')
+      if(!start || !end || end.hour-start.hour!==720) return []
+      const change=field=>delta(field,end,start)
+      return [start.wolves,change('attacks'),change('ungulates'),change('hares'),
+        100*change('eaten')/change('spent'),end.deer,end.boar]
+    })
+    el('energy').innerHTML=['Wolves at start','Attacks','Ungulates killed','Hares killed','Intake / cost','Deer left','Boar left'].map((label,i)=>
+      '<tr'+(i===4?' class="active"':'')+'><th scope="row">'+label+'</th>'+windows.map(arr=>
+        '<td>'+(arr.length?format(arr[i],i===4?1:0)+(i===4?'%':''):'—')+'</td>').join('')+'</tr>').join('')
+  }
+  const lines=['wolves','adultPairs','pairDays','pups','people','camps','possiblePairs','birthGap','moves','hunger']
+  function draw(){
+    const y=+scrub.value,key=metric.value,measure=measures[key]
+    const arm=arms[selected<0?3:selected], live=el('live')
+    const url=new URL(live.href)
+    url.searchParams.set('seed',seed.value)
+    url.searchParams.set('arm',arm.key)
+    live.href=url
+    live.textContent='Start '+arm.code+' · '+arm.label+' in 3D'
+    el('year').textContent=el('detailYear').textContent='Year '+y
+    scrub.setAttribute('aria-valuetext','Year '+y+' of '+last)
+    el('back').disabled=y===0
+    el('next').disabled=y===last
+    const values=curves.map(arr=>arr[y])
+    cards.forEach((card,i)=>{
+      const n=values[i],ref=values[0]
+      card.setAttribute('aria-pressed',String(selected===i))
+      card.querySelector('strong').textContent=fmt(n,key)
+      const diff=n===null||ref===null?null:Number((n-ref).toFixed(measure[3]||0))
+      card.querySelector('small').textContent=i===0?'Baseline':diff===null?'':(diff>0?'+':'')+fmt(diff,key)+(key.endsWith('Share')?' pp':'')
+    })
+    el('rows').innerHTML=[...new Set([key,...lines])].map(k=>
+      '<tr'+(k===key?' class="active"':'')+'><th scope="row">'+measures[k][0]+'</th>'+
+      series.map(run=>'<td>'+fmt(value(run,k,y),k)+'</td>').join('')+'</tr>').join('')
+    const width=Math.max(200,plot.clientWidth),height=width<600?210:260
+    const max=Math.max(0,...curves.flat().filter(Number.isFinite))
+    const power=10**Math.floor(Math.log10((max||1)/4))
+    const step=Math.max(10**-(measure[3]||0),[1,2,2.5,5,10].find(n=>n*power>=max/4)*power)
+    const ceiling=step*4,base=height-28
+    axisLeft=14+format(ceiling,2).length*8
+    axisEnd=width-17
+    const X=t=>axisLeft+t*(axisEnd-axisLeft)/last,Y=v=>base-v*(base-14)/ceiling
+    plot.setAttribute('viewBox','0 0 '+width+' '+height)
+    plot.setAttribute('height',height)
+    plot.setAttribute('aria-label',measure[0]+', year '+y+'. '+arms.map((a,i)=>a.label+' '+fmt(values[i],key)).join(', '))
+    let markup=''
+    for(let i=0;i<=4;i++){
+      const v=i*step
+      markup+='<path d="M'+axisLeft+' '+Y(v)+'H'+axisEnd+'" stroke="#dce4dc"/><text x="'+(axisLeft-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+format(v,2)+'</text>'
+    }
+    const stride=short?1:Math.ceil(last/(width>650?8:4))
+    for(let t=0;t<=last;t+=stride)
+      markup+='<text x="'+X(t)+'" y="'+(height-6)+'" text-anchor="middle">'+t+'</text>'
+    markup+='<path d="M'+X(y)+' 7V'+base+'" stroke="#617369" stroke-dasharray="3 4"/>'
+    const order=[3,2,1,0].filter(i=>i!==selected)
+    if(selected>=0) order.push(selected)
+    for(const i of order){
+      const arm=arms[i],vs=curves[i]
+      let path='',dots=''
+      vs.forEach((v,t)=>{
+        if(v===null)return
+        const x=X(t).toFixed(2),u=Y(v).toFixed(2)
+        path+=(vs[t-1]==null?'M':'L')+x+' '+u
+        if(short||(vs[t-1]==null&&vs[t+1]==null))
+          dots+='<circle cx="'+x+'" cy="'+u+'" r="2.6" fill="'+arm.tone+'"/>'
+      })
+      const focus=selected===i
+      markup+='<g opacity="'+(selected<0||focus?1:.22)+'"><path d="'+path+'" stroke="'+arm.tone+'" stroke-width="'+(focus?3.5:2.4)+'" stroke-dasharray="'+arm.dash+'" fill="none" stroke-linejoin="round"/>'+dots
+      if(vs[y]!==null)markup+='<circle cx="'+X(y)+'" cy="'+Y(vs[y])+'" r="'+(focus?5:3.6+i*1.6)+'" stroke="#fffefa" stroke-width="1.5" fill="'+arm.tone+'"/>'
+      markup+='</g>'
+    }
+    if(!curves.some(c=>c.some(Number.isFinite))) markup+='<text x="'+width/2+'" y="'+height/2+'" text-anchor="middle">No observations in this window</text>'
+    plot.innerHTML=markup
+  }
+  function events(){
+    const days=365*last,hours=24*days
+    el('horizon').textContent='Through year '+last
+    el('events').innerHTML='<div class="event heading"><span>Scenario</span><span class="axis"><span>Start</span><span>'+format(days)+' days</span></span><span>Last pair</span><span>Last wolf</span></div>'+
+      series.map((run,i)=>{
+        const r=run[last],a=arms[i],end=r.wolfEnd,pair=r.lastPairDay
+        const mark=pair>0?'<i class="pair" style="left:'+100*pair/days+'%"></i>':''
+        const death=end>0?format(Math.floor(end/24))+' d '+(end%24)+' h':r.wolves>0?'Still present':'Unobserved'
+        const width=end>0?100*end/hours:100
+        const close=pair>0 && width-100*pair/days<12
+        return '<div class="event" style="--tone:'+a.tone+'"><span class="tag" style="color:'+a.tone+'">'+a.code+' · '+a.label+'</span>'+
+          '<div class="track'+(close?' close':'')+'" aria-hidden="true"><b style="width:'+width+'%"></b>'+mark+
+          (end>0||r.wolves>0?'<i class="'+(end>0?'loss':'open')+'" style="left:'+width+'%"></i>':'')+'</div>'+
+          '<span>'+(pair>0?format(pair)+' d':'None seen')+'</span><span>'+death+'</span></div>'
+      }).join('')
+  }
+  function refresh(){
+    series=data.get(seed.value)
+    const length=series[0].length-1,wasEnd=scrub.value===scrub.max
+    last=short?Math.min(5,length):length
+    scrub.max=last
+    if(wasEnd)scrub.value=last
+    el('full').textContent='0–'+length+' · Full'
+    el('early').setAttribute('aria-pressed',String(short))
+    el('full').setAttribute('aria-pressed',String(!short))
+    const key=metric.value
+    el('measure').textContent=measures[key][0]
+    el('definition').textContent=measures[key][1]
+    curves=series.map(run=>run.slice(0,last+1).map((_,y)=>value(run,key,y)))
+    events()
+    lastMonth()
+    draw()
+  }
+  el('notice').hidden=true
+  el('report').hidden=false
+  el('early').onclick=()=>{short=true;refresh()}
+  el('full').onclick=()=>{short=false;refresh()}
+  for(const [id,key,early,year] of [['decline','wolves',true,2],['travel','frequency',false,25],['centuries','people',false,200]]){
+    el(id).onclick=()=>{short=early;metric.value=key;refresh();scrub.value=year;draw()}
+  }
+  seed.onchange=metric.onchange=refresh
+  el('back').onclick=()=>{scrub.stepDown();draw()}
+  el('next').onclick=()=>{scrub.stepUp();draw()}
+  scrub.oninput=draw
+  function pick(e){
+    const rect=plot.getBoundingClientRect()
+    const year=Math.round(((e.clientX-rect.left)*plot.clientWidth/rect.width-axisLeft)*last/(axisEnd-axisLeft))
+    if(year!==+scrub.value){scrub.value=year;draw()}
+  }
+  plot.onpointerdown=e=>{
+    if(e.button!==0)return
+    scrub.focus({preventScroll:true})
+    plot.setPointerCapture(e.pointerId)
+    pick(e)
+  }
+  plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))pick(e)}
+  window.addEventListener('resize',draw)
+  refresh()
+})()
+</script>
+</body>
+</html>

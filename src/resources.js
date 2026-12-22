@@ -202,6 +202,9 @@ export class Animal extends LivingResource {
     if (w.fieldwork?.kinship && kind === WOLF)
       this.grandparents = parents.flatMap((p) => p.parents ?? [])
     this.kind = kind
+    // A spring-born wolf can first compete for a mate in its second
+    // winter. The breeding season, kinship and pack vacancies still apply.
+    if (kind === WOLF && parents.length && w.persistence?.wolves) this.breedingMonths = 22
     this.sex = sex ?? between(w, 0, 1)
     this.angle = rand(w) * Math.PI * 2
     this.home = { x: pos.x, z: pos.z }
@@ -220,7 +223,7 @@ export class Animal extends LivingResource {
     return species[this.kind]
   }
   get maturity() {
-    return Math.round(((this.sex ? this.profile.female : this.profile.male) * yearHours(this)) / 12)
+    return Math.round(((this.breedingMonths ?? (this.sex ? this.profile.female : this.profile.male)) * yearHours(this)) / 12)
   }
   adult(t) {
     return t - this.born >= this.maturity
@@ -584,7 +587,12 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       a.print = { uid: a.uid, x: a.x, z: a.z, at: w.time }
     if (w.calibration && a.kind === WOLF) w.calibration.wolfHours++
     const young = a.dependent(w.time)
-    const mother = young ? herd.get(a.parents[0]) : null
+    let mother = young ? herd.get(a.parents[0]) : null
+    if (young && a.kind===WOLF && w.persistence?.wolves && (!mother || mother.dead) && w.time-a.born>=28*DAY) {
+      // Helpers only become an option after the first four weeks. No
+      // fostering across packs. Milk transfers still debit the provider.
+      mother = near(a,w.animals,5,b=>b.kind===WOLF && b.pack===a.pack && !b.dead && b.adult(w.time) && clearPath(a,b))
+    }
     if (w.links?.wolves && a.kind===WOLF) {
       const early=day && young && pupLoss(w,a,mother,w.animals.filter(b=>b.kind===WOLF&&!b.dead&&b.pack===a.pack).length)
       if (early || a.kcal<=0 || w.time>=a.end) {

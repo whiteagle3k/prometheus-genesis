@@ -239,8 +239,10 @@ export function packMeal(w, p, c) {
 // A carer must first encounter the child. Keep a nearby carer as long
 // as possible, favouring a nursing adult for an infant. No pedigree edits.
 export function fosterCarer(w, child, alive) {
+  const travelling = w.persistence?.mobility && w.tribes[child.tribe].relocation
   const valid = (a) =>
     a &&
+    (!travelling || a.tribe === child.tribe) &&
     !a.died &&
     a.hp > 0 &&
     !a.raiding &&

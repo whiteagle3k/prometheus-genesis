@@ -12,10 +12,10 @@ LIST = DOCS / "references.md"
 TOPICS = {
     "Childcare": "care",
     "Household nutrition": "households",
-    "Food and energy": "annual calories field-data seasons work hunting-research field-mobility survival provisioning",
+    "Food and energy": "annual calories field-data seasons work hunting-research field-mobility annual-mobility survival provisioning",
     "Social networks": "networks exchange settlements founders",
     "Island communities": "islands communities",
-    "Wildlife": "wolves wildlands herds ecology ecology-controls food-web access",
+    "Wildlife": "wolves wildlands herds ecology ecology-controls food-web access annual-wolves",
     "Human evolution": "history inheritance spotlight evolutionPanel fieldLab art",
     "Geography": "earth",
     "Modelling": "calibration literature foragers",

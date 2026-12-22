@@ -154,6 +154,12 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>How long can two wolf packs survive?</h2>
+ <p>Follow two islands for 200 years of 365 days each. Compare changes to wolf behaviour and seasonal camp moves, separately and together.</p>
+ <div class="actions"><a class="btn" href="/docs/annual-persistence/index.html">Compare four scenarios</a>
+ <a href="/docs/annual-persistence/README.md">Methods</a><a href="/docs/annual-wolves.md">Wolf studies</a>
+ <a href="/docs/annual-mobility.md">Camp mobility studies</a>
+ <a download href="/docs/annual-persistence/annual.csv">annual.csv ↓</a></div>
  <h2>Follow the herd or move the camp?</h2>
  <p>Two islands, six starting camps each. Compare hunting parties and whole families on the move, with crystals on and off.</p>
  <div class="actions"><a class="btn" href="/docs/fieldcraft/index.html">Population over 200 short years</a>

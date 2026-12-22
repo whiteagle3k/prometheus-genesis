@@ -40,6 +40,7 @@ import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
+import { annualIsland, annualSeeds, annualVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -117,6 +118,7 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
   )
 }
 const experiment = (world) =>
+  world.persistence ? tr(({wolves:'B · Wolf families',mobility:'C · Camp travel',combined:'D · Both changes'})[world.persistence.mode]) :
   householdPresets[world.households?.profile] ? tr(householdPresets[world.households.profile]) :
   world.dynamics ? tr('Wolf territories and prey') :
   world.herds ? tr('Herds and wolves') :
@@ -1862,13 +1864,18 @@ const ideaLaunch=launch==='ideas'
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
 const seasonLaunch = launch === 'seasons' && (localGame || location.pathname === '/view/demo')
 const annualLaunch = launch === 'annual' && (localGame || location.pathname === '/view/demo')
+const studyParams = new URLSearchParams(location.search)
+const studySeed = Number(studyParams.get('seed'))
+const studyArm = studyParams.get('arm')
+const studyLaunch = launch === 'persistence' && (localGame || location.pathname === '/view/demo') &&
+  annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const fieldLaunch = launch === 'fieldwork' && (localGame || location.pathname === '/view/demo')
 const calorieLaunch = launch === 'calories' && (localGame || location.pathname === '/view/demo')
 const wildlifeLaunch = launch === 'wildlife' && localGame
 const chaseLaunch = launch === 'chase' && localGame
 // Keep the offline Watch now shortcut separate from the player's sandbox.
 // Embedded snapshots must keep their server-injected slot prefix.
-const storageName = localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const storageName = studyLaunch ? 'genesis-persistence-v1-'+studySeed+'-'+studyArm : localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
 const prefix = storageName === 'genesis-observer-en-v7' ? 'genesis-en-v7-' : storageName + '-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
@@ -1906,6 +1913,9 @@ function prepareSlots() {
 prepareSlots()
 function save(slot) {
   if (lab) return false
+  // Study links always start at the common opening census. Keep manual
+  // snapshots, but don't fill local storage with eight unused autosaves.
+  if (studyLaunch && !slot) return true
   const snapshot = timeline.snapshot(!!slot)
   if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
     snapshot.playback = { fraction: clamp(acc, 0, 0.999999999), speed }
@@ -3473,7 +3483,7 @@ function frame(now) {
   markers()
   requestAnimationFrame(frame)
 }
-const previous = read(0)
+const previous = studyLaunch ? null : read(0)
 // The guest guide and the offline chase use the normal model and pause
 // on the observed outcome. Saved sessions keep their own playback state.
 const guide = !previous && (location.pathname === '/view/demo' || chaseLaunch) ? launch : null
@@ -3498,6 +3508,12 @@ if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previou
   timeline = newWorld(731, annualLaunch ? 'annual' : fieldLaunch ? 'calibrated' : calorieLaunch ? 'calories' : 'wildlife')
   while (timeline.latest.time < (annualLaunch ? 86 : fieldLaunch ? 158 : calorieLaunch ? 201 : 56)) timeline.advance()
   w = timeline.current
+  syncScene()
+  v.before(w)
+}
+if (studyLaunch) {
+  timeline=Timeline.fresh(annualIsland(studySeed,studyArm))
+  w=timeline.current
   syncScene()
   v.before(w)
 }
@@ -3546,6 +3562,9 @@ else if (guide === 'chase') {
     const wolf = w.animals.find(a => a.uid === animalId)
     guideHunt = { wolf, prey: chased(w, wolf), pack: huntingKey(wolf), until: w.time + 12 }
   }
+} else if(studyLaunch){
+  watchWild('wolf')
+  note(tr('Annual study')+' · '+studySeed+' · '+(studyArm==='control'?tr('A · Control'):experiment(w)))
 } else if(seasonLaunch){
   if(!previous){watchPerson();changeSpeed(.5)}
 } else if (annualLaunch || calorieLaunch || fieldLaunch) {

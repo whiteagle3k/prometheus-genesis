@@ -55,9 +55,9 @@ const beforePacks = 'b2340f9c71d9a0e6'
 const beforeSpecialization = 'b350ca331c070c6b'
 const beforeCampAvoidance = 'b8911cf80f65d8d4'
 function upgradeCompatibleWorlds(db) {
-  // Short-year fieldcraft is opt-in. The previous server's background
-  // worlds keep their exact configuration and checkpoint on resume.
-  db.prepare("UPDATE games SET release=? WHERE release='f0d4261e7d1bb0b0' AND state IN ('running','paused')").run(release)
+  // Both fieldcraft and the annual persistence experiments are opt-in.
+  // Resume previous worlds with the same configuration and checkpoint.
+  db.prepare("UPDATE games SET release=? WHERE release IN ('674ff4648c862d7b','f0d4261e7d1bb0b0') AND state IN ('running','paused')").run(release)
   // This release never wrote avoidCamps. Both queued games and checkpoints
   // keep their original wildlife rules when the flag is absent.
   db.prepare(

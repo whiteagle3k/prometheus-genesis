@@ -33,6 +33,11 @@ Modelling|Моделирование|建模|모델링
 Game design|Геймдизайн|游戏设计|게임 디자인
 Software and assets|Программы и материалы|软件与素材|소프트웨어 및 자료
 Childcare|Уход за детьми|儿童照护|아동 돌봄
+How long can two wolf packs survive?|Как долго продержатся две волчьи стаи?|两个狼群能存活多久？|늑대 두 무리는 얼마나 오래 살아남을까?
+Follow two islands for 200 years of 365 days each. Compare changes to wolf behaviour and seasonal camp moves, separately and together.|Наблюдайте за двумя островами в течение 200 лет по 365 дней. Сравните, как влияют поведение волков и сезонные переходы людей по отдельности и вместе.|在两个岛屿上观察 200 年，每年 365 天。比较狼群行为和营地季节性迁移各自及共同的影响。|한 해 365일, 200년 동안 두 섬을 관찰하세요. 늑대의 행동과 계절별 야영지 이동이 각각 어떤 영향을 주는지, 함께 바꾸면 어떻게 되는지 비교해 보세요.
+Compare four scenarios|Сравнить четыре сценария|比较四种情景|네 가지 시나리오 비교
+Wolf studies|Исследования о волках|狼群研究|늑대 연구
+Camp mobility studies|Исследования о перемещениях стоянок|营地迁移研究|야영지 이동 연구
 Follow the herd or move the camp?|Пойти за стадом или перенести стоянку?|跟踪兽群还是迁移营地？|동물 무리를 따라갈까, 야영지를 옮길까?
 Two islands, six starting camps each. Compare hunting parties and whole families on the move, with crystals on and off.|Два острова, на каждом по шесть стоянок. Сравните вылазки охотников и переходы целых семей с кристаллами и без них.|两座岛屿，起初各有六处营地。对比启用和关闭水晶时，猎队外出和举家迁移的结果。|두 섬에 각각 여섯 야영지가 있어요. 수정을 켜고 끄면서 사냥꾼만 떠날 때와 온 가족이 이주할 때를 비교해 보세요.
 Population over 200 short years|Численность за 200 коротких лет|200 个短年内的人口变化|짧은 해 200년 동안의 인구 변화
