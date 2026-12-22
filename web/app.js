@@ -48,8 +48,12 @@ async function api(path, body) {
   }
   return result
 }
+function localizeSite() {
+  document.title = 'EvoSim · ' + tr(dev ? 'Research notebook' : 'Early human life and evolution in 3D')
+  localize(root)
+}
 function frame(content) {
-  const cross = action(other, dev ? 'Play EvoSim ↗' : 'Research ↗', 'link')
+  const cross = action(other, dev ? 'Open EvoSim ↗' : 'Research ↗', 'link')
   root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${action('#sources', 'Sources', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
  <div class="account">${user ? action('#account', esc(user), 'link handle') + action('#worlds', 'My worlds', 'btn small') : action('#login', 'Log in', 'link') + action('#register', 'Join free', 'btn small')}</div></header>
  <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#sources', 'Sources', 'link')}${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
@@ -58,20 +62,32 @@ function frame(content) {
     toolbar.append(root.querySelector('#language'))
     if (!document.fullscreenEnabled) toolbar.querySelector('[data-action=expand]').hidden = true
   }
-  localize(root)
+  localizeSite()
 }
 function landing() {
   const rain = '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 15a4 4 0 0 1-.2-8A6 6 0 0 1 16 6a4.5 4.5 0 1 1 3 9M9 14l-2 4m7-4-3 7m7-4-1.5 3"/></svg>'
   return `<section class="intro"><div class="lead">
- <div class="kicker"><i></i> Field simulation &nbsp; / &nbsp; Late Pleistocene</div>
- <h1>One island.<br><em>Many futures.</em></h1>
- <p>Who will bring dinner home? Follow a hunt or choose when the rain falls. The islanders decide how to respond.</p>
- <div class="actions launch">${action('#watch', 'Watch now &nbsp; →')}${action('#nature', rain + 'Play as Nature', 'btn nature')}</div>
- <div class="actions more">${action('#race', 'Race to dusk · vs bot', 'btn race')}${action('#seasons', 'Seasonal camps', 'link setup')+action('#annual', 'Food and wolf packs', 'link setup')}${action('#ideas', 'First words and inventions', 'link setup')}${action('#play', 'Set up a world', 'link setup')}</div></div>
+ <div class="kicker"><i></i> Late Pleistocene · about 75,000 years ago</div>
+ <h1>Simulating life<br><em>and evolution</em></h1>
+ <div class="subject">Anthropology and ethnography in 3D</div>
+ <p>On a fictional island, 72 hunter-gatherers live in six camps. Homo sapiens and Neanderthals decide for themselves when to hunt, share food or move.</p>
+ <p class="role">You control the camera and time. Follow a hunt or trace a trait across generations.</p>
+ <div class="launch">
+   <div><a class="btn" href="#watch" aria-describedby="watch-hint">Watch now &nbsp; →</a><small id="watch-hint">No sign-up needed</small></div>
+   <div><a class="btn nature" href="#nature" aria-describedby="nature-hint">${rain}Play as Nature</a><small id="nature-hint">Optional game · control the weather</small></div>
+ </div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
+ <section class="about-model">
+ <div><h2>What helps a camp survive?</h2>
+ <p>Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.</p>
+ ${action('#sources', 'Explore the research →', 'link')}</div>
+ <div><div class="kicker">Try a different starting point</div>
+ <div class="scenarios">${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
+ </section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
- <a href="${user ? '#match' : '#register-match'}"><img src="/docs/camp.jpg" alt="A settlement"><b>02 &nbsp; Compete</b><h3>Face a bot</h3><p>Same weather, same population budget. Choose your starting groups.</p></a>
+ <div><a href="${user ? '#match' : '#register-match'}"><img src="/docs/camp.jpg" alt="A settlement"><b>02 &nbsp; Compete</b><h3>Face a bot</h3><p>Same weather, same population budget. Choose your starting groups.</p></a>
+ ${action('#race', 'Race to dusk · vs bot', 'link quick-race')}</div>
  <a href="#fate"><img src="/docs/earned.jpg" alt=""><b>03 &nbsp; Guest trial</b><h3>Fate · 10 crystals</h3><p>Choose who to protect. Leaving or reloading resets your progress and crystals.</p></a>
  </section>`
 }
@@ -93,7 +109,7 @@ function chart(rows, labels = ['People', 'Rival']) {
 }
 async function research() {
   const reports = await (await fetch('/docs/paired.json')).json()
-  return `<section class="research"><div><div class="kicker">EvoSim / Methods &amp; data</div><h1>Test the <em>model.</em></h1><p>How much does a steeper walk cost? Follow the assumptions from a single hour of travel to a population trend.</p>
+  return `<section class="research"><div><div class="kicker">EvoSim / Methods &amp; data</div><h1>Test the <em>model.</em></h1><p>EvoSim simulates the life and evolution of Late Pleistocene hunter-gatherers. Explore the evidence behind the model and compare how different starting conditions affect survival.</p>
  <div class="actions">${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}${action('/docs/communities.html', 'Compare historical counts', 'link setup')}${action('/docs/living-knowledge.html', 'A century of inventions', 'link setup')}</div></div>
  <aside><div class="kicker">Archive 01 / 50 model years</div><h3>Population at year 50</h3>
  ${reports.reports.map((r) => `<div class="bar"><span>Seed ${r.seed}</span><div><meter value="${r.control.population}" max="250"></meter> ${r.control.population}<br><meter value="${r.field.population}" max="250"></meter> ${r.field.population}</div></div>`).join('')}
@@ -418,7 +434,6 @@ async function eventArchive(path) {
     import('/src/recordText.js'),import('/src/i18n.js'),
   ])
   setLanguage(language,false)
-  document.title=dev?'EvoSim · Research notebook':'EvoSim · Living islands'
   const bot=params.get('lane')==='1'
   const days=g.config.yearDays || 48
   const stamp=at=>[translate('Year')+' '+(1+Math.floor(at/(days*24))),translate('Day')+' '+(1+Math.floor(at/24)%days),
@@ -643,7 +658,7 @@ root.addEventListener('change', (e) => {
     // Event titles contain personal names and are localized by the simulator.
     // Rebuild them with the current filters when the language changes.
     if (root.querySelector('.eventArchive')) return render()
-    localize(root)
+    localizeSite()
     root.querySelector('#query')?.oninput()
     if (viewer) {
       const url = new URL(viewer.src)

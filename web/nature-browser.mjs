@@ -42,6 +42,12 @@ try {
     assert.equal(url.searchParams.get('intro'), 'off')
   }
   await page.goto(host)
+  const firstLook = {
+    en: [/Simulating life/, /evolution/, /75,000/, /control the camera and time/, /Optional game/, /Anthropology and ethnography/],
+    ru: [/Симуляция жизни/, /эволюции/, /75 000/, /управляете камерой и временем/, /Игра/, /Антропология и этнография/],
+    zh: [/模拟/, /演化/, /7\.5 万年前/, /控制镜头和时间/, /游戏模式/, /人类学与民族志/],
+    ko: [/시뮬레이션/, /진화/, /7만 5천/, /카메라와 시간/, /게임 모드/, /인류학과 민족지/],
+  }
   for (const [width,height] of [[320,568],[390,844],[844,390],[1280,860]]) {
     await page.setViewportSize({width,height})
     for (const lang of ['ru','zh','ko','en']) {
@@ -51,8 +57,23 @@ try {
       if (lang === 'en') assert.equal(title,'Play as Nature')
       else assert.doesNotMatch(title, /Play as Nature/)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),width)
-      const bounds = await link.boundingBox()
-      assert.ok(bounds.height >= 44 && bounds.y + bounds.height <= height, [width, height, lang, bounds.y + bounds.height])
+      const [simulation,evolution,period,role,optional,discipline] = firstLook[lang]
+      const intro = page.locator('.intro')
+      const heading = await intro.locator('h1').innerText()
+      assert.match(heading, simulation)
+      assert.match(heading, evolution)
+      assert.match(await intro.locator('.kicker').innerText(), period)
+      assert.match(await intro.locator('p').first().innerText(), /72/)
+      assert.match(await intro.locator('.role').innerText(), role)
+      assert.match(await intro.locator('#nature-hint').innerText(), optional)
+      assert.match(await intro.locator('.subject').innerText(), discipline)
+      assert.match(await page.locator('.about-model').innerText(), /48/)
+      for (const button of [link, page.locator('a[href="#watch"]')]) {
+        const bounds = await button.boundingBox()
+        assert.ok(bounds.height >= 44 && bounds.y + bounds.height <= height, [width, height, lang, bounds.y + bounds.height])
+      }
+      const hints = await intro.locator('.launch').boundingBox()
+      assert.ok(hints.y + hints.height <= height, [width, height, lang, 'mode hints'])
       if (process.env.NATURE_SHOTS && ['ru','en'].includes(lang))
         await page.screenshot({path:process.env.NATURE_SHOTS+'/entry-'+width+'-'+lang+'.jpg'})
     }

@@ -235,8 +235,8 @@ export function application({ dir, production = false, journal = false } = {}) {
           200,
           `<!doctype html><html lang="en" data-mode="${dev ? 'dev' : 'ai'}" data-other="${other}">
         <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>EvoSim · ${dev ? 'Research notebook' : 'Living islands'}</title>
-        <meta name="description" content="Observe island populations, trace inheritance and test ideas with a reproducible 3D simulation.">
+        <title>EvoSim · ${dev ? 'Research notebook' : 'Early human life and evolution in 3D'}</title>
+        <meta name="description" content="Explore a 3D simulation of early human life and evolution. Follow hunter-gatherers in the Late Pleistocene, rewind a hunt or trace a family across generations.">
         <link rel="icon" href="/island.svg"><link rel="stylesheet" href="/site.css">
         <body><div id="app"><noscript>Enable JavaScript to run EvoSim.</noscript></div>
         <script type="module" src="/app.js"></script></body></html>`,

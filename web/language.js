@@ -12,7 +12,9 @@ No matching events|Подходящих событий нет|没有匹配的事
 Indexing new events…|Индексируем новые события…|正在索引新事件…|새 사건 색인 중…
 EvoSim home|Главная EvoSim|EvoSim 主页|EvoSim 홈
 Research ↗|Исследования ↗|研究 ↗|연구 ↗
-Play EvoSim ↗|Играть ↗|开始游戏 ↗|게임 시작 ↗
+Open EvoSim ↗|Открыть EvoSim ↗|打开 EvoSim ↗|EvoSim 열기 ↗
+Early human life and evolution in 3D|Жизнь и эволюция древних людей в 3D|远古人类的生活与演化 3D 模拟|3D로 보는 고대 인류의 삶과 진화
+Research notebook|Исследования|研究笔记|연구 노트
 Sources|Источники|资料来源|출처
 Explore the studies, datasets and reference materials behind the simulation. Each link lists where we used it.|Здесь собраны исследования, данные и справочные материалы. У каждой ссылки указано, где мы её использовали.|查阅模拟所依据的研究、数据集和参考资料。每个链接均列出引用位置。|시뮬레이션에 사용된 연구, 데이터 및 참고 자료를 살펴보세요. 각 링크에 인용 위치가 표시됩니다.
 Title, author or DOI|Название, автор или DOI|标题、作者或 DOI|제목, 저자 또는 DOI
@@ -59,11 +61,19 @@ Log in|Войти|登录|로그인
 Join free|Регистрация|免费注册|무료 가입
 EvoSim · Experimental model|EvoSim · Экспериментальная модель|EvoSim · 实验模型|EvoSim · 실험 모델
 Privacy|Конфиденциальность|隐私|개인정보
-Field simulation / Late Pleistocene|Симуляция / Поздний плейстоцен|实地模拟 / 晚更新世|현장 시뮬레이션 / 후기 플라이스토세
-One island.|Один остров.|一座岛屿，|하나의 섬,
-Many futures.|Сотни судеб.|无数未来。|수많은 미래.
-Who will bring dinner home? Follow a hunt or choose when the rain falls. The islanders decide how to respond.|Кто принесёт ужин? Проследите за охотой или решите, когда пойдёт дождь. Жители острова сами выберут, что делать дальше.|今晚谁能带回食物？跟着猎人去打猎，或者决定什么时候下雨。岛上的人会自己决定如何应对。|오늘 저녁거리는 누가 가져올까요? 사냥을 따라가거나 비가 언제 내릴지 정해 보세요. 어떻게 대처할지는 섬 주민들이 스스로 결정해요.
-Watch now|Смотреть сейчас|立即观看|지금 관찰하기
+Late Pleistocene · about 75,000 years ago|Поздний плейстоцен · около 75 000 лет назад|晚更新世 · 约 7.5 万年前|후기 플라이스토세 · 약 7만 5천 년 전
+Simulating life|Симуляция жизни|模拟远古人类的|인류의 삶과 진화
+and evolution|и эволюции|生活与演化|시뮬레이션
+On a fictional island, 72 hunter-gatherers live in six camps. Homo sapiens and Neanderthals decide for themselves when to hunt, share food or move.|На вымышленном острове 72 жителя и шесть стоянок. Сапиенсы и неандертальцы сами решают, где охотиться и с кем делиться едой.|在一座虚构的岛屿上，72 名智人和尼安德特人分住在六个营地。他们自己决定何时狩猎、与谁分享食物、迁往何处。|가상의 섬에서 호모 사피엔스와 네안데르탈인 72명이 여섯 야영지에 살고 있어요. 언제 사냥하고 누구와 음식을 나누고 어디로 옮길지 스스로 결정해요.
+Anthropology and ethnography in 3D|Антропология и этнография в 3D|用 3D 探索人类学与民族志|3D로 보는 인류학과 민족지
+You control the camera and time. Follow a hunt or trace a trait across generations.|Вы управляете камерой и временем. Следите за охотой или за тем, как дети наследуют черты родителей.|你可以控制镜头和时间。跟随一次狩猎，或看看孩子从父母那里继承了哪些特征。|카메라와 시간은 여러분이 조절해요. 사냥을 따라가거나 아이들이 부모에게서 어떤 특성을 물려받는지 살펴보세요.
+No sign-up needed|Без регистрации|无需注册即可观察|가입 없이 관찰하기
+Optional game · control the weather|Игра · меняйте погоду|可选游戏模式 · 改变天气|선택형 게임 모드 · 날씨 바꾸기
+What helps a camp survive?|Что помогает стоянке выжить?|什么能帮助营地延续下去？|야영지가 살아남으려면 무엇이 필요할까요?
+Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.|Узнайте, как запасы еды, родственные связи и передача навыков влияют на выживание охотников и собирателей. Все события происходят в каменном веке. В первом сценарии год длится 48 дней, а среди минералов есть вымышленные.|探索食物、亲属关系和技能传承如何影响世代生存。模拟始终处于石器时代。初始场景中每年有 48 天，部分矿物是虚构的。|식량과 친족 관계, 기술 전수가 여러 세대의 생존에 어떤 영향을 주는지 알아보세요. 시뮬레이션은 석기 시대 안에서 진행돼요. 첫 시나리오에서는 한 해가 48일이고 가상의 광물도 등장해요.
+Explore the research|Изучить источники|查看研究文献|연구 자료 보기
+Try a different starting point|Другие условия и сценарии|尝试不同的初始条件|다른 조건으로 시작하기
+Watch now|Смотреть|立即观看|관찰하기
 Play as Nature|Играть за Природу|扮演大自然|자연으로 플레이
 Play as Nature · Choices stay in this browser when storage is available|Природа · Если браузер разрешает, решения сохраняются здесь|扮演大自然 · 如果浏览器允许，本次选择会保存在此浏览器中|자연으로 플레이 · 브라우저에서 저장을 허용하면 선택이 여기에 저장돼요
 Play as Nature can save your game time and weather choices in this browser. Anyone using the same browser profile can resume the story. Clearing site data removes the bookmark.|В режиме «Природа» браузер может сохранить игровое время и ваши решения о погоде. Любой, кто пользуется этим профилем браузера, сможет продолжить историю. При очистке данных сайта закладка удалится.|“扮演大自然”模式可将游戏时间和天气选择保存在此浏览器中。使用同一浏览器配置文件的其他人也能继续这段故事。清除网站数据会删除此书签。|자연 모드에서는 게임 시간과 날씨에 대한 선택을 이 브라우저에 저장할 수 있어요. 같은 브라우저 프로필을 사용하는 사람은 누구나 이야기를 이어갈 수 있어요. 사이트 데이터를 지우면 북마크도 삭제돼요.
@@ -156,7 +166,7 @@ to compare two futures in Sandbox. In the Fate guest trial you start with 10 cry
 EvoSim / Methods & data|EvoSim / Методы и данные|EvoSim / 方法与数据|EvoSim / 방법과 데이터
 Test the|Проверьте|检验|모델을
 model.|модель.|模型。|검증하세요.
-How much does a steeper walk cost? Follow the assumptions from a single hour of travel to a population trend.|Сколько сил отнимает подъём? Проследите, как затраты за час пути меняют динамику населения.|走陡坡要消耗多少体力？从一小时的行程到人口趋势，检验模型的假设。|가파른 길에는 얼마나 많은 에너지가 들까요? 한 시간의 이동부터 인구 추세까지 가정을 살펴보세요.
+EvoSim simulates the life and evolution of Late Pleistocene hunter-gatherers. Explore the evidence behind the model and compare how different starting conditions affect survival.|EvoSim моделирует жизнь и эволюцию охотников и собирателей позднего плейстоцена. Изучите научные источники и сравните, как начальные условия влияют на выживание.|EvoSim 模拟晚更新世狩猎采集群体的生活与演化。查阅模型所依据的研究，比较不同初始条件对生存的影响。|EvoSim은 후기 플라이스토세 수렵 채집인의 삶과 진화를 시뮬레이션해요. 모델의 연구 근거를 살펴보고 초기 조건에 따라 생존이 어떻게 달라지는지 비교해 보세요.
 Explore datasets|К данным|浏览数据集|데이터 보기
 How it works|Как это работает|工作原理|작동 원리
 Archive 01 / 50 model years|Архив 01 / 50 модельных лет|档案 01 / 50 模拟年|기록 01 / 모형 시간 50년

@@ -1,16 +1,16 @@
 # EvoSim
 
-**Follow one hunt in 3D. Rewind a winter. See which families survive for generations.**
+**EvoSim is a 3D simulation of early human life and evolution in the Late Pleistocene.**
 
-[Play in your browser](https://evosim.ai/#play) · [Play as Nature](https://evosim.ai/#nature) · [Follow a wolf pack](https://evosim.ai/#guide/wolves) · [Explore the research](https://evosim.dev/) · [Field guide](docs/field-guide.md)
+[Watch now](https://evosim.ai/#watch) · [Set up a world](https://evosim.ai/#play) · [Play as Nature](https://evosim.ai/#nature) · [Follow a wolf pack](https://evosim.ai/#guide/wolves) · [Explore the research](https://evosim.dev/) · [Field guide](docs/field-guide.md)
 
-EvoSim is a survival game and an agent-based simulation of life in the Late Pleistocene. In **Genesis**, the standalone game, 72 people in six camps share an island with herds of deer and packs of wolves. When a hunter brings down a deer, who carries the meat home? How much will the wolves take first?
+The opening scenario imagines life about 75,000 years ago. On a fictional island, 72 people in six camps of Homo sapiens and Neanderthals make their own decisions. You control the camera and time. Follow a hunt, rewind a winter or trace a family across generations. Optional game modes let you influence the weather or compete with a bot.
 
 [![The Genesis island in the morning with six riverside camps, 72 people and a timeline for exploring their history](docs/screenshots/island.jpg)](https://evosim.ai/#play)
 
 ## Your first five minutes
 
-Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline. Follow Meiron and see who brings dinner home. When the game pauses at camp, open **Changes** by the clock to see what happened elsewhere on the island. Select the first signal to replay it.
+Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline. Follow Meiron and see who brings dinner home. When the simulation pauses at camp, open **Changes** by the clock to see what happened elsewhere on the island. Select the first signal to replay it.
 
 **Watch a live documentary.** Choose **Cinema** in the opening dialog or press `H` in the world. Offline, open **Cinema.html** to start straight away. The camera follows real events, including the handoff from hunter to carrier. To watch one person's day, choose **Follow in cinema** on their profile or press `P` to pin whoever is in frame. Use `Space` to pause, `→` to change the angle (or switch scenes when unpinned) and **CC** to hide the captions. In **Play as Nature** the film waits for your weather decisions. **Exit**, `Esc` or `H` returns to your view at the current time. Use `Shift+H` in the regular world to hide the interface and keep manual camera control.
 

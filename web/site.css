@@ -148,11 +148,6 @@ nav {
   color: var(--ink);
   background: transparent;
 }
-.btn.race {
-  color: #773417;
-  border-color: #dcaa77;
-  background: #fae7c7;
-}
 .btn.nature {
   gap: 9px;
   color: #12554b;
@@ -161,29 +156,6 @@ nav {
 }
 .btn.nature svg {
   flex: none;
-}
-.lead .actions.more {
-  margin-top: 15px;
-  gap: 6px 16px;
-}
-.lead .more .race {
-  min-height: 44px;
-  padding: 9px 16px;
-  font-size: 15px;
-}
-.lead .setup {
-  padding: 10px 0;
-  text-decoration: underline;
-}
-@media (max-width: 550px) {
-  .lead .launch {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .lead .more {
-    justify-content: center;
-  }
 }
 .btn.danger {
   background: #a23521;
@@ -279,13 +251,94 @@ small {
   margin-top: clamp(30px, 5.2vw, 80px);
 }
 .lead {
-  padding: 22px 0;
+  min-width: 0;
 }
 .lead h1 {
-  font-size: clamp(55px, 6.45vw, 103px);
-  margin: 28px 0;
-  letter-spacing: -0.06em;
-  line-height: 0.98;
+  font-size: min(6vw, 92px);
+  margin: 20px 0 24px;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+.lead h1:lang(ru),
+.lead h1:lang(zh),
+.lead h1:lang(ko) {
+  font-size: min(4.5vw, 69px);
+  line-height: 1.12;
+}
+.lead .kicker {
+  letter-spacing: 1px;
+}
+.lead .subject {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lead p {
+  margin: 12px 0;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.lead .role {
+  color: var(--ink);
+}
+.launch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  column-gap: 12px;
+  max-width: 540px;
+  margin-top: 26px;
+  text-align: center;
+}
+.launch > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+.intro .launch .btn {
+  padding: 10px 6px;
+  width: 100%;
+  min-height: 50px;
+  line-height: 1.2;
+}
+.launch small {
+  margin: 8px auto 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.about-model {
+  margin-top: clamp(36px, 5vw, 76px);
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8%;
+}
+.about-model h2 {
+  margin-top: 0;
+}
+.about-model .link,
+.tiles .quick-race {
+  display: inline-block;
+  padding: 10px 0;
+  text-decoration: underline;
+}
+.about-model p {
+  margin-bottom: 4px;
+}
+.scenarios {
+  display: grid;
+  margin-top: 8px;
+}
+.scenarios .link {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.scenarios .link::after {
+  content: '→';
+  color: var(--accent);
 }
 .intro p,
 .research p {
@@ -715,12 +768,18 @@ progress {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .lead {
-    padding: 0;
-  }
   .lead h1 {
-    font-size: clamp(54px, 11vw, 82px);
-    margin: 20px 0;
+    font-size: min(13.5vw, 80px);
+    margin: 16px 0;
+  }
+  .lead h1:lang(ru),
+  .lead h1:lang(zh),
+  .lead h1:lang(ko) {
+    font-size: min(10.3vw, 64px);
+  }
+  .about-model {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
   .intro p {
     max-width: 100%;
@@ -905,8 +964,33 @@ td,
   .account .link {
     font-size: 13px;
   }
-  :lang(ru) .lead h1 {
-    font-size: clamp(36px, 10.8vw, 52px);
+  .intro {
+    margin-top: 24px;
+  }
+  .lead .kicker {
+    font-size: 10px;
+    letter-spacing: 0.55px;
+  }
+  .lead .subject {
+    font-size: 14px;
+  }
+  .lead p {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .launch {
+    margin-top: 18px;
+    column-gap: 8px;
+  }
+  .intro .launch .btn {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .launch small {
+    font-size: 12px;
+  }
+  .btn.nature svg {
+    width: 18px;
   }
   :lang(ru) .account .btn {
     font-size: 13px;
@@ -978,13 +1062,26 @@ td,
   }
 }
 @media (max-width: 355px) {
-  .lead h1 {
-    font-size: 13.4vw;
-    margin: 12px 0;
+  #app:has(.intro) header {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  #app:has(.intro) nav {
+    row-gap: 5px;
+  }
+  .intro {
+    margin-top: 16px;
+  }
+  .lead p {
+    font-size: 15px;
+    margin: 8px 0;
   }
   .lead .kicker {
-    font-size: 11px;
-    letter-spacing: 1px;
+    letter-spacing: 0;
+  }
+  .intro .launch .btn {
+    font-size: 13px;
+    min-height: 46px;
   }
   .play .flex .link,
   .play .flex button,
@@ -992,20 +1089,37 @@ td,
     font-size: 12px;
   }
 }
+@media (max-width: 380px), (min-width: 791px) and (max-width: 980px) {
+  .intro .btn.nature svg { display: none }
+}
 @media (orientation: landscape) and (max-height: 480px) {
+  #app:has(.intro) header {
+    display: flex;
+    min-height: 54px;
+    padding-block: 6px;
+    gap: 8px;
+  }
+  #app:has(.intro) .brand { font-size: 24px; gap: 5px }
+  #app:has(.intro) .brand svg { width: 29px }
+  #app:has(.intro) nav { gap: 10px; margin-left: auto }
+  #app:has(.intro) header .link,
+  #app:has(.intro) header .btn,
+  #app:has(.intro) #language { font-size: 13px }
+  #app:has(.intro) header .btn { padding: 8px 10px }
   .intro {
-    margin-top: 16px;
+    margin-top: 10px;
     align-items: start;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 18px;
   }
-  .intro .lead { padding: 0 }
-  .intro .kicker { display: none }
-  .intro .lead h1 { font-size: clamp(32px, 4.5vw, 46px); margin: 0 0 9px }
-  .intro p { font-size: 15px }
+  .intro .lead .subject { font-size: 13px }
+  .intro .lead .kicker { font-size: 10px; letter-spacing: .5px }
+  .intro .lead h1 { font-size: min(4.2vw, 38px); margin: 4px 0 6px }
+  .intro .lead p { font-size: 14px; line-height: 1.3; margin: 6px 0 }
   .intro figure img { height: 268px }
-  .intro .launch { margin-top: 12px; gap: 6px }
-  .intro .launch .btn { font-size:14px; padding: 11px 12px }
+  .intro .launch { margin-top: 12px; column-gap: 6px }
+  .intro .launch .btn { font-size: 14px; min-height: 46px }
+  .intro .launch small { font-size: 12px; margin-top: 4px }
 }
 
 nav, footer {
