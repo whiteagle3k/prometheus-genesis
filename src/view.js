@@ -1,4 +1,5 @@
-import { settleStride } from './motion.js'
+import { movieCamera } from './movieCamera.js'
+import { settleStride, rhythm } from './motion.js'
 import { cameraFlight, easeTurn, nearestAngle, terrainPitch } from './camera.js'
 import { CollisionField, populate, bodyBox, animalSize } from './collisions.js'
 import { colors } from './magic.js'
@@ -489,8 +490,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     gesture = 0,
     frameWorld,
     frameHour
-  const duels = new Map(),
-    avatars = new WeakMap()
+  const duels = new Map()
+  let avatars = new WeakMap()
   const covered = new Set()
   function places(w) {
     if (w !== posesWorld || posesAt !== w.time) {
@@ -621,6 +622,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const box = bodyBox(w,p,pose)
       const plan = tracks ? tracks.poses : poses
       box.goal = p.type === 'animal' ? plan.wild.get(p.uid) || tracks?.get(p) || p : plan.get(p.id) || p
+      if (p.action === 'butcher' && p.work?.at === w.time && !p.load) {
+        const site = poses.get(p.id)?.item
+        if (site?.available && p.work.uid === site.uid) box.site = site
+      }
       actors.push(box)
     }
     for (const p of w.people) if (!p.died) add(p)
@@ -633,7 +638,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       if (!frame) continue
       frame.x=b.x
       frame.z=b.z
+      if (b.site) {
+        frame.atSite = !!b.stance && Math.hypot(b.x-b.tx,b.z-b.tz) < .065
+        frame.walk = frame.atSite ? 0 : 1
+        frame.facing = Math.atan2(b.site.x-b.x,b.site.z-b.z)
+      }
       settleStride(b, previous.get(p), frame, elapsed, b.strideScale)
+      if (b.site && Math.cos(frame.facing - Math.atan2(b.site.x-b.x,b.site.z-b.z)) < .93)
+        frame.atSite = false
       pose[2] = frame.walk
     }
   }
@@ -783,7 +795,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       )
     }
     footfalls(frame, x, z, k, p.id)
-    if (!avatars.has(p)) avatars.set(p, Object.create(p))
+    if (!avatars.has(p)) avatars.set(p, Object.assign(Object.create(p), {posture:{}}))
     p = avatars.get(p)
     p.frame = frame
     p.strideSpeed = v
@@ -809,8 +821,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       base(round, 0, 0.392, -0.256, 0.687, 0.41, 0.243, 0xcfab81)
     }
     if (distance < 29 && p.action === 'fish' && p.work?.at === w.time && !v) {
-      const splash = (gesture * (2.65 + (p.id % 5) * 0.16) + p.id * 2.4) / (2 * PI)
-      const phase = (splash + 0.274) % 1
+      const phase = (rhythm(p.id,gesture) + .024) % 1
       const u = x + (sin(facing) * 1.38 + cos(facing) * 0.115) * k,
         r = z + (cos(facing) * 1.38 - sin(facing) * 0.115) * k
       if (phase < 0.56 && height(u, r) < 0) {
@@ -828,7 +839,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     const [sx, sy, visible] = project(x, y + k, z)
     if (visible) clickable.push([sx, sy, p.id])
-    if (select) {
+    if (select && !movie) {
       mark(x, z, Math.min(1, k + 0.24))
     }
     if (
@@ -881,6 +892,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const phase = path.stridePhase
     const step = sin(phase) * v * (1 + 0.46 * path.run)
     if (
+      a !== movie?.subject &&
       a !== quarry &&
       (!quarry || poses.wild.get(a.uid)?.other !== quarry) &&
       following !== 'wild:' + a.uid &&
@@ -900,7 +912,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     ][k]
     const [sx, sy, visible] = project(x, height(x, z) + size, z)
     if (visible) clickable.push([sx, sy, 'wild:' + a.uid])
-    if (following === 'wild:' + a.uid) {
+    if (!movie && following === 'wild:' + a.uid) {
       mark(x, z, Math.max(0.68, size * 1.35))
     }
     part(shadow, 0, 0.04, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
@@ -1195,7 +1207,29 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   let drag,
     pointers = new Map(),
     pinch
+  let movie = null, compose = null, saved = null
+  function film(shot) {
+    if (shot && !movie) {
+      // Preserve the user's orbit and target independently of the cast.
+      saved = { tx, tz, zoom, aimAngle, aimPitch, following, autoAngle, manualZoom,
+        aspect: camera.aspect }
+      compose = movieCamera(height)
+      canvas.onpointercancel()
+      flight = null
+      following = null
+    } else if (movie && !shot) {
+      ;({ tx, tz, zoom, aimAngle, aimPitch, following, autoAngle, manualZoom } = saved)
+      if (zoom > 110 && saved.aspect !== camera.aspect) zoom = overview()
+      else if ((saved.aspect < .93) !== (camera.aspect < .93) && typeof following === 'number' && zoom < 100)
+        zoom *= saved.aspect < .93 ? 1/1.67 : 1.67
+      aimAngle = nearestAngle(angle, aimAngle)
+      compose = saved = null
+      depart()
+    }
+    movie = shot
+  }
   canvas.onpointerdown = (e) => {
+    if (movie) return
     canvas.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, e)
     drag = { x: e.clientX, y: e.clientY, moved: false, rotate: e.button === 2 || e.shiftKey }
@@ -1267,10 +1301,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
+    if (movie) return
     scale(Math.exp(clamp(e.deltaY * 0.00155, -0.32, 0.32)))
   }
   canvas.ondblclick = (e) => {
-    if (following != null) return
+    if (movie || following != null) return
     const ray = new T.Raycaster()
     ray.setFromCamera(
       new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2),
@@ -1321,9 +1356,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     }
     resolveFrame(w,t)
-    const instant = reduced.matches,
-      a = instant ? 1 : 1 - Math.exp(-dt * 13),
-      follow =
+    const instant = reduced.matches || !!movie?.reduced
+    const a = instant ? 1 : 1 - Math.exp(-dt * 13)
+    const sceneFrame = movie && compose(movie, positions, camera.aspect, dt, w.time)
+    let follow =
         typeof following === 'string'
           ? following.startsWith('mineral:')
             ? w.deposits?.find((d) => 'mineral:' + d.uid === following)
@@ -1336,7 +1372,26 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     quarry = null
     chaseLane = null
     wet = !!w.weather
-    if (follow?.type === 'mineral') {
+    if (sceneFrame) {
+      flight = null
+      follow = positions.has(movie.subject) ? movie.subject : null
+      selected = follow?.type === 'animal' ? null : follow?.id
+      quarry = positions.has(movie.partner) ? movie.partner : null
+      chaseWidth = Math.min(4.5, sceneFrame.span * .34 + .95)
+      tx = sceneFrame.x
+      tz = sceneFrame.z
+      if (quarry && (movie.kind === 'hunt' || movie.kind === 'wolf')) {
+        // Keep the sight line to both runners clear in a passing herd.
+        const s = sin(sceneFrame.angle), c = cos(sceneFrame.angle)
+        chaseLane = (px, pz, radius) => {
+          const u = px - tx, v = pz - tz
+          const depth = u*s + v*c
+          return depth > .08 && depth < 5 + radius &&
+            Math.abs(u*c - v*s) < sceneFrame.span * .5 + radius
+        }
+      }
+      if (sceneFrame.cut) tilt = lift = 0
+    } else if (follow?.type === 'mineral') {
       tx = follow.x
       tz = follow.z
     } else if (follow) {
@@ -1436,7 +1491,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const pan = chaseLane && !instant ? 1 - Math.exp(-dt * 22) : a
     if (instant) flight = null
     const orbit = flight?.orbit
-    if (flight) {
+    if (sceneFrame) {
+      ;({ x, z, angle, pitch, distance } = sceneFrame)
+    } else if (flight) {
       if (!flight.path) {
         flight.x = tx
         flight.z = tz
@@ -1468,7 +1525,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       z += (tz - z) * pan
       distance += (framing - distance) * a
     }
-    if (!orbit) {
+    if (!sceneFrame && !orbit) {
       if (autoAngle && !instant) {
         if (slow && closeFollow() && framing <= closeRange()) {
           angle = easeTurn(angle, aimAngle, dt, 1.45)
@@ -1493,10 +1550,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
                   : 1.28,
             )
         : 0
-    if (follow) tracking.value.set(tx, height(tx, tz) + focalHeight, tz)
+    if (follow) tracking.value.set(tx, sceneFrame?.y ?? height(tx, tz) + focalHeight, tz)
     const groundY = Math.max(0, height(x, z))
     const local = clamp((115 - distance) / 74)
-    y += ((groundY + focalHeight) * local - y) * a
+    if (sceneFrame) y = sceneFrame.y
+    else y += ((groundY + focalHeight) * local - y) * a
     y = Math.max(y, (groundY + 0.22) * local)
     // Clear the crest immediately, then settle gently instead of dropping
     // the camera as soon as the last obstructing triangle goes out of view.
@@ -1515,7 +1573,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (follow) sight.copy(camera.position).sub(tracking.value).normalize()
     // Slide the composition with the panel without changing the lens or
     // rotating the camera. On small screens keep the subject above the sheet.
-    const shift = instant || resized ? 1 : 1 - Math.exp(-dt * 19)
+    const shift = instant || resized || sceneFrame?.cut ? 1 : 1 - Math.exp(-dt * 19)
     lensX += (offset - lensX) * shift
     lensY += (offsetY - lensY) * shift
     if (innerWidth <= 760 || innerHeight <= 610) {
@@ -1837,7 +1895,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         attr.needsUpdate = true
       }
     }
-    portraitLens.render(lift > 0.01 ? Math.hypot(eye.x - x, eye.y - y, eye.z - z) : distance)
+    portraitLens.render(lift > 0.01 ? Math.hypot(eye.x - x, eye.y - y, eye.z - z) : distance, movie?.dissolve)
   }
   return {
     dispose() {
@@ -1857,6 +1915,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       renderer.dispose()
     },
     draw,
+    film,
     toggleBoxes,
     project,
     locate(p, t, offset = 2.35) {
@@ -1864,6 +1923,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return project(x, height(x, z) + offset, z)
     },
     invalidate() {
+      avatars = new WeakMap()
       field.prior.clear()
       positions.clear()
       drawnWorld = null

@@ -1,4 +1,5 @@
-import { NatureRun, firstHour, horizon, stops, nextDecision, readBookmark } from './natureRun.js'
+import { documentary, filmIcon } from './cinema.js'
+import { NatureRun, forecastKind, firstHour, horizon, stops, nextDecision, readBookmark } from './natureRun.js'
 import { storage } from './natureStorage.js'
 import { t } from './natureText.js'
 import { story, family, journal, clock, date, button } from './naturePanels.js'
@@ -24,11 +25,61 @@ const store = storage(available => { wasSaved = available })
 const current = () => run.current
 const controls = (name,label) => '<button data-n="'+name+'" aria-label="'+label+'" title="'+label+'">'
 const speeds = [1/1200,1,25,100,1000]
+// A film can run up to a weather decision, but never silently chooses one.
+const movie = documentary({
+  hud:root,
+  exit() {
+    movie.close()
+    last = performance.now()
+    render()
+  },
+  toggle() {
+    if (run.exhausted || run.canChoose) return
+    playing = !playing
+    last = performance.now()
+    if (!playing) save()
+    force = true
+  },
+  choose(delay) {
+    if (!run.canChoose || run.exhausted) return
+    camera.before(current())
+    if (run.step(delay)) {
+      if (run.entry.kind === 'wind') movie.next()
+      ask = confirm = false
+      tab = 'story'
+      playing = true
+      fraction = 0
+      last = performance.now()
+      save()
+    }
+  },
+})
+function filmQuestion() {
+  if (run.exhausted) return {end:true,title:tr('End of this story'),detail:t('complete')}
+  if (!run.canChoose) return null
+  const kind = forecastKind(current())
+  return {
+    title:t(kind==='rain'?'rainQ':kind), detail:t(kind+'Hint'),
+    keep:kind==='rain'?t('letRain'):tr('Let time run naturally'),
+    delay:t(kind==='wind'?'laterWind':'later'),
+  }
+}
+function beginMovie() {
+  if (skip || !camera || movie.active) return
+  const w = current()
+  const prefer = w.natureDynamics?.fire?.cells.length ? 'fire' :
+    animal != null ? 'wild:'+animal : selected
+  movie.begin(w,camera,prefer)
+  if (run.canChoose || run.exhausted) playing = false
+  last = performance.now()
+  force = true
+}
 function mount() {
   document.title = 'EvoSim · '+tr('Play as Nature')
   root.innerHTML = '<div class="nIdentity">'+logo+'<div>EVOSIM<small>'+t('nature')+'</small></div></div>'+
     '<div id="nHeader"><div id="nClock"></div><div id="nStock"></div></div>'+
-    '<div id="nLang">'+languagePicker()+'</div><div id="nActor"></div>'+
+    '<div id="nLang">'+languagePicker()+
+    (camera ? button('cinema',filmIcon+tr('Cinema'),'nGlass') : '')+'</div><div id="nActor"></div>'+
     '<div id="nBook" class="nGlass"><div id="nTabs">'+
     ['story','journal','family'].map((k,i)=>button(k,icon(['eye','book','tree'][i],16)+t(k))).join('')+
     controls('fold',t('hide'))+icon('close',18)+'</button></div><div id="nCard"></div></div>'+
@@ -201,6 +252,7 @@ function move(on) {
 function act(key) {
   if (skip?.resume || !ready) return
   const [cmd,arg,who] = key.split(':')
+  if (cmd==='cinema') return beginMovie()
   if (cmd === 'play') return move(!playing)
   if (cmd === 'speed') { speed = speeds[+arg]; move(true); return }
   if (cmd === 'home') { camera?.home(); selected = animal = null; force = true; drawHeader(); return }
@@ -252,14 +304,21 @@ function runBudget() {
   settled(person)
 }
 function playFrame(dt) {
-  fraction += speed * dt / 3
+  fraction += (movie.directing ? movie.rate : speed) * dt / 3
   const end = performance.now() + 12
   while (fraction >= 1) {
     fraction--
     camera?.before(current())
     const wasReview = run.reviewing
     if (!run.step() || run.canChoose || run.exhausted || (wasReview && !run.reviewing)) {
-      settled()
+      if (movie.directing) {
+        playing = false
+        fraction = 0
+        folded = false
+        tab = 'story'
+        ask = run.canChoose
+        save()
+      } else settled()
       return
     }
     if (performance.now() > end) { fraction = Math.min(fraction,1); break }
@@ -281,16 +340,24 @@ function frame(now) {
   if (playing) {
     const old = current().time
     playFrame(dt)
-    if (current().time!==old) drawHeader()
+    if (!movie.directing && current().time!==old) drawHeader()
   }
-  if (!camera || (!force && !camera.inFlight && now-lastDraw < (playing?15:42))) return
+  if (!camera || (!force && !movie.directing && !camera.inFlight && now-lastDraw < (playing?15:42))) return
+  if (movie.directing) {
+    movie.frame(current(),dt,!playing,filmQuestion())
+    if (!reduced.matches && playing) motion += dt
+    camera.draw(current(),Math.min(fraction,1),dt,motion,null,0,0,true,undefined,false)
+    lastDraw = now
+    force = false
+    return
+  }
   const area = sheet.getBoundingClientRect()
   const bottom = $('#nDock').getBoundingClientRect()
   const y = innerHeight - (portrait.matches && !sheet.hidden ? area.top : bottom.top)
   const x = portrait.matches || sheet.hidden ? 0 : innerWidth-area.left
   const quiet = playing && speed>=100
   motion += reduced.matches || quiet ? 0 : Math.min(.12,(now-lastDraw)/1000)
-  camera.draw(current(),playing?Math.min(fraction,1):1, Math.min(.12,(now-lastDraw)/1000),
+  camera.draw(current(),(playing || fraction) ? Math.min(fraction,1) : 1, Math.min(.12,(now-lastDraw)/1000),
     motion,selected,x/2,(y-55)/2,false,undefined,quiet)
   lastDraw = now
   force = false
@@ -319,7 +386,9 @@ async function start() {
     if (action && !action.disabled) act(action.dataset.n)
   })
   addEventListener('keydown',e=>{
-    if (e.target.closest('select,input') || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.altKey || e.ctrlKey || e.metaKey || movie.keyboard(e)) return
+    if (e.target.closest('select,input')) return
+    if (e.code==='KeyH' && !e.repeat) return beginMovie()
     if (e.key===' ' && e.target.closest('button')) return
     const key = { ' ':'play',ArrowLeft:'prev',End:'latest',Escape:folded?'unfold':'fold',j:'journal',g:'family' }[e.key]
     if (key) { e.preventDefault(); act(key) }

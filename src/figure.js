@@ -1,5 +1,6 @@
 import { bundle, craft } from './props.js'
 import { pose } from './motion.js'
+import { gait } from './gait.js'
 import * as T from 'three'
 import { appearance } from './appearance.js'
 const { cos, sin, PI } = Math
@@ -153,17 +154,16 @@ export function figures(mesh, { round, point }) {
     } = appearance(p, years)
     const { width: b, head: q, hips, shoulders, waist, arm } = metrics,
       band = w.tribes[p.tribe].color
-    const { bend, bob, left, right, spear, handsFree, task, run, pass } = pose(
-      p,
-      w.time,
-      gesture,
-      step,
-      resting,
-    )
+    const motion = pose(p, w.time, gesture, step, resting)
+    const { bend, left, right, spear, handsFree, task, run, pass } = motion
     const offering = !p.load && p.errand?.wood
     const armed = !offering && years >= 12 && p.skills.spear > 0.08 && !p.load && !resting && !handsFree
+    const carry = offering || p.load || p.frame?.drop
+    const thrusting = armed && (task === 'fish' || task === 'hunt')
+    const cycle = gait(p, motion, step, thrusting, carry)
+    const bob = -bend - cycle.drop + .005 * motion.breath
     const top = 1.28 + bob
-    const forward = bend * 1.35 + run * 0.17
+    const forward = bend * .94 + run * .17 + motion.walk * .035 + motion.tired * .061
     const rich = detail === 2
     // Local joint coordinates. Keep the two ends of each segment anchored at its joints.
     function segment(m, x, y, z, Y, Z, width, col) {
@@ -180,18 +180,22 @@ export function figures(mesh, { round, point }) {
         angle,
       )
     }
+    // A planar two-link chain is sufficient at this distance. Keep the
+    // support phase and heel roll of the nearby skinned rig through a zoom.
     for (const j of [-1, 1]) {
-      const x = 0.127 * j * hips,
-        stride = step * j
-      const ky = 0.383 + (0.044 + run * 0.136) * Math.max(0, stride) + bob * 0.5,
-        kz = 0.06 + stride * (0.138 + 0.122 * run) + bend * 0.77
-      const ay = 0.111 + (0.07 + 0.167 * run) * Math.max(0, pass * j),
-        az = stride * (0.266 + 0.154 * run)
-      segment(limb, x, ky, kz, 0.75 + bob, 0, 0.213, skin)
-      segment(limb, x, ay, az, ky + 0.025, kz, 0.161, skin)
-      part(hide, x, ay + 0.055, az, 0.181, 0.18, 0.193, leather)
-      part(limb, x, ay - 0.042, az + 0.06, 0.195, 0.34, 0.159, cord, PI / 2 - 0.13 * stride)
-      if (rich) part(shaft, x, ay + 0.114, az, 0.191, 0.041, 0.201, accent)
+      const foot = j > 0 ? cycle.right : cycle.left
+      const x = foot.x * hips
+      const ay = .111 * cos(foot.pitch) + foot.y, az = foot.z
+      const dy = .75 + bob - ay, dz = az + bend * .18
+      const length = Math.max(.02, Math.hypot(dy,dz))
+      const flex = Math.sqrt(Math.max(.001, .331**2 - .25 * length**2)) / length
+      const ky = ay + .5 * dy + flex * dz, kz = az - .5 * dz + flex * dy
+      segment(limb, x, ky, kz, .75 + bob, -.18 * bend, .213, skin)
+      segment(limb, x, ay, az, ky + .025, kz, .161, skin)
+      part(hide, x, ay + .055, az, .181, .18, .193, leather)
+      part(limb, x, ay - .042 - .06*sin(foot.pitch), az + .06*cos(foot.pitch),
+        .195, .34, .159, cord, PI / 2 + foot.pitch)
+      if (rich) part(shaft, x, ay + .114, az, .191, .041, .201, accent)
     }
     const coatWidth = woman ? b : shoulders
     part(
@@ -374,7 +378,7 @@ export function figures(mesh, { round, point }) {
       for (const j of [-1, 1]) {
         face(round, j * 0.208, -0.024, -0.005, 0.091, 0.143, 0.082, skin)
         face(round, j * 0.223, -0.096, 0.027, 0.044, 0.069, 0.047, accent)
-        const blink = !resting && (gesture + p.id * 0.47) % 4.7 > 0.16
+        const blink = !resting && (gesture + p.id * .47) % (3.4 + (p.id % 8) * .31) > .14
         face(round, j * eyes, 0.003, 0.198, 0.047, blink ? 0.067 : 0.013, 0.031, 0x1e1216)
         if (blink) face(round, j * eyes - 0.005, 0.017, 0.214, 0.014, 0.017, 0.013, 0xfffcf0)
         face(limb, j * eyes, 0.063, 0.194, woman ? 0.02 : 0.033, 0.106, 0.031, hair, 0, j * 1.38)
@@ -426,26 +430,36 @@ export function figures(mesh, { round, point }) {
             0.23 + j * 0.122,
           )
     }
+    const hands = rich && p.action === 'invent' && handsFree ? [] : null
     for (const j of [-1, 1]) {
-      const x = j * (woman ? 0.341 : 0.318) * shoulders,
-        holds = armed && j === 1
+      const x = j * (woman ? .341 : .318) * shoulders
+      const holds = armed && j === 1
       const lift = j === 1 ? right : left
-      const stride = step * j
-      const elbow = top - 0.264 + 0.17 * sin(lift),
-        ez = forward + (lift ? 0.182 : -stride * (0.123 + run * 0.13))
-      const hy = lift
-        ? top - 0.54 * cos(lift)
-        : holds
-          ? top - 0.231
-          : top - 0.522 + 0.066 * Math.abs(step) + run * (0.23 - stride * 0.16)
-      const hz =
-        forward +
-        (lift
-          ? 0.093 + 0.543 * sin(lift)
-          : holds
-            ? 0.272
-            : 0.076 - stride * 0.236 + run * (0.13 - stride * 0.125))
-      segment(limb, x, top - 0.006, forward, elbow, ez, 0.176 * arm, skin)
+      const swing = j * (.93 * step - .16 * pass) * (1 - .31 * motion.tired)
+      const sy = top - .015 + j * cycle.roll * .25
+      const sz = forward - j * cycle.twist * .29
+      let hy, hz
+      if (carry) {
+        hy = top - .23 - .28 * motion.transfer + .013 * pass
+        hz = forward + .47
+      } else if (thrusting) {
+        const guide = j < 0 ? .238 - .119 * motion.strain : 0
+        hy = top + (task === 'fish' ? .014 - .27 * motion.strain : -.117) + guide * cos(spear)
+        hz = forward + .19 + .24 * motion.strain + guide * sin(spear)
+      } else if (lift) {
+        hy = top - .54 * cos(lift)
+        hz = forward + .093 + .49 * sin(lift)
+      } else {
+        const idle = (1 - motion.walk) * sin(1.47 * gesture + p.id + j)
+        hy = sy - (holds ? .30 : .553) + .086 * swing*swing + run * (holds ? .10 : .24 - .16 * swing)
+        hz = sz + (holds ? .32 - .07 * swing : .056 - .255 * swing + run * (.12 - .13 * swing)) + .019 * idle
+      }
+      const dy = sy - hy, dz = hz - sz
+      const reach = Math.max(.02, Math.hypot(dy,dz))
+      const flex = Math.sqrt(Math.max(.001, .302**2 - reach**2 * .25)) / reach
+      const elbow = sy - .5 * dy - flex * dz, ez = sz + .5 * dz - flex * dy
+      if (hands) hands.push([x,hy,hz])
+      segment(limb, x, sy, sz, elbow, ez, .176 * arm, skin)
       segment(limb, x, elbow, ez, hy, hz, 0.137 * arm, skin)
       part(round, x, hy, hz, 0.147, 0.175, 0.145, skin)
       if (rich) {
@@ -491,13 +505,9 @@ export function figures(mesh, { round, point }) {
         part(shaft, -0.276, 0.249, 0.735, 0.085, 0.497, 0.085, leather, 0, 0.8)
       }
     }
-    if (rich && !resting && p.action === 'invent' && !p.load && handsFree) {
-      // The strands follow both hands as the worker twists the fibres.
-      const dx = (woman ? 0.341 : 0.318) * shoulders
-      const pointAt = (x, lift) => [x, top - 0.54 * cos(lift), forward + 0.093 + 0.543 * sin(lift)]
-      craft(part, { shaft, round, point }, p, gesture, pointAt(-dx, left), pointAt(dx, right))
-    }
-    if (!resting && (offering || p.load || p.frame?.drop)) {
+    if (!resting && hands)
+      craft(part, { shaft, round, point }, p, gesture, hands[0], hands[1])
+    if (!resting && carry) {
       bundle(
         part,
         { shaft, round, point },

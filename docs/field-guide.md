@@ -28,7 +28,20 @@ For a different start, open [Genesis.html](../Genesis.html) and choose **Quick s
 - **J** opens the illustrated field journal. Choose **Watch now** to follow a live scene at ¼×. Stay close for two seconds during playback at 1× or slower to collect the sketch.
 - **Find · up to 7 days** runs the simulation until that scene actually happens or the time limit is reached. Pause to cancel. Searching through recorded history stops at the present. A search from the present advances the world and can affect ongoing challenges.
 - Select a collected sketch to return to its first observed hour with the same subject in view, paused at ¼×. **Latest** goes back to the present. Bookmarks are saved with the world, separate from the model and its random streams. A manual save in the past excludes later sketches.
-- The close-up map on larger screens shows occupied camps, camera position and direction. Click or drag it to leave a subject and pan. **H** hides the interface. Use **H**, **Esc** or the corner button to bring it back. The camera respects the system preference for reduced motion.
+- The close-up map on larger screens shows occupied camps, camera position and direction. Click or drag it to leave a subject and pan. Use **Shift+H** for a clear view with manual camera control.
+
+### Watch a live documentary
+
+Choose **Cinema** when you open **Watch now**, press **H** in the world, or launch [Cinema.html](../Cinema.html) offline. Try following the boar hunt. If someone else takes the meat, the camera follows the carrier home. The captions name both people at the handoff.
+
+![Cinema follows Meiron and a wild boar in Watch now](screenshots/cinema.jpg)
+
+The simulation keeps running. The camera slows down for a chase and moves on to another story when the action ends. In **Play as Nature**, the film waits for you at each weather decision.
+
+- Press **Space** to pause or resume. **Next scene** or **→** switches subjects even while paused.
+- Tap the picture or move the pointer to bring the controls back. **CC** toggles the captions.
+- Choose **Exit** in the top right or press **H** or **Esc**. You return to your original view at the current time. Your usual speed setting applies again.
+- The system setting for reduced motion disables camera sweeps and dissolves.
 
 ## Investigate a change in population
 
@@ -413,6 +426,7 @@ node tests/fate.mjs
 node tests/ideas.mjs
 node tests/field-notes.mjs
 node tests/welcome.mjs
+node tests/cinema.mjs
 node experiments/reproduce.mjs docs/storage-study.json | cmp - docs/storage-study.csv
 node tests/annual.mjs
 node tests/seasons.mjs

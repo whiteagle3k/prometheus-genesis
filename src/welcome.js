@@ -1,3 +1,4 @@
+import { filmIcon } from './cinema.js'
 import { observation } from './fieldNotes.js'
 import { translate as tr, languagePicker } from './i18n.js'
 import { icon, logo } from './icons.js'
@@ -50,12 +51,13 @@ export function introduction(start) {
             ${hint(carving('clock'),change)}
             ${hint(icon('layer',20),influence)}
           </ul>
-          <button data-welcome="start">${icon('step',18)}${tr('Follow {0}', name)}</button>
-          <p class="welcomeNote">${hunt ? tr('The quiz is optional. No bets or prizes.') : tr('Open Changes by the clock to see how the island grows.')}</p>
+          <div class="welcomeActions"><button data-welcome="start">${icon('step',18)}${tr('Follow {0}', name)}</button>
+          <button data-welcome="cinema" title="${tr('Watch in cinema mode')}">${filmIcon}${tr('Cinema')}</button></div>
+          <p class="welcomeNote"><span>${tr('Cinema automatically follows stories as they unfold.')}</span> ${hunt ? tr('The quiz is optional. No bets or prizes.') : tr('Open Changes by the clock to see how the island grows.')}</p>
         </div>
       </div>`
   }
-  function finish(begin) {
+  function finish(begin, film = false) {
     if (!panel.open) return
     const current = scene
     panel.close()
@@ -68,11 +70,11 @@ export function introduction(start) {
         try { localStorage.setItem(seen, '1') } catch { /* Remember for this page only. */ }
       }
     }
-    start(begin ? current.person : null)
+    start(begin ? current.person : null, film)
   }
   panel.onclick = e => {
     const button = e.target.closest('button[data-welcome]')
-    if (button) finish(button.dataset.welcome === 'start')
+    if (button) finish(button.dataset.welcome !== 'skip', button.dataset.welcome === 'cinema')
   }
   panel.oncancel = e => {
     e.preventDefault()

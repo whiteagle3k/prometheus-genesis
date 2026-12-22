@@ -5,6 +5,7 @@ import { shares } from './ancestry.js'
 import { bundle, craft } from './props.js'
 import { expression, facialRig } from './expression.js'
 import { pose } from './motion.js'
+import { gait } from './gait.js'
 import { clamp } from './island.js'
 
 const { sin, cos, PI, abs, exp } = Math
@@ -610,7 +611,7 @@ function sculpt(p, years, portrait) {
   return {
     geometry,
     jointsAt,
-    deform: facialRig(geometry.attributes.position, ranges, ex, bridge, lipY, lidY),
+    deform: facialRig(geometry.attributes.position, ranges, ex, bridge, lipY, lidY, ez),
   }
 }
 
@@ -706,102 +707,206 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
     const face = express(p, seconds, g)
     const { bend, right, left, walk, pass, rest, tired, task, run } = g
     const strain = task === 'hunt' ? (p.frame?.thrust ?? g.strain) : g.strain
-    const carry = p.load || p.frame?.drop
+    const carry = p.load || p.errand?.wood || p.frame?.drop
     const spear = armed && (task === 'fish' || task === 'hunt')
     const working = ['wood', 'butcher', 'forage'].includes(task)
     const twist = spear ? 0.28 - 0.48 * strain : working ? 0.22 * (g.swing - 0.5) : 0
-    const sway = -0.035 * pass + 0.012 * sin(seconds * 1.13 + p.id) * (1 - walk) * (1 - rest)
-    const settle = 0.013 + 0.041 * step * step + (carry ? 0.035 : 0) + tired * 0.018
-    const lean = 0.31 * run + 0.08 * walk + 0.12 * tired + (carry ? 0.07 : 0)
-    const bob = -bend - settle + 0.003 * face.breath + run * (0.14 * step * step - 0.058)
+    const stride = gait(p, g, step, spear, carry, width, ground)
+    const sway = stride.sway + 0.012 * sin(seconds * 1.13 + p.id) * (1 - walk) * (1 - rest)
+    const lean = 0.23 * run + 0.066 * walk + 0.12 * tired + (carry ? 0.063 : 0)
+    const bob = -bend - stride.drop + 0.003 * face.breath
     bones[0].position.set(sway, j[0].y + bob, j[0].z - 0.29 * bend + 0.08 * strain)
-    bones[0].rotation.set(0, -(0.13 + 0.075 * run) * step + 0.27 * twist, -0.036 * pass)
+    bones[0].rotation.set(0, -stride.twist + 0.27 * twist, stride.roll)
     rotations[0].copy(bones[0].quaternion)
+    // Both feet share a pelvis. Lower it enough to reach the lower bank
+    // before solving either leg, keeping a little flex in each knee.
+    for (const leg of [4, 11]) {
+      const foot = leg === 4 ? stride.right : stride.left
+      foot.y += j[leg + 2].y * cos(foot.pitch)
+      joint.copy(offset[leg]).applyQuaternion(rotations[0]).add(bones[0].position)
+      const reach = lengths[leg] + lengths[leg + 1] - .003
+      const vertical = Math.sqrt(Math.max(0, reach ** 2 - (foot.x - joint.x) ** 2 - (foot.z - joint.z) ** 2))
+      bones[0].position.y -= Math.max(0, joint.y - foot.y - vertical)
+    }
     bones[1].rotation.set(
       bend * 1.74 + lean + face.breath * 0.016,
-      (0.27 + 0.16 * run) * step + twist,
-      0.071 * pass - 0.025 * strain,
+      2.12 * stride.twist + twist,
+      -1.67 * stride.roll - 0.025 * strain,
     )
     rotations[1].copy(rotations[0]).multiply(bones[1].quaternion)
     bones[2].rotation.x += -bend * 0.43 - lean * 0.44
     bones[3].rotation.x += -bend * 0.47 + (task === 'hunt' ? -0.16 : 0.14 * g.focus) - lean * 0.32
-    bones[3].rotation.y -= twist * 1.1 + 0.1 * step
-    bones[3].rotation.y += run * (p.action === 'flee' ? 0.49 * sin(seconds * 2.7) : -0.105 * step)
-    bones[3].rotation.z -= 0.037 * pass
+    bones[3].rotation.y -= twist * 1.1 + .99 * stride.twist
+    bones[3].rotation.z += .63 * stride.roll
     shoulder.copy(offset[1]).applyQuaternion(rotations[0]).add(bones[0].position)
     for (const s of [1, -1]) {
       const leg = s === 1 ? 4 : 11,
         arm = leg + 3
       const lift = s === 1 ? right : left
-      const up = Math.max(0, pass * s)
-      const reach = (0.283 + 0.14 * run) * (1 - 0.24 * tired) * (carry ? 0.75 : 1)
-      const side = s * (0.133 + 0.07 * bend + (spear ? 0.039 : 0))
-      const advance = step * s * reach - (spear ? 0.178 * s * (1 - run) : 0) + 0.03
-      const surface = ground ? ground(side, advance) * (1 - rest) : 0
+      const foot = s === 1 ? stride.right : stride.left
       joint.copy(offset[leg]).applyQuaternion(rotations[0]).add(bones[0].position)
-      target.set(
-        side,
-        j[leg + 2].y +
-          surface +
-          (0.109 + run * (0.175 - 0.136 * s * step)) * up +
-          rest * (s === 1 ? 0.093 : 0.038),
-        advance,
-      )
+      target.set(foot.x, foot.y, foot.z)
       solve(leg, lengths[leg], lengths[leg + 1], s * (0.12 + 0.48 * bend), 0, 1)
       bones[leg + 2].quaternion.copy(rotations[leg + 1]).invert()
-      bones[leg + 2].rotateX(up * (0.22 + 0.53 * run - 0.43 * s * step) - 0.07 * s * step)
-      bones[leg + 2].rotateY(s * 0.112)
+      bones[leg + 2].rotateY(foot.yaw)
+      bones[leg + 2].rotateX(foot.pitch)
       joint.copy(offset[arm]).applyQuaternion(rotations[1]).add(shoulder)
-      const handLength = lengths[arm + 1] + lengths[arm + 2]
       const held = s === 1 && armed
+      const breath = g.breath ?? face.breath ?? 0
+      const support = g.support ?? (1 - g.swing)
+      const transfer = g.transfer ?? p.frame?.lower ?? 0
+      const weight = g.weight ?? (carry ? 0.6 : 0)
+      const armState = arms[s === 1 ? 0 : 1]
+      const reaching = lift && g.handsFree && !g.walk
+      const mode = spear ? task : carry ? 'carry' : working ? task : g.meal ? p.action :
+        rest > 0.52 ? 'rest' : reaching ? 'reach' : held ? 'armed' : 'free'
+      const elapsed = seconds - armState.time
+      // Only ease across a change of intent. Never lag a thrust, carry over
+      // another timeline's posture or advance a gesture while paused.
+      if (g.reset || armState.owner !== p || elapsed < 0 || elapsed > 0.24 ||
+          g.hour < armState.hour || g.hour > armState.hour + 1) {
+        armState.start = -Infinity
+      } else if (mode !== armState.mode) {
+        armState.start = seconds
+        armState.from.copy(armState.end)
+        Object.assign(armState.previous, armState.current)
+      }
+      armState.owner = p
+      armState.hour = g.hour
+      armState.time = seconds
+      armState.mode = mode
+      const blend = clamp((seconds - armState.start) / 0.23)
+      const ease = blend * blend * (3 - 2 * blend)
+
+      // The collarbone rises before a reach and follows a loaded arm down.
+      const swing = s * (0.93 * step - 0.16 * pass) * (1 - 0.31 * tired)
+      const shrug = armState.ease('shrug', ease, spear ? 0.021 * strain : carry ? -0.019 * weight :
+        working ? 0.022 * (s === 1 ? g.swing : support) : 0.008 * swing)
+      const push = armState.ease('push', ease, spear ? (s < 0 ? 0.052 : 0.028 * strain) :
+        carry ? 0.033 + 0.025 * transfer : working ? 0.036 : -0.024 * swing)
+      const base = bones[arm].position.copy(offset[arm])
+      base.y += shrug + 0.003 * breath
+      base.z += push
+      joint.copy(base).applyQuaternion(rotations[1]).add(shoulder)
+      let flex = 0.14 + 0.09 * walk, roll = -s * 0.08
+      let close = 0.1 + 0.18 * run
+      let out = 0.42, down = -0.76
       if (spear) {
-        // Rear hand drives the shaft. The forward hand guides it through the strike.
+        // The guiding palm slides along the exact shaft through the strike.
         const fish = task === 'fish'
         if (s === 1) {
-          grip.set(
-            0.115,
-            joint.y + (fish ? 0.012 - 0.264 * strain : -0.117),
+          target.set(
+            0.115 + 0.016 * (1 - strain),
+            joint.y + (fish ? 0.014 - 0.27 * strain : -0.117) + 0.008 * breath,
             shoulder.z +
               (fish ? 0.232 + 0.167 * strain : 0.156 + 0.281 * strain - 0.082 * run * step),
           )
-          target.copy(grip)
         } else {
-          const guide = 0.253 - 0.113 * strain
+          const guide = 0.238 - 0.119 * strain
           target.copy(grip)
           target.y += guide * cos(g.spear)
           target.z += (guide * sin(g.spear)) / width
         }
+        out = s === 1 ? 0.92 : 0.53
+        down = s === 1 ? -0.48 - 0.21 * strain : -1.08
+        flex = 0.24 - 0.12 * strain
+        roll = -s * (0.26 + 0.17 * strain)
+        close = 0.86 + 0.13 * strain
       } else if (carry) {
-        target.set(s * 0.211, shoulder.y - 0.143 - 0.18 * (p.frame?.lower || 0), shoulder.z + 0.413)
+        const cargo = p.cargo || p.frame?.drop?.cargo || 'wood'
+        const span = cargo === 'wood' ? 0.254 : cargo === 'water' ? 0.185 : 0.207
+        const lag = (0.009 * pass - 0.006 * step) * weight
+        target.set(s * span / width,
+          shoulder.y - 0.089 - 0.061 * weight - 0.185 * transfer + lag + 0.004 * breath,
+          shoulder.z + (0.408 + 0.038 * transfer - 0.011 * weight) / width)
+        out = 0.72 + 0.28 * weight
+        down = -1.24
+        flex = 0.34 + 0.07 * weight
+        roll = s * 0.56
+        close = 0.48 + 0.18 * weight
       } else if (working) {
-        const high = task === 'forage' ? 0.28 : 0.51
-        target.set(s * 0.166, joint.y - 0.571 + high * lift * 0.57, joint.z + 0.29 + lift * 0.092)
+        const gather = task === 'forage'
+        const raise = s === 1 ? g.swing : support
+        const arc = 4 * raise * (1 - raise)
+        if (gather) {
+          target.set(s * (0.205 - 0.092 * raise) - 0.084 * raise,
+            Math.max(0.223, joint.y - 0.54) + 0.126 * raise, joint.z + 0.349 - 0.129 * raise)
+        } else if (s === 1) {
+          target.set(0.079 + 0.117 * raise, 0.357 + 0.476 * raise,
+            0.639 - 0.198 * raise + 0.047 * arc)
+        } else {
+          target.set(-0.227 - 0.035 * raise, 0.284 + 0.059 * raise, 0.664 - 0.026 * raise)
+        }
+        out = 0.54 + 0.31 * raise
+        flex = 0.12 + 0.21 * arc
+        roll = -s * (0.36 - 0.17 * raise)
+        close = gather ? 0.3 + 0.38 * raise : s === 1 ? 0.88 : 0.4
       } else if (g.meal && s === 1) {
         const sip = g.swing * g.swing * (3 - 2 * g.swing)
-        target.set(0.19 - 0.175 * sip, joint.y - 0.332 + 0.43 * sip, joint.z + 0.415 - 0.184 * sip)
-      } else if (rest > 0.52) {
+        const drink = p.action === 'drink'
+        target.set(0.173 - 0.152 * sip, joint.y - 0.309 + (drink ? 0.32 : 0.397) * sip,
+          joint.z + 0.386 - 0.157 * sip + 0.046 * sin(PI * sip))
+        flex = 0.20 + 0.16 * sip
+        roll = -0.25 + 0.76 * sip
+        out = 0.43 + 0.42 * sip
+        close = drink ? 0.81 : 0.51
+      } else if (mode === 'rest') {
         target.set(s * 0.111, 1.083 + (s === 1 ? 0.096 : 0), 0.237)
-      } else if (lift) {
-        target.set(s * 0.148, joint.y - 0.54 + 0.33 * lift, joint.z + 0.32 + 0.085 * lift)
+      } else if (reaching) {
+        target.set(s * (0.162 - 0.045 * support), joint.y - 0.54 + 0.33 * lift,
+          joint.z + 0.32 + 0.085 * lift + 0.033 * support)
+        flex = 0.31
+        close = 0.5
       } else {
-        const swing = step * s * (1 - 0.31 * tired)
+        const trailing = s * pass * 0.047
+        const idle = (1 - walk) * sin(1.47 * seconds + p.id + s)
         target.set(
-          s * (0.29 + 0.021 * pass),
-          joint.y -
-            (held ? 0.332 : 0.604) +
-            0.076 * swing * swing +
-            run * (held ? 0.12 : 0.265 - 0.228 * swing),
-          joint.z +
-            (held ? 0.4 : 0.078) -
-            (held ? 0.074 : 0.258) * swing +
-            run * (held ? -0.13 - 0.13 * swing : 0.11 - 0.16 * swing),
+          s * (0.279 + 0.02 * pass + 0.013 * idle + 0.045 * run * swing),
+          joint.y - (held ? 0.333 : 0.598) + 0.095 * swing * swing +
+            run * (held ? 0.104 : 0.269 - 0.186 * swing) - trailing * 0.28,
+          joint.z + (held ? 0.371 : 0.054) - (held ? 0.077 : 0.263) * swing +
+            run * (held ? -0.093 - 0.1 * swing : 0.121 - 0.157 * swing) +
+            0.018 * idle + trailing,
         )
+        if (held) close = 0.89
+        flex += 0.083 * pass * s
+        roll -= s * (0.16 * swing + 0.071 * idle)
       }
-      solve(arm, lengths[arm], handLength, s * 0.49, -0.9, -1)
-      aim(arm + 2, target.x, target.y, target.z)
-      const grasp = held || spear || carry || working || g.meal
-      bones[arm + 3].rotation.set(grasp ? -1.19 : -0.32, 0, grasp ? -s * 0.68 : 0)
-      bones[arm + 3].scale.setScalar(grasp ? 0.77 : 1)
+      if (ease < 1) target.lerp(armState.from, 1 - ease)
+      close = armState.ease('close', ease, close)
+      out = armState.ease('out', ease, out)
+      down = armState.ease('down', ease, down)
+      roll = armState.ease('roll', ease, roll)
+      flex = armState.ease('flex', ease, flex)
+
+      // Solve elbow to palm with a bent wrist. Resolve the two sides of the
+      // forearm/hand triangle around that chord so wrist flexion never moves
+      // the contact point or stretches a bone.
+      const fore = lengths[arm + 1], palm = lengths[arm + 2]
+      const chord = Math.sqrt(fore*fore + palm*palm + 2*fore*palm*cos(flex))
+      // Decelerate free reaches before elbow lock. Keep both grips exact.
+      if (!carry && !spear) {
+        const reach = lengths[arm] + chord
+        const d = target.distanceTo(joint)
+        const soft = 0.044
+        if (d > reach - soft) {
+          const limit = reach - soft * exp((reach - soft - d) / soft)
+          target.lerp(joint, 1 - limit / d)
+        }
+      }
+      solve(arm, lengths[arm], chord, s * out, down, -1)
+      armState.end.copy(joint).add(hinge).add(target)
+      if (spear && s === 1) grip.copy(armState.end)
+      target.normalize()
+      pole.set(-s,carry ? 0.63 : 0.11,0.12)
+      pole.addScaledVector(target,-pole.dot(target)).normalize()
+      const a = palm*sin(flex)/chord, b = fore*sin(flex)/chord
+      const f = (fore + palm*cos(flex))/chord, h = (palm + fore*cos(flex))/chord
+      aim(arm+1, f*target.x - a*pole.x, f*target.y - a*pole.y, f*target.z - a*pole.z)
+      aim(arm+2, h*target.x + b*pole.x, h*target.y + b*pole.y, h*target.z + b*pole.z)
+      bones[arm+2].rotateOnAxis(axes[arm+2],roll)
+      bones[arm+3].rotation.set(-0.28 - 0.94 * close, 0, -s * 0.59 * close)
+      bones[arm+3].scale.setScalar(1 - 0.18 * close)
     }
 
     mesh.updateMatrixWorld(true)
@@ -812,6 +917,16 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
     hand.setFromMatrixPosition(bones[10].matrixWorld)
     return mesh.worldToLocal(hand)
   }
+  const arms = [1, -1].map(() => ({
+    from: vec(), end: vec(), start: -Infinity,
+    current: {}, previous: {},
+    ease(channel, t, value) {
+      const was = this.previous[channel]
+      const v = t < 1 ? was + t * (value - was) : value
+      this.current[channel] = v
+      return v
+    },
+  }))
   return {
     mesh,
     otherHand,
@@ -892,14 +1007,19 @@ export function portraits(scene, { shaft, round, point }, height) {
     if (g.task === 'butcher' || g.task === 'wood')
       part(point, u, h - 0.074, f + 0.046, 0.098, 0.208, 0.052, 0xaaa79a, PI - 0.52)
     if (g.task === 'wood') part(shaft, 0, 0.139, 0.735, 0.206, 1.56, 0.216, 0x52311c, 0, 1.5)
-    if (!resting && (p.load || p.frame?.drop)) {
+    if (!resting && (p.load || p.frame?.drop || p.errand?.wood)) {
+      const cargo = p.cargo || p.frame?.drop?.cargo || 'wood'
+      const count = Math.abs(p.load || p.frame?.drop?.load || p.errand?.wood)
+      const single = cargo === 'wood' && count === 1
+      const rise = cargo === 'fish' ? 0.10 : cargo === 'meat' ? 0.127 :
+        cargo === 'wood' ? (single ? 0.053 : 0.145) : 0.191
+      const side = (u + model.otherHand.x * b) * 0.5
       bundle(
-        part,
-        { shaft, round, point },
-        p.cargo || p.frame.drop.cargo,
-        (h + model.otherHand.y) * 0.5 + 0.119,
-        (f + model.otherHand.z * b) * 0.5 + 0.025,
-        Math.abs(p.load || p.frame.drop.load),
+        (m,x,...args) => part(m, x + side, ...args),
+        { shaft, round, point }, cargo,
+        (h + model.otherHand.y) * 0.5 + rise,
+        (f + model.otherHand.z * b) * 0.5 + (single ? -0.125 : 0.015),
+        count,
       )
     }
     if (g.task === 'forage' && !g.walk) {

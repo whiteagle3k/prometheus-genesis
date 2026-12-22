@@ -12,6 +12,8 @@ export function lens(renderer, scene, camera) {
   const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const uniforms = {
     colorMap: { value: target.texture },
+    previousMap: { value: null },
+    previousWeight: { value: 0 },
     depthMap: { value: target.depthTexture },
     inverseSize: { value: new T.Vector2() },
     focus: { value: 10 },
@@ -28,9 +30,9 @@ export function lens(renderer, scene, camera) {
      void main(){p=uv; gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `
     varying vec2 p;
-    uniform sampler2D colorMap,depthMap;
+    uniform sampler2D colorMap,depthMap,previousMap;
     uniform vec2 inverseSize,lens;
-    uniform float focus,amount;
+    uniform float focus,amount,previousWeight;
     float depthAt(vec2 uv) {
       float d=texture2D(depthMap,uv).r;
       return lens.x*lens.y/(lens.y-d*(lens.y-lens.x));
@@ -80,22 +82,56 @@ export function lens(renderer, scene, camera) {
       // Fade the whole grade (including the vignette) to the direct pass
       // at a fixed camera distance, independent of screen density.
       gl_FragColor=vec4(mix(col,source,smoothstep(32.,41.,focus)),1.);
+      if(previousWeight>0.)
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(previousMap,p).rgb,previousWeight);
       #include <colorspace_fragment>
     }`,
     }),
   )
+  let still = null, valid = false, blending = false
+  function release() {
+    still?.dispose()
+    still = null
+    blending = valid = false
+    uniforms.previousMap.value = null
+    uniforms.previousWeight.value = 0
+  }
   return {
-    render(distance) {
-      if (distance >= 41) {
+    render(distance, dissolve) {
+      if (dissolve == null && still) release()
+      if (distance >= 41 && dissolve == null) {
+        valid = false
         renderer.render(scene, camera)
         return
       }
       renderer.getDrawingBufferSize(size)
       if (size.x < 1 || size.y < 1) return
+      if (!dissolve || target.width !== size.x || target.height !== size.y) {
+        blending = valid = false
+      }
+      // On a cut the previous colour and depth are still on the GPU. Keep
+      // one graded frame, without reading pixels or drawing the world twice.
+      if (dissolve === 1 && valid) {
+        still ??= new T.WebGLRenderTarget(size.x, size.y, {
+          depthBuffer: false, colorSpace: T.SRGBColorSpace,
+        })
+        still.setSize(size.x, size.y)
+        uniforms.previousMap.value = null
+        uniforms.previousWeight.value = 0
+        renderer.setRenderTarget(still)
+        try {
+          renderer.render(screen, flat)
+        } finally {
+          renderer.setRenderTarget(null)
+        }
+        blending = true
+      }
+      uniforms.previousMap.value = blending ? still.texture : null
+      uniforms.previousWeight.value = blending ? dissolve : 0
       target.setSize(size.x, size.y)
       uniforms.inverseSize.value.set(1 / size.x, 1 / size.y)
       uniforms.focus.value = distance
-      uniforms.amount.value = Math.min(1, (41 - distance) / 18) * Math.min(1.7, size.y / 740)
+      uniforms.amount.value = T.MathUtils.clamp((41 - distance) / 18, 0, 1) * Math.min(1.7, size.y / 740)
       renderer.setRenderTarget(target)
       // Three blends fog in output space. Over dark trees the linear target
       // looks hazier than the sRGB canvas at the same density. Match that
@@ -110,8 +146,10 @@ export function lens(renderer, scene, camera) {
         renderer.setRenderTarget(null)
       }
       renderer.render(screen, flat)
+      valid = true
     },
     dispose() {
+      release()
       target.dispose()
       screen.geometry.dispose()
       screen.material.dispose()

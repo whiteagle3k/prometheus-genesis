@@ -50,3 +50,18 @@ test('Standing work and breathing stay smooth even after hours of playback', asy
     }
   }
 })
+
+test('Work waits for a free position, blends into the stance and resets on rewind', async () => {
+  const { pose } = await import('../src/motion.js')
+  const p = {id:6, action:'butcher', work:{at:10,action:'butcher'}, frame:{atSite:false}, posture:{}}
+  const walk = pose(p,10,1,0,false)
+  assert.equal(walk.task,'')
+  p.frame.atSite = true
+  const turn = pose(p,10,1.05,0,false)
+  assert.equal(turn.task,'butcher')
+  assert.equal(turn.bend,walk.bend)
+  const work = pose(p,10,1.4,0,false)
+  assert.ok(work.bend>.4)
+  assert.equal(pose(p,10,1.4,0,false).right,work.right)
+  assert.ok(pose(p,8,1,0,false).reset)
+})

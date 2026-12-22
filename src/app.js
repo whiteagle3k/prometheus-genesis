@@ -1,4 +1,5 @@
 import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
+import { documentary, filmIcon } from './cinema.js'
 import { introduction } from './welcome.js'
 import { changePanel, markChanges } from './changes.js'
 import { carving } from './illustrations.js'
@@ -198,23 +199,39 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
-<div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${btn('cinema','Hide controls · H',carving('frame'),'tool')}</div></div>
+<div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${btn('cinema','Cinema · H',filmIcon+'<span>Cinema</span>','tool filmLaunch')}</div></div>
 <div id="liveJobs" class="glass" hidden></div><div id="tasks"></div><div id="follow" class="glass" hidden></div>`
-const reveal = document.body.appendChild(document.createElement('button'))
-reveal.id = 'reveal'
-reveal.innerHTML = carving('frame')
-reveal.dataset.a = 'cinema'
-reveal.hidden = true
-function cinema(on) {
-  reveal.hidden = !on
+const movie = documentary({
+  hud,
+  exit: () => cinema(false),
+  toggle: () => action('pause'),
+})
+function cinema(on, clean = false) {
+  if (on === movie.active) return
   if (on) {
+    if (timeline.pending || raceFrame) return
     zoom.close()
     if (mode) openPanel('')
-    reveal.title = tr('Show controls · H')
-    reveal.setAttribute('aria-label', reveal.title)
+    if (!clean) {
+      // The movie observes the live frontier. Cancel any outstanding search.
+      if (watching || fastForward || reverse) {
+        watching = fastForward = null
+        reverse = false
+        paused = true
+        acc = 0
+        v.before(w)
+      }
+      if (replayEvent?.done) replayEvent = null
+    }
+    const preferred = target==='person' ? selected : target==='animal' ? 'wild:'+animalId :
+      target==='camp' ? 'camp:'+tribe : null
+    movie.begin(w,v,preferred,clean)
+  } else {
+    movie.close()
+    controls()
+    update(true)
   }
-  document.body.classList.toggle('cinema', on)
-  hud.inert = on
+  last = performance.now()
 }
 const journal = fieldNotes($('#album'), $('#sketchToast'), date, hour)
 const chart = atlas($('#atlas'), () => v)
@@ -323,7 +340,7 @@ const firstDelivery = $('#story').appendChild(document.createElement('button'))
 firstDelivery.id = 'firstDelivery'
 firstDelivery.hidden = true
 firstDelivery.dataset.a = 'changes'
-const welcome = introduction(person => {
+const welcome = introduction((person, film) => {
   last = performance.now()
   if (!person) return
   fastForward = watching = replayEvent = guideHunt = null
@@ -333,6 +350,7 @@ const welcome = introduction(person => {
   job = followJob(w, person)
   guidedHunt = job?.stage === 'hunt' ? job : null
   changeSpeed(0.5)
+  if (film) cinema(true)
 })
 function welcomeWorld(manual = false) {
   if (lab || timeline.pending) return
@@ -421,7 +439,7 @@ function panCamera() {
   caption()
 }
 function track() {
-  if (!target) return
+  if (movie.directing || !target) return
   if (target === 'person') {
     const p = w.people[selected]
     if (p && !p.died) {
@@ -1210,7 +1228,7 @@ function select(id) {
   openPanel('person')
 }
 function openPanel(next, reopen = false) {
-  if (next && !reveal.hidden) cinema(false)
+  if (next && movie.active) cinema(false)
   const dock = $('#playback')
   const resizing = !!mode !== !!next && !reduceMotion.matches &&
     matchMedia('(min-width:761px) and (max-width:1260px) and (min-height:611px)').matches
@@ -2039,7 +2057,9 @@ function help() {
       ),
     ) +
     line(tr('Field journal'), 'J') +
-    btn('cinema', tr('Hide controls · H'), carving('frame',18)+tr('Hide controls · H'),'wide') +
+    btn('cinema',tr('Cinema · H'),filmIcon+tr('Cinema · H'),'wide') +
+    para(tr('The camera follows events as they happen. Switch scenes with →. Exit with H or Esc.')) +
+    btn('cleanView',tr('Hide controls · Shift + H'),carving('frame',18)+tr('Hide controls · Shift + H'),'wide') +
     line(tr('Zoom'), tr('Scroll or pinch')) +
     line(tr('Pan'), tr('Drag')) +
     line(tr('Orbit'), tr('Right drag or Shift + drag')) +
@@ -2303,7 +2323,7 @@ function action(a, yes = false) {
     else if (location.pathname === '/view/demo') parent.postMessage('evosim:nature:v1:start','*')
     return
   }
-  if (a === 'cinema') return cinema(reveal.hidden)
+  if (a === 'cinema' || a === 'cleanView') return cinema(!movie.active, a==='cleanView')
   if (a === 'album' && (lab || timeline.pending || $('#album').hidden)) return
   if (fastForward && !['plus','minus','north'].includes(a)) {
     fastForward = null
@@ -2859,7 +2879,7 @@ addEventListener('keydown', (e) => {
   if (welcome.open || tree.visible || raceFrame || heroes.open || wizard.open || rename.open || experiments.open || story.reading)
     return
   if (e.altKey || e.ctrlKey || e.metaKey) return
-  if (!reveal.hidden && e.code === 'Escape') return cinema(false)
+  if (movie.keyboard(e)) return
   if (e.repeat && (e.code === 'KeyH' || e.code === 'KeyJ')) return
   if (e.code === 'Escape' && !$('#timeZoom').hidden) {
     zoom.close()
@@ -2874,7 +2894,7 @@ addEventListener('keydown', (e) => {
   const a = {
     BracketLeft: 'month:-1',
     BracketRight: 'month:1',
-    KeyH: 'cinema',
+    KeyH: e.shiftKey ? 'cleanView' : 'cinema',
     KeyJ: 'album',
     KeyT: 'zoomTime',
     KeyG: target === 'person' ? 'tree:person' : target === 'camp' ? 'tree:camp' : 'tree:world',
@@ -3165,6 +3185,11 @@ document.addEventListener('visibilitychange', () => {
   last = performance.now()
 })
 function drawWorld(dt) {
+  if (movie.directing) {
+    movie.frame(w,dt,paused,null,acc)
+    v.draw(w,clamp(acc),dt,clock,null,0,0,true,undefined,false)
+    return
+  }
   v.draw(
     w,
     clamp(acc),
@@ -3193,7 +3218,7 @@ function frame(now) {
     requestAnimationFrame(frame)
     return
   }
-  const dt = clamp((now - last) / 1000, 0, speed < 0.25 ? 2 : 0.18)
+  const dt = clamp((now - last) / 1000, 0, speed < 0.25 && !movie.directing ? 2 : 0.18)
   if (raceFrame) {
     last = now
     raceFrame(dt)
@@ -3230,13 +3255,17 @@ function frame(now) {
       finishSeek()
     }
   } else if (!paused) {
-    clock += dt * clamp(Math.sqrt(speed), 1, 3)
-    acc = fastForward ? fastForward.to-w.time : acc+(dt * speed)/3
+    const pace = movie.directing ? movie.rate : speed
+    clock += dt * clamp(Math.sqrt(pace), 1, 3)
+    acc = fastForward ? fastForward.to-w.time : acc+(dt * pace)/3
     const start = performance.now()
-    const fast = !!fastForward || speed > 1000
+    const fast = !!fastForward || pace > 1000
     while (acc >= 1) {
       if (!fast) v.before(w)
       const previousAttacks = w.relations?.external || 0
+      // The director tracks handoffs separately without replacing the user's
+      // selected person, or pausing a film for the introductory quiz.
+      if (movie.directing) job = guidedHunt = guideHunt = null
       prepareJob(w, job)
       const protect = !timeline.reviewing && timeline.origin.heroes
       const safe = protect ? w.people.filter((p) => p.star && !p.died && !danger(w, p)) : []
@@ -3244,7 +3273,7 @@ function frame(now) {
       if (!reached) archive(timeline)
       w = timeline.current
       playJob()
-      if (!fastForward && w.people[selected]?.star && speed===0.5 && !job) speed=1
+      if (!movie.directing && !fastForward && w.people[selected]?.star && speed===0.5 && !job) speed=1
       acc--
       collectAwards()
       if (job?.stage === 'done' && job === guidedHunt && speed <= 1 && !fastForward) {
@@ -3365,9 +3394,13 @@ function frame(now) {
     if (fast) v.before(w)
   }
   drawWorld(dt)
-  chart(now,w,!!mode || !reveal.hidden || !!lab || !!watching)
+  if (movie.directing) {
+    requestAnimationFrame(frame)
+    return
+  }
+  chart(now,w,!!mode || movie.active || !!lab || !!watching)
   const observing = !paused && !mode && !watching && !idea && !lab && !reverse && !timeline.pending &&
-    !fastForward && speed <= 1 && !v.inFlight && v.distance < 38 && reveal.hidden
+    !fastForward && speed <= 1 && !v.inFlight && v.distance < 38 && !movie.active
   journal.observe(timeline, observing && (target === 'person' ? w.people[selected] :
     target === 'animal' && kind === 7 ? w.animals.find(a => a.uid === animalId) : null), dt)
   tasks()
@@ -3471,7 +3504,8 @@ else if (guide === 'chase') {
 else if (launch === 'watch') {
   watchPerson()
   changeSpeed(0.5)
-  if (!previous) welcomeWorld()
+  if (new URLSearchParams(location.search).get('cinema')==='1') cinema(true)
+  else if (!previous) welcomeWorld()
 } else if (!previous) {
   wizard.show(w, true)
   if (launch === 'fate') wizard.startFate()

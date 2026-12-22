@@ -8,6 +8,7 @@ import { yearHours } from './species.js'
 
 const { abs, floor, min, max, hypot, cos, sin } = Math
 const hutRadius = 1.65
+const carcassScale = c => c.kind === 1 ? 1 : min(1.7, .32 + c.capacity * .035)
 const cell = (x) => floor(x / 4)
 
 class Grid {
@@ -239,6 +240,32 @@ export class CollisionField {
     }
     for (const k of [0.5, 0.2, 0.05]) if (attempt(u * k, v * k)) break
   }
+  // The chosen side can be blocked by another carcass or a tree. Pick
+  // a reachable edge once and keep it through the work, including a tick
+  // where the model's waypoint no longer moves but the actor is still late.
+  cuttingPlace(a, last) {
+    const site = a.site
+    if (last?.site === site && last.stance && this.open({...a, ...last.stance}))
+      return last.stance
+    const scale = carcassScale(site)
+    const reach = max(a.rx,a.rz) + .115 * a.strideScale
+    const source = last || a
+    let best, low = Infinity
+    const offer = (dx, dz, cost) => {
+      const x = site.x + dx, z = site.z + dz
+      const d = hypot(x - source.x,z - source.z) + cost
+      if (d >= low || !this.open({...a,x,z})) return
+      low = d
+      best = {x,z}
+    }
+    for (const sign of [-1,1]) {
+      for (const edge of [0,-.52,.52])
+        offer(sign * (.56 * scale + reach), edge * scale, 0)
+      for (const edge of [0,-.24,.24])
+        offer(edge * scale, sign * (1.02 * scale + reach), .28)
+    }
+    return best
+  }
   solve(actors, elapsed) {
     this.moving = new Grid()
     const next = new Map()
@@ -246,6 +273,14 @@ export class CollisionField {
     actors.sort((a, b) => Number(b.owner.kind === 9) - Number(a.owner.kind === 9))
     for (const a of actors) {
       const last = this.prior.get(a.owner)
+      if (a.site) {
+        a.stance = this.cuttingPlace(a, elapsed >= 0 && elapsed <= 1.01 ? last : null)
+        if (a.stance) {
+          a.goal = a.stance
+          a.x = a.stance.x
+          a.z = a.stance.z
+        }
+      }
       a.tx = a.x
       a.tz = a.z
       if (last && elapsed >= 0 && elapsed <= 1.01) {
@@ -297,7 +332,9 @@ export class CollisionField {
         a.budget =
           delta > 1e-10 ? min(delta + correction, elapsed * (a.sprinting ? 40 : 22)) : 0
       }
-      if (a.goal && a.bypass && a.budget && !a.route?.length) {
+      if (a.stance && a.budget != null) {
+        a.budget = min(elapsed * 4, hypot(a.x-a.tx,a.z-a.tz) + (a.bypass ? 1 : 0))
+      } else if (a.goal && a.bypass && a.budget && !a.route?.length) {
         // After rounding the corner, spread the remaining distance over
         // the rest of the leg instead of racing ahead and stopping.
         const remaining = hypot(a.tx - a.goal.x, a.tz - a.goal.z)
@@ -408,7 +445,7 @@ export function populate(field, w, layout, covered) {
     }
   for (const c of w.carcasses)
     if (c.available) {
-      const k = c.kind === 1 ? 1 : min(1.7, 0.32 + c.capacity * 0.035)
+      const k = carcassScale(c)
       field.add(c, 0.56 * k, 1.02 * k, 0.85 * k)
     }
   for (const d of w.deposits || []) field.add(d, 0.73, 0.73, d.available ? 1.9 : 0.3)

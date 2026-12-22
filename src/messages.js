@@ -1,5 +1,18 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Cinema": ["Кино","影院","시네마"],
+  "Cinema automatically follows stories as they unfold.": ["В «Кино» камера сама выбирает, за кем следить.","影院会自动跟随岛上正在发生的故事。","시네마에서는 카메라가 섬에서 펼쳐지는 이야기를 자동으로 따라갑니다."],
+  "Cinema · H": ["Кино · H","影院 · H","시네마 · H"],
+  "Watch in cinema mode": ["Смотреть в режиме кино","进入影院模式","시네마 모드로 보기"],
+  "Exit cinema": ["Выйти из кино","退出影院","시네마 종료"],
+  "Exit": ["Выйти","退出","나가기"],
+  "Next scene": ["Другая сцена","下一幕","다음 장면"],
+  "Show captions": ["Показать титры","显示字幕","자막 켜기"],
+  "Hide captions": ["Скрыть титры","隐藏字幕","자막 끄기"],
+  "The camera follows events as they happen. Switch scenes with →. Exit with H or Esc.": ["Камера сама следит за событиями. Выбери другую сцену клавишей →. Для выхода нажми H или Esc.","镜头会自动追踪岛上发生的事。按 → 切换场景，按 H 或 Esc 退出。","사건이 일어나면 카메라가 따라갑니다. → 키로 장면을 바꾸고 H 또는 Esc로 나가세요."],
+  "Hide controls · Shift + H": ["Скрыть интерфейс · Shift + H","隐藏界面 · Shift + H","화면 숨기기 · Shift + H"],
+  "End of this story": ["Конец этой истории","本篇结束","이야기 끝"],
+  "Let time run naturally": ["Оставить как есть","顺其自然","자연에 맡기기"],
   "Play as Nature": ["Играть за Природу", "扮演大自然", "자연으로 플레이"],
   "A separate story. Choose when the rain falls and see who brings dinner home.": ["В отдельной истории реши, когда пойдёт дождь. Кто принесёт ужин домой?", "在独立故事中决定何时降雨，看看谁会带晚餐回家。", "별도 이야기에서 언제 비가 올지 정하고 누가 저녁거리를 가져오는지 지켜보세요."],
   "Follow a day in camp": ["Один день в лагере", "营地的一天", "야영지에서의 하루"],

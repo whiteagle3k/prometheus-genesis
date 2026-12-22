@@ -1,3 +1,48 @@
+const TAU = Math.PI * 2
+const smooth = value => {
+  const x = Math.max(0, Math.min(1, value))
+  return x*x*(3-2*x)
+}
+const envelope = (x, start, peak, hold, end) =>
+  smooth((x-start)/(peak-start)) * (1-smooth((x-hold)/(end-hold)))
+
+// Slight variations in cadence without random draws or a new clock per
+// character. Water effects and both rig detail levels use the same phase.
+export function rhythm(id, seconds) {
+  const base = (seconds * (2.65 + (id % 5) * .16) + id * 2.4) / TAU
+  return (base + .25 + .042 * Math.sin(base*1.83 + id) + .02 * Math.sin(base*.93)) % 1
+}
+
+// This cache belongs to the view's avatar, never to the model. Only ease
+// across changes of posture. A continuous thrust or step keeps its timing.
+const channels = ['bend','bob','left','right','spear','focus','strain','friendly','chew']
+export function blendPosture(cache, current, action, hour, seconds) {
+  const key = current.rest > .5 ? 'rest' : current.weight ? 'laden' :
+    current.task ? 'work:' + current.task : current.walk ? 'walk' : action
+  current.reset = !cache.last || hour < cache.hour || hour > cache.hour+1 ||
+    seconds < cache.seconds || seconds-cache.seconds > .42
+  if (current.reset) {
+    cache.from = null
+  } else if (cache.key !== key) {
+    cache.from = cache.last
+    cache.start = seconds
+  }
+  if (cache.from) {
+    const t = smooth((seconds-cache.start)/.24)
+    if (t >= 1) cache.from = null
+    else for (const k of channels) {
+      // A stowed tool has no prior angle to sweep through.
+      if (k === 'spear' && !cache.from.spear) continue
+      current[k] = cache.from[k] + t*(current[k]-cache.from[k])
+    }
+  }
+  cache.last = current
+  cache.key = key
+  cache.hour = hour
+  cache.seconds = seconds
+  return current
+}
+
 // Visual poses only. A goal can include a long walk to a site. Do not start
 // the repeated work gesture until the simulation records work at that site.
 export function pose(p, hour, seconds, step, resting) {
@@ -15,16 +60,23 @@ export function pose(p, hour, seconds, step, resting) {
   const moving = walk > 0.001
   const working = p.work?.at === hour && p.work.action === p.action
   const task =
-    working && !resting && (!moving || p.action === 'hunt' || p.action === 'butcher')
+    working && p.frame?.atSite !== false && !resting && (!moving || p.action === 'hunt' || p.action === 'butcher')
       ? p.action
       : ''
-  const phase = seconds * (2.65 + (p.id % 5) * 0.16) + p.id * 2.4
-  const swing = 0.5 + 0.5 * Math.sin(phase)
+  const breath = Math.sin(seconds * (1.45 + .072 * (p.id % 7)) + p.id * 2.4)
+  const cycle = rhythm(p.id,seconds)
+  const contact = 1 - envelope(cycle, .035, .31, .825, .99)
+  const chopping = task === 'wood' || task === 'butcher'
+  // Drive the tool down faster than the return. The bracing hand shifts
+  // earlier and stays put through impact. Alternate arms on a gathering reach.
+  const swing = chopping ? envelope(cycle,.07,.63,.77,.99) :
+    task === 'forage' ? envelope(cycle,.12,.43,.63,.98) :
+    p.action === 'drink' || p.action === 'eat' ? envelope(cycle,.09,.38,.55,.81) :
+    .5 - .5 * Math.cos(cycle * TAU)
+  const support = envelope((cycle+.13)%1,.06,.46,.56,.81)
   const reach = 1 - swing
-  // Prepare gradually, accelerate into the water and recover more slowly.
-  const cycle = (phase / (2 * Math.PI) + 0.25) % 1
-  const peak = Math.min(cycle / 0.32, (1 - cycle) / 0.139, 1)
-  const strike = task === 'fish' ? 1 - peak * peak * (3 - 2 * peak) : reach ** 4
+  const strike = task === 'fish' ? contact : reach ** 4
+  const phase = (cycle - .25) * TAU
   let bend = 0,
     right = 0,
     left = 0,
@@ -33,14 +85,17 @@ export function pose(p, hour, seconds, step, resting) {
   const frame = p.frame
   const run = frame?.run ?? 0
   const carrying = p.load || p.errand?.wood || frame?.drop
+  const transfer = frame?.lower || 0
+  const weight = carrying ? Math.min(1, .2 + Math.abs(p.load || frame?.drop?.load || p.errand?.wood || 0) / 10) : 0
   if (resting) {
     handsFree = true
     right = 0.28
     left = 0.22
   } else if (carrying) {
     handsFree = true
-    bend = 0.066 + 0.37 * (frame?.lower || 0)
-    left = right = 0.85 + 0.036 * Math.sin(phase * 1.6) - 0.28 * (frame?.lower || 0)
+    bend = .035 + .046 * weight + .37 * transfer
+    right = .85 + .014 * breath - .28 * transfer + .025 * step
+    left = .86 + .012 * breath - .28 * transfer - .025 * step
   } else if (task === 'hunt') {
     const thrust = frame?.thrust ?? strike
     bend = 0.09 + 0.145 * thrust - 0.06 * run + 0.096 * (frame?.brace ?? 0)
@@ -59,19 +114,24 @@ export function pose(p, hour, seconds, step, resting) {
   } else if (task === 'wood' || task === 'butcher' || task === 'forage') {
     handsFree = true
     const gathering = task === 'forage'
-    bend = (gathering ? 0.31 : 0.42) + reach * 0.148
-    right = 0.29 + (gathering ? 0.93 : 1.34) * swing
-    left = gathering ? 1.05 - 0.71 * swing : 0.42
+    const deep = task === 'butcher' ? .44 : task === 'wood' ? .38 : .315
+    const weightShift = 1 - envelope((cycle+.044)%1,.04,.55,.72,.99)
+    bend = deep + weightShift * (gathering ? .154 : .128)
+    right = .27 + (gathering ? .93 : 1.34) * swing + .009 * breath
+    left = gathering ? 1.04 - .64 * support : .35 + .116 * support
   } else if (!resting && !moving) {
     if (p.action === 'drink' || p.action === 'eat') {
       handsFree = true
       right = 1.1 + swing * 0.91
-      bend = 0.04 * swing
+      bend = .047 * swing
+      left = .19 + .16 * support
     } else if (['fire', 'care', 'invent', 'fetch', 'study', 'kindle'].includes(p.action)) {
       handsFree = true
-      bend = 0.16 + 0.1 * reach
-      right = 0.62 + swing * 0.62
-      left = 0.84 - swing * 0.5
+      const handwork = p.action === 'invent' || p.action === 'study'
+      const coals = p.action === 'fire' || p.action === 'kindle'
+      bend = handwork ? .115 + .033 * reach : (coals ? .21 : .17) + .086 * reach
+      right = handwork ? .92 + .28 * swing : .56 + swing * (coals ? .48 : .56)
+      left = handwork ? 1.12 - support * .17 : .72 - support * .32
     }
   }
   if (frame?.duck) {
@@ -80,9 +140,9 @@ export function pose(p, hour, seconds, step, resting) {
   }
   const bob = resting
     ? 0
-    : (0.024 + 0.086 * run) * Math.abs(step) + 0.013 * Math.sin(phase * 0.66) - bend - 0.06 * run
+    : (0.024 + 0.086 * run) * Math.abs(step) + 0.007 * breath - bend - 0.06 * run
   const meal = !moving && (p.action === 'eat' || p.action === 'drink')
-  const chew = meal && p.action === 'eat' ? (0.5 + 0.5 * Math.sin(phase * 3)) * reach : 0
+  const chew = meal && p.action === 'eat' ? (0.5 + 0.5 * Math.sin(phase * 3)) * (1 - envelope(cycle,.1,.34,.57,.68)) : 0
   const focus =
     ['forage', 'fish', 'hunt', 'wood', 'butcher'].includes(task) ||
     (!moving && ['fire', 'invent', 'care', 'fetch', 'study', 'kindle'].includes(p.action))
@@ -90,7 +150,7 @@ export function pose(p, hour, seconds, step, resting) {
       : 0
   const friendly = !moving && !carrying && ['care', 'eat', 'home'].includes(p.action) ? 1 : 0
   const strain = carrying
-    ? 0.55
+    ? .22 + weight * .44
     : task === 'hunt'
       ? (frame?.thrust ?? strike)
       : task === 'fish'
@@ -100,7 +160,9 @@ export function pose(p, hour, seconds, step, resting) {
           : 0
   const pass = Math.cos(frame?.stridePhase ?? seconds * 6 + p.id) * walk
   if (run && !carrying && !spear && !handsFree && p.action === 'hunt') spear = 1.09 + 0.08 * step
-  return {
+  if (!spear && !handsFree) spear = ['hunt','fish','attack'].includes(p.action) ? .91 : .14
+  const result = {
+    hour,
     bend,
     bob,
     right,
@@ -117,10 +179,15 @@ export function pose(p, hour, seconds, step, resting) {
     strain: Math.max(strain, 0.54 * run),
     run,
     swing,
+    support,
+    weight,
+    breath,
+    transfer,
     meal,
     walk,
     pass,
   }
+  return p.posture ? blendPosture(p.posture,result,p.action,hour,seconds) : result
 }
 
 // Presentation state lives on the resolved footprint, never on a saved

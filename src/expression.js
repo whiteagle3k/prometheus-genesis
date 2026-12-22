@@ -5,49 +5,91 @@ const { sin, abs, exp } = Math
 const bell = (x, width) => exp(-((x / width) ** 2))
 const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
 
-// Sample the performance at any time, including a frozen or replayed frame.
-// Eyes lead the head on a change of attention. The animation never rolls world RNG.
+// Independent, irregular holds. A change of attention starts with a short
+// saccade, then the head catches up while the eyes settle back in the socket.
+// Only fixed traits affect the clocks, so a change of task never resets them.
+function attention(t, id, curiosity) {
+  const period = 3.28 - 1.27 * curiosity
+  const i = Math.floor(t / period)
+  // Even the shortest hold leaves 1.30s for the gaze to settle before the next beat.
+  const a = t - i * period - (0.225 + 0.125 * sin(7.84 * i + id)) * period
+  const from = sin(i * 14.37 + id * 4.12)
+  const to = sin((i + 1) * 14.37 + id * 4.12)
+  const eyes = ease(a / 0.099)
+  const head = ease((a - 0.086) / 0.53)
+  const target = from + (to - from) * eyes
+  return {
+    gaze: 0.44 * target + 0.32 * (to - from) * (eyes - head),
+    turn: from + (to - from) * head,
+    lift: 0.11 * sin(i * 3.94 + id) * ease(a / 0.16) * (1 - ease((a - 0.58) / 0.62)),
+    glance: ease((a - 0.055) / 0.36) * (1 - ease((a - 0.76) / 0.52)),
+  }
+}
+
+function eyelids(t, id) {
+  const period = 3.13 + (id % 7) * 0.213
+  const i = Math.floor(t / period)
+  const phase = t - period * i - (0.39 + 0.235 * sin(4.41 * i + id)) * period
+  const blink = a => ease(a / 0.062) * (1 - ease((a - 0.087) / 0.128))
+  return blink(phase) + ((7 * i + id) % 13 === 1 ? blink(phase - 0.29) : 0)
+}
+
+// All values can be reconstructed from one observed pose and time. No
+// animation history or random draws are needed when scrubbing a replay.
 export function expression(p, seconds, g) {
   const { task, rest, tired, fear, strain, chew, focus, friendly } = g
   const t = seconds + p.id * 1.217
-  const period = 3.18 + (p.id % 7) * 0.235
-  const phase = ((t % period) + period) % period
-  const blink = (a) => ease(a / 0.068) * (1 - ease((a - 0.083) / 0.12))
-  const beat = t * 0.39 + 0.19 * fear
-  function glance(x) {
-    const i = Math.floor(x)
-    const target = (k) => sin(k * 13.371 + p.id * 4.12)
-    return target(i) + (target(i + 1) - target(i)) * ease((x - i - 0.86) / 0.14)
-  }
-  const alert = fear * (1 - rest)
+  const curiosity = p.genes?.curious ?? 0.5
+  const sociability = p.genes?.social ?? 0.5
+  const caution = p.genes?.caution ?? 0.5
+  const awake = 1 - rest
+  const alert = clamp(fear) * awake
+  const hunting = p.action === 'hunt'
+  const fleeing = p.action === 'flee'
+  const scanning = attention(t, p.id, curiosity)
+  const lower = p.frame?.lower ?? 0
+  const sip = g.meal ? g.swing ** 2 : 0
+  const drinking = p.action === 'drink'
+  const studying = task === 'fish' || task === 'forage' || task === 'wood' || task === 'butcher'
+  // Keep the eyes on a spear strike or on the load being set down.
+  const intent = hunting ? 0.92 : Math.max(focus * 0.72, lower, sip * 0.68)
+  const look = awake * (1 - intent) * (1 - 0.56 * (g.run ?? 0)) * (fleeing ? 0.54 : 1)
+  const side = p.id % 2 ? 1 : -1
+  const check = fleeing ? side * scanning.glance * awake : 0
+  const tilt = friendly * scanning.glance * (0.54 + 0.46 * sociability) * awake
   // Crossfade steady rhythms. Multiplying the entire elapsed clock by
   // a changing work effort made the head shake faster as a session aged.
   const effort = clamp(0.66 * strain + 0.34 * tired)
   const breath = (1 - effort) * sin(t * 1.92) + effort * sin(t * 3.57)
-  const smile = friendly * (0.72 + 0.26 * sin(t * 2.2)) * (1 - tired) * (1 - alert)
-  const narrow = 0.19 * focus + 0.23 * strain + 0.33 * tired + 0.13 * smile - 0.34 * alert
-  const look = (1 - rest) * (1 - 0.78 * focus) * (1 + alert * 0.55)
-  const closed = Math.max(rest, blink(phase), p.id % 4 === 1 ? blink(phase - 0.26) : 0)
+  const smile = (friendly * (0.32 + 0.35 * sociability) + 0.31 * tilt) *
+    (1 - tired) * (1 - alert) * awake
+  const narrow = 0.19 * focus + 0.23 * strain + 0.33 * tired + 0.13 * smile - 0.29 * alert
+  const closed = Math.max(rest, eyelids(t, p.id))
+  const down = hunting ? 0.03 + 0.18 * strain :
+    Math.max(0.59 * focus, lower * 0.77, g.meal ? 0.56 - 0.64 * sip : 0)
   return {
-    lid: closed + (1 - closed) * Math.min(0.65, narrow),
-    brow: (0.86 * alert - 0.57 * focus - 0.46 * strain + 0.1 * breath + 0.29 * smile) * (1 - rest),
-    concern: alert + 0.46 * tired,
-    smile: smile - 0.32 * alert - 0.18 * tired,
-    jaw:
-      (1 - rest) *
-      clamp(0.54 * alert + 0.5 * chew + (0.68 + 0.31 * breath) * (0.53 * tired + 0.52 * strain)),
-    gaze: glance(beat) * look,
-    down: (task === 'hunt' ? 0 : 0.7 * focus) + 0.28 * tired - 0.19 * alert + 0.15 * sin(t * 2.2),
-    turn: 0.17 * glance(beat - 0.08) * look + 0.23 * rest,
-    roll: 0.049 * sin(t * 1.72) * look + 0.059 * smile + 0.1 * rest,
-    nod: 0.021 * breath + 0.095 * tired - 0.092 * alert + 0.043 * chew,
+    lid: closed + (1 - closed) * clamp(narrow, -0.22, 0.65),
+    brow: (0.76 * alert - 0.5 * focus - 0.4 * strain + 0.07 * breath + 0.28 * smile) * awake,
+    asymmetry: side * (0.15 * tilt + 0.13 * curiosity * scanning.glance * look),
+    concern: (alert + 0.46 * tired) * awake,
+    smile: smile - (0.32 * alert + 0.18 * tired) * awake,
+    jaw: awake * clamp(0.48 * alert + 0.54 * chew + 0.18 * sip +
+      (0.68 + 0.31 * breath) * (0.53 * tired + 0.52 * strain)),
+    gaze: clamp(scanning.gaze * look + 0.55 * check + 0.052 * sin(t * 2.8) * awake, -1, 1),
+    down: awake * clamp(down + 0.21 * tired - 0.19 * alert - scanning.lift * look, -0.5, 1),
+    turn: scanning.turn * look * (0.11 + 0.16 * curiosity + alert * 0.06) +
+      (0.4 + 0.16 * caution) * check + 0.23 * rest,
+    roll: 0.031 * scanning.turn * look + side * 0.067 * tilt + 0.1 * rest,
+    nod: 0.015 * breath + 0.081 * tired - 0.071 * alert + 0.032 * chew +
+      awake * ((studying ? 0.047 : 0) + 0.043 * tilt + 0.081 * lower -
+        (drinking ? 0.068 : 0.024) * sip - 0.19 * scanning.lift * look),
     breath,
   }
 }
 
 // Sparse bind-space deformations. The lid and lip landmarks share indices
 // across the three hm08 templates. Compute weights once, after sculpting.
-export function facialRig(position, ranges, ex, bridge, lipY, lidY) {
+export function facialRig(position, ranges, ex, bridge, lipY, lidY, ez) {
   const base = position.array
   const features = []
   const spans = []
@@ -98,6 +140,7 @@ export function facialRig(position, ranges, ex, bridge, lipY, lidY) {
         z,
         eye,
         globe,
+        side: Math.sign(x),
         lid: eyelid * (-dy * 1.095 - 0.0013),
         lash: part === 'lash' ? 1 : 0,
         brow: brow * (0.0065 - dx * 0.12),
@@ -113,17 +156,28 @@ export function facialRig(position, ranges, ex, bridge, lipY, lidY) {
   position.setUsage(DynamicDrawUsage)
   return (f) => {
     const tuck = 0.007 * ease((f.lid - 0.45) / 0.53)
+    // Rotate each iris, pupil and catchlight about its own globe, including
+    // the depth change visible from a three-quarter view.
+    const yaw = 0.256 * f.gaze, pitch = 0.19 * f.down
+    const sx = sin(pitch), cx = Math.cos(pitch), sy = sin(yaw), cy = Math.cos(yaw)
     for (const v of features) {
       const { i, x, y, z } = v
-      base[i] = x + v.spread * f.smile + v.eye * f.gaze * 0.0039
+      if (v.eye) {
+        const dx = x - v.side * ex, dy = y - bridge, dz = z - ez
+        const depth = sx * dy + cx * dz
+        base[i] = v.side * ex + cy * dx + sy * depth
+        base[i + 1] = bridge + cx * dy - sx * dz
+        base[i + 2] = ez + cy * depth - sy * dx - tuck
+        continue
+      }
+      base[i] = x + v.spread * f.smile
       base[i + 1] =
         y +
         v.lid * f.lid +
-        v.brow * f.brow +
+        v.brow * (f.brow + v.side * f.asymmetry) +
         v.inner * f.concern +
-        v.lift * f.smile -
-        v.jaw * f.jaw -
-        v.eye * f.down * 0.003
+        v.lift * f.smile * (1 + v.side * f.asymmetry) -
+        v.jaw * f.jaw
       base[i + 2] =
         z +
         v.lash * 0.002 * f.lid +

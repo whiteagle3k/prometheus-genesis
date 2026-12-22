@@ -156,3 +156,24 @@ test('Displaced idle people and animals keep their footing when the crowd shifts
     }
   }
 })
+
+test('A delayed butcher approaches an open edge and holds it between model ticks', () => {
+  const field = open()
+  const site = {x:0,z:0,kind:1}
+  field.add(site,.56,1.02,.85)
+  const tree = {x:1,z:-.5}
+  field.add(tree,.45,1.3,1)
+  const actor = {}
+  let prev = field.solve([box(actor,-.44,-2.47)],-1).get(actor)
+  for (let i=0;i<100;i++) {
+    const work = {...box(actor,1.01,-.59), site, strideScale:1}
+    const now = field.solve([work],1/30).get(actor)
+    assert.ok(Math.hypot(now.x-prev.x,now.z-prev.z) <= 4/30 + 1e-8)
+    assert.ok(!overlap(now,box(site,0,0,.56,1.02)))
+    assert.ok(!overlap(now,box(tree,1,-.5,.45,1.3)))
+    if (i>25) assert.deepEqual([now.x,now.z],[prev.x,prev.z])
+    prev = now
+  }
+  assert.ok(Math.hypot(prev.x,prev.z)<1.5)
+  assert.deepEqual([prev.x,prev.z],[prev.stance.x,prev.stance.z])
+})
