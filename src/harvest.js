@@ -1,6 +1,8 @@
 import { partners } from './alliances.js'
 import { carryingLimit, cuttingTime, encircled, huntable, reportKill } from './annual.js'
 import { gatheringLimit } from './islandDiet.js'
+import { gatherHour } from './gathering.js'
+import { rememberHarvest } from './seasonalKnowledge.js'
 import { deliver } from './nutrition.js'
 import { clamp, dist, rand, spot } from './island.js'
 import { practice, use } from './innovation.js'
@@ -54,13 +56,15 @@ export function collect(w, p, target, log) {
   const quick = w.households?.energy && p.action === 'forage' && p.skills.gather >= 0.45 &&
     (target.available <= 3 || (p.know?.tine && [3,10,12].includes(target.kind)))
   const hours = water || dig || quick ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
-  if (!effort(w, p, target, hours)) return
+  const basket = w.foraging?.trips && p.action === 'forage'
+  if (!effort(w, p, target, basket ? 1 : hours)) return
   const danger =
     (water ? 0.006 : wood ? 0.012 : meat ? 0.009 : 0.004) *
     (w.weather ? 2 : 1) *
     (1 - 0.55 * p.genes.dexterity) *
     (p.body ? 1.25 - 0.5 * p.genes.balance : 1)
-  if (rand(w) < danger) {
+  // The original gathering hazard covered two hours of exposure.
+  if (rand(w) < (basket ? 1 - Math.sqrt(1 - danger) : danger)) {
     injure(
       w,
       p,
@@ -74,6 +78,17 @@ export function collect(w, p, target, log) {
             : 'Fall while gathering',
       log,
     )
+    return
+  }
+  if (basket) {
+    const first = !p.load
+    const n = gatherHour(w, p, target)
+    if (n && first) {
+      practice(w, p, 'forage')
+      use(w, p, 'sling')
+      p.skills.gather = clamp(p.skills.gather + 0.012)
+    }
+    if (n && w.foraging.memory) rememberHarvest(w, p, target, n)
     return
   }
   practice(w, p, p.action)
@@ -96,6 +111,7 @@ export function collect(w, p, target, log) {
         : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
   if (w.nutrition && p.cargo === 'fruit') p.plant = target.kind
+  if (w.foraging?.memory && p.cargo === 'fruit' && p.load) rememberHarvest(w, p, target, p.load)
   if (meat && (w.fieldwork?.logistics || w.fieldwork?.reports)) {
     p.freshUntil = target.expires
     p.killSite = target.available

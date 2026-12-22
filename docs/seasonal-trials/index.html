@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gathering for winter · EvoSim field notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163a36;--muted:#526963;--teal:#006955;--clay:#a34920;--line:#d5ded5;--paper:#fffefa;--tint:#e7efe6;--sky:#426985}
+body{margin:0;background:#f4f4ed;color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+header,main,footer{max-width:1180px;padding-inline:clamp(14px,4vw,48px);margin:auto}
+header,footer,.row,.brand,nav,.switch,.scrub,.line,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header,footer{padding-block:16px;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+nav{gap:20px}
+footer{padding-bottom:32px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(27px,3vw,34px)/1.12 Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(39px,5vw,58px);letter-spacing:-.045em;margin:4px 0 9px}
+h3{font-size:16px}
+p,small,footer,legend,label{color:var(--muted)}
+p{max-width:74ch}
+a{color:var(--teal);font-weight:650;text-underline-offset:4px}
+.brand,.cap,legend,label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:720}
+.brand,.cap{color:var(--teal)}
+.brand{gap:9px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+button,select,.link{background:var(--paper);min-height:42px;border:1px solid #b2c4bb;border-radius:9px;font-size:14px;font-weight:620;padding:6px 12px}
+select{display:block;width:100%;margin-top:5px;font-size:15px;letter-spacing:normal;text-transform:none;color:var(--ink)}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover,.link:hover,select:hover{border-color:var(--teal);background:var(--tint)}
+:focus-visible{outline:3px solid #ce6123;outline-offset:3px}
+.intro{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;padding:24px 0 8px}
+.intro svg{width:218px}
+section{margin-top:16px;border:1px solid var(--line);border-radius:18px;padding:clamp(15px,2.4vw,26px);background:var(--paper)}
+.fine,.sub,.legend,summary{font-size:14px}
+.sub{margin:6px 0 13px}
+.controls{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:end;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+label,fieldset{min-width:0}
+fieldset,legend{margin:0;padding:0;border:0}
+.switch{border-radius:11px;gap:2px;flex-wrap:nowrap;background:#e8eee6;padding:3px}
+fieldset .switch{margin-top:5px}
+.switch button{background:transparent;border:0;min-height:36px;padding:5px 13px;white-space:nowrap;flex:1}
+.switch button[aria-pressed=true]{color:white;background:var(--ink)}
+.switch button:enabled:hover:not([aria-pressed=true]){background:#d7e5d7}
+#date{border-radius:40px;padding:5px 12px;color:var(--teal);font-size:15px;font-weight:700;background:var(--tint)}
+.axisTitle{gap:9px}
+.readout,.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:#eff3ea;padding:12px 0;margin-top:12px}
+.readout>div,.facts>div{padding:0 16px}
+.readout>div+div,.facts>div+div{border-left:1px solid #cbd9ce}
+.line,.legend{gap:7px}
+.line{font-size:14px;font-weight:680;line-height:1.28}
+.line:before{content:'';width:22px;border-top:3px solid currentColor}
+.old{color:var(--clay)}
+.old .line:before{border-top-style:dashed}
+.new{color:var(--teal)}
+.gap .line:before{display:none}
+.readout strong,.facts strong{display:block;font-size:clamp(23px,2.3vw,31px);line-height:1.2;letter-spacing:-.045em;margin-top:3px}
+#chart{display:block;width:100%;cursor:crosshair;touch-action:pan-y;height:258px;margin-top:9px}
+#chart text{fill:var(--muted);font:12px system-ui}
+.scrub{gap:9px;flex-wrap:nowrap}
+.scrub button{padding:0;min-width:44px;font-size:20px}
+input[type=range]{accent-color:var(--teal);flex:1;min-width:0;height:32px;margin:0;cursor:ew-resize}
+.zoom{margin:9px 0 17px}
+.zoom .switch button{min-height:32px;font-size:13px}
+.run{border-top:1px solid var(--line);padding-top:16px}
+.link{display:inline-flex;align-items:center;text-decoration:none}
+.link.primary{color:white;background:var(--teal);border-color:var(--teal)}
+.link.primary:hover{background:var(--ink)}
+.facts{margin-bottom:16px}
+.facts strong{font-size:23px}
+.facts small{display:block;line-height:1.3}
+.seeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:8px 0 14px}
+.seeds button{padding:9px 12px;border-color:var(--line)}
+.seeds button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--tint)}
+.track{display:block;position:relative;background:#e2e8e1;height:6px;border-radius:8px;margin:9px 0 4px}
+.track:after{content:'';position:absolute;left:50%;top:-3px;height:12px;border-right:1px solid var(--muted)}
+.track i{position:absolute;height:100%;border-radius:8px}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar{display:flex;background:#e6ebe3;overflow:hidden;height:16px;border-radius:5px;margin:6px 0 4px}
+.legend{margin-bottom:12px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend span:before{content:'';width:10px;height:10px;border-radius:2px;background:var(--tone)}
+#meals>div+div{margin-top:14px}
+#meals .row{font-size:14px;font-weight:650;gap:5px}
+#meals small{font-size:13px;display:block}
+dl{margin:0}
+dl .row{border-bottom:1px solid var(--line);font-size:14px;padding:6px 0;gap:4px}
+dd{font-weight:700;margin:0}
+#scope{font-size:11px}
+.calendar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:12px 0 16px}
+.calendar button{background:var(--paper);padding:6px 1px;border-color:var(--line)}
+.calendar button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--ink)}
+.calendar .bars{display:flex;align-items:end;justify-content:center;gap:3px;height:66px;margin:4px 0;border-bottom:1px solid var(--line)}
+.calendar i{width:26%;border-radius:3px 3px 0 0;background:currentColor}
+.calendar b{display:inline-block;min-width:45%;font-size:13px}
+#breakdown{width:100%;border-collapse:collapse;font-size:14px;margin:9px 0}
+#breakdown th,#breakdown td{text-align:right;padding:6px;border-bottom:1px solid var(--line)}
+#breakdown th:first-child{text-align:left;font-weight:500}
+@media(max-width:850px){.calendar{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:450px){.calendar{grid-template-columns:repeat(4,minmax(0,1fr))}#breakdown{font-size:13px}}
+details{margin-top:17px;border-block:1px solid var(--line);padding-block:15px}
+details p{font-size:14px;max-width:95ch;margin-top:10px}
+summary{font-weight:650;cursor:pointer}
+.narrow{display:none}
+@media(max-width:850px){
+  .controls{grid-template-columns:1fr 1.4fr;gap:11px}
+  fieldset{grid-column:1/-1}
+  .intro svg{width:154px}
+  .seeds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .below{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:650px){
+  .intro{display:block;padding:18px 0 3px}
+  .intro svg,.wide{display:none}
+  .narrow{display:inline}
+  .intro p{font-size:15px}
+  header{padding-block:12px;gap:9px}
+  nav{gap:12px}
+  .readout,.facts{padding:10px 0}
+  .readout>div,.facts>div{padding:0 9px}
+  .line{font-size:12px;gap:5px}
+  .line:before{width:13px}
+  .line .wide{display:none}
+  .seeds .row{gap:4px}
+  .seeds .row span{font-size:12px}
+  .facts{grid-template-columns:1fr;padding:3px 12px}
+  .facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:7px 0}
+  .facts>div+div{border:0;border-top:1px solid #cbd9ce}
+  .facts strong{order:2;text-align:right}
+  .readout strong,.facts strong{font-size:20px}
+  #chart{height:215px}
+  .seeds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fine,.sub,.facts small{font-size:13px}
+  .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:10px}
+  .controls select{font-size:14px;padding-inline:6px}
+  .run nav,.zoom .switch{width:100%;gap:5px}
+  .link{flex:1;justify-content:center;text-align:center;padding:6px 8px;font-size:13px}
+  .zoom{gap:8px}
+}
+@media(max-width:410px){
+  .brand,.cap,#scope,label,legend{font-size:10px}
+  .brand,nav{gap:6px}
+  header a{font-size:12px}
+  section{padding:12px}
+  .readout>div{padding:0 6px}
+  .readout strong,.facts strong{font-size:17px}
+  .facts small{font-size:12px}
+  .line{font-size:11px}.line:before{width:10px}
+  .switch button{font-size:13px;padding:5px 7px}
+  .seeds button{font-size:13px;padding:8px}
+}
+@media print{body{background:white}nav,.run,.scrub,.zoom,.controls{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M4 28 24 8M9 23Q0 3 29 3Q28 29 9 23ZM14 18V11M18 14H24" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    EvoSim / Field notes
+  </div>
+  <nav aria-label="Study"><a href="README.md">Methods</a><a href="#sources">Sources</a><a href="annual.csv" download>Data ↓</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <div class="cap" id="scope">Paired island trials</div>
+      <h1>Gathering for winter</h1>
+      <p>What happens when people fill their baskets over several hours, teach children where to find food and set some aside for winter? Try the same island with a shorter growing season.</p>
+    </div>
+    <svg viewBox="0 0 225 126" fill="none" stroke="#146456" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <circle cx="158" cy="43" r="31" fill="#edc78d" stroke="none"/>
+      <path d="M7 95Q30 71 50 74L90 39 110 58 122 48 147 67Q181 69 217 95Z" fill="#d5e5d7" stroke-width="1.6"/>
+      <path d="M65 61 85 53 89 59 97 55 108 58M12 85Q50 73 97 84T209 87M24 24H62M46 16H100M181 30H207M5 95H221M22 103H56M154 103H207M142 111H171M38 111H65"/>
+      <path d="M30 95V58M17 86 26 72 22 73 30 55 38 73 34 72 43 86ZM186 95V51M171 85 181 69 177 70 186 48 196 70 192 69 201 85Z" fill="#146456" stroke-width="2"/>
+      <g stroke-width="2">
+        <path d="M96 82Q72 31 52 35Q59 70 96 82M96 82Q96 29 122 18Q118 65 96 82M104 84Q137 39 155 56Q131 85 104 84" fill="#76a883"/>
+        <path d="M60 44 96 82 114 34M110 80 140 60M120 85Q137 48 132 30M134 56 148 47"/>
+        <g fill="#c06035"><circle cx="131" cy="31" r="5"/><circle cx="146" cy="46" r="6"/><circle cx="126" cy="47" r="5"/></g>
+        <path d="M55 80H153L141 108Q104 126 67 108Z" fill="#efcb96"/>
+        <path d="M53 79Q104 85 155 79V85Q104 92 53 85ZM63 95Q104 103 146 95M67 105Q104 114 141 105M75 88 82 112M91 89 94 115M109 89 108 115M124 89 121 114M140 87 134 110" fill="#f3d9b2"/>
+      </g>
+    </svg>
+  </div>
+  <p id="notice" role="status">To explore the comparison, enable JavaScript and keep series.js next to this page.</p>
+  <div id="report" hidden>
+    <section aria-labelledby="heading" id="explore">
+      <div class="controls">
+        <label>Island seed<select id="seed"></select></label>
+        <label>Measure<select id="measure"></select></label>
+        <fieldset><legend>Growing season</legend>
+          <div class="switch" id="climate">
+            <button data-climate="mild">Mild · 75 ka</button>
+            <button data-climate="cold">Cold · 65 ka</button>
+          </div>
+        </fieldset>
+      </div>
+      <div class="row axisTitle">
+        <h2 id="heading"></h2>
+        <output id="date" for="slider"></output>
+      </div>
+      <p class="fine" id="definition"></p>
+      <div class="readout" aria-live="polite">
+        <div class="old"><span class="line"><span>Earlier<span class="wide"> rules</span></span></span><strong id="base"></strong></div>
+        <div class="new"><span class="line"><span>Seasonal<span class="wide"> rules</span></span></span><strong id="test"></strong></div>
+        <div class="gap"><span class="line">Difference</span><strong id="diff"></strong></div>
+      </div>
+      <svg id="chart" role="img"></svg>
+      <div class="scrub">
+        <button id="prev" aria-label="Previous census year">←</button>
+        <input id="slider" type="range" min="0" step="1" aria-label="Census year">
+        <button id="next" aria-label="Next census year">→</button>
+      </div>
+      <div class="row zoom">
+        <p class="fine">Select a point on the chart or drag the year slider.</p>
+        <div class="switch" id="range" role="group" aria-label="Years visible"></div>
+      </div>
+      <div class="row run">
+        <div><h3 id="liveTitle"></h3><p class="fine">Each 3D copy begins on the first morning.</p></div>
+        <nav aria-label="Launch in 3D">
+          <a class="link" id="oldRun">Earlier rules ↗</a>
+          <a class="link primary" id="newRun">Seasonal rules ↗</a>
+        </nav>
+      </div>
+    </section>
+    <section aria-labelledby="comparison">
+      <div class="row"><h2 id="comparison">Across the islands</h2><strong id="stamp"></strong></div>
+      <p class="sub" id="subtitle"></p>
+      <div class="facts">
+        <div><strong id="median"></strong><small>Median difference</small></div>
+        <div><strong id="split"></strong><small>Higher / equal / lower</small></div>
+        <div><strong id="spread"></strong><small>Observed range</small></div>
+      </div>
+      <div class="seeds" id="grid" role="group" aria-label="Select an island"></div>
+      <p class="fine" id="pairNote"></p>
+    </section>
+    <section aria-labelledby="hungry" id="foodCalendar">
+      <div class="cap">Mild climate only · First three years</div>
+      <h2 id="hungry">When did people go hungry?</h2>
+      <p class="sub">Compare deaths attributed to hunger by month. Select a month to see whether the camp had food at home or stored elsewhere.</p>
+      <div class="row">
+        <div class="switch" id="foodYears" role="group" aria-label="Food calendar year">
+          <button>Year 1</button><button>Year 2</button><button>Year 3</button>
+        </div>
+        <label>Food calendar<select id="foodIsland"><option value="0">All islands</option></select></label>
+      </div>
+      <div class="legend"><span style="--tone:var(--clay)">Earlier rules</span><span style="--tone:var(--teal)">Seasonal rules</span></div>
+      <div class="calendar" id="months" role="group" aria-label="Hunger deaths by month"></div>
+      <h3 id="focusMonth" aria-live="polite"></h3>
+      <table id="breakdown" aria-labelledby="focusMonth">
+        <thead><tr><th scope="col">Hunger deaths</th><th class="old" scope="col">Earlier</th><th class="new" scope="col">Seasonal</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="fine">Food at home includes the hearth and the camp’s cache at that site. Reserves elsewhere may take days to reach. See <a href="months.csv" download>monthly counts</a> and <a href="losses.csv" download>food at each loss</a>.</p>
+    </section>
+    <div class="below">
+      <section aria-labelledby="diet">
+        <h2 id="diet">What did people eat?</h2>
+        <p class="sub" id="dietNote"></p>
+        <div class="legend"><span style="--tone:var(--teal)">Plants</span><span style="--tone:var(--clay)">Meat</span><span style="--tone:var(--sky)">Fish</span></div>
+        <div id="meals"></div>
+      </section>
+      <section aria-labelledby="work">
+        <h2 id="work">At the gathering grounds</h2>
+        <p class="sub" id="workNote"></p>
+        <dl id="workList"></dl>
+      </section>
+    </div>
+  </div>
+  <details id="sources">
+    <summary>Reading the evidence and sources</summary>
+    <p>Both runs start with the same people and resources. Both use a calendar for fruit and nuts. Under seasonal rules people can spend longer filling a basket, remember and teach gathering routes, and leave patches for later. Foods also spoil at different rates. These changes are tested together.</p>
+    <p>A basket counts as soon as the first food goes in, even if the gatherer never makes it home. Underground foods include tubers, roots and rhizomes. Each field unit carries a different amount of energy depending on the plant. A lesson records one person learning where another found food.</p>
+    <p>Each point represents an annual census. Year 0 is the opening morning. Annual totals cover the interval since the preceding census. A dash indicates missing observations or an undefined ratio. Each island contributes one paired difference. A range across islands describes this sample.</p>
+    <p>Ka means thousands of years ago. The cold setting tests a shorter growing season, with the equivalent of seven fewer days of potential growth. These are regional scenarios. Read the <a href="../seasonal-climate.md">climate assumptions and evidence</a> for the distinction between local observations and model inputs.</p>
+    <p>Read about <a href="../island-diet.md">food availability</a>, <a href="../seasonal-knowledge.md">seasonal knowledge</a> and <a href="../seasonal-storage.md">food storage</a>. Download the <a href="annual.csv" download>annual censuses</a>, <a href="paired.csv" download>paired differences</a>, <a href="sensitivity.csv" download>five-year comparisons</a> or <a href="lessons.csv" download>lesson histories</a> as CSV.</p>
+  </details>
+</main>
+<footer><span>365 days per year · Annual censuses</span><a href="#explore">Back to the chart ↑</a></footer>
+<script src="series.js"></script>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const arms = {
+  mild: ['closed', 'seasonal'],
+  cold: ['coldControl', 'seasonalCold'],
+}
+const demo = '../../Genesis.html?launch=persistence&study=seasonal'
+const integer = new Intl.NumberFormat('en-US')
+const decimal = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+const finite = Number.isFinite
+const subtract = (a,b) => finite(a) && finite(b) ? a-b : null
+const change = key => (now,prev) => subtract(now?.[key], prev?.[key])
+const divide = (n,d) => finite(n) && d > 0 ? n/d : null
+const diet = (now,prev) => ['plants','meat','fish'].map(key => change(key)(now,prev))
+const total = a => a.every(finite) ? a[0]+a[1]+a[2] : null
+function plantShare(now,prev) {
+  const values = diet(now,prev)
+  return divide(100*values[0], total(values))
+}
+function hungerRate(now) {
+  return divide(now?.hunger * 8760 * 1000, now?.personHours)
+}
+function dailyIntake(now,prev) {
+  return divide(total(diet(now,prev)), change('personHours')(now,prev)/24)
+}
+// Counters in the annual file accumulate from the start. Only annual measures
+// subtract the preceding row. Never treat a missing observation as zero.
+const groups = {
+  'People': {
+    people:['Population','People alive at the selected census.'],
+    inhabited:['Years inhabited','Time people have lived on the island, up to the last death or this census.',row=>row.humanEnd ? row.humanEnd/8760 : row.year],
+    camps:['Occupied camps','Camps with at least one resident.'],
+    possiblePairs:['Potential pairs','Compatible adult combinations within camps. A person can count in several pairs.'],
+    births:['Births per year','Children born since the previous census.',change('births')],
+    recent:['Births in the last decade','Births over the preceding ten years, or since the start for earlier censuses.',
+      (row,prev,run)=>row.births-run[Math.max(0,row.year-10)].births],
+    deaths:['Deaths per year','Deaths from all causes since the previous census.',change('deaths')],
+    hunger:['Hunger deaths','Deaths attributed to hunger since the previous census.',change('hunger')],
+    hungerTotal:['Hunger deaths to date','All deaths attributed to hunger since the start.',row=>row?.hunger],
+    hungerRate:['Hunger death rate','Deaths attributed to hunger per 1,000 person-years lived so far.',hungerRate],
+    moves:['Camp moves','Residential moves completed since the previous census.',change('moves')],
+  },
+  'Food and hunting': {
+    intake:['Daily food intake','Food consumed this year in kcal per person-day, including children.',dailyIntake],
+    plantShare:['Plant share','Plant share of food energy consumed this year. Differences are percentage points.',plantShare],
+    hunts:['Successful hunts','Animals killed by people since the previous census.',change('hunts')],
+    plants:['Plant food','Plant energy consumed in the past year, in kcal.',change('plants')],
+    meat:['Meat','Meat energy consumed in the past year, in kcal.',change('meat')],
+    fish:['Fish','Fish energy consumed in the past year, in kcal.',change('fish')],
+  },
+  'Animals': {
+    wolves:['Wolves','Wolves alive at the selected census.'],
+    wolfYears:['Years with wolves','Time wolves have lived on the island, up to the last death or this census.',row=>row.wolfEnd ? row.wolfEnd/8760 : row.year],
+    adultPairs:['Wolf pairs','Adult wolf pairs in the same pack with mutual bonds and no close kinship.'],
+    pups:['Wolf pups born','Pups born since the previous census.',change('pups')],
+    yearlings:['Pups reaching one year','Wolves that turned one since the previous census.',change('yearlings')],
+    pupMice:['Mice caught by pups','Catches by first-year wolves since the previous census.',change('pupMice')],
+    pupHares:['Hares caught by pups','Independent catches by first-year wolves since the previous census.',change('pupHares')],
+    deer:['Red deer','Red deer alive at the selected census.'],
+    boar:['Wild boar','Wild boar alive at the selected census.'],
+    hare:['Mountain hares','Hares alive at the selected census.'],
+    mouseStock:['Wood mice','Estimated number of mice across all habitat patches at the census.'],
+  }
+}
+const measures = Object.assign({}, ...Object.values(groups))
+const rows = new Map()
+const keys = new Set()
+let finalYear = 0
+for (const row of window.seasonalTrials ?? []) {
+  if (!Number.isInteger(row.seed) || !Number.isInteger(row.year) || row.year < 0 ||
+      !Object.values(arms).some(pair=>pair.includes(row.variant))) continue
+  const key = row.variant + '/' + row.seed
+  if (!rows.has(key)) rows.set(key,[])
+  rows.get(key)[row.year] = row
+  keys.add(row.seed)
+  finalYear = Math.max(finalYear,row.year)
+}
+const seeds = [...keys]
+if (seeds.length && finalYear) {
+  start()
+  foodCalendar()
+}
+function foodCalendar() {
+  const data=window.seasonalMonths
+  if (!data) {byId('foodCalendar').hidden=true;return}
+  const names='March April May June July August September October November December January February'.split(' ')
+  const pick=byId('foodIsland')
+  for(const seed of seeds)pick.add(new Option('Island '+seed,seed))
+  const years=Array.from(byId('foodYears').children)
+  let year=2, focus=2
+  const cells=names.map((name,i)=>{
+    const button=document.createElement('button')
+    button.onclick=()=>{focus=i;draw()}
+    byId('months').append(button)
+    return button
+  })
+  years.forEach((b,i)=>{b.onclick=()=>{year=i+1;draw()}})
+  pick.onchange=draw
+  function draw(){
+    years.forEach((b,i)=>b.setAttribute('aria-pressed',i===year-1))
+    const island=Number(pick.value)
+    const rows=data.filter(r=>r.year===year && (!island || r.seed===island))
+    const values=names.map((_,i)=>arms.mild.map(arm=>{
+      const month=rows.filter(r=>r.arm===arm && r.month===(i+2)%12+1)
+      const sum=k=>month.reduce((n,r)=>n+r[k],0)
+      const deaths=sum('hunger')
+      return [deaths,sum('child'),sum('empty'),sum('away'),divide(deaths*24000,sum('hours'))]
+    }))
+    const max=Math.max(1,...values.flat().map(a=>a[0]))
+    cells.forEach((b,i)=>{
+      const [a,c]=values[i].map(a=>a[0])
+      b.setAttribute('aria-label',names[i]+', earlier '+a+', seasonal '+c)
+      b.setAttribute('aria-pressed',i===focus)
+      b.innerHTML=names[i].slice(0,3)+'<span class="bars"><i class="old" style="height:'+100*a/max+'%"></i>'+
+        '<i class="new" style="height:'+100*c/max+'%"></i></span><b class="old">'+a+'</b><b class="new">'+c+'</b>'
+    })
+    byId('focusMonth').textContent=names[focus]+' · Year '+year+' · '+pick.selectedOptions[0].text
+    const fields=['All ages','Under twelve','No food at home','Of those, own stores elsewhere','Per 1,000 person-days']
+    const fmt=n=>finite(n)?n.toFixed(2):'—'
+    byId('breakdown').tBodies[0].innerHTML=fields.map((name,i)=>
+      '<tr><th scope="row">'+name+'</th>'+values[focus].map(r=>'<td>'+(i===4?fmt(r[i]):r[i])+'</td>').join('')+'</tr>'
+    ).join('')
+  }
+  draw()
+}
+function start() {
+  const query = new URLSearchParams(location.search)
+  let seed = seeds.includes(Number(query.get('seed'))) ? Number(query.get('seed')) : seeds[0]
+  let climate = query.get('climate') === 'cold' ? 'cold' : 'mild'
+  let metric = Object.hasOwn(measures,query.get('metric')) ? query.get('metric') : 'people'
+  const firstYears = () => Object.hasOwn(groups.Animals,metric) && !['deer','boar','hare','mouseStock'].includes(metric)
+  const periods = [10,50].filter(last=>last < finalYear).concat(finalYear)
+  let last = firstYears() ? periods[0] : finalYear
+  let year = Math.min(firstYears()?1:3,last)
+  if (query.has('year') && Number.isInteger(Number(query.get('year')))) {
+    year=Math.min(finalYear,Math.max(0,Number(query.get('year'))))
+    if (year>last) last=finalYear
+  }
+  const compact = new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1})
+  const controls = byId('measure'), pick = byId('seed'), slider = byId('slider'), chart = byId('chart')
+  function format(n, signed=false) {
+    if (!finite(n)) return '—'
+    const prefix = signed && n > 0 ? '+' : n < 0 ? '−' : ''
+    const unit = metric==='plantShare' ? (signed?' pp':'%') : ''
+    const digits = Math.abs(n)>=100000 ? compact : decimal
+    return prefix + digits.format(Math.abs(n)) + unit
+  }
+  function values(id) {
+    return arms[climate].map(arm=>rows.get(arm+'/'+id) ?? [])
+  }
+  function read(run,t) {
+    if (!run[t]) return null
+    const calc = measures[metric][2]
+    const value = calc ? calc(run[t],run[t-1],run) : run[t][metric]
+    return finite(value) ? value : null
+  }
+  for(const id of seeds) pick.add(new Option(String(id),id))
+  for (const [label,items] of Object.entries(groups)) {
+    const group=document.createElement('optgroup')
+    group.label=label
+    for(const [key,[title]] of Object.entries(items)) group.append(new Option(title,key))
+    controls.append(group)
+  }
+  const buttons=[]
+  for(const id of seeds) {
+    const button=document.createElement('button')
+    button.innerHTML='<span class="row"><span>Island '+id+'</span><b></b></span><span class="track"><i></i></span>'
+    button.onclick=()=>{
+      seed=id
+      render()
+      pick.focus({preventScroll:true})
+      byId('explore').scrollIntoView({block:'start'})
+    }
+    byId('grid').append(button)
+    buttons.push(button)
+  }
+  for (const period of periods) {
+    const button=document.createElement('button')
+    const scope=(period===finalYear?'All ':'First ')+period+' years'
+    button.setAttribute('aria-label',scope)
+    button.innerHTML='<span class="wide">'+scope+'</span><span class="narrow">0–'+period+'</span>'
+    button.onclick=()=>{last=period;setYear(year)}
+    byId('range').append(button)
+  }
+  byId('scope').textContent = seeds.length+' matched islands · '+finalYear+' years'
+  document.querySelector('a[href="#sources"]').onclick=()=>{byId('sources').open=true}
+  byId('report').hidden=false
+  byId('notice').hidden=true
+  function overview() {
+    const differences=seeds.map(id=>{
+      const [a,b]=values(id)
+      return subtract(read(b,year), read(a,year))
+    })
+    const sorted=differences.filter(finite).sort((a,b)=>a-b)
+    const n=sorted.length
+    const scale=Math.max(1,...sorted.map(Math.abs))
+    const higher=sorted.filter(x=>x>0).length
+    const lower=sorted.filter(x=>x<0).length
+    byId('median').textContent=n?format((sorted[(n-1)>>1]+sorted[n>>1])/2,true):'—'
+    byId('split').textContent=n?[higher,n-higher-lower,lower].join(' / '):'—'
+    byId('spread').textContent=n?format(sorted[0],true)+' to '+format(sorted[n-1],true):'—'
+    byId('stamp').textContent='Year '+year+' · '+(climate==='cold'?'Cold':'Mild')
+    byId('subtitle').textContent=measures[metric][0]+' under seasonal rules minus earlier rules, calculated separately for each island.'
+    byId('pairNote').textContent=n+' of '+seeds.length+' pairs have data. Bars to the right show higher values under seasonal rules. Choose an island to see both histories.'
+    buttons.forEach((button,i)=>{
+      const value=differences[i]
+      button.setAttribute('aria-pressed',seeds[i]===seed)
+      button.querySelector('b').textContent=format(value,true)
+      const bar=button.querySelector('i')
+      const width=finite(value)?50*Math.abs(value)/scale:0
+      bar.style.width=width+'%'
+      bar.style.left=(value<0?50-width:50)+'%'
+      bar.style.background=value<0?'var(--clay)':'var(--teal)'
+    })
+  }
+  function details(a,b) {
+    const stamp='Island '+seed+' · Year '+year
+    byId('dietNote').textContent=stamp+' · Energy consumed during the year'
+    const meals=byId('meals')
+    meals.replaceChildren()
+    const colors=['var(--teal)','var(--clay)','var(--sky)']
+    for (const [i,run] of [a,b].entries()) {
+      const row=document.createElement('div')
+      const food=diet(run[year],run[year-1])
+      const kcal=total(food)
+      const shares=food.map(k=>divide(100*k,kcal))
+      const pieces=shares.map((share,j)=>'<i style="background:'+colors[j]+';width:'+(share??0)+'%"></i>').join('')
+      const labels=['Plants','Meat','Fish'].map((l,j)=>l+' '+decimal.format(shares[j])+'%')
+      row.innerHTML='<div class="row"><span>'+(i?'Seasonal rules':'Earlier rules')+'</span><span>'+(finite(kcal)?integer.format(kcal)+' kcal':'—')+'</span></div>'+
+        '<div class="bar" aria-hidden="true">'+pieces+'</div><small>'+(kcal>0?labels.join(' · '):kcal===0?'No consumption recorded.':'No preceding census available.')+'</small>'
+      meals.append(row)
+    }
+    byId('workNote').textContent=stamp+' · Seasonal rules, totals to date'
+    const r=b[year] ?? {}
+    const show = value=>finite(value)?integer.format(value):'—'
+    const roots=divide(r.rootUnits,r.rootBaskets)
+    const stored=subtract(subtract(r.cacheSaved,r.cacheUsed),r.cacheRot)
+    const metrics=[
+      ['Baskets with food',show(r.baskets)],
+      ['Units per basket of roots',finite(roots)?decimal.format(roots):'—'],
+      ['Hours spent gathering on site',show(r.workHours)],
+      ['Lessons given / to children',show(r.lessons)+' / '+show(r.childLessons)],
+      ['Visits to sites learned from others',show(r.taughtVisits)],
+      ['Remembered sites visited / empty',show(r.seasonalVisits)+' / '+show(r.seasonalMisses)],
+      ['Sites set aside / used later',show(r.reservesMade)+' / '+show(r.reservesUsed)],
+      ['Energy left in caches',finite(stored)?compact.format(stored)+' kcal':'—'],
+    ]
+    byId('workList').innerHTML=metrics.map(([k,v])=>'<div class="row"><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
+  }
+  let plotYear
+  const chartNumber = value=>value>=10000?compact.format(value):decimal.format(value)
+  function plot(a,b) {
+    const width=chart.clientWidth, height=chart.clientHeight
+    const lines=[a,b].map(run=>Array.from({length:last+1},(_,t)=>read(run,t)))
+    const max=Math.max(1,...lines.flat().filter(finite))
+    const desired=max/4
+    const step0=10**Math.floor(Math.log10(desired))
+    const step=Math.max(metric==='plantShare'||metric==='hungerRate'?0.1:1,step0*[1,2,2.5,5,10].find(v=>v*step0>=desired))
+    const count=Math.ceil(max/step)
+    const top=step*count
+    const labels=Array.from({length:count+1},(_,i)=>chartNumber(step*i))
+    const left=10+Math.max(...labels.map(s=>s.length))*7, right=width-17
+    const x=t=>left+(right-left)*t/last
+    const y=n=>height-29-(height-45)*n/top
+    plotYear=px=>Math.round(last*(px-chart.getBoundingClientRect().left-left)/(right-left))
+    chart.setAttribute('viewBox','0 0 '+width+' '+height)
+    chart.setAttribute('aria-label',measures[metric][0]+' on island '+seed+', years 0–'+last+'. Year '+year+', earlier rules '+format(read(a,year))+', seasonal rules '+format(read(b,year))+'.')
+    let svg=''
+    labels.forEach((label,i)=>{
+      const pos=y(step*i)
+      svg+='<path d="M'+left+' '+pos+'H'+right+'" stroke="#dbe4da"/><text x="'+(left-9)+'" text-anchor="end" y="'+(pos+4)+'">'+label+'</text>'
+    })
+    const span=Math.min(last,width<500?4:10)
+    for (let i=0;i<=span;i++) {
+      const t=Math.round(i*last/span)
+      svg+='<text x="'+x(t)+'" y="'+(height-6)+'" text-anchor="middle">'+t+'</text>'
+    }
+    const colors=['#a34920','#006955']
+    // Dashed line on top keeps both observations visible where they coincide.
+    for(const i of [1,0]) {
+      let path=''
+      lines[i].forEach((value,t)=>{
+        if (!finite(value)) return
+        const pt=x(t).toFixed(1)+' '+y(value).toFixed(1)
+        if (!finite(lines[i][t-1])&&!finite(lines[i][t+1])) {
+          svg+='<circle cx="'+x(t)+'" cy="'+y(value)+'" r="3" fill="'+colors[i]+'"/>'
+        }
+        path+=(finite(lines[i][t-1])?'L':'M')+pt
+      })
+      if(path)svg+='<path d="'+path+'" stroke="'+colors[i]+'" stroke-linejoin="round" fill="none" '+(i?'stroke-width="3"':'stroke-width="2.4" stroke-dasharray="6 4"')+'/>'
+    }
+    svg+='<path d="M'+x(year)+' 8V'+y(0)+'" stroke="#607871" stroke-dasharray="3 3"/>'
+    lines.forEach((line,i)=>{
+      if(finite(line[year]))svg+='<circle cx="'+x(year)+'" cy="'+y(line[year])+'" r="'+(i?3.5:6.5)+'" fill="'+colors[i]+'" stroke="#fffefa" stroke-width="1.5"/>'
+    })
+    if (!lines.some(line=>line.some(finite))) {
+      svg+='<text x="'+((left+right)/2)+'" y="'+(height/2)+'" text-anchor="middle">No observations in this period</text>'
+    }
+    chart.innerHTML=svg
+  }
+  function render() {
+    const [a,b]=values(seed)
+    const [title,definition]=measures[metric]
+    const earlier=read(a,year), revised=read(b,year)
+    byId('heading').textContent=title
+    byId('definition').textContent=definition
+    byId('base').textContent=format(earlier)
+    byId('test').textContent=format(revised)
+    byId('diff').textContent=format(subtract(revised,earlier),true)
+    byId('date').textContent='Year '+year
+    byId('liveTitle').textContent='Explore island '+seed+' in 3D'
+    for (const [i,id] of ['oldRun','newRun'].entries()){
+      byId(id).href=demo+'&seed='+seed+'&arm='+arms[climate][i]
+    }
+    byId('prev').disabled=year===0
+    byId('next').disabled=year===last
+    slider.max=last
+    slider.value=year
+    controls.value=metric
+    pick.value=seed
+    document.querySelectorAll('[data-climate]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.climate===climate))
+    Array.from(byId('range').children).forEach((button,i)=>button.setAttribute('aria-pressed',periods[i]===last))
+    plot(a,b)
+    overview()
+    details(a,b)
+  }
+  function setYear(value) {
+    year=Math.max(0,Math.min(last,value))
+    render()
+  }
+  controls.onchange=()=>{
+    metric=controls.value
+    if(firstYears()) {
+      last=periods[0]
+      if(year>last)year=1
+    }
+    render()
+  }
+  pick.onchange=()=>{seed=Number(pick.value);render()}
+  document.querySelectorAll('[data-climate]').forEach(el=>{
+    el.onclick=()=>{climate=el.dataset.climate;render()}
+  })
+  slider.oninput=()=>setYear(Number(slider.value))
+  byId('prev').onclick=()=>setYear(year-1)
+  byId('next').onclick=()=>setYear(year+1)
+  chart.onpointerdown=e=>{
+    if(e.button!==0)return
+    chart.setPointerCapture(e.pointerId)
+    setYear(plotYear(e.clientX))
+  }
+  chart.onpointermove=e=>{
+    if(chart.hasPointerCapture(e.pointerId))setYear(plotYear(e.clientX))
+  }
+  new ResizeObserver(()=>plot(...values(seed))).observe(chart)
+  render()
+}
+</script>
+</body>
+</html>

@@ -33,6 +33,7 @@ export class Timeline {
           founders: world.founders,
           ...(world.persistence ? {persistence:world.persistence.mode} : {}),
           ...(world.frontier ? {frontier:world.frontier.mode} : {}),
+          ...(world.foraging ? {foraging:world.foraging.variant} : {}),
           ...(world.fieldcraft ? {fieldcraft:{...world.fieldcraft}} : {}),
           ...(world.avoidCamps ? {avoidCamps:true} : {}),
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),

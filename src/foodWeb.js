@@ -24,7 +24,7 @@ export function growBrowse(w, patch) {
   // Never create a new food pulse when the growing season ends.
   if (w.fieldwork?.winter && w.setup?.zone !== 'tropics') {
     const growth =
-      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1)
+      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1) * (w.foraging?.climate?.growth ?? 1)
     // Phenology uses production per unit area, before grazing or storage caps.
     if (w.herds && season(w)===0) patch.flushRate=growth/(w.region?.strip??1)
     const habitat=w.region?.woodland??1
@@ -37,7 +37,7 @@ export function growBrowse(w, patch) {
   patch.browse = Math.min(
     7,
     (patch.browse ?? 0) +
-      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1),
+      warmth * moisture * (0.24 + 0.28 * patch.genes.growth) * w.harvest * (w.region?.strip??1) * (w.conditions?.growth ?? 1) * (w.foraging?.climate?.growth ?? 1),
   )
 }
 

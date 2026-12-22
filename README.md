@@ -86,6 +86,9 @@ The first argument is the **target year**. Each command prints annual measuremen
 | Storage experiment | [Foragers with inventions](docs/paired-research.md) | 48 days | Off |
 | [Wolves and seasonal migration](docs/annual-persistence/README.md) | Four scenarios on each of two islands | 365 days | Off |
 | [Small prey and island communities](docs/island-trials/README.md) | Four scenarios on each of twelve islands | 365 days | Off |
+| [Seasonal foraging and climate](docs/seasonal-trials/README.md) | Two sets of rules in two climates on the same twelve islands | 365 days | Off |
+
+In the [seasonal comparison](docs/seasonal-trials/index.html), pick a climate and island, follow a population through a shortage and open the two starting worlds in 3D. The [first March](docs/seasonal-trials/march.csv) shows what people brought back for each hour spent gathering and carrying food.
 
 The [twelve-island experiment](docs/island-trials/index.html) tracks individual islands for 200 years. Compare each island with and without wood mice, inspect young wolves' catches and see how a few arrivals affect the next generation. The [annual observations](docs/island-trials/annual.csv) and [paired differences](docs/island-trials/paired.csv) are available as CSV.
 

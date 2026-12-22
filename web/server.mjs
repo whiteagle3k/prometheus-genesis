@@ -6,7 +6,7 @@ import { api, RequestError } from './api.mjs'
 import { database, scheduler, release } from './store.mjs'
 import { connectJournal } from './journal.mjs'
 import { snapshot } from './engine.mjs'
-import { annualSeeds, annualVariants, studySeeds, studyVariants } from '../src/annualPersistence.js'
+import { annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants } from '../src/annualPersistence.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const whitelist = new Map([
@@ -32,6 +32,8 @@ const whitelist = new Map([
   ...['herds','diet','hunting','visitors'].map(n=>['docs/island-'+n+'.md','text/plain']),
   ['docs/island-trials/index.html', 'text/html'],
   ['docs/island-trials/README.md', 'text/plain'],
+  ['docs/seasonal-trials/summary.json', 'application/json'],
+  ...['climate','knowledge','storage'].map(n=>['docs/seasonal-'+n+'.md','text/plain']),
   ['docs/island-trials/stalking.png', 'image/png'],
   ...['annual','food','paired'].map(n=>['docs/island-trials/'+n+'.csv','text/csv']),
   ['docs/annual-persistence/README.md', 'text/plain'],
@@ -54,6 +56,7 @@ const whitelist = new Map([
     survival: ['annual', 'hunger', 'lineage', 'worlds'],
     exchange: ['hunger', 'lineage', 'worlds'],
     refuge: ['worlds'],
+    'seasonal-trials': ['annual', 'paired', 'march', 'lessons', 'sensitivity', 'months', 'losses'],
   }).flatMap(([study, files]) => [
     [`docs/${study}/index.html`, 'text/html'],
     [`docs/${study}/README.md`, 'text/plain'],
@@ -142,7 +145,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(combined|' + studyVariants.join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(combined|' + [...studyVariants, ...seasonalVariants].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
@@ -256,7 +259,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

@@ -1,6 +1,7 @@
 import { berryEnergy, nutEnergy, fieldMeatKcal, adultReference, watchDemand } from './calibration.js'
 import { clamp } from './island.js'
 import { DAY, yearHours } from './species.js'
+import { classify, decayStorage, splitStorage } from './seasonalStorage.js'
 
 // Integer metabolizable kcal per field unit. A unit is a food-specific load,
 // not a universal mass. Only the stores below are debited when someone eats.
@@ -25,7 +26,7 @@ export function pantry(parent) {
     ...(parent?.learnedRates ? { learnedRates: true } : {}),
     // Optional sensitivity study. Affects net plant yield on arrival only.
     ...(parent?.plantYield == null ? {} : { plantYield: parent.plantYield }),
-    stock: empty(),
+    stock: parent?.stock?.length > 3 ? classify(empty()) : empty(),
     delivered: empty(),
     eaten: empty(),
     waste: empty(),
@@ -61,6 +62,7 @@ export function draw(stock, amount) {
     need -= n
     result[i] = n
   }
+  if (stock.length > 3) splitStorage(stock, result)
   return result
 }
 function add(to, food) {
@@ -68,10 +70,11 @@ function add(to, food) {
 }
 const sync = (c) => {
   c.food = totalKcal(c.diet.stock) / dayFood
+  if (c.diet.stock.length > 3) c.diet.dried = c.diet.stock[6]
 }
 export function withdraw(c, kcal) {
   const out = draw(c.diet.stock, kcal)
-  // Use fresh meat first. A transfer out of camp loses the drying benefit.
+  // Legacy worlds lose the drying benefit on transfer.
   if (c.diet.dried) c.diet.dried = Math.min(c.diet.dried, c.diet.stock[1])
   sync(c)
   return out
@@ -79,6 +82,8 @@ export function withdraw(c, kcal) {
 export function deposit(c, food, external = false) {
   const kept = draw(food, 180 * dayFood - totalKcal(c.diet.stock))
   add(c.diet.stock, kept)
+  if (c.diet.stock.length > 3)
+    for (let i = 3; i < kept.length; i++) c.diet.stock[i] += kept[i]
   if (external) c.diet.spill += totalKcal(food)
   else add(c.diet.waste, food)
   sync(c)
@@ -114,6 +119,14 @@ export function storeFood(w, c, alive, rate) {
       w.fieldwork.driedKcal += batch - waste
     }
   }
+  if (d.stock.length > 3) {
+    d.stock[6] = dry
+    const lost = decayStorage(d.stock, rate / 0.1)
+    add(d.waste, lost)
+    w.fieldwork.campMeatWaste += lost[1]
+    sync(c)
+    return
+  }
   const dryLoss = Math.min(dry, Math.round(dry * rate * 0.08))
   for (let i = 0; i < 3; i++) {
     const lost = Math.min(
@@ -142,6 +155,7 @@ export function deliver(c, p) {
     food[i] =
       p.load * (i === 0 ? plantKcal(p.plant, d) : i === 1 ? (d.kg ? fieldMeatKcal : meatKcal) : 1550)
     if (i === 0 && d.plantYield != null) food[i] = Math.round(food[i] * d.plantYield)
+    if (d.stock.length > 3) classify(food, p.plant)
     const kept = deposit(c, food, true)
     d.delivered[i] += kept[i]
     d.returns[i] += kept[i]

@@ -193,7 +193,7 @@ export class Grove extends LivingResource {
     if (w.frontier?.diet && seasonalCrop(w,this)) return
     if (w.calibration?.forest && (this.kind === 8 || this.kind === 11)) return growCrop(w, this)
     if (w.time < this.mature || w.time < this.rest) return
-    const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1) * (w.conditions?.growth ?? 1)
+    const yieldRate = zoneFor(w).growth[season(w)] * (w.harvest ?? 1) * (w.conditions?.growth ?? 1) * (w.foraging?.climate?.growth ?? 1)
     const moisture = w.weather ? 1.26 : 0.74 + this.genes.hardiness * 0.35
     if (!yieldRate) {
       if (w.field) addSoil(w, this, Math.min(this.amount, 0.24) * 0.1, 'decay')

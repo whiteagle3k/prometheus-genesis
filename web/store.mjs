@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|disturbance|dynamics|earth|encounters|exchange|field|foodWeb|founders|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|woodMice|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalMoves|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
+    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|disturbance|dynamics|earth|epochs|encounters|exchange|field|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|woodMice|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -69,7 +69,7 @@ function upgradeCompatibleWorlds(db) {
   // The new engine observes the same ticks. It does not change model rules.
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census and new food web both require opt-in rules.
-  db.prepare(`UPDATE games SET release=? WHERE release IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) AND state IN ('running','paused')`).run(
+  db.prepare(`UPDATE games SET release=? WHERE release IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) AND state IN ('running','paused')`).run(
     release,
     '166ffcd35db8e69d',
     '9accd343d3d7303b',
@@ -89,6 +89,7 @@ function upgradeCompatibleWorlds(db) {
     '3c9839b252645b52',
     'b0d16abbe4fa8c0b',
     '3e742d6ed882f758',
+    'c90dada263403d42',
   )
   db.prepare(
     `UPDATE games SET release=?,

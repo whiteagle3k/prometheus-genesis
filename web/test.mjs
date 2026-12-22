@@ -239,6 +239,38 @@ test('Only active games created before camp avoidance migrate with their old wil
   }
 })
 
+test('Seasonal trials serve all paired observations without enabling external scripts', async () => {
+  const app = application()
+  async function get(name,status=200) {
+    const headers={}
+    const response={setHeader(k,v){headers[k]=v},end(content){this.body=String(content)}}
+    await app.request({method:'GET',url:'/docs/seasonal-'+name,headers:{host:'localhost'},
+      socket:{remoteAddress:'127.0.0.1'}},response)
+    assert.equal(response.statusCode,status,name)
+    return {body:response.body,headers}
+  }
+  try {
+    const {body,headers}=await get('trials/index.html')
+    assert.match(headers['Content-Security-Policy'],/^sandbox allow-scripts allow-downloads;/)
+    assert.doesNotMatch(body,/<script src=/)
+    assert.match(body,/window\.seasonalTrials = \[\[/)
+    assert.match(body,/\/view\/demo\?launch=persistence&study=seasonal/)
+    await get('trials/series.js',404)
+    const summary=JSON.parse((await get('trials/summary.json')).body)
+    assert.equal(summary.closed[200].occupied,0)
+    for (const contrast of ['seasonal minus closed','seasonalCold minus coldControl']) {
+      const {higher,same,lower}=summary[contrast].yearsWithPeople
+      assert.equal(higher+same+lower,12)
+    }
+    for (const name of ['climate','storage','knowledge','trials/README']) await get(name+'.md')
+    for (const [file,n] of [['annual',4*12*201],['paired',4*12*10],['march',2*12],['lessons',12],
+      ['sensitivity',4*12*6],['months',2*12*36],['losses',summary.closed[3].hunger+summary.seasonal[3].hunger]]) {
+      const {body}=await get('trials/'+file+'.csv')
+      assert.equal(body.trimEnd().split('\n').length,n+1)
+    }
+  } finally {await app.close()}
+})
+
 test('Island trial data and research are available to sandboxed guest copies', async () => {
   const app=application()
   async function get(name,status=200){
@@ -422,6 +454,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(slot.test('genesis-persistence-v1-731-wolves-3'))
     assert.ok(slot.test('genesis-persistence-v1-13883-closed-0'))
     assert.ok(slot.test('genesis-persistence-v1-2089-noMice-2'))
+    assert.ok(slot.test('genesis-persistence-v1-6648-seasonalCold-1'))
     for (const invalid of ['13883-wolves-3','731-closed-4','777-open-0','2089-unknown-1'])
       assert.ok(!slot.test('genesis-persistence-v1-'+invalid))
     assert.ok(annualCopy.data.includes('const checkpoint=null;'))
@@ -608,7 +641,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
+for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

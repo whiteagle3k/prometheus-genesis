@@ -170,6 +170,15 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Can a camp remember its way through a lean season?</h2>
+ <p>Follow 12 islands for 200 years in two climates. See how gathering trips, shared knowledge, protected patches and food storage change survival.</p>
+ <div class="actions"><a class="btn" href="/docs/seasonal-trials/index.html">Compare climates</a>
+ <a href="/docs/seasonal-trials/README.md">Methods</a>
+ <a href="/docs/seasonal-knowledge.md">Seasonal knowledge</a>
+ <a href="/docs/seasonal-storage.md">Food storage</a>
+ <a href="/docs/seasonal-climate.md">Climate scenarios</a>
+ <a download href="/docs/seasonal-trials/annual.csv">annual.csv ↓</a>
+ <a download href="/docs/seasonal-trials/paired.csv">paired.csv ↓</a></div>
  <h2>Can small prey sustain a wolf pack?</h2>
  <p>Explore 12 islands over 200 years. Track what pups catch and see how seasonal food and new arrivals affect the camps.</p>
  <div class="actions"><a class="btn" href="/docs/island-trials/index.html">Compare 12 islands</a>

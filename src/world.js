@@ -1,5 +1,8 @@
 import { seedIslandHerds } from './islandHerds.js'
 import { rankHarvest } from './islandDiet.js'
+import { continueBasket, startForaging } from './gathering.js'
+import { teachSeasons } from './seasonalKnowledge.js'
+import { applyEpoch } from './epochs.js'
 import { islandVisitors } from './islandVisitors.js'
 import { startMice } from './woodMice.js'
 import { familyStarts, seedFamilies } from './founders.js'
@@ -220,6 +223,7 @@ export function create(
     fieldcraft = false,
     persistence = false,
     frontier = false,
+    foraging = false,
     magic = false,
     cooperation = false,
     exchange = false,
@@ -511,6 +515,7 @@ export function create(
     w.fieldwork.deliveredPortions = 0
   }
   record(w)
+  if (foraging) startForaging(w, foraging)
   return w
 }
 const fields = new WeakMap()
@@ -806,6 +811,15 @@ function act(w, p, alive) {
     }
   }
   if (p.errand) return courier(w, p, c, alive, log)
+  if (w.foraging?.trips && p.gatherTrip) {
+    const site = continueBasket(w, p, c, patches(w, p))
+    if (site) {
+      p.action = 'forage'
+      p.reason = 'Plant food · ' + plants[site.kind].toLowerCase()
+      return collect(w, p, site, log)
+    }
+    p.gatherTrip = null
+  }
   const visibility = night && !(w.magic && p.lit > w.time) ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
   const prey =
     child || p.load || p.energy < 26 || p.wound > w.time
@@ -980,7 +994,7 @@ function act(w, p, alive) {
     if (ground && !grove) options.push(['explore',0.94,'Shared hunting grounds',ground])
   }
   if (c.diet) prefer(c, options)
-  if (w.frontier?.diet && !child) rankHarvest(w,p,c,options)
+  if (w.frontier?.diet && !child && !w.foraging?.trips) rankHarvest(w,p,c,options)
   if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
   if (w.provisioning && !w.access?.people) {
@@ -995,6 +1009,7 @@ function act(w, p, alive) {
   }
   if (p.action === 'study') p.mineral = target.uid
   if(w.access?.people)p.recall=p.action==='forage'&&target.seen?target.uid:null
+  if(w.foraging?.memory) p.seasonalRecall=p.action==='forage'&&target.seasonal ? target : null
   if (p.action === 'invent') {
     tryIdea(w, p, c, target.idea, log)
     return
@@ -1147,6 +1162,7 @@ export function tick(w) {
     initialCount = w.people.length,
     alive = roster(w)
   if (w.region) w.region.personHours += alive.length
+  if (day && w.foraging?.epoch) applyEpoch(w)
   if (day && (w.region || w.provisioning)) weatherCaches(w)
   for (const c of w.tribes) c.chopping = c.fetching = c.size = 0
   for (const p of alive) {
@@ -1158,6 +1174,7 @@ export function tick(w) {
   if (w.seasonalMoves) seasonalMoves(w,alive,log)
   if (w.expeditions) huntingCamps(w,alive,log)
   if(w.households)childrenFirst(w,alive)
+  if (day && w.foraging?.memory) teachSeasons(w, alive)
   for (const c of w.tribes) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))

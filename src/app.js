@@ -40,7 +40,7 @@ import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
-import { annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants } from './annualPersistence.js'
+import { annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -126,14 +126,16 @@ const studySeed = Number(studyParams.get('seed'))
 const studyArm = studyParams.get('arm')
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
+const seasonalCopy = studyParams.get('study') === 'seasonal' && studySeeds.includes(studySeed) &&
+  (studyArm === 'closed' || seasonalVariants.includes(studyArm))
 const studyLaunch = launch === 'persistence' && (localGame || location.pathname === '/view/demo') &&
-  (legacyStudy || islandStudy)
+  (legacyStudy || islandStudy || seasonalCopy)
 // The same joint rules were D in the two-island comparison and A in the new one.
 // The study marker changes the label only. Both references share their saved slots.
 const referenceCopy = studyLaunch && studyArm === 'combined' &&
   (!legacyStudy || studyParams.get('study') === 'islands')
 const experiment = (world) =>
-  world.frontier || (referenceCopy && world.persistence?.mode === 'combined') ? islandArmTitle(world) :
+  world.frontier || (referenceCopy && world.persistence?.mode === 'combined') ? islandArmTitle(world, seasonalCopy) :
   world.persistence ? tr(({wolves:'B · Wolf families',mobility:'C · Camp travel',combined:'D · Both changes'})[world.persistence.mode]) :
   householdPresets[world.households?.profile] ? tr(householdPresets[world.households.profile]) :
   world.dynamics ? tr('Wolf territories and prey') :
@@ -2285,7 +2287,7 @@ function encounters() {
 let panelHTML = ''
 function refresh() {
   if (!mode) return
-  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date, referenceCopy })
+  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date, referenceCopy, seasonalCopy })
   const title = {
     evolution: tr('Evolution'),
     lab: tr('Field lab'),

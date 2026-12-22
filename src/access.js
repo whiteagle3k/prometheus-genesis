@@ -1,4 +1,6 @@
 import { gatheringLimit } from './islandDiet.js'
+import { planBasket } from './gathering.js'
+import { seasonalChoices, deferPatch } from './seasonalKnowledge.js'
 import { packStep } from './disturbance.js'
 import { clamp, dist, clearPath, spot, returnSteps } from './island.js'
 import { yearHours } from './species.js'
@@ -82,19 +84,23 @@ export function patchChoice(w, p, c, local, visibility, energy) {
   let best = null,
     rate = 0
   const score = (g, discount) => {
+    if (w.foraging?.reserves && deferPatch(w, p, c, g)) return
+    const plan = w.foraging?.trips && planBasket(w, p, c, g)
+    if (w.foraging?.trips && !plan) return
     const value = tripRate(
       w,
       p,
       c,
       g,
-      discount * Math.min(w.frontier?.diet ? gatheringLimit(w,p,g,load) : load, g.available) * energy(g.kind, c.diet),
-      2,
+      discount * (plan ? plan.units : Math.min(w.frontier?.diet ? gatheringLimit(w,p,g,load) : load, g.available)) * energy(g.kind, c.diet),
+      plan ? plan.hours : 2,
     )
     if (value > rate) {
       best = g
       rate = value
     }
   }
+  if (w.foraging?.memory) seasonalChoices(w, p, c, local, visibility, score)
   for (let i = memory.length - 1; i >= 0; i--) {
     const old = memory[i]
     const elapsed = w.time - old.seen

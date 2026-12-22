@@ -171,7 +171,7 @@ function ask(w, p, host, q, log) {
     const extra = draw(cache.stock, amount - totalKcal(p.loot))
     stores.retrieved += totalKcal(extra)
     s.cacheKcal += totalKcal(extra)
-    for (let i = 0; i < 3; i++) p.loot[i] += extra[i]
+    for (let i = 0; i < extra.length; i++) p.loot[i] += extra[i]
   }
   m.kcal = totalKcal(p.loot)
   s.sent += m.kcal

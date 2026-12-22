@@ -9,10 +9,22 @@ import {balance, closeKin} from '../src/wolves.js'
 import {residual} from '../src/reserves.js'
 import {cached} from '../src/seasons.js'
 import {mouseCount,mouseKcal} from '../src/woodMice.js'
-const [variant,number,limit='200',diagnosticFile]=process.argv.slice(2)
+const [variant,number,limit='200',diagnosticFile,omit]=process.argv.slice(2)
 const seed=Number(number),years=Number(limit)
 assert.ok(Number.isInteger(seed)&&Number.isInteger(years)&&years>0)
 const w=annualIsland(seed,variant)
+// Short, matched sensitivity runs. The main four arms never set this flag.
+// Apply each change before the first tick with the same opening energy.
+if (omit) {
+  assert.equal(variant,'seasonal')
+  assert.ok(['trips','memory','reserves','storage'].includes(omit))
+  w.foraging[omit]=false
+  if(omit==='memory') w.foraging.reserves=false // cannot propose an unremembered site
+  if(omit==='storage') {
+    for (const {diet} of w.tribes) diet.stock.length=3
+    for (const cache of w.region.caches) cache.stock.length=3
+  }
+}
 if(variant!=='control') assert.ok(w.persistence)
 const start=w.time
 assert.equal(yearHours(w),8760)
@@ -55,6 +67,7 @@ function trialMeasures() {
   }
   assert.equal(w.households.stats.arrivals,v?.arrivals??0)
   return {
+    ...(w.foraging ? seasonalMeasures() : {}),
     arrivals:v?.arrivals??0,contactWindows:v?.attempts??0,
     newcomerBirths:w.people.filter(p=>p.parents.some(id=>w.people[id]?.external)).length,
     extraTrips:v?.trips??0,intercampTrips:w.links.trips,settled:w.links.settled,crossBirths:w.links.crossBirths,
@@ -70,6 +83,19 @@ function trialMeasures() {
     wolfSpoiledKg:meat.wolf.spoiled,allDeliveredKg:field.deliveredKg,cutHours:field.cuttingHours,
     dressingHours:f.dressingHours,transitLoss:field.transitLoss,spillKcal:field.spillKcal,
   }
+}
+function seasonalMeasures() {
+  const stats = w.foraging.stats
+  const study = { cacheSaved: w.region.saved, cacheRot: w.region.rot, cacheUsed: w.region.retrieved,
+    plantDelivered: w.tribes.reduce((n, c) => n + c.diet.delivered[0], 0),
+    plantWaste: w.tribes.reduce((n, c) => n + c.diet.waste[0], 0) }
+  for (const key of ['starts','workHours','baskets','topUps','plantUnits','rootBaskets','rootUnits',
+    'harvestKcal','learned','lessons','childLessons','seasonalVisits','annualVisits','taughtVisits',
+    'seasonalMisses','reservesMade','reservesUsed','reservedUnits','reservesExpired']) {
+    study[key] = stats[key] ?? 0
+    assert.ok(Number.isSafeInteger(study[key]) && study[key] >= 0, key)
+  }
+  return study
 }
 function census(year){
   const group=wolves(), b=w.links.wolves,r=w.region
@@ -90,7 +116,7 @@ function census(year){
   assert.equal(r.moveDays.reduce((sum,n)=>sum+n,0),r.moves)
   if(w.persistence?.mobility) assert.equal(w.seasonalMoves.moves,r.moves)
   assert.ok(Math.abs(residual(w))<Math.max(0.1,b.spent*1e-9))
-  console.log(JSON.stringify({variant,seed,year,hour:w.time-start,climate:w.climate.seed,
+  console.log(JSON.stringify({variant,...(omit ? {omit} : {}),seed,year,hour:w.time-start,climate:w.climate.seed,
     people:living.length,camps:new Set(living.map(p=>p.tribe)).size,
     possiblePairs:w.tribes.reduce((sum,c)=>sum+familyStats(w,c.id).pairs,0),
     births:w.counts.births,deaths:w.counts.deaths,hunger:w.people.filter(p=>p.died&&p.reason==='Hunger').length,

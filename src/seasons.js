@@ -3,6 +3,7 @@ import { dist, gridFor, returnSteps, clearPath, rand, clamp } from './island.js'
 import { catchment, winterStock } from './calibration.js'
 import { DAY, season, yearHours } from './species.js'
 import { dayFood, totalKcal, withdraw, deposit, draw } from './nutrition.js'
+import { decayStorage, packStorage } from './seasonalStorage.js'
 
 export function regionalRules(mode, layout, seed) {
   if (!['regional', 'compact', 'settled', 'fresh', 'hostile'].includes(mode))
@@ -42,6 +43,11 @@ const local = (w, c) => (w.region ?? w.provisioning).caches.find((a) => here(a, 
 export function weatherCaches(w) {
   const f = w.region ?? w.provisioning
   for (const a of f.caches) {
+    if (a.stock.length > 3) {
+      const exposure = (season(w) === 3 ? 0.4 : 1) * (w.conditions?.spoil ?? 1)
+      f.rot += totalKcal(decayStorage(a.stock, exposure, true))
+      continue
+    }
     for (let i = 0; i < 3; i++) {
       const lost = Math.ceil(
         a.stock[i] * (season(w) === 3 ? 0.001 : 0.0025) * (w.conditions?.spoil ?? 1),
@@ -89,7 +95,8 @@ export function preserve(w, c, alive) {
     f.caches.push(a)
   }
   const food = withdraw(c, batch)
-  for (let i = 0; i < 3; i++) {
+  if (food.length > 3) packStorage(food, a.stock, c.diet.waste, f)
+  else for (let i = 0; i < 3; i++) {
     const loss = Math.ceil(food[i] * 0.1)
     a.stock[i] += food[i] - loss
     c.diet.waste[i] += loss
@@ -139,7 +146,8 @@ export function scout(w, p, c) {
   }
 }
 function cacheValue(w,s,id) {
-  return Math.min(180, ((local(w, { ...s, id })?.stock.reduce((a, b) => a + b, 0) || 0) / dayFood) * 2)
+  const a = local(w, { ...s, id })
+  return a ? Math.min(180, totalKcal(a.stock) / dayFood * 2) : 0
 }
 // Keep the same seasonal foods, scarcity response and value of nearby caches
 // for both the archived regional run and the physical walking experiment.

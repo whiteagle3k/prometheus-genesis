@@ -119,7 +119,7 @@ export function growCrop(w, g) {
   // Integrate to the entire annual crop before losses. Missed or full
   // patches do not accumulate a hidden right to future production.
   const fraction = (index ? [0, 0, 1, 0] : [0, 0.9, 0.1, 0])[part]
-  const offered = ((cropUnits(f, g) * fraction) / seasonDays(w)) * (w.conditions?.growth ?? 1)
+  const offered = ((cropUnits(f, g) * fraction) / seasonDays(w)) * (w.conditions?.growth ?? 1) * (w.foraging?.climate?.growth ?? 1)
   f.offered[index] += offered
   if (w.time < g.mature || w.time < g.rest) return
   const before = g.amount

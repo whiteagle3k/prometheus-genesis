@@ -67,11 +67,13 @@
   {
     "title": "Lew-Levy et al. (2020), Who teaches children to forage?",
     "topics": [
-      "Childcare"
+      "Childcare",
+      "Food and energy"
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S1090513819300443",
     "usedIn": [
-      "docs/households/care.md"
+      "docs/households/care.md",
+      "docs/seasonal-knowledge.md"
     ]
   },
   {
@@ -193,11 +195,13 @@
     "doi": "10.7183/0002-7316.77.4.714",
     "title": "Modeling Modes of Hunter-Gatherer Food Storage",
     "topics": [
-      "Household nutrition"
+      "Household nutrition",
+      "Food and energy"
     ],
     "url": "https://doi.org/10.7183/0002-7316.77.4.714",
     "usedIn": [
-      "docs/households/README.md"
+      "docs/households/README.md",
+      "docs/seasonal-trials/README.md"
     ],
     "year": "2012"
   },
@@ -451,6 +455,20 @@
     "year": 2024
   },
   {
+    "author": "Veen et al.",
+    "doi": "10.3389/fevo.2023.935987",
+    "title": "Development of embodied capital: Diet composition, foraging skills, and botanical knowledge of forager children in the Congo Basin",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2023.935987/full",
+    "usedIn": [
+      "docs/seasonal-knowledge.md",
+      "docs/seasonal-trials/README.md"
+    ],
+    "year": 2023
+  },
+  {
     "author": "Estalrrich A",
     "doi": "10.1016/j.jhevol.2014.07.007",
     "title": "Division of labor by sex and age in Neandertals: an approach through the study of activity-related dental wear.",
@@ -472,6 +490,44 @@
     "usedIn": [
       "docs/work.md"
     ]
+  },
+  {
+    "author": "Aykın-Dinçer E and Erbaş M",
+    "doi": "10.1016/j.lwt.2020.109171",
+    "title": "Effect of packaging method and storage temperature on quality properties of cold-dried beef slices",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0023643820301596",
+    "usedIn": [
+      "docs/seasonal-storage.md"
+    ],
+    "year": 2020
+  },
+  {
+    "author": "Ghirardello D et al.",
+    "doi": "10.1016/j.postharvbio.2013.02.014",
+    "title": "Effect of storage conditions on chemical and physical characteristics of hazelnut (Corylus avellana L.)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0925521413000586",
+    "usedIn": [
+      "docs/seasonal-storage.md"
+    ],
+    "year": 2013
+  },
+  {
+    "author": "Ge L et al.",
+    "title": "Effect of Storage Conditions on Lipid Peroxidation of Sunflower Seeds",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.spkx.net.cn/EN/abstract/article/1002-6630/9999",
+    "usedIn": [
+      "docs/seasonal-storage.md"
+    ],
+    "year": 2010
   },
   {
     "author": "Pontzer H",
@@ -662,6 +718,19 @@
     ]
   },
   {
+    "author": "Hawkes K et al.",
+    "doi": "10.1086/204420",
+    "title": "Hadza Children’s Foraging: Juvenile Dependency, Social Arrangements, and Mobility among Hunter-Gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/10.1086/204420",
+    "usedIn": [
+      "docs/seasonal-trials/README.md"
+    ],
+    "year": 1995
+  },
+  {
     "author": "O'Connell",
     "doi": "10.1086/jar.44.2.3630053",
     "title": "Hadza Hunting, Butchering, and Bone Transport and Their Archaeological Implications",
@@ -750,6 +819,7 @@
     "usedIn": [
       "docs/annual-mobility.md",
       "docs/island-diet.md",
+      "docs/seasonal-knowledge.md",
       "docs/seasons/README.md"
     ],
     "year": "2017"
@@ -901,11 +971,13 @@
     "doi": "10.1016/j.gloplacha.2023.104221",
     "title": "Marine Isotope Stage 4 (71–57 ka) on the Western European margin: Insights to the drainage and dynamics of the Western European Ice Sheet",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Geography"
     ],
     "url": "https://doi.org/10.1016/j.gloplacha.2023.104221",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/seasonal-climate.md"
     ],
     "year": 2023
   },
@@ -1057,6 +1129,18 @@
     "year": "2024"
   },
   {
+    "author": "Nunes MCN, Emond JP and Brecht JK",
+    "title": "Predicting shelf life and quality of raspberries under different storage temperatures",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://ishs.org/ishs-article/628_76/",
+    "usedIn": [
+      "docs/seasonal-storage.md"
+    ],
+    "year": 2003
+  },
+  {
     "author": "Tallavaara M",
     "doi": "10.1073/pnas.1715638115",
     "title": "Productivity, biodiversity, and pathogens influence the global hunter-gatherer population density.",
@@ -1070,6 +1154,19 @@
     "year": "2018"
   },
   {
+    "author": "Danilčenko H et al.",
+    "doi": "10.15835/nbha36262",
+    "title": "Quality of Jerusalem Artichoke (Helianthus tuberosus L.) Tubers in Relation to Storage Conditions",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.15835/nbha36262",
+    "usedIn": [
+      "docs/seasonal-storage.md"
+    ],
+    "year": 2008
+  },
+  {
     "author": "Kievman HT, Burns GR and Greenwald AM",
     "doi": "10.1177/02780771241303893",
     "title": "Re-Evaluating the Dietary Significance of Gambel Oak Acorns (Quercus gambelii) in the Great Basin, Colorado Plateau, and Southwest: Evidence From Experimental Foraging and Direct Bomb Calorimetry",
@@ -1078,9 +1175,22 @@
     ],
     "url": "https://journals.sagepub.com/doi/10.1177/02780771241303893",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/seasonal-trials/README.md"
     ],
     "year": 2025
+  },
+  {
+    "author": "Botha et al.",
+    "title": "Return rates from plant foraging on the Cape south coast: Understanding early human economies",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S027737911930798X",
+    "usedIn": [
+      "docs/seasonal-trials/README.md"
+    ],
+    "year": 2020
   },
   {
     "author": "De Vynck JC et al.",
@@ -1142,7 +1252,8 @@
     ],
     "url": "https://collections.lib.utah.edu/dl_files/c2/1a/c21ac8166da4456225f31cae41f306195932a89c.pdf#page=9",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/seasonal-trials/README.md"
     ],
     "year": 1999
   },
@@ -1247,6 +1358,30 @@
     "year": 2020
   },
   {
+    "author": "Guevara G et al.",
+    "title": "The Shelf-Life of Round Scad Dried by Using Different Drying Methods",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nfrdi.da.gov.ph/tpjf/vol19/The%20Shelf-Life%20of%20Round%20Scad%20Dried%20by%20Using%20Different%20Drying%20Methods.pdf#page=9",
+    "usedIn": [
+      "docs/seasonal-storage.md"
+    ]
+  },
+  {
+    "author": "Jang et al.",
+    "doi": "10.1038/s41598-019-47247-9",
+    "title": "Travel linearity and speed of human foragers and chimpanzees during their daily search for food in tropical rainforests",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41598-019-47247-9",
+    "usedIn": [
+      "docs/seasonal-knowledge.md"
+    ],
+    "year": 2019
+  },
+  {
     "author": "Marlowe FW and Berbesque JC",
     "doi": "10.1002/ajpa.21040",
     "title": "Tubers as fallback foods and their impact on Hadza hunter-gatherers",
@@ -1260,15 +1395,30 @@
     "year": 2009
   },
   {
+    "author": "Woodward et al.",
+    "doi": "10.1111/j.1442-8903.2011.00622.x",
+    "title": "Utilising Indigenous seasonal knowledge in northern Australia",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1442-8903.2011.00622.x",
+    "usedIn": [
+      "docs/seasonal-knowledge.md"
+    ],
+    "year": 2012
+  },
+  {
     "author": "Camuera J et al.",
     "doi": "10.1016/j.quascirev.2018.12.013",
     "title": "Vegetation and climate changes during the last two glacial-interglacial cycles in the western Mediterranean: A new long pollen record from Padul (southern Iberian Peninsula)",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Geography"
     ],
     "url": "https://www.ugr.es/~grupo179/pdf/Camuera%202019.pdf#page=12",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/seasonal-climate.md"
     ],
     "year": 2019
   },
@@ -3234,6 +3384,19 @@
     "year": 2014
   },
   {
+    "author": "Menzel A et al.",
+    "doi": "10.1111/j.1365-2486.2006.01193.x",
+    "title": "European phenological response to climate change matches the warming pattern",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://doi.org/10.1111/j.1365-2486.2006.01193.x",
+    "usedIn": [
+      "docs/seasonal-climate.md"
+    ],
+    "year": 2006
+  },
+  {
     "title": "Format and coverage notes",
     "topics": [
       "Geography"
@@ -3262,6 +3425,19 @@
     "usedIn": [
       "docs/earth.md"
     ]
+  },
+  {
+    "author": "Pederzani S et al.",
+    "doi": "10.1017/qua.2023.32",
+    "title": "Late Pleistocene Neanderthal exploitation of stable and mosaic ecosystems in northern Iberia shown by multi-isotope evidence",
+    "topics": [
+      "Geography"
+    ],
+    "url": "https://doi.org/10.1017/qua.2023.32",
+    "usedIn": [
+      "docs/seasonal-climate.md"
+    ],
+    "year": 2023
   },
   {
     "title": "Natural Earth vector collection",

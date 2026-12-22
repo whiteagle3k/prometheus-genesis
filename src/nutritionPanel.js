@@ -193,7 +193,14 @@ export function territories(w, { btn, sub, para }) {
   )
 }
 
-export function islandArmTitle(w) {
+export function islandArmTitle(w, seasonalCopy = false) {
+  if (w.foraging) return tr({
+    seasonal: 'B · Seasonal foraging · Mild',
+    seasonalCold: 'B · Seasonal foraging · Cold',
+    coldControl: 'A · Control · Cold',
+    transition: 'Gradual cooling',
+  }[w.foraging.variant] ?? 'Seasonal foraging')
+  if (seasonalCopy && w.frontier?.mode === 'closed') return tr('A · Control · Mild')
   switch (w.frontier?.mode) {
     case 'closed': return tr('B · Closed island')
     case 'open': return tr('C · Occasional arrivals')
@@ -202,7 +209,7 @@ export function islandArmTitle(w) {
   }
 }
 
-function islandReadings(w, { sub, para, pack, btn, referenceCopy }) {
+function islandReadings(w, { sub, para, pack, btn, referenceCopy, seasonalCopy }) {
   const f = w.frontier
   if (!f && !(referenceCopy && w.persistence?.mode === 'combined')) return ''
   const wolves = w.animals.filter(a => a.kind === 7 && !a.dead)
@@ -212,7 +219,13 @@ function islandReadings(w, { sub, para, pack, btn, referenceCopy }) {
   const pair = (a, b) => count(a) + ' / ' + count(b)
   const mousePopulation = m ? mouseCount(m) : 0
   const watch = (who, text) => btn('watchWild:' + who, text, text, 'wide')
-  const header = sub(islandArmTitle(w) + ' · ' + html(String(w.origin))) +
+  const stats = w.foraging?.stats
+  const header = sub(islandArmTitle(w, seasonalCopy) + ' · ' + html(String(w.origin))) +
+    (w.foraging?.trips ?
+      row(tr('Plant units / baskets'), pair(stats.plantUnits, stats.baskets)) +
+      row(tr('Seasonal visits / empty sites'), pair(stats.seasonalVisits ?? 0, stats.seasonalMisses ?? 0)) +
+      row(tr('Lessons / lessons for children'), pair(stats.lessons ?? 0, stats.childLessons ?? 0)) +
+      row(tr('Patches spared / reused'), pair(stats.reservesMade ?? 0, stats.reservesUsed ?? 0)) : '') +
     pack([[tr('Wolves'), count(wolves.length)], [tr('Pups under one'), count(pups.length)],
       [tr('Wood mice'), m ? count(mousePopulation) : tr('Off')]]) +
     (pups.length ? watch('pup', tr('Follow a wolf pup')) : '')
