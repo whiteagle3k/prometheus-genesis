@@ -412,6 +412,32 @@
     "year": "2023"
   },
   {
+    "author": "Larbey C et al.",
+    "doi": "10.1016/j.jhevol.2019.03.015",
+    "title": "Cooked starchy food in hearths ca. 120 kya and 65 kya (MIS 5e and MIS 4) from Klasies River Cave, South Africa",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.repository.cam.ac.uk/items/2ac69c65-a1bb-40c2-b3ea-8d796f93f27b",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2019
+  },
+  {
+    "author": "Kabukcu C et al.",
+    "doi": "10.15184/aqy.2022.143",
+    "title": "Cooking in caves: Palaeolithic carbonised plant food remains from Franchthi and Shanidar",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/journals/antiquity/article/cooking-in-caves-palaeolithic-carbonised-plant-food-remains-from-franchthi-and-shanidar/0CB510C9E528CD7AD923469D78E14E42",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2023
+  },
+  {
     "author": "Anderson",
     "doi": "10.1371/journal.pone.0309543",
     "title": "Correction: The Myth of Man the Hunter: Women’s contribution to the hunt across ethnographic contexts",
@@ -585,6 +611,21 @@
     "year": "2020"
   },
   {
+    "author": "Wood",
+    "doi": "10.1038/s41562-020-01002-7",
+    "title": "Gendered movement ecology and landscape use in Hadza hunter-gatherers",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://www.nature.com/articles/s41562-020-01002-7",
+    "usedIn": [
+      "docs/access/README.md",
+      "docs/island-diet.md"
+    ],
+    "year": "2021"
+  },
+  {
     "author": "R. R. Bishop et al.",
     "doi": "10.1007/s00334-022-00882-1",
     "title": "Getting to the root of the problem: new evidence for the use of plant root foods in Mesolithic hunter-gatherer subsistence in Europe",
@@ -636,6 +677,31 @@
     "year": 1988
   },
   {
+    "author": "Hawkes K, O’Connell JF and Blurton Jones NG",
+    "title": "Hardworking Hadza grandmothers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al89hardworkingHadzaGrams.pdf#page=5",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 1989
+  },
+  {
+    "author": "Holst D",
+    "doi": "10.1016/j.jas.2010.06.028",
+    "title": "Hazelnut economy of early Holocene hunter–gatherers: a case study from Mesolithic Duvensee, northern Germany",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jas.2010.06.028",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2010
+  },
+  {
     "author": "Lewis",
     "doi": "10.1038/ncomms6789",
     "title": "High mobility explains demand sharing and enforced cooperation in egalitarian hunter-gatherers",
@@ -683,6 +749,7 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5373393/",
     "usedIn": [
       "docs/annual-mobility.md",
+      "docs/island-diet.md",
       "docs/seasons/README.md"
     ],
     "year": "2017"
@@ -768,6 +835,7 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/32217702/",
     "usedIn": [
       "docs/hunting-research.md",
+      "docs/island-diet.md",
       "docs/islands.md"
     ],
     "year": "2020"
@@ -829,6 +897,19 @@
     "year": "2022"
   },
   {
+    "author": "Toucanne S et al.",
+    "doi": "10.1016/j.gloplacha.2023.104221",
+    "title": "Marine Isotope Stage 4 (71–57 ka) on the Western European margin: Insights to the drainage and dynamics of the Western European Ice Sheet",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.gloplacha.2023.104221",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2023
+  },
+  {
     "title": "Marlowe, 2005, table 1",
     "topics": [
       "Food and energy"
@@ -872,6 +953,19 @@
       "src/spotlight.js"
     ],
     "year": "2021"
+  },
+  {
+    "author": "Lev E, Kislev ME and Bar-Yosef O",
+    "doi": "10.1016/j.jas.2004.11.006",
+    "title": "Mousterian vegetal food in Kebara Cave, Mt. Carmel",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0305440304001694",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2005
   },
   {
     "author": "Paola Villa and Wil Roebroeks",
@@ -976,6 +1070,32 @@
     "year": "2018"
   },
   {
+    "author": "Kievman HT, Burns GR and Greenwald AM",
+    "doi": "10.1177/02780771241303893",
+    "title": "Re-Evaluating the Dietary Significance of Gambel Oak Acorns (Quercus gambelii) in the Great Basin, Colorado Plateau, and Southwest: Evidence From Experimental Foraging and Direct Bomb Calorimetry",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.sagepub.com/doi/10.1177/02780771241303893",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2025
+  },
+  {
+    "author": "De Vynck JC et al.",
+    "doi": "10.7717/peerj.1679",
+    "title": "Seasonal availability of edible underground and aboveground carbohydrate resources to human foragers on the Cape south coast, South Africa",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.7717/peerj.1679",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2016
+  },
+  {
     "author": "Smolko",
     "doi": "10.1007/s10344-025-01939-y",
     "title": "Seasonal diet composition of partially migrating red deer (Cervus elaphus) in temperate forests of the Western Carpathians",
@@ -1075,6 +1195,19 @@
     "year": 2014
   },
   {
+    "author": "Clark PU et al.",
+    "doi": "10.1126/science.1172873",
+    "title": "The Last Glacial Maximum",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubs.usgs.gov/publication/70036965",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2009
+  },
+  {
     "author": "A. N. Vlasenko and Stanislav V. Drobyshevsky (С. В. Дробышевский)",
     "title": "The morphofunctional adaptations of the locomotor complex and locomotor behaviour of the classic Neanderthals",
     "topics": [
@@ -1100,6 +1233,44 @@
       "docs/hunting-research.md"
     ],
     "year": 2023
+  },
+  {
+    "author": "Corrick E, Drysdale R and Hellstrom J",
+    "title": "The rapid climate changes of the last glacial period",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pursuit.unimelb.edu.au/articles/the-rapid-climate-changes-of-the-last-glacial-period",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2020
+  },
+  {
+    "author": "Marlowe FW and Berbesque JC",
+    "doi": "10.1002/ajpa.21040",
+    "title": "Tubers as fallback foods and their impact on Hadza hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19350623/",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2009
+  },
+  {
+    "author": "Camuera J et al.",
+    "doi": "10.1016/j.quascirev.2018.12.013",
+    "title": "Vegetation and climate changes during the last two glacial-interglacial cycles in the western Mediterranean: A new long pollen record from Padul (southern Iberian Peninsula)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.ugr.es/~grupo179/pdf/Camuera%202019.pdf#page=12",
+    "usedIn": [
+      "docs/island-diet.md"
+    ],
+    "year": 2019
   },
   {
     "title": "Venkataraman and colleagues' review of recent foragers",
@@ -2075,19 +2246,6 @@
       "docs/access/README.md"
     ],
     "year": "2018"
-  },
-  {
-    "author": "Wood",
-    "doi": "10.1038/s41562-020-01002-7",
-    "title": "Gendered movement ecology and landscape use in Hadza hunter-gatherers",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://www.nature.com/articles/s41562-020-01002-7",
-    "usedIn": [
-      "docs/access/README.md"
-    ],
-    "year": "2021"
   },
   {
     "author": "Hedrick PW et al.",
