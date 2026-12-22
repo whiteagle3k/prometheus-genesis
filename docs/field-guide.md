@@ -38,14 +38,17 @@ Choose **Cinema** when you open **Watch now**, press **H** in the world, or laun
 
 The simulation keeps running. The camera slows down for a chase and moves on to another story when the action ends. In **Play as Nature**, the film waits for you at each weather decision.
 
-- Press **Space** to pause or resume. **Next scene** or **→** switches subjects even while paused.
+**Follow one day.** Choose **Follow in cinema** on a person's profile or tap **Pin** beside the name in the film. Try pinning Meiron before the handoff. The camera stays with him as Yaram leaves with the meat. It changes angle automatically. The ring marks 24 hours of simulation time from the moment you pin, then the film keeps rolling. The camera resumes choosing stories when the subject is gone or you unpin.
+
+- **P** toggles the pin. **→** changes the angle while pinned and switches scenes otherwise. Both work while paused.
+- Press **Space** to pause or resume.
 - Tap the picture or move the pointer to bring the controls back. **CC** toggles the captions.
 - Choose **Exit** in the top right or press **H** or **Esc**. You return to your original view at the current time. Your usual speed setting applies again.
 - The system setting for reduced motion disables camera sweeps and dissolves.
 
 ## Investigate a change in population
 
-Open [Annual.html](../Annual.html) in a fresh session. Pause, return to the island view and choose **Time → +3 mo**. In the seeded run, select **Heron → Camp history → Largest drop** to see two deaths within one day. Select a person or camp in an incident to follow that thread. Related events indicate a shared participant or a nearby event at the same camp. They do not establish causation.
+Open [Annual.html](../Annual.html) in a fresh session. Pause, return to the island view and choose **Time → +3 mo**. Select a camp with a population loss, then choose **Camp history → Largest drop**. The archived Heron example below shows two deaths in one day. Select a person or camp in an incident to follow that thread. Related events indicate a shared participant or a nearby event at the same camp. They do not establish causation.
 
 - The number beside each camp's population is the net change over the last calendar month. The top strip opens population, camps, wildlife, stores and food deficit. Deficit measures the energy needed to satisfy current hunger across all living people, even when the camp has food in storage.
 - Select a recent event or **Watch event** to replay the previous two simulated hours at 1×. The replay pauses at the event. Use its caption to return to the investigation, or **Latest** (End) to return to the latest simulated hour.
@@ -113,7 +116,7 @@ Who will bring home the most food by dusk? Follow one of six camps, cheer for so
 
 ## From forest to hearth
 
-Open **Fieldwork.html** to follow a pack chasing a deer on the sixth day. Open **Food & packs** and scroll below the territory map for cumulative expenditure, intake and forest production. This archived experiment uses **Foragers · Field data**. This version draws on modern field studies. The [interactive notebook](field-data/index.html) compares the model with observations, earlier runs and islands without humans. The reference series spans nine seeds to year 200 and seed 731 to year 500. The model still loses its human populations.
+Open **Fieldwork.html** to follow a pack chasing a wild boar on the seventh day. Open **Food & packs** and scroll below the territory map for cumulative expenditure, intake and forest production. This archived experiment uses **Foragers · Field data**. This version draws on modern field studies. The [interactive notebook](field-data/index.html) compares the model with observations, earlier runs and islands without humans. The reference series spans nine seeds to year 200 and seed 731 to year 500. The model still loses its human populations.
 
 ## Where did the food go?
 
@@ -123,6 +126,8 @@ The [annual record](calories/index.html) follows the entire island for 5,000 mod
 
 ## Follow the herd
 
+Wildlife now tends to avoid occupied camps. Watch where a hunt begins and how long each load takes to get home. The [camp distance trials](ecology.md#how-close-does-game-come-to-camp) compare both models and explain the assumptions.
+
 Open **Wildlife.html** for an experimental world with its own local save, or choose **World setup → Launch → Foragers · Food web**. Start in the spring migration, select **Wolf chase** to follow a pack and click the prey label to switch sides. In **Ecosystem → Wildlife**, either scene button can advance the simulation by up to a year if the action is missing. **Resources** shows what reached camp and who scavenged another hunter’s kill. The experiment retains inventions and the regular replay controls. The original modes keep their existing rules.
 
 ## Watch an idea spread
@@ -131,9 +136,9 @@ Open **Discoveries.html** next to Genesis.html. It has its own local save. In an
 
 <img src="first-word.jpg" alt="Tasha and the first sound in Reed" width="270"> <img src="first-idea.jpg" alt="Erai twists bark into cord" width="270">
 
-On island 6648 the first three stops follow Tasha in Reed, Maan learning her greeting and Miden recognising it. **Culture** shows competing forms in that camp. The fourth stop is Erai's invention in Lake on day 26. On day 33 the cord raises carrying capacity from five branches to six, but Erai gathers just one. **Find the first lesson** follows that technique to year three, when Saia teaches Nasha after discovering it independently.
+The pictures show the archived run. In a new run on island 6648, Tar tries “to” for prey in Flint. Veya learns it from Dala, then Tar recognises Erma’s signal. Four people now know it. Sonar discovers how to bank embers in Cedar. Later, Oya makes cord in Flint. It raises carrying capacity from five branches to six, but she finds only one on her first trip.
 
-The [100-year record](living-knowledge.html) follows both the opening island and seed 1146. Tasha's form disappeared from the annual greeting counts by year three. At year 100, 132 people in ten camps on her island could make cord. Elsewhere, Tanar was the last practitioner of a bound spear point. Compare years 92 and 93.
+The [100-year record](living-knowledge.html) follows the archived opening island and seed 1146. Tasha's form disappeared from the annual greeting counts by year three. At year 100, 132 people in ten camps on her island could make cord. Elsewhere, Tanar was the last practitioner of a bound spear point. Compare years 92 and 93.
 
 Each person can learn one form for each of six contexts. People coin sounds from syllables, imitate, recognise and sometimes replace them. The current model gives recognition a social effect. It has no grammar, spoken audio or evidence about prehistoric pronunciation. Interaction happens before the next hourly action, so the activity under a name may already be different. See [who still knows a technique](living-knowledge.html) and [compare work and survival over a century](work-century.html).
 
@@ -241,7 +246,7 @@ Open **Play.html** beside Genesis.html or choose **Race to dusk** in the setup s
 
 Look at what the candidates are doing and how far they are from home in a straight line. The one who lands the spear may leave the carrying to someone else. Tap a score to switch cameras. The rival picks by load, distance and current activity. Neither side gives orders. The match has its own island and leaves your saved world untouched.
 
-The higher score at 20:00 wins. The two sides can tie. Open any round on the results screen for a list of deliveries, points and bonuses. Pick a delivery to watch it again. **New match** draws from 27 islands without replacement until the list is exhausted. The opening pairing uses seed 1127. We tested the possible choices for each side in advance to find games where a final decision can swing the result. Earlier mistakes can still cost you the match. The bot uses only the situation on screen. The streak lasts until you lose, draw or leave.
+The higher score at 20:00 wins. The two sides can tie. Open any round on the results screen for a list of deliveries, points and bonuses. Pick a delivery to watch it again. **New match** draws from 27 islands without replacement until the list is exhausted. The opening pairing uses seed 12173. In the last round, see how far Mali has to carry her fish and how far the two meat carriers still have to walk. We tested the possible choices for each side in advance to find games where a final decision can swing the result. Earlier mistakes can still cost you the match. The bot uses only the situation on screen. The streak lasts until you lose, draw or leave.
 
 ## How we design a new activity
 

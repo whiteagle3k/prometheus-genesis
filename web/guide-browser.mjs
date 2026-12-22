@@ -31,8 +31,8 @@ try {
   const scenes = [
     ['traveler', 1, '[data-a="predict:0"]'],
     ['wolves', 0, '[data-a=reopen]', /Alpine ibex escaped/],
-    ['voice', 1, '#ideaCard[data-stage=signal]', /arta/],
-    ['bark', 0, '#ideaCard[data-stage=use]', /Collected 1/],
+    ['voice', 1, '#ideaCard[data-stage=signal]', /“to” · prey.*Tar tries.*2 speakers in Flint/s],
+    ['bark', 0, '#ideaCard[data-stage=use]', /Oya puts it to work.*Capacity 5 → 6 branches.*Collected 1\./s],
     ['roots', 1, '#familyTree[open]', /Shamar/],
     ['dusk', 1, '#race[open][data-phase=team]'],
   ]
@@ -47,15 +47,15 @@ try {
     if (text) await viewer.locator(selector).filter({hasText:text}).first().waitFor()
     if (key === 'wolves') {
       await viewer.locator('[data-a=pause]').filter({hasText:/Resume/}).first().waitFor()
-      assert.equal(await viewer.locator('#seek').inputValue(), '162')
+      assert.equal(await viewer.locator('#seek').inputValue(), '13')
       assert.match(await detail.innerText(), /Alpine ibex escaped/)
       await viewer.locator('#wildActions [data-a="watchWild:wolf"]').filter({hasText:/Next chase/}).click()
       await detail.filter({hasText:/Pack chasing Red deer/}).waitFor()
     }
     if (key === 'voice') {
       await detail.locator('[data-a=nextIdea]').click()
-      await viewer.locator('#ideaCard[data-stage=shared] [data-a=nextIdea]').click()
-      await viewer.locator('#ideaCard[data-stage=recognition]').filter({hasText:/4 speakers/}).waitFor()
+      await viewer.locator('#ideaCard[data-stage=shared]').filter({hasText:/Veya picks it up from Dala.*3 speakers/s}).locator('[data-a=nextIdea]').click()
+      await viewer.locator('#ideaCard[data-stage=recognition]').filter({hasText:/Tar recognizes the sound from Erma.*4 speakers/s}).waitFor()
     }
     if (key === 'roots') for (const name of ['Veya','Losa','Tar']) assert.match(await detail.innerText(),new RegExp(name))
     await page.locator('.play .link').click()

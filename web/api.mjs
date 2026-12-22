@@ -69,6 +69,7 @@ function validate(data) {
       mode,
       seed,
       innovation,
+      avoidCamps: true,
       magic: data.magic !== false,
       cooperation: true,
       exchange: data.nutrition !== false,

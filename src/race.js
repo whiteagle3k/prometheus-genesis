@@ -1,7 +1,7 @@
 import { dist } from './island.js'
 import { age, create } from './world.js'
 
-export const matchWorld = seed => create(seed,12,{specialize:true,demography:true,climate:true,audit:true,trace:true})
+export const matchWorld = seed => create(seed,12,{avoidCamps:true,specialize:true,demography:true,climate:true,audit:true,trace:true})
 
 // The match is an observer. The simulation owns every load and every decision.
 // Each leg includes the deliveries at its end, never those at its start.

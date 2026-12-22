@@ -16,6 +16,7 @@ function launch(config, rival) {
   return create(seed, 12, {
     climate: true,
     // Legacy queued worlds have no flag and keep their original physics.
+    avoidCamps: config.avoidCamps === true,
     magic: config.magic === true,
     cooperation: config.cooperation === true,
     exchange: config.exchange === true,

@@ -61,3 +61,74 @@ test('a reduced-motion shot stays still when the actor turns and avoids the ridg
     assert.equal(moved.distance,first.distance)
   }
 })
+
+test('a pinned subject gets distinct close, tracking and wide angles only at the planned cuts', () => {
+  for (const aspect of [390/844,1440/800]) {
+    const film = movieCamera(flat)
+    const views = []
+    for (let plan=0;plan<4;plan++) {
+      const shot = {...person,pinned:true,plan,key:'plan'+plan}
+      let frame = film(shot,empty,aspect,1/60,8)
+      assert.ok(frame.cut)
+      for (let i=1;i<=600;i++) {
+        const next = film({...shot,elapsed:i/60},empty,aspect,1/60,8)
+        assert.ok(!next.cut)
+        assert.ok(Math.abs(next.angle-frame.angle)<.35/60+1e-8)
+        assert.ok(Math.abs(next.distance-frame.distance)<.05)
+        frame = next
+      }
+      views.push(frame)
+    }
+    const [tracking,close,wide,profile] = views
+    assert.ok(close.distance<profile.distance && profile.distance<tracking.distance)
+    assert.ok(wide.distance>close.distance*2 && wide.pitch>tracking.pitch)
+    assert.ok(close.y>tracking.y)
+    assert.equal(new Set(views.map(view => view.angle.toFixed(1))).size,4)
+  }
+})
+
+test('pinning during a hunt gives the hunter priority even when large prey runs away', () => {
+  const prey = {type:'animal',body:1,kind:9,profile:{scale:3.4},maturity:48,born:-900}
+  const shot = {...person,kind:'hunt',partner:prey,pinned:true}
+  for (const aspect of [320/844,1440/800]) {
+    const film = movieCamera(flat)
+    for (let plan=0;plan<4;plan++) {
+      for (let i=0;i<180;i++) {
+        const x = 17+i/60, z = 23
+        const poses = new Map([[hero,[x,z]],[prey,[x+3+i/10,z+1]]])
+        const f = film({...shot,plan,key:'hunt'+plan,elapsed:i/60},poses,aspect,1/60,8)
+        const along = (x-f.x)*Math.sin(f.angle)+(z-f.z)*Math.cos(f.angle)
+        const across = (x-f.x)*Math.cos(f.angle)-(z-f.z)*Math.sin(f.angle)
+        const width = 2*Math.tan(Math.PI/10)*(f.distance-along*Math.cos(f.pitch))*aspect
+        assert.ok(Math.abs(across)<width*.22)
+        assert.ok(Math.hypot(f.x-x,f.z-z)<1)
+      }
+    }
+  }
+})
+
+test('pinning, changing activities and releasing the pin do not cause cuts', () => {
+  const film = movieCamera(flat)
+  let frame = film(person,empty,1.6,1/60,8)
+  for (const shot of [{pinned:true},{pinned:true,kind:'work'},{pinned:false}]) {
+    const next = film({...person,...shot},empty,1.6,1/60,8)
+    assert.ok(!next.cut)
+    assert.ok(Math.abs(next.angle-frame.angle)<=.35/60+1e-8)
+    assert.ok(Math.abs(next.pitch-frame.pitch)<.02)
+    assert.ok(Math.abs(next.distance-frame.distance)<.2)
+    frame = next
+  }
+})
+
+test('a reduced-motion pin frames the sleeper through the door and holds steady between cuts', () => {
+  const film = movieCamera(flat)
+  const door = {a:1.9}
+  const poses = new Map([[hero,[2,7,0,{door,sleep:1}]]])
+  for (let plan=0;plan<4;plan++) {
+    const shot = {...person,kind:'shelter',key:'sleep'+plan,pinned:true,plan,reduced:true}
+    const f = film(shot,poses,.5,.1,8)
+    assert.ok(f.cut && Math.cos(f.angle-door.a-Math.PI)>.67)
+    assert.deepEqual([f.x,f.z,f.y],[2,7,.36])
+    assert.deepEqual(film({...shot,elapsed:9},poses,.5,.1,9),{...f,cut:false})
+  }
+})

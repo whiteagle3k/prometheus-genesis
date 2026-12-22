@@ -73,7 +73,11 @@ function choose(options, current, recent, preferred) {
   for (const s of options) {
     const theme = topic(s)
     let score = s.score
-    if (s.id === preferred) score += 155
+    // A named subject from a profile takes precedence even during a fire.
+    if (s.id === preferred) {
+      if (pinnable(s)) return s
+      score += 155
+    }
     if (s.kind === 'wild' && recent.some(r => r.species === s.subject.kind)) score -= 21
     if (current) {
       if (current.ids.has(s.id)) score -= 500
@@ -94,6 +98,10 @@ function choose(options, current, recent, preferred) {
     }
   }
   return best
+}
+
+function pinnable(scene) {
+  return Number.isInteger(scene?.id) || scene?.subject.type === 'animal'
 }
 
 function evidence(w,s) {
@@ -122,11 +130,29 @@ function nextStage(w,job,options) {
 // The only mutable objects here belong to this director, never to the world.
 export function filmStories() {
   let world, hour, options, arc, shot, job, serial = 0, skip = false
+  let target = null, lost = false
   const recent = []
+  const newKey = () => 'story:' + (++serial)
   function reset() {
-    world = hour = options = arc = shot = job = null
+    world = hour = options = arc = shot = job = target = null
     recent.length = 0
+    skip = lost = false
+  }
+  function pin(on) {
+    if (!!on === !!target) return !!target
+    if (on && !pinnable(shot)) return false
+    if (on) {
+      const { born, sex, kind } = shot.subject
+      target = {id:shot.id, born, sex, kind, plan:0}
+      arc.elapsed = 0
+      if (arc.hunter !== shot.id) arc.hunter = null
+    } else target = null
+    // Keep the current composition on both transitions. A subsequent
+    // camera change, not the button press, gets a fresh key.
+    arc.duration = 11
     skip = false
+    show(world,shot)
+    return !!target
   }
   function show(w,s) {
     arc.ids.add(s.id)
@@ -143,11 +169,17 @@ export function filmStories() {
           atWork(w,p) && p.work.uid === job.carcass).map(p=>p.id)
       } else prepareJob(w,job)
     }
-    shot = {...s, key:arc.key, elapsed:arc.elapsed, hunter:arc.hunter != null ? w.people[arc.hunter] : undefined}
+    shot = {...s, key:arc.key, elapsed:arc.elapsed, pinned:!!target, plan:target?.plan ?? 0,
+      hunter:arc.hunter != null ? w.people[arc.hunter] : undefined}
     return shot
   }
   function update(w,dt=0,preferred=null) {
-    if (world && (w !== world || w.time < hour || w.time > hour+1)) reset()
+    lost = false
+    // Both replay engines replace the world object on reaching the live
+    // frontier. Only a contiguous tick of the same world can retain a pin.
+    const rejoin = target && w.time === hour+1 && w.origin === world.origin &&
+      w.initialSize === world.initialSize
+    if (world && ((w !== world && !rejoin) || w.time < hour || w.time > hour+1)) reset()
     const changed = w.time !== hour || w !== world
     if (changed) {
       options = scenes(w)
@@ -155,32 +187,49 @@ export function filmStories() {
       hour = w.time
     }
     if (!options.length) {
+      const wasPinned = !!target
       reset()
+      lost = wasPinned
       return null
     }
-    if (arc && !skip) {
+    const same = changed && shot && options.find(s => s.id === shot.id)
+    if (target && changed) {
+      const actor = same?.subject
+      if (!actor || actor.born !== target.born || actor.sex !== target.sex || actor.kind !== target.kind) {
+        target = null
+        lost = skip = true
+      }
+    }
+    if (arc && (!skip || target)) {
       arc.elapsed += Math.max(0,dt)
+      if (target && (skip || arc.elapsed >= 10)) {
+        skip = false
+        arc.key = newKey()
+        arc.elapsed = 0
+        target.plan++
+        if (!changed) return show(w,shot)
+      }
       if (!changed && arc.elapsed < arc.duration) {
         shot.elapsed = arc.elapsed
         return shot
       }
       if (changed && job) {
         const stage = nextStage(w,job,options)
-        if (stage && arc.elapsed < 36) {
+        // A handoff is a cue to follow the carrier only in automatic mode.
+        if (stage && (!target || stage.shot.id === target.id) && arc.elapsed < 36) {
           job = stage.job
           arc.duration = Math.min(36,Math.max(arc.duration,arc.elapsed+5))
           return show(w,stage.shot)
         }
       }
       if (job) arc.hunter = null
-      const same = options.find(s => s.id === shot.id)
       // After a miss give the camera a beat to settle on the hunter. Keep
       // the person on screen, but do not claim a catch or stay on old prey.
       const stillChasing = shot.kind === 'wolf' && same?.partner === shot.partner
       const hold = shot.kind !== 'done' && (arc.elapsed < 5 ||
         (arc.elapsed < arc.duration && !job &&
           (stillChasing || !['wolf','teach'].includes(shot.kind))))
-      if (same && hold) {
+      if (same && (target || hold)) {
         if (same.kind === 'fire' && w.natureDynamics.fire.cells.includes(shot.subject))
           same.subject = shot.subject
         job = evidence(w,same)
@@ -193,9 +242,14 @@ export function filmStories() {
       recent.unshift(arc)
       if (recent.length > 3) recent.pop()
     }
-    arc = {key:'story:'+(++serial), elapsed:0, duration:11, ids:new Set(), themes:new Set(), targets:new Set()}
+    arc = {key:newKey(), elapsed:0, duration:11, ids:new Set(), themes:new Set(), targets:new Set()}
     job = evidence(w,candidate)
     return show(w,candidate)
   }
-  return {update, reset, next() { skip = true }}
+  return {
+    update, reset, pin, next() { skip = true },
+    get canPin() { return pinnable(shot) },
+    get pinned() { return !!target },
+    get lost() { return lost },
+  }
 }

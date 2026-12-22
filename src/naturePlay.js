@@ -2,7 +2,7 @@ import { documentary, filmIcon } from './cinema.js'
 import { NatureRun, forecastKind, firstHour, horizon, stops, nextDecision, readBookmark } from './natureRun.js'
 import { storage } from './natureStorage.js'
 import { t } from './natureText.js'
-import { story, family, journal, clock, date, button } from './naturePanels.js'
+import { story, family, journal, clock, date, button, rainPerson } from './naturePanels.js'
 import { translate as tr, languagePicker, setLanguage } from './i18n.js'
 import { icon, logo, face } from './icons.js'
 import { carving } from './illustrations.js'
@@ -44,7 +44,7 @@ const movie = documentary({
     if (!run.canChoose || run.exhausted) return
     camera.before(current())
     if (run.step(delay)) {
-      if (run.entry.kind === 'wind') movie.next()
+      if (!movie.pinned && run.entry.kind === 'wind') movie.next()
       ask = confirm = false
       tab = 'story'
       playing = true
@@ -135,8 +135,8 @@ function frameScene() {
     return
   }
   if (e.index === 0 && n < 47) {
-    if (n >= 42) return goToPerson(69)
-    if (n >= 10 && n < 23) return goToPerson(68)
+    const person = rainPerson(w,n)
+    if (person && (n >= 42 || (n >= 10 && n < 23))) return goToPerson(person.id)
     camera?.focus(w.tribes[5])
     return
   }
@@ -344,7 +344,7 @@ function frame(now) {
   }
   if (!camera || (!force && !movie.directing && !camera.inFlight && now-lastDraw < (playing?15:42))) return
   if (movie.directing) {
-    movie.frame(current(),dt,!playing,filmQuestion())
+    movie.frame(current(),dt,!playing,filmQuestion(),fraction)
     if (!reduced.matches && playing) motion += dt
     camera.draw(current(),Math.min(fraction,1),dt,motion,null,0,0,true,undefined,false)
     lastDraw = now
@@ -364,10 +364,9 @@ function frame(now) {
 }
 
 async function start() {
-  const loaded = store.load()
-  run = new NatureRun()
-  const bookmark = readBookmark(await loaded)
-  savedInput = bookmark ? JSON.stringify({v:1,...bookmark}) : run.bookmark()
+  const bookmark = readBookmark(await store.load())
+  run = new NatureRun(bookmark)
+  savedInput = bookmark ? JSON.stringify(bookmark) : run.bookmark()
   if (canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'})) {
     camera = view(canvas,id => {
       if (typeof id==='number' && current().people[id]) {

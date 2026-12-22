@@ -5,7 +5,7 @@ import { create, tick, DAY } from './world.js'
 import { hydrate } from './resources.js'
 
 // Bump for simulation changes. Terrain changes also require separate app storage.
-const version = 11
+const version = 12
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 
@@ -31,6 +31,7 @@ export class Timeline {
         size: world.initialSize,
         rules: {
           founders: world.founders,
+          ...(world.avoidCamps ? {avoidCamps:true} : {}),
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
           ...(world.links ? {connections:world.links.mode} : {}),
           ...(world.region ? {adaptation:world.region.mode} : {}),
@@ -88,7 +89,7 @@ export class Timeline {
       if (world.innovation) world.innovation.seed = branchSeed ^ 0x7d3bcd
     }
     const compatible = branchSeed === undefined &&
-      (replay?.version === version || replay?.version === 10 || replay?.version === 9 || replay?.version === 8 || (replay?.version === 7 && !world.magic))
+      (replay?.version === version || replay?.version === 11 || replay?.version === 10 || replay?.version === 9 || replay?.version === 8 || (replay?.version === 7 && !world.magic))
     if (replay?.gameId && branchSeed !== undefined)
       throw new Error('Challenge saves cannot reroll the future.')
     const history = new Timeline(world, compatible ? replay : undefined)

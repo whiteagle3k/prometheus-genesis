@@ -1,3 +1,4 @@
+import { packStep } from './disturbance.js'
 import { clamp, dist, rand, spot, clearPath, move, land } from './island.js'
 import { DAY, yearHours, month, firstOfMonth, season } from './species.js'
 
@@ -170,7 +171,7 @@ export function returnScout(w, a, stride) {
   if (!nearest || (gap < 3 && clearPath(a, nearest))) {
     if (nearest) w.dynamics.events.rejoined++
     endTrip(w, a)
-  } else move(a, nearest, stride * 1.25)
+  } else packStep(w,a, nearest, stride * 1.25)
   return true
 }
 

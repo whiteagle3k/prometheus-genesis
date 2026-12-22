@@ -1705,6 +1705,19 @@
     "year": 2020
   },
   {
+    "author": "Coppes J et al.",
+    "doi": "10.1371/journal.pone.0175134",
+    "title": "Human recreation affects spatio-temporal habitat use patterns in red deer (Cervus elaphus)",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28467429/",
+    "usedIn": [
+      "docs/ecology.md"
+    ],
+    "year": 2017
+  },
+  {
     "author": "Pontzer",
     "doi": "10.1371/journal.pone.0040503",
     "title": "Hunter-Gatherer Energetics and Human Obesity",
@@ -1807,6 +1820,19 @@
     "usedIn": [
       "docs/ecology.md"
     ]
+  },
+  {
+    "author": "Abrahams MI, Peres CA and Costa HCM",
+    "doi": "10.1371/journal.pone.0186653",
+    "title": "Measuring local depletion of terrestrial game vertebrates by central-place hunters in rural Amazonia",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29040340/",
+    "usedIn": [
+      "docs/ecology.md"
+    ],
+    "year": 2017
   },
   {
     "author": "Leonard JA",

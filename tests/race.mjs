@@ -85,9 +85,14 @@ try {
   await tap('pick0')
   await tap('watch1')
   assert.equal(await page.locator('[data-race=watch1]').getAttribute('aria-pressed'), 'true')
+  const finalScore = ['30', '28']
   for (let leg = 0; leg < 3; leg++) {
     await visible()
-    if (leg === 2) {await tap('pick2');await tap('boost')}
+    if (leg === 2) {
+      assert.match(await page.locator('[data-race=pick2]').innerText(), /Mali.*2 × fish/s)
+      await tap('pick2')
+      await tap('boost')
+    }
     await tap('run')
     if (leg === 0) {
       await tap('pause')
@@ -100,9 +105,9 @@ try {
     assert.deepEqual(
       await scores(),
       [
-        ['8', '20'],
-        ['18', '26'],
-        ['37', '34'],
+        ['12', '6'],
+        ['20', '24'],
+        finalScore,
       ][leg],
     )
   }
@@ -111,22 +116,23 @@ try {
   await advance(25)
   assert.equal(await page.locator('#race').getAttribute('data-phase'), 'replay')
   await advance(18)
-  assert.deepEqual(await scores(), ['37', '34'])
+  assert.deepEqual(await scores(), finalScore)
   await tap('leg2')
   const rows = page.locator('.receipts [data-race^=event]')
-  assert.equal(await rows.count(), 4)
+  assert.equal(await rows.count(), 3)
   const card = page.locator('.receipts .side0').first()
-  assert.match(await card.innerText(), /Mali ×3 · Bonus \+10/)
-  assert.match(await card.innerText(), /5 ×3 → \+15/)
-  await rows.first().tap()
+  assert.match(await card.innerText(), /Mali ×3 · Bonus \+4/)
+  const comeback = rows.filter({ hasText: 'Mali' })
+  assert.match(await comeback.innerText(), /19:00.*2 ×3 → \+6/s)
+  await comeback.tap()
   await advance(16)
   assert.equal(await page.locator('#race').getAttribute('data-phase'), 'replay')
   await advance(28)
-  assert.deepEqual(await scores(), ['37', '34'])
+  assert.deepEqual(await scores(), finalScore)
   await tap('leg1')
   await page.locator('.receipts [data-race^=event]').last().tap()
   await advance(45)
-  assert.deepEqual(await scores(), ['37', '34'])
+  assert.deepEqual(await scores(), finalScore)
   await tap('again')
   await tap('camp1')
   await tap('leave')

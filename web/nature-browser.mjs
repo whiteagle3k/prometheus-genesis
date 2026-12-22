@@ -63,13 +63,13 @@ try {
   assert.deepEqual(await save(value),{type:key+':saved',available:true})
   assert.equal(await read(),value)
   for (const invalid of [null, 1, entry, 'oops', ' '.repeat(32000)+value,
-    ...[{v:2},{hour:238},{hour:115201},{hour:115200},{hour:239},{choices:[]},{choices:[0,1]},{hour:239.1},{person:-1},{person:100001},
+    ...[{v:3},{v:'2'},{hour:238},{hour:115201},{hour:115200},{hour:239},{choices:[]},{choices:[0,1]},{hour:239.1},{person:-1},{person:100001},
       {choices:[false]},{choices:[2]},{choices:Array(401).fill(0)},{name:'test'}]
       .map(change => JSON.stringify({...entry,...change}))]) {
     assert.deepEqual(await save(invalid),{type:key+':saved',available:false})
     assert.equal(await read(),value)
   }
-  const newer = JSON.stringify({...entry, hour:241})
+  const newer = JSON.stringify({...entry, v:2, hour:241})
   await page.evaluate(([key,value])=>localStorage.setItem(key,value),[key,newer])
   assert.deepEqual(await save(value),{type:key+':saved',available:false})
   assert.equal(await read(),newer)

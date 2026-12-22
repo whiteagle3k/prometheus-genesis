@@ -8,7 +8,7 @@ import * as T from 'three'
 import { appearance, physique } from './appearance.js'
 import { portraits } from './portrait.js'
 import { figures } from './figure.js'
-import { choreograph, between, ease, storeSite, shelterCount } from './staging.js'
+import { choreograph, between, ease, storeSite, shelterCount, settleAtBed } from './staging.js'
 import { supplyRack, bundle } from './props.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
@@ -506,6 +506,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           if (Math.abs(g.x - c.x) > 20 || Math.abs(g.z - c.z) > 20) continue
           if (plan.some((h) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2 < 2.1 ** 2)) covered.add(g)
         }
+        for (const b of w.wood) {
+          if (!b.available || Math.abs(b.x - c.x) > 20 || Math.abs(b.z - c.z) > 20) continue
+          if (plan.some((h) => (b.x + 0.83 - h.x) ** 2 + (b.z - h.z) ** 2 < 2.1 ** 2)) covered.add(b)
+        }
       }
       populate(field,w,layout,covered)
     }
@@ -643,6 +647,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         frame.walk = frame.atSite ? 0 : 1
         frame.facing = Math.atan2(b.site.x-b.x,b.site.z-b.z)
       }
+      settleAtBed(b, previous.get(p), frame, elapsed)
       settleStride(b, previous.get(p), frame, elapsed, b.strideScale)
       if (b.site && Math.cos(frame.facing - Math.atan2(b.site.x-b.x,b.site.z-b.z)) < .93)
         frame.atSite = false
@@ -1815,6 +1820,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     if (distance < 120) {
       for (const b of w.wood) {
+        if (covered.has(b)) continue
         if (
           camps.some((c) => Math.abs(b.x + 0.83 - c.x) < 2.13 && Math.abs(b.z - c.z - 3.45) < 1.16)
         )

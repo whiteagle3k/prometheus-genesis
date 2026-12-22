@@ -7,6 +7,37 @@ const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x))
 const blend = (from, to, gain) => from + (to - from) * gain
 const follow = (rate, dt) => 1 - Math.exp(-rate * dt)
 
+// Three-quarter tracking, a closer view of the hands and face, a high
+// reverse revealing the route, then a low profile. Each plan begins on
+// a dissolve. A turn by the actor never flips the camera across the path.
+const plans = [
+  { side: 1, spread:1.04, pitch:.28, distance:7.45, pull:.18, arc:.34 },
+  { side:-1, spread: .62, pitch:.14, distance:4.08, pull:.15, arc:-.28 },
+  { side:-1, spread:2.47, pitch:.64, distance:12.4, pull:-.19, arc:.34 },
+  { side: 1, spread:1.62, pitch:.21, distance:5.86, pull:.16, arc:-.30 },
+]
+
+function pinnedPlan(shot, hero, chase) {
+  const plan = plans[(shot.plan ?? 0) % plans.length]
+  const close = plan === plans[1]
+  const sleep = shot.kind === 'shelter'
+  const fish = shot.kind === 'fish'
+  const work = shot.kind === 'work' || shot.kind === 'cut' || shot.kind === 'done'
+  // Look back through the door at a sleeper. For a chase stay on
+  // the hunter's side of the prey, particularly for very large animals.
+  const spread = sleep ? plan.spread * .32 :
+    chase ? 1.82 + (plan.spread - 1) * .32 : fish ? 1.2 + plan.spread * .27 : plan.spread
+  const size = Math.max(.68, hero.size)
+  const pitch = plan.pitch + (sleep ? .24 : work ? .20 : fish ? .12 : 0)
+  const distance = plan.distance + (chase ? 1.94 : fish ? 1.29 : work ? .68 : 0)
+  return {
+    ...plan, spread, pitch, distance:distance * size,
+    arc:plan.arc * (chase || fish || sleep ? .38 : 1),
+    lift: (close && !sleep && !work && !fish && !chase ? .18 : work ? -.11 : 0) * size,
+    lead: shot.reduced || sleep ? 0 : (chase ? .82 : fish ? .56 : work ? .29 : close ? .11 : .32) * size,
+  }
+}
+
 // At the start of a scene pick a clear side of the action. Hold that side
 // through the catch even when the hunter and quarry exchange positions.
 function bearing(height, x, y, z, axis, side, spread, pitch, range, last) {
@@ -40,7 +71,7 @@ function locate(actor, positions, height, time) {
 // A shot is tied to a story, never to the world RNG. The camera dolly runs
 // in seconds. Position and scale continue to respond to the staged action.
 export function movieCamera(height) {
-  let frame, key, stage, start, side, bearing0
+  let frame, key, stage, start, side, bearing0, pinned = false
   return function compose(shot, positions, aspect, dt, time) {
     const { subject, partner, kind, elapsed, reduced } = shot
     const hero = locate(subject,positions,height,time)
@@ -50,17 +81,19 @@ export function movieCamera(height) {
     const separation = hypot(dx,dz)
     const pair = other ? 1 - smooth((separation-12)/6) : 0
     const chase = kind === 'hunt' || kind === 'wolf'
+    const plan = shot.pinned && pinnedPlan(shot,hero,chase)
     const fire = kind === 'fire'
     const establishing = fire || kind === 'camp' || kind === 'island'
     const cut = !frame || key !== shot.key
-    const pitch = establishing ? .56 : kind === 'work' || kind === 'cut' ? .48 :
+    const pitch = plan ? plan.pitch : establishing ? .56 : kind === 'work' || kind === 'cut' ? .48 :
       kind === 'shelter' || kind === 'done' ? .42 : chase ? .305 : .264
     const base = establishing ? (fire ? 21 : 18) : kind === 'fish' ? 7.7 :
       chase ? 8.3 : kind === 'cut' ? 7.6 : 6.7
     const portrait = Math.max(1, .84 / aspect)
     const size = Math.max(hero.size, (other?.size || 0) * pair)
-    const range = base * Math.max(.94, size * .91) * Math.sqrt(portrait)
-    if (cut || stage !== kind) {
+    const range = (plan ? plan.distance : base * Math.max(.94, size * .91)) * Math.sqrt(portrait)
+    if (cut || stage !== kind || pinned !== !!plan) {
+      pinned = !!plan
       if (cut) {
         key = shot.key
         let n = 0
@@ -68,30 +101,38 @@ export function movieCamera(height) {
         side = n & 1 ? 1 : -1
       }
       stage = kind
-      start = cut ? 0 : elapsed
+      start = cut || plan ? 0 : elapsed
       const axis = pair && separation > .45 ? atan2(dx,dz) : hero.facing
-      const spread = chase || pair ? 1.49 : kind === 'fish' ? 1.19 : kind === 'shelter' ? .46 : .91
+      if (plan) side = plan.side
+      const spread = plan ? plan.spread : chase || pair ? 1.49 : kind === 'fish' ? 1.19 : kind === 'shelter' ? .46 : .91
       bearing0 = bearing(height,hero.x,hero.y,hero.z,axis,side,spread,pitch,range,cut ? null : frame.angle)
     }
     const age = Math.max(0,elapsed-start)
     const approach = reduced ? 1 : smooth(age / (establishing ? 11 : 7.5))
-    const arc = reduced ? 0 : smooth(age / 11) * (chase ? .23 : .54)
+    const arc = reduced ? 0 : smooth(age / 11) * (plan ? plan.arc : chase ? .23 : .54)
     const yaw = bearing0 + side * arc
     const step = clamp(dt,0,.2)
     const turn = reduced ? 0 : clamp((yaw-(frame?.angle ?? yaw))*follow(2.4,step),-.35*step,.35*step)
     const angle = cut ? yaw : frame.angle + turn
-    const lead = kind === 'fish' ? .62 : establishing || pair || kind === 'shelter' ? 0 : .32
-    const x = hero.x + .5 * pair * dx + lead * sin(hero.facing)
-    const z = hero.z + .5 * pair * dz + lead * cos(hero.facing)
-    const y = fire ? hero.y + 1.16 : pair ? blend(hero.y,other.y,.5*pair) : hero.y
-    const elevation = pitch + (1-approach) * (establishing ? .14 : .12)
+    // Let the quarry lead the eye, but keep the lens on the actor. A
+    // distant partner must not pull a pinned subject out to the edge.
+    // At 36 degrees the half-width is .325 * range * aspect. Allow
+    // roughly a third of that for lead room, including on narrow screens.
+    const lead = plan ? Math.min(plan.lead,range*aspect*.104) :
+      kind === 'fish' ? .62 : establishing || pair || kind === 'shelter' ? 0 : .32
+    const weight = plan ? Math.min(.5,lead / Math.max(separation,.01))*pair : .5*pair
+    const ahead = plan ? lead * (1-pair) : lead
+    const x = hero.x + weight * dx + ahead * sin(hero.facing)
+    const z = hero.z + weight * dz + ahead * cos(hero.facing)
+    const y = plan ? hero.y + plan.lift : fire ? hero.y + 1.16 : pair ? blend(hero.y,other.y,.5*pair) : hero.y
+    const elevation = pitch + (1-approach) * (plan ? .06 : establishing ? .14 : .12)
     // Fit the projected width and depth of both subjects into a 36° lens.
     // Turning to run toward the camera should not cause an abrupt zoom.
     const width = Math.abs(dx*cos(angle)-dz*sin(angle))
     const depth = Math.abs(dx*sin(angle)+dz*cos(angle))
     const vertical = Math.abs((other?.y ?? hero.y)-hero.y) + depth*sin(elevation)
-    const fit = pair * (.5*depth + Math.max((width+2.55*size)/aspect,vertical+2.4*size)*1.95)
-    const pull = (cut || start === 0) ? (establishing ? .51 : .43) : .15
+    const fit = plan ? 0 : pair * (.5*depth + Math.max((width+2.55*size)/aspect,vertical+2.4*size)*1.95)
+    const pull = plan ? plan.pull : (cut || start === 0) ? (establishing ? .51 : .43) : .15
     const distance = Math.max(fit,range*(1+pull*(1-approach)))
     if (cut) frame = { x, y, z, angle, pitch:elevation, distance }
     else {
@@ -105,6 +146,6 @@ export function movieCamera(height) {
         distance: blend(frame.distance,distance,follow(frame.distance < distance ? 5 : 2.3,step)),
       }
     }
-    return { ...frame, cut, span:pair*width }
+    return { ...frame, cut, span:plan ? Math.min(range*.38,pair*width) : pair*width }
   }
 }

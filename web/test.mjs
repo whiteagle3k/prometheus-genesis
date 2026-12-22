@@ -199,6 +199,46 @@ for (const prior of ['b2340f9c71d9a0e6', 'b350ca331c070c6b'])
     }
   })
 
+test('Only active games created before camp avoidance migrate with their old wildlife rules', async () => {
+  const previous = 'b8911cf80f65d8d4'
+  const options = { ...config, mode: 'solo' }
+  const legacy = JSON.stringify(options)
+  const { blob } = advance(options)
+  const db = database()
+  let worker
+  try {
+    db.exec("INSERT INTO users VALUES (1,'test','test',x'00')")
+    const insert = db.prepare(`INSERT INTO games
+      (id,owner,title,config,state,elapsed,target,checkpoint,release,updated,created)
+      VALUES (?,1,'Test',?,?,?,?,?,?,0,0)`)
+    const game = (id) => db.prepare('SELECT * FROM games WHERE id=?').get(id)
+    insert.run('queued', legacy, 'running', 0, 1, null, previous)
+    insert.run('paused', legacy, 'paused', 1, 2, blob, previous)
+    insert.run('finished', legacy, 'finished', 1, 1, blob, previous)
+    insert.run('unknown', legacy, 'running', 0, 1, null, 'b8911cf80f65d8d5')
+    insert.run('unexpected', JSON.stringify({ ...options, avoidCamps: true }), 'paused', 0, 1, null, previous)
+    worker = scheduler(db)
+    assert.notEqual(release, previous)
+    assert.equal(game('queued').release, release)
+    assert.equal(game('paused').release, release)
+    assert.equal(game('paused').state, 'paused')
+    assert.equal(game('paused').config, legacy)
+    assert.ok(blob.equals(game('paused').checkpoint))
+    assert.equal(game('finished').release, previous)
+    assert.equal(game('finished').state, 'finished')
+    assert.equal(game('unknown').state, 'archived')
+    assert.equal(game('unexpected').state, 'archived')
+    for (let i = 0; i < 180 && game('queued').state === 'running'; i++) await wait(100)
+    assert.equal(game('queued').state, 'finished')
+    assert.ok(blob.equals(game('queued').checkpoint))
+    const restored = snapshot(game('queued').checkpoint)
+    assert.ok(!restored.avoidCamps && !restored.replay.rules.avoidCamps)
+  } finally {
+    await worker?.close()
+    db.close()
+  }
+})
+
 test('Isolated accounts, real background play, pause, restart, replay, logout and erasure', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'evosim-test-'))
   const start = () => application({ dir, production: true })
@@ -400,6 +440,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
       if (game.state !== 'running') break
     }
     assert.equal(game.state, 'finished')
+    assert.equal(game.config.avoidCamps, true)
     assert.equal(game.config.magic, true)
     assert.equal(game.config.exchange, true)
     assert.equal(game.config.alliances, true)
@@ -419,7 +460,12 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     }
     assert.equal(game.series.length, 5)
     assert.equal(game.series.at(-1).length, 2)
-    assert.equal((await http(path + '/snapshot', null, one.cookie)).data.time, 8 + 365*24)
+    for (const lane of ['snapshot', 'rival']) {
+      const { data } = await http(path + '/' + lane, null, one.cookie)
+      assert.equal(data.time, 8 + 365*24)
+      assert.equal(data.avoidCamps, true)
+      assert.equal(data.replay.rules.avoidCamps, true)
+    }
     assert.match((await http('/view/' + id + '/snapshot', null, one.cookie)).data, /const checkpoint=/)
     assert.equal((await http('/view/' + id + '/snapshot?launch=annual', null, one.cookie)).status,404)
     assert.equal((await http('/view/' + id + '/snapshot?launch=fieldwork', null, one.cookie)).status, 404)

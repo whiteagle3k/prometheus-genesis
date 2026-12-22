@@ -35,8 +35,9 @@ export function moment(w) {
   }
 }
 
-export function opening(seed) {
-  const w = create(seed, 12, watch)
+// The original First Rain experiment replays the pre-disturbance rules.
+export function opening(seed, avoidCamps = false) {
+  const w = create(seed, 12, { ...watch, avoidCamps })
   const end = DAY * (seasonDays(w) - 1)
   while (w.time < end - 1) {
     if (w.time % DAY === DAY - 1 && front(w)) return w

@@ -3,7 +3,7 @@ import { translate as tr } from './i18n.js'
 import { icon, face } from './icons.js'
 import { html } from './names.js'
 import { techniques } from './innovation.js'
-import { season, seasons, YEAR, age } from './world.js'
+import { actions, season, seasons, YEAR, age } from './world.js'
 import { forecastKind, stops, firstHour } from './natureRun.js'
 import { moment } from './natureWeather.js'
 
@@ -53,15 +53,27 @@ function decision(w) {
     button('delay',t(kind==='wind'?'laterWind':'later'))+'</div>'+note(t('rule'))
 }
 
-function firstStory(s, event, n) {
-  const before = event.before
-  const fish = s.fish - before.fish
-  if (n < 10) return [s.rain?'nowWet':'nowDry',t('filled',before.spring,s.spring),'follow']
-  if (n < 18) return [s.meiron[1]==='fish'?'trout':'atRiver',t('carried'),'dusk']
-  if (n < 23) return [event.delay?'trout':'tending',t(event.delay?'atFish':'atFire',fish),'check']
-  if (n < 42) return ['tonight', t('stores',fish),'follow']
-  if (n < 47) return [event.delay?'jug':'hare',t(event.delay?'jugText':'meat'),'finish']
-  return ['result',t('twoDays',event.night.fish-before.fish,s.fish-event.night.fish,before.food,s.food),'choose']
+export function rainPerson(w, n) {
+  const person = w.people[n < 23 ? 68 : 69]
+  return !person.died ? person : w.people.find(p => !p.died && p.tribe === 5)
+}
+
+function firstStory(w, event, n) {
+  const s = moment(w), {before,night} = event
+  const p = rainPerson(w,n)
+  const follow = p ? t('follow',personName(p)) : t('next')
+  if (n === 0) return [t(s.rain?'nowWet':'nowDry'),
+    s.spring===before.spring ? t('steady',s.spring) : t('filled',before.spring,s.spring),follow]
+  if (n === 23) return [t('tonight'),t('stores',before.food,s.food),follow]
+  if (n === 47) return [t('result'),t('twoDays',night.fish-before.fish,s.fish-night.fish,before.food,s.food)]
+
+  // A load is still in transit. Only the camp ledger counts deliveries.
+  const ledger = w.tribes[5].ledger, start = n < 24 ? before : night
+  const delivered = [s.fish-start.fish,ledger.meat-start.meat,ledger.fruit-start.plants]
+  const text = delivered.some(Boolean) ? t('delivered',...delivered) : t('empty')
+  const action = p?.load ? tr('Carrying')+' '+html(tr(p.cargo || (p.load<0?'water':'food')))+' × '+Math.abs(p.load) :
+    p && tr(actions[p.action === 'home' ? 'return' : p.action])
+  return [p ? personName(p)+' · '+action : t('rain'),text,t(n===10?'dusk':n===18?'check':'finish')]
 }
 
 function ledger(w,b) {
@@ -97,18 +109,18 @@ export function story(run,ask,subject) {
   const d = w.natureDynamics
   const points = stops(index)
   const nextAt = points.find(offset => offset>n)
-  let heading = kind, text, label = 'next'
+  let heading = t(kind), text, label = t('next')
   if (index === 0 && points.includes(n)) {
-    ;[heading,text,label] = firstStory(moment(w),event,n)
+    ;[heading,text,label] = firstStory(w,event,n)
   } else if (n>=47) {
-    heading = n === 47 ? 'result' : 'since'
+    heading = t(n === 47 ? 'result' : 'since')
     const s = moment(w)
     text = t('effects',before.islandFood,s.islandFood,w.counts.births-before.births,w.counts.deaths-before.deaths)
   } else if (kind === 'wind') {
-    heading = d.fire?.cells.length ? 'fire' : 'embers'
+    heading = t(d.fire?.cells.length ? 'fire' : 'embers')
     text = t(!d.fire?'noFire':d.fire.cells.length?'smoke':'scar')
   } else {
-    heading = n<24 && delay ? 'soon' : n>=24 && !delay ? 'over' : 'active'
+    heading = t(n<24 && delay ? 'soon' : n>=24 && !delay ? 'over' : 'active')
     text = t(kind+'Hint')
   }
   const last = nextAt === undefined
@@ -119,11 +131,11 @@ export function story(run,ask,subject) {
     return '<button data-n="go:'+at+'" aria-label="'+date(at)+' · '+clock(at)+'" '+
       (at>run.latest.time?'disabled ':'')+(active?'aria-current="step"':'')+'>'+text+'</button>'
   }).join('')
-  return memory(w,subject)+tag(kind,t(kind)+' · '+t(delay?'shift':'normal'))+title(t(heading))+info(text)+
+  return memory(w,subject)+tag(kind,t(kind)+' · '+t(delay?'shift':'normal'))+title(heading)+info(text)+
     figures(w,kind)+(kind==='rain' && n>=47 ? ledger(w,before) : '')+
     '<div class="nSteps">'+jumps+'</div>'+
     (run.reviewing ? next('latest',t('latest')) :
-      next(last?'decision':'next', last?t('choose'):t(label,n<10?'Meiron':'Bani')))
+      next(last?'decision':'next', last?t('choose'):label))
 }
 export const personName = p => html(p.name)
 const personCard = (w,p,cmd) => button(cmd,

@@ -5,7 +5,7 @@ import { create } from '../src/world.js'
 import { Timeline } from '../src/timeline.js'
 import { labSetup, labSeed, evidence } from '../src/fieldLab.js'
 
-const world = () => create(labSeed, 12, { audit: true, setup: labSetup() })
+const world = () => create(labSeed, 12, { avoidCamps: true, cooperation: true, exchange: true, trace: true, audit: true, setup: labSetup() })
 test('Camp origin and the three family shares are distinct', () => {
   const w = world()
   const [n, d, s] = [0, 12, 24].map((id) => w.people[id])
@@ -18,17 +18,17 @@ test('Camp origin and the three family shares are distinct', () => {
 })
 test('Field lab finds a real migration and birth in an unmodified replay', () => {
   const t = Timeline.fresh(world())
-  while (t.current.time < 2304) t.advance()
+  while (t.current.time < 2136) t.advance()
   const w = t.current
-  assert.deepEqual(evidence(w, 0), { id: 8, at: 1117 })
-  assert.deepEqual(evidence(w, 1), { id: 40, at: 2304 })
-  assert.deepEqual(shares(w.people[40]), [0, 0.5, 0.5])
-  assert.deepEqual(w.people[40].parents, [19, 8])
+  assert.deepEqual(evidence(w, 0), { id: 2, at: 683 })
+  assert.deepEqual(evidence(w, 1), { id: 39, at: 2136 })
+  assert.deepEqual(shares(w.people[39]), [0, 0.5, 0.5])
+  assert.deepEqual(w.people[39].parents, [19, 2])
   const restored = Timeline.restore(t.snapshot())
-  restored.seek(1117)
+  restored.seek(683)
   while (restored.pending) restored.rebuild()
   assert.deepEqual(evidence(restored.current, 0), evidence(w, 0))
   assert.equal(evidence(restored.current, 1), null)
-  assert.equal(restored.current.people[8].tribe, 1)
-  assert.equal(dominant(restored.current.people[8]), 1)
+  assert.equal(restored.current.people[2].tribe, 1)
+  assert.equal(dominant(restored.current.people[2]), 1)
 })

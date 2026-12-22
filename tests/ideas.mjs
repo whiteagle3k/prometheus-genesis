@@ -17,29 +17,29 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(new URL('../Discoveries.html', import.meta.url).href)
   const card = page.locator('#ideaCard')
-  for (const [type, time] of [
-    ['signal', 15],
-    ['shared', 40],
-    ['recognition', 60],
-    ['invent', 607],
-    ['use', 784],
-    ['teach', 2779],
+  for (const [type, time, expected, next] of [
+    ['signal', 13, /“to” · prey.*Tar tries.*2 speakers in Flint/s],
+    ['shared', 19, /Veya picks it up from Dala.*3 speakers/s],
+    ['recognition', 33, /Tar recognizes the sound from Erma.*1 → 3.*4 speakers/s],
+    ['invent', 1191, /Banked embers.*Sonar makes it/s],
+    ['use', 1259, /Banked embers.*Sonar puts it to work/s],
+    ['invent', 1590, /Twisted bark cord.*Oya makes it/s],
+    ['use', 1654, /Oya puts it to work.*Collected 1\./s, 'ideaLesson'],
+    ['teach', 2224, /Shamar learns it from Oya/],
   ]) {
     await page.locator('#ideaCard[data-stage=' + type + ']').waitFor()
     const actual = Number(await page.locator('#seek').inputValue())
     console.log(type, actual, await card.innerText())
     assert.equal(actual, time)
     if (type === 'signal' || type === 'shared') await page.locator('#ideaTag:visible').waitFor()
-    if (type === 'use') assert.match(await card.innerText(), /Collected 1\./)
-    if (type === 'teach')
-      assert.match(await card.innerText(), /Saia discovered it independently and teaches Nasha/)
-    if (type !== 'teach') await act(type === 'use' ? 'ideaLesson' : 'nextIdea')
+    assert.match(await card.innerText(), expected)
+    if (type !== 'teach') await act(next || 'nextIdea')
   }
   await page.reload()
   await page.locator('#ideaCard[data-stage=teach]').waitFor()
   await card.locator('button[data-a^="pastIdea"]').click()
   await page.locator('#ideaCard[data-stage=use]').waitFor()
-  assert.equal(Number(await page.locator('#seek').inputValue()), 1838)
+  assert.equal(Number(await page.locator('#seek').inputValue()), 1654)
   await act('endIdeas')
   await act('latest')
   await act('ideas')

@@ -175,7 +175,7 @@ export function eat(c, p, onTrail = false, limit = dayFood) {
   add(c.diet.eaten, meal)
   p.hunger = Math.max(0, p.hunger - totalKcal(meal) / hungerKcal)
 }
-export function expenditure(w, p, distance, winter) {
+export function expenditure(w, p, distance, winter, haul = p) {
   const age = (w.time - p.born) / yearHours(w)
   if(w.households && age<18){
     // FAO/WHO/UNU total daily expenditure already includes activity.
@@ -199,9 +199,9 @@ export function expenditure(w, p, distance, winter) {
       : distance *
         (budget ? 30*(w.region?.km ?? 0.22) : w.access?.people ? 30*w.region.km : 14 + (w.region ? 36 * w.region.km * (1-1/w.region.strip) : 0)) *
         ((p.body?.mass ?? 60) / 60) *
-        (w.fieldwork?.logistics && p.cargo === 'meat'
-          ? 1 + (1.6 * p.load) / (p.body?.mass ?? 60)
-          : p.load
+        (w.fieldwork?.logistics && haul?.cargo === 'meat'
+          ? 1 + (1.6 * haul.load) / (p.body?.mass ?? 60)
+          : haul?.load
             ? 1.32
             : 1) *
         (w.weather ? 1.1 : 1)
@@ -211,11 +211,11 @@ export function expenditure(w, p, distance, winter) {
 }
 // Learn delivered energy per hour from all work hours, including failed pursuits
 // and the loaded return journey. Smooth rare catches toward a shared prior.
-export function spend(w, c, p, distance, winter) {
-  const cost = expenditure(w, p, distance, winter)
+export function spend(w, c, p, distance, winter, haul = p) {
+  const cost = expenditure(w, p, distance, winter, haul)
   c.diet.expense += cost
   p.lastKcal = cost
-  const i = p.action === 'home' ? source[p.cargo] : activity[p.action]
+  const i = p.action === 'home' ? source[haul?.cargo] : activity[p.action]
   if (w.calibration) watchDemand(w.calibration, p, (w.time - p.born) / yearHours(w), cost, i)
   w.onCost?.(p, cost, i)
   if (i !== undefined) c.diet.hours[i]++

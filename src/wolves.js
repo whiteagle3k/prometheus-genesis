@@ -1,7 +1,8 @@
+import { packStep } from './disturbance.js'
 import { huntingKey, partyGroups, observeSearch } from './dynamics.js'
 import { ageBin, alarm, terrain, terrainRisk, vulnerability } from './herds.js'
 import { revisit, strikeChance, wolfStride } from './access.js'
-import { clamp, clearPath, dist, move, rand, spot } from './island.js'
+import { clamp, clearPath, dist, rand, spot } from './island.js'
 import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
 
 import { fieldMeatKcal, wolfMean } from './calibration.js'
@@ -210,7 +211,7 @@ export function travel(w, a, herd) {
   }
   if (!a.travelling) return false
   if (dist(a, b) > a.pairRange) {
-    move(a, b, a.pace * 1.35)
+    packStep(w,a, b, a.pace * 1.35)
     return true
   }
   if (w.fieldwork?.kinship) {
@@ -299,7 +300,7 @@ export function pairWolves(w, a, herd) {
   )
     return false
   if (dist(dam, sire) > dam.pairRange) {
-    move(a, a.sex ? sire : dam, a.pace * 1.1)
+    packStep(w,a, a.sex ? sire : dam, a.pace * 1.1)
     return true
   }
   if (!dam.conceive(w, sire)) return false
@@ -348,7 +349,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   const key=huntingKey(a)
   if (!leader || leader.dead || leader.pack !== a.pack) return
   if (a !== leader) {
-    if (dist(a, leader) > 2.6) move(a, leader, w.access?.packs ? wolfStride(w,a)*1.25 : a.pace * 1.55)
+    if (dist(a, leader) > 2.6) packStep(w,a, leader, w.access?.packs ? wolfStride(w,a)*1.25 : a.pace * 1.55)
     return
   }
   const nearby = group.filter((b) => !b.dead && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b))
@@ -364,7 +365,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     const kill=near(a,w.carcasses,4,c=>c.available&&c.expires>w.time&&clearPath(a,c))
     if(kill){
       if(spatial) w.access.meals++
-      if(move(a,kill,stride))feedPack(w,nearby.filter(b=>dist(b,kill)<5&&clearPath(b,kill)),kill)
+      if(packStep(w,a,kill,stride))feedPack(w,nearby.filter(b=>dist(b,kill)<5&&clearPath(b,kill)),kill)
       return
     }
   }
@@ -377,7 +378,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     )
     if (remains) {
       if(spatial) w.access.meals++
-      if (move(a, remains, stride))
+      if (packStep(w,a, remains, stride))
         feedPack(
           w,
           nearby.filter((b) => dist(b, remains) < 8 && clearPath(b, remains)),
@@ -407,10 +408,10 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   if (prey) w.packs.targets[key] = prey.uid
   if(spatial)w.access[prey?'pursuits':'search']++
   if(prey && w.herds && alarm(w,prey,a,herd)) {
-    move(a,prey,stride)
+    packStep(w,a,prey,stride)
     return
   }
-  if (!move(a, prey || a.dest, spatial ? stride : prey ? 2.45 : a.pace * 0.56) || !prey) return
+  if (!packStep(w,a, prey || a.dest, spatial ? stride : prey ? 2.45 : a.pace * 0.56) || !prey) return
   const present = group.filter(
     (b) => !b.dead && b.pack === a.pack && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b),
   )

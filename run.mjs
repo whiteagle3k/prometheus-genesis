@@ -30,6 +30,7 @@ if (
 const w = resume
   ? hydrate(JSON.parse(readFileSync(resume, 'utf8')))
   : create(Number(seed), 12, {
+      avoidCamps: true,
       adaptation: (connected || preset === 'regional') && 'regional',
       connections: connected && preset,
       extended: mode !== 'six',

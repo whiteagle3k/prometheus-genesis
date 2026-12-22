@@ -7,6 +7,14 @@ const say = (en, ru, zh, ko) => ({ en, ru, zh, ko })[language]
 const speciesName = a => beasts[a?.kind] ? tr(beasts[a.kind]) : ''
 const initial = s => s[0].toUpperCase() + s.slice(1)
 
+// A handoff caption may contain two names. The pin always refers to the
+// subject actually in front of the camera, including a particular animal.
+export function subjectName(shot) {
+  const subject = shot?.subject
+  if (subject?.type === 'animal') return speciesName(subject) + ' #' + subject.uid
+  return subject?.name || ''
+}
+
 function delivery({ subject, camp, cargo, load, kind }) {
   // A load can include water (negative), aid or fractional portions. Reaching
   // camp does not imply the whole load fit in the stores.
@@ -32,6 +40,7 @@ function delivery({ subject, camp, cargo, load, kind }) {
 
 function wildlife(w, { subject: a, partner, kind }) {
   if (a.flee > w.time) {
+    if (a.campFlight === a.flee) return tr('Moving away from camp')
     if (a.kind === 7 || a.kind === 8)
       return say('Even a predator backs away.', 'Даже хищник порой отступает.', '猎手也会退避。', '때로는 포식자도 물러서요.')
     return say('A dash for safety.', 'Рывок к укрытию.', '正飞奔避险。', '안전한 곳으로 내달려요.')
@@ -96,6 +105,7 @@ function activity(w, { subject: p, kind, partner, camp, tech }) {
   if (sleeping(p)) return atBed(p)
     ? say('Asleep under the shelter roof.', 'Спит под крышей шалаша.', '在棚屋里睡着了。', '움막 안에서 잠들었어요.')
     : say('Resting on the trail.', 'Привал в пути.', '在路上歇脚。', '길에서 잠시 쉬어요.')
+  if (p.action === 'sleep') return tr('Returning to camp')
   if (p.action === 'wood')
     return say('Gathering branches for the hearth.', 'Собирает ветки для очага.', '正为火塘捡树枝。', '불을 피울 나뭇가지를 모아요.')
   if (p.action === 'fire')

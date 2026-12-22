@@ -2,7 +2,7 @@
 // continuous footprints in scene units, once per frame for every observer.
 import { detour } from './navigation.js'
 import { passable } from './island.js'
-import { shelterCount, storeSite } from './staging.js'
+import { onMat, shelterCount, storeSite } from './staging.js'
 import { physique } from './appearance.js'
 import { yearHours } from './species.js'
 
@@ -287,6 +287,19 @@ export class CollisionField {
         a.x = last.x
         a.z = last.z
         a.side = last.side
+        // A detour can outlast the walk to the door. Route to the front
+        // of the shelter first, keeping the walls solid until we get there.
+        const hut = a.goal?.hut
+        if (hut && a.door === hut) a.bed = a.goal
+        if (hut && last.door !== hut) {
+          const dx = sin(hut.a), dz = cos(hut.a)
+          const r = (hutRadius + max(a.rx, a.rz) + 0.05) / max(abs(dx), abs(dz))
+          const x = hut.x - r * dx, z = hut.z - r * dz
+          if (!a.door || hypot(x - a.x, z - a.z) > 0.9) {
+            a.goal = { x, z }
+            a.door = null
+          }
+        }
         // Once off the straight segment, finish toward its endpoint.
         // Pulling back to the blocked interpolated point causes oscillation.
         if (a.goal && a.goal.x === last.goalX && a.goal.z === last.goalZ) {
@@ -332,7 +345,12 @@ export class CollisionField {
         a.budget =
           delta > 1e-10 ? min(delta + correction, elapsed * (a.sprinting ? 40 : 22)) : 0
       }
-      if (a.stance && a.budget != null) {
+      if (a.bed) {
+        if (!a.door) a.bypass = true
+        // The target stops at the mat before the actor necessarily does.
+        // Finish the trip at walking speed, then anchor the resting pose.
+        if (!a.budget && !onMat(a)) a.budget = 6 * elapsed
+      } else if (a.stance && a.budget != null) {
         a.budget = min(elapsed * 4, hypot(a.x-a.tx,a.z-a.tz) + (a.bypass ? 1 : 0))
       } else if (a.goal && a.bypass && a.budget && !a.route?.length) {
         // After rounding the corner, spread the remaining distance over
@@ -439,7 +457,7 @@ export function populate(field, w, layout, covered) {
       field.add(g, 0.14 * k, 0.14 * k, 0.86 * k)
     }
   for (const b of w.wood)
-    if (b.available) {
+    if (b.available && !covered.has(b)) {
       const n = Math.ceil(b.available / 2)
       field.add({ x: b.x + 0.83, z: b.z + 0.105 * (n - 1) }, 0.58, 0.11 + 0.105 * n, 0.15 * n)
     }

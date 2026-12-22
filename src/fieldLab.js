@@ -4,7 +4,7 @@ import { defaultSetup } from './scenarios.js'
 import { html } from './names.js'
 import { YEAR } from './species.js'
 
-export const labSeed = 4
+export const labSeed = 6
 export const labSetup = () => ({
   ...defaultSetup(),
   bands: [
@@ -219,7 +219,7 @@ export function lesson(w, lab, { btn, para, line, date, hour, sub }) {
     result +
     para(
       tr(
-        'Teaching run · Seed 4 was selected for these events. Your predictions do not change the simulation. Your own world is paused.',
+        'Teaching run · Seed {0} was selected for these events. Your predictions do not change the simulation. Your own world is paused.', labSeed,
       ),
     ) +
     quit

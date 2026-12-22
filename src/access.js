@@ -1,4 +1,5 @@
-import { clamp, dist, clearPath, move, spot, returnSteps } from './island.js'
+import { packStep } from './disturbance.js'
+import { clamp, dist, clearPath, spot, returnSteps } from './island.js'
 import { yearHours } from './species.js'
 
 // Daily distances include inactive hours. This is a moving speed, not a daily mean.
@@ -39,12 +40,12 @@ export function revisit(w, leader, hungry, near) {
       if (!fresh) delete range.kill
       return false
     }
-    move(leader, site, wolfStride(w, leader))
+    packStep(w,leader, site, wolfStride(w, leader))
     w.access.search++
     return true
   }
   if ((w.time + leader.pack) % 5 < 2) {
-    move(leader, spot(w.packs, site, 12, 6), wolfStride(w, leader))
+    packStep(w,leader, spot(w.packs, site, 12, 6), wolfStride(w, leader))
     w.access.detours++
   } else w.access.resting++
   return true

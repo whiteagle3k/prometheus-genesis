@@ -2,7 +2,7 @@ import { translate as tr } from './i18n.js'
 import { icon } from './icons.js'
 import { yearHours } from './species.js'
 import { filmStories } from './filmStories.js'
-import { caption } from './filmCopy.js'
+import { caption, subjectName } from './filmCopy.js'
 
 const glyph = (path, size=20) => '<svg aria-hidden="true" width="'+size+'" height="'+size+
   '" viewBox="0 0 24 24" fill="currentColor"><path d="'+path+'"/></svg>'
@@ -26,12 +26,26 @@ export function documentary({hud, exit, toggle, choose}) {
   reel.hidden = true
   reel.innerHTML = `
     <div id="filmMast">${filmIcon}<strong></strong><time></time></div>
-    <button id="reveal" data-film="exit" hidden>${icon('close',18)}<span></span></button>
+    <div id="filmActions">
+      <div id="filmSubject" hidden>
+        <button data-film="pin" aria-keyshortcuts="P" aria-pressed="false">
+          ${icon('pin',18)}<span></span><bdi></bdi>
+        </button>
+        <span id="filmElapsed" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" opacity=".28"/>
+            <circle cx="12" cy="12" r="9" pathLength="24" transform="rotate(-90 12 12)"/>
+          </svg><span></span>
+        </span>
+      </div>
+      <button id="reveal" data-film="exit" hidden>${icon('close',18)}<span></span></button>
+    </div>
+    <div id="filmNotice" role="status" hidden></div>
     <div id="filmLower">
       <div id="filmWords"><h2></h2><p></p></div>
       <div id="filmKeys">
         <button data-film="play"></button>
-        <button data-film="next"><span></span>${icon('step',17)}</button>
+        <button data-film="next"></button>
         <button data-film="cc">${cc}</button>
       </div>
       <div id="filmDecision" hidden><button data-film="keep"></button><button data-film="delay"></button></div>
@@ -41,6 +55,9 @@ export function documentary({hud, exit, toggle, choose}) {
   const heading = get('h2'), detail = get('p'), time = get('time')
   const keys = get('#filmKeys'), decision = get('#filmDecision')
   const transport = get('[data-film=play]'), next = get('[data-film=next]'), subtitles = get('[data-film=cc]')
+  const subject = get('#filmSubject'), pin = get('[data-film=pin]'), elapsed = get('#filmElapsed')
+  const notice = get('#filmNotice'), progress = get('#filmElapsed circle:last-child')
+  let name, instant, pinnedAt, watched, messageTime, pendingAngle
   let camera, shot, prevFocus, lastText, lastStatus, lastTime, prompt
   let cut = 0, quiet = 0, captions = true, simple = false, entering = false
   function wake() {
@@ -52,10 +69,54 @@ export function documentary({hud, exit, toggle, choose}) {
     label(subtitles,tr(captions?'Hide captions':'Show captions'))
     words.hidden = !captions && !prompt
   }
+  function announce(text) {
+    notice.textContent = text
+    notice.hidden = false
+    messageTime = 4
+  }
+  function subjectControls(now) {
+    const pinned = stories.pinned
+    const actor = stories.canPin ? subjectName(shot) : ''
+    const wasPinned = pinnedAt != null
+    if (name !== actor || wasPinned !== pinned) {
+      const first = name == null
+      name = actor
+      if (!name && document.activeElement === pin) reveal.focus({preventScroll:true})
+      subject.hidden = !name
+      pin.querySelector('bdi').textContent = name
+      pin.querySelector('span').textContent = tr(pinned?'Unpin':'Pin')
+      pin.setAttribute('aria-pressed',String(pinned))
+      label(pin,tr(pinned?'Stop following {0} in cinema':'Pin {0} in cinema',name)+' · P')
+      if (first || wasPinned !== pinned) {
+        const action = tr(pinned?'New angle':'Next scene')
+        next.innerHTML = '<span>'+action+'</span>'+icon(pinned?'orbit':'step',18)
+        label(next,action+' · →')
+        elapsed.hidden = !pinned
+        elapsed.title = tr('Time with {0}',name)
+        pinnedAt = pinned ? now : null
+        watched = -1
+      }
+    }
+    if (!pinned) return
+    const hours = Math.max(0,Math.floor(now-pinnedAt))
+    if (watched === hours) return
+    watched = hours
+    elapsed.querySelector('span').textContent = tr('{0} h',hours)
+    progress.setAttribute('stroke-dasharray',Math.min(hours,24)+' 24')
+    if (hours === 24) announce(tr('A full day with {0}',name))
+  }
   function operate(key) {
     wake()
     if (key === 'exit') return exit()
     if (key === 'cc') { captions = !captions; credit() }
+    if (key === 'pin' && stories.canPin) {
+      pendingAngle = false
+      stories.pin(!stories.pinned)
+      notice.hidden = true
+      lastText = null
+      subjectControls(instant)
+      return
+    }
     if (prompt) {
       if ((key === 'keep' || key === 'delay') && !prompt.end) {
         prompt = null
@@ -65,7 +126,7 @@ export function documentary({hud, exit, toggle, choose}) {
       return
     }
     if (key === 'play') toggle()
-    if (key === 'next' && !cut) stories.next()
+    if (key === 'next') pendingAngle = true
   }
   reel.addEventListener('pointermove', wake)
   reel.addEventListener('pointerdown', wake)
@@ -74,7 +135,7 @@ export function documentary({hud, exit, toggle, choose}) {
     const button = e.target.closest('button[data-film]')
     if (button) operate(button.dataset.film)
   })
-  function begin(w, view, preferred, clean = false) {
+  function begin(w, view, preferred, clean = false, pinOnEntry = false) {
     simple = clean
     camera = view
     prevFocus = document.activeElement
@@ -82,6 +143,10 @@ export function documentary({hud, exit, toggle, choose}) {
     cut = 0
     entering = !simple
     stories.reset()
+    name = pinnedAt = null
+    instant = w.time
+    pendingAngle = false
+    subject.hidden = notice.hidden = true
     reel.hidden = reveal.hidden = false
     reel.classList.toggle('clean', simple)
     reveal.querySelector('span').textContent = tr(simple?'Show controls · H':'Exit')
@@ -92,16 +157,16 @@ export function documentary({hud, exit, toggle, choose}) {
     if (!simple) {
       reel.setAttribute('aria-label',tr('Cinema'))
       mast.querySelector('strong').textContent = tr('Cinema')
-      next.querySelector('span').textContent = tr('Next scene')
-      label(next,tr('Next scene')+' · →')
       credit()
       shot = stories.update(w,0,preferred)
+      if (pinOnEntry && shot?.id === preferred) stories.pin(true)
     }
     reveal.focus({preventScroll:true})
   }
   function close() {
     if (reel.hidden) return
     if (!simple) camera.film(null)
+    stories.reset()
     camera = shot = prompt = null
     reel.hidden = reveal.hidden = true
     hud.inert = false
@@ -129,13 +194,16 @@ export function documentary({hud, exit, toggle, choose}) {
     // A quiet quarter-hour cadence while playing, exact minutes on
     // pause. Hold that minute on resume until the next quarter-hour.
     const current = w.time + Math.min(fraction,.9999)
-    const n = paused ? current : Math.max(lastTime ?? w.time, Math.floor(current*4)/4)
+    instant = current
+    subjectControls(instant)
+    // Nature's own clock only shows whole hours. Time the pin from the actual frame.
+    const n = choose ? w.time : paused ? current : Math.max(lastTime ?? w.time, Math.floor(current*4)/4)
     if (n !== lastTime) {
       lastTime = n
       const day = Math.floor(w.time%yearHours(w)/24)+1
       time.textContent = tr('Day {0}',day)+'  ·  '+pad(w.time%24)+':'+pad(Math.floor((n%1)*60))
     }
-    const identity = question ? status+question.title : shot?.key+'|'+shot?.kind+'|'+shot?.subject?.action+'|'+w.time
+    const identity = question ? status+question.title : shot?.key+'|'+shot?.pinned+'|'+shot?.kind+'|'+shot?.subject?.action+'|'+w.time
     if (lastText === identity) return
     lastText = identity
     const text = question || caption(w,shot)
@@ -151,7 +219,14 @@ export function documentary({hud, exit, toggle, choose}) {
     if (reel.hidden || simple) return
     // A handoff or a change of action belongs to the same sequence.
     // Dissolve only when the director moves to a different story.
+    if (question) pendingAngle = false
+    if (pendingAngle && !cut) {
+      stories.next()
+      pendingAngle = false
+    }
+    if (!notice.hidden && (messageTime -= dt) <= 0) notice.hidden = true
     const candidate = stories.update(w,paused?0:dt)
+    if (stories.lost) announce(tr('No longer in view · {0}. Automatic camera resumed.',name))
     const changed = entering || (shot && candidate && candidate.key !== shot.key)
     entering = false
     cut = motion.matches ? 0 : changed ? .7 : Math.max(0,cut-dt)
@@ -171,14 +246,15 @@ export function documentary({hud, exit, toggle, choose}) {
       return true
     }
     if (simple) return false
-    if (key==='Space' || key==='ArrowRight') {
+    if (key==='Space' || key==='ArrowRight' || key==='KeyP') {
       e.preventDefault()
-      if (!e.repeat) operate(key==='Space'?'play':'next')
+      if (!e.repeat) operate(key==='Space'?'play':key==='KeyP'?'pin':'next')
     } else if (key==='Tab') wake()
     return true
   }
   return {
-    begin, close, frame, keyboard, next:stories.next,
+    begin, close, frame, keyboard, announce, next:stories.next,
+    get pinned() { return stories.pinned },
     get active() { return !reel.hidden },
     get directing() { return !reel.hidden && !simple },
     get rate() {

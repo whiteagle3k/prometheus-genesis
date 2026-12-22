@@ -63,7 +63,7 @@ export function heroActions(t, p, stamp) {
   const buttons = editable
     ? '<div class="heroActions">' +
       action('nameHero', tr('Name this person')) +
-      action('star', (p.star ? '★ ' : '☆ ') + tr(p.star ? 'Unpin' : 'Remember them')) +
+      action('star', (p.star ? '★ ' : '☆ ') + tr(p.star ? 'Remove from favourites' : 'Remember them')) +
       '</div>'
     : ''
   const entries = [

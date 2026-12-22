@@ -103,14 +103,14 @@ The ibex|Горный козёл|北山羊|산양
 The wolves|Волки|狼群|늑대 무리
 The ibex escapes. Even a failed hunt costs energy. Choose “Next chase” to follow another hunt.|Козёл ускользнул. Даже неудачная охота требует энергии. Нажмите «Следующая погоня», чтобы увидеть другую охоту.|北山羊逃脱了。即使捕猎失败也会消耗能量。选择“下一次追猎”观看另一场捕猎。|아이벡스가 탈출했어요. 사냥에 실패해도 에너지는 소모됩니다. “다음 추격”을 눌러 다른 사냥을 지켜보세요.
 Watch the gap between the wolf and the ibex until the scene pauses.|Следите за расстоянием между волком и козлом до паузы.|观察狼和北山羊之间的距离，直到画面暂停。|화면이 멈출 때까지 늑대와 아이벡스 사이의 거리를 지켜보세요.
-Did you say “arta”?|Ты сказал «арта»?|你说的是“arta”吗？|방금 “arta”라고 했어?
-Tasha tries a new greeting. How many people know it when Miden recognizes it?|Таша пробует новое приветствие. Сколько человек его уже знают, когда Миден узнаёт этот звук?|Tasha 尝试了新的问候语。等到 Miden 听懂时，已有几个人会说？|Tasha가 새로운 인사말을 써 봅니다. Miden이 알아들을 때는 몇 명이 이 말을 쓸까요?
+Did you say “to”?|Ты сказал «to»?|你说的是“to”吗？|방금 “to”라고 했어?
+Tar uses “to” for prey. When he recognizes Erma’s call, how many people in camp know the signal?|У Тара звук «to» означает добычу. Сколько человек на стоянке уже знают этот сигнал, когда Тар узнаёт его в голосе Эрмы?|Tar 用“to”指代猎物。等他听懂 Erma 的呼声时，营地里有几个人会用这个信号？|Tar는 사냥감을 가리킬 때 “to”라는 소리를 내요. Tar가 Erma의 외침을 알아들을 때쯤 야영지에서 이 신호를 아는 사람은 몇 명일까요?
 Two|Двое|两人|두 명
 Four|Четверо|四人|네 명
-Two speakers at first, then three, then four. Watch the bond between Miden and Tasha change too.|Сначала двое, потом трое, потом четверо. Посмотрите, как меняется связь между Миденом и Ташей.|起初有两人，后来有三人，最后有四人。再看看 Miden 和 Tasha 的关系有何变化。|두 명에서 세 명, 다시 네 명이 됩니다. Miden과 Tasha의 유대가 어떻게 변하는지도 보세요.
-Advance twice and count the speakers each time.|Дважды перейдите к следующему событию и пересчитайте говорящих.|前进两次，每次都数一数会说的人。|다음 장면으로 두 번 넘어가며 말하는 사람 수를 세어 보세요.
+Tar and Dala use it first. Veya learns it from Dala. Erma makes four.|Сначала сигнал знают Тар и Дала. Вея учится у Далы. Вместе с Эрмой их уже четверо.|最先使用这个信号的是 Tar 和 Dala。Veya 跟 Dala 学会了，再加上 Erma，正好四人。|처음에는 Tar와 Dala가 이 신호를 써요. Veya가 Dala에게 배우고 Erma까지 합류하면 모두 네 명이에요.
+Choose “Next event” twice. Count the speakers at each stop.|Дважды нажмите «Дальше». На каждой остановке считайте, сколько человек знают сигнал.|点两次“下一件事”，每次停下时数一数有几个人会用这个信号。|“다음 사건”을 두 번 눌러 보세요. 장면이 멈출 때마다 이 신호를 쓰는 사람 수를 세어 보세요.
 The sixth branch|Шестая ветка|第六根树枝|여섯 번째 나뭇가지
-Erai can now tie six branches together. How many come back on the first trip with cord?|Теперь Эраи может связать шесть веток. Сколько удастся принести за первый поход с верёвкой?|Erai 现在能捆六根树枝。第一次用绳子带回了几根？|Erai는 이제 나뭇가지 여섯 개를 묶을 수 있어요. 처음 밧줄을 썼을 때 몇 개를 가져올까요?
+Oya can tie six branches together with bark cord. How many does she collect the first time she uses it?|Шнуром из коры Оя может связать шесть веток. Сколько она соберёт, когда впервые воспользуется шнуром?|Oya 可以用树皮绳捆起六根树枝。第一次用这条绳子时，她收集了几根？|Oya는 나무껍질 끈으로 나뭇가지 여섯 개를 묶을 수 있어요. 처음 이 끈을 쓸 때 나뭇가지를 몇 개나 모을까요?
 One branch|Одну|一根|한 개
 Six branches|Шесть|六根|여섯 개
 Just one. The cord increases carrying capacity from five to six. It cannot make more wood.|Всего одну. С верёвкой можно унести шесть веток вместо пяти, но самих веток больше не стало.|只有一根。绳子让携带上限从五根变成六根，却不能凭空变出树枝。|하나뿐이에요. 밧줄 덕분에 다섯 개 대신 여섯 개를 들 수 있지만 나뭇가지가 늘어나지는 않아요.

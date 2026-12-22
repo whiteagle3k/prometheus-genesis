@@ -1,3 +1,4 @@
+import { packStep, occupiedCamps, disturbed, leaveCamp, quietSpot, settleWildlife } from './disturbance.js'
 import { seedAffinities } from './affinity.js'
 import { packDay, survey, startDispersal, relocate, recruitment, returnScout } from './dynamics.js'
 import { regroup, followBand } from './herds.js'
@@ -395,6 +396,7 @@ export function hydrate(w) {
       for (const r of [...w.fish, ...w.springs])
         r.amount = clamp(r.amount * abundance(w), 0, r.capacity)
     separate(w, 10)
+    if (!legacy) settleWildlife(w)
     w.wildlife = species.map((s, k) => ({
       initial: w.animals.filter((a) => a.kind === k).length,
       born: 0,
@@ -574,6 +576,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
   if (w.foodWeb) alertPrey(w, herd, people)
   if (w.packs) w.packs.targets = {}
   const parties = w.packs ? huntingParties(w, herd) : null
+  const camps = occupiedCamps(w)
   const births = []
   for (const a of w.animals) {
     if (a.dead) continue
@@ -675,9 +678,12 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         a.rangeName = mother.rangeName
         a.home = { ...mother.home }
       }
-      if (dist(a, mother) > Math.max(1.4, 1.9 * a.profile.scale)) move(a, mother, a.kind===WOLF && w.access?.packs ? wolfStride(w,mother) : mother.pace * 1.35)
+      if (dist(a, mother) > Math.max(1.4, 1.9 * a.profile.scale)) packStep(w,a, mother, a.kind===WOLF && w.access?.packs ? wolfStride(w,mother) : mother.pace * 1.35)
       continue
     }
+    // Let active predator encounters resolve below. Nursing young follow
+    // the mother instead of scattering independently at the camp edge.
+    if (camps && !a.pursuit && leaveCamp(w,camps,a)) continue
     if (a.kind === 8 && season(w) === 3) continue
     // Weaning precedes independence. Young wolves stay with the hunting group.
     if (a.kind === 7 && !a.adult(w.time) && !w.packs) {
@@ -730,12 +736,12 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if (a.range && migrate(w, a, patches, herd)) continue
     // Stagger visits to nearby water. Calves follow their mothers above.
     if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
-      const bank = near(a, w.springs, 12, (s) => s.available && clearPath(a, s))
+      const bank = near(a, w.springs, 12, (s) => s.available && !disturbed(camps,s,a.kind,2) && clearPath(a, s))
       if (bank) a.waterhole = bank.uid
     }
     if (a.waterhole) {
       const bank = w.springs.find((s) => s.uid === a.waterhole)
-      if (bank?.available && !(a.flee > w.time)) {
+      if (bank?.available && !disturbed(camps,bank,a.kind) && !(a.flee > w.time)) {
         if (!move(a, bank, a.pace)) continue
         bank.take(1)
       }
@@ -761,7 +767,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         const game = near(a, w.animals, 48, (b) => b.kind < 6 && b.kind !== 3 && !b.dead)
         if (game) a.home = { x: game.x, z: game.z }
       }
-      a.dest = spot(w, a.home, range)
+      a.dest = quietSpot(w,camps,a,spot(w, a.home, range),a.home,range)
     }
     const prey =
       (a.kind === 7 || (a.kind === 6 && a.condition < 0.65)) &&

@@ -16,6 +16,27 @@ Competition, hunger, perceived threat and remembered harm can lead to aggression
 
 The **Contacts** counter includes repeated encounters. The last 80 notable encounters have their own history. **Attacks** records the initiator even if the other person wins. **Withdrawals** counts voluntary disengagement before a fight. Injuries under **Risks** include both human and environmental causes.
 
+## How close does game come to camp?
+
+New worlds use the occupied hearth as a cue when animals choose a home, a destination or a drinking place. An animal surprised by a new camp can still be inside. It looks for a clear way out and moves at its own speed. Nursing young follow their mother. Travelling wolves check the line of travel as well as the destination because an hour's travel can take a pack across a whole camp. An active attack still uses the predator encounter rules. An abandoned site stops deterring animals.
+
+[Abrahams, Peres and Costa](https://pubmed.ncbi.nlm.nih.gov/29040340/) found that proximity to Amazonian settlements affected some game species more than others. Hunters reported encountering larger animals farther away. [Coppes and colleagues](https://pubmed.ncbi.nlm.nih.gov/28467429/) tracked red deer that avoided busy trails by day and used nearby habitat at night. Both studies describe modern settings. They support a direction of response and cannot establish a Palaeolithic camp radius.
+
+For reproducible trials the base distance is seven map cells, plus one cell per 12 residents up to 1.5 cells. Daylight from 06:00 to 20:00 adds 1.5 and a burning hearth adds one. Hare and fox subtract one, deer and other large herbivores add 1.5, and boar, wolf and bear use the base response. A newly selected drinking place needs another two cells of clearance. These values are modelling assumptions. A cell has no single real-world scale across presets. There is no minimum legal hunting distance. People must reach the animal, cut the carcass and carry the load back. The cost of the final walk uses the load at departure even when the carrier unloads on arrival.
+
+Run `node experiments/camp-distances.mjs` to compare ten days on the same five seeds (6648, 731, 1131, 778, 741) in both presets. The first column counts hourly samples of all living wild animals within seven cells of any occupied hearth. A single animal can contribute several samples. The second counts successful human hunts in that area. Delivery time covers completed trips from picking up meat to unloading, including scavenged meat, and excludes the outward journey and cutting time.
+
+| Preset and rules | Animal-hours near camp | Nearby kills / all kills | Mean hours per delivery | Completed trips |
+| --- | ---: | ---: | ---: | ---: |
+| Watch, previous | 2,396 / 286,305 | 14 / 84 | 4.20 | 162 |
+| Watch, current | 1 / 287,708 | 0 / 63 | 5.83 | 80 |
+| Regional, previous | 31,446 / 940,290 | 13 / 16 | 2.95 | 201 |
+| Regional, current | 6 / 941,012 | 0 / 11 | 6.54 | 71 |
+
+Running `node experiments/camp-distances.mjs 30` from the same starts extends the comparison through the first month. In Watch, nearby kills fell from 36 of 189 to 0 of 128 and mean delivery time rose from 3.99 to 6.03 hours. In Regional, nearby kills fell from 40 of 60 to 0 of 52 and delivery time rose from 3.35 to 6.39 hours. Animals still entered the seven-cell area briefly, with four hourly sightings in Watch and nine in Regional. Completed meat trips fell from 409 to 144 and from 781 to 391 respectively.
+
+These short paired runs measure gameplay effects. They do not establish long-term population viability. The regional comparison includes corrected travel accounting. New interactive runs, hosted games and the command-line runner use `avoidCamps: true`. Existing checkpoints, recorded decisions and older research scripts retain the original rules so earlier hours can be reproduced. Set the option explicitly when calling `create` for a new study.
+
 ## Resource accounting
 
 **Wildlife** shows living individuals, young, pregnancies, parents and losses. **Resources** shows current stocks. **Risks** tracks the cost of obtaining supplies.

@@ -7,6 +7,7 @@ import { create, tick } from '../src/world.js'
 
 test('Film captions follow the actual hunt, handoff and arrival without anticipating delivery', () => {
   const w = create(6648, 12, {
+    avoidCamps:true,
     climate: true, audit: true, trace: true, demography: true, magic: true,
     cooperation: true, exchange: true, crystalCulture: true, specialize: true, innovation: true,
   })

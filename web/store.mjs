@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|dynamics|earth|encounters|exchange|field|foodWeb|founders|harvest|herds|households|innovation|island|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
+    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|disturbance|dynamics|earth|encounters|exchange|field|foodWeb|founders|harvest|herds|households|innovation|island|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -53,7 +53,16 @@ export function database(dir) {
 // too, since they will create their world for the first time on resume.
 const beforePacks = 'b2340f9c71d9a0e6'
 const beforeSpecialization = 'b350ca331c070c6b'
+const beforeCampAvoidance = 'b8911cf80f65d8d4'
 function upgradeCompatibleWorlds(db) {
+  // This release never wrote avoidCamps. Both queued games and checkpoints
+  // keep their original wildlife rules when the flag is absent.
+  db.prepare(
+    `UPDATE games SET release=?
+    WHERE release=? AND state IN ('running','paused')
+      AND CASE WHEN json_valid(config) THEN
+        json_type(config)='object' AND json_type(config,'$.avoidCamps') IS NULL END`,
+  ).run(release, beforeCampAvoidance)
   // The new engine observes the same ticks. It does not change model rules.
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census and new food web both require opt-in rules.

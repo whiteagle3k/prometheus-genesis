@@ -12,7 +12,7 @@ cold|Cold snap|Заморозки|寒潮|한파
 spring|Early thaw|Ранняя оттепель|提前解冻|이른 해빙
 drought|A dry spell|Засуха|干旱|가뭄
 rainQ|When should it rain?|Когда пойдёт дождь?|何时降雨？|언제 비가 오면 좋을까요?
-rainHint|Rain refills the spring at Lake. At Heron, it makes fishing and keeping a fire lit harder. You choose the timing. People decide what to do.|Дождь пополнит родник у Lake. В Heron станет труднее ловить рыбу и поддерживать огонь. Ты выбираешь время дождя. Люди решают сами.|降雨能补充 Lake 的泉水，却让 Heron 的捕鱼和生火更难。你决定降雨时间，人们自己做决定。|비는 Lake의 샘을 채우지만 Heron에서는 낚시와 불 관리가 어려워져요. 비가 올 때를 정하세요. 사람들은 스스로 행동합니다.
+rainHint|Rain can refill the spring at Lake. At Heron, it makes fishing and keeping a fire lit harder. You choose the timing. People decide what to do.|Дождь может пополнить родник у Lake. В Heron станет труднее ловить рыбу и поддерживать огонь. Ты выбираешь время дождя. Люди решают сами.|降雨能补充 Lake 的泉水，却让 Heron 的捕鱼和生火更难。你决定降雨时间，人们自己做决定。|비는 Lake의 샘을 채울 수 있지만 Heron에서는 낚시와 불 관리가 어려워져요. 비가 올 때를 정하세요. 사람들은 스스로 행동합니다.
 windHint|Lightning will strike the woods. Wind carries smoke and helps fire spread. Delay the gusts and rain may dampen the ground first.|В лес ударит молния. Ветер разносит дым и ускоряет распространение огня. Если порывы придут позже, дождь может успеть смочить землю.|闪电即将击中树林。风会带走烟雾并加快火势蔓延。推迟阵风，雨水也许会先打湿地面。|숲에 번개가 칩니다. 바람은 연기를 옮기고 불을 퍼뜨려요. 돌풍을 늦추면 비가 먼저 땅을 적실 수도 있어요.
 riverHint|High water refills springs faster. Fishing and carrying water through strong currents cost more energy.|При высокой воде родники быстрее пополняются. На рыбалку и переноску воды при сильном течении уходит больше сил.|水位升高能加快泉水补给。在急流中捕鱼和取水更耗体力。|수위가 오르면 샘이 빨리 차지만 거센 물살에서 물고기를 잡고 물을 나르기가 힘들어요.
 coldHint|Cold slows food spoilage. Hearths die down faster and people far from a fire tire sooner.|В холод еда портится медленнее. Очаги быстрее гаснут, а вдали от огня люди скорее устают.|寒冷能减缓食物腐败。火堆熄灭得更快，远离火堆的人更容易疲劳。|추위는 음식이 상하는 속도를 늦춰요. 불은 빨리 꺼지고 불에서 멀리 있는 사람은 더 빨리 지쳐요.
@@ -42,19 +42,12 @@ fled|Animals fleeing smoke|Зверей спугнул дым|被烟惊走的动
 lost|Firewood lost|Сгорело дров|损失的柴火|소실된 땔감
 nowWet|Rain on the embers|Дождь над углями|雨落余烬|불씨에 내리는 비
 nowDry|One more dry day|Ещё один сухой день|又一个晴天|맑은 날이 하루 더
-filled|The spring rose from {0} to {1}. Will Meiron bring another trout home?|Запас воды в роднике вырос с {0} до {1}. Принесёт ли Meiron ещё одну форель?|泉水从 {0} 增至 {1}。Meiron 会再带回一条鳟鱼吗？|샘물이 {0}에서 {1}로 늘었어요. Meiron은 송어를 한 마리 더 가져올까요?
-trout|A trout in hand|Форель в руках|捕到鳟鱼|송어를 잡았어요
-atRiver|Back at the river|Снова у реки|重返河边|다시 강가로
-carried|Meiron caught the first two portions before your decision. They reached camp at 03:00. Watch the next fishing trip.|Первые две порции Meiron добыл ещё до твоего решения и принёс в 03:00. Посмотри, как пройдёт следующая рыбалка.|Meiron 在你选择前已捕到两份鱼，03:00 送到了营地。看看下一次捕鱼的结果。|Meiron은 선택 전에 이미 물고기 두 인분을 잡아 03:00에 가져왔어요. 다음 낚시를 지켜보세요.
-tending|The fire needs tending|Пора подбросить дров|火堆需要照看|불을 돌볼 시간
-atFire|Meiron is tending the fire. Yaram is carrying wood home. Fish delivered so far today · {0} portions.|Meiron занят очагом, Yaram несёт дрова. Сегодня принесли рыбы на {0} порц.|Meiron 正在照看火堆，Yaram 正把柴火运回家。今天已送回 {0} 份鱼。|Meiron은 불을 돌보고 Yaram은 장작을 가져오고 있어요. 오늘 들여온 생선은 {0}인분이에요.
-atFish|Yaram is hunting and Meiron has another catch. Fish delivered so far today · {0} portions.|Yaram охотится, а у Meiron новый улов. Сегодня принесли рыбы на {0} порц.|Yaram 正在狩猎，Meiron 又捕到了鱼。今天已送回 {0} 份鱼。|Yaram은 사냥 중이고 Meiron은 물고기를 또 잡았어요. 오늘 들여온 생선은 {0}인분이에요.
+filled|Lake’s spring held {0} units of water before midnight. Now it holds {1}. What will reach Heron by dusk?|До полуночи в роднике у Lake было {0} ед. воды. Сейчас — {1}. Что принесут в Heron к вечеру?|午夜前 Lake 的泉水储量为 {0}，现在为 {1}。傍晚前会有什么送到 Heron？|자정 전 Lake의 샘에는 물이 {0}만큼 있었어요. 지금은 {1}이에요. 해 질 때까지 Heron에 무엇이 도착할까요?
+steady|Lake’s spring still holds {0} units of water. What will reach Heron by dusk?|В роднике у Lake по-прежнему {0} ед. воды. Что принесут в Heron к вечеру?|Lake 的泉水储量仍为 {0}。傍晚前会有什么送到 Heron？|Lake의 샘에는 여전히 물이 {0}만큼 있어요. 해 질 때까지 Heron에 무엇이 도착할까요?
+delivered|Food brought to Heron today, in portions · Fish {0} · Meat {1} · Plants {2}|Доставлено сегодня в Heron (порции) · Рыба {0} · Мясо {1} · Растения {2}|今天送到 Heron 的食物 · 鱼 {0} 份 · 肉 {1} 份 · 植物 {2} 份|오늘 Heron에 들어온 식량 · 생선 {0}인분 · 고기 {1}인분 · 식물 {2}인분
+empty|No food has reached Heron yet today. Will anyone bring some home before dark?|Сегодня в Heron ещё не принесли еды. Успеет ли кто-нибудь до темноты?|今天还没有食物送到 Heron。天黑前有人能带回食物吗？|오늘 Heron에 들어온 식량이 아직 없어요. 해가 지기 전에 누군가 먹을 것을 가져올까요?
 tonight|One night to go|Осталась одна ночь|还剩一晚|하룻밤 더
-stores|Today Heron received {0} portions of fish. The weather changes at midnight. What will Bani bring back tomorrow?|За день в Heron принесли рыбы на {0} порц. В полночь погода изменится. Что завтра принесёт Bani?|今天 Heron 收到了 {0} 份鱼。午夜时天气会变化。明天 Bani 会带回什么？|오늘 Heron에는 생선 {0}인분이 들어왔어요. 자정에 날씨가 바뀝니다. 내일 Bani는 무얼 가져올까요?
-hare|A hare for Heron|Заяц для Heron|带给 Heron 的野兔|Heron을 위한 산토끼
-meat|Bani caught a mountain hare this morning. Two portions of meat are on the way home.|Утром Bani удалось добыть зайца-беляка. Скоро в лагере будет ещё две порции мяса.|Bani 早晨捕到一只雪兔。两份肉正在运回营地。|Bani가 아침에 산토끼를 잡았어요. 고기 두 인분을 가져가고 있어요.
-jug|Water for Heron|Вода для Heron|带给 Heron 的水|Heron을 위한 물
-jugText|Bani is carrying water home. No meat has reached Heron in the past two days.|Bani несёт воду домой. За эти два дня мяса в Heron так и не принесли.|Bani 正在运水。这两天还没有肉送到 Heron。|Bani가 물을 가져가요. 이틀 동안 Heron에는 고기가 들어오지 않았어요.
+stores|Heron started with {0} portions and now has {1}. The weather changes at midnight. Will the camp finish ahead?|Запасы Heron (порции) · В начале {0} · Сейчас {1}. В полночь погода изменится. Удастся ли превысить начальный запас?|Heron 最初有 {0} 份食物，现在有 {1} 份。午夜天气将变，最终能比开始时多吗？|Heron의 식량은 처음에 {0}인분이었고 지금은 {1}인분이에요. 자정에 날씨가 바뀝니다. 처음보다 더 많이 모을 수 있을까요?
 since|Since the season began|С начала сезона|本季至今|이번 계절의 변화
 result|After two nights|Две ночи спустя|两晚后|이틀 뒤
 twoDays|Heron received {0} fish portions on day one and {1} on day two. Total food in camp went from {2} to {3}.|Рыба в Heron за первые сутки — {0} порц., за вторые — {1}. Запасы всей еды изменились с {2} до {3} порций.|Heron 第一天收到 {0} 份鱼，第二天收到 {1} 份。营地食物总量从 {2} 变为 {3}。|Heron에는 첫날 생선 {0}인분, 다음 날 {1}인분이 들어왔어요. 식량은 {2}에서 {3}인분이 됐어요.

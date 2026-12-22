@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CollisionField, crosses, bodyBox, populate } from '../src/collisions.js'
 import { create, tick } from '../src/world.js'
-import { shelters, choreograph, between } from '../src/staging.js'
+import { shelters, choreograph, between, settleAtBed } from '../src/staging.js'
 import { height } from '../src/island.js'
 
 const box = (owner, x, z, rx = 0.3, rz = rx) => ({ owner, x, z, rx, rz })
@@ -121,6 +121,61 @@ test('A walker delayed in a doorway can finish exiting without a position jump',
   assert.equal(next.x, 1.61)
   field.solve([box('walker', 2, 0)], .1)
   assert.ok(field.solve([box('walker', 1, 0)], .1).get('walker').x >= 1.95)
+})
+
+test('A delayed sleeper rounds the shelter, enters at the front and settles on the mat', () => {
+  const field = open(), hut = { x: 0, z: 0, a: 0 }
+  const bed = { x: 0, z: 0, asleep: true, hut }
+  field.add(hut, 1.65, 1.65, 2)
+  let prev = field.solve([box('walker', 0, 5)], -1).get('walker')
+  let entered = false, crouched = false, reclined = false
+  for (let i = 0; i < 100; i++) {
+    // The animation's requested position has already stopped moving.
+    const frame = { ...between(bed, bed, 0), door: hut }
+    const actor = { ...box('walker', frame.x, frame.z), door: hut, goal: bed }
+    const now = field.solve([actor], 1 / 30).get('walker')
+    settleAtBed(now, prev, frame, 1 / 30)
+    const step = Math.hypot(now.x - prev.x, now.z - prev.z)
+    assert.ok(step <= (i ? 6 : 22) / 30 + 1e-8)
+    if (!now.door) {
+      assert.ok(!crosses(prev, now.x, now.z, field.objects.entries[0]))
+      assert.equal(frame.door, null)
+    } else if (!entered) {
+      assert.ok(prev.z <= -1.95 && Math.abs(prev.x) < 0.9)
+      entered = true
+    }
+    if (Math.hypot(now.x, now.z) > 0.24) {
+      assert.equal(frame.sleep, 0)
+      assert.equal(frame.walk, 1)
+      if (frame.duck > 0.5) crouched = true
+    }
+    if (frame.sleep > 0 && frame.sleep < 1) reclined = true
+    if (prev.sleep === 1) assert.equal(step, 0)
+    prev = now
+  }
+  assert.ok(entered && crouched && reclined)
+  assert.equal(prev.sleep, 1)
+  assert.ok(Math.hypot(prev.x, prev.z) <= 0.24)
+})
+
+test('Waking before reaching a mat never triggers a sleeping pose on the trail', () => {
+  const hut = { x: 0, z: 0, a: 0 }, bed = { x: 0, z: 0, asleep: true, hut }
+  const outdoor = { x: 0, z: -5 }
+  const frame = { ...between(bed, outdoor, 0.05), door: hut }
+  assert.ok(frame.sleep > 0.8)
+  settleAtBed({ ...outdoor, door: hut }, { sleep: 0 }, frame, 0.05)
+  assert.equal(frame.sleep, 0)
+})
+
+test('A woodpile hidden under a shelter does not block the mat or change stocks', () => {
+  const field = open(), hut = { x: 0, z: 0, a: 0 }
+  const wood = [{ x: -0.83, z: 0, available: 2 }, { x: 4, z: 0, available: 2 }]
+  const world = { tribes: [{ x: 8, z: 0, size: 2 }], groves: [], wood, carcasses: [] }
+  const before = structuredClone(world)
+  populate(field, world, () => [hut], new Set([wood[0]]))
+  assert.ok(field.open({ ...box('walker', 0, 0), door: hut }))
+  assert.ok(!field.open(box('walker', 4.83, 0)))
+  assert.deepEqual(world, before)
 })
 
 test('An hourly change of destination cannot move a walker several strides in one frame', () => {

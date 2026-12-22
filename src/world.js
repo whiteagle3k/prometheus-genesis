@@ -209,6 +209,8 @@ export function create(
   seed = 731,
   size = 12,
   {
+    // Published research controls retain the original geography unless requested.
+    avoidCamps = false,
     magic = false,
     cooperation = false,
     exchange = false,
@@ -293,6 +295,7 @@ export function create(
   if (connections && (!adaptation || !['linked','packs','visits','forest','browse','valley','growth','provision','range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections))) throw Error('Invalid connections scenario')
   if (alliances && !(exchange && cooperation && nutrition && network)) throw Error('Alliances require food exchange')
   const w = {
+    ...(avoidCamps ? { avoidCamps: true } : {}),
     ...(alliances ? { alliances: newAlliances() } : {}),
     ...(exchange && cooperation && nutrition && network ? { exchange: exchangeState(seed, reciprocity) } : {}),
     ...(cooperation && nutrition ? { provisioning: {
@@ -1159,15 +1162,20 @@ export function tick(w) {
     for (const d of w.deposits) d.absorb(w.weather)
   wildlifeStep(w, day, patches, near, alive, log)
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
+  const trackHauls = w.avoidCamps === true && !!w.nutrition
   for (const p of alive) {
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
-    const distance = p.lastX == null ? 0 : Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ))
+    const positioned = p.lastX != null && p.lastZ != null
+    const distance = positioned ? Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ)) : 0
+    // A pickup or drop happens at the end of a walk. Null means the
+    // previous leg was empty. Older checkpoints have no departure record.
+    const haul = trackHauls && positioned && p.lastHaul !== undefined ? p.lastHaul : p
     if(w.region)w.region.walkKm+=distance*w.region.km
     if(w.fieldwork?.logistics)checkLoad(w,p)
     if(w.fieldwork && p.cargo==='meat'){
       w.fieldwork.carryHours++
-      w.fieldwork.carryDistance+=distance
+      if (!trackHauls) w.fieldwork.carryDistance += distance
     }
     const extra = w.field ? fieldCost(w, p, distance) : 0
     p.lastX = p.x
@@ -1176,14 +1184,14 @@ export function tick(w) {
       w.equalCosts || age(w, p) < 16 ? 0 : p.ancestry * distance * (p.sex ? 0.003 : 0.01)
     const winter = season(w) === 3 ? zone.winter : 1
     const demand = w.nutrition
-      ? spend(w, w.tribes[p.tribe], p, distance, winter)
+      ? spend(w, w.tribes[p.tribe], p, distance, winter, haul)
       : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
     const debt = p.hunger + demand
     p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
     p.thirst = Math.min(110, p.thirst + (p.body?.water ?? 1) * zone.thirst[season(w)])
     p.energy = Math.max(
       0,
-      p.energy - (p.body?.fatigue ?? 1) * (p.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
+      p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
     )
     const c = w.tribes[p.tribe]
     if (w.households && w.time-p.born<18*yearHours(w)) {
@@ -1236,8 +1244,11 @@ export function tick(w) {
     if (day || p.due === w.time || (w.dailyWindow && p.windowUntil > w.time)) family(w, p, alive)
     mood(p)
     feelings(p)
-    if ((w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)) continue
-    act(w, p, alive)
+    if (trackHauls) p.lastHaul = p.load ? { cargo: p.cargo, load: p.load } : null
+    const interacted = (w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)
+    if (!interacted) act(w, p, alive)
+    if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')
+      w.fieldwork.carryDistance += hypot(p.x - p.lastX, p.z - p.lastZ)
   }
   if(w.households?.care && [9,13,17].includes(w.time%DAY))supervise(w,alive)
   w.predators = null

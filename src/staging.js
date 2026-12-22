@@ -152,6 +152,26 @@ export function choreograph(w, layout) {
 }
 
 export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
+export const onMat = (body) => body.door && dist(body, body.bed) <= 0.24
+// Stay on foot if a detour delayed arrival. Ease down only once the
+// resolved footprint is on the mat, even when the hour has changed.
+export function settleAtBed(body, previous, frame, elapsed) {
+  if (!frame.door) return
+  if (!body.bed) {
+    // A short rest can end before the walker ever gets to lie down.
+    if (elapsed >= 0 && elapsed <= 1.01) frame.sleep = Math.min(frame.sleep, previous?.sleep ?? 1)
+  } else if (!onMat(body)) {
+    frame.door = body.door
+    frame.inside = !!body.door
+    frame.duck = body.door ? ease((2.5 - dist(body, body.door)) * 2) : 0
+    frame.sleep = 0
+    frame.walk = 1
+  } else {
+    frame.sleep = Math.min(frame.sleep, (previous.sleep ?? 0) + elapsed * 4)
+    frame.duck = 1 - frame.sleep
+  }
+  body.sleep = frame.sleep
+}
 // Move through the opening, crouch and settle onto a mat. Reverse that
 // path on departure. A person heading home has not gone to sleep yet.
 export function between(a, b, t) {

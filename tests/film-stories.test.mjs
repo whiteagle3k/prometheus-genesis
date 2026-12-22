@@ -7,6 +7,7 @@ import { wolfEncounter } from '../src/fieldNotes.js'
 import { NatureRun } from '../src/natureRun.js'
 
 const options = {
+  avoidCamps:true,
   audit:true, magic:true, cooperation:true, exchange:true, crystalCulture:true,
   trace:true, demography:true, specialize:true, innovation:true, climate:true,
 }
@@ -121,4 +122,156 @@ test('Nature follows a live patch and never directs the camera back to an extinc
     run.step()
   }
   assert.notEqual(film.update(w,0).kind,'fire')
+})
+
+test('A pin follows Meiron through a day and his own delivery, never the first carrier', () => {
+  const film = filmStories(), w = watch(), control = watch()
+  const first = film.update(w)
+  const person = first.subject
+  assert.ok(film.pin(true))
+  assert.equal(film.update(w).key,first.key)
+  for (let h=0;h<36;h++) {
+    const s = film.update(w)
+    assert.equal(s.subject,person)
+    assert.equal(s.pinned,true)
+    assert.equal(s.plan,Math.floor(h/5))
+    assert.equal(s.elapsed,(h%5)*2)
+    if (w.time===9) assert.equal(s.partner.source,first.partner.uid)
+    if (w.time===10) assert.equal(s.kind,'hunt')
+    if (w.time===12) {
+      assert.equal(w.people[70].load,7)
+      assert.notEqual(s.kind,'carry')
+      assert.equal(s.load,undefined)
+    }
+    if (w.time===17) assert.notEqual(s.kind,'done')
+    if (w.time===18 || w.time===22) assert.equal(s.kind,'shelter')
+    if (w.time===20) assert.equal(s.subject.action,'eat')
+    if (w.time===36 || w.time===40) {
+      assert.equal(s.kind,w.time===36?'carry':'done')
+      assert.equal(s.load,4)
+      assert.equal(s.cargo,'meat')
+    }
+    for (let i=1;i<=16;i++) {
+      const current = film.update(w,.125)
+      assert.equal(current.subject,person)
+      assert.equal(current.key !== s.key,(h+1)%5===0 && i===16)
+    }
+    tick(w)
+    tick(control)
+  }
+  assert.deepEqual(w,control)
+})
+
+test('Pinning at handoff, paused changes of angle and resuming automatic direction', () => {
+  const film = filmStories(), w = watch()
+  film.update(w)
+  tick(w)
+  film.update(w,3)
+  tick(w)
+  const handoff = film.update(w,2)
+  assert.equal(handoff.subject.name,'Yaram')
+  assert.equal(handoff.hunter.name,'Meiron')
+  assert.equal(film.pin(true),true)
+  const still = film.update(w)
+  assert.equal(still.key,handoff.key)
+  assert.equal(still.hunter,undefined)
+  assert.equal(still.plan,0)
+  assert.equal(still.elapsed,0)
+  for (let i=0;i<500;i++) assert.equal(film.update(w,0).key,still.key)
+  film.next()
+  const angle = film.update(w,0)
+  assert.notEqual(angle.key,still.key)
+  assert.equal(angle.subject,still.subject)
+  assert.equal(angle.elapsed,0)
+  assert.equal(angle.plan,1)
+  assert.equal(w.time,10)
+  assert.ok(film.pin(true))
+  assert.equal(film.update(w,0).plan,1)
+  assert.equal(film.pin(false),false)
+  const released = film.update(w,0)
+  assert.equal(released.pinned,false)
+  assert.equal(released.key,angle.key)
+  assert.equal(film.lost,false)
+  film.next()
+  assert.notEqual(film.update(w).subject,angle.subject)
+})
+
+test('Only living actors can be pinned and a profile choice wins over wildfire', () => {
+  const film = filmStories(), w = watch()
+  assert.equal(film.canPin,false)
+  assert.equal(film.pin(true),false)
+  assert.equal(film.update(w,0,'camp:2').kind,'camp')
+  assert.equal(film.pin(true),false)
+  film.reset()
+  w.natureDynamics = {fire:{cells:[{x:10,z:10}]}}
+  assert.equal(film.update(w,0,-1).kind,'fire')
+  assert.equal(film.pin(true),false)
+  film.reset()
+  assert.equal(film.update(w,0,0).subject,w.people[0])
+  assert.ok(film.pin(true))
+  film.reset()
+  assert.equal(film.pinned,false)
+  assert.equal(film.canPin,false)
+  const animal = w.animals[0]
+  assert.equal(film.update(w,0,'wild:'+animal.uid).subject,animal)
+  assert.ok(film.canPin)
+  assert.ok(film.pin(true))
+  film.next()
+  assert.equal(film.update(w).subject,animal)
+  w.animals = w.animals.filter(a=>a !== animal)
+  w.time++
+  assert.notEqual(film.update(w).subject,animal)
+  assert.ok(film.lost)
+  assert.equal(film.pinned,false)
+})
+
+test('Loss of an actor releases the pin once, without following a recycled ID or a carcass', () => {
+  const w = watch(), film = filmStories()
+  const boar = w.animals.find(a=>a.uid===w.people[68].hunting)
+  film.update(w,0,'wild:'+boar.uid)
+  film.pin(true)
+  tick(w)
+  assert.ok(boar.dead)
+  assert.notEqual(film.update(w).subject,boar)
+  assert.ok(film.lost)
+  assert.equal(film.pinned,false)
+  film.update(w)
+  assert.equal(film.lost,false)
+  for (const change of [ {died:w.time+1}, {born:700} ]) {
+    film.reset()
+    const original = film.update(w,0,0)
+    film.pin(true)
+    w.people[0] = {...original.subject,died:null,...change}
+    w.time++
+    const next = film.update(w)
+    assert.notEqual(next.subject,w.people[0])
+    assert.equal(film.pinned,false)
+    assert.ok(film.lost)
+    w.people[0] = original.subject
+  }
+})
+
+test('A pin crosses the live replay boundary but resets on rewind or a different world', async () => {
+  const { Timeline } = await import('../src/timeline.js')
+  const film = filmStories(), t = Timeline.fresh(watch())
+  for (let i=0;i<6;i++) t.advance()
+  t.seek(t.latest.time-1)
+  t.rebuild(Infinity)
+  const before = film.update(t.current,0,68)
+  assert.ok(film.pin(true))
+  assert.ok(t.advance())
+  const live = film.update(t.current,1)
+  assert.notEqual(live.subject,before.subject)
+  assert.equal(live.subject,t.latest.people[68])
+  assert.equal(live.key,before.key)
+  assert.equal(live.pinned,true)
+  t.seek(t.start)
+  t.rebuild(Infinity)
+  assert.equal(film.update(t.current,0).pinned,false)
+  assert.equal(film.lost,false)
+  film.pin(true)
+  const alternative = create(731,12,options)
+  tick(alternative)
+  assert.equal(film.update(alternative).pinned,false)
+  assert.equal(film.lost,false)
 })

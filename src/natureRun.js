@@ -25,13 +25,13 @@ export function readBookmark(input) {
   if (typeof input !== 'string' || input.length > 32000) return null
   let value
   try { value = JSON.parse(input) } catch { return null }
-  if (!value || value.v !== 1) return null
-  const { hour, choices, person } = value
+  if (!value || (value.v !== 1 && value.v !== 2)) return null
+  const { v, hour, choices, person } = value
   if (!Number.isInteger(hour) || hour < firstHour || hour >= horizon ||
       !Number.isInteger(person) || person < 0 || person > 100000 ||
       !Array.isArray(choices) || choices.length !== (hour === firstHour ? 0 : seasonIndex(hour)+1) ||
       !choices.every(n => n === 0 || n === 1)) return null
-  return { hour, choices, person }
+  return { v, hour, person, choices }
 }
 function census(w) {
   const c = w.tribes[5]
@@ -51,8 +51,11 @@ function advance(w, event) {
 // One mutable live frontier. Reviewing always runs a separate, hydrated
 // copy against the original decisions. Checkpoints are disposable.
 export class NatureRun {
-  constructor() {
-    this.latest = this.current = opening(6648)
+  constructor(bookmark = null) {
+    // Keep an existing decision tape on its original rules, including
+    // subsequent seasons. An untouched opening can use the new world.
+    this.version = bookmark?.v === 1 && bookmark.choices.length ? 1 : 2
+    this.latest = this.current = opening(6648, this.version === 2)
     this.person = 68
     this.history = []
     this.cache = new Map()
@@ -64,7 +67,7 @@ export class NatureRun {
   get entry() { return this.current.time > firstHour ? this.history[seasonIndex(this.current.time)] : null }
   get exhausted() { return this.current.time >= horizon - 1 || !this.current.tribes.some(c=>c.size) }
   bookmark() {
-    return JSON.stringify({v:1, hour:this.latest.time, person:this.person,
+    return JSON.stringify({v:this.version, hour:this.latest.time, person:this.person,
       choices:this.history.map(event => Number(event.delay))})
   }
   remember() {

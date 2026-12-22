@@ -90,6 +90,7 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
   const kind = connections ? 'regional' : preset
   return Timeline.fresh(
     create(seed, 12, {
+      avoidCamps: true,
       audit: true,
       connections,
       households,
@@ -206,7 +207,7 @@ const movie = documentary({
   exit: () => cinema(false),
   toggle: () => action('pause'),
 })
-function cinema(on, clean = false) {
+function cinema(on, clean = false, pinOnEntry = false) {
   if (on === movie.active) return
   if (on) {
     if (timeline.pending || raceFrame) return
@@ -225,7 +226,7 @@ function cinema(on, clean = false) {
     }
     const preferred = target==='person' ? selected : target==='animal' ? 'wild:'+animalId :
       target==='camp' ? 'camp:'+tribe : null
-    movie.begin(w,v,preferred,clean)
+    movie.begin(w,v,preferred,clean,pinOnEntry)
   } else {
     movie.close()
     controls()
@@ -711,7 +712,7 @@ function herdFlight(a) {
 }
 function wildState(a) {
   if (herdFlight(a)) return tr('Herd alarm · fleeing together')
-  if (a.flee > w.time) return tr('Fleeing')
+  if (a.flee > w.time) return tr(a.campFlight === a.flee ? 'Moving away from camp' : 'Fleeing')
   if (a.transfer) return tr('Seeking a new home range')
   if (a.migrating) {
     const destination = a.recalled ? a.pastures[a.migrating] : a.range[a.migrating]
@@ -1310,6 +1311,9 @@ function priorities(p) {
     )
   )
 }
+const followMovie = () => btn('pinCinema',tr('Follow in cinema'),
+  filmIcon + tr('Follow in cinema') + icon('pin',17),'wide followMovie')
+
 function person() {
   const p = w.people[selected]
   if (!p)
@@ -1336,6 +1340,7 @@ function person() {
   const opponent = clash ? w.people[clash.id === p.id ? clash.peer : clash.id] : null
   const top =
     `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.star ? '★ ' : ''}${html(p.name)}</h2><small>${html(w.tribes[p.tribe].name)} · ${tr('{0} yr', age(w, p))} · ${tr(p.sex ? 'F' : 'M')}</small></div></div>` +
+    (!p.died ? followMovie() : '') +
     historyButton('person',p.id) +
     (!lab ? heroActions(timeline, p, (at) => date(at) + ' · ' + hour(at)) : '') +
     '<div class="focus">' +
@@ -2059,6 +2064,7 @@ function help() {
     line(tr('Field journal'), 'J') +
     btn('cinema',tr('Cinema · H'),filmIcon+tr('Cinema · H'),'wide') +
     para(tr('The camera follows events as they happen. Switch scenes with →. Exit with H or Esc.')) +
+    para(tr('Press P to stay with one character. Use → for another angle or P again to follow other stories.')) +
     btn('cleanView',tr('Hide controls · Shift + H'),carving('frame',18)+tr('Hide controls · Shift + H'),'wide') +
     line(tr('Zoom'), tr('Scroll or pinch')) +
     line(tr('Pan'), tr('Drag')) +
@@ -2245,7 +2251,8 @@ function refresh() {
     lab: () => lesson(timeline.latest, lab, { btn, line, para, date, hour, sub }),
     magic: mineralPanel,
     ecology: () => mineralLink() + eco.overview(ecoTab),
-    animal: () => eco.detail(kind, animalId),
+    animal: () => (target==='animal' && w.animals.some(a=>a.uid===animalId && !a.dead)
+      ? followMovie() : '') + eco.detail(kind, animalId),
     camp: tribeView,
     people: population,
     region,
@@ -2323,6 +2330,7 @@ function action(a, yes = false) {
     else if (location.pathname === '/view/demo') parent.postMessage('evosim:nature:v1:start','*')
     return
   }
+  if (a === 'pinCinema' && (target === 'person' || target === 'animal')) return cinema(true,false,true)
   if (a === 'cinema' || a === 'cleanView') return cinema(!movie.active, a==='cleanView')
   if (a === 'album' && (lab || timeline.pending || $('#album').hidden)) return
   if (fastForward && !['plus','minus','north'].includes(a)) {
@@ -3302,10 +3310,14 @@ function frame(now) {
           acc = 0
           watching = null
           v.before(w)
-          select(p.id)
-          openPanel('person', true)
-          update(true)
-          note('★ ' + p.name + ' · ' + tr(p.died ? 'Died' : 'Needs help'))
+          const warning = '★ ' + p.name + ' · ' + tr(p.died ? 'Died' : 'Needs help')
+          if (movie.pinned) movie.announce(warning)
+          else {
+            select(p.id)
+            openPanel('person', true)
+            update(true)
+            note(warning)
+          }
           save(0)
           break
         }
@@ -3339,8 +3351,11 @@ function frame(now) {
         paused = true
         acc = 0
         v.before(w)
-        select(pursuit.id)
-        note(recordText(pursuit.text, pursuit.type))
+        if (movie.pinned) movie.announce(recordText(pursuit.text, pursuit.type))
+        else {
+          select(pursuit.id)
+          note(recordText(pursuit.text, pursuit.type))
+        }
         break
       }
       if (pauseOnAttack && w.relations?.external > previousAttacks) {
@@ -3348,8 +3363,11 @@ function frame(now) {
         acc = 0
         v.before(w)
         const attack = w.relations.history.find((e) => e.type === 'external')
-        select(attack.id)
-        note(recordText(attack.text, attack.type))
+        if (movie.pinned) movie.announce(recordText(attack.text, attack.type))
+        else {
+          select(attack.id)
+          note(recordText(attack.text, attack.type))
+        }
         break
       }
       if (fastForward?.sketch) {
@@ -3428,9 +3446,9 @@ function escapingPrey(wolf) {
 }
 if (guide === 'chase' || guide === 'tree') {
   timeline = guide === 'chase'
-    ? newWorld(731, 'annual')
+    ? newWorld(10, 'annual')
     : newWorld(6648, 'generations', defaultSetup())
-  if (guide === 'chase') while (timeline.latest.time < 158) timeline.advance()
+  if (guide === 'chase') while (timeline.latest.time < 9) timeline.advance()
   w = timeline.current
   paused = true
   syncScene()
@@ -3438,7 +3456,7 @@ if (guide === 'chase' || guide === 'tree') {
 }
 if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previous) {
   timeline = newWorld(731, annualLaunch ? 'annual' : fieldLaunch ? 'calibrated' : calorieLaunch ? 'calories' : 'wildlife')
-  while (timeline.latest.time < (annualLaunch ? 82 : fieldLaunch ? 133 : calorieLaunch ? 201 : 56)) timeline.advance()
+  while (timeline.latest.time < (annualLaunch ? 86 : fieldLaunch ? 158 : calorieLaunch ? 201 : 56)) timeline.advance()
   w = timeline.current
   syncScene()
   v.before(w)

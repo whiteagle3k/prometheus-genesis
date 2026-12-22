@@ -462,13 +462,13 @@ function bookmark(text) {
       new TextEncoder().encode(text).length > 32000) return ''
   try {
     const data = JSON.parse(text)
-    if (data?.v !== 1 || Object.keys(data).length !== 4) return ''
+    if ((data?.v !== 1 && data?.v !== 2) || Object.keys(data).length !== 4) return ''
     const {hour, choices, person} = data
     if (!Number.isInteger(hour) || hour < 239 || hour >= 115200 ||
         !Number.isInteger(person) || person < 0 || person > 100000 ||
         !Array.isArray(choices) || choices.length !== (hour === 239 ? 0 : Math.floor(hour/288) + 1) ||
         !choices.every(bit => bit === 0 || bit === 1)) return ''
-    return JSON.stringify({v:1, hour, choices, person})
+    return JSON.stringify({v:data.v, hour, choices, person})
   } catch {
     return ''
   }

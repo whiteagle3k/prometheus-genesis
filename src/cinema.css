@@ -46,11 +46,47 @@
   backdrop-filter:blur(14px);color:var(--ivory)
 }
 #film button {font-size:14px;font-weight:600;min-height:40px;min-width:40px;line-height:1.24;border-radius:40px}
+#filmActions {
+  position:absolute;display:flex;align-items:center;justify-content:flex-end;gap:12px;
+  inset:calc(4.2dvh + 16px) var(--side) auto;pointer-events:none
+}
+#filmActions button {pointer-events:auto}
 #film #reveal {
-  top:calc(4.2dvh + 16px);right:var(--side);bottom:auto;opacity:.92;
+  position:static;flex:none;opacity:.92;
   width:auto;height:auto;min-height:40px;padding:6px 15px 6px 11px;gap:7px;
   transition:opacity .32s,background .2s
 }
+#filmSubject {
+  pointer-events:auto;display:flex;align-items:center;min-width:0;max-width:calc(100% - 370px);
+  border-radius:32px;background:#07161cb8;box-shadow:0 2px 14px #00000028;
+  backdrop-filter:blur(14px);transition:opacity .32s
+}
+#filmSubject button {
+  min-width:0;overflow:hidden;padding:7px 14px;gap:8px;
+  color:var(--gold);border:1px solid #ffdc988c;
+}
+#filmSubject span {flex:none}
+#filmSubject bdi {color:var(--ivory);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:18ch}
+#filmSubject svg {flex:none}
+#filmSubject button svg {transform:rotate(36deg)}
+#filmSubject button:hover {background:#25444c}
+#filmSubject button[aria-pressed=true] {background:var(--metal);color:#322215}
+#filmSubject button[aria-pressed=true] svg {transform:none;fill:currentColor}
+#filmSubject button[aria-pressed=true] bdi {color:inherit}
+#filmSubject button[aria-pressed=true]:hover {filter:brightness(1.09)}
+#filmElapsed {
+  display:flex;align-items:center;gap:6px;padding:0 14px 0 10px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;color:#fff4db;font-size:13px;font-weight:650
+}
+#filmElapsed circle {fill:none;stroke:var(--gold);stroke-width:2.5}
+#film.idle #filmSubject:not(:hover,:focus-within) {opacity:.72}
+#filmNotice {
+  position:absolute;top:calc(4.2dvh + 72px);right:var(--side);max-width:80vw;
+  background:#06191fe3;border-radius:12px;padding:9px 16px;
+  color:#fff1cb;font-size:14px;line-height:1.45;pointer-events:none
+}
+#panel .followMovie {display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;margin:7px 0}
+#panel .followMovie svg:last-child {margin-left:auto}
 #film #reveal:hover,#film #reveal:focus-visible {opacity:1;background:#1a3033}
 #film #filmMast {
   position:absolute;display:flex;align-items:center;gap:10px;left:var(--side);top:calc(4.2dvh + 16px);
@@ -87,11 +123,15 @@
 #film.question {background:linear-gradient(#0714198c,transparent 30%,#061012f0 98%)}
 #film.clean {background:none;pointer-events:none}
 #film.clean::before,#film.clean::after,#film.clean #filmLower,#film.clean #filmMast {display:none}
-#film.clean #reveal {pointer-events:auto;top:auto;bottom:15px;right:15px;opacity:.55;padding:7px;min-width:40px}
+#film.clean #filmActions {top:auto;bottom:15px;right:15px}
+#film.clean #reveal {opacity:.55;padding:7px;min-width:40px}
 #film.clean #reveal span {display:none}
 @media(max-width:850px) {
   #film {--side:3.7vw}
-  #film #reveal,#film #filmMast {top:calc(4.2dvh + 9px)}
+  #film #filmActions,#film #filmMast {top:calc(4.2dvh + 9px)}
+  #filmSubject {max-width:calc(100% - 332px)}
+  #filmSubject button {padding:6px 10px;gap:5px}
+  #filmElapsed {font-size:12px;padding:0 10px 0 6px;gap:3px}
   #film button {font-size:13px}
   #filmWords {max-width:55%}
   #filmKeys [data-film=next] span {display:none}
@@ -114,6 +154,15 @@
   #film.question #filmDecision {border-radius:20px;align-items:stretch}
   #film.question #filmDecision button {padding:9px;border-radius:16px}
 }
+@media(max-width:710px) {
+  #filmMast strong {display:none}
+  #filmMast time {padding:0;border:0;font-size:12px}
+  #filmSubject {max-width:calc(100% - 245px)}
+}
+@media(max-width:555px) {
+  #filmSubject {position:absolute;top:48px;left:0;max-width:100%}
+  #filmNotice {top:calc(4.2dvh + 104px);left:var(--side);right:auto;max-width:88vw}
+}
 @media(max-height:520px) {
   #film {--foot:5dvh}
   #filmWords p,#film button,#filmMast time {font-size:12px}
@@ -123,6 +172,9 @@
   #film.question #filmDecision button {padding:6px;border-radius:14px}
 }
 @media(prefers-reduced-motion:no-preference) {
+  #filmSubject button svg {transition:transform .28s}
+  #filmElapsed circle {transition:stroke-dasharray .45s}
+  #filmNotice {animation:filmOpen .24s ease-out}
   #film:not(.clean) {animation:filmOpen .5s ease-out}
   @keyframes filmOpen {from {opacity:0}}
 }
