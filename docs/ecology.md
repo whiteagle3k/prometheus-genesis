@@ -37,6 +37,8 @@ Running `node experiments/camp-distances.mjs 30` from the same starts extends th
 
 These short paired runs measure gameplay effects. They do not establish long-term population viability. The regional comparison includes corrected travel accounting. New interactive runs, hosted games and the command-line runner use `avoidCamps: true`. Existing checkpoints, recorded decisions and older research scripts retain the original rules so earlier hours can be reproduced. Set the option explicitly when calling `create` for a new study.
 
+The [200-year survival comparison](camp-survival/README.md) follows two seeds in Watch and Calibrated, including a control with identical initial animal positions.
+
 ## Resource accounting
 
 **Wildlife** shows living individuals, young, pregnancies, parents and losses. **Resources** shows current stocks. **Risks** tracks the cost of obtaining supplies.
