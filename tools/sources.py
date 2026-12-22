@@ -12,7 +12,7 @@ LIST = DOCS / "references.md"
 TOPICS = {
     "Childcare": "care",
     "Household nutrition": "households",
-    "Food and energy": "annual calories field-data seasons work hunting-research survival provisioning",
+    "Food and energy": "annual calories field-data seasons work hunting-research field-mobility survival provisioning",
     "Social networks": "networks exchange settlements founders",
     "Island communities": "islands communities",
     "Wildlife": "wolves wildlands herds ecology ecology-controls food-web access",

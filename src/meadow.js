@@ -10,6 +10,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
   const center = { value: new T.Vector2() }
   const reach = { value: 0 }
   const occupied = new Uint8Array(sites.length)
+  const leanTos = new Set()
   // Only tiles touched by a new or vacated camp need to change.
   const touches = (c, i, j) =>
     Math.abs(c.x - (i + 0.5) * size) <= 9 && Math.abs(c.z - (j + 0.5) * size) <= 9
@@ -38,6 +39,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
   const { sin, cos } = Math
   function patch(i, j) {
     const camps = sites.filter((c, k) => occupied[k] && touches(c, i, j))
+    const pitches = [...leanTos].filter(c => touches(c, i, j))
     let worn = 0
     const state = { seed: (Math.imul(i, 4787263) ^ Math.imul(j, 3489491) ^ 0x7affea1) >>> 0 }
     const r = () => rand(state)
@@ -126,6 +128,10 @@ export function meadow(scene, height, time, sites = [], huts = []) {
         const d2 = (x - c.x) ** 2 + (z - c.z) ** 2
         worn = Math.max(worn, clamp((33 + field - d2) / 9))
       }
+      for (const c of pitches) {
+        const d2 = (x - c.x) ** 2 + (z - c.z) ** 2
+        worn = Math.max(worn, clamp((5.5 - d2) / 2))
+      }
       const tint = Math.floor(r() * 6)
       if (y < 0.47 && field > 0.48 && r() < 0.59) {
         rushes(x, y, z, swatches[tint])
@@ -178,7 +184,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     return mesh
   }
   let oldX, oldZ, oldRing
-  return (x, z, range) => {
+  return (x, z, range, shelters) => {
     center.value.set(x, z)
     // Reveal the inner nine tiles first. Avoid generating all 25 patches
     // on the frame that also switches to the close-up lens.
@@ -189,6 +195,14 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     const near = range < 42
     if (!near && !tiles.size) return
     const changed = []
+    for (const old of leanTos) if (!shelters?.has(old.site)) {
+      changed.push(old)
+      leanTos.delete(old)
+    }
+    if (shelters) for (const pitch of shelters.values()) if (!leanTos.has(pitch)) {
+      changed.push(pitch)
+      leanTos.add(pitch)
+    }
     for (let k = 0; k < huts.length; k++) {
       const active = huts[k].visible ? 1 : 0
       if (occupied[k] === active) continue

@@ -10,7 +10,13 @@ export function occupiedCamps(w) {
   for (const c of w.tribes) {
     if (!c.size || c.closed != null) continue
     const radius = 7 + Math.min(1.5, c.size / 12) + (day ? 1.5 : 0) + (c.fire > 0 ? 1 : 0)
-    camps.push({ x:c.x, z:c.z, radius })
+    if (!c.relocation) camps.push({ x:c.x, z:c.z, radius })
+    // A small, fireless shelter still disturbs animals while occupied.
+    const site = c.outpost
+    if (site?.established && site.members.some(id => {
+      const p=w.people[id]
+      return p && !p.died && p.expedition && !p.returning && dist(p,site)<5
+    })) camps.push({x:site.x,z:site.z,radius:day ? 5 : 4})
   }
   return camps.length ? camps : null
 }

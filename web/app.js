@@ -154,6 +154,11 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Follow the herd or move the camp?</h2>
+ <p>Two islands, six starting camps each. Compare hunting parties and whole families on the move, with crystals on and off.</p>
+ <div class="actions"><a class="btn" href="/docs/fieldcraft/index.html">Population over 200 short years</a>
+ <a href="/docs/fieldcraft/README.md">Methods</a><a href="/docs/field-mobility.md">Sources</a>
+ <a download href="/docs/fieldcraft/annual.csv">annual.csv ↓</a></div>
  <h2>Three generations</h2>
  <div class="actions"><a class="btn" href="/docs/founders/index.html">Read the study</a><a href="/docs/founders/README.md">Methods</a><a href="#sources">Sources</a>
  ${['summary','worlds','annual','pedigree'].map(n=>'<a download href="/docs/founders/'+n+'.csv">'+n+'.csv ↓</a>').join('')}</div>

@@ -120,7 +120,7 @@ function changeHome(w, p, destination) {
 export function join(w, p, host, log) {
   if (
     !w.network ||
-    p.tribe === host.tribe ||
+    p.tribe === host.tribe || p.expedition || w.tribes[p.tribe].relocation || w.tribes[host.tribe].relocation ||
     p.stay ||
     p.errand ||
     p.raiding ||
@@ -202,7 +202,7 @@ function chooseSite(w, c) {
 export function splitBand(w, c, members, log) {
   const pressure = c.size - 15 + (c.ledger.leanStreak >= 2 ? 3 : 0)
   if (
-    pressure <= 0 || members.some(p=>p.stay) ||
+    pressure <= 0 || members.some(p=>p.stay || p.expedition) ||
     w.time - c.founded < yearHours(w) ||
     (c.lastSplit != null && w.time - c.lastSplit < yearHours(w)) ||
     c.food < (w.provisioning ? c.size * 1.5 : 8) ||
@@ -293,7 +293,7 @@ export function reunite(w, c, members, log) {
   const early = members.length>5 || viable.length>0
   if (early && (!w.alliances || viable.length>2)) return false
   const host = w.tribes.filter(h => {
-    if (h === c || h.closed != null || h.size <= c.size || h.size + members.length > 15) return false
+    if (h === c || h.relocation || h.closed != null || h.size <= c.size || h.size + members.length > 15) return false
     if (early && !partners(w,c.id,h.id)) return false
     const known = h.id === c.parent || c.id === h.parent ||
       members.some(p => p.knownCamp === h.id) || c.contacts?.[h.id] ||
@@ -327,13 +327,13 @@ export function settlements(w, living, log) {
     if (c.closed != null) continue
     const members = living.filter((p) => !p.died && p.tribe === c.id)
     c.size = members.length
-    if (w.provisioning && c.size) reunite(w, c, members, log)
+    if (w.provisioning && c.size && !c.relocation && !members.some(p=>p.expedition)) reunite(w, c, members, log)
     if (!c.size) {
       if (c.diet) spoil(c, c.food)
       c.closed = w.time
       c.fire = 0
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])
-    } else if (!(w.region && migrateCamp(w,c,members,log))) {
+    } else if (!c.relocation && !(w.region && migrateCamp(w,c,members,log))) {
       if (w.time % (6 * DAY) === 0 && splitBand(w,c,members,log)) continue
       if (w.exchange && !w.exchange.noRequests) seekHelp(w, c, members, log)
       if ((w.links?.visits || w.provisioning) && w.time % ((w.yearDays ? 7 : 2) * DAY) === 0)

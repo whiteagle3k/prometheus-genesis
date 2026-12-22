@@ -10,6 +10,8 @@ import { accessStudy, patchChoice } from './access.js'
 import {relatives,meet,mature} from './networks.js'
 import {budget} from './reserves.js'
 import { regionalRules, weatherCaches, preserve, gatherNeed, scout } from './seasons.js'
+import { expeditionStats, reportGround, huntingCamps, expeditionStep, fieldOptions } from './huntingCamp.js'
+import { seasonalRules, seasonalMoves, seasonalStep } from './seasonalMoves.js'
 import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } from './annual.js'
 import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
@@ -211,6 +213,7 @@ export function create(
   {
     // Published research controls retain the original geography unless requested.
     avoidCamps = false,
+    fieldcraft = false,
     magic = false,
     cooperation = false,
     exchange = false,
@@ -466,6 +469,23 @@ export function create(
   if (sharedFeeding) w.sharedFeeding = true
   if (fastDigging) w.fastDigging = true
   if (plantYield !== 1) for (const c of w.tribes) c.diet.plantYield = plantYield
+  // Enable the short-year trials only after the common opening decisions.
+  // Existing snapshots and archived experiments retain their original rules.
+  if (fieldcraft) {
+    if (yearDays !== 48 || !network) throw Error('Fieldcraft requires short-year camps')
+    const keys = ['hunting', 'reports', 'camps', 'seasonal']
+    if (fieldcraft !== true && (typeof fieldcraft !== 'object' ||
+      Object.keys(fieldcraft).some(k => !keys.includes(k) || typeof fieldcraft[k] !== 'boolean')))
+      throw Error('Invalid fieldcraft rules')
+    w.fieldcraft = Object.fromEntries(keys.map(k => [k, fieldcraft === true || !!fieldcraft[k]]))
+    w.fieldwork = annualStudy('calendar')
+    w.fieldwork.hunting = w.fieldcraft.hunting
+    w.fieldwork.reports = w.fieldcraft.reports
+    if (w.fieldcraft.camps) w.expeditions = expeditionStats()
+    if (w.fieldcraft.seasonal) w.seasonalMoves = seasonalRules()
+    w.fieldwork.waiting = 0
+    w.fieldwork.deliveredPortions = 0
+  }
   record(w)
   return w
 }
@@ -707,6 +727,7 @@ function act(w, p, alive) {
       return
     }
   }
+  if (c.relocation && seasonalStep(w,p,c)) return
   if (p.settling) {
     if (!atHome) {
       p.action = 'settle'
@@ -747,6 +768,7 @@ function act(w, p, alive) {
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
   }
+  if (p.expedition && expeditionStep(w,p,c,log)) return
   if(w.households?.family && p.bringChild>w.time && !p.errand){
     if(atHome) p.bringChild=0
     else if(p.energy>=15 && p.thirst<85 && !p.load){
@@ -771,6 +793,7 @@ function act(w, p, alive) {
           visibility,
           (a) => !a.dead && a.profile.party && a.adult(w.time) && !(a.flee > w.time) && clearPath(p, a),
         )
+  if (w.expeditions && !child && !night) reportGround(w,p,c,prey)
   const localFood = child || p.load ? null : patches(w, p)
   const open = w.provisioning && localFood && !w.access?.people
     ? localFood.filter(g => !(g.claimUntil > w.time) || g.collector === p.id)
@@ -796,7 +819,7 @@ function act(w, p, alive) {
   }
   if (
     years >= 16 &&
-    atHome &&
+    !p.expedition && atHome &&
     !p.load &&
     !p.ill &&
     p.energy > 62 &&
@@ -826,7 +849,7 @@ function act(w, p, alive) {
     ],
     [child ? 'play' : 'explore', child ? 0.4 : 0.18 + 0.35 * p.genes.curious, 'Curiosity', p.dest],
   ]
-  if (p.trek && w.time < p.untilTrek && !p.load) {
+  if (!p.expedition && p.trek && w.time < p.untilTrek && !p.load) {
     options.push([
       p.raiding ? 'raid' : 'explore',
       1.22,
@@ -870,7 +893,7 @@ function act(w, p, alive) {
     }
     if (c.fire < 6 && c.wood > 0 && p.skills.fire > 0.1)
       options.push(['fire', 1.25, 'The embers are cooling', c])
-    const need = gatherNeed(w,c,clamp(1 - c.food / (c.size * 3.5 || 90)) + 0.12)
+    const need = p.expedition ? 1 : gatherNeed(w,c,clamp(1 - c.food / (c.size * 3.5 || 90)) + 0.12)
     if (!night && p.skills.spear > 0.08 && p.energy > 20 && !(p.wound > w.time)) {
       if (w.coast && years >= 16) {
         const site = near(p, w.coast.sites, visibility, (s) => s.available && clearPath(p, s))
@@ -890,7 +913,7 @@ function act(w, p, alive) {
     }
     if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && need>.34)
       options.push(['hunt',need*1.1,'Following tracks',p.trail])
-    const recalled=w.fieldwork?.logistics && recallKill(w,p,c,visibility)
+    const recalled=(w.fieldwork?.logistics || w.fieldwork?.reports) && recallKill(w,p,c,visibility)
     const meat = recalled || near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
     if (meat) options.push(['butcher', 0.45 + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
     const huntNeeded = !w.links?.wolves || (!meat && (c.food<c.size*1.5 || p.action==='hunt'))
@@ -934,7 +957,7 @@ function act(w, p, alive) {
   }
   if (c.diet) prefer(c, options)
   if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)
-  const target = decide(w, p, options)
+  const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
   if (w.provisioning && !w.access?.people) {
     if (p.action === 'forage' && target.uid != null) {
       target.collector = p.id
@@ -1016,12 +1039,14 @@ function act(w, p, alive) {
       break
     case 'home':
       if (w.fieldwork && p.cargo === 'meat') {
-        if(w.fieldwork.logistics && p.killSite?.expires>w.time && p.killSite.remaining>0)reportKill(w,p,p.killSite,alive)
+        if((w.fieldwork.logistics || w.fieldwork.reports) && p.killSite?.expires>w.time && p.killSite.remaining>0)reportKill(w,p,p.killSite,alive)
         w.fieldwork.trips++
-        w.fieldwork.deliveredKg += p.load
-        const before = c.diet.spill
+        if (p.expedition) w.expeditions.delivered++
+        if (c.diet?.kg) w.fieldwork.deliveredKg += p.load
+        else w.fieldwork.deliveredPortions += p.load
+        const before = c.diet?.spill
         unload(c,p)
-        w.fieldwork.spillKcal += c.diet.spill-before
+        if (c.diet) w.fieldwork.spillKcal += c.diet.spill-before
       } else unload(c, p)
       if (w.provisioning) shareMeal(w, c, alive)
       break
@@ -1105,6 +1130,8 @@ export function tick(w) {
     if (p.action === 'wood' || p.cargo === 'wood') c.chopping++
     if (p.action === 'fetch' || p.load < 0) c.fetching++
   }
+  if (w.seasonalMoves) seasonalMoves(w,alive,log)
+  if (w.expeditions) huntingCamps(w,alive,log)
   if(w.households)childrenFirst(w,alive)
   for (const c of w.tribes) {
     if (c.closed != null) continue
@@ -1206,7 +1233,7 @@ export function tick(w) {
       p.ill--
       p.hp -= 0.57 * (1.2 - p.genes.immune)
     }
-    if (season(w) === 3 && c.fire <= 0 && w.time % 24 < 7 && !(w.magic && p.warm > w.time)) p.hp -= (p.body?.chill ?? 0.58) * zone.chill
+    if (season(w) === 3 && (c.fire <= 0 || (p.expedition && dist(c,p)>5)) && w.time % 24 < 7 && !(w.magic && p.warm > w.time)) p.hp -= (p.body?.chill ?? 0.58) * zone.chill
     // A missed water supply has a faster effect than a food deficit.
     if (p.thirst > 95) p.hp -= 1.9
     else if (p.hunger > 95) p.hp -= 0.32
@@ -1219,6 +1246,7 @@ export function tick(w) {
       }
       if (p.errand) lostShipment(w, p)
       if (c.diet) abandonFood(c, p)
+      if (p.expedition) delete p.expedition
       p.died = w.time
       p.reason =
         p.fatal ||

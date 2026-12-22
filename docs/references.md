@@ -31,6 +31,8 @@ Links include publications, field data, museum records and implementation refere
 
 ## Food and energy
 
+- [2017 interview on Palaeolithic camp life](<https://oper.ru/video/view.php?t=2220>) · Stanislav V. Drobyshevsky (С. В. Дробышевский), interview · 2017 · [`docs/field-mobility.md`](../docs/field-mobility.md)
+- [2021 interview on regional diets](<https://22century.ru/popular-science-publications/lets-talk-about-the-paleolithic>) · Stanislav V. Drobyshevsky (С. В. Дробышевский), interview · 2021 · [`docs/field-mobility.md`](../docs/field-mobility.md)
 - [387 kcal per 100 g of raw kernel, with 38% shell](<https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR27/reports/sr27fg12.pdf#page=7>) · [`docs/field-data/README.md`](../docs/field-data/README.md)
 - [51 kcal per 100 g](<https://www.nutridatabaze.cz/en/food/?id=33>) · [`docs/field-data/README.md`](../docs/field-data/README.md)
 - [Age and sex mass estimates, table 3](<https://idus.us.es/server/api/core/bitstreams/15d7db2d-1061-41b3-b2c1-8479b6c66b78/content#page=167>) · [`docs/field-data/README.md`](../docs/field-data/README.md)
@@ -38,6 +40,7 @@ Links include publications, field data, museum records and implementation refere
 - [Apicella, 2014](<https://www.sciencedirect.com/science/article/pii/S1090513814000816>) · [`docs/hunting-research.md`](../docs/hunting-research.md), [`docs/work.md`](../docs/work.md)
 - [Białowieża kill rates](<https://ibs.bialowieza.pl/g2/pdf/1356.pdf>) · [`docs/access/README.md`](../docs/access/README.md), [`docs/field-data/README.md`](../docs/field-data/README.md), [`docs/herds/README.md`](../docs/herds/README.md), [`docs/networks/README.md`](../docs/networks/README.md)
 - [Bliege Bird & Bird, 2008, Table 3](<https://elke-u-weber.com/media/2008_currentanthroplogy_weber.pdf#page=12>) · [`docs/hunting-research.md`](../docs/hunting-research.md)
+- [Britton et al. (2023), Isotopes and Neanderthal subsistence in the Rhône Valley](<https://doi.org/10.1016/j.jhevol.2022.103292>) · Kate Britton et al. · 2023 · 10.1016/j.jhevol.2022.103292 · [`docs/field-mobility.md`](../docs/field-mobility.md)
 - [Burial with hunting equipment in the Andes](<https://www.foragerarchaeology.org/papers/Haas2020.pdf#page=1>) · [`docs/work.md`](../docs/work.md)
 - [Climate variation, reproductive frequency and acorn yield in English Oaks.](<https://pmc.ncbi.nlm.nih.gov/articles/PMC7787049/>) · Hanley ME · 2019 · 10.1093/jpe/rty046 · [`docs/field-data/README.md`](../docs/field-data/README.md)
 - [Comparing measured dietary variation within and between tropical hunter-gatherer groups to the Paleo Diet.](<https://pubmed.ncbi.nlm.nih.gov/37343704/>) · Lieberman DE · 2023 · 10.1016/j.ajcnut.2023.06.013 · [`docs/calories/README.md`](../docs/calories/README.md)
@@ -70,10 +73,12 @@ Links include publications, field data, museum records and implementation refere
 - [Marlowe, 2005, table 1](<https://home.dbio.uevora.pt/~fcs/bioh8.pdf#page=4>) · [`docs/seasons/README.md`](../docs/seasons/README.md)
 - [Marlowe, table 3](<https://fieldexperiments-papers2.s3.amazonaws.com/papers/00190.pdf#page=10>) · [`docs/field-data/README.md`](../docs/field-data/README.md)
 - [Miina et al.](<https://silvafennica.fi/pdf/181#page=1>) · [`docs/field-data/README.md`](../docs/field-data/README.md)
+- [Moclán et al. (2021), A Neanderthal hunting camp in the central Iberian Peninsula](<https://www.sciencedirect.com/science/article/abs/pii/S0277379121003498>) · Abel Moclán et al. · 2021 · 10.1016/j.quascirev.2021.107142 · [`docs/field-mobility.md`](../docs/field-mobility.md), [`src/spotlight.js`](../src/spotlight.js)
 - [Neandertal Demise: An Archaeological Analysis of the Modern Human Superiority Complex](<https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0096424>) · Paola Villa and Wil Roebroeks · 2014 · 10.1371/journal.pone.0096424 · [`docs/hunting-research.md`](../docs/hunting-research.md)
 - [Neandertal Humeri May Reflect Adaptation to Scraping Tasks, but Not Spear Thrusting](<https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040349>) · Shaw · 2012 · 10.1371/journal.pone.0040349 · [`docs/hunting-research.md`](../docs/hunting-research.md)
-- [Neanderthal culture (educational chapter, Russian)](<https://antropogenez.ru/zveno-single/64/>) · Stanislav V. Drobyshevsky (С. В. Дробышевский) · [`docs/hunting-research.md`](../docs/hunting-research.md)
+- [Neanderthal culture (educational chapter, Russian)](<https://antropogenez.ru/zveno-single/64/>) · Stanislav V. Drobyshevsky (С. В. Дробышевский) · [`docs/hunting-research.md`](../docs/hunting-research.md), [`src/spotlight.js`](../src/spotlight.js)
 - [Neanderthal prey choices and the preservation of food remains (reader Q&A, Russian)](<https://antropogenez.ru/interview/390/>) · Stanislav V. Drobyshevsky (С. В. Дробышевский) · [`docs/hunting-research.md`](../docs/hunting-research.md)
+- [Niven et al. (2012), Neandertal mobility and large-game hunting](<https://doi.org/10.1016/j.jhevol.2012.07.002>) · Laura Niven et al. · 2012 · 10.1016/j.jhevol.2012.07.002 · [`docs/field-mobility.md`](../docs/field-mobility.md)
 - [Productivity, biodiversity, and pathogens influence the global hunter-gatherer population density.](<https://pubmed.ncbi.nlm.nih.gov/29282314/>) · Tallavaara M · 2018 · 10.1073/pnas.1715638115 · [`docs/seasons/README.md`](../docs/seasons/README.md)
 - [Seasonal diet composition of partially migrating red deer (Cervus elaphus) in temperate forests of the Western Carpathians](<https://link.springer.com/article/10.1007/s10344-025-01939-y>) · Smolko · 2025 · 10.1007/s10344-025-01939-y · [`docs/annual/README.md`](../docs/annual/README.md)
 - [Similar cranial trauma prevalence among Neanderthals and Upper Palaeolithic modern humans.](<https://pubmed.ncbi.nlm.nih.gov/30429606/>) · Beier J · 2018 · 10.1038/s41586-018-0696-8 · [`docs/hunting-research.md`](../docs/hunting-research.md)
@@ -81,7 +86,7 @@ Links include publications, field data, museum records and implementation refere
 - [The ecological and evolutionary energetics of hunter-gatherer residential mobility.](<https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/>) · Hamilton MJ · 2016 · 10.1002/evan.21485 · [`docs/seasons/README.md`](../docs/seasons/README.md)
 - [The ecological and social context of women’s hunting in small-scale societies](<https://doi.org/10.3828/hgr.2023.8>) · Hoffman · 2021 · 10.3828/hgr.2023.8 · [`docs/hunting-research.md`](../docs/hunting-research.md)
 - [The extinction of Neanderthals, revisited (commentary, Russian)](<https://antropogenez.ru/single-news/article/402/>) · Stanislav V. Drobyshevsky (С. В. Дробышевский) · 2014 · [`docs/hunting-research.md`](../docs/hunting-research.md)
-- [The morphofunctional adaptations of the locomotor complex and locomotor behaviour of the classic Neanderthals](<https://bulletin.antropos.msu.ru/files/v4%202010%20p%2050_56.pdf#page=7>) · A. N. Vlasenko and Stanislav V. Drobyshevsky (С. В. Дробышевский) · 2010 · [`docs/hunting-research.md`](../docs/hunting-research.md)
+- [The morphofunctional adaptations of the locomotor complex and locomotor behaviour of the classic Neanderthals](<https://bulletin.antropos.msu.ru/files/v4%202010%20p%2050_56.pdf#page=7>) · A. N. Vlasenko and Stanislav V. Drobyshevsky (С. В. Дробышевский) · 2010 · [`docs/hunting-research.md`](../docs/hunting-research.md), [`src/spotlight.js`](../src/spotlight.js)
 - [The Myth of Man the Hunter: Women’s contribution to the hunt across ethnographic contexts](<https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0287101>) · Anderson · 2023 · 10.1371/journal.pone.0287101 · [`docs/hunting-research.md`](../docs/hunting-research.md)
 - [Venkataraman and colleagues' review of recent foragers](<https://www.sciencedirect.com/science/article/pii/S1090513824000497>) · [`docs/work.md`](../docs/work.md)
 - [Venkataraman et al., 2024, p. 6](<https://anthro.vancouver.wsu.edu/media/documents/women_hunters_comment_2024.pdf#page=6>) · [`docs/hunting-research.md`](../docs/hunting-research.md)
@@ -90,6 +95,7 @@ Links include publications, field data, museum records and implementation refere
 - [Why Women Hunt](<https://www.journals.uchicago.edu/doi/10.1086/587700>) · Bliege Bird · 2008 · 10.1086/587700 · [`docs/work.md`](../docs/work.md)
 - [Wolf energetics synthesis, chapter 4](<https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=153>) · [`docs/field-data/README.md`](../docs/field-data/README.md)
 - [Woman the hunter: The archaeological evidence](<https://anthrosource.onlinelibrary.wiley.com/doi/10.1111/aman.13914>) · Lacy · 2023 · 10.1111/aman.13914 · [`docs/hunting-research.md`](../docs/hunting-research.md)
+- [Yeshurun et al. (2007), Carcass transport at Misliya Cave](<https://doi.org/10.1016/j.jhevol.2007.05.008>) · Reuven Yeshurun et al. · 2007 · 10.1016/j.jhevol.2007.05.008 · [`docs/field-mobility.md`](../docs/field-mobility.md)
 
 ## Social networks
 

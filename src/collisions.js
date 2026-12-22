@@ -445,7 +445,7 @@ export function bodyBox(w, p, [x, z, , frame]) {
 export function populate(field, w, layout, covered) {
   field.objects = new Grid()
   for (const c of w.tribes)
-    if (c.size) {
+    if (c.size && !c.relocation) {
       field.add(c, 1.11, 1.11, 0.65)
       field.add(storeSite(c), 1.69, 0.62, 1.15)
       for (const h of layout(c).slice(0, shelterCount(c.size)))

@@ -125,6 +125,7 @@ export function hospitality(w, living, relocate) {
       { home, until } = first.stay
     const host = w.tribes[first.tribe],
       base = w.tribes[home]
+    if (host.relocation || base.relocation) continue
     if (base.size && w.time < until && partners(w, home, host.id)) continue
     // An abandoned home cannot be resurrected. Allow a grace period
     // to regroup, then settle locally if the return route has been lost.
@@ -145,7 +146,7 @@ export function hospitality(w, living, relocate) {
   }
   for (const c of w.tribes) {
     if (
-      c.size < 4 ||
+      c.relocation || c.size < 4 ||
       !c.provisionNews ||
       foodSecurity(w, c) >= 0.75 ||
       w.time - c.lastStay < 7 * DAY
@@ -167,7 +168,7 @@ export function hospitality(w, living, relocate) {
     candidates.sort((a, b) => children(b).length - children(a).length)
     for (const r of reports) {
       const host = w.tribes[r.donor]
-      if (!host.size || host.x !== r.x || host.z !== r.z || returnSteps(r, c) > 35) continue
+      if (host.relocation || !host.size || host.x !== r.x || host.z !== r.z || returnSteps(r, c) > 35) continue
       const parent = candidates.find(
         (p) =>
           children(p).every((q) => free(q, c)) &&

@@ -630,6 +630,24 @@ try {
   await guest.locator('#evidence').click()
   assert.match(await guest.locator('#fact').innerText(), /fictional/)
   await guest.close()
+  const field = await browser.newPage({ viewport: {width:1280,height:840} })
+  field.on('pageerror', e=>errors.push(e.message))
+  await field.goto(new URL('../Genesis.html?launch=watch&intro=off',import.meta.url).href)
+  await field.locator('#pause').click()
+  for (const [action,topic,author] of [
+    ['watchExpedition','Hunting expedition','Moclán'],
+    ['watchMove','Camp on the move','Drobyshevsky'],
+  ]) {
+    await field.locator('nav [data-a="ecology"]').click()
+    await field.locator('[data-a="eco:2"]').click()
+    await field.locator('[data-a="'+action+'"]').click()
+    await field.waitForFunction(t=>document.querySelector('#notice').innerText.includes(t),topic)
+    await field.locator('#pause').click()
+    await field.locator('#evidence').click()
+    assert.ok((await field.locator('#fact cite').innerText()).includes(author))
+    await field.locator('#fact button').click()
+  }
+  await field.close()
   assert.deepEqual(errors, [])
   console.log(
     'Chrome passed: offline, clock, saves, restore, branch, selection, zoom, rotation, charts, vocabulary, wildlife, resources, encounters, rewind, mobile',

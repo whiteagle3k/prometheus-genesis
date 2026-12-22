@@ -10,7 +10,7 @@ export const turn = (a, b, t) => a + atan2(sin(b - a), cos(b - a)) * t
 // as the camp renderer separates people sharing one shelter. No kill roll,
 // future decision or change of destination is involved here.
 function approach(w, prey, hunters, layout, bearing) {
-  const nearby = w.tribes.filter((c) => c.size && dist(c, prey) < 16)
+  const nearby = w.tribes.filter((c) => c.size && !c.relocation && dist(c, prey) < 16)
   const obstacles = nearby.flatMap((c) => [
     c,
     ...layout(c).slice(0, Math.max(4, Math.ceil(c.size / 3))),

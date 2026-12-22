@@ -239,6 +239,43 @@ test('Only active games created before camp avoidance migrate with their old wil
   }
 })
 
+test('The field comparison contains the same yearly observations as the published CSV', async () => {
+  const app = application()
+  async function get(name, expected=200) {
+    const headers={}
+    let body
+    const response = {
+      setHeader(k,v){headers[k]=v},
+      end(content){body=String(content)},
+    }
+    await app.request({method:'GET',url:'/docs/fieldcraft/'+name,headers:{host:'localhost'},socket:{remoteAddress:'127.0.0.1'}},response)
+    assert.equal(response.statusCode,expected,name)
+    return {body,headers}
+  }
+  try {
+    assert.match((await get('population.svg')).body, /<svg /)
+    await get('README.md')
+    const report = await get('index.html')
+    assert.match(report.headers['Content-Security-Policy'], /sandbox allow-scripts allow-downloads;/)
+    await get('series.js',404)
+    const plots=JSON.parse(report.body.match(/<script>const observations = (.+)\n<\/script>/)[1])
+    const [header,...lines]=(await get('annual.csv')).body.trim().split('\n')
+    assert.equal(lines.length,4526)
+    const columns=header.split(',')
+    for (const line of lines) {
+      const row=line.split(',')
+      const [preset,seed,trial,year]=row
+      const series=plots[preset][seed][trial]
+      for(const field of ['people','occupied','pairs','births','hunger','trips','moves','wolves','personHours','meat']){
+        const column=field==='meat' ? preset==='watch'?'meatUnits':'meatKcal' : field
+        assert.equal(series[field][year],Number(row[columns.indexOf(column)]))
+      }
+    }
+  } finally {
+    await app.close()
+  }
+})
+
 test('Isolated accounts, real background play, pause, restart, replay, logout and erasure', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'evosim-test-'))
   const start = () => application({ dir, production: true })
@@ -484,7 +521,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
+for (const previous of ['f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

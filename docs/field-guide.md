@@ -21,6 +21,8 @@ Open [Watch now](https://evosim.ai/#watch) or launch [Watch.html](../Watch.html)
 
 **Caught** and **Escapes** are optional quiz answers. A guess never changes the hunt and costs nothing. Select the face beside a name for details or **Portrait** for a close-up.
 
+In a new short-year Watch world, open **Resources and wildlife → Risks**. Choose **Follow a hunting party** or **Follow the next camp move**. The clock advances for up to one model year, then slows when a traveller sets out. Watch what reaches home. Select **Real finds** during the trip to compare the scene with [archaeological evidence](field-mobility.md). Older saves keep their original rules.
+
 Open **Changes** beside the clock to compare the starting population and camps with the hour on screen. The button lights up for a new signal or invention. Choose a recorded discovery to revisit it, then use **Latest** to return. **Find the next invention** runs the simulation forward until a new technique appears or 20 model years pass. Pause to stop the search. Running it from the present advances your world.
 
 For a different start, open [Genesis.html](../Genesis.html) and choose **Quick start**. Follow Kina by the river to collect your first sketch.

@@ -52,7 +52,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms, forest, huts, height, trees, rocks, layout } = island(scene, sites, earth)
+  const { ground, uniforms, forest, huts, height, trees, rocks, layout, leanTo } = island(scene, sites, earth)
   const field = new CollisionField()
   for (const tree of trees) field.add(tree, tree.h*0.076, tree.h*0.076, tree.h*0.72, true)
   for (const rock of rocks) field.addRock(rock)
@@ -493,14 +493,69 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   const duels = new Map()
   let avatars = new WeakMap()
   const covered = new Set()
+  const shelters = new Map()
+  const pitchKey = ({ x, z }) => x + ',' + z
+  // As with the large camps, offset the model slightly to clear scenery.
+  // Both sleeping poses and geometry use the same local patch of dry land.
+  function huntingPitch(site) {
+    // Slow playback forecasts a cloned world. Reuse the active doorway so
+    // that the collision solver still admits the hunter from that forecast.
+    const existing = shelters.get(pitchKey(site))
+    if (existing) return existing
+    const obstacles = []
+    field.terrain.collect(obstacles, site.x, site.z, 5, 5)
+    let best = { x: site.x, z: site.z }, score = Infinity
+    for (let i = 0; i < 36; i++) {
+      const r = 0.49 * Math.sqrt(i), x = site.x + Math.cos(i * 2.4) * r,
+        z = site.z + Math.sin(i * 2.4) * r, h = height(x,z)
+      const block = obstacles.some(b =>
+        Math.abs(b.x-x) < 1.48 + b.rx && Math.abs(b.z-z) < 1.52 + b.rz && b.h > 0.1)
+      let penalty = r + (block ? 8 : 0)
+      for (const du of [-1.25, 0, 1.25]) for (const dv of [-1.44, 0, 1.18]) {
+        const y = height(x + du, z + dv)
+        penalty += y < 0.05 ? 15 : Math.abs(h - y) * 0.58
+      }
+      if (penalty < score) { score = penalty; best = { x, z } }
+      if (r > score) break
+    }
+    best.a = PI
+    return best
+  }
+  function huntingShelters(w) {
+    for (const current of shelters.values()) current.present = false
+    for (const c of w.tribes) {
+      const site = c.outpost
+      if (!c.size || !site?.established) continue
+      const at = huntingPitch(site)
+      at.present = true
+      if (!at.roof || at.paint !== c.color) {
+        if (at.roof) {
+          scene.remove(at.roof)
+          at.roof.geometry.dispose()
+        }
+        at.paint = c.color
+        at.site = pitchKey(site)
+        at.roof = leanTo(at, c.color)
+        shelters.set(at.site, at)
+        renderer.shadowMap.needsUpdate = true
+      }
+    }
+    for (const [key, { present, roof }] of shelters) if (!present) {
+      scene.remove(roof)
+      roof.geometry.dispose()
+      shelters.delete(key)
+      renderer.shadowMap.needsUpdate = true
+    }
+  }
   function places(w) {
     if (w !== posesWorld || posesAt !== w.time) {
       posesWorld = w
       posesAt = w.time
-      poses = choreograph(w, layout)
+      huntingShelters(w)
+      poses = choreograph(w, layout, huntingPitch)
       covered.clear()
       for (const c of w.tribes) {
-        if (!c.size) continue
+        if (!c.size || c.relocation) continue
         const plan = layout(c).slice(0, shelterCount(c.size))
         for (const g of w.groves) {
           if (Math.abs(g.x - c.x) > 20 || Math.abs(g.z - c.z) > 20) continue
@@ -511,7 +566,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           if (plan.some((h) => (b.x + 0.83 - h.x) ** 2 + (b.z - h.z) ** 2 < 2.1 ** 2)) covered.add(b)
         }
       }
+      for (const {x,z} of shelters.values()) {
+        for (const g of w.groves)
+          if (Math.abs(g.x-x) < 1.7 && Math.abs(g.z-z) < 1.85) covered.add(g)
+        for (const b of w.wood)
+          if (Math.abs(b.x+0.83-x) < 2 && Math.abs(b.z-z) < 1.85) covered.add(b)
+      }
       populate(field,w,layout,covered)
+      for (const site of shelters.values()) field.add(site, 1.36, 1.39, 1.7)
     }
     return poses
   }
@@ -1332,14 +1394,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const clock = ambientTime
     places(w)
     if (slow && (!tracks || frameWorld !== w || frameHour !== w.time)) {
-      tracks = forecast(w, layout)
+      tracks = forecast(w, layout, huntingPitch)
       frameWorld = w
       frameHour = w.time
     } else if (!slow) {
       tracks = frameWorld = null
     }
     gesture = motion
-    camps = w.tribes.filter((c) => c.size)
+    camps = w.tribes.filter((c) => c.size && !c.relocation)
     huts.forEach((hut, i) => {
       const camp = camps.find((c) => sites[i].x === c.x && sites[i].z === c.z)
       const show = !!camp
@@ -1597,7 +1659,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     uniforms.time.value = clock
     uniforms.day.value = day
     uniforms.rain.value = rain ? 1 : 0
-    grass(x, z, distance)
+    grass(x, z, distance, shelters)
     sunlight(x, z, clock, distance, day, rain, motion)
     autumn.value = season(w) === 2 && w.setup?.zone !== 'tropics' ? 0.86 : 0
     ground.material.color.set(zoneFor(w).tint[season(w)])

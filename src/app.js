@@ -91,6 +91,7 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
   return Timeline.fresh(
     create(seed, 12, {
       avoidCamps: true,
+      fieldcraft: ['combined', 'calibrated', 'calories', 'wildlife', 'forager', 'packs'].includes(kind),
       audit: true,
       connections,
       households,
@@ -439,13 +440,21 @@ function panCamera() {
   release()
   caption()
 }
+function travelLabel(p) {
+  if (p.expedition && (p.action === 'explore' || p.action === 'sleep')) return tr(p.reason)
+  const moving=w.tribes[p.tribe].relocation
+  if (moving && p.action === 'settle') return tr(moving.returning ? 'Returning to camp' : 'Camp on the move')
+  if (moving && p.action === 'sleep') return tr('Resting on the trail')
+  if (p.action === 'hunt' && (p.reason === 'Following tracks' || p.reason === 'Moving into ambush')) return tr(p.reason)
+  return ''
+}
 function track() {
   if (movie.directing || !target) return
   if (target === 'person') {
     const p = w.people[selected]
     if (p && !p.died) {
       v.track(selected)
-      const doing =
+      const doing = travelLabel(p) || (
         p.action === 'home' && !p.load
           ? tr('Camp')
           : p.action === 'sleep' && !sleeping(p)
@@ -454,7 +463,7 @@ function track() {
               ? tr('Carrying') + ' ' + tr(p.cargo || 'stores')
               : p.action === 'explore' && p.visit != null
                 ? tr('Visiting another camp') + ' · ' + w.tribes[p.visit].name
-                : tr(actions[p.action])
+                : tr(actions[p.action]))
       details.describe((p.star ? '★ ' : '') + p.name, doing, face(p, age(w, p)), color(p.tribe))
       return
     }
@@ -804,6 +813,31 @@ function watchActivity() {
       speed = 1
       controls()
       note(tr('No crystal pulse in seven days'))
+    }
+    return true
+  }
+  if (watching.kind === 'expedition' || (watching.kind === 'move' && w.seasonalMoves)) {
+    const leaving = watching.kind === 'expedition'
+    const walker = w.people.find(p => {
+      if (p.died) return false
+      const c = w.tribes[p.tribe]
+      return leaving ? p.expedition && !p.returning && c.outpost && p.action === 'explore'
+        : c.relocation && !c.relocation.returning && p.action === 'settle'
+    })
+    if (!walker && w.time < watching.until) return false
+    watching = null
+    acc = 0
+    if (walker) {
+      v.before(w)
+      followActor(walker)
+      changeSpeed(1)
+      note(walker.name + ' · ' + tr(leaving ? 'Hunting expedition' : 'Camp on the move'))
+      save(0)
+    } else {
+      paused = true
+      speed = 1
+      controls()
+      note(tr('No matching scene in one year'))
     }
     return true
   }
@@ -1275,7 +1309,7 @@ function events(list, full) {
 const tree = familyTree(select)
 const treeButton = scope => btn('tree:' + scope, tr('Family tree'), icon('tree') + tr('Family tree'), 'wide')
 const personRow = (p, label = '') =>
-  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.star ? '★ ' : ''}${html(p.name)}<small>${html(label || tr(actions[p.action]))}</small></span><em>${tr('{0} yr', age(w, p))}</em>${icon('next', 16)}</button>`
+  `<button class="person" data-a="person:${p.id}" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<span>${p.star ? '★ ' : ''}${html(p.name)}<small>${html(label || travelLabel(p) || tr(actions[p.action]))}</small></span><em>${tr('{0} yr', age(w, p))}</em>${icon('next', 16)}</button>`
 const tabs = (items, pos, key) =>
   '<div class="tabs">' +
   items.map((t, i) => btn(key + ':' + i, t, t, pos === i ? 'active' : '')).join('') +
@@ -1665,6 +1699,9 @@ function tribeView() {
       c.diet ? ['kcal', totalKcal(c.diet.stock)] : [tr('Food'), Math.floor(c.food)],
       [tr('Water'), Math.floor(c.water)],
     ]) +
+    (c.relocation ? para(tr('Camp on the move')) : '') +
+    (c.outpost ? sub(tr(c.outpost.established ? 'Hunting camp' : 'Hunting expedition')) +
+      members.filter(p=>p.expedition).map(p=>personRow(p)).join('') : '') +
     treeButton('camp') +
     (c.diet ? campDiet(c) + btn('eco:3', tr('Food & packs'), tr('Food & packs'), 'wide') : '') +
     line(tr('Members born elsewhere'), members.filter((p) => p.birthCamp !== tribe).length) +
@@ -1763,7 +1800,8 @@ function population() {
     sub(tr('Settlement history')) +
     w.tribes.filter(c=>!c.size).map(c=>btn('journal:camp:'+c.id,tr('Camp history'),icon('rewind',16)+html(c.name)+' · '+tr('Abandoned'),'wide')).join('') +
     line(tr('New camps'), w.tribes.filter((c) => c.parent != null).length) +
-    (w.region?line(tr('Camp moves'), w.region.moves):'') +
+    (w.region || w.seasonalMoves ? line(tr('Camp moves'), (w.region ?? w.seasonalMoves).moves) : '') +
+    (w.seasonalMoves ? btn('watchMove', tr('Follow the next camp move'), tr('Follow the next camp move'), 'wide') : '') +
     line(tr('Individual moves'), w.movements.filter((m) => m.kind === 'migration').length) +
     line(tr('Abandoned'), w.tribes.filter((c) => c.closed != null).length) +
     events(
@@ -2353,7 +2391,7 @@ function action(a, yes = false) {
     v.toggleBoxes()
     return
   }
-  if (['wild', 'move', 'visit', 'pulse'].includes(watching?.kind) && !['plus', 'minus', 'north'].includes(a)) {
+  if (['wild', 'move', 'visit', 'pulse', 'expedition'].includes(watching?.kind) && !['plus', 'minus', 'north'].includes(a)) {
     watching = null
     paused = true
     speed = 1
@@ -2617,13 +2655,15 @@ function action(a, yes = false) {
         note(tr('Looking for a pulse · up to seven days'))
       }
       break
+    case 'watchExpedition':
     case 'watchVisit':
     case 'watchMove':
-      if(a==='watchVisit'?w.links?.visits:w.region?.mobile){
+      if (a==='watchVisit' ? w.links?.visits : a==='watchExpedition' ? w.expeditions : (w.region?.mobile || w.seasonalMoves)) {
         job=null
         openPanel('')
         changeSpeed(3*yearHours(w))
-        watching=a==='watchVisit'?{kind:'visit',initial:w.time,until:w.time+yearHours(w)}:{kind:'move',initial:w.region.moves,until:w.time+yearHours(w)}
+        const kind = a==='watchVisit' ? 'visit' : a==='watchExpedition' ? 'expedition' : 'move'
+        watching={kind,initial:kind==='move' ? (w.region ?? w.seasonalMoves).moves : w.time,until:w.time+yearHours(w)}
         note(tr('Finding the next scene · up to one year'))
       }
       break

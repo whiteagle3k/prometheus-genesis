@@ -42,6 +42,30 @@ const say = (en, ru, zh, ko) => ({ en, ru, zh, ko })[language]
 // Each card also carries a printable reference for offline and sandbox viewers.
 const museum = 'https://humanorigins.si.edu/'
 const facts = {
+  expedition: [
+    'Why sleep so far from home? Bones with cut marks at Navalmaíllo in Spain suggest short hunting stops. Hunters may have carried some meat elsewhere. The two-person shelter here is our reconstruction.',
+    'Зачем ночевать так далеко от дома? По костям со следами разделки в испанском Навальмаильо учёные предположили, что охотники ненадолго останавливались здесь и могли уносить часть мяса. Шалаш на двоих мы придумали для игры.',
+    '为什么要在离家这么远的地方过夜？西班牙纳瓦尔迈略遗址带切痕的兽骨显示，猎人可能曾短暂停留，并把部分肉带到别处。这里的双人棚屋是游戏中的设想。',
+    '왜 집에서 멀리 떨어져 밤을 보낼까요? 스페인 나발마이요에서 나온 칼자국이 있는 뼈를 보면 사냥꾼들이 잠시 머물며 고기 일부를 다른 곳으로 가져갔을 수 있어요. 두 명이 자는 움막은 게임에서 상상한 모습이에요.',
+    'Moclán et al. · Navalmaíllo · 2021',
+    'https://www.sciencedirect.com/science/article/abs/pii/S0277379121003498',
+  ],
+  relocation: [
+    'Should everyone follow the herd? Stanislav Drobyshevsky suggests that moving herds and dwindling local food could prompt people to move. Here a scout has to bring news home first. Will the food still be there?',
+    'Стоит ли всем идти за стадом? Станислав Дробышевский предполагает, что люди могли переселяться вслед за копытными или при истощении местных запасов. В игре разведчик сначала должен принести весть домой. Останется ли там еда к приходу всей группы?',
+    '大家都该跟着兽群走吗？斯坦尼斯拉夫·德罗贝舍夫斯基认为，兽群迁移和当地食物减少都可能促使人们搬迁。游戏里，探路人得先回营报信。等大家到了，食物还在吗？',
+    '모두가 동물 무리를 따라가야 할까요? 스타니슬라프 드로비솁스키는 동물 무리가 이동하거나 주변에 먹을 것이 줄면 사람들도 이주했을 수 있다고 봐요. 게임에서는 먼저 정찰자가 돌아와 소식을 전해야 해요. 모두 도착할 때까지 먹을 것이 남아 있을까요?',
+    'S. V. Drobyshevsky · Культура палеоантропов',
+    'https://antropogenez.ru/zveno-single/64/',
+  ],
+  stalk: [
+    'How close can a hunter get before the animal bolts? From the shape of Neanderthal joints, Vlasenko and Drobyshevsky proposed a quiet approach and a short rush. Bones alone cannot tell us how often it worked.',
+    'Как близко можно подобраться, пока зверь не сорвался с места? По строению суставов неандертальцев Власенко и Дробышевский предположили, что те могли подкрадываться к добыче и делать короткий рывок. Как часто это удавалось, кости не расскажут.',
+    '猎物逃跑前，猎人能靠多近？弗拉先科和德罗贝舍夫斯基根据尼安德特人的关节形态推测，他们可能先悄悄接近猎物，再短距离冲刺。仅凭骨骼无法知道成功率。',
+    '동물이 달아나기 전에 얼마나 가까이 갈 수 있을까요? 블라센코와 드로비솁스키는 네안데르탈인의 관절 모양을 보고 살금살금 다가간 뒤 짧게 돌진했을 수 있다고 봤어요. 뼈만으로는 얼마나 자주 성공했는지 알 수 없어요.',
+    'A. N. Vlasenko & S. V. Drobyshevsky · Moscow University Anthropology Bulletin 4, 2010 · 50–56',
+    'https://bulletin.antropos.msu.ru/files/v4%202010%20p%2050_56.pdf#page=7',
+  ],
   magic: [
     'These minerals are fictional. Each pulse spends one shard and part of the stored sunlight. A person may learn the method, teach a neighbour or get burned trying.',
     'Эти минералы вымышлены. При каждом разряде расходуется один осколок и часть накопленной солнечной энергии. Можно освоить приём, передать его соседу или обжечься во время опыта.',
@@ -160,6 +184,12 @@ export function moment(w, p) {
         '송어 한 마리로 두 끼!',
       ),
     ]
+  const moving = w.tribes[p.tribe].relocation
+  if (moving && (p.action === 'settle' || p.action === 'sleep'))
+    return ['relocation',tr(moving.returning ? 'Returning to camp' : p.action === 'sleep' ? 'Resting on the trail' : 'Camp on the move')]
+  if (p.expedition && (p.action === 'explore' || p.action === 'sleep'))
+    return ['expedition',tr(p.reason)]
+  if (p.action === 'hunt' && p.reason === 'Following tracks') return ['stalk',tr(p.reason)]
   if (p.action === 'home' && !p.load)
     return [
       'camp',
@@ -382,7 +412,8 @@ export function spotlight(hud, handle, next, displayBust, pin) {
       lock.textContent = say('Stay with ', 'Следить за ', '跟随 ', '고정 · ') + p.name
       path.append(lock)
     }
-    topic = key
+    topic = key === 'hunt' && stage === 'guess' && w.fieldcraft?.hunting &&
+      (p.reason === 'Moving into ambush' || p.reason?.startsWith('Stalking · ')) ? 'stalk' : key
     actor = p
     hour = w.time
     years = age(w, p)

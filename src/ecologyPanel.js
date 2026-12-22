@@ -223,8 +223,22 @@ export function ecologyPanels(w, ui) {
         .join('')
     )
   }
+  function expeditions() {
+    if (!w.fieldcraft) return ''
+    const f = w.fieldwork, e = w.expeditions
+    return sub(tr('Hunting expeditions')) +
+      (f.hunting ? line(tr('Tracks followed'), f.tracks) + line(tr('Ambushes'), f.ambushes) : '') +
+      (f.reports ? line(tr('Carcass locations shared'), f.porters) : '') +
+      (e ? line(tr('Shelters built'), e.opened) +
+        line(tr('Overnight stays'), e.nights) +
+        line(tr('Meat loads from expeditions'), e.delivered) +
+        btn('watchExpedition', tr('Follow a hunting party'), tr('Follow a hunting party'), 'wide') : '') +
+      (w.seasonalMoves ? line(tr('Camp moves'), w.seasonalMoves.moves) +
+        btn('watchMove', tr('Follow the next camp move'), tr('Follow the next camp move'), 'wide') : '')
+  }
   function hazards() {
     return (
+      expeditions() +
       para(
         tr(
           'Totals since the start of resource tracking. Injuries include falls, cuts, attacks and hunting accidents. Meat only counts when it reaches camp.',

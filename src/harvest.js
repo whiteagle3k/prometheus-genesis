@@ -88,7 +88,7 @@ export function collect(w, p, target, log) {
         : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
   if (w.nutrition && p.cargo === 'fruit') p.plant = target.kind
-  if (meat && w.fieldwork?.logistics) {
+  if (meat && (w.fieldwork?.logistics || w.fieldwork?.reports)) {
     p.freshUntil = target.expires
     p.killSite = target.available
       ? {
@@ -170,6 +170,7 @@ export function hunt(w, p, target, alive, log) {
       dist(q, target) <= 3,
   )
   if (party.length < s.party) {
+    if (w.fieldcraft) w.fieldwork.waiting++
     p.reason = 'Waiting for others · ' + s.name + ' · ' + party.length + '/' + s.party
     return
   }
@@ -218,7 +219,7 @@ export function hunt(w, p, target, alive, log) {
     target.take(1)
     claim(w, 'human', target)
     w.carcasses.push(new Carcass(w, target, edible(w, target)))
-    if (w.fieldwork?.logistics) reportKill(w, p, w.carcasses.at(-1), alive)
+    if (w.fieldwork?.logistics || w.fieldwork?.reports) reportKill(w, p, w.carcasses.at(-1), alive)
     ledger.kills++
     if (joint) w.alliances.stats.jointKills++
     if (w.fieldwork && party.length > 1) w.fieldwork.teamKills++

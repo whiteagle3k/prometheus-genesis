@@ -9,6 +9,31 @@ import { nextSubject } from '../src/spotlight.js'
 
 const world = () => create(731, 12, { climate: true, audit: true, trace: true, demography: true })
 const layout = (c) => shelters(c, () => 1)
+test('Expedition beds use the pitched hide and travelling camps leave no sleeping huts', () => {
+  const w = world(), c = w.tribes[0]
+  const hunters = w.people.filter(p => p.tribe === c.id && p.born < -18 * 1152).slice(0, 2)
+  c.outpost = { x: c.x + 18, z: c.z, established: true, members: hunters.map(p => p.id) }
+  const pitch = { x: c.outpost.x, z: c.z - 1, a: Math.PI }
+  for (const [i, p] of hunters.entries()) {
+    const bed = { x: c.outpost.x + (i ? 0.48 : -0.48), z: c.z }
+    Object.assign(p, bed, { action: 'sleep', bed: c, expedition: { bed } })
+  }
+  const poses = choreograph(w, layout, () => pitch)
+  for (const p of hunters) {
+    const spot = poses.get(p.id)
+    assert.ok(spot.asleep && spot.hut === pitch)
+    assert.ok(Math.abs(spot.x - p.x) < 1e-6)
+    assert.equal(spot.z, pitch.z)
+    assert.equal(p.bed, c)
+  }
+  const p = hunters[0]
+  p.z += 2
+  assert.ok(!sleeping(p))
+  c.relocation = { site: 2 }
+  Object.assign(p, { x: c.x, z: c.z, expedition: null, bed: null, reason: 'Resting on the trail' })
+  const rest = choreograph(w, layout).get(p.id)
+  assert.ok(rest.asleep && !rest.hut && !rest.store)
+})
 test('Camera hands the exact boar over to its butcher and carrier, with no simulation changes', () => {
   const w = world(),
     control = world(),

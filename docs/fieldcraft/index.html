@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the herd · EvoSim field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1080px;padding:32px clamp(16px,4vw,48px);background:#f8f6ec;color:#19352e;font:16px/1.5 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #bec9bb;padding-bottom:14px;font-size:13px;font-weight:650}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+a{color:#176255;text-underline-offset:4px}
+h1{font:normal clamp(32px,5vw,56px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font:normal 26px/1.2 Georgia,serif}
+p{max-width:80ch;margin:12px 0}
+fieldset{padding:0;border:0;margin:20px 0;display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:14px;min-width:0}
+label,th{font-size:13px;font-weight:620}
+select,button{color:inherit;font:inherit;cursor:pointer;background:#fffef9;border:1px solid #aebdae;border-radius:8px;padding:10px;max-width:100%}
+select{display:block;width:100%;margin-top:5px;font-size:15px;min-width:0}
+:focus-visible{outline:3px solid #cc823e;outline-offset:3px}
+section{background:#fffef9;border-radius:18px;padding:clamp(14px,3vw,26px);border:1px solid #d6dacd}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#legend label{display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap}
+#legend select{margin-top:0;width:calc(100% - 42px);border-color:currentColor}
+.left{color:#8f4329}.right{color:#006d59}
+#year{font-variant-numeric:tabular-nums;min-width:90px}
+#scrub{flex:1;accent-color:#09624e;min-width:84px;cursor:ew-resize}
+#chart{display:block;width:100%;margin:12px 0;touch-action:pan-y;cursor:crosshair}
+#chart text{font:12px system-ui;fill:#53685e}
+#insight{min-height:44px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:7px 5px;text-align:right;border-top:1px solid #dde1d6}
+td:first-child,th:first-child{text-align:left}
+tbody tr:first-child{font-weight:680;background:#f0f3e8}
+details{margin:20px 0;font-size:15px}
+summary{cursor:pointer;font-weight:600}
+footer{padding-top:16px;border-top:1px solid #bec9bb;font-size:14px}
+@media(max-width:620px){
+ body{padding-top:14px;font-size:15px}
+ fieldset{grid-template-columns:1fr 1.6fr;gap:10px}
+ fieldset label:last-child{grid-column:span 2}
+ #legend{grid-template-columns:1fr;gap:8px}
+ select{font-size:16px;padding:8px}
+ td,th{padding:7px 4px;font-size:13px}
+}
+</style>
+<header><span>EVOSIM &nbsp; / &nbsp; FIELD NOTES</span><nav><a href="README.md">Methods</a><a href="../field-mobility.md">Evidence</a><a href="annual.csv" download>Data ↓ CSV</a></nav></header>
+<main>
+<h1>Follow the herd or move the camp?</h1>
+<p>Six camps. Twelve people each. Wildlife keeps its distance. What changes if families follow a report of better ground, or if two hunters spend a night away?</p>
+<fieldset>
+<label>Island seed<select id="seed"><option>6648</option><option>731</option></select></label>
+<label>World<select id="preset"><option value="physical">Crystals off · kcal</option><option value="calibrated">Crystals on · kcal</option><option value="watch">Watch · food units</option></select></label>
+<label>Measure<select id="metric"><option value="people">People alive</option><option value="pairs">Possible pairs</option><option value="births">Births this year</option><option value="hunger">Hunger deaths this year</option><option value="trips">Meat loads this year</option><option value="moves">Camp moves this year</option><option value="wolves">Wolves alive</option></select></label>
+</fieldset>
+<section>
+<div id="legend">
+<label class="left">A ┄<select id="a" aria-label="Scenario A"></select></label>
+<label class="right">B ━<select id="b" aria-label="Scenario B"></select></label>
+</div>
+<svg id="chart" role="img"></svg>
+<div class="row"><label for="scrub" id="year"></label><input id="scrub" type="range" min="0" max="200" value="200"><button id="end">Last year</button></div>
+<p id="insight"></p>
+<table aria-label="Census at selected year">
+<thead><tr><th id="census">Census</th><th class="left">A</th><th class="right">B</th><th>B − A</th></tr></thead>
+<tbody></tbody>
+</table>
+</section>
+<details open><summary>What changes between scenarios?</summary>
+<p>Previous rules include nearby group hunts. Tracking adds fresh prints and flanking. Reports let carriers relay a carcass location. Team hunting combines both. Moves allow households to relocate. Shelters allow short overnight trips.</p>
+<p>Try <b>Team hunting</b> against <b>Team + moves</b> to isolate residential mobility. Then compare <b>Team + moves</b> with <b>Team + moves + shelters</b> to isolate shelters. Switch islands and check whether your conclusion holds.</p>
+</details>
+<details><summary>What can these results tell us?</summary>
+<p>These are matched simulations on two seeds. Only compare scenarios within the same world and seed. Events diverge after people make different decisions. Every year has 48 days. Year zero is the opening census. No events have occurred during the observation period yet.</p>
+<p>Possible pairs count eligible combinations in each camp. They can share a partner and do not guarantee births. Cumulative hunger deaths per 1,000 person-years account for how many people lived and for how long. Delivered meat may be shared or spoil. The timing and costs are assumptions.</p>
+</details>
+</main>
+<footer><span>Two islands · hourly decisions · yearly census</span><a href="population.svg">Compare all four population plots</a></footer>
+<script src="series.js"></script>
+<script>
+const find=s=>document.querySelector(s)
+const [seed,preset,metric,a,b,scrub,chart]=['seed','preset','metric','a','b','scrub','chart'].map(id=>find('#'+id))
+const names={control:'Previous rules',tracking:'Tracking',reports:'Reports',team:'Team hunting',outposts:'Team + shelters',seasonal:'Team + moves',combined:'Team + moves + shelters'}
+const colors=['#8f4329','#006d59']
+function choose(){
+  const data=observations[preset.value][seed.value]
+  for(const s of [a,b]){
+    const choice=s.value
+    s.replaceChildren(...Object.keys(data).map(k=>new Option(names[k],k)))
+    s.value=Object.hasOwn(data,choice)?choice:s===a?'control':'combined'
+  }
+  if(a.value===b.value) b.value=a.value==='combined'?'control':'combined'
+  const atEnd=scrub.value===scrub.max
+  scrub.max=data.control.people.length-1
+  if(atEnd) scrub.value=scrub.max
+  draw()
+}
+function draw(){
+  const data=observations[preset.value][seed.value]
+  for(const item of a.options) item.disabled=item.value===b.value
+  for(const item of b.options) item.disabled=item.value===a.value
+  const series=[data[a.value],data[b.value]]
+  const year=+scrub.value, last=+scrub.max, key=metric.value
+  const label=metric.selectedOptions[0].text
+  const count=(d,k,y)=>['people','pairs','wolves','occupied'].includes(k)?d[k][y]:y?d[k][y]-d[k][y-1]:0
+  const curves=series.map(d=>d[key].map((_,i)=>count(d,key,i)))
+  const high=Math.max(...curves.flat())
+  const step=high>50?5:1
+  const ceiling=Math.max(4,Math.ceil(high/(4*step))*4*step)
+  const width=chart.clientWidth,height=width>600?254:210
+  const x=i=>36+(width-52)*i/last, y=n=>height-24-(height-40)*n/ceiling
+  chart.setAttribute('viewBox','0 0 '+width+' '+height)
+  chart.setAttribute('height',height)
+  chart.setAttribute('aria-label',label+' in year '+year+', A '+curves[0][year]+', B '+curves[1][year])
+  let svg=''
+  for(let i=0;i<=4;i++){
+    const n=i*ceiling/4
+    svg+='<path d="M36 '+y(n)+'H'+x(last)+'" stroke="#dbe4d9"/><text x="29" y="'+(y(n)+4)+'" text-anchor="end">'+n+'</text>'
+  }
+  for(let i=0;i<=last;i+=last===25?5:50)svg+='<text x="'+x(i)+'" y="'+(height-4)+'" text-anchor="middle">'+i+'</text>'
+  svg+='<path d="M'+x(year)+' 12 V'+(height-24)+'" stroke="#506559" stroke-dasharray="3 4"/>'
+  for(const i of [1,0]){
+    const points=curves[i].map((n,t)=>x(t).toFixed(2)+','+y(n).toFixed(2)).join(' ')
+    svg+='<polyline stroke="'+colors[i]+'" points="'+points+'" fill="none" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="'+(i?'none':'6 4')+'"/>'
+    svg+='<circle cx="'+x(year)+'" cy="'+y(curves[i][year])+'" r="'+(i?6:4)+'" fill="'+colors[i]+'" stroke="white" stroke-width="1.5"/>'
+  }
+  chart.innerHTML=svg
+  find('#year').textContent='Year '+year+' / '+last
+  find('#census').textContent='Year '+year
+  const rows=[
+    [label,d=>count(d,key,year)],
+    ['People alive',d=>d.people[year]],
+    ['Occupied camps',d=>d.occupied[year]],
+    ['Possible pairs',d=>d.pairs[year]],
+    ['Births this year',d=>count(d,'births',year)],
+    ['Hunger deaths this year',d=>count(d,'hunger',year)],
+    ['Wolves alive',d=>d.wolves[year]],
+  ]
+  if(year) rows.push(['Hunger deaths / 1,000 person-years¹',d=>d.hunger[year]*1152000/d.personHours[year],2])
+  if(year && preset.value!=='watch') rows.push(['Meat kcal / person-day¹',d=>d.meat[year]*24/d.personHours[year],1])
+  find('tbody').innerHTML=rows.filter(([t],i)=>i===0||t!==label).map(([title,get,places=0])=>{
+    const [left,right]=series.map(get),diff=Number((right-left).toFixed(places))
+    return '<tr><td>'+title+'</td><td>'+left.toFixed(places)+'</td><td>'+right.toFixed(places)+'</td><td>'+(diff>0?'+':'')+diff.toFixed(places)+'</td></tr>'
+  }).join('')
+  find('#insight').textContent=year?'Each line shows a single run. ¹ Rates cover the start through year '+year+'.':'Year zero shows both groups just before the new behaviour rules take effect.'
+}
+for(const s of [seed,preset])s.onchange=choose
+for(const s of [a,b,metric])s.onchange=draw
+scrub.oninput=draw
+find('#end').onclick=()=>{scrub.value=scrub.max;draw()}
+function pick(e){
+  const px=e.clientX-chart.getBoundingClientRect().left
+  scrub.value=Math.round((px-36)/(chart.clientWidth-52)*scrub.max)
+  draw()
+}
+chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);pick(e)}
+chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))pick(e)}
+window.addEventListener('resize',draw)
+choose()
+</script>
+</html>

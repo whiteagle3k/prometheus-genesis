@@ -427,6 +427,69 @@ export function island(scene, camps, earth) {
     }
     return group
   })
+  // One disposable mesh per occupied hunting pitch. It uses the same
+  // terrain, lighting and camera cutaway as the permanent shelters, but
+  // consumes none of the island's random stream or hearth geometry.
+  function leanTo({ x, z }, paint) {
+    const base = height(x, z)
+    const ridge = base + 1.65
+    const trim = color(0x9b4424).lerp(color(paint), 0.32)
+    const cord = color(0xe6bf81), dark = color(0x51311e)
+    const pole = (u, v, y, dx, dz, w, c) =>
+      trunk(x + u, y, z + v, w, w * 0.71, ridge + 0.24 - y, c, 6, 0, dx, dz)
+    for (const sign of [-1, 1]) {
+      const u = x + sign * 0.48
+      for (let j = -5; j <= 5; j++) {
+        const v = z + j * 0.19
+        rock(u, height(u, v) + 0.03, v, 0.43 - 0.004 * j * j, 0.079, 0.27,
+          j === -4 ? 0xb9905e : sign > 0 ? 0x68422b : 0x855937)
+      }
+      const side = sign * 1.22
+      // The angled stay and the front upright cross at the rawhide binding.
+      pole(side, 1.13, height(x + side, z + 1.13) - 0.1, -sign * 0.11, -0.31, 0.07, 0x644025)
+      pole(side, -1.42, height(x + side, z - 1.42) - 0.1, -sign * 0.12, 2.64, 0.063, 0x503320)
+      for (let k = 0; k < 3; k++)
+        trunk(x + sign * 1.13, ridge - 0.06 + k * 0.045, z + 0.88, 0.113, 0.113, 0.031, 0xd9a76b)
+      // Two spare flint-tipped spears rest against one fork.
+      const foot = 1.46 + sign * 0.14
+      const ground = height(x + foot, z + 1.26)
+      const rise = ridge + 0.61 + sign * 0.13 - ground
+      trunk(x + foot, ground - 0.03, z + 1.26, 0.034, 0.028, rise, 0x815331, 6, 0, -0.19, -0.43)
+      rock(x + foot - 0.19, ground + rise + 0.045, z + 0.83, 0.062, 0.17, 0.037, 0xb3aea2)
+    }
+    // Hide strips sag between lashings. Wind-facing hem, seams and mats
+    // all follow the ground at their own positions.
+    const cloth = (j, t) => {
+      const u = x + j * (1.38 - 0.12 * t) / 8
+      const back = height(u, z - 1.51) + 0.12
+      // Low back rail leaves room for feet under the pitched roof.
+      const lift = t + 0.39 * (1 - t) * Math.min(1, t / 0.18)
+      return [
+        u,
+        back + (ridge + 0.08 - back) * lift - 0.051 * sin(t * PI) +
+          0.022 * cos(j * PI / 2) - 0.047 * (1 - (j / 8) ** 2) * t,
+        z - 1.51 + 2.57 * t + 0.026 * sin(3 * j),
+      ]
+    }
+    const rows = [0, 0.18, 0.5, 0.81, 0.872, 0.89, 1]
+    for (let j = -8; j < 8; j++) {
+      const leather = color(j < 0 ? 0xc98e52 : 0xdca05d)
+      for (let k = 1; k < rows.length; k++) {
+        const a = cloth(j, rows[k - 1]), b = cloth(j + 1, rows[k - 1])
+        const c = cloth(j, rows[k]), d = cloth(j + 1, rows[k])
+        const face = k === 4 ? trim : k === 5 ? cord :
+          leather.clone().multiplyScalar(0.73 + 0.044 * k + 0.055 * cos(j * 3.2))
+        tri(a, c, b, face)
+        tri(b, c, d, face)
+        tri(b, c, a, dark)
+        tri(d, c, b, dark)
+        if (j === 0 || j === -8 || j === 7)
+          trunk(...a, 0.015, 0.015, c[1] - a[1], 0x5e371f, 4, 0, c[0] - a[0], c[2] - a[2])
+        if (k === 1 && j % 3 === 0) rock(...a, 0.17, 0.15, 0.19, 0x76604a)
+      }
+    }
+    return bake('Hunting lean-to', forest)
+  }
   landscape(ground, trees, camps, height, grain, huts, rocks)
   const water = earth
     ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
@@ -459,5 +522,5 @@ export function island(scene, camps, earth) {
   const ocean = new T.Mesh(water, sea(uniforms, span))
   scene.add(ocean)
   if (!earth) sky(scene, uniforms)
-  return { ground, uniforms, forest, huts, height, trees, rocks, layout }
+  return { ground, uniforms, forest, huts, height, trees, rocks, layout, leanTo }
 }

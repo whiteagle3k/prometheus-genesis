@@ -181,7 +181,7 @@ export function territories(w, { btn, sub, para }) {
     (w.links?.visits
       ? btn('watchVisit', tr('Follow the next visitor'), tr('Follow the next visitor'), 'wide')
       : '') +
-    (w.region?.mobile
+    (w.region?.mobile || w.seasonalMoves
       ? btn('watchMove', tr('Follow the next camp move'), tr('Follow the next camp move'), 'wide')
       : '') +
     (buttons || para(tr('Locally extinct'))) +
@@ -246,7 +246,7 @@ function fieldPanel(w, { sub, para }) {
       ),
     ) +
     (w.region ? regionalPanel(w, sub) : '') +
-    (w.fieldwork ? annualPanel(w, sub) : '') +
+    (w.cycle ? annualPanel(w, sub) : '') +
     row(
       tr('Daily energy per adult'),
       hours ? kcal((24 * (f.adultEnergy[0] + f.adultEnergy[1])) / hours) : '—',

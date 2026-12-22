@@ -35,10 +35,11 @@ export function storeSite(c) {
   return { x: c.x - 0.26, z: c.z + 3.45 }
 }
 export const atBed = (p) => !!p.bed && dist(p, p.bed) < 0.65
+const atHuntingBed = (p) => !p.returning && p.expedition?.bed && dist(p, p.expedition.bed) < 0.65
 export const sleeping = (p) =>
-  p.action === 'sleep' && (atBed(p) || p.reason === 'Resting on the trail')
+  p.action === 'sleep' && (atBed(p) || atHuntingBed(p) || p.reason === 'Resting on the trail')
 export const atWork = (w, p) => p.work?.at === w.time && p.work.action === p.action
-export function choreograph(w, layout) {
+export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: PI })) {
   const scene = new Map(),
     people = w.people.filter((p) => !p.died)
   const ranks = new Map(),
@@ -54,13 +55,20 @@ export function choreograph(w, layout) {
       action: p.action,
       load: p.load,
       cargo: p.cargo,
-      store: storeSite(c),
+      store: c.relocation ? null : storeSite(c),
     }
     scene.set(p.id, pos)
     const huts = layout(c)
     if (sleeping(p)) {
       pos.asleep = true
-      if (atBed(p)) {
+      if (atHuntingBed(p) && c.outpost?.established) {
+        // The open edge doubles as the entrance for both sleeping skins.
+        const site = huntingPitch(c.outpost)
+        pos.hut = site
+        pos.x = site.x + p.expedition.bed.x - c.outpost.x
+        pos.z = site.z + p.expedition.bed.z - c.outpost.z
+        pos.a = PI
+      } else if (atBed(p) && !c.relocation) {
         const hut = huts[Math.floor(rank / 3) % huts.length]
         const lane = ((rank % 3) - 1) * 0.605
         Object.assign(pos, {
@@ -72,7 +80,7 @@ export function choreograph(w, layout) {
       }
       continue
     }
-    if (atBed(p) && ['eat', 'drink', 'fire', 'home'].includes(p.action)) {
+    if (!c.relocation && atBed(p) && ['eat', 'drink', 'fire', 'home'].includes(p.action)) {
       if (p.action === 'home' && !p.load) {
         const store = storeSite(c)
         const lane = ((rank % 4) - 1.5) * 0.8
@@ -83,7 +91,7 @@ export function choreograph(w, layout) {
       }
       continue
     }
-    if (p.load && p.action === 'home' && dist(c, p) < 5.9) {
+    if (!c.relocation && p.load && p.action === 'home' && dist(c, p) < 5.9) {
       // Queue along the outside edge of the rack before turning in to unload.
       const depot = pos.store,
         side = p.x < depot.x ? -1 : 1

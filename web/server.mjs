@@ -24,8 +24,12 @@ const whitelist = new Map([
     'docs/' + n + '.md',
     'text/plain',
   ]),
-  ...['art','ecology-controls','evosim','food-web','history','hunting-research','nature','nature-dynamics','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
+  ...['art','ecology-controls','evosim','field-mobility','food-web','history','hunting-research','nature','nature-dynamics','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
   ['docs/sources.json', 'application/json'],
+  ['docs/fieldcraft/index.html', 'text/html'],
+  ['docs/fieldcraft/README.md', 'text/plain'],
+  ['docs/fieldcraft/annual.csv', 'text/csv'],
+  ['docs/fieldcraft/population.svg', 'image/svg+xml'],
   ['docs/founders/index.html', 'text/html'],
   ['docs/founders/README.md', 'text/plain'],
   ...['summary','worlds','annual','pedigree'].map(name => ['docs/founders/' + name + '.csv', 'text/csv']),
@@ -239,7 +243,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['exchange', 'refuge', 'founders'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['exchange', 'refuge', 'founders', 'fieldcraft'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

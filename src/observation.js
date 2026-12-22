@@ -6,7 +6,7 @@ import { clearPath, dist, returnSteps } from './island.js'
 
 // For slow playback, sample motion between two authoritative hours. The
 // independently advanced copy never supplies decisions or stocks to the UI.
-export function forecast(w, layout) {
+export function forecast(w, layout, huntingPitch) {
   const next = hydrate(structuredClone(w))
   tick(next)
   const tracks = new WeakMap()
@@ -25,7 +25,7 @@ export function forecast(w, layout) {
     add(a, b && !b.dead ? b : ends.get(a.uid))
   }
   if (layout) {
-    tracks.poses = choreograph(next, layout)
+    tracks.poses = choreograph(next, layout, huntingPitch)
     // A turn around an obstacle has no straight interpolation.
     for (const p of w.people) {
       const q = next.people[p.id]

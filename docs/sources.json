@@ -261,6 +261,30 @@
     ]
   },
   {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский), interview",
+    "title": "2017 interview on Palaeolithic camp life",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://oper.ru/video/view.php?t=2220",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский), interview",
+    "title": "2021 interview on regional diets",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://22century.ru/popular-science-publications/lets-talk-about-the-paleolithic",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2021"
+  },
+  {
     "title": "387 kcal per 100 g of raw kernel, with 38% shell",
     "topics": [
       "Food and energy"
@@ -339,6 +363,19 @@
     "usedIn": [
       "docs/hunting-research.md"
     ]
+  },
+  {
+    "author": "Kate Britton et al.",
+    "doi": "10.1016/j.jhevol.2022.103292",
+    "title": "Britton et al. (2023), Isotopes and Neanderthal subsistence in the Rhône Valley",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jhevol.2022.103292",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2023"
   },
   {
     "title": "Burial with hunting equipment in the Andes",
@@ -735,6 +772,21 @@
     ]
   },
   {
+    "author": "Abel Moclán et al.",
+    "doi": "10.1016/j.quascirev.2021.107142",
+    "title": "Moclán et al. (2021), A Neanderthal hunting camp in the central Iberian Peninsula",
+    "topics": [
+      "Food and energy",
+      "Human evolution"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0277379121003498",
+    "usedIn": [
+      "docs/field-mobility.md",
+      "src/spotlight.js"
+    ],
+    "year": "2021"
+  },
+  {
     "author": "Paola Villa and Wil Roebroeks",
     "doi": "10.1371/journal.pone.0096424",
     "title": "Neandertal Demise: An Archaeological Analysis of the Modern Human Superiority Complex",
@@ -764,11 +816,13 @@
     "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
     "title": "Neanderthal culture (educational chapter, Russian)",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Human evolution"
     ],
     "url": "https://antropogenez.ru/zveno-single/64/",
     "usedIn": [
-      "docs/hunting-research.md"
+      "docs/hunting-research.md",
+      "src/spotlight.js"
     ]
   },
   {
@@ -781,6 +835,19 @@
     "usedIn": [
       "docs/hunting-research.md"
     ]
+  },
+  {
+    "author": "Laura Niven et al.",
+    "doi": "10.1016/j.jhevol.2012.07.002",
+    "title": "Niven et al. (2012), Neandertal mobility and large-game hunting",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jhevol.2012.07.002",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2012"
   },
   {
     "author": "Tallavaara M",
@@ -873,11 +940,13 @@
     "author": "A. N. Vlasenko and Stanislav V. Drobyshevsky (С. В. Дробышевский)",
     "title": "The morphofunctional adaptations of the locomotor complex and locomotor behaviour of the classic Neanderthals",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Human evolution"
     ],
     "url": "https://bulletin.antropos.msu.ru/files/v4%202010%20p%2050_56.pdf#page=7",
     "usedIn": [
-      "docs/hunting-research.md"
+      "docs/hunting-research.md",
+      "src/spotlight.js"
     ],
     "year": 2010
   },
@@ -974,6 +1043,19 @@
       "docs/hunting-research.md"
     ],
     "year": 2023
+  },
+  {
+    "author": "Reuven Yeshurun et al.",
+    "doi": "10.1016/j.jhevol.2007.05.008",
+    "title": "Yeshurun et al. (2007), Carcass transport at Misliya Cave",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jhevol.2007.05.008",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2007"
   },
   {
     "author": "Andrew White",

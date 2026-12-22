@@ -56,3 +56,26 @@ test('Visual gestures use the running clock, actual work site and current hour',
     assert.equal(pose(p, 8, 1, 0, false).task, '')
   }
 })
+
+test('Field notes follow the actual party, search and return in all four languages', () => {
+  const camp = {name:'Flint'}
+  const w = {time:100,tribes:[camp]}
+  const p = {tribe:0,expedition:{},action:'explore',reason:'Building a hunting shelter'}
+  const headlines = new Set()
+  for (const language of ['ru','zh','ko','en']) {
+    setLanguage(language,false)
+    const [topic,label] = moment(w,p)
+    assert.equal(topic,'expedition')
+    headlines.add(label)
+  }
+  assert.equal(headlines.size,4)
+  p.action='hunt'
+  p.reason='Following tracks'
+  assert.deepEqual(moment(w,p),['stalk','Following tracks'])
+  delete p.expedition
+  camp.relocation={}
+  p.action='settle'
+  assert.deepEqual(moment(w,p),['relocation','Camp on the move'])
+  camp.relocation.returning=true
+  assert.deepEqual(moment(w,p),['relocation','Returning to camp'])
+})

@@ -33,6 +33,9 @@ Modelling|Моделирование|建模|모델링
 Game design|Геймдизайн|游戏设计|게임 디자인
 Software and assets|Программы и материалы|软件与素材|소프트웨어 및 자료
 Childcare|Уход за детьми|儿童照护|아동 돌봄
+Follow the herd or move the camp?|Пойти за стадом или перенести стоянку?|跟踪兽群还是迁移营地？|동물 무리를 따라갈까, 야영지를 옮길까?
+Two islands, six starting camps each. Compare hunting parties and whole families on the move, with crystals on and off.|Два острова, на каждом по шесть стоянок. Сравните вылазки охотников и переходы целых семей с кристаллами и без них.|两座岛屿，起初各有六处营地。对比启用和关闭水晶时，猎队外出和举家迁移的结果。|두 섬에 각각 여섯 야영지가 있어요. 수정을 켜고 끄면서 사냥꾼만 떠날 때와 온 가족이 이주할 때를 비교해 보세요.
+Population over 200 short years|Численность за 200 коротких лет|200 个短年内的人口变化|짧은 해 200년 동안의 인구 변화
 Three generations|Три поколения|三代同堂|삼대 가족
 Parents and children|Родители и дети|父母与子女|부모와 자녀
 Shared childcare|Общая забота о детях|共同育儿|공동 육아

@@ -95,7 +95,7 @@ The [family lesson](docs/field-guide.md#follow-a-family) draws on [DNA from Deni
 
 For historical comparisons, turn off [Magic](docs/field-guide.md#optional-magic) in world setup. It adds fictional minerals that store sunlight and an inherited ability to use them. Read the [calibration limits](docs/calibration.md) before interpreting results.
 
-[Source register](docs/references.md) · [Inheritance and mutation](docs/inheritance.md) · [Wolf ecology](docs/wolves.md) · [Experiment data](https://evosim.dev/#data)
+[Hunting and camp mobility trials](docs/fieldcraft/README.md) · [Source register](docs/references.md) · [Inheritance and mutation](docs/inheritance.md) · [Wolf ecology](docs/wolves.md) · [Experiment data](https://evosim.dev/#data)
 
 ## Working on EvoSim
 

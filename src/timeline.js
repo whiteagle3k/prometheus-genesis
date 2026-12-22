@@ -31,6 +31,7 @@ export class Timeline {
         size: world.initialSize,
         rules: {
           founders: world.founders,
+          ...(world.fieldcraft ? {fieldcraft:{...world.fieldcraft}} : {}),
           ...(world.avoidCamps ? {avoidCamps:true} : {}),
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
           ...(world.links ? {connections:world.links.mode} : {}),
