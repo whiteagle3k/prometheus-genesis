@@ -8,7 +8,7 @@ import * as T from 'three'
 import { appearance, physique } from './appearance.js'
 import { portraits } from './portrait.js'
 import { figures } from './figure.js'
-import { choreograph, between, ease, storeSite, shelterCount, settleAtBed } from './staging.js'
+import { choreograph, between, ease, storeSite, shelterCount, shelterSize, settleAtBed } from './staging.js'
 import { supplyRack, bundle } from './props.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
@@ -550,14 +550,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   function places(w) {
     if (w !== posesWorld || posesAt !== w.time) {
+      const previous = w === posesWorld && posesAt + 1 === w.time ? poses : null
       posesWorld = w
       posesAt = w.time
       huntingShelters(w)
-      poses = choreograph(w, layout, huntingPitch)
+      poses = choreograph(w, layout, huntingPitch, previous)
       covered.clear()
       for (const c of w.tribes) {
         if (!c.size || c.relocation) continue
-        const plan = layout(c).slice(0, shelterCount(c.size))
+        const plan = layout(c).slice(0, shelterCount(shelterSize(c, poses)))
         for (const g of w.groves) {
           if (Math.abs(g.x - c.x) > 20 || Math.abs(g.z - c.z) > 20) continue
           if (plan.some((h) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2 < 2.1 ** 2)) covered.add(g)
@@ -573,7 +574,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         for (const b of w.wood)
           if (Math.abs(b.x+0.83-x) < 2 && Math.abs(b.z-z) < 1.85) covered.add(b)
       }
-      populate(field,w,layout,covered)
+      populate(field,w,layout,covered,poses)
       for (const site of shelters.values()) field.add(site, 1.36, 1.39, 1.7)
     }
     return poses
@@ -614,7 +615,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return [path.x, path.z, path.walk, path]
     }
     const current = poses?.get(p.id)
-    const from = current ? (tracks ? current : lastPos?.get(p.id) || current) : null
+    const previous = lastPos?.get(p.id)
+    // The last sleeping hour held the mat. Begin the exit at wake-up.
+    const waking = previous?.restUntil && !current?.asleep
+    const from = current ? (tracks && !waking ? current : previous || current) : null
     const to = current ? (tracks ? tracks.poses.get(p.id) || current : current) : null
     const frame = current ? between(from, to, t) : null
     let x = frame?.x ?? p.x
@@ -659,7 +663,6 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         }
       }
       frame.travelled ??= Math.hypot(x - from.x, z - from.z)
-      const previous = lastPos?.get(p.id)
       if (current.delivery && previous?.load) {
         if (t < 0.38) frame.drop = previous
         frame.parcel = previous
@@ -1408,7 +1411,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const clock = ambientTime
     places(w)
     if (slow && (!tracks || frameWorld !== w || frameHour !== w.time)) {
-      tracks = forecast(w, layout, huntingPitch)
+      tracks = forecast(w, layout, huntingPitch, poses)
       frameWorld = w
       frameHour = w.time
     } else if (!slow) {
@@ -1419,7 +1422,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     huts.forEach((hut, i) => {
       const camp = camps.find((c) => sites[i].x === c.x && sites[i].z === c.z)
       const show = !!camp
-      if (show) hut.populate(camp.size)
+      if (show) hut.populate(shelterSize(camp, poses))
       if (show !== hut.visible) {
         hut.visible = show
         renderer.shadowMap.needsUpdate = true
@@ -1431,7 +1434,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       if (e.type !== 'internal' && e.type !== 'external') continue
       const a = w.people[e.id],
         b = w.people[e.peer]
-      if (Math.hypot(a.x - b.x, a.z - b.z) < 0.9) {
+      if (!poses.get(a.id)?.restUntil && !poses.get(b.id)?.restUntil && Math.hypot(a.x - b.x, a.z - b.z) < 0.9) {
         duels.set(e.id, 1)
         duels.set(e.peer, -1)
       }

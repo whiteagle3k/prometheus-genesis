@@ -35,6 +35,17 @@ Modelling|Моделирование|建模|모델링
 Game design|Геймдизайн|游戏设计|게임 디자인
 Software and assets|Программы и материалы|软件与素材|소프트웨어 및 자료
 Childcare|Уход за детьми|儿童照护|아동 돌봄
+Will food reach the camp in time?|Успеют ли доставить еду на стоянку?|食物能及时送到营地吗？|식량이 제때 야영지에 도착할까요?
+Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.|Сравните 200 лет жизни на 12 островах в двух климатах. Помогут ли запасы и поддержка соседей пережить голод? Проследите и за судьбой волчьих стай.|对比两种气候下 200 年间 12 座岛屿上的变化。储粮和邻居的帮助能让营地渡过饥荒吗？再看看狼群的命运如何。|두 가지 기후에서 200년 동안 12개 섬에 어떤 변화가 생기는지 비교해 보세요. 비축한 식량과 이웃의 도움으로 기근을 견딜 수 있을까요? 늑대 무리의 운명도 살펴보세요.
+Sleep and recovery|Сон и восстановление|睡眠与恢复|수면과 회복
+Compare survival|Сравнить выживаемость|比较生存情况|생존 양상 비교
+Follow Kiran to the river|С Кираном к реке|跟随基兰前往河边|키란을 따라 강으로
+Energy reserves|Запасы энергии в организме|体内能量储备|체내 에너지 비축량
+Trips to food caches|Походы за припасами|取回储粮|비축 식량 회수
+Predicting shortages|Прогноз нехватки еды|预测食物短缺|식량 부족 예측
+Sharing food and joining camps|Взаимопомощь и объединение стоянок|食物共享与营地合并|식량 나눔과 야영지 통합
+Wolf survival|Выживание волков|狼的生存|늑대의 생존
+Why packs disappear|Почему исчезают стаи|狼群为何消失|늑대 무리가 사라지는 이유
 Can a camp remember its way through a lean season?|Поможет ли память стоянки пережить голодный сезон?|营地的记忆能帮助人们熬过缺粮季吗？|야영지의 기억이 식량 부족기를 넘기는 데 도움이 될까요?
 Follow 12 islands for 200 years in two climates. See how gathering trips, shared knowledge, protected patches and food storage change survival.|На 12 островах в двух климатах за 200 лет сравните, как сбор пищи, обмен знаниями, резервные участки и запасы влияют на выживание.|观察两种气候下 12 座岛屿的 200 年历程。看看采集、知识共享、预留采集地和食物储藏如何影响生存。|두 기후에서 12개 섬의 200년을 살펴보세요. 채집과 지식 공유, 채집지 보존과 식량 저장이 생존에 미치는 영향을 비교하세요.
 Compare climates|Сравнить климатические условия|比较气候|기후 비교

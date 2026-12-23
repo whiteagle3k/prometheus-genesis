@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|affinity|alliances|ancestry|annual|atlas-data|calibration|crystalCulture|demography|disturbance|dynamics|earth|epochs|encounters|exchange|field|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|woodMice|magic|mind|names|networks|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|species|subsistence|territory|timeline|traits|wolves|world)\.js$/.test(
+    /^(access|affinity|alliances|ancestry|annual|atlas-data|cacheTrips|calibration|campSupport|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|species|stamina|subsistence|territory|timeline|traits|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -68,9 +68,8 @@ function upgradeCompatibleWorlds(db) {
   ).run(release, beforeCampAvoidance)
   // The new engine observes the same ticks. It does not change model rules.
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
-  // The research census and new food web both require opt-in rules.
-  db.prepare(`UPDATE games SET release=? WHERE release IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) AND state IN ('running','paused')`).run(
-    release,
+  // The research census, food web and resilience trials require opt-in rules.
+  const compatible = [
     '166ffcd35db8e69d',
     '9accd343d3d7303b',
     'c6be8014e44b22f0',
@@ -90,7 +89,12 @@ function upgradeCompatibleWorlds(db) {
     'b0d16abbe4fa8c0b',
     '3e742d6ed882f758',
     'c90dada263403d42',
-  )
+    '0c1f3d96e118b6d1',
+  ]
+  db.prepare(
+    `UPDATE games SET release=? WHERE release IN (${compatible.map(() => '?').join(',')})
+     AND state IN ('running','paused')`,
+  ).run(release, ...compatible)
   db.prepare(
     `UPDATE games SET release=?,
       config=json_set(config,

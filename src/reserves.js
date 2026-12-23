@@ -1,4 +1,5 @@
 import { DAY, yearHours } from './species.js'
+import { movementCost } from './wolfResilience.js'
 import { fieldMeatKcal, wolfMean, wolfRequirement } from './calibration.js'
 import { clamp, dist } from './island.js'
 
@@ -39,7 +40,7 @@ export function metabolicHour(w, a, mother, pack) {
   const nursing = a.dependent(w.time)
   const cost = nursing
     ? (a.daily * (0.2 + (0.5 * age) / (a.profile.nurse * DAY))) / DAY
-    : a.daily / DAY
+    : (a.daily / DAY) * movementCost(w,a)
   b.spent += cost
   // Older nursing pups can also take a share brought by a nearby pack member.
   let provider = mother && !mother.dead ? mother : null

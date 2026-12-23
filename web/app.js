@@ -170,6 +170,32 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Will food reach the camp in time?</h2>
+ <p>Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.</p>
+ <div class="actions"><a class="btn" href="/docs/resilience-trials/index.html">Compare survival</a>
+ <a href="/docs/resilience-trials/index.html?compare=water&amp;metric=thirst&amp;seed=2089&amp;year=1&amp;climate=cold#kiran">Follow Kiran to the river</a>
+ <a href="/docs/resilience-trials/README.md">Methods</a>
+ <a href="/docs/night-rest.md">Sleep and recovery</a>
+ <a href="/docs/stamina.md">Energy reserves</a>
+ <a href="/docs/cache-trips.md">Trips to food caches</a>
+ <a href="/docs/food-outlook.md">Predicting shortages</a>
+ <a href="/docs/camp-support.md">Sharing food and joining camps</a>
+ <a href="/docs/wolf-resilience.md">Wolf survival</a>
+ <a href="/docs/pack-diagnosis.md">Why packs disappear</a>
+ <a download href="/docs/resilience-trials/hourly.csv">hourly.csv ↓</a>
+ <a download href="/docs/resilience-trials/sleep.json">sleep.json ↓</a>
+ <a download href="/docs/resilience-trials/overnight.csv">overnight.csv ↓</a>
+ <a download href="/docs/resilience-trials/recovery.json">recovery.json ↓</a>
+ <a download href="/docs/resilience-trials/river.csv">river.csv ↓</a>
+ <a download href="/docs/resilience-trials/water-losses.json">water-losses.json ↓</a>
+ <a download href="/docs/resilience-trials/recovery-year.csv">recovery-year.csv ↓</a>
+ <a download href="/docs/resilience-trials/unbounded.csv">unbounded.csv ↓</a>
+ <a download href="/docs/resilience-trials/high-strain.csv">high-strain.csv ↓</a>
+ <a download href="/docs/resilience-trials/annual.csv">annual.csv ↓</a>
+ <a download href="/docs/resilience-trials/paired.csv">paired.csv ↓</a>
+ <a download href="/docs/resilience-trials/sensitivity.csv">sensitivity.csv ↓</a>
+ <a download href="/docs/resilience-trials/condition.json">condition.json ↓</a>
+ <a download href="/docs/resilience-trials/summary.json">summary.json ↓</a></div>
  <h2>Can a camp remember its way through a lean season?</h2>
  <p>Follow 12 islands for 200 years in two climates. See how gathering trips, shared knowledge, protected patches and food storage change survival.</p>
  <div class="actions"><a class="btn" href="/docs/seasonal-trials/index.html">Compare climates</a>

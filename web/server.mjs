@@ -1,12 +1,12 @@
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { api, RequestError } from './api.mjs'
 import { database, scheduler, release } from './store.mjs'
 import { connectJournal } from './journal.mjs'
 import { snapshot } from './engine.mjs'
-import { annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants } from '../src/annualPersistence.js'
+import { annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, hourlyVariants, riverVariants } from '../src/annualPersistence.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const whitelist = new Map([
@@ -34,6 +34,13 @@ const whitelist = new Map([
   ['docs/island-trials/README.md', 'text/plain'],
   ['docs/seasonal-trials/summary.json', 'application/json'],
   ...['climate','knowledge','storage'].map(n=>['docs/seasonal-'+n+'.md','text/plain']),
+  ['docs/resilience-trials/summary.json', 'application/json'],
+  ['docs/resilience-trials/condition.json', 'application/json'],
+  ['docs/resilience-trials/sleep.json', 'application/json'],
+  ['docs/resilience-trials/recovery.json', 'application/json'],
+  ['docs/resilience-trials/river-case.json', 'application/json'],
+  ['docs/resilience-trials/water-losses.json', 'application/json'],
+  ...['stamina','night-rest','cache-trips','food-outlook','camp-support','wolf-resilience','pack-diagnosis'].map(n=>['docs/'+n+'.md','text/plain']),
   ['docs/island-trials/stalking.png', 'image/png'],
   ...['annual','food','paired'].map(n=>['docs/island-trials/'+n+'.csv','text/csv']),
   ['docs/annual-persistence/README.md', 'text/plain'],
@@ -57,6 +64,8 @@ const whitelist = new Map([
     exchange: ['hunger', 'lineage', 'worlds'],
     refuge: ['worlds'],
     'seasonal-trials': ['annual', 'paired', 'march', 'lessons', 'sensitivity', 'months', 'losses'],
+    'resilience-trials': ['annual', 'paired', 'sensitivity', 'hourly', 'overnight', 'unbounded', 'recovery-year', 'river',
+      ...(existsSync(join(root, '../docs/resilience-trials/high-strain.csv')) ? ['high-strain'] : [])],
   }).flatMap(([study, files]) => [
     [`docs/${study}/index.html`, 'text/html'],
     [`docs/${study}/README.md`, 'text/plain'],
@@ -145,7 +154,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(combined|' + [...studyVariants, ...seasonalVariants].join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
@@ -259,14 +268,14 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()
             .replace('<script src="series.js"></script>', tag => series
               ? '<script>' + series.replace(/<\/script/gi, '<\\/script') + '</script>'
               : tag)
-            .replace('../../Genesis.html', '/view/demo')
+            .replaceAll('../../Genesis.html', '/view/demo')
             .replace('../Discoveries.html', '/view/demo?launch=ideas')
             .replace('../../Seasons.html', '/view/demo?launch=seasons')
             .replace('../../Annual.html', '/view/demo?launch=annual')

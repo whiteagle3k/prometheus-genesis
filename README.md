@@ -87,6 +87,13 @@ The first argument is the **target year**. Each command prints annual measuremen
 | [Wolves and seasonal migration](docs/annual-persistence/README.md) | Four scenarios on each of two islands | 365 days | Off |
 | [Small prey and island communities](docs/island-trials/README.md) | Four scenarios on each of twelve islands | 365 days | Off |
 | [Seasonal foraging and climate](docs/seasonal-trials/README.md) | Two sets of rules in two climates on the same twelve islands | 365 days | Off |
+| [Food access, stamina and wolf packs](docs/resilience-trials/README.md) | Matched 200-year runs in both climates, with a separate fatigue pilot | 365 days | Off |
+
+Open [Who survives the lean years?](docs/resilience-trials/index.html) to compare the same island with and without a reserve of body energy at the start. Follow hunger deaths, journeys to food stores and the fate of wolf packs. In the B world, select a person to see how chasing prey, carrying food and sleeping affect stamina. The [controlled workload check](docs/stamina.md) separates fatigue from the effects of a food shortage.
+
+Select **Sleep only** to compare hourly decisions with [protected sleep](docs/night-rest.md). New Watch, Cinema and ordinary custom worlds also use these rules. Follow a person overnight to see how long they stay awake, why they wake up and how much recovery sleep they still need after two days awake. Saved worlds keep their original rules.
+
+Select **Water only** to see how access to a river affects survival. [Follow Kiran on the way home](docs/resilience-trials/README.md#what-happened-to-kiran) for a replay of the same journey with and without a drink. New worlds use the revised drinking rule.
 
 In the [seasonal comparison](docs/seasonal-trials/index.html), pick a climate and island, follow a population through a shortage and open the two starting worlds in 3D. The [first March](docs/seasonal-trials/march.csv) shows what people brought back for each hour spent gathering and carrying food.
 

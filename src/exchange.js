@@ -75,12 +75,17 @@ export function bringReport(w, p, c) {
 
 // A camp can risk one adult on a request to a known hearth. Do not query
 // the recipient's current position, supplies or population before arrival.
-export function seekHelp(w, c, members, log) {
-  if (c.water < 3 || foodSecurity(w, c) >= 0.75 || !c.contacts ||
+export function seekHelp(w, c, members, log, outlook) {
+  const early = w.resilience?.support && Number.isFinite(outlook)
+  if (c.water < 3 || (!early && foodSecurity(w, c) >= 0.75) || !c.contacts ||
       w.time - c.lastRequest < 2 * DAY || members.some(p => p.errand)) return
   const adults = members.filter(p => w.time - p.born >= 16 * yearHours(w))
   if (adults.length < 2) return
-  const ready = adults.filter(p => !p.stay && !p.due && !p.ill && !p.load && !p.trek && !p.returning &&
+  if (early && members.some(p=>w.time-p.born<12*yearHours(w)) &&
+      adults.filter(p=>dist(p,c)<5 && !p.trek && !p.expedition && !p.raiding).length<2) return
+  const ready = adults.filter(p => !(p.restUntil>w.time) && !p.stay && !p.due && !p.ill && !p.load && !p.trek && !p.returning &&
+    (!w.resilience?.support || (!p.expedition && !p.raiding && !p.gatherTrip && (p.stamina??100)>=25 && !(p.bringChild>w.time) &&
+      !(p.lactatingUntil>w.time) && !(p.wound>w.time) && !members.some(q=>q.guardian===p.id && w.time-q.born<3*yearHours(w)))) &&
     !p.settling && !p.provisions && !p.flask && p.hp > 55 && p.energy >= 32 && p.thirst < 65 &&
     p.hunger < 85 && dist(p, c) < 5 && !members.some(q =>
       q.parents[0] === p.id && w.time - q.born < 3 * yearHours(w)))
@@ -92,9 +97,12 @@ export function seekHelp(w, c, members, log) {
     if (+id === c.id || w.time - site.at > memory || w.time - site.asked < 5 * DAY) continue
     const report = c.provisionNews?.[id]
     const known = report && w.time - report.at <= 7 * DAY
-    if (w.exchange.informed && (known ? !report.surplus : c.ledger.leanStreak < 2)) continue
+    if (w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
     const steps = returnSteps(site, c)
     if (steps > 52) continue
+    // Budget one round trip, rest and a half-day margin. A known location
+    // may now be empty. A hostile encounter suppresses anticipatory trips.
+    if (early && (outlook > 0.5 + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
     const score = steps - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
     if (score < cost) {
       cost = score
@@ -109,6 +117,12 @@ export function seekHelp(w, c, members, log) {
   p.provisions = withdraw(c, Math.min(dayFood / 2, Math.floor(totalKcal(c.diet.stock) / c.size)))
   p.rations = totalKcal(p.provisions) / dayFood
   p.errand = { ...best, wood, until: w.time + 48, need: clamp(1 - c.food / c.size) }
+  if (early) {
+    p.errand.early = true
+    p.errand.need = clamp(1 - Math.max(0, outlook - returnSteps(best,c) / DAY))
+    const r = w.resilience.stats
+    r.supportAttempts = (r.supportAttempts || 0) + 1
+  }
   p.trek = { x: best.x, z: best.z }
   p.untilTrek = p.errand.until
   c.lastRequest = c.contacts[best.host].asked = w.time
@@ -128,12 +142,16 @@ function ask(w, p, host, q, log) {
   turnBack(p)
   if (w.exchange.informed) hearReport(w, p, host)
   s.requests++
+  if (m.early) {
+    const r = w.resilience.stats
+    r.supportAsks = (r.supportAsks || 0) + 1
+  }
   const kin = p.parents.includes(q.id) || q.parents.includes(p.id) || p.parents.some(i => q.parents.includes(i))
   if (kin) s.kinRequests++
   // A research arm also permits the host to open its own on-site cache.
   // Never count a distant cache or another camp's stock.
   const stores = w.region ?? w.provisioning
-  const cache = w.exchange.openCache && stores.caches.find(a =>
+  const cache = (w.exchange.openCache || m.early) && stores.caches.find(a =>
     a.owner === host.id && a.x === host.x && a.z === host.z)
   const spare = totalKcal(host.diet.stock) + (cache ? totalKcal(cache.stock) : 0) -
     Math.ceil(host.size * 1.5 * dayFood)
@@ -170,7 +188,7 @@ function ask(w, p, host, q, log) {
   if (cache && totalKcal(p.loot) < amount) {
     const extra = draw(cache.stock, amount - totalKcal(p.loot))
     stores.retrieved += totalKcal(extra)
-    s.cacheKcal += totalKcal(extra)
+    s.cacheKcal = (s.cacheKcal || 0) + totalKcal(extra)
     for (let i = 0; i < extra.length; i++) p.loot[i] += extra[i]
   }
   m.kcal = totalKcal(p.loot)
@@ -209,6 +227,11 @@ export function courier(w, p, c, alive, log) {
       s.delivered += accepted
       s.lost += m.kcal - accepted
       if (accepted) {
+        if (m.early) {
+          const r = w.resilience.stats
+          r.supportDelivered = (r.supportDelivered || 0) + accepted
+          r.supportArrivals = (r.supportArrivals || 0) + 1
+        }
         s.deliveries++
         note(w, p, 'arrival', 'Brought food from neighbors', log)
         shareMeal(w, c, alive)
@@ -239,7 +262,7 @@ export function courier(w, p, c, alive, log) {
   move(p, m.back ? c : m, pace)
   if (m.back || dist(p,m) > 4) return
   const host = w.tribes[m.host]
-  if (!host?.size || dist(p,host) > 5) return
+  if (!host?.size || dist(p,host) > 5 || (w.resilience?.support && host.relocation)) return
   const q = alive.find(a => a.tribe === m.host && !a.died && a.hp > 0 && !a.raiding &&
     w.time - a.born >= 16 * yearHours(w) && dist(p,a) < 4)
   if (q) ask(w, p, host, q, log)

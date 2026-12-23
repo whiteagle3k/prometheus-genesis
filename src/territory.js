@@ -31,8 +31,38 @@ export function markRange(w, a) {
     w.ranges.marks++
   }
 }
+// A leader remembers its own location on a successful hunt, sighting or
+// empty scan. Keep only the latest observation per ~2 km square. No animal
+// IDs, live prey positions or information from another party travel with it.
+function noteSector(w, a, outcome) {
+  const key = Math.floor(a.x / 12) + ',' + Math.floor(a.z / 12)
+  const notes = (a.searchNotes ?? []).filter(
+    p => p.key !== key && w.time - p.at < 5 * DAY,
+  )
+  if (notes.length >= 24) notes.shift()
+  notes.push({ key, x: a.x, z: a.z, at: w.time, outcome })
+  a.searchNotes = notes
+}
+
+// Discourage going straight back to a recently searched empty patch.
+// Productive patches compete with the same five ordinary patrol options.
+// Weights and decay scales are sensitivity choices, see pack-diagnosis.md.
+function recentFailure(w, a, point) {
+  let cost = 0
+  for (const p of a.searchNotes) {
+    if (p.outcome !== 'empty' || dist(p, point) >= 13) continue
+    cost = Math.max(cost, Math.exp(-(w.time - p.at) / DAY))
+  }
+  return cost
+}
+
+function patrolCost(w, a, r, p) {
+  return rivalScent(w, a.pack, p) * 4 + Number(r.trail.some(m => dist(m, p) < 9))
+}
+
 // The centre follows successful hunts, never an unvisited prey location.
 export function rememberKill(w, a) {
+  if (w.resilience?.searchMemory) noteSector(w, a, 'kill')
   const r = w.ranges.packs[a.pack],
     c = r.center
   const next = { x: c.x + 0.18 * (a.x - c.x), z: c.z + 0.18 * (a.z - c.z) }
@@ -66,6 +96,8 @@ export function rangeMove(w, a, hungry) {
   a.searching = hungry
   const adaptive=w.dynamics && w.links.mode!=='fixedTerritory'
   const reach = adaptive ? patrolRadius(w,r,hungry) : hungry ? 48 + 45 * (1 - a.condition) : 34
+  const memory = hungry && w.resilience?.searchMemory
+  let sighting = false
   let best = -Infinity,
     goal
   if (hungry)
@@ -73,6 +105,7 @@ export function rangeMove(w, a, hungry) {
       if (b.dead || b.kind >= 6 || b.kind === 3 || b.evade > w.time) continue
       const d = dist(a, b)
       if(w.links?.wolves && b.kind===2)continue
+      if (memory && !sighting && d < 13 && clearPath(a, b)) sighting = true
       if (d > (w.access?.packs ? 18 : 45) || (!ranging && dist(r.center, b) > reach)) continue
       const score = (w.links?.wolves ? Math.min(35,edibleKg(w,b)) : b.kind === 2 ? 0.25 : 1) / (d + 6) * dietWeight(w,b.kind)
       if (score <= best) continue
@@ -81,15 +114,43 @@ export function rangeMove(w, a, hungry) {
       best = value
       goal = b
     }
+  if (memory) noteSector(w, a, sighting ? 'sighting' : 'empty')
   if (goal) a.dest = spot(w.packs, goal, 6)
   else {
     let lowest = Infinity
+    let adjusted = Infinity, route
     for (let i = 0; i < 5; i++) {
       const p = spot(w.packs, ranging && !adaptive ? a : r.center, reach, reach * 0.45)
-      const cost = rivalScent(w, a.pack, p) * 4 + Number(r.trail.some((m) => dist(m, p) < 9))
+      const cost = patrolCost(w, a, r, p)
       if (cost < lowest) {
         lowest = cost
         a.dest = p
+      }
+      if (memory) {
+        const score = cost + recentFailure(w, a, p)
+        if (score < adjusted) {
+          adjusted = score
+          route = p
+        }
+      }
+    }
+    if (memory) {
+      for (const p of a.searchNotes) {
+        if (p.outcome === 'empty' || (!ranging && dist(r.center, p) > reach)) continue
+        const distance = dist(a, p)
+        if (distance < 13) continue
+        const value = p.outcome === 'kill' ? 2 : 1
+        const reward = value * Math.exp(-(w.time - p.at) / (2 * DAY)) / (1 + distance / 24)
+        const cost = patrolCost(w, a, r, p) + recentFailure(w, a, p) + 0.15 - reward
+        if (cost < adjusted) {
+          adjusted = cost
+          route = p
+        }
+      }
+      if (dist(a.dest, route) > 0) {
+        const stats = w.resilience.stats
+        stats.memoryRoutes = (stats.memoryRoutes ?? 0) + 1
+        a.dest = { x: route.x, z: route.z }
       }
     }
     r.patrols++

@@ -1,18 +1,19 @@
 // A field unit remains indivisible. Only labour can be fractional.
 // Rates are gross on-patch estimates. See docs/seasonal-trials/README.md.
-import { dist, returnSteps } from './island.js'
+import { dist, returnSteps, staminaPace } from './island.js'
 import { plantKcal } from './nutrition.js'
 
 import { startStorage } from './seasonalStorage.js'
 import { applyEpoch } from './epochs.js'
 
-export const seasonalVariants = ['seasonal', 'coldControl', 'seasonalCold', 'transition']
+export const resilienceVariants = ['resilient','resilientCold']
+export const seasonalVariants = ['seasonal', 'coldControl', 'seasonalCold', 'transition',...resilienceVariants]
 
 export function startForaging(w, variant) {
   if (!seasonalVariants.includes(variant) || w.frontier?.mode !== 'closed' ||
       w.setup?.zone !== 'temperate' || w.yearDays !== 365) throw Error('Invalid seasonal island')
   const enabled = variant !== 'coldControl'
-  const epoch = variant === 'transition' ? 'transition' : variant === 'seasonal' ? 'mild' : 'cold'
+  const epoch = variant === 'transition' ? 'transition' : variant === 'seasonal' || variant === 'resilient' ? 'mild' : 'cold'
   w.foraging = {
     variant, epoch, trips: enabled, memory: enabled, reserves: enabled, storage: enabled,
     stats: { starts: 0, workHours: 0, baskets: 0, topUps: 0, plantUnits: 0,
@@ -36,7 +37,7 @@ export function pickingRate(p, kind) {
 export function planBasket(w, p, c, site) {
   const hour = w.time % 24
   if (hour < 6 || hour >= 21) return null
-  const pace = (p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1)
+  const pace = (p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1) * staminaPace(p)
   const out = Math.ceil(dist(p, site) / pace)
   const back = Math.ceil(returnSteps(site, c) / (pace * (p.body?.loaded ?? 0.86)))
   const work = Math.min(4, 21 - hour - Math.max(0, out - 1) - back)
@@ -57,7 +58,7 @@ export function continueBasket(w, p, c, local) {
       (p.load && (p.cargo !== 'fruit' || p.plant !== job.kind))) return null
   const site = local.find(g => g.uid === job.uid && g.available > 0 && dist(p, g) < 0.7)
   if (!site) return null
-  const back = Math.ceil(returnSteps(site, c) / ((p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86)))
+  const back = Math.ceil(returnSteps(site, c) / ((p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86) * staminaPace(p)))
   const next = Math.ceil((job.kcal - job.credit) / job.rate)
   if (w.time % 24 + next + back > 21) return null
   return site

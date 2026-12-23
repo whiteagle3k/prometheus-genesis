@@ -282,7 +282,9 @@ export function clearPath(a, b) {
     if (!passable(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false
   return true
 }
+export const staminaPace = p => p.stamina==null?1:0.72+0.28*clamp(p.stamina/50)
 export function move(a, b, speed) {
+  if(a.stamina!=null) speed*=staminaPace(a)
   const dx = b.x - a.x,
     dz = b.z - a.z,
     d = hypot(dx, dz)

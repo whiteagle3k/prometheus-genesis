@@ -40,7 +40,7 @@ import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
-import { annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants } from './annualPersistence.js'
+import { annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -74,7 +74,8 @@ import { create, familyStats, DAY, age, actions, season, beasts } from './world.
 import { view } from './view.js'
 import { observer } from './observer.js'
 import { species } from './species.js'
-import { clamp, dist } from './island.js'
+import { clamp, dist, staminaPace } from './island.js'
+import { sleepReference } from './stamina.js'
 import { traits, midparent, copies } from './traits.js'
 import { icon, logo, face } from './icons.js'
 const $ = (s) => document.querySelector(s),
@@ -85,7 +86,7 @@ const speeds = [0.25, 1, 5, 25, 100, 1000]
 let movementLimit = 12,
   bookTab = 0,
   campTab = 0
-const newWorld = (seed, preset, setup = null, magic = false) => {
+const newWorld = (seed, preset, setup = null, magic = false, nightRest = false) => {
   const households = Object.hasOwn(householdPresets, preset) && preset
   const connections = households ? 'wildlands' : ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
   // The field guide follows a recorded sequence of speakers and inventions.
@@ -94,6 +95,9 @@ const newWorld = (seed, preset, setup = null, magic = false) => {
   return Timeline.fresh(
     create(seed, 12, {
       avoidCamps: true,
+      nightRest,
+      deepRest: nightRest,
+      riverCare: nightRest,
       fieldcraft: ['combined', 'calibrated', 'calories', 'wildlife', 'forager', 'packs'].includes(preset),
       audit: true,
       connections,
@@ -126,8 +130,11 @@ const studySeed = Number(studyParams.get('seed'))
 const studyArm = studyParams.get('arm')
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
-const seasonalCopy = studyParams.get('study') === 'seasonal' && studySeeds.includes(studySeed) &&
-  (studyArm === 'closed' || seasonalVariants.includes(studyArm))
+const seasonalCopy = studySeeds.includes(studySeed) && (
+  studyParams.get('study')==='resilience' && ['seasonal','seasonalCold',...resilienceVariants,...Object.keys(hourlyVariants),...Object.keys(riverVariants)].includes(studyArm)
+    ? 'resilience'
+    : studyParams.get('study')==='seasonal' && !resilienceVariants.includes(studyArm) &&
+      (studyArm==='closed' || seasonalVariants.includes(studyArm)))
 const studyLaunch = launch === 'persistence' && (localGame || location.pathname === '/view/demo') &&
   (legacyStudy || islandStudy || seasonalCopy)
 // The same joint rules were D in the two-island comparison and A in the new one.
@@ -153,7 +160,7 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = newWorld(6648, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined', null, launch === 'watch'),
+let timeline = newWorld(6648, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined', null, launch === 'watch', launch === 'watch'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -460,6 +467,8 @@ function panCamera() {
   caption()
 }
 function travelLabel(p) {
+  if(p.action==='drink')return p.thirst>0?tr('Heading to water'):tr(actions.drink)
+  if(p.action==='sleep' && p.recoveryLeft>0 && sleeping(p))return tr('Recovery sleep')
   if (p.expedition && (p.action === 'explore' || p.action === 'sleep')) return tr(p.reason)
   const moving=w.tribes[p.tribe].relocation
   if (moving && p.action === 'settle') return tr(moving.returning ? 'Returning to camp' : 'Camp on the move')
@@ -602,7 +611,7 @@ function stopAtClue() {
 const wizard = builder(
   (setup, seed, rules, random = false, challenge = false, quick = false, magic = true) => {
     if (random) beforeRandom = timeline
-    const next = newWorld(seed, rules, setup, magic)
+    const next = newWorld(seed, rules, setup, magic, !challenge)
     if (challenge) {
       try {
         beginGame(next, crypto.randomUUID(), localStorage)
@@ -1410,7 +1419,7 @@ function person() {
     historyButton('person',p.id) +
     (!lab ? heroActions(timeline, p, (at) => date(at) + ' · ' + hour(at)) : '') +
     '<div class="focus">' +
-    tr(actions[p.action]) +
+    (p.action==='drink'?travelLabel(p):tr(actions[p.action])) +
     (p.died ? '' : ' · ' + mood) +
     '<small>' +
     html(recordText(p.reason)) +
@@ -1554,7 +1563,19 @@ function person() {
     (p.lastHelper!=null ? line(tr('Last caregiver'),html(w.people[p.lastHelper].name)) : '') +
     (p.lastNurse!=null ? line(tr('Last milk donor'),html(w.people[p.lastNurse].name)) : '') +
     gauge(tr('Hydration'), Math.max(0, 100 - p.thirst), '#7cbce0') +
-    gauge(tr('Energy'), p.energy, '#b6a3dd') +
+    (p.died && p.reason==='Thirst' && p.hunger>95
+      ? para(tr('Thirst caused the final loss of health. Hunger was also critical.')) : '') +
+    gauge(p.stamina!=null ? tr('Short-term energy') : tr('Energy'), p.energy, '#b6a3dd') +
+    (p.awakeHours>0 && !p.died && !sleeping(p) ? line(tr('Time awake'),tr('{0} h',p.awakeHours)) : '') +
+    (p.recoveryLeft>0 && !p.died ? line(tr('Recovery sleep owed'),tr('{0} h',p.recoveryLeft)) :
+      p.restUntil>w.time && !p.died ? line(tr('Planned sleep remaining'),tr('{0} h',p.restUntil-w.time)) : '') +
+    (p.restBreakAt>w.time-6 && !p.died && !(p.restUntil>w.time)
+      ? para(tr(({food:'Woke up hungry',water:'Woke up thirsty',danger:'Woke up to danger',displaced:'Sleep interrupted by a move'})[p.restBreak])) : '') +
+    (p.stamina!=null && !p.died && age(w,p)>=3 ?
+      gauge(tr('Stamina'),p.stamina,p.stamina<25?'#f1a477':'#7cd4c6') +
+      line(tr('Sleep debt'),tr('{0} h',Math.max(0,p.sleepDebt-sleepReference(age(w,p))).toFixed(1))) +
+      line(tr('Pace from stamina'),Math.round(100*staminaPace(p))+'%') +
+      (p.stamina<25 ? para(tr('Low stamina limits travel and hunting. Sleep helps recovery.')) : '') : '') +
     (p.due ? para(tr('Expecting a child')) : '') +
     (w.specialize && !p.died && careLoad(w, p) === 1 ? para(tr('Caring for a child under three')) : '') +
     (p.body
@@ -2206,7 +2227,7 @@ function help() {
 function exchangePanel() {
   if (!w.exchange) return ''
   const s = w.exchange.stats
-  const outbound = w.people.filter(p => p.errand && !p.died)
+  const outbound = w.people.filter(p => p.errand && !p.errand.cache && !p.died)
   const stages = {
     outbound: 'Seeking help from another camp', shortage: 'Neighbors had no surplus',
     missed: 'Returned without reaching a host', refusal: 'Request declined',
@@ -3539,7 +3560,9 @@ if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previou
   v.before(w)
 }
 if (studyLaunch) {
-  timeline=Timeline.fresh(annualIsland(studySeed,studyArm))
+  const riverCare=Object.hasOwn(riverVariants,studyArm)
+  const arm=riverCare?riverVariants[studyArm]:Object.hasOwn(hourlyVariants,studyArm)?hourlyVariants[studyArm]:studyArm
+  timeline=Timeline.fresh(annualIsland(studySeed,arm,{riverCare,deepRest:riverCare||resilienceVariants.includes(studyArm)}))
   w=timeline.current
   syncScene()
   v.before(w)

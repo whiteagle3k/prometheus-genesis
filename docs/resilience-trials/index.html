@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who survives the lean years? · EvoSim field notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f40;--mid:#485f6d;--light:#e8eff0;--paper:#fffefa;--line:#d8e0de;--gold:#ffcb83;--a:#a74c1b;--b:#006a67;--bt:#e3f2ef;--at:#faeadb;--cold:#52628c}
+body{margin:0;background:#f2f3ee;font:16px/1.48 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+header,main,footer{max-width:1180px;padding-inline:clamp(14px,4vw,48px);margin:auto}
+header,footer,.row,nav,.brand,.switch,.scrub,.quick,.label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header,footer{padding-block:17px;font-size:14px}
+footer{padding-bottom:34px}
+nav{gap:20px}
+a{color:var(--b);font-weight:650;text-underline-offset:4px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font:normal clamp(27px,3vw,34px)/1.12 Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(38px,4.4vw,56px);letter-spacing:-.045em;line-height:1.04}
+h3{font-size:17px}
+p,small,footer,legend,label,dt{color:var(--mid)}
+p{max-width:75ch}
+.brand,.cap,legend,label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:720}
+.brand,.cap{color:var(--b)}
+.brand{gap:8px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+button,select,.link{background:var(--paper);min-height:44px;border:1px solid #b5c5c6;border-radius:10px;font-size:14px;font-weight:640;padding:6px 12px}
+select{display:block;width:100%;margin-top:5px;font-size:15px;letter-spacing:normal;text-transform:none;color:var(--ink)}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover,.link:hover,select:hover{border-color:var(--b);background:var(--bt)}
+:focus-visible{outline:3px solid #be5007;outline-offset:3px}
+.hero{background:#172f40;position:relative;overflow:hidden;border-radius:22px;isolation:isolate;color:#fffefa}
+.hero>div{padding:27px clamp(19px,3vw,33px) 30px}
+.hero .cap{color:var(--gold);margin-bottom:10px}
+.hero p{margin-top:10px;color:#dfecef;max-width:59%;font-size:15px}
+.hero h1{max-width:66%}
+.hero svg{position:absolute;height:100%;width:43%;inset:0 0 0 auto;z-index:-1}
+section{margin-top:16px;border:1px solid var(--line);border-radius:18px;padding:clamp(15px,2.4vw,26px);background:var(--paper);scroll-margin-top:12px}
+.fine,.sub,summary{font-size:14px}
+.sub{margin:6px 0 13px}
+label,fieldset{min-width:0}
+fieldset,legend{margin:0;padding:0;border:0}
+.controls{display:grid;grid-template-columns:auto minmax(110px,1fr) minmax(180px,2fr) auto;align-items:end;gap:14px}
+.switch{border-radius:11px;gap:2px;flex-wrap:nowrap;background:var(--light);padding:3px}
+fieldset .switch{margin-top:5px}
+.switch button{background:transparent;border:0;min-height:38px;padding:5px 13px;white-space:nowrap;flex:1}
+.switch button[aria-pressed=true]{color:white;background:var(--ink)}
+.switch button:enabled:hover:not([aria-pressed=true]){background:#d6e5e3}
+#compare button{padding-inline:9px}
+#compare svg{vertical-align:-2px;margin-right:5px}
+.quick{gap:7px;margin:12px 0 17px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.quick button{border:1px solid var(--line);border-radius:22px;min-height:34px;color:var(--mid);font-size:13px;font-weight:620;padding:5px 13px}
+.quick button[aria-pressed=true]{color:var(--b);background:var(--bt);border-color:#8abbaf}
+#date{border-radius:40px;padding:5px 12px;color:var(--ink);background:var(--light);white-space:nowrap;font-size:15px;font-weight:700}
+#definition{margin-top:4px}
+.readout,.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.readout>div,.facts>div{border-radius:12px;background:#eff2f1;padding:11px 15px;min-width:0}
+.readout .a{background:var(--at)}
+.readout .b{background:var(--bt)}
+.a{color:var(--a)}
+.b{color:var(--b)}
+.label{font-size:14px;font-weight:670;line-height:1.24;gap:6px;flex-wrap:nowrap}
+.a .label:before,.b .label:before{content:'';width:22px;border-top:3px solid currentColor}
+.a .label:before{border-top-style:dashed}
+.readout strong,.facts strong{display:block;overflow-wrap:anywhere;font-size:clamp(21px,2.5vw,31px);line-height:1.2;letter-spacing:-.045em;margin-top:3px}
+.readout.single{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+#singleNote{font-size:14px;align-self:stretch;display:flex;align-items:center;color:var(--mid)}
+#chart{display:block;width:100%;cursor:crosshair;touch-action:pan-y;height:242px;margin:10px 0 4px;user-select:none}
+#chart text{fill:var(--mid);font:12px system-ui}
+.scrub{gap:9px;flex-wrap:nowrap}
+.scrub button{padding:0;min-width:44px;font-size:20px}
+#kiran h2{margin-top:5px}
+#kiran .readout{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+#kiran .readout strong{font-size:clamp(16px,2.1vw,22px);line-height:1.28;letter-spacing:-.02em}
+#kiran .reading{margin-top:9px;font-size:14px;line-height:1.7;color:var(--ink)}
+#kiran .pressure{background:#ffffffa8;height:6px;border-radius:4px;overflow:hidden;margin:2px 0 6px}
+#kiran .pressure span{display:block;height:100%;border-radius:4px;background:var(--b)}
+#kiran .pressure.high span{background:#b74018}
+#followKiran{display:inline-block;margin-top:8px;font-size:14px}
+#kiran .scrub{margin:8px 0}
+#caseTime{font-weight:680;min-width:95px}
+#caseMessage{color:var(--ink);max-width:84ch;min-height:3em}
+#kiran .quick{border:0;padding:0;margin:6px 0 0}
+#kiran .quick button{min-height:38px}
+@media(max-width:520px){
+  #kiran .reading,#kiran .label{font-size:12px}
+  #kiran .quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+  #kiran .quick button{font-size:12px;padding-inline:0}
+  #kiran .readout .label:before{display:none}
+  #caseTime{min-width:auto;font-size:13px}
+}
+#play{background:var(--ink);color:#fff;border-color:var(--ink);font-size:15px;display:grid;place-items:center}
+#play:hover{background:var(--b)}
+input[type=range]{accent-color:var(--b);flex:1;min-width:0;height:36px;margin:0;cursor:ew-resize}
+.zoom{margin:10px 0 19px}
+.zoom .switch button{min-height:34px;font-size:13px}
+#night{background:#eff1f7;border-radius:12px;padding:16px 18px;margin-bottom:16px}
+#night h3,#night dd{color:#33496f}
+#night p{max-width:95ch;margin-top:5px}
+#causes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+#causes div{border-left:2px solid #acb8d0;padding-inline-start:10px}
+#causes dt{font-size:13px}
+#causes dd{font-size:19px}
+.run{border-top:1px solid var(--line);padding-top:16px}
+.link{display:inline-flex;align-items:center;text-decoration:none}
+.link.primary{color:white;background:var(--b);border-color:var(--b)}
+.link.primary:hover{background:var(--ink)}
+.facts{margin-bottom:16px}
+.facts strong{font-size:23px}
+.facts small{display:block;line-height:1.3}
+.seeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.seeds button{padding:10px 12px;border-color:var(--line)}
+.seeds button[aria-pressed=true]{border-color:var(--b);box-shadow:inset 0 0 0 1px var(--b);background:var(--bt)}
+.track{display:block;position:relative;background:#e1e9e9;height:6px;border-radius:8px;margin:10px 0 3px}
+.track:after{content:'';position:absolute;left:50%;top:-3px;height:12px;border-right:1px solid var(--mid)}
+.single .track:after{left:0}
+.track i{position:absolute;height:100%;border-radius:8px}
+.below{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.below h2{font-size:28px;margin-top:4px}
+.below .sub{min-height:41px}
+.below button{font-size:13px;margin-top:12px;min-height:36px}
+table{width:100%;font-size:14px;border-collapse:collapse;line-height:1.38}
+th,td{text-align:right;font-weight:650}
+th,td,dl .row{padding-block:8px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left;color:var(--mid);font-weight:500}
+thead th:not(:first-child){width:21%}
+dl .row{font-size:14px;gap:4px;line-height:1.4}
+dd{font-weight:680}
+.bar{display:flex;background:var(--light);height:14px;border-radius:5px;overflow:hidden;margin:12px 0}
+dt i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#notes{margin-top:17px;border-block:1px solid var(--line);padding-block:15px}
+details p{font-size:14px;max-width:95ch;margin-top:12px}
+summary{font-weight:650;cursor:pointer}
+.narrow{display:none}
+@media(max-width:940px){
+  .controls{grid-template-columns:1fr 1.4fr;gap:10px}
+  .controls fieldset{grid-row:1}
+  .seeds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero svg{width:41%}
+}
+@media(max-width:760px){
+  .below{grid-template-columns:1fr}
+  .below .sub{min-height:0}
+  .facts{grid-template-columns:1fr;gap:3px}
+  .facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:8px 12px}
+  .facts strong{order:2;text-align:right;font-size:20px}
+  .zoom .wide{display:none}
+  .narrow{display:inline}
+  .readout>div{padding:10px}
+  .readout strong{font-size:20px}
+  .label{font-size:13px}
+  .a .label:before,.b .label:before{width:14px}
+}
+@media(max-width:650px){
+  .hero>div{padding:18px 17px 20px}
+  .hero p{max-width:100%;font-size:14px;background:#172f40;margin:12px -17px -20px;padding:11px 17px 17px;border-radius:0 0 18px 18px}
+  .hero h1{font-size:clamp(31px,6.6vw,40px);max-width:65%}
+  .hero svg{width:42%;height:124px;top:17px}
+  .hero .cap{margin-bottom:15px;font-size:10px}
+  header{padding-block:12px;gap:9px}
+  nav{gap:12px}
+  .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:11px 0 14px;padding-bottom:13px}
+  .quick button{font-size:12px;padding:6px 2px}
+  #night{padding:12px}
+  #causes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #causes dd{font-size:16px}
+  #chart{height:211px}
+  .readout,.facts{gap:5px}
+  .readout>div{padding:9px 7px}
+  .readout strong{font-size:clamp(16px,4.3vw,20px)}
+  .label{font-size:12px;gap:2px;letter-spacing:-.02em}
+  .label:before{margin-right:2px}
+  .seeds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seeds .row{gap:4px}
+  .seeds .row span{font-size:12px}
+  .fine,.sub,.facts small,#singleNote{font-size:13px}
+  .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:10px}
+  .controls fieldset{grid-column:1/-1;grid-row:auto}
+  .controls select{font-size:14px;padding-inline:6px}
+  .run nav,.zoom .switch{width:100%;gap:5px}
+  .link{flex:1;justify-content:center;text-align:center;padding:6px 8px;font-size:13px}
+  .zoom{gap:8px}
+  .scrub{gap:6px}
+  .scrub button{min-width:38px;min-height:40px}
+}
+@media(max-width:410px){
+  #compare button{font-size:12px;padding-inline:4px}
+  #compare svg{display:none}
+  .brand,.cap,label,legend{font-size:10px}
+  .brand,nav{gap:6px}
+  header a{font-size:12px}
+  section{padding:12px}
+  .readout,.facts{gap:4px}
+  .readout>div{padding:9px 5px}
+  .label{font-size:11px}
+  .a .label:before,.b .label:before{width:9px}
+  .switch button{font-size:13px;padding:5px 7px}
+  .readout strong{font-size:clamp(14px,4.35vw,16px)}
+  .seeds button{font-size:13px;padding:8px}
+  .seeds .row span{font-size:11px}
+  table,dl .row{font-size:13px}
+  .facts strong{font-size:16px}
+}
+@media(max-width:370px){
+  .brand span,.label:before{display:none}
+  .hero h1{font-size:clamp(25px,8vw,30px)}
+  .quick button{font-size:11px;letter-spacing:-.02em}
+}
+@media print{body{background:white}nav,.run,.scrub,.zoom,.controls,.quick{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M4 28 24 8M9 23Q0 3 29 3Q28 29 9 23ZM14 18V11M18 14H24" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    EvoSim<span>/ Field notes</span>
+  </div>
+  <nav aria-label="Study"><a href="README.md">Methods</a><a href="#notes">Sources</a><a href="annual.csv" download>Data ↓</a></nav>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <div class="cap" id="scope">Paired island trials</div>
+      <h1>Who survives the lean years?</h1>
+      <p id="description">Follow the same families and wolf packs across two models. Compare all changes or isolate the effect of protecting sleep.</p>
+    </div>
+    <svg viewBox="0 0 490 240" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop offset="0" stop-color="#172f40"/><stop offset="1" stop-color="#ba8973"/>
+        </linearGradient>
+        <linearGradient id="edge">
+          <stop stop-color="#172f40"/><stop offset="1" stop-color="#172f40" stop-opacity="0"/>
+        </linearGradient>
+        <path id="pine" d="M0 0 11 -23 5 -20 11 -32 6 -29 14 -52 23 -29 18 -32 25 -17 18 -21 29 0 16 -3 16 6 12 6 12 -3Z"/>
+      </defs>
+      <path d="M0 0H490V238H0Z" fill="url(#sky)"/>
+      <circle cx="293" cy="91" r="59" fill="#ffca81"/>
+      <path fill="none" stroke="#ffe8b6" stroke-width="1.3" d="M212 55h58m-76 6h44m125 8h100m-63 7h30M150 31h32m221 7h24M230 102h149m-78 7h43"/>
+      <path fill="#f3e5b7" d="m208 80-2 2-1 3-2-2-2-3 4 2zm-49-33-4 3-2 5-2-4-5-3 6 1zm26 12-4 2-1 3-1-2-5-3 6 1Z"/>
+      <path fill="#525f71" d="M0 105 93 73l51 24 21-7 47 29 22-13 57 16 36-18 17 2 58-43 88 34v143H0Z"/>
+      <path fill="#afbda9" d="m353 100 49-37 34 14-32-3-15 17 1-10Z"/>
+      <path fill="#355160" d="m0 80 59-6 63 23 37 2 69 37 132-10 87-42 43-7v163H0Z"/>
+      <path fill="#6d8984" d="M82 153q51-34 154-15 87 5 140-8l-72 34-150 17Z"/>
+      <path fill="#eab377" d="M227 145h78l-8 3h-27l11 3h-70l51-4Z"/>
+      <g fill="#203f4d">
+        <use href="#pine" transform="translate(95 145) scale(1.7)"/>
+        <use href="#pine" transform="translate(136 145) scale(.93)"/>
+        <use href="#pine" transform="translate(154 151) scale(.78)"/>
+        <use href="#pine" transform="translate(176 156) scale(.62)"/>
+        <use href="#pine" transform="translate(333 149) scale(.69)"/>
+        <use href="#pine" transform="translate(365 132) scale(1.05)"/>
+        <use href="#pine" transform="translate(397 135) scale(1.53)"/>
+      </g>
+      <g fill="#132b39">
+        <path d="M0 105q149 19 186 43t143 18l111-60 50-8v142H0Z"/>
+        <use href="#pine" transform="translate(417 146) scale(2.16)"/>
+        <use href="#pine" transform="translate(395 145) scale(1.13)"/>
+        <use href="#pine" transform="translate(462 121) scale(1.07)"/>
+        <use href="#pine" transform="translate(61 144) scale(2.36)"/>
+        <use href="#pine" transform="translate(118 151) scale(.93)"/>
+        <path d="m302 165 9-13 4-13 7-11-3-10-11-6 1-3 9 2 5 3 6-5-1 10 5 7 15 3 6 5 13 3 9 10-10-2-10-4-2 6 5 8-2 5-4-2-5-11-11-2-4 14h-6l4-16-5 1-10 20Z"/>
+      </g>
+      <path fill="#fda767" d="m311 111 10 5-2-3Z"/>
+      <path fill="#263e4d" d="M0 160q94-20 174 20t144 8 172-41v93H0Z"/>
+      <path fill="#172f40" d="M0 192q115-50 214 4 46 21 148 2l128-35v79H0Z"/>
+      <g stroke="#ffc37e" stroke-linecap="round" fill="none">
+        <path d="m135 178 16-28 15 31m-12-29 22 30m-39-29 14 29m-26 0 19-27m-23 27h59" stroke-width="1.8"/>
+        <path d="M194 183c-17-21 27-23 2-40-18-13 11-27 4-43" stroke-dasharray="2 6"/>
+      </g>
+      <path d="M184 189q-3-8 4-13 0 7 3 6l3-12q10 15 2 20Z" fill="#ff9764"/>
+      <path d="m189 188 3-7 3 7Zm-8 4h26l-18 2Z" fill="#ffdd89"/>
+      <path fill="url(#edge)" d="M0 0h150v240H0Z"/>
+    </svg>
+  </div>
+  <p id="notice" role="status">This viewer needs JavaScript and the accompanying series.js data file.</p>
+  <div id="report" hidden>
+    <section id="explore" aria-labelledby="heading">
+      <div class="controls">
+        <fieldset><legend>Comparison</legend>
+          <div class="switch" id="compare" aria-describedby="description">
+            <button data-compare="all">All changes</button>
+            <button data-compare="sleep"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M7 1a7 7 0 1 0 8 8A6 6 0 0 1 7 1Z"/></svg>Sleep only</button>
+            <button data-compare="water">Water only</button>
+          </div>
+        </fieldset>
+        <label>Island seed<select id="seed"></select></label>
+        <label>Measure<select id="measure"></select></label>
+        <fieldset><legend>Climate · Years ago</legend>
+          <div class="switch" id="climate">
+            <button data-climate="mild">Mild · 75,000</button>
+            <button data-climate="cold">Cold · 65,000</button>
+          </div>
+        </fieldset>
+      </div>
+      <div class="quick" role="group" aria-label="Explore a question">
+        <button data-view="people">Population</button>
+        <button data-view="hunger">Hunger</button>
+        <button data-view="wolves">Wolves</button>
+        <button data-view="fatigue">Fatigue</button>
+        <button data-view="bodyReserve">Reserves</button>
+        <button data-view="cacheDeliveries">Deliveries</button>
+        <button data-view="sleep_completed" aria-label="Completed sleep periods">Sleep</button>
+        <button data-view="sleep_interrupted" aria-label="Wake-ups during protected sleep">Wake-ups</button>
+      </div>
+      <div class="row"><h2 id="heading"></h2><output id="date" for="slider"></output></div>
+      <p class="fine" id="definition"></p>
+      <div id="readout" class="readout" aria-live="polite">
+        <div class="a" id="baseline"><span class="label" id="aLabel"></span><strong id="base"></strong></div>
+        <div class="b"><span class="label" id="bLabel"></span><strong id="test"></strong></div>
+        <div id="change"><span class="label">B − A</span><strong id="diff"></strong></div>
+        <div id="singleNote" hidden>Shown for B only. Choose Population to compare both runs.</div>
+      </div>
+      <svg id="chart" role="img"></svg>
+      <div class="scrub">
+        <button id="play" aria-label="Play census years"></button>
+        <button id="prev" aria-label="Previous year">←</button>
+        <input id="slider" type="range" min="0" step="1" aria-label="Census year">
+        <button id="next" aria-label="Next year">→</button>
+      </div>
+      <div class="row zoom">
+        <p class="fine">Choose a point on the chart, drag the slider or play the years.</p>
+        <div class="switch" id="range" role="group" aria-label="Years visible"></div>
+      </div>
+      <p id="waterTally" class="fine" hidden></p>
+      <a id="followKiran" href="#kiran" hidden>Follow Kiran hour by hour ↓</a>
+      <div id="night" hidden>
+        <h3>What woke people early?</h3>
+        <p class="fine" id="restTally"></p>
+        <dl id="causes"></dl>
+        <p class="fine" id="recoveryTally"></p>
+        <p class="fine">B counts protected sleep at a shelter and emergency recovery on the trail. See the <a href="../night-rest.md">sleep rules</a>, <a download href="sleep.json">14-day sleep audit</a>, <a download href="recovery.json">30-day recovery audit</a> and <a href="recovery-year.csv" download>first-year records</a>.</p>
+      </div>
+      <div class="row run">
+        <div><h3 id="liveTitle"></h3><p class="fine">Each 3D copy begins on the first morning.</p></div>
+        <nav aria-label="Launch in 3D">
+          <a class="link" id="oldRun"></a>
+          <a class="link primary" id="newRun"></a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="kiran" aria-labelledby="caseTitle" hidden>
+      <div class="cap">Case study · Island 2089 · Cold · Year 1</div>
+      <h2 id="caseTitle">One more night on the trail</h2>
+      <p class="sub">Kiran, 64, is taking wood home to Pine. He has gone 47 hours without sleep and his food reserves are gone. Rewind his last journey and change the drinking rule at 15:00.</p>
+      <div class="scrub">
+        <button id="casePrev" aria-label="Previous hour">←</button>
+        <input type="range" min="0" step="1" id="caseSlider" aria-label="Hour of Kiran’s journey">
+        <button id="caseNext" aria-label="Next hour">→</button>
+        <output id="caseTime" for="caseSlider"></output>
+      </div>
+      <div class="quick" id="moments" role="group" aria-label="Key moments">
+        <button data-hour="0">Trail</button>
+        <button data-hour="3">River</button>
+        <button data-hour="12">Thirst</button>
+        <button data-hour="15">Dawn</button>
+        <button data-hour="20">End</button>
+      </div>
+      <div class="readout">
+        <div class="a"><span class="label">A · Original</span><strong id="caseA"></strong><p id="caseStatsA" class="reading"></p></div>
+        <div class="b"><span class="label">B · River access</span><strong id="caseB"></strong><p id="caseStatsB" class="reading"></p></div>
+      </div>
+      <p id="caseMessage" aria-live="polite"></p>
+      <p class="fine">This replay branches late in the year. The island charts above start both rules on day one. Health runs from 0 to 100. Hunger and thirst reach 110. Values above 95 cause damage. <a href="river-case.json" download>Hourly observations ↓</a></p>
+    </section>
+
+    <section aria-labelledby="comparison" id="matched">
+      <div class="row"><h2 id="comparison">Across all islands</h2><strong id="stamp"></strong></div>
+      <p class="sub" id="subtitle"></p>
+      <div class="facts">
+        <div><strong id="median"></strong><small id="middle"></small></div>
+        <div><strong id="split"></strong><small id="counts"></small></div>
+        <div><strong id="spread"></strong><small>Observed range</small></div>
+      </div>
+      <div class="seeds" id="grid" role="group" aria-label="Choose an island"></div>
+      <p class="fine" id="pairNote"></p>
+    </section>
+
+    <div class="below" id="records">
+      <section aria-labelledby="households">
+        <div class="cap scope"></div>
+        <h2 id="households">A new generation?</h2>
+        <p class="sub">A camp may last decades after its final birth. Count the people, possible pairs and recent births together.</p>
+        <table aria-labelledby="households">
+          <thead><tr><th scope="col">At this census</th><th scope="col" class="a">A</th><th scope="col" class="b">B</th></tr></thead>
+          <tbody id="demography"></tbody>
+        </table>
+        <button data-view="recent">Plot births over the last decade ↑</button>
+      </section>
+      <section aria-labelledby="pack">
+        <div class="cap scope"></div>
+        <h2 id="pack">Life of the pack</h2>
+        <p class="sub">A kill can feed wolves for several meals. How much of the meat from their kills did they eat?</p>
+        <table aria-labelledby="pack">
+          <thead><tr><th scope="col">Through this year</th><th scope="col" class="a">A</th><th scope="col" class="b">B</th></tr></thead>
+          <tbody id="wildlife"></tbody>
+        </table>
+        <button data-view="wolfMeat">Plot the share eaten by wolves ↑</button>
+      </section>
+      <section aria-labelledby="condition">
+        <div class="cap scope"></div>
+        <h2 id="condition">Living on reserves</h2>
+        <p class="sub">B only · How often did a person run low on stamina? We count every recorded hour below 20 stamina points, then divide by the hours everyone lived.</p>
+        <dl id="physiology"></dl>
+        <button data-view="childHunger">Plot hunger deaths under age 12 ↑</button>
+      </section>
+      <section aria-labelledby="trip">
+        <div class="cap scope"></div>
+        <h2 id="trip">Food on the trail</h2>
+        <p class="sub">B only · Follow the calories that travellers took from distant caches. Carriers can eat part of the load.</p>
+        <div class="bar" id="stacks" aria-hidden="true"></div>
+        <dl id="cargo"></dl>
+        <button data-view="cacheTrips">Plot cache journeys ↑</button>
+      </section>
+    </div>
+    <details id="notes">
+      <summary>Reading the evidence and downloading data</summary>
+      <p>Both runs start with the same people, animals, terrain and weather seed. In <strong>All changes</strong>, A uses the <a href="../seasonal-trials/index.html">seasonal model</a>. B adds <a href="../stamina.md">body reserves and fatigue</a>, <a href="../food-outlook.md">shortage forecasts and relocation</a>, <a href="../cache-trips.md">journeys to caches</a>, <a href="../camp-support.md">help and camp mergers</a>, <a href="../wolf-resilience.md">new wolf behaviour</a> and <a href="../night-rest.md">protected sleep</a>. The combined comparison cannot isolate one rule’s effect.</p>
+      <p><strong>Sleep only</strong> keeps B and replaces A with the same resilience model before protected sleep. In <a href="hourly.csv" download>alternate A</a> people reconsider their plans each hour. In B they can finish sleeping before routine chores resume. Staying awake lowers stamina. After 48 hours awake, people seek 12 hours of sleep and make up any time missed in an emergency. A <a href="overnight.csv" download>separate run</a> protects normal sleep alone.</p>
+      <p><strong>Water only</strong> compares the protected sleepers with the same model allowing emergency drinks. A thirsty person must reach fresh water, a camp supply or use water they carry. See the <a href="river-case.json" download>hourly replay of Kiran’s journey</a> and <a href="river.csv" download>all river runs</a>.</p>
+      <p>A year contains 365 days. Year 0 is the first morning. A dash indicates missing observations or a ratio with no denominator. Percentages differ in percentage points, shown as pp. A person-year means 8,760 hours lived. Births, deaths and travel totals accumulate unless a measure specifies a shorter period.</p>
+      <p>The mild and cold settings represent two separate scenarios roughly 75,000 and 65,000 years ago. Both use a synthetic temperate landscape. Each seed contributes one matched pair per climate. The median of differences can differ from subtracting the two medians.</p>
+      <p>Read the <a href="README.md">methods and findings</a> or follow <a href="../pack-diagnosis.md">what happened to the wolf packs</a>. A separate <a href="condition.json" download>test of energy reserves and stamina</a> measures how simulated bodies respond to food shortages and activity. These model estimates cannot predict an individual’s survival.</p>
+      <p>Download the <a href="annual.csv" download>annual censuses</a>, <a href="paired.csv" download>matched differences</a>, <a href="sensitivity.csv" download>sensitivity runs</a>, <a href="high-strain.csv" download>high-strain pilot</a> and <a href="summary.json" download>summary</a>.</p>
+    </details>
+  </div>
+</main>
+<footer><span>365 days per year · Annual censuses</span><a href="#explore">Back to the chart ↑</a></footer>
+<script src="series.js"></script>
+<script>
+'use strict'
+const byId=id=>document.getElementById(id)
+const comparisons={
+  all:{
+    label:'All changes',baseline:'seasonal',names:['A · Seasonal','B · Resilience'],
+    intro:'In A, families follow seasonal foods. In B, they can also fetch distant supplies and sleep through routine chores. Wolves can return to a kill.'
+  },
+  water:{
+    label:'Water only',baseline:'resilient',test:'river',names:['A · Protected','B · River access'],
+    intro:'B can interrupt recovery for water and drink directly at a freshwater bank. See whether deaths from thirst fall on the same island.'
+  },
+  sleep:{
+    label:'Sleep only',baseline:'hourly',names:['A · Hourly','B · Protected'],
+    intro:'In A, sleepers may wake each hour for routine chores. In B, chores wait until people finish sleeping. Emergencies can still wake them.'
+  }
+}
+const arms=(mode,climate)=>[comparisons[mode].baseline,comparisons[mode].test??'resilient'].map(name=>name+(climate==='cold'?'Cold':''))
+const variants=new Set(Object.keys(comparisons).flatMap(mode=>[...arms(mode,'mild'),...arms(mode,'cold')]))
+const demo='../../Genesis.html?launch=persistence&study=resilience'
+const decimal=new Intl.NumberFormat('en-US',{maximumFractionDigits:1})
+const precise=new Intl.NumberFormat('en-US',{maximumFractionDigits:2})
+const small=new Intl.NumberFormat('en-US',{maximumSignificantDigits:2})
+const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1})
+const finite=Number.isFinite
+const subtract=(a,b)=>finite(a)&&finite(b)?a-b:null
+const divide=(n,d)=>finite(n)&&finite(d)&&d>0?n/d:null
+const annual=key=>(r,prev)=>subtract(r[key],prev?.[key])
+const ratio=(part,whole)=>r=>divide(100*r[part],r[whole])
+const years=field=>r=>r[field]===0?r.year:divide(r[field],8760)
+const recent=(r,prev,run)=>subtract(r.births,run[Math.max(0,r.year-10)]?.births)
+const cacheStock=r=>subtract(subtract(r.cacheSaved,r.cacheUsed),r.cacheRot)
+const hungerRate=r=>divide(r.hunger*8760000,r.personHours)
+const exposure=r=>divide(r.personHours,8760)
+const wakeCauses={
+  sleep_food:'Hunger',sleep_water:'Thirst',sleep_danger:'Danger',sleep_displaced:'Displacement'
+}
+function interruptions(r){
+  const counts=Object.keys(wakeCauses).map(key=>r[key])
+  return counts.every(finite)?counts.reduce((sum,n)=>sum+n,0):null
+}
+function mealShare(food){
+  return (r,prev)=>{
+    const portions=['plants','meat','fish'].map(key=>annual(key)(r,prev))
+    return portions.every(finite)?divide(100*portions[food],portions[0]+portions[1]+portions[2]):null
+  }
+}
+
+// Each measure has a label, a description and, optionally, a calculation
+// and format. The order matches the menu. Missing measurements stay absent.
+const common={
+  'People':{
+    people:['Population','People alive at this census. Each island began with 72 people in six camps.'],
+    inhabited:['Years inhabited','Time up to the last human death or this census, whichever came first.',years('humanEnd'),'years'],
+    camps:['Occupied camps','Camps with at least one resident at this census.'],
+    possiblePairs:['Potential pairs','Eligible combinations within a camp. One person can belong to more than one pair.'],
+    births:['Births per year','Children born since the previous census.',annual('births')],
+    recent:['Births in the last decade','Births over the preceding ten years, or since the start for earlier censuses.',recent],
+    deaths:['Deaths per year','Deaths from all causes since the previous census.',annual('deaths')],
+    hunger:['Hunger deaths per year','Deaths attributed to hunger since the previous census. Other health problems may also have contributed.',annual('hunger')],
+    hungerTotal:['Total hunger deaths','Deaths attributed to hunger since the first morning.',r=>r.hunger],
+    hungerRate:['Hunger death rate','Deaths attributed to hunger per 1,000 person-years lived so far. The age mix can differ.',hungerRate],
+    personYears:['Person-years lived','Total time lived by everyone on the island, including children, in years.',exposure],
+  },
+  'Food and movement':{
+    moves:['Camp moves per year','Completed residential moves since the previous census.',annual('moves')],
+    hunts:['Human hunts per year','Animals killed by people since the previous census.',annual('hunts')],
+    cacheStock:['Food in caches','Stored energy in all caches on the island at this census, in kcal. Some food may be far away.',cacheStock],
+    plantShare:['Plants in the diet','Plant share of the food energy people consumed during the year.',mealShare(0),'percent'],
+    meatShare:['Meat in the diet','Meat share of the food energy people consumed during the year. Fish are counted separately.',mealShare(1),'percent'],
+    fishShare:['Fish in the diet','Fish share of the food energy people consumed during the year.',mealShare(2),'percent'],
+  },
+  'Wolves and prey':{
+    wolves:['Wolves alive','Wolves including pups at this census. Each island began with two packs of four.'],
+    wolfYears:['Years with wolves','Time up to the last wolf death or this census, whichever came first.',years('wolfEnd'),'years'],
+    adultPairs:['Wolf pairs','Unrelated adult partners with mutual bonds in the same pack at this census.'],
+    pups:['Pups born','Pups born since the first morning.'],
+    yearlings:['Pups reaching one year','Wolves that turned one since the first morning.'],
+    starved:['Wolf starvation deaths','Wolf deaths attributed to energy depletion since the start.'],
+    orphaned:['Orphaned pup deaths','Nursing pups lost after the loss of their mother, total to date.'],
+    early:['Early pup deaths','Pup deaths classified as early mortality, total to date.'],
+    wolfKills:['Wolf kills','Total recorded kills by wolves, including hares.'],
+    wolfMeat:['Share of kills eaten','Share of edible mass from wolf kills eaten by wolves so far. Leftovers can still be eaten later.',ratio('wolfEatKg','wolfKillKg'),'percent'],
+    spoiled:['Share of kills spoiled','Share of edible mass from wolf kills that spoiled in the field so far.',ratio('wolfSpoiledKg','wolfKillKg'),'percent'],
+    youngWolf:['Young prey taken by wolves','Young red deer and boar killed by wolves so far.'],
+    youngHuman:['Young prey taken by people','Young red deer and boar killed by people so far.'],
+    pupMice:['Mice caught by pups','Mice caught by first-year wolves since the start.'],
+    pupHares:['Hares caught by pups','Hares caught by first-year wolves since the start.'],
+    deer:['Red deer','Red deer alive at this census.'],
+    boar:['Wild boar','Wild boar alive at this census.'],
+    hare:['Mountain hares','Mountain hares alive at this census.'],
+    mouseStock:['Wood mice','Estimated number of mice across all habitat patches at this census.'],
+  }
+}
+const extra={
+  'B only · Sleep and recovery':{
+    sleep_completed:['Completed sleep','Protected sleep periods completed since the start. Adults aim for at least six consecutive hours and children aged 3–17 for eight.'],
+    sleep_interrupted:['Interrupted sleep','Protected sleep periods cut short by hunger, thirst, danger or displacement since the first morning.',interruptions],
+    recoveryDue:['48 hours awake','Episodes reaching 48 waking hours with no earlier recovery outstanding, counted since the first morning.'],
+    recoveryFinished:['Full recoveries','Episodes with all 12 hours of recovery sleep completed, including those interrupted by emergencies.'],
+    recoveryOwed:['Still recovering','People alive at this census who still owe sleep after two days awake.'],
+  },
+  'B only · Body and hunger':{
+    fatigue:['Low stamina','Hours with stamina below 20 as a share of all person-hours lived. Stamina tracking starts at age three.',ratio('fatiguedHours','personHours'),'percent'],
+    rest:['Time resting','Recorded resting hours as a share of all person-hours lived. Rest tracking starts at age three.',ratio('restHours','personHours'),'percent'],
+    bodyReserve:['Body reserves per person','Mean mobilisable energy in kcal per living person at this census.',r=>divide(r.bodyKcal,r.people)],
+    used:['Body energy used','Total kcal drawn from body reserves to cover shortages.'],
+    stored:['Body energy stored','Total kcal added to body reserves from food since the start.'],
+    exhaustion:['Exhaustion deaths','Deaths attributed to exhaustion since the first morning.'],
+    thirst:['Thirst deaths','Deaths attributed to thirst since the first morning.'],
+    childHunger:['Hunger deaths under age 12','Children who died of hunger before their twelfth birthday, total to date.'],
+    remoteFood:['Hunger despite distant food','Hunger deaths when the camp had no food at home but still owned food elsewhere. Tracked only in years 1–3.',
+      r=>r.year>0&&r.year<=3?r.remoteFood:null],
+  },
+  'B only · Journeys and aid':{
+    warningDays:['Food warnings','Days of predicted shortages summed across camps since the start.'],
+    memoryWarnings:['Warnings with seasonal memory','Warnings that drew on previous monthly observations, summed across camps since the start.'],
+    cacheDestinations:['Moves planned near stores','Destinations selected with a remembered cache, including attempts that could later fail.'],
+    cacheTrips:['Cache journeys','Journeys started to retrieve food stored elsewhere, total to date.'],
+    cacheDeliveries:['Cache deliveries','Trips that brought food back to the hearth since the start. Some travellers eat from their loads.'],
+    cacheDistanceKm:['Distance on cache trips','Kilometres walked during retrieval actions, excluding interruptions such as predator evasion.'],
+    cacheDeliveredKcal:['Energy brought home','Kcal accepted at the hearth from trips to distant caches, total to date.'],
+    supportArrivals:['Early aid deliveries','Completed deliveries following requests for help before a forecast shortage.'],
+    supportDelivered:['Early aid received','Kcal accepted from early requests for help, total to date.'],
+    fusions:['Camp mergers','Completed mergers after a small group sought a new hearth.'],
+    fusionPeople:['People moving in mergers','Residents arriving through a successful camp merger. A person can move more than once.'],
+  },
+  'B only · Returning to kills':{
+    revisits:['Meals at remembered kills','Party-hours in which wolves took more food at a remembered kill, including after waiting nearby.'],
+    recoveredKg:['Meat recovered later','Kilograms eaten by wolves from marked kills after the first hour, included in total consumption.'],
+  }
+}
+const definitions=Object.assign({},...Object.values(common),...Object.values(extra))
+const singleKeys=new Set(Object.keys(Object.assign({},...Object.values(extra))))
+const wolfKeys=new Set(Object.keys(common['Wolves and prey']).filter(k=>!['deer','boar','hare','mouseStock'].includes(k)))
+function read(key,run,t) {
+  const row=run[t]
+  if(!row)return null
+  const calc=definitions[key][2]
+  const n=calc?calc(row,run[t-1],run):row[key]
+  return finite(n)?n:null
+}
+function format(n,kind,signed=false) {
+  if(!finite(n))return '—'
+  const prefix=n<0?'−':signed&&n>0?'+':''
+  const suffix=kind==='percent'?(signed?' pp':'%'):''
+  const size=Math.abs(n)
+  const digits=size>=100000?compact:size<0.01?small:kind==='years'||size<1?precise:decimal
+  return prefix+digits.format(size)+suffix
+}
+const series=new Map(),islands=new Set()
+let finalYear=0
+for(const row of window.resilienceTrials??[]) {
+  if (!Number.isInteger(row.seed)||!Number.isInteger(row.year)||row.year<0||!variants.has(row.variant)) continue
+  const k=row.variant+'/'+row.seed
+  if(!series.has(k))series.set(k,[])
+  series.get(k)[row.year]=row
+  islands.add(row.seed)
+  finalYear=Math.max(finalYear,row.year)
+}
+const seeds=[...islands]
+if (seeds.length && finalYear) start()
+function start() {
+  const params=new URLSearchParams(location.search)
+  let mode=Object.hasOwn(comparisons,params.get('compare'))?params.get('compare'):'all'
+  let seed=seeds.includes(Number(params.get('seed')))?Number(params.get('seed')):seeds[0]
+  let climate=params.get('climate')==='cold'?'cold':'mild'
+  let metric=Object.hasOwn(definitions,params.get('metric'))?params.get('metric'):'people'
+  const periods=[10,50].filter(t=>t<finalYear).concat(finalYear)
+  const early=key=>wolfKeys.has(key)||key==='remoteFood'||key==='revisits'||key==='recoveredKg'
+  let last=early(metric)?periods[0]:finalYear
+  let year=early(metric)?1:Math.min(3,last)
+  if(params.has('year')&&Number.isInteger(Number(params.get('year')))){
+    year=Math.max(0,Math.min(finalYear,Number(params.get('year'))))
+    if(year>last)last=finalYear
+  }
+  const pick=byId('seed'),measure=byId('measure'),slider=byId('slider'),chart=byId('chart')
+  function runs(id){
+    return arms(mode,climate).map(arm=>series.get(arm+'/'+id)??[])
+  }
+  for(const id of seeds)pick.add(new Option(String(id),id))
+  for(const [label,fields] of Object.entries({...common,...extra})){
+    const group=document.createElement('optgroup')
+    group.label=label
+    for(const [key,[title]] of Object.entries(fields))group.append(new Option(title,key))
+    measure.append(group)
+  }
+  const seedButtons=seeds.map(id=>{
+    const button=document.createElement('button')
+    button.innerHTML='<span class="row"><span>Island '+id+'</span><b></b></span><span class="track"><i></i></span>'
+    button.onclick=()=>{
+      pause()
+      seed=id
+      render()
+      pick.focus({preventScroll:true})
+      byId('explore').scrollIntoView({block:'start'})
+    }
+    byId('grid').append(button)
+    return button
+  })
+  const rangeButtons=periods.map(t=>{
+    const button=document.createElement('button')
+    const label=(t===finalYear?'All ':'First ')+t+' years'
+    button.setAttribute('aria-label',label)
+    button.innerHTML='<span class="wide">'+label+'</span><span class="narrow">0–'+t+'</span>'
+    button.onclick=()=>{pause();last=t;setYear(year)}
+    byId('range').append(button)
+    return button
+  })
+  const climateButtons=[...document.querySelectorAll('[data-climate]')]
+  const comparisonButtons=[...document.querySelectorAll('[data-compare]')]
+  const journey=window.riverCase
+  const hourSlider=byId('caseSlider')
+  const moments=[...document.querySelectorAll('#moments button')]
+  const finish=journey.revised.length-1
+  hourSlider.max=finish
+  function showHour(i){
+    const now=journey.revised[i]
+    hourSlider.value=i
+    byId('casePrev').disabled=i===0
+    byId('caseNext').disabled=i===finish
+    byId('caseTime').textContent=String(now.clock).padStart(2,'0')+':00'+(i>=9?' +1d':'')
+    for(const button of moments)button.setAttribute('aria-pressed',Number(button.dataset.hour)===i)
+    for(const [suffix,record] of [['A',journey.before],['B',journey.revised]]){
+      const current=record[i]??record.at(-1)
+      const dead=current.action==='dead'
+      byId('case'+suffix).textContent=dead?'Died of '+current.reason.toLowerCase():
+        current.action==='drink'?(current.thirst?'Walking to water':'Drinking from the river'):
+        current.action==='sleep'?'Sleeping':'Heading home'
+      const facts=dead?['At '+String(current.clock).padStart(2,'0')+':00','Health 0']:
+        ['Health '+precise.format(current.hp),Math.round(1000*current.kmToVisibleBank)+' m to bank',
+          current.owed?current.owed+' h of sleep owed':current.awake+' h awake']
+      const display=byId('caseStats'+suffix)
+      display.replaceChildren(...facts.map(s=>{const el=document.createElement('span');el.style.display='block';el.textContent=s;return el}))
+      for(const field of ['thirst','hunger']){
+        const value=current[field]
+        const bar=document.createElement('span')
+        bar.style.display='block'
+        bar.className=value>95?'pressure high':'pressure'
+        bar.appendChild(document.createElement('span')).style.width=(value/110*100)+'%'
+        display.append((field==='thirst'?'Thirst ':'Hunger ')+Math.round(value),bar)
+      }
+    }
+    byId('caseMessage').textContent=i===0?'Both journeys begin here. The camp has water but no food.':
+      i<=3?'In B, Kiran anticipates needing water during his recovery sleep. He has to reach the bank before he can drink.':
+      i<12?'In A, Kiran falls asleep 426 m from a reachable bank. In B, he sleeps beside the river after drinking. Both are still hungry.':
+      i<15?'Kiran needs water in A. The original rule prevents him from waking because he has already delayed sleep for three hours.':
+      i===15?'The last damage in A came from thirst. In B, Kiran is still asleep and has one hour of recovery left.':
+      i<20?'After twelve hours of sleep Kiran resumes his journey. His body reserves are still empty.':
+      'Water gave Kiran another five hours. He died of hunger at 11:00 before he could eat.'
+  }
+  hourSlider.oninput=()=>showHour(+hourSlider.value)
+  byId('casePrev').onclick=()=>showHour(+hourSlider.value-1)
+  byId('caseNext').onclick=()=>showHour(+hourSlider.value+1)
+  for(const button of moments)button.onclick=()=>showHour(+button.dataset.hour)
+  showHour(3)
+  const shortcuts=[...document.querySelectorAll('[data-view]')]
+  byId('scope').textContent=seeds.length+' matched islands · '+finalYear+' years'
+  document.querySelector('a[href="#notes"]').onclick=()=>{byId('notes').open=true}
+  byId('notice').hidden=true
+  byId('report').hidden=false
+
+  function overview(single,unit) {
+    const values=seeds.map(id=>{
+      const [a,b]=runs(id)
+      const value=read(metric,b,year)
+      return single?value:subtract(value,read(metric,a,year))
+    })
+    const sorted=values.filter(finite).sort((a,b)=>a-b)
+    const n=sorted.length
+    const scale=Math.max(0.00001,...sorted.map(Math.abs))
+    const higher=sorted.filter(x=>x>0).length
+    const lower=sorted.filter(x=>x<0).length
+    const fmt=n=>format(n,unit,!single)
+    byId('median').textContent=n?fmt((sorted[(n-1)>>1]+sorted[n>>1])/2):'—'
+    byId('middle').textContent=single?'Median value in B':'Median difference'
+    byId('counts').textContent=single?'Islands with data':'Higher / equal / lower in B'
+    byId('split').textContent=single?n+' / '+seeds.length:n?[higher,n-higher-lower,lower].join(' / '):'—'
+    byId('spread').textContent=n?fmt(sorted[0])+' to '+fmt(sorted[n-1]):'—'
+    byId('stamp').textContent=comparisons[mode].label+' · '+(climate==='cold'?'Cold':'Mild')+' · Year '+year
+    byId('subtitle').textContent=definitions[metric][0]+(single?
+      ' in B. Each bar starts at zero.':' in B minus A for each island. Bars to the right mean a higher value in B.')
+    byId('pairNote').textContent=(single?'Each bar shows the value in B. ':
+      n+' of '+seeds.length+' pairs have data. ')+'Choose an island to explore its history.'
+    byId('grid').classList.toggle('single',single)
+    seedButtons.forEach((button,i)=>{
+      const value=values[i]
+      button.setAttribute('aria-pressed',seeds[i]===seed)
+      button.querySelector('b').textContent=fmt(value)
+      const bar=button.querySelector('i')
+      const width=finite(value)?(single?100:50)*Math.abs(value)/scale:0
+      bar.style.width=width+'%'
+      bar.style.left=(single?0:value<0?50-width:50)+'%'
+      bar.style.background=value<0?'var(--a)':'var(--b)'
+    })
+  }
+  function details(a,b) {
+    const stamp='Island '+seed+' · '+(climate==='cold'?'Cold':'Mild')+' · Year '+year+' · '+comparisons[mode].label
+    document.querySelectorAll('.scope').forEach(el=>{el.textContent=stamp})
+    function paired(id,fields){
+      byId(id).innerHTML=fields.map(([name,key])=>
+        '<tr><th scope="row">'+name+'</th>'+[a,b].map(run=>
+          '<td>'+format(read(key,run,year),definitions[key][3])+'</td>').join('')+'</tr>'
+      ).join('')
+    }
+    paired('demography',[
+      ['People alive','people'],['Potential pairs','possiblePairs'],['Births in last decade','recent'],
+      ['Inhabited years','inhabited'],['Hunger deaths to date','hungerTotal'],
+      ['Deaths from hunger per 1,000 person-years','hungerRate'],
+    ])
+    paired('wildlife',[
+      ['Years with wolves','wolfYears'],['Wolves alive','wolves'],['Pups born','pups'],
+      ['Reached one year','yearlings'],['Starvation deaths','starved'],['Share eaten','wolfMeat'],
+      ['Young deer and boar killed','youngWolf'],
+    ])
+    const row=b[year]??{}
+    const fmt=n=>finite(n)?decimal.format(n):'—'
+    byId('waterTally').hidden=mode!=='water'
+    byId('kiran').hidden=byId('followKiran').hidden=mode!=='water'
+    byId('followKiran').onclick=()=>pause()
+    if(mode==='water')byId('waterTally').textContent='Emergency drinks in B since the first morning · '+
+      fmt(row.drink_bank)+' at the river or lake, '+fmt(row.drink_hearth)+' at camp, '+fmt(row.drink_flask)+
+      ' from flasks and '+fmt(row.drink_load)+' from carried water.'
+    byId('night').hidden=!metric.startsWith('sleep_')&&!metric.startsWith('recovery')
+    if(!byId('night').hidden){
+      byId('restTally').textContent='Of '+fmt(row.sleep_started)+' sleep periods, '+fmt(row.sleep_completed)+
+        ' finished as planned and '+fmt(interruptions(row))+' ended in early wake-ups. That leaves '+
+        fmt(row.sleepActive)+' still in progress and '+fmt(row.sleepDied)+' cut short by death.'
+      byId('recoveryTally').textContent='After 48 hours awake, '+fmt(row.recoveryFinished)+' of '+fmt(row.recoveryDue)+
+        ' recoveries finished. '+fmt(row.recoveryOwed)+' people still need sleep and '+fmt(row.recoveryDied)+
+        ' died before finishing. Emergencies interrupted recovery '+fmt(row.recoveryInterrupted)+' times.'
+      byId('causes').innerHTML=Object.entries(wakeCauses).map(([field,name])=>
+        '<div><dt>'+name+'</dt><dd>'+fmt(row[field])+'</dd></div>').join('')
+    }
+    const kcal=n=>finite(n)?decimal.format(n)+' kcal':'—'
+    const focus=Math.min(3,year)
+    const losses=b[focus]??{}
+    byId('physiology').innerHTML=[
+      ['Body energy per resident',kcal(read('bodyReserve',b,year))],
+      ['Low stamina',format(read('fatigue',b,year),'percent')],
+      ['Hunger deaths under age 12',fmt(row.childHunger)],
+      ['Hunger deaths through year '+focus,fmt(losses.firstThree)],
+      ['Of those, children under age 3',fmt(losses.underThree)],
+      ['Of those, no food in camp',fmt(losses.noLocalFood)],
+      ['Of those, only distant stores',fmt(losses.remoteFood)],
+      ['Aid deliveries / camp mergers',fmt(row.supportArrivals)+' / '+fmt(row.fusions)],
+    ].map(([label,n])=>'<div class="row"><dt>'+label+'</dt><dd>'+n+'</dd></div>').join('')
+    const loads=[
+      ['Delivered',row.cacheDeliveredKcal,'var(--b)'],
+      ['Eaten on the trail',row.cacheEatenKcal,'#ca783b'],
+      ['Lost',row.cacheLostKcal,'#914059'],
+      ['Still in transit',row.cacheCargo,'var(--cold)'],
+    ]
+    byId('stacks').innerHTML=loads.map(([,n,color])=>
+      '<span style="background:'+color+';width:'+(divide(n*100,row.cachePickedKcal)??0)+'%"></span>').join('')
+    byId('cargo').innerHTML='<div class="row"><dt>Journeys / deliveries</dt><dd>'+fmt(row.cacheTrips)+' / '+fmt(row.cacheDeliveries)+'</dd></div>'+
+      '<div class="row"><dt>Total withdrawn</dt><dd>'+kcal(row.cachePickedKcal)+'</dd></div>'+
+      loads.map(([label,n,color])=>'<div class="row"><dt><i style="background:'+color+'"></i>'+label+'</dt><dd>'+kcal(n)+'</dd></div>').join('')
+  }
+
+  let plotYear
+  function plot(a,b,single,unit){
+    const width=chart.clientWidth,height=chart.clientHeight
+    if(!width||!height)return
+    const values=run=>Array.from({length:last+1},(_,t)=>read(metric,run,t))
+    const lines=[single?[]:values(a),values(b)]
+    const numbers=lines.flat().filter(finite)
+    const max=Math.max(...numbers,0)
+    const desired=max?max/4:0.25
+    const scale=10**Math.floor(Math.log10(desired))
+    const step=Math.max(!unit&&numbers.every(Number.isInteger)?1:0,[1,2,2.5,5,10].find(i=>scale*i>=desired)*scale)
+    const count=Math.ceil((max||1)/step)
+    const top=step*count
+    const ticks=step<0.01?small:step<1?precise:compact
+    const labels=Array.from({length:count+1},(_,i)=>ticks.format(i*step)+(unit==='percent'?'%':''))
+    const left=12+7*Math.max(...labels.map(s=>s.length))
+    const right=width-17
+    const x=t=>left+(right-left)*t/last
+    const y=n=>height-28-(height-45)*n/top
+    plotYear=px=>Math.round(last*(px-chart.getBoundingClientRect().left-left)/(right-left))
+    chart.setAttribute('viewBox','0 0 '+width+' '+height)
+    const title=comparisons[mode].label+'. '+definitions[metric][0]+' on island '+seed+', years 0–'+last+'. Year '+year+', '
+    chart.setAttribute('aria-label',title+(single?'':'A '+format(lines[0][year],unit)+', ')+
+      'B '+format(lines[1][year],unit)+'. Use the census slider to explore individual years.')
+    let svg=''
+    labels.forEach((label,i)=>{
+      const pos=y(step*i)
+      svg+='<path d="M'+left+' '+pos+'H'+right+'" stroke="#d8e0de"/>'+
+        '<text x="'+(left-8)+'" text-anchor="end" y="'+(pos+4)+'">'+label+'</text>'
+    })
+    const span=Math.min(last,width<500?5:10)
+    for (let i=0;i<=span;i++) {
+      const t=Math.round(i*last/span)
+      svg+='<text x="'+x(t)+'" y="'+(height-6)+'" text-anchor="middle">'+t+'</text>'
+    }
+    const colors=['var(--a)','var(--b)']
+    // A is dashed so overlaps are visible. Never join across missing years.
+    for(const i of [1,0]) {
+      let path=''
+      lines[i].forEach((value,t)=>{
+        if (!finite(value)) return
+        const pt=x(t).toFixed(1)+' '+y(value).toFixed(1)
+        if (!finite(lines[i][t-1])&&!finite(lines[i][t+1])) {
+          svg+='<circle cx="'+x(t)+'" cy="'+y(value)+'" r="3" fill="'+colors[i]+'"/>'
+        }
+        path+=(finite(lines[i][t-1])?'L':'M')+pt
+      })
+      if(path)svg+='<path data-arm="'+(i?'B':'A')+'" d="'+path+'" stroke="'+colors[i]+
+        '" stroke-linejoin="round" fill="none" '+(i?'stroke-width="3"':'stroke-width="2.4" stroke-dasharray="6 4"')+'/>'
+    }
+    svg+='<path d="M'+x(year)+' 8V'+y(0)+'" stroke="#485f6d" stroke-dasharray="3 3"/>'
+    lines.forEach((line,i)=>{
+      if(finite(line[year]))svg+='<circle cx="'+x(year)+'" cy="'+y(line[year])+'" r="'+(i?3.5:6.5)+
+        '" fill="'+colors[i]+'" stroke="#fffefa" stroke-width="1.5"/>'
+    })
+    if (!numbers.length) {
+      svg+='<text x="'+((left+right)/2)+'" y="'+(height/2)+'" text-anchor="middle">No observations</text>'
+    }
+    chart.innerHTML=svg
+  }
+  function render() {
+    const [a,b]=runs(seed)
+    const {names,intro}=comparisons[mode]
+    const pair=arms(mode,climate)
+    const [title,definition,,unit]=definitions[metric]
+    const single=mode!=='water' && singleKeys.has(metric)
+    for(const group of measure.querySelectorAll('optgroup')){
+      group.dataset.title??=group.label
+      group.label=mode==='water'?group.dataset.title.replace('B only · ',''):group.dataset.title
+    }
+    const earlier=single?null:read(metric,a,year), revised=read(metric,b,year)
+    byId('heading').textContent=title
+    byId('description').textContent=intro
+    byId('aLabel').textContent=names[0]
+    byId('bLabel').textContent=names[1]
+    byId('definition').textContent=definition
+    byId('baseline').hidden=byId('change').hidden=single
+    byId('singleNote').hidden=!single
+    byId('readout').classList.toggle('single',single)
+    byId('base').textContent=format(earlier,unit)
+    byId('test').textContent=format(revised,unit)
+    byId('diff').textContent=format(subtract(revised,earlier),unit,true)
+    byId('date').textContent='Year '+year
+    byId('liveTitle').textContent='Island '+seed+' · '+(climate==='cold'?'Cold':'Mild')+' · 3D'
+    for (const [i,id] of ['oldRun','newRun'].entries()){
+      byId(id).href=demo+'&seed='+seed+'&arm='+pair[i]
+      byId(id).textContent=names[i]+' ↗'
+    }
+    byId('prev').disabled=year===0
+    byId('next').disabled=year===last
+    slider.max=last
+    slider.value=year
+    slider.setAttribute('aria-valuetext','Year '+year+' of '+last)
+    measure.value=metric
+    pick.value=seed
+    climateButtons.forEach(el=>el.setAttribute('aria-pressed',el.dataset.climate===climate))
+    comparisonButtons.forEach(el=>el.setAttribute('aria-pressed',el.dataset.compare===mode))
+    shortcuts.forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===metric))
+    rangeButtons.forEach((button,i)=>button.setAttribute('aria-pressed',periods[i]===last))
+    plot(a,b,single,unit)
+    overview(single,unit)
+    details(a,b)
+  }
+  function setYear(value){
+    year=Math.max(0,Math.min(last,value))
+    render()
+  }
+  function choose(key) {
+    pause()
+    metric=key
+    if(early(metric)) {
+      last=periods[0]
+      if(year>last)year=1
+      if(metric==='remoteFood'&&year>3)year=3
+    }
+    render()
+  }
+  const play=byId('play')
+  let timer
+  function pause() {
+    clearInterval(timer)
+    timer=null
+    play.textContent='▶'
+    play.setAttribute('aria-label','Play census years')
+  }
+  play.onclick=()=>{
+    if(timer)return pause()
+    if(year===last)setYear(0)
+    play.textContent='Ⅱ'
+    play.setAttribute('aria-label','Pause census years')
+    timer=setInterval(()=>{
+      setYear(year+1)
+      if(year===last)pause()
+    },last<=10?700:250)
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  measure.onchange=()=>choose(measure.value)
+  shortcuts.forEach(button=>{
+    button.onclick=()=>{
+      choose(button.dataset.view)
+      if(button.closest('#records')){
+        measure.focus({preventScroll:true})
+        byId('explore').scrollIntoView({block:'start'})
+      }
+    }
+  })
+  pick.onchange=()=>{pause();seed=Number(pick.value);render()}
+  climateButtons.forEach(el=>{
+    el.onclick=()=>{pause();climate=el.dataset.climate;render()}
+  })
+  comparisonButtons.forEach(el=>{
+    el.onclick=()=>{pause();mode=el.dataset.compare;if(mode==='water')metric='thirst';render()}
+  })
+  slider.oninput=()=>{pause();setYear(Number(slider.value))}
+  byId('prev').onclick=()=>{pause();setYear(year-1)}
+  byId('next').onclick=()=>{pause();setYear(year+1)}
+  chart.onpointerdown=e=>{
+    if(e.button!==0)return
+    chart.setPointerCapture(e.pointerId)
+    pause()
+    setYear(plotYear(e.clientX))
+  }
+  chart.onpointermove=e=>{
+    if(chart.hasPointerCapture(e.pointerId)){
+      const target=plotYear(e.clientX)
+      if(target!==year)setYear(target)
+    }
+  }
+  new ResizeObserver(()=>plot(...runs(seed),mode!=='water' && singleKeys.has(metric),definitions[metric][3])).observe(chart)
+  pause()
+  render()
+  if(location.hash==='#kiran' && mode==='water')byId('kiran').scrollIntoView()
+}
+</script>
+</body>
+</html>

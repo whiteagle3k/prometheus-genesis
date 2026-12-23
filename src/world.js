@@ -3,6 +3,13 @@ import { rankHarvest } from './islandDiet.js'
 import { continueBasket, startForaging } from './gathering.js'
 import { teachSeasons } from './seasonalKnowledge.js'
 import { applyEpoch } from './epochs.js'
+import { startCondition, endurance, hungerDamage } from './stamina.js'
+import { seekWater } from './drinking.js'
+import { bedtime, committed, continueRest, startRest, recordWake, recover, startWake, sleeping } from './nightRest.js'
+import { updateOutlook } from './foodOutlook.js'
+import { startWolfResilience } from './wolfResilience.js'
+import { campSupport } from './campSupport.js'
+import { observeCaches, planCacheTrips, cacheStep, lostCacheTrip } from './cacheTrips.js'
 import { islandVisitors } from './islandVisitors.js'
 import { startMice } from './woodMice.js'
 import { familyStarts, seedFamilies } from './founders.js'
@@ -195,6 +202,8 @@ function birth(w, tribe, mother, father, years = 0, newcomerSex) {
     wound: 0,
   }
   develop(w, p)
+  if (w.resilience?.physiology) startCondition(w,p,true)
+  if (w.deepRest) startWake(p)
   if (w.magic) inheritAffinity(w, p)
   w.people.push(p)
   if (mother) {
@@ -224,6 +233,9 @@ export function create(
     persistence = false,
     frontier = false,
     foraging = false,
+    nightRest = false,
+    deepRest = false,
+    riverCare = false,
     magic = false,
     cooperation = false,
     exchange = false,
@@ -516,6 +528,19 @@ export function create(
   }
   record(w)
   if (foraging) startForaging(w, foraging)
+  if(nightRest) w.nightRest=true
+  if(riverCare)w.riverCare=true
+  if (foraging==='resilient'||foraging==='resilientCold') {
+    w.resilience={physiology:true,planning:true,migration:true,retrieval:true,support:true,wolves:true,stats:{}}
+    for (const p of w.people) startCondition(w,p)
+    startWolfResilience(w)
+    updateOutlook(w)
+  }
+  if (deepRest) {
+    w.nightRest=w.deepRest=true
+    w.recoveryStats={due:0,finished:0,interrupted:0}
+    for (const p of w.people)startWake(p)
+  }
   return w
 }
 const fields = new WeakMap()
@@ -580,12 +605,12 @@ function near(p, items, r, valid) {
 }
 function social(w, p, alive) {
   const other =
-    near(p, alive, 3.8, (v) => !v.died && v.hp > 0 && v.tribe !== p.tribe && !(v.peace > w.time)) ||
+    near(p, alive, 3.8, (v) => !v.died && v.hp > 0 && v.tribe !== p.tribe && !(v.peace > w.time) && !committed(w,v)) ||
     near(
       p,
       alive,
       3.8,
-      (v) => !v.died && v.hp > 0 && rand(w) < (p.body ? 0.5 + 0.25 * p.genes.social : 0.63),
+      (v) => !v.died && v.hp > 0 && !committed(w,v) && rand(w) < (p.body ? 0.5 + 0.25 * p.genes.social : 0.63),
     )
   if (!other) return
   if (encounter(w, p, other, log)) return true
@@ -810,7 +835,16 @@ function act(w, p, alive) {
       return
     }
   }
+  if (p.errand?.cache) return cacheStep(w,p,c,log)
   if (p.errand) return courier(w, p, c, alive, log)
+  if (w.nightRest && bedtime(w,p,c,years)) return
+  if (p.stamina<12 && p.thirst<78 && p.hunger<95 && !p.load && years>=3 &&
+      !(atHome && c.food>0 && p.hunger>47)) {
+    p.action='sleep'
+    p.reason=w.nightRest && (!p.bed || dist(p,p.bed)>=0.65) ? 'Resting on the trail' : 'Recovering stamina'
+    p.energy=Math.min(100,p.energy+(p.body?.recovery??19))
+    return
+  }
   if (w.foraging?.trips && p.gatherTrip) {
     const site = continueBasket(w, p, c, patches(w, p))
     if (site) {
@@ -822,7 +856,7 @@ function act(w, p, alive) {
   }
   const visibility = night && !(w.magic && p.lit > w.time) ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
   const prey =
-    child || p.load || p.energy < 26 || p.wound > w.time
+    child || p.load || p.energy < 26 || p.stamina < 25 || p.wound > w.time || w.resilience?.noHunting
       ? null
       : w.fieldwork?.hunting ? quarryFor(w,p,alive,local(p,w.animals,14),visibility)
       : near(
@@ -881,7 +915,7 @@ function act(w, p, alive) {
   const options = [
     [
       'sleep',
-      Math.max((50 - p.energy) / 30, night ? 0.95 : 0) + (p.ill ? 0.32 : 0),
+      Math.max((50 - p.energy) / 30, night ? 0.95 : 0, (30-(p.stamina??100))/20) + (p.ill ? 0.32 : 0),
       'Recovering energy',
       (p.bed ??= spot(w, c, 4, 1)),
     ],
@@ -949,7 +983,7 @@ function act(w, p, alive) {
         options.push(['fish', value, 'Brown trout in the shallows', reach])
       }
     }
-    if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && need>.34)
+    if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && !(p.stamina<25) && need>.34 && !w.resilience?.noHunting)
       options.push(['hunt',need*1.1,'Following tracks',p.trail])
     const recalled=(w.fieldwork?.logistics || w.fieldwork?.reports) && recallKill(w,p,c,visibility)
     const meat = recalled || near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
@@ -996,6 +1030,14 @@ function act(w, p, alive) {
   if (c.diet) prefer(c, options)
   if (w.frontier?.diet && !child && !w.foraging?.trips) rankHarvest(w,p,c,options)
   if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)
+  // Avoid starting a second night immediately after a full one, or
+  // trading ordinary daytime work for a whole sleep cycle when still fit.
+  // Watch opens mid-morning with no record of the preceding night.
+  // Retain its initial nap choices until the first evening. The annual
+  // trial applies the daytime fatigue rule from the common opening tick.
+  if(w.nightRest && (w.resilience || w.time>=18) && !p.expedition && options.length>1 && options[0][0]==='sleep' &&
+      ((p.energy>=16 && !p.ill && (!night || p.lastRest>w.time-6)) || p.thirst>=90 || p.hunger>95))
+    options.splice(0,1) // the first option is sleep
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
   if (w.provisioning && !w.access?.people) {
     if (p.action === 'forage' && target.uid != null) {
@@ -1164,14 +1206,24 @@ export function tick(w) {
   if (w.region) w.region.personHours += alive.length
   if (day && w.foraging?.epoch) applyEpoch(w)
   if (day && (w.region || w.provisioning)) weatherCaches(w)
+  // Capture the interval that just ended before a move can dismantle
+  // beds or reassign a sleeper. Stamina and the wake clock use the same hour.
+  const slept = w.deepRest ? new Set() : null
   for (const c of w.tribes) c.chopping = c.fetching = c.size = 0
   for (const p of alive) {
+    if (slept && sleeping(p)) slept.add(p)
     const c = w.tribes[p.tribe]
     c.size++
     if (p.action === 'wood' || p.cargo === 'wood') c.chopping++
     if (p.action === 'fetch' || p.load < 0) c.fetching++
   }
+  if (w.resilience && w.time%DAY===5) {
+    observeCaches(w)
+    if(w.resilience.planning) updateOutlook(w)
+  }
   if (w.seasonalMoves) seasonalMoves(w,alive,log)
+  if (w.resilience?.retrieval && w.time%DAY===6) planCacheTrips(w,alive,log)
+  if (w.resilience?.support) campSupport(w,alive,log)
   if (w.expeditions) huntingCamps(w,alive,log)
   if(w.households)childrenFirst(w,alive)
   if (day && w.foraging?.memory) teachSeasons(w, alive)
@@ -1257,7 +1309,13 @@ export function tick(w) {
       : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
     const debt = p.hunger + demand
     p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
-    p.thirst = Math.min(110, p.thirst + (p.body?.water ?? 1) * zone.thirst[season(w)])
+    if (slept) {
+      const rested=slept.has(p)
+      endurance(w,p,distance,haul,rested)
+      recordWake(w,p,rested)
+    } else if (w.resilience?.physiology) endurance(w,p,distance,haul)
+    const thirstRate=(p.body?.water ?? 1) * zone.thirst[season(w)]
+    p.thirst = Math.min(110, p.thirst + thirstRate)
     p.energy = Math.max(
       0,
       p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
@@ -1278,15 +1336,16 @@ export function tick(w) {
     if (season(w) === 3 && (c.fire <= 0 || (p.expedition && dist(c,p)>5)) && w.time % 24 < 7 && !(w.magic && p.warm > w.time)) p.hp -= (p.body?.chill ?? 0.58) * zone.chill
     // A missed water supply has a faster effect than a food deficit.
     if (p.thirst > 95) p.hp -= 1.9
-    else if (p.hunger > 95) p.hp -= 0.32
-    else if (p.hp > 0 && !p.ill && p.energy > 20) p.hp = Math.min(100, p.hp + (p.body?.repair ?? 0.27))
+    else if (p.hunger > 95) p.hp -= w.resilience?.physiology ? hungerDamage(w,p) : 0.32
+    else if (p.hp > 0 && !p.ill && p.energy > 20 && !(p.stamina<12)) p.hp = Math.min(100, p.hp + (p.body?.repair ?? 0.27))
     if (p.hp <= 0 || (day && mortality(w, p))) {
       if (w.fieldwork && p.cargo === 'meat') {
         w.fieldwork.stranded += p.load
         p.load = 0
         p.cargo = null
       }
-      if (p.errand) lostShipment(w, p)
+      if (p.errand?.cache) lostCacheTrip(w,p)
+      else if (p.errand) lostShipment(w, p)
       if (c.diet) abandonFood(c, p)
       if (p.expedition) delete p.expedition
       p.died = w.time
@@ -1317,8 +1376,12 @@ export function tick(w) {
     if (trackHauls) p.lastHaul = p.load ? { cargo:p.cargo, load:p.load } :
       w.persistence?.mobility && w.tribes[p.tribe].relocation && (p.rations || p.flask || p.bundleWood)
         ? {cargo:'provisions',load:1} : null
-    const interacted = (w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)
-    if (!interacted) act(w, p, alive)
+    const drinking=w.riverCare && seekWater(w,p,c,thirstRate)
+    if(!drinking && (!w.nightRest || (!continueRest(w,p,c) && !(w.deepRest && recover(w,p,c))))) {
+      const interacted = (w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)
+      if (!interacted) act(w, p, alive)
+      if (w.nightRest && (w.resilience || w.time>=18) && !interacted) startRest(w,p,c)
+    }
     if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')
       w.fieldwork.carryDistance += hypot(p.x - p.lastX, p.z - p.lastZ)
   }

@@ -82,19 +82,20 @@ export function searchRoute(w, p, c, visibility) {
   }
 }
 
-// A reserve can only be built from real surplus meals. Thirty daily
-// requirements is a scenario ceiling (doi:10.1038/ncomms6789), not a
-// measured survival time. The 48-day calendar still has 24-hour workdays.
+// Beyond opening body stores only real surplus meals replenish reserves.
+// Earlier scenarios use a ceiling of thirty daily requirements. Children
+// in the resilience trials can share solids once complementary feeding starts.
 export function storeSurplus(w, c, alive) {
   const spare = totalKcal(c.diet.stock) - 1.5 * c.size * dayFood
   if (spare <= 0) return
   const diners = alive.filter(p => p.tribe === c.id && !p.died && p.hp > 0 &&
-    w.time - p.born >= 3 * yearHours(w) && p.hunger < 48 && dist(p, c) <= 6)
+    w.time - p.born >= (w.resilience?.physiology ? 0.5 : 3) * yearHours(w) && p.hunger < 48 && dist(p, c) <= 6)
   if (!diners.length) return
   const share = Math.floor(spare / diners.length)
   for (const p of diners) {
-    const daily = Math.round(dayFood * (p.body?.demand ?? 1))
-    const available = Math.min(share, Math.floor(daily / 4), 30 * daily - (p.reserve || 0))
+    const daily = w.resilience?.physiology && w.time-p.born<12*yearHours(w) && p.lastKcal ?
+      24*p.lastKcal : Math.round(dayFood * (p.body?.demand ?? 1))
+    const available = Math.min(share, Math.floor(daily / 4), (p.fatLimit ?? 30 * daily) - (p.reserve || 0))
     if (available <= 0) continue
     const meal = withdraw(c, available)
     for (let i=0; i<3; i++) c.diet.eaten[i] += meal[i]

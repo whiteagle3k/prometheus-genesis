@@ -6,7 +6,7 @@ import { clearPath, dist, returnSteps } from './island.js'
 
 // For slow playback, sample motion between two authoritative hours. The
 // independently advanced copy never supplies decisions or stocks to the UI.
-export function forecast(w, layout, huntingPitch) {
+export function forecast(w, layout, huntingPitch, current) {
   const next = hydrate(structuredClone(w))
   tick(next)
   const tracks = new WeakMap()
@@ -25,11 +25,15 @@ export function forecast(w, layout, huntingPitch) {
     add(a, b && !b.dead ? b : ends.get(a.uid))
   }
   if (layout) {
-    tracks.poses = choreograph(next, layout, huntingPitch)
+    tracks.poses = choreograph(next, layout, huntingPitch, current)
     // A turn around an obstacle has no straight interpolation.
     for (const p of w.people) {
       const q = next.people[p.id]
-      if (!p.died && q && !tracks.has(p) && dist(p, q) > 0.001) tracks.poses.delete(p.id)
+      const resting = current?.get(p.id)
+      // Interpolation and the collision solver must agree on the same mat
+      // for the whole protected hour, even if the next decision is to leave.
+      if (resting?.restUntil > w.time) tracks.poses.set(p.id, resting)
+      else if (!p.died && q && !tracks.has(p) && dist(p, q) > 0.001) tracks.poses.delete(p.id)
     }
   }
   return tracks

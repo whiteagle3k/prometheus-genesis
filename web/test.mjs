@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { Readable } from 'node:stream'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
@@ -12,6 +12,7 @@ import { application } from './server.mjs'
 import { database, release, scheduler } from './store.mjs'
 import { advance, snapshot } from './engine.mjs'
 import { create, tick, YEAR } from '../src/world.js'
+import { studySeeds } from '../src/annualPersistence.js'
 
 import { choose, tr } from './language.js'
 
@@ -38,6 +39,15 @@ test('Locale allowlist and parametrized labels', () => {
       '＋ New world',
       'Three generations',
       'Parents and children',
+      'Will food reach the camp in time?',
+      'Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.',
+      'Compare survival',
+      'Energy reserves',
+      'Trips to food caches',
+      'Predicting shortages',
+      'Sharing food and joining camps',
+      'Wolf survival',
+      'Why packs disappear',
     ]) {
       assert.doesNotMatch(tr(input), /[A-Za-z]/)
       assert.deepEqual(tr(input).match(/\d+(?:\.\d+)?/g), input.match(/\d+(?:\.\d+)?/g))
@@ -237,6 +247,81 @@ test('Only active games created before camp avoidance migrate with their old wil
     await worker?.close()
     db.close()
   }
+})
+
+test('Resilience trials serve four matched histories per island inside the research sandbox', async () => {
+  const app = application()
+  const root = 'resilience-trials/'
+  async function get(name, status = 200) {
+    const headers = {}
+    const response = { setHeader(k,v) { headers[k] = v }, end(content) { this.body = String(content) } }
+    await app.request({method:'GET', url:'/docs/' + name, headers:{host:'localhost'},
+      socket:{remoteAddress:'127.0.0.1'}}, response)
+    assert.equal(response.statusCode, status, name)
+    return {body:response.body, headers}
+  }
+  try {
+    const {body, headers} = await get(root + 'index.html')
+    assert.match(headers['Content-Security-Policy'], /^sandbox allow-scripts allow-downloads;/)
+    assert.doesNotMatch(body, /<script\b[^>]*\bsrc\s*=|\.\.\/\.\.\/Genesis\.html/i)
+    assert.match(body, /\/view\/demo\?launch=persistence&(?:amp;)?study=resilience/)
+    const series = readFileSync(new URL('../docs/resilience-trials/series.js', import.meta.url), 'utf8')
+    assert.match(series, /^window\.resilienceTrials = \[\[/)
+    assert.ok(body.includes('<script>' + series.replace(/<\/script/gi, '<\\/script') + '</script>'))
+    await get(root + 'series.js', 404)
+    await get(root + 'unknown.csv', 404)
+    async function readReport(json) {
+      const report = await get(root + json)
+      assert.match(report.headers['Content-Type'], /^application\/json/)
+      return JSON.parse(report.body)
+    }
+    const summary = await readReport('summary.json')
+    assert.deepEqual(summary.seeds, studySeeds)
+    assert.equal(summary.hoursPerYear, 365*24)
+    assert.equal(summary.years, 200)
+    assert.equal((await readReport('condition.json')).population, 12*72)
+    assert.ok(Object.keys(await readReport('sleep.json')).length)
+    assert.ok(Object.keys(await readReport('recovery.json')).length)
+    for (const name of ['stamina','night-rest','cache-trips','food-outlook','camp-support','wolf-resilience','pack-diagnosis',root + 'README']) {
+      const doc = await get(name + '.md')
+      assert.match(doc.headers['Content-Type'], /^text\/plain/)
+      assert.ok(doc.body.trim(), name)
+    }
+    const counts = {annual:4*12*201, hourly:2*12*201, overnight:2*12*201, paired:2*12*201, sensitivity:12*6*Object.keys(summary.sensitivity).length}
+    counts.unbounded=2*12*201
+    counts.river=2*12*201
+    assert.equal((await readReport('river-case.json')).seed,2089)
+    assert.equal((await readReport('water-losses.json')).cases.length,
+      summary.river.river[200].sum.thirst+summary.river.riverCold[200].sum.thirst)
+    counts['recovery-year']=[summary.main,summary.unbounded].reduce((n,arm)=>
+      n+arm.resilient[1].sum.recoveryDue+arm.resilientCold[1].sum.recoveryDue,0)
+    if (existsSync(new URL('../docs/resilience-trials/high-strain.csv', import.meta.url))) {
+      counts['high-strain'] = 2*12*201
+    } else {
+      assert.doesNotMatch(body, /href="high-strain.csv"/)
+      await get(root + 'high-strain.csv', 404)
+    }
+    for (const [file, count] of Object.entries(counts)) {
+      const csv = await get(root + file + '.csv')
+      assert.match(csv.headers['Content-Type'], /^text\/csv/)
+      const [header, ...rows] = csv.body.trimEnd().split('\n')
+      assert.equal(rows.length, count, file)
+      if (file !== 'annual') continue
+      const expected = new Set()
+      for (const variant of ['seasonal','seasonalCold','resilient','resilientCold']) {
+        for (const seed of studySeeds) for (let year = 0; year <= 200; year++) {
+          expected.add([variant,seed,year,year*365*24].join(','))
+        }
+      }
+      const indices = ['variant','seed','year','hour'].map(key => header.split(',').indexOf(key))
+      for (const row of rows) {
+        const parts = row.split(',')
+        const key = indices.map(i => parts[i]).join(',')
+        assert.ok(expected.delete(key), 'Unexpected or duplicate census ' + key)
+      }
+      assert.equal(expected.size, 0)
+    }
+  } finally { await app.close() }
 })
 
 test('Seasonal trials serve all paired observations without enabling external scripts', async () => {
@@ -455,7 +540,13 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     assert.ok(slot.test('genesis-persistence-v1-13883-closed-0'))
     assert.ok(slot.test('genesis-persistence-v1-2089-noMice-2'))
     assert.ok(slot.test('genesis-persistence-v1-6648-seasonalCold-1'))
-    for (const invalid of ['13883-wolves-3','731-closed-4','777-open-0','2089-unknown-1'])
+    assert.ok(slot.test('genesis-persistence-v1-731-resilient-0'))
+    assert.ok(slot.test('genesis-persistence-v1-731-hourly-0'))
+    assert.ok(slot.test('genesis-persistence-v1-13883-hourlyCold-2'))
+    assert.ok(slot.test('genesis-persistence-v1-2089-riverCold-2'))
+    assert.ok(slot.test('genesis-persistence-v1-2089-river-2'))
+    assert.ok(slot.test('genesis-persistence-v1-13883-resilientCold-2'))
+    for (const invalid of ['13883-wolves-3','731-closed-4','777-open-0','2089-unknown-1','777-resilient-0','731-resilientCold-4'])
       assert.ok(!slot.test('genesis-persistence-v1-'+invalid))
     assert.ok(annualCopy.data.includes('const checkpoint=null;'))
     for (const study of ['dynasties', 'survival', 'exchange', 'refuge', 'founders']) {
@@ -641,7 +732,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42'])
+for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42','0c1f3d96e118b6d1'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

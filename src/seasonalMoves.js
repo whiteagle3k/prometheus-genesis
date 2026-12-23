@@ -3,6 +3,7 @@
 import { dist, move, returnSteps } from './island.js'
 import { dayFood, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
 import { regionalDestination, scout } from './seasons.js'
+import { riskDays } from './foodOutlook.js'
 import { DAY, season, YEAR, yearHours } from './species.js'
 
 export const seasonalRules = () => ({ moves: 0, moveHours: 0, bySeason: [0, 0, 0, 0], cancelled: 0 })
@@ -70,7 +71,8 @@ function selectSite(w,c,urgent) {
 }
 
 function depart(w,c,members) {
-  const urgent = c.ledger.leanStreak >= 2
+  const urgent = c.ledger.leanStreak >= 2 || (w.resilience?.migration && riskDays(w,c)<1)
+  if (!urgent && members.some(p=>p.restUntil>w.time)) return
   // In the regional experiment review at dawn every week and respect
   // the existing residence and scarcity windows. The short calendar
   // still reviews at a seasonal boundary or after repeated shortages.
@@ -206,6 +208,7 @@ export function seasonalMoves(w,alive,log) {
   for (const c of w.tribes) {
     if (!c.relocation && (hour !== 6 || !c.size || c.closed != null)) continue
     const members = alive.filter(p => !p.died && p.tribe === c.id)
+    if (c.relocation?.support) continue
     if (c.relocation) advance(w,c,members,log)
     else if (members.length) depart(w,c,members)
   }

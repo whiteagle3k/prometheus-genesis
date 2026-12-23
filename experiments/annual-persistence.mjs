@@ -4,7 +4,7 @@ import {writeFileSync} from 'node:fs'
 import {tick, familyStats} from '../src/world.js'
 import {annualIsland} from '../src/annualPersistence.js'
 import {yearHours} from '../src/species.js'
-import {energyBalance} from '../src/nutrition.js'
+import {energyBalance,totalKcal} from '../src/nutrition.js'
 import {balance, closeKin} from '../src/wolves.js'
 import {residual} from '../src/reserves.js'
 import {cached} from '../src/seasons.js'
@@ -12,10 +12,35 @@ import {mouseCount,mouseKcal} from '../src/woodMice.js'
 const [variant,number,limit='200',diagnosticFile,omit]=process.argv.slice(2)
 const seed=Number(number),years=Number(limit)
 assert.ok(Number.isInteger(seed)&&Number.isInteger(years)&&years>0)
-const w=annualIsland(seed,variant)
+const w=annualIsland(seed,variant,{nightRest:process.env.EVOSIM_NIGHTS==='1',
+  deepRest:process.env.EVOSIM_RECOVERY==='1',riverCare:process.env.EVOSIM_RIVER==='1'})
+if(process.env.EVOSIM_STRAIN==='high' && w.resilience) w.resilience.highStrain=true
+if(process.env.EVOSIM_UNBOUNDED==='1' && w.resilience)w.resilience.unboundedWake=true
+if(process.env.EVOSIM_WOLF_MEMORY==='1' && w.resilience) w.resilience.searchMemory=true
 // Short, matched sensitivity runs. The main four arms never set this flag.
 // Apply each change before the first tick with the same opening energy.
-if (omit) {
+if (omit && w.resilience) {
+  const r=w.resilience
+  assert.ok(['retrieval','migration','planning','support','physiology','wolves','stamina','logistics','humanChanges','hunting','ageDamage'].includes(omit))
+  if(omit==='hunting') r.noHunting=true
+  else if(omit==='logistics' || omit==='humanChanges') {
+    r.retrieval=r.migration=r.planning=r.support=false
+    for (const c of w.tribes) delete c.outlook
+  } else if(omit!=='stamina') r[omit]=false
+  if(omit==='stamina' || !r.physiology || omit==='humanChanges') {
+    if(omit==='humanChanges') r.physiology=false
+    for(const p of w.people) {
+      delete p.stamina
+      delete p.sleepDebt
+      if (!r.physiology) {
+        delete p.reserve
+        delete p.fatLimit
+      }
+    }
+    if(!r.physiology) r.stats.initialKcal=0
+    else r.noStamina=true
+  }
+} else if (omit) {
   assert.equal(variant,'seasonal')
   assert.ok(['trips','memory','reserves','storage'].includes(omit))
   w.foraging[omit]=false
@@ -27,6 +52,24 @@ if (omit) {
 }
 if(variant!=='control') assert.ok(w.persistence)
 const start=w.time
+const losses={firstThree:0,underTwelve:0,underThree:0,noLocalFood:0,remoteFood:0,remoteDay:0,winterHunger:0}
+if(w.resilience) w.onLoss=(p,c)=>{
+  if(p.reason!=='Hunger' || w.time-start>3*8760)return
+  losses.firstThree++
+  if(p.died-p.born<12*8760)losses.underTwelve++
+  if(p.died-p.born<3*8760)losses.underThree++
+  if((w.time-start-1)%8760>=275*24)losses.winterHunger++
+  let local=totalKcal(c.diet.stock),away=0
+  for(const a of w.region.caches)if(a.owner===c.id){
+    if(a.x===c.x && a.z===c.z)local+=totalKcal(a.stock)
+    else away+=totalKcal(a.stock)
+  }
+  if(local===0) {
+    losses.noLocalFood++
+    if(away>0)losses.remoteFood++
+    if(away>=2400*c.size)losses.remoteDay++
+  }
+}
 assert.equal(yearHours(w),8760)
 assert.equal(w.people.length,72)
 let wolfEnd=0,humanEnd=0,lastBirth=0,lastLitter=0,pairDays=0,lastPairDay=0
@@ -97,7 +140,51 @@ function seasonalMeasures() {
   }
   return study
 }
+function resilienceMeasures(living) {
+  if(!w.resilience) return {}
+  const stats=w.resilience.stats
+  const total=people=>people.reduce((s,p)=>s+(p.reserve??0),0)
+  const bodyKcal=total(living)
+  const lostBodyKcal=total(w.people)-bodyKcal
+  const {used,stored}=w.provisioning
+  assert.equal((stats.initialKcal??0)+(stats.neonatalKcal??0)+stored,bodyKcal+lostBodyKcal+used)
+  const cacheCargo=living.reduce((sum,p)=>sum+(p.errand?.cache?p.errand.kcal:0),0)
+  assert.equal(stats.cachePickedKcal??0,cacheCargo+(stats.cacheDeliveredKcal??0)+(stats.cacheLostKcal??0)+(stats.cacheEatenKcal??0))
+  const dead=w.people.filter(p=>p.died)
+  const childHunger=dead.filter(p=>p.reason==='Hunger' && p.died-p.born<12*8760).length
+  const exhaustion=dead.filter(p=>p.reason==='Exhaustion').length
+  const thirst=dead.filter(p=>p.reason==='Thirst').length
+  const values={bodyKcal,lostBodyKcal,used,stored,cacheCargo,childHunger,exhaustion,thirst,...losses,...w.resilience.pack}
+  if(w.nightRest) {
+    const rest=w.restStats??{}
+    for (const k of ['started','completed','food','water','danger','displaced'])
+      values['sleep_'+k]=rest[k]??0
+    values.sleepActive=living.filter(p=>p.restUntil!=null).length
+    values.sleepDied=dead.filter(p=>p.restUntil!=null).length
+    assert.equal(values.sleep_started,values.sleep_completed+values.sleep_food+values.sleep_water+
+      values.sleep_danger+values.sleep_displaced+values.sleepActive+values.sleepDied)
+  }
+  if(w.resilience.searchMemory) values.memoryRoutes=stats.memoryRoutes??0
+  if(w.deepRest) {
+    const r=w.recoveryStats
+    values.recoveryDue=r.due
+    values.recoveryFinished=r.finished
+    values.recoveryInterrupted=r.interrupted
+    values.recoveryOwed=living.filter(p=>p.recoveryLeft>0).length
+    values.recoveryDied=dead.filter(p=>p.recoveryLeft>0).length
+    assert.equal(r.due,r.finished+values.recoveryOwed+values.recoveryDied)
+  }
+  for (const k of ('initialKcal neonatalKcal restHours fatiguedHours collapseHours runHours warningDays memoryWarnings '+
+    'cacheDestinations cacheTrips cacheMissed cachePickedKcal cacheDeliveredKcal cacheLostKcal cacheEatenKcal '+
+    'cacheDeliveries cacheDeaths cacheDistanceKm supportAttempts supportAsks supportDelivered supportArrivals '+
+    'fusionAttempts fusions fusionPeople fusionReturns').split(' ')) values[k]=stats[k]??0
+  if(w.riverCare)for(const kind of ['bank','hearth','flask','load'])
+    values['drink_'+kind]=w.waterRescues?.[kind]??0
+  for (const [k,v] of Object.entries(values)) assert.ok(Number.isFinite(v) && v>=0,k)
+  return values
+}
 function census(year){
+  if(omit==='hunting') assert.equal(w.counts.hunts,0)
   const group=wolves(), b=w.links.wolves,r=w.region
   const living=w.people.filter(p=>!p.died)
   const n=k=>w.animals.filter(a=>a.kind===k&&!a.dead).length
@@ -127,7 +214,7 @@ function census(year){
     wolfEnd,wolfDays,pairDays,lastPairDay,lastLitter,pups:w.wildlife[7].born,litters:w.packs.litters,
     yearlings:b.yearlings,starved:b.starved,orphaned:b.orphaned,early:b.early,aged:b.age,
     wolvesKcal:b.eaten,wolfKills:w.packs.kills.reduce((a,b)=>a+b,0),attempts:w.packs.attempts,
-    deer:n(0),boar:n(1),hare:n(2),...trialMeasures()}))
+    deer:n(0),boar:n(1),hare:n(2),...trialMeasures(),...resilienceMeasures(living)}))
 }
 census(0)
 if(diagnosticFile)observe(0)

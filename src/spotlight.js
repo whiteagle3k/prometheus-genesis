@@ -149,6 +149,7 @@ const facts = {
 export function moment(w, p) {
   if (p.errand && ['request', 'return', 'home'].includes(p.action)) {
     const m = p.errand
+    if(m.cache && !m.back) return ['camp',tr('Walking to a food cache')]
     const text = m.kcal ? m.kcal + ' kcal' : tr(m.back ? 'Returning to camp' : 'Requesting food')
     return ['camp', text + ' → ' + w.tribes[m.back ? p.tribe : m.host].name]
   }

@@ -46,11 +46,14 @@ try {
   await advance(20)
   assert.match(await text('#story strong'), /11 \/ 11/)
   await advance(40)
-  assert.match(await text('#follow'), /Yaram/)
-  assert.match(await text('#story strong'), /7 × meat → Heron/)
-  await advance(100)
-  assert.match(await text('#story strong'), /Unloading 7 × meat/)
+  // The fieldcraft Watch opener now has Meiron carry eight portions.
+  // The earlier non-fieldcraft handoff is covered in film-copy.test.mjs.
+  assert.match(await text('#follow'), /Meiron/)
+  assert.match(await text('#story strong'), /8 × meat → Heron/)
+  await advance(80)
+  assert.match(await text('#story strong'), /Unloading 8 × meat/)
   assert.equal(await text('#jobPath .current'), 'Unload')
+  await advance(20)
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -87,6 +90,9 @@ try {
   assert.match(await text('#story strong'), /Asleep inside/)
   await click('[data-job=delivery]')
   assert.match(await text('#story strong'), /→/)
+  await advance(100)
+  await click('[data-job=camp]')
+  assert.match(await text('#story strong'), /Asleep inside/)
   await start(390, 844)
   await click('#jobPath')
   await advance(113)
@@ -94,7 +100,7 @@ try {
   assert.ok(await page.locator('#jobPath').isHidden())
   assert.deepEqual(errors, [])
   console.log(
-    'Verified the live handoff, unloading, shelter, pin and four languages on four screen sizes',
+    'Verified the live hunt, delivery, unloading, shelter, pin and four languages on four screen sizes',
   )
 } finally {
   await browser.close()

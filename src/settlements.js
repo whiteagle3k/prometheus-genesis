@@ -102,7 +102,7 @@ function announce(w, log, p, kind, text, from, to, ids) {
   w.movements.push({ at: w.time, kind, from, to, ids })
   log(w, p, text, kind)
 }
-function changeHome(w, p, destination) {
+export function changeHome(w, p, destination) {
   const source = w.tribes[p.tribe]
   source.size--
   p.tribe = destination.id
@@ -329,7 +329,7 @@ export function settlements(w, living, log) {
     if (c.closed != null) continue
     const members = living.filter((p) => !p.died && p.tribe === c.id)
     c.size = members.length
-    if (w.provisioning && c.size && !c.relocation && !members.some(p=>p.expedition)) reunite(w, c, members, log)
+    if (w.provisioning && !w.resilience?.support && c.size && !c.relocation && !members.some(p=>p.expedition)) reunite(w, c, members, log)
     if (!c.size) {
       if (c.diet) spoil(c, c.food)
       c.closed = w.time

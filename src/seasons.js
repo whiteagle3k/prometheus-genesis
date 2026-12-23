@@ -4,6 +4,8 @@ import { catchment, winterStock } from './calibration.js'
 import { DAY, season, yearHours } from './species.js'
 import { dayFood, totalKcal, withdraw, deposit, draw } from './nutrition.js'
 import { decayStorage, packStorage } from './seasonalStorage.js'
+import { dailyDemand, riskDays } from './foodOutlook.js'
+import { estimateCache } from './cacheTrips.js'
 
 export function regionalRules(mode, layout, seed) {
   if (!['regional', 'compact', 'settled', 'fresh', 'hostile'].includes(mode))
@@ -85,6 +87,7 @@ export function preserve(w, c, alive) {
     keeper.energy -= 1
     return
   }
+  if (w.resilience?.retrieval && c.noRecacheUntil > w.time) return
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
   const batch = Math.floor(
     Math.min(stock - daily * 1.5, cacheDays(w) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
@@ -107,6 +110,7 @@ export function preserve(w, c, alive) {
   keeper.energy -= 5
 }
 export function gatherNeed(w, c, need) {
+  if (w.resilience?.planning && c.outlook?.warning) need=Math.max(need,1.08)
   if (!(w.region ?? w.provisioning)?.storage || season(w) === 3 || !c.size) return need
   const a = local(w, c)
   const days = a ? totalKcal(a.stock) / (c.size * dayFood) : 0
@@ -157,26 +161,34 @@ export function regionalDestination(w,c,urgent) {
   const winter = season(w) === 3
   const late = season(w) === 2 || winter
   const worth = (r) => (late ? r.value * (winter ? 0.25 : 0.75) + r.hardy : r.value)
-  let score = worth(survey(w, c)) * (urgent ? 0.8 : 1.15) + cacheAt(c)
+  const plan=w.resilience?.migration
+  const hungry=plan && riskDays(w,c)<2
+  const cacheScore=s=>Math.min(14,estimateCache(w,c,s)/dailyDemand(c))*(hungry?9:4)
+  let score = worth(survey(w, c)) * (urgent ? 0.8 : 1.15) + (plan?cacheScore(c):cacheAt(c))
   let best
   for (const [id, r] of Object.entries(c.reports)) {
     const s = w.sites[id]
     if (!s || r.water < c.size || dist(c, s) < 14) continue
     const recent = w.time - r.at <= 90 * DAY
-    if (!recent && (w.persistence?.mobility || !winter || !cacheAt(s))) continue
+    if (!recent && !(plan && hungry && estimateCache(w,c,s)>=dailyDemand(c)*2 && w.time-r.at<yearHours(w)) &&
+        (w.persistence?.mobility || !winter || !cacheAt(s))) continue
     if (w.tribes.some((other) => other !== c && other.size && dist(other, s) < 17)) continue
     if (w.persistence?.mobility && w.tribes.some(other =>
       other !== c && other.relocation && !other.relocation.returning &&
       dist(w.sites[other.relocation.site],s) < 17)) continue
     const path = returnSteps(s, c)
     if (path > 44) continue
-    const cache = w.persistence?.mobility ? (r.cache ?? 0) : cacheAt(s)
+    const cache = plan?cacheScore(s):w.persistence?.mobility ? (r.cache ?? 0) : cacheAt(s)
     const value =
       (recent ? worth(r) * (1 - (w.time - r.at) / (360 * DAY)) : 0) + cache - path * f.km * 2
     if (value > score) {
       best = s
       score = value
     }
+  }
+  if(plan && best && estimateCache(w,c,best)>0) {
+    const stats=w.resilience.stats
+    stats.cacheDestinations=(stats.cacheDestinations??0)+1
   }
   return best
 }

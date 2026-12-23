@@ -90,6 +90,19 @@
     "year": "2024"
   },
   {
+    "author": "Samson et al.",
+    "doi": "10.1098/rspb.2017.0967",
+    "title": "Chronotype variation drives night-time sentinel-like behaviour in hunter–gatherers",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://doi.org/10.1098/rspb.2017.0967",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": 2017
+  },
+  {
     "author": "Hill KR",
     "doi": "10.1126/science.1199071",
     "title": "Co-residence patterns in hunter-gatherer societies show unique human social structure.",
@@ -99,6 +112,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/21393537/",
     "usedIn": [
+      "docs/camp-support.md",
       "docs/founders/README.md",
       "docs/households/README.md",
       "docs/island-visitors.md",
@@ -117,6 +131,19 @@
     ]
   },
   {
+    "author": "Lo et al.",
+    "doi": "10.1371/journal.pone.0045987",
+    "title": "Effects of Partial and Acute Total Sleep Deprivation on Performance across Cognitive Domains, Individuals and Circadian Phase",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://doi.org/10.1371/journal.pone.0045987",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": "2012"
+  },
+  {
     "author": "Crittenden AN",
     "doi": "10.1371/journal.pone.0131996",
     "title": "Food Sharing among Hadza Hunter-Gatherer Children.",
@@ -130,6 +157,19 @@
     "year": "2015"
   },
   {
+    "author": "Kilius et al.",
+    "doi": "10.1038/s41598-021-92816-6",
+    "title": "Gender differences in BaYaka forager sleep-wake patterns in forest and village contexts",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://doi.org/10.1038/s41598-021-92816-6",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": 2021
+  },
+  {
     "author": "Skov L",
     "doi": "10.1038/s41586-022-05283-y",
     "title": "Genetic insights into the social organization of Neanderthals.",
@@ -141,6 +181,21 @@
       "docs/households/README.md"
     ],
     "year": "2022"
+  },
+  {
+    "author": "Samson et al.",
+    "doi": "10.1002/ajpa.23160",
+    "title": "Hadza sleep biology: Evidence for flexible sleep-wake patterns in hunter-gatherers",
+    "topics": [
+      "Household nutrition",
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28063234/",
+    "usedIn": [
+      "docs/night-rest.md",
+      "docs/stamina.md"
+    ],
+    "year": 2017
   },
   {
     "author": "FAO/WHO/UNU",
@@ -176,6 +231,18 @@
     ]
   },
   {
+    "author": "Melvin Konner",
+    "title": "Hunter-Gatherer Childhood",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://www.melvinkonner.com/wp-content/uploads/2009/02/Hunter-Gatherer-Childhood-2016.pdf",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": 2016
+  },
+  {
     "author": "Pontzer",
     "doi": "10.1371/journal.pone.0040503",
     "title": "Hunter-Gatherer Energetics and Human Obesity",
@@ -191,6 +258,19 @@
     "year": 2012
   },
   {
+    "author": "Crittenden et al.",
+    "doi": "10.1016/j.sleh.2018.10.005",
+    "title": "Infant co-sleeping patterns and maternal sleep quality among Hadza hunter-gatherers",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://doi.org/10.1016/j.sleh.2018.10.005",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": 2018
+  },
+  {
     "author": "Christopher Morgan",
     "doi": "10.7183/0002-7316.77.4.714",
     "title": "Modeling Modes of Hunter-Gatherer Food Storage",
@@ -200,10 +280,27 @@
     ],
     "url": "https://doi.org/10.7183/0002-7316.77.4.714",
     "usedIn": [
+      "docs/cache-trips.md",
+      "docs/food-outlook.md",
       "docs/households/README.md",
       "docs/seasonal-trials/README.md"
     ],
     "year": "2012"
+  },
+  {
+    "author": "Yetish et al.",
+    "doi": "10.1016/j.cub.2015.09.046",
+    "title": "Natural Sleep and Its Seasonal Variations in Three Pre-industrial Societies",
+    "topics": [
+      "Household nutrition",
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4720388/",
+    "usedIn": [
+      "docs/night-rest.md",
+      "docs/stamina.md"
+    ],
+    "year": 2015
   },
   {
     "author": "Sorensen MV",
@@ -227,6 +324,32 @@
     "usedIn": [
       "docs/households/README.md"
     ]
+  },
+  {
+    "author": "Kretschmer et al.",
+    "doi": "10.1038/s41598-024-81326-w",
+    "title": "Patterns of physical activity in hunter-gatherer children compared with US and UK children",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://doi.org/10.1038/s41598-024-81326-w",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": 2025
+  },
+  {
+    "author": "Yamazaki et al.",
+    "doi": "10.1093/sleep/zsaa224",
+    "title": "Residual, differential neurobehavioral deficits linger after multiple recovery nights following chronic sleep restriction or acute total sleep deprivation",
+    "topics": [
+      "Household nutrition"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33274389/",
+    "usedIn": [
+      "docs/night-rest.md"
+    ],
+    "year": "2021"
   },
   {
     "author": "Kraft TS",
@@ -308,6 +431,19 @@
     "usedIn": [
       "docs/field-data/README.md"
     ]
+  },
+  {
+    "author": "Hackman et al.",
+    "doi": "10.1098/rspb.2024.0110",
+    "title": "Adipose development is consistent across hunter–gatherers and diverges from western references",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349443/",
+    "usedIn": [
+      "docs/stamina.md"
+    ],
+    "year": 2024
   },
   {
     "title": "Age and sex mass estimates, table 3",
@@ -530,6 +666,19 @@
     "year": 2010
   },
   {
+    "author": "Craven et al.",
+    "doi": "10.1007/s40279-022-01706-y",
+    "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35708888/",
+    "usedIn": [
+      "docs/stamina.md"
+    ],
+    "year": 2022
+  },
+  {
     "author": "Pontzer H",
     "doi": "10.1146/annurev-nutr-111120-105520",
     "title": "Effects of Evolution, Ecology, and Economy on Human Diet: Insights from Hunter-Gatherers and Other Small-Scale Societies.",
@@ -593,7 +742,8 @@
     "usedIn": [
       "docs/annual-wolves.md",
       "docs/field-data/README.md",
-      "docs/networks/README.md"
+      "docs/networks/README.md",
+      "docs/wolf-resilience.md"
     ],
     "year": 2022
   },
@@ -639,6 +789,7 @@
     ],
     "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0245213",
     "usedIn": [
+      "docs/cache-trips.md",
       "docs/seasons/README.md"
     ],
     "year": 2021
@@ -779,8 +930,7 @@
     ],
     "url": "https://www.nature.com/articles/ncomms6789",
     "usedIn": [
-      "docs/survival/README.md",
-      "src/provisioning.js"
+      "docs/survival/README.md"
     ],
     "year": 2014
   },
@@ -794,6 +944,23 @@
     "usedIn": [
       "docs/calories/README.md"
     ]
+  },
+  {
+    "author": "Pontzer",
+    "doi": "10.1371/journal.pone.0040503",
+    "title": "Hunter-Gatherer Energetics and Human Obesity",
+    "topics": [
+      "Food and energy",
+      "Wildlife",
+      "Human evolution"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040503",
+    "usedIn": [
+      "docs/access/README.md",
+      "docs/cache-trips.md",
+      "docs/inheritance.md"
+    ],
+    "year": 2012
   },
   {
     "author": "Pontzer",
@@ -848,6 +1015,7 @@
     "usedIn": [
       "docs/annual/README.md",
       "docs/annual-wolves.md",
+      "docs/pack-diagnosis.md",
       "docs/wildlands/README.md"
     ],
     "year": "2015"
@@ -877,7 +1045,8 @@
       "docs/field-data/README.md",
       "docs/herds/README.md",
       "docs/island-hunting.md",
-      "docs/networks/README.md"
+      "docs/networks/README.md",
+      "docs/wolf-resilience.md"
     ],
     "year": "2002"
   },
@@ -1002,6 +1171,33 @@
     ]
   },
   {
+    "author": "Huang and Kuo",
+    "doi": "10.1242/jeb.091587",
+    "title": "Mechanics and energetics of load carriage during human walking",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24198268/",
+    "usedIn": [
+      "docs/cache-trips.md",
+      "docs/stamina.md"
+    ],
+    "year": 2014
+  },
+  {
+    "author": "van Veen et al.",
+    "doi": "10.1542/peds.2010-1706",
+    "title": "Metabolic profiles in children during fasting",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21422093/",
+    "usedIn": [
+      "docs/stamina.md"
+    ],
+    "year": 2011
+  },
+  {
     "title": "Miina et al.",
     "topics": [
       "Food and energy"
@@ -1025,6 +1221,19 @@
       "src/spotlight.js"
     ],
     "year": "2021"
+  },
+  {
+    "author": "Michel Caloin",
+    "doi": "10.1152/ajpendo.00414.2003",
+    "title": "Modeling of lipid and protein depletion during total starvation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/15165997/",
+    "usedIn": [
+      "docs/stamina.md"
+    ],
+    "year": 2004
   },
   {
     "author": "Lev E, Kislev ME and Bar-Yosef O",
@@ -1087,6 +1296,17 @@
     "url": "https://antropogenez.ru/interview/390/",
     "usedIn": [
       "docs/hunting-research.md"
+    ]
+  },
+  {
+    "author": "Ngan’gi knowledge holders and CSIRO",
+    "title": "Ngan’gi seasons calendar",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.csiro.au/en/research/indigenous-science/indigenous-knowledge/calendars/ngangi",
+    "usedIn": [
+      "docs/food-outlook.md"
     ]
   },
   {
@@ -1165,6 +1385,18 @@
       "docs/seasonal-storage.md"
     ],
     "year": 2008
+  },
+  {
+    "author": "Hall et al.",
+    "title": "Quantification of the effect of energy imbalance on bodyweight (web appendix)",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.niddk.nih.gov/-/media/Files/BWP/Hall_Lancet_Web_Appendix.pdf#page=3",
+    "usedIn": [
+      "docs/stamina.md"
+    ],
+    "year": 2011
   },
   {
     "author": "Kievman HT, Burns GR and Greenwald AM",
@@ -1266,6 +1498,18 @@
     "usedIn": [
       "docs/calories/README.md"
     ]
+  },
+  {
+    "author": "Lieberman et al.",
+    "title": "The active grandparent hypothesis: Physical activity and the evolution of extended human healthspans and lifespans",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8685690/",
+    "usedIn": [
+      "docs/stamina.md"
+    ],
+    "year": 2021
   },
   {
     "author": "Hamilton MJ",
@@ -1403,6 +1647,7 @@
     ],
     "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1442-8903.2011.00622.x",
     "usedIn": [
+      "docs/food-outlook.md",
       "docs/seasonal-knowledge.md"
     ],
     "year": 2012
@@ -1547,11 +1792,28 @@
     "doi": "10.18564/jasss.3393",
     "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
     "topics": [
-      "Social networks"
+      "Social networks",
+      "Island communities"
+    ],
+    "url": "https://www.jasss.org/20/4/9.html",
+    "usedIn": [
+      "docs/camp-support.md",
+      "docs/islands.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "author": "Andrew White",
+    "doi": "10.18564/jasss.3393",
+    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
+    "topics": [
+      "Social networks",
+      "Modelling"
     ],
     "url": "https://jasss.soc.surrey.ac.uk/20/4/9.html",
     "usedIn": [
       "docs/island-visitors.md",
+      "docs/literature.md",
       "docs/networks/README.md"
     ],
     "year": "2017"
@@ -1581,6 +1843,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/28982795/",
     "usedIn": [
+      "docs/camp-support.md",
       "docs/island-visitors.md",
       "docs/networks/README.md"
     ],
@@ -1631,6 +1894,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/27493770/",
     "usedIn": [
+      "docs/camp-support.md",
       "docs/exchange/README.md"
     ],
     "year": "2016"
@@ -1711,6 +1975,7 @@
     ],
     "url": "https://www.nature.com/articles/s41586-022-05283-y",
     "usedIn": [
+      "docs/camp-support.md",
       "docs/island-visitors.md",
       "docs/literature.md"
     ],
@@ -1762,10 +2027,24 @@
     ],
     "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0102806",
     "usedIn": [
+      "docs/camp-support.md",
       "docs/exchange/README.md",
       "docs/island-visitors.md"
     ],
     "year": 2014
+  },
+  {
+    "author": "Smith et al.",
+    "doi": "10.1016/j.cub.2018.07.064",
+    "title": "Hunter-Gatherers Maintain Assortativity in Cooperation despite High Levels of Residential Change and Mixing",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://doi.org/10.1016/j.cub.2018.07.064",
+    "usedIn": [
+      "docs/camp-support.md"
+    ],
+    "year": 2018
   },
   {
     "author": "Jaeggi AV",
@@ -1835,21 +2114,6 @@
       "docs/islands.md"
     ],
     "year": "2020"
-  },
-  {
-    "author": "Andrew White",
-    "doi": "10.18564/jasss.3393",
-    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
-    "topics": [
-      "Island communities",
-      "Modelling"
-    ],
-    "url": "https://www.jasss.org/20/4/9.html",
-    "usedIn": [
-      "docs/islands.md",
-      "docs/literature.md"
-    ],
-    "year": "2017"
   },
   {
     "author": "Détroit",
@@ -2194,6 +2458,7 @@
     ],
     "url": "https://ibs.bialowieza.pl/publications/1300.pdf",
     "usedIn": [
+      "docs/pack-diagnosis.md",
       "docs/wildlands/README.md"
     ]
   },
@@ -2398,6 +2663,19 @@
     "year": "2018"
   },
   {
+    "author": "Martin et al.",
+    "doi": "10.1139/cjz-2017-0220",
+    "title": "Factors affecting gray wolf (Canis lupus) encounter rate with elk (Cervus elaphus) in Yellowstone National Park",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://qanr.usu.edu/wild/labs/macnulty-lab/files/martin-et-al-2018.pdf",
+    "usedIn": [
+      "docs/pack-diagnosis.md"
+    ],
+    "year": 2018
+  },
+  {
     "author": "Hedrick PW et al.",
     "doi": "10.1007/s10592-014-0604-1",
     "title": "Genetic rescue in Isle Royale wolves: genetic analysis and the collapse of the population",
@@ -2481,21 +2759,6 @@
     "year": 2017
   },
   {
-    "author": "Pontzer",
-    "doi": "10.1371/journal.pone.0040503",
-    "title": "Hunter-Gatherer Energetics and Human Obesity",
-    "topics": [
-      "Wildlife",
-      "Human evolution"
-    ],
-    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040503",
-    "usedIn": [
-      "docs/access/README.md",
-      "docs/inheritance.md"
-    ],
-    "year": 2012
-  },
-  {
     "author": "Venkataraman VV",
     "doi": "10.1073/pnas.1617542114",
     "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
@@ -2507,6 +2770,19 @@
       "docs/access/README.md"
     ],
     "year": "2017"
+  },
+  {
+    "author": "Vucetich et al.",
+    "doi": "10.2981/11-061",
+    "title": "Intra-seasonal variation in wolf Canis lupus kill rates",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.2981/11-061",
+    "usedIn": [
+      "docs/wolf-resilience.md"
+    ],
+    "year": 2012
   },
   {
     "title": "Jonzén and colleagues",
@@ -2662,6 +2938,19 @@
       "docs/herds/README.md"
     ],
     "year": "2025"
+  },
+  {
+    "author": "Cunningham et al.",
+    "doi": "10.1002/ecy.70090",
+    "title": "Navigating the risks and rewards of scavenging in multipredator, human-impacted landscapes",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1002/ecy.70090",
+    "usedIn": [
+      "docs/wolf-resilience.md"
+    ],
+    "year": 2025
   },
   {
     "author": "Loe LE",
@@ -2828,6 +3117,19 @@
     "year": "2005"
   },
   {
+    "author": "Gurarie et al.",
+    "doi": "10.3389/fevo.2022.768478",
+    "title": "Spatial Memory Drives Foraging Strategies of Wolves, but in Highly Individual Ways",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2022.768478/full",
+    "usedIn": [
+      "docs/pack-diagnosis.md"
+    ],
+    "year": 2022
+  },
+  {
     "author": "Merkle",
     "doi": "10.1111/ele.13362",
     "title": "Spatial memory shapes migration and its benefits: evidence from a large herbivore",
@@ -2865,6 +3167,19 @@
       "docs/wildlands/README.md"
     ],
     "year": 2007
+  },
+  {
+    "author": "Schlägel et al.",
+    "doi": "10.1002/ece3.3176",
+    "title": "Territory surveillance and prey management: Wolves keep track of space and time",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29075457/",
+    "usedIn": [
+      "docs/pack-diagnosis.md"
+    ],
+    "year": 2017
   },
   {
     "author": "Brainerd SM et al.",
@@ -2926,7 +3241,8 @@
     ],
     "url": "https://ibs.bialowieza.pl/publications/1396.pdf",
     "usedIn": [
-      "docs/access/README.md"
+      "docs/access/README.md",
+      "docs/wolf-resilience.md"
     ]
   },
   {

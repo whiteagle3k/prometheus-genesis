@@ -2,7 +2,7 @@
 // continuous footprints in scene units, once per frame for every observer.
 import { detour } from './navigation.js'
 import { passable } from './island.js'
-import { onMat, shelterCount, storeSite } from './staging.js'
+import { onMat, shelterCount, shelterSize, storeSite } from './staging.js'
 import { physique } from './appearance.js'
 import { yearHours } from './species.js'
 
@@ -269,8 +269,11 @@ export class CollisionField {
   solve(actors, elapsed) {
     this.moving = new Grid()
     const next = new Map()
-    // Reserve room for elephants before placing the more agile walkers.
-    actors.sort((a, b) => Number(b.owner.kind === 9) - Number(a.owner.kind === 9))
+    // Reserve room for elephants, then sleeping bodies. A neighbour
+    // standing up has a wider footprint and must clear the occupied mat.
+    const priority = a => a.owner.kind === 9 ? 2 :
+      a.goal?.restUntil && a.door && this.prior.get(a.owner)?.sleep > 0.52 ? 1 : 0
+    actors.sort((a, b) => priority(b) - priority(a))
     for (const a of actors) {
       const last = this.prior.get(a.owner)
       if (a.site) {
@@ -347,6 +350,14 @@ export class CollisionField {
       }
       if (a.bed) {
         if (!a.door) a.bypass = true
+        // Two arrivals can block one another on the last step. After a
+        // quarter hour without progress, accept the free patch under this
+        // roof. The doorway and the walk to the shelter remain off limits.
+        else if (a.bed.restUntil && !a.budget && last.door === a.door &&
+          last.bed?.restUntil === a.bed.restUntil && hypot(a.x-a.door.x, a.z-a.door.z) < 0.95 &&
+          (last.matWait >= 0.25 || (last.x === last.fromX && last.z === last.fromZ))) {
+          a.matWait = (last.matWait ?? 0) + elapsed
+        }
         // The target stops at the mat before the actor necessarily does.
         // Finish the trip at walking speed, then anchor the resting pose.
         if (!a.budget && !onMat(a)) a.budget = 6 * elapsed
@@ -442,13 +453,13 @@ export function bodyBox(w, p, [x, z, , frame]) {
   }
 }
 
-export function populate(field, w, layout, covered) {
+export function populate(field, w, layout, covered, scene) {
   field.objects = new Grid()
   for (const c of w.tribes)
     if (c.size && !c.relocation) {
       field.add(c, 1.11, 1.11, 0.65)
       field.add(storeSite(c), 1.69, 0.62, 1.15)
-      for (const h of layout(c).slice(0, shelterCount(c.size)))
+      for (const h of layout(c).slice(0, shelterCount(shelterSize(c, scene))))
         field.add(h, hutRadius, hutRadius, 2.38)
     }
   for (const g of w.groves)

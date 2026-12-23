@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { annualIsland, seasonalVariants } from '../src/annualPersistence.js'
+import { annualIsland, seasonalVariants, resilienceVariants } from '../src/annualPersistence.js'
 import { continueBasket, gatherHour, planBasket, pickingRate } from '../src/gathering.js'
 import { plantKcal, energyBalance } from '../src/nutrition.js'
 import { patchChoice } from '../src/access.js'
@@ -80,7 +80,9 @@ test('Climate and rules preserve the opening world. Rewinding from a save restor
   assert.equal(baseline.foraging,undefined)
   for(const name of seasonalVariants) {
     const w=annualIsland(6648,name)
-    assert.deepEqual(w.people,baseline.people)
+    if(resilienceVariants.includes(name)) {
+      assert.deepEqual(w.people.map(({stamina,sleepDebt,reserve,fatLimit,...p})=>p),baseline.people)
+    } else assert.deepEqual(w.people,baseline.people)
     assert.deepEqual(w.animals,baseline.animals)
     assert.equal(w.climate.seed,baseline.climate.seed)
     assert.equal(w.foraging.trips,name!=='coldControl')

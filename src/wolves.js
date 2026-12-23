@@ -1,4 +1,5 @@
 import { packStep } from './disturbance.js'
+import { markCarcass, handleCarcass } from './wolfResilience.js'
 import { huntingKey, partyGroups, observeSearch } from './dynamics.js'
 import { ageBin, alarm, terrain, terrainRisk, vulnerability } from './herds.js'
 import { revisit, strikeChance, wolfStride } from './access.js'
@@ -55,6 +56,8 @@ export function claim(w, origin, animal, hunters = []) {
 
 export function takeMeat(w, carcass, n, consumer) {
   const taken = carcass.take(n)
+  if (w.resilience?.wolves && consumer==='wolf' && carcass.killedAt<w.time)
+    w.resilience.pack.recoveredKg+=taken
   if (w.packs && carcass.origin) w.packs.meat[carcass.origin][consumer] += taken
   if (consumer === 'wolf' && w.wolfDiet && taken) {
     const m = month(w.time,w)
@@ -358,7 +361,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     if (shareWithPup(w,a,group)) return
     const hare=chaseHare(w,a,near)
     if (hare!==undefined) {
-      if (hare) finishKill(w,hare,[a],Carcass,people)
+      if (hare) finishKill(w,hare,[a],Carcass,people,a)
       return
     }
     if (pounce(w,a)) return
@@ -376,6 +379,14 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   // can still remove portions and the ordinary spoilage clock keeps running.
   const spatial=w.access?.packs
   const stride=spatial ? wolfStride(w,a) : a.pace
+  if (w.resilience?.wolves) {
+    if (handleCarcass(w,a,nearby,feedPack)) return
+    const hour=w.time%DAY
+    if (hour>=8 && hour<16) {
+      w.access.resting++
+      return
+    }
+  }
   if(spatial && revisit(w,a,hungry,near)) return
   if (w.links?.wolves) {
     const kill=near(a,w.carcasses,4,c=>c.available&&c.expires>w.time&&clearPath(a,c))
@@ -457,14 +468,15 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     return
   }
   if (w.ranges) rememberKill(w, a)
-  finishKill(w,prey,present,Carcass,people)
+  finishKill(w,prey,present,Carcass,people,a)
 }
 
-function finishKill(w,prey,present,Carcass,people) {
+function finishKill(w,prey,present,Carcass,people,leader) {
   prey.take(1)
   w.wildlife[prey.kind].lost++
   claim(w, 'wolf', prey, people)
   const meat = new Carcass(w, prey, edible(w, prey), 'wolf')
+  if (w.resilience?.wolves) markCarcass(w,leader,meat)
   if (feedPack(w, present, meat) > 1) w.packs.shared++
   if (meat.available) w.carcasses.push(meat)
 }

@@ -194,7 +194,15 @@ export function territories(w, { btn, sub, para }) {
 }
 
 export function islandArmTitle(w, seasonalCopy = false) {
+  if(seasonalCopy==='resilience' && w.riverCare && w.resilience)
+    return tr(w.foraging.epoch==='cold'?'B · River access · Cold':'B · River access · Mild')
+  if(seasonalCopy==='resilience' && w.resilience && !w.nightRest)
+    return tr(w.foraging.epoch==='cold'?'A · Hourly decisions · Cold':'A · Hourly decisions · Mild')
+  if(seasonalCopy==='resilience' && w.foraging && !w.resilience)
+    return tr(w.foraging.epoch==='cold'?'A · Seasonal foraging · Cold':'A · Seasonal foraging · Mild')
   if (w.foraging) return tr({
+    resilient: 'B · Resilience · Mild',
+    resilientCold: 'B · Resilience · Cold',
     seasonal: 'B · Seasonal foraging · Mild',
     seasonalCold: 'B · Seasonal foraging · Cold',
     coldControl: 'A · Control · Cold',
@@ -220,7 +228,13 @@ function islandReadings(w, { sub, para, pack, btn, referenceCopy, seasonalCopy }
   const mousePopulation = m ? mouseCount(m) : 0
   const watch = (who, text) => btn('watchWild:' + who, text, text, 'wide')
   const stats = w.foraging?.stats
+  const r = w.resilience?.stats
   const header = sub(islandArmTitle(w, seasonalCopy) + ' · ' + html(String(w.origin))) +
+    (r ? row(tr('Cache journeys / deliveries'), pair(r.cacheTrips??0,r.cacheDeliveries??0)) +
+      row(tr('Food brought back from caches'),kcal(r.cacheDeliveredKcal??0)) +
+      row(tr('Early requests / deliveries'),pair(r.supportAttempts??0,r.supportArrivals??0)) +
+      row(tr('Camps joined / people moved'),pair(r.fusions??0,r.fusionPeople??0)) +
+      row(tr('Wolves revisiting kills'),tr('{0} kg',count(w.resilience.pack.recoveredKg))) : '') +
     (w.foraging?.trips ?
       row(tr('Plant units / baskets'), pair(stats.plantUnits, stats.baskets)) +
       row(tr('Seasonal visits / empty sites'), pair(stats.seasonalVisits ?? 0, stats.seasonalMisses ?? 0)) +

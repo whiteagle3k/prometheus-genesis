@@ -1,10 +1,14 @@
 // Resolve shared simulation cells into walkable positions at the scale of
 // the figures. Keep the simulation, its random streams and replay untouched.
 import { pursuits } from './pursuit.js'
+import { atBed, atHuntingBed, sleeping } from './nightRest.js'
+export { atBed, sleeping }
 import { clamp, dist } from './island.js'
 const { cos, sin, PI } = Math
 const TAU = 2 * PI
 export const shelterCount = (size) => Math.max(4, Math.ceil(size / 3))
+// Keep an occupied outer shelter up until the last sleeper in it leaves.
+export const shelterSize = (c, scene) => Math.max(c.size, scene?.occupiedMats?.get(c) ?? 0)
 export function shelters(c, height) {
   const huts = []
   for (let ring = 0; ring < 4; ring++) {
@@ -34,14 +38,26 @@ export function shelters(c, height) {
 export function storeSite(c) {
   return { x: c.x - 0.26, z: c.z + 3.45 }
 }
-export const atBed = (p) => !!p.bed && dist(p, p.bed) < 0.65
-const atHuntingBed = (p) => !p.returning && p.expedition?.bed && dist(p, p.expedition.bed) < 0.65
-export const sleeping = (p) =>
-  p.action === 'sleep' && (atBed(p) || atHuntingBed(p) || p.reason === 'Resting on the trail')
 export const atWork = (w, p) => p.work?.at === w.time && p.work.action === p.action
-export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: PI })) {
+// Reserve occupied mats before placing newcomers. A death or departure
+// earlier in the roster changes ranks, but should never move a sleeper.
+function reserveMats(w, people, layout, previous) {
+  const camps = new Map()
+  for (const p of people) {
+    const old = previous.get(p.id)
+    if (old?.mat == null || old.infant || !(old.restUntil > w.time - 1)) continue
+    const c = w.tribes[p.tribe]
+    const hut = layout(c)[Math.floor(old.mat / 3)]
+    if (!hut || dist(hut, old.hut) > 1e-6) continue
+    if (!camps.has(c)) camps.set(c, new Map())
+    camps.get(c).set(old.mat, p.id)
+  }
+  return camps
+}
+export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: PI }), previous) {
   const scene = new Map(),
     people = w.people.filter((p) => !p.died)
+  const reservations = w.nightRest && previous ? reserveMats(w, people, layout, previous) : null
   const ranks = new Map(),
     animals = new Map(w.animals.map((a) => [a.uid, a]))
   const groups = new Map()
@@ -61,6 +77,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
     const huts = layout(c)
     if (sleeping(p)) {
       pos.asleep = true
+      if (w.nightRest && p.restUntil > w.time) pos.restUntil = p.restUntil
       if (atHuntingBed(p) && c.outpost?.established) {
         // The open edge doubles as the entrance for both sleeping skins.
         const site = huntingPitch(c.outpost)
@@ -69,8 +86,25 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
         pos.z = site.z + p.expedition.bed.z - c.outpost.z
         pos.a = PI
       } else if (atBed(p) && !c.relocation) {
-        const hut = huts[Math.floor(rank / 3) % huts.length]
-        const lane = ((rank % 3) - 1) * 0.605
+        let mat = rank
+        const held = reservations?.get(c)
+        if (held) {
+          const old = previous.get(p.id)?.mat
+          if (held.get(old) === p.id) mat = old
+          else if (held.has(mat)) {
+            mat = 0
+            while (held.has(mat)) mat++
+          }
+          held.set(mat, p.id)
+        }
+        if (pos.restUntil) pos.mat = mat
+        if (mat >= c.size && held) {
+          scene.occupiedMats ??= new Map()
+          scene.occupiedMats.set(c, Math.max(scene.occupiedMats.get(c) ?? 0, mat + 1))
+        }
+        const hut = huts[Math.floor(mat / 3) % huts.length]
+        // Even diagonally oriented mats must fit three resting footprints.
+        const lane = ((mat % 3) - 1) * (pos.restUntil ? 0.72 : 0.605)
         Object.assign(pos, {
           hut,
           x: hut.x + lane * cos(hut.a),
@@ -160,7 +194,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
 }
 
 export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
-export const onMat = (body) => body.door && dist(body, body.bed) <= 0.24
+export const onMat = (body) => body.door && (dist(body, body.bed) <= 0.24 || body.matWait >= 0.25)
 // Stay on foot if a detour delayed arrival. Ease down only once the
 // resolved footprint is on the mat, even when the hour has changed.
 export function settleAtBed(body, previous, frame, elapsed) {

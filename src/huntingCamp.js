@@ -44,7 +44,7 @@ function launch(w,c,alive,log) {
     !p.load && !p.trek && !p.errand && !p.stay && !p.expedition && !p.settling &&
     !p.returning && !p.raiding && !p.provisions && !p.flask && !p.rations && dist(p,c)<5)
   if (adults.length<4) return
-  const hunters = adults.filter(p=>!p.due && !(p.wound>w.time) && p.energy>=48 &&
+  const hunters = adults.filter(p=>!(p.restUntil>w.time) && !p.due && !(p.wound>w.time) && p.energy>=48 &&
     p.hunger<50 && p.thirst<50 && p.skills.spear>0.08 &&
     !residents.some(q=>q.parents[0]===p.id && w.time-q.born<3*YEAR))
   if (hunters.length<2) return

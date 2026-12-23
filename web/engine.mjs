@@ -17,6 +17,9 @@ function launch(config, rival) {
     climate: true,
     // Legacy queued worlds have no flag and keep their original physics.
     avoidCamps: config.avoidCamps === true,
+    nightRest: config.nightRest === true,
+    deepRest: config.deepRest === true,
+    riverCare: config.riverCare === true,
     magic: config.magic === true,
     cooperation: config.cooperation === true,
     exchange: config.exchange === true,

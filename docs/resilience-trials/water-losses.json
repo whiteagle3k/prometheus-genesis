@@ -1,0 +1,761 @@
+{
+  "description": "Deaths attributed to thirst in river runs, identified by island, climate and hour. Previous hours start with a thirst reading of at least 65, capped at 18 observations. Distances are straight lines. Stock means water units left in the camp at the final hour.",
+  "columns": [
+    "hour",
+    "action",
+    "reason",
+    "health",
+    "hunger",
+    "thirst",
+    "x",
+    "z"
+  ],
+  "cases": [
+    {
+      "seed": 9437,
+      "variant": "resilient",
+      "hour": 18761,
+      "id": 27,
+      "name": "Eini",
+      "age": 38.142,
+      "camp": "Lake",
+      "kmToCamp": 1.428,
+      "campStock": 31,
+      "flask": 0,
+      "load": 0,
+      "kmToBank": 2.27,
+      "kmToClearBank": 2.388,
+      "shortestBankSteps": 14,
+      "target": "hearth",
+      "previousHours": [
+        [
+          18748,
+          "sleep",
+          "Resting on the trail",
+          6.52,
+          110,
+          66.5,
+          -16.422,
+          6.008
+        ],
+        [
+          18749,
+          "sleep",
+          "Resting on the trail",
+          6.12,
+          110,
+          68.887,
+          -16.422,
+          6.008
+        ],
+        [
+          18750,
+          "sleep",
+          "Resting on the trail",
+          5.72,
+          110,
+          71.273,
+          -16.422,
+          6.008
+        ],
+        [
+          18751,
+          "sleep",
+          "Resting on the trail",
+          5.32,
+          110,
+          73.659,
+          -16.422,
+          6.008
+        ],
+        [
+          18752,
+          "sleep",
+          "Resting on the trail",
+          4.92,
+          110,
+          76.046,
+          -16.422,
+          6.008
+        ],
+        [
+          18753,
+          "sleep",
+          "Resting on the trail",
+          4.52,
+          110,
+          78.432,
+          -16.422,
+          6.008
+        ],
+        [
+          18754,
+          "sleep",
+          "Resting on the trail",
+          4.12,
+          110,
+          80.818,
+          -16.422,
+          6.008
+        ],
+        [
+          18755,
+          "sleep",
+          "Resting on the trail",
+          3.72,
+          110,
+          83.205,
+          -16.422,
+          6.008
+        ],
+        [
+          18756,
+          "sleep",
+          "Resting on the trail",
+          3.32,
+          110,
+          85.591,
+          -16.422,
+          6.008
+        ],
+        [
+          18757,
+          "sleep",
+          "Resting on the trail",
+          2.92,
+          110,
+          87.978,
+          -16.422,
+          6.008
+        ],
+        [
+          18758,
+          "sleep",
+          "Resting on the trail",
+          2.52,
+          110,
+          90.364,
+          -16.422,
+          6.008
+        ],
+        [
+          18759,
+          "drink",
+          "Thirst",
+          2.12,
+          110,
+          92.75,
+          -16.137,
+          2.795
+        ],
+        [
+          18760,
+          "drink",
+          "Thirst",
+          0.22,
+          110,
+          95.137,
+          -16.372,
+          -0.423
+        ]
+      ]
+    },
+    {
+      "seed": 13883,
+      "variant": "resilient",
+      "hour": 18504,
+      "id": 69,
+      "name": "Bani",
+      "age": 5.779,
+      "camp": "Heron",
+      "kmToCamp": 0.919,
+      "campStock": 6,
+      "flask": 0,
+      "load": 0,
+      "kmToBank": 0.472,
+      "kmToClearBank": 0.472,
+      "shortestBankSteps": 3,
+      "target": "bank",
+      "previousHours": [
+        [
+          18486,
+          "settle",
+          "Moving to Heron",
+          14.38,
+          110,
+          65.161,
+          -44.247,
+          -9.027
+        ],
+        [
+          18487,
+          "settle",
+          "Moving to Heron",
+          13.68,
+          110,
+          67.078,
+          -42.962,
+          -7.991
+        ],
+        [
+          18488,
+          "settle",
+          "Moving to Heron",
+          12.98,
+          110,
+          68.994,
+          -41.678,
+          -6.956
+        ],
+        [
+          18489,
+          "settle",
+          "Moving to Heron",
+          12.28,
+          110,
+          70.911,
+          -40.393,
+          -5.92
+        ],
+        [
+          18490,
+          "settle",
+          "Moving to Heron",
+          11.58,
+          110,
+          72.828,
+          -39.108,
+          -4.885
+        ],
+        [
+          18491,
+          "settle",
+          "Moving to Heron",
+          10.88,
+          110,
+          74.744,
+          -37.824,
+          -3.849
+        ],
+        [
+          18492,
+          "settle",
+          "Moving to Heron",
+          10.18,
+          110,
+          76.661,
+          -36.539,
+          -2.814
+        ],
+        [
+          18493,
+          "settle",
+          "Moving to Heron",
+          9.48,
+          110,
+          78.577,
+          -35.255,
+          -1.778
+        ],
+        [
+          18494,
+          "drink",
+          "Water at the riverbank",
+          8.78,
+          110,
+          80.494,
+          -36.038,
+          -3.23
+        ],
+        [
+          18495,
+          "drink",
+          "Water at the riverbank",
+          8.08,
+          110,
+          82.41,
+          -36.814,
+          -4.671
+        ],
+        [
+          18496,
+          "drink",
+          "Water at the riverbank",
+          7.38,
+          110,
+          84.327,
+          -37.581,
+          -6.093
+        ],
+        [
+          18497,
+          "drink",
+          "Water at the riverbank",
+          6.68,
+          110,
+          86.244,
+          -38.338,
+          -7.497
+        ],
+        [
+          18498,
+          "drink",
+          "Water at the riverbank",
+          5.98,
+          110,
+          88.16,
+          -39.084,
+          -8.881
+        ],
+        [
+          18499,
+          "drink",
+          "Water at the riverbank",
+          5.28,
+          110,
+          90.077,
+          -39.82,
+          -10.247
+        ],
+        [
+          18500,
+          "drink",
+          "Water at the riverbank",
+          4.58,
+          110,
+          91.993,
+          -40.545,
+          -11.591
+        ],
+        [
+          18501,
+          "drink",
+          "Water at the riverbank",
+          3.88,
+          110,
+          93.91,
+          -41.259,
+          -12.915
+        ],
+        [
+          18502,
+          "drink",
+          "Water at the riverbank",
+          1.98,
+          110,
+          95.827,
+          -41.961,
+          -14.218
+        ],
+        [
+          18503,
+          "drink",
+          "Water at the riverbank",
+          0.08,
+          110,
+          97.743,
+          -42.651,
+          -15.498
+        ]
+      ]
+    },
+    {
+      "seed": 3701,
+      "variant": "resilient",
+      "hour": 265813,
+      "id": 31,
+      "name": "Aria",
+      "age": 42.511,
+      "camp": "Cedar",
+      "kmToCamp": 6.205,
+      "campStock": 20,
+      "flask": 0,
+      "load": 6,
+      "kmToBank": 0.829,
+      "kmToClearBank": 0.829,
+      "shortestBankSteps": 5,
+      "target": "bank",
+      "previousHours": [
+        [
+          265795,
+          "drink",
+          "Thirst",
+          34.42,
+          85,
+          110,
+          -57,
+          -37.764
+        ],
+        [
+          265796,
+          "drink",
+          "Thirst",
+          32.34,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265797,
+          "sleep",
+          "Resting on the trail",
+          30.26,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265798,
+          "sleep",
+          "Resting on the trail",
+          28.36,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265799,
+          "sleep",
+          "Resting on the trail",
+          26.46,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265800,
+          "sleep",
+          "Resting on the trail",
+          24.56,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265801,
+          "sleep",
+          "Resting on the trail",
+          22.66,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265802,
+          "sleep",
+          "Resting on the trail",
+          20.76,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265803,
+          "sleep",
+          "Resting on the trail",
+          18.86,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265804,
+          "sleep",
+          "Resting on the trail",
+          16.96,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265805,
+          "sleep",
+          "Resting on the trail",
+          15.06,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265806,
+          "sleep",
+          "Resting on the trail",
+          13.16,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265807,
+          "sleep",
+          "Resting on the trail",
+          11.26,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265808,
+          "sleep",
+          "Resting on the trail",
+          9.36,
+          85,
+          110,
+          -57,
+          -35.959
+        ],
+        [
+          265809,
+          "drink",
+          "Thirst",
+          7.46,
+          85,
+          110,
+          -57,
+          -33.451
+        ],
+        [
+          265810,
+          "drink",
+          "Thirst",
+          5.56,
+          85,
+          110,
+          -57,
+          -30.943
+        ],
+        [
+          265811,
+          "drink",
+          "Thirst",
+          3.66,
+          85,
+          110,
+          -57,
+          -28.435
+        ],
+        [
+          265812,
+          "drink",
+          "Water at the riverbank",
+          1.76,
+          85,
+          110,
+          -56.666,
+          -25.949
+        ]
+      ]
+    },
+    {
+      "seed": 7949,
+      "variant": "resilient",
+      "hour": 441364,
+      "id": 117,
+      "name": "Soai",
+      "age": 21.923,
+      "camp": "Flint",
+      "kmToCamp": 1.935,
+      "campStock": 28,
+      "flask": 0,
+      "load": 0,
+      "kmToBank": 1.183,
+      "kmToClearBank": 1.183,
+      "shortestBankSteps": 7,
+      "target": "bank",
+      "previousHours": [
+        [
+          441346,
+          "drink",
+          "Thirst",
+          33.759,
+          85.021,
+          110,
+          -44.685,
+          -56.315
+        ],
+        [
+          441347,
+          "drink",
+          "Thirst",
+          31.859,
+          85.021,
+          110,
+          -46.097,
+          -54.903
+        ],
+        [
+          441348,
+          "drink",
+          "Thirst",
+          29.959,
+          85.021,
+          110,
+          -47.51,
+          -53.49
+        ],
+        [
+          441349,
+          "sleep",
+          "Resting on the trail",
+          28.059,
+          85.021,
+          110,
+          -47.51,
+          -53.49
+        ],
+        [
+          441350,
+          "drink",
+          "Thirst",
+          26.159,
+          85.021,
+          110,
+          -48.922,
+          -52.078
+        ],
+        [
+          441351,
+          "drink",
+          "Thirst",
+          24.259,
+          85.021,
+          110,
+          -50.334,
+          -50.666
+        ],
+        [
+          441352,
+          "drink",
+          "Thirst",
+          22.359,
+          85.021,
+          110,
+          -51.747,
+          -49.253
+        ],
+        [
+          441353,
+          "drink",
+          "Thirst",
+          20.459,
+          85.021,
+          110,
+          -53.159,
+          -47.841
+        ],
+        [
+          441354,
+          "drink",
+          "Thirst",
+          18.559,
+          85.021,
+          110,
+          -54.572,
+          -46.428
+        ],
+        [
+          441355,
+          "sleep",
+          "Resting on the trail",
+          16.659,
+          85.021,
+          110,
+          -54.572,
+          -46.428
+        ],
+        [
+          441356,
+          "drink",
+          "Thirst",
+          14.759,
+          85.021,
+          110,
+          -55.984,
+          -45.016
+        ],
+        [
+          441357,
+          "drink",
+          "Thirst",
+          12.859,
+          85.021,
+          110,
+          -56.689,
+          -43.311
+        ],
+        [
+          441358,
+          "drink",
+          "Thirst",
+          10.959,
+          85.021,
+          110,
+          -57,
+          -40.367
+        ],
+        [
+          441359,
+          "drink",
+          "Thirst",
+          9.059,
+          85.021,
+          110,
+          -57,
+          -37.294
+        ],
+        [
+          441360,
+          "drink",
+          "Thirst",
+          7.159,
+          85.021,
+          110,
+          -57,
+          -34.221
+        ],
+        [
+          441361,
+          "sleep",
+          "Resting on the trail",
+          5.259,
+          85.021,
+          110,
+          -57,
+          -34.221
+        ],
+        [
+          441362,
+          "drink",
+          "Thirst",
+          3.359,
+          85.021,
+          110,
+          -57,
+          -31.148
+        ],
+        [
+          441363,
+          "drink",
+          "Water at the riverbank",
+          1.459,
+          85.021,
+          110,
+          -56.699,
+          -28.09
+        ]
+      ]
+    }
+  ]
+}
