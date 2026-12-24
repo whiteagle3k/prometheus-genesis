@@ -194,6 +194,11 @@ export function territories(w, { btn, sub, para }) {
 }
 
 export function islandArmTitle(w, seasonalCopy = false) {
+  if(w.bands && w.foraging?.variant==='resilient')
+    return tr(({A:'A · Original island',B:'B · Larger island and food sharing',
+      R:'R · Larger island only',C:'C · Mainland window',
+      D:'D · Earlier food transport',E:'E · Finish digging',F:'F · Digging and transport',Q:'Q · 15-minute harvests',
+      S:'S · 15-minute harvests on the original island',H:'H · Feed the hungriest first'})[w.range?.mode??'A'])
   if(seasonalCopy==='resilience' && w.riverCare && w.resilience)
     return tr(w.foraging.epoch==='cold'?'B · River access · Cold':'B · River access · Mild')
   if(seasonalCopy==='resilience' && w.resilience && !w.nightRest)
@@ -230,6 +235,9 @@ function islandReadings(w, { sub, para, pack, btn, referenceCopy, seasonalCopy }
   const stats = w.foraging?.stats
   const r = w.resilience?.stats
   const header = sub(islandArmTitle(w, seasonalCopy) + ' · ' + html(String(w.origin))) +
+    (w.bands && w.region ? row(tr('Dry land'),count(w.region.area)+' km²')+
+      row(tr('Camp moves'),count(w.region.moves))+
+      row(tr('Food brought by neighbours'),kcal(w.exchange.stats.delivered)) : '')+
     (r ? row(tr('Cache journeys / deliveries'), pair(r.cacheTrips??0,r.cacheDeliveries??0)) +
       row(tr('Food brought back from caches'),kcal(r.cacheDeliveredKcal??0)) +
       row(tr('Early requests / deliveries'),pair(r.supportAttempts??0,r.supportArrivals??0)) +

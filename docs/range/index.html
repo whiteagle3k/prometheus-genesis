@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How far can a camp reach? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c20;color:#f6eedb;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:38px auto 80px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.03em}
+h1{font-size:clamp(35px,5.5vw,71px);margin:12px 0 18px}h2{font-size:31px;margin:32px 0 10px}
+p{margin:8px 0 18px;max-width:76ch;color:#c5d5d4}small,.hint{color:#abc3c4;font-size:13px}
+.kicker,label,dt{font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#93dabc}
+a{color:#9fe2ca;text-underline-offset:4px}select,button,.link{font:inherit;font-size:14px;color:inherit;min-height:44px;background:#213737;border:1px solid #42605e;border-radius:9px;padding:8px 12px;cursor:pointer}
+.link{background:#ffcf80;color:#14282a;text-decoration:none;font-weight:650;display:inline-flex;align-items:center;justify-content:center}
+button:hover,a:hover,select:hover{filter:brightness(1.13)}button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #ffcf80;outline-offset:3px}label{display:grid;gap:6px;min-width:0}
+select{width:100%;text-transform:none;letter-spacing:0;font:500 15px system-ui}
+.controls{display:grid;grid-template-columns:1.7fr 1.15fr 1.4fr auto;align-items:end;gap:12px;margin:25px 0 18px}
+.panel{padding:18px;border:1px solid #314849;border-radius:18px;background:#14252a}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+.map{position:relative;background:#102633;border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 17px}
+dd{font:normal clamp(23px,3vw,35px) Georgia,serif;margin:3px 0;font-variant-numeric:tabular-nums}
+dt{letter-spacing:.07em}.between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#detail{padding:14px 0;border-top:1px solid #45615f;min-height:95px}
+#detail b{color:#ffcf80;font-size:19px}#detail p{margin:4px 0}
+#bar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:15px 0 6px}
+input{width:100%;min-width:0;accent-color:#ffcf80;cursor:pointer}
+#yr{color:#ffcf80;font-size:18px}table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #314849;padding:10px}th:first-child,td:first-child{text-align:left}
+th{color:#93dabc}nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px}
+.reach{display:grid;grid-template-columns:94px 1fr;gap:14px;align-items:end;margin:16px 0}.reach select{padding:7px}.reach small{display:block}
+.scroll{overflow:auto}#chart{margin:22px 0 0}.tools{margin-top:12px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:16px;margin:12px 0}
+.week>div{background:#101c20;border-radius:12px;padding:14px}.week dd{font-size:26px}
+#incidents select{max-width:100%}#incidents label{flex:1 1 270px}#incident{margin:18px 0 2px;color:#ffcf80;font-size:19px}
+#counts{margin:8px 0}#auditPlay{display:flex;align-items:center;gap:12px;margin:8px 0}
+#auditPlay span{flex:1;text-align:center}#incidents p{max-width:none}
+@media(max-width:770px){.split{grid-template-columns:1fr}.controls{grid-template-columns:1.5fr 1fr}main{margin-top:20px}.panel{padding:12px}.link{padding:8px 4px}select{font-size:13px;padding:4px}.between button{padding:7px}.split{gap:10px}}
+</style></head>
+<body><main>
+<div class="kicker">EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; 365 days per year</div>
+<h1>How far can a camp reach?</h1>
+<p>Follow a group from one hearth to the next. Change the walking distance to see how much land and wild plant food people can reach from their six starting camps.</p>
+<div class="controls">
+<label>Landscape<select id="arm"><option value="C">Mainland</option><option value="A">Original island</option><option value="B">Larger island + food rules</option></select></label>
+<label>Location<select id="place"></select></label>
+<label>Camp<select id="camp"></select></label>
+<a id="launch" class="link" href="../../Genesis.html?launch=persistence&study=range&seed=6648&arm=C">Start in 3D ↗</a>
+</div>
+<div class="split">
+<section class="panel">
+<div class="map"><svg id="map" viewBox="0 0 562 418" role="img" aria-label="Founding camps, walkable area and recorded moves"></svg></div>
+<div class="legend hint"><span><i style="background:#9cbe92"></i>Within walking distance</span><span><i style="background:#62c7e9"></i>Fresh water</span><span><i style="background:#ffca75"></i>Selected move</span></div>
+<div class="reach"><label>One way<select id="radius"><option value="0">2.9 km</option><option value="1" selected>4 km</option><option value="2">5.7 km</option></select></label>
+<div><div id="land"></div><small id="food"></small></div></div><small>Dots mark the six starting hearths. Lines connect recorded departures and arrivals. The exact tracks of individual walkers were not recorded. North is up.</small>
+</section>
+<section class="panel">
+<div class="between"><b id="yr"></b><small id="status"></small></div>
+<div id="bar"><button id="back" aria-label="Previous year">−1</button><input id="year" type="range" min="1" value="1" aria-label="Census year"><button id="next" aria-label="Next year">+1</button></div>
+<p class="hint">End-of-year census · Entire population at this location</p>
+<dl><div><dt>Residents</dt><dd id="people"></dd></div><div><dt>Children under 15</dt><dd id="children"></dd></div><div><dt>Hunger deaths to date</dt><dd id="hunger"></dd></div><div><dt>Occupied camps</dt><dd id="homes"></dd></div></dl>
+<div id="detail" aria-live="polite"></div>
+<div class="between"><button id="prior">← Previous move</button><button id="after">Next move →</button></div>
+<div class="between tools"><small id="which"></small><button id="all">Show full trail</button></div>
+<p class="hint">Arrows skip to the next completed residential move, even across years. Use the year slider to return to a single year. A new 3D run starts at the beginning.</p>
+</section>
+</div>
+<h2>Did a larger island help?</h2>
+<p>Each island series starts with 864 residents across twelve worlds. By year 200 the original islands were empty. The larger islands had 622 residents, including 203 children. The mainland runs are separate.</p>
+<section class="panel"><div class="between"><b style="color:#ffca75">A · Original island</b><b style="color:#93dabc">B · Larger island + food rules</b></div>
+<svg id="chart" viewBox="0 0 820 190" role="img" aria-label="Combined population over time, both island conditions"></svg>
+<div class="scroll"><table><thead><tr><th id="census"></th><th>Residents</th><th>Inhabited islands</th><th>Hunger deaths</th><th>Deaths per 100 person-years</th></tr></thead><tbody id="results"></tbody></table></div>
+<small>Deaths are cumulative through the selected year. Rates use hours lived. Islands remain at zero after extinction.</small></section>
+<h2>Why did people starve next to food?</h2>
+<p>On island 4943, a camp spent 83 person-hours on daytime gathering in one day and brought home nothing. Hungry residents repeatedly stopped digging before the first full unit was ready. The original 200-year series above preserves this behaviour.</p>
+<section class="panel">
+<div class="between"><b>Follow-up · the same 12 seeds</b><label>Through year<select id="followYear"><option>5</option><option selected>10</option></select></label></div>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Residents</th><th>Hunger deaths</th><th>Per 100 person-years</th></tr></thead><tbody id="follow"></tbody></table></div>
+<p class="hint">B through Q use the larger island. S keeps Q’s food rules on the original island. H tests Q with the last portions going first to the hungriest residents. Transport moves stored food earlier. Finish digging lets a hungry worker complete a full unit. In Q, people can gather smaller portions every 15 minutes. A hungry worker can eat part of the tuber on site.</p>
+<div class="between"><label>Follow-up island<select id="followSeed"></select></label><a id="followLaunch" class="link">Try 15-minute harvests ↗</a></div>
+<small>Starts a fresh Q world at year zero. The world clock advances hourly.</small>
+</section>
+<section id="incidents">
+<h2>The week before a death</h2>
+<p>On island 13883, at least one resident aged 12 or over had game in sight at all seven noon checks before the first loss. They made two strikes. No meat came home. Step through the losses in camp ID 1 to see what happened as the number of adults fell and edible plants recovered.</p>
+<div class="panel">
+<div class="between">
+<label>Food rule<select id="rule"><option value="Q">Q · 15-minute harvests</option><option value="H">H · Feed the hungriest first</option></select></label>
+<label>Island and camp<select id="group"></select></label>
+</div>
+<div id="auditPlay"><button id="earlier" aria-label="Previous death">←</button><span id="position"></span><button id="later" aria-label="Next death">→</button></div>
+<div aria-live="polite">
+<b id="incident"></b>
+<p id="counts"></p>
+<dl class="week">
+<div><dt>Plants within 4 km</dt><dd id="wild"></dd><small id="seen"></small></div>
+<div><dt>Game within 4 km</dt><dd id="quarry"></dd><small id="sightings"></small></div>
+<div><dt>Food at the hearth</dt><dd id="supply"></dd><small id="dry"></small></div>
+</dl>
+<p id="labour"></p><p id="workforce"></p>
+<div class="scroll"><table><thead><tr><th>Previous week</th><th>Plants in</th><th>Meat in</th><th>Fish in</th><th>Eaten from stock</th><th>Energy spent</th></tr></thead><tbody id="ration"></tbody></table></div>
+</div>
+<small>Each card counts resources at the time of death. The 4 km walk starts at the hearth at each observation. The land in range can change when a camp moves. The seven noon checks use each worker’s location, so they can include food farther away. Weekly totals overlap between nearby events. The hunger label can include people who were ill or injured.</small>
+</div>
+</section>
+<h2>What changed?</h2>
+<p>B increases the projected land area and the cost of travel. It also protects dormant root patches in winter, encourages autumn storage and lets returning travellers report a food surplus. The separate five-year R trial changes the scale alone. The comparison files include all three conditions.</p>
+<p>On average, the founding camps can reach 180 km² within 4 km in A and 216 km² in B. Yet the same number of plant patches is spread over more land. At the start only 141 patches are within that walk in B, compared with 283 in A. The larger patches can renew more food later, and people can travel farther in an hour.</p>
+<p>The three mainland runs recorded 1,609 moves, including 478 direct returns. Five residents survived to year 200, all aged 15 or older. The maps use modern terrain and rivers. The climate and food calendar are shared modelling assumptions. People move inside the study boundaries. These routes are simulated, not archaeological reconstructions.</p>
+<nav><a href="README.md">Methods and findings</a><a href="annual.csv" download>Annual census</a><a href="paired.csv" download>Paired effects</a><a href="access.csv" download>Land area</a><a href="opening.csv" download>Initial plant stock</a><a href="routes.csv" download>Moves</a><a href="mobility.csv" download>Return trips</a><a href="seasonal.csv" download>Seasons</a><a href="losses.csv" download>Early hunger deaths</a><a href="field.csv" download>Food around the camp</a><a href="peers.csv" download>Others in the camp</a><a href="fasting.csv" download>Body reserve checks</a></nav>
+</main>
+<script src="series.js"></script>
+<script>
+const $=id=>document.getElementById(id),{runs,maps}=fieldStudy,year=$('year')
+const x=v=>281+v*2,z=v=>209+v*2,fmt=n=>Math.round(n).toLocaleString('en-US')
+const ink=['#102633','#62c7e9','#3a6154','#9cbe92']
+let run,land,bg,filtered,pos,full=false
+const counts=['A','B'].map(a=>runs.filter(r=>r.arm===a))
+const label=id=>land.sites[id]?.name||('Camp '+(id+1))
+const totals=(i,y)=>counts[i].reduce((s,r)=>{
+ const [n,,h,,,t]=r.stats[y]
+ return [s[0]+n,s[1]+Number(n>0),s[2]+h,s[3]+t]
+},[0,0,0,0])
+const last=counts[0][0].stats.length-1
+const maxPop=Math.max(900,...counts.flatMap((rows,i)=>Array.from({length:last+1},(_,t)=>totals(i,t)[0])))
+const X=t=>42+t*754/last,Y=n=>158-n*145/maxPop
+const series=counts.map((rows,i)=>'<polyline fill="none" stroke="'+['#ffca75','#93dabc'][i]+'" stroke-width="3" points="'+Array.from({length:last+1},(_,t)=>X(t)+','+Y(totals(i,t)[0])).join(' ')+'"/>').join('')
+function chooseArea(){
+ const previous=+$('place').value
+ const rr=runs.filter(r=>r.arm===$('arm').value)
+ $('place').replaceChildren(...rr.map(r=>new Option(r.arm==='C'?r.name:'Seed '+r.seed,r.seed)))
+ if(rr.some(r=>r.seed===previous))$('place').value=previous
+ loadRun()
+}
+function loadRun(){
+ run=runs.find(r=>r.arm===$('arm').value && r.seed===+$('place').value)
+ land=maps.find(m=>m.arm===run.arm && (m.arm!=='C'||m.seed===run.seed))
+ year.max=run.stats.length-1
+ $('launch').href='../../Genesis.html?launch=persistence&study=range&seed='+run.seed+'&arm='+run.arm
+ drawTerrain()
+ const ids=[...new Set(run.moves.map(m=>m[1]))].sort((a,b)=>a-b)
+ $('camp').replaceChildren(new Option('All camps',-1),...ids.map(id=>new Option(label(id),id)))
+ filter()
+}
+function drawTerrain(){
+ const radius=+$('radius').value
+ const canvas=document.createElement('canvas')
+ canvas.width=land.width;canvas.height=land.height
+ const c=canvas.getContext('2d')
+ let idx=0
+ for(let i=0;i<land.raster.length;i+=2){
+   const paint=land.raster[i]
+   c.fillStyle=ink[paint<3?paint:paint<=3+radius?3:2]
+   for(let j=0;j<land.raster[i+1];j++,idx++)c.fillRect(idx%land.width,Math.floor(idx/land.width),1,1)
+ }
+ bg='<image width="562" height="418" href="'+canvas.toDataURL()+'"/>'
+ const area=[land.short,land.middle,land.long][radius]
+ const stock=run.opening[radius]
+ $('land').textContent=fmt(area)+' of '+fmt(land.area)+' km² · '+(100*area/land.area).toFixed(1)+'%'
+ $('food').textContent='At founding · '+stock.patches+' plant patches · '+fmt(stock.kcal)+' kcal before harvest costs'
+}
+function filter(){
+ filtered=run.moves.filter(m=>+$('camp').value<0||m[1]===+$('camp').value)
+ selectYear()
+}
+function selectYear(){
+ full=false
+ pos=filtered.findIndex(m=>m[0]===+year.value)
+ draw()
+}
+function step(n){
+ if(n<0||n>=filtered.length)return
+ pos=n; year.value=filtered[n][0]; draw()
+}
+function draw(){
+ const y=+year.value,v=run.stats[y],m=filtered[pos]
+ $('yr').textContent='Year '+y+' / '+year.max
+ $('status').textContent=run.arm+' · '+run.name
+ ;['people','children','hunger','homes'].forEach((id,i)=>$(id).textContent=fmt(v[i]))
+ $('back').disabled=y===1;$('next').disabled=y===+year.max
+ const earlier=pos>=0?pos-1:filtered.findLastIndex(t=>t[0]<y)
+ const later=pos>=0?pos+1:filtered.findIndex(t=>t[0]>y)
+ $('prior').disabled=earlier<0;$('after').disabled=later<0||later>=filtered.length
+ $('prior').onclick=()=>step(earlier);$('after').onclick=()=>step(later)
+ $('all').textContent=full?'Show this year':'Show full trail'
+ $('which').textContent=m?'Move '+(pos+1)+' of '+filtered.length:filtered.length+' recorded moves'
+ const visible=full?filtered:filtered.filter(t=>t[0]===y)
+ const paths=visible.map(t=>'M'+x(t[2])+' '+z(t[3])+'L'+x(t[4])+' '+z(t[5])).join('')
+ let overlay='<path d="'+paths+'" stroke="#f8efda" stroke-width="2" opacity=".55" fill="none"/>'
+ for(const s of land.sites)overlay+='<circle cx="'+x(s.x)+'" cy="'+z(s.z)+'" r="5" stroke="#edf9f2" stroke-width="2" fill="#192a2e"><title>'+s.name+'</title></circle>'
+ if(m){
+   const [t,id,a,b,c,d,n,at,start,km,s]=m
+   const prev=run.moves.findLast(v=>v[1]===id&&v[7]<=start)
+   const backtrack=prev&&prev[4]===a&&prev[5]===b&&prev[2]===c&&prev[3]===d
+   const day=Math.ceil((at-8-(t-1)*8760)/24)
+   overlay+='<path stroke="#10252e" stroke-width="9" d="M'+x(a)+' '+z(b)+'L'+x(c)+' '+z(d)+'"/><path stroke="#ffca75" stroke-width="5" d="M'+x(a)+' '+z(b)+'L'+x(c)+' '+z(d)+'"/><circle cx="'+x(a)+'" cy="'+z(b)+'" r="5" stroke="#ffca75" stroke-width="3" fill="#12242b"/><circle cx="'+x(c)+'" cy="'+z(d)+'" r="8" fill="#ffca75" stroke="#13222b" stroke-width="2"/>'
+   $('detail').innerHTML='<b>'+label(id)+' · '+s+' · day '+day+(backtrack?' · Return trip':'')+'</b><p>'+n+(n===1?' person':' people')+' moved '+km.toFixed(1)+' km in '+(at-start)+' hours.</p><small>Grid distance estimate · hollow start → solid arrival</small>'
+ }else $('detail').textContent='No completed move for this selection in year '+y+'.'
+ $('map').innerHTML=bg+overlay+'<g stroke="white" fill="white"><path stroke-width="3" d="M20 394h'+(10/land.km)+'"/><text x="20" y="384" stroke="none" font-size="16">5 km</text></g>'
+ $('census').textContent='Year '+y
+ $('results').innerHTML=counts.map((r,i)=>{
+   const [people,alive,h,hours]=totals(i,y)
+   return '<tr><td>'+['A','B'][i]+'</td><td>'+fmt(people)+'</td><td>'+alive+'/12</td><td>'+fmt(h)+'</td><td>'+(876000*h/hours).toFixed(2)+'</td></tr>'
+ }).join('')
+ $('chart').innerHTML='<path d="M42 158H796M'+X(y)+' 10V158" stroke="#899e9c"/>'+series+
+   [0,Math.floor(last/2),last].map(t=>'<text text-anchor="middle" fill="#c6d6d3" x="'+X(t)+'" y="185" font-size="18">'+t+'</text>').join('')+
+   [0,864].map(n=>'<text fill="#c6d6d3" x="0" y="'+(Y(n)+5)+'" font-size="16">'+n+'</text>').join('')
+}
+$('radius').onchange=()=>{drawTerrain();draw()}
+$('arm').onchange=chooseArea;$('place').onchange=loadRun;$('camp').onchange=filter;year.oninput=selectYear
+$('back').onclick=()=>{year.stepDown();selectYear()};$('next').onclick=()=>{year.stepUp();selectYear()}
+$('all').onclick=()=>{full=!full;draw()}
+const arms={B:'B · Larger island + food rules',D:'D · Earlier transport',E:'E · Finish digging',F:'F · Both changes',Q:'Q · 15-minute harvests',S:'S · Same harvests, smaller island',H:'H · Feed the hungriest first'}
+function follow(){
+ const seed=$('followSeed').value
+ const launch=a=>'../../Genesis.html?launch=persistence&study=range&seed='+seed+'&arm='+a
+ $('followLaunch').href=launch('Q')
+ $('follow').innerHTML=followUps.filter(t=>t.year===+$('followYear').value).map(t=>
+   '<tr><td><a href="'+launch(t.arm)+'">'+arms[t.arm]+'</a></td><td>'+fmt(t.people)+'</td><td>'+fmt(t.hunger)+'</td><td>'+t.rate.toFixed(2)+'</td></tr>').join('')
+}
+$('followSeed').replaceChildren(...counts[0].map(t=>new Option('Seed '+t.seed,t.seed)))
+$('followSeed').value='4943'
+$('followSeed').onchange=$('followYear').onchange=follow
+follow()
+const cases=fieldStudy.incidents
+const groupKey=r=>r.seed+'-'+r.camp
+let historyRows=[],cursor=0
+function showCase(){
+ const r=historyRows[cursor]
+ $('position').textContent='Loss '+(cursor+1)+' of '+historyRows.length
+ $('earlier').disabled=cursor===0
+ $('later').disabled=cursor===historyRows.length-1
+ const t=r.elapsed+8
+ $('incident').textContent='Year '+(1+Math.floor(t/8760))+' · day '+(1+Math.floor(t/24)%365)+' · '+String(t%24).padStart(2,'0')+':00 · Person '+r.person+' · '+(r.age?'age '+r.age:'under 1')
+ const plural=(n,unit)=>n+' '+unit+(n===1?'':'s')
+ $('counts').textContent=r.others?'The group had '+plural(r.others,'other resident')+', including '+plural(r.adults,'adult')+'. Of those residents, '+r.hungry+' had a hunger score of 48 or more.':'This was the last person in the group.'
+ $('wild').textContent=fmt(r.plants)+' kcal'
+ $('seen').textContent='A week earlier, '+fmt(r.startPlants)+' kcal. Possible gathering trip at '+r.feasibleNoons+' of 7 noon checks.'
+ $('quarry').textContent=r.game+(r.game===1?' animal':' animals')
+ $('sightings').textContent='A week earlier, '+plural(r.startGame,'animal')+'. Game in sight at '+r.gameNoons+' of 7 noon checks.'
+ $('supply').textContent=fmt(r.localKcal)+' kcal'
+ $('dry').textContent='Empty at '+r.emptyHours+' of 168 hourly checks'
+ $('labour').textContent='Residents aged 12 and up spent '+r.gather+' person-hours gathering, '+r.hunt+' hunting and '+r.fish+' fishing. The camp recorded '+plural(r.attempts,'strike')+' and '+plural(r.kills,'kill')+'.'
+ $('workforce').textContent='Residents aged 12 and up fell from '+r.startWorkers+' to '+r.workersLeft+'.'
+ if(r.startWorkers<=r.workersLeft)$('workforce').textContent='Residents aged 12 and up numbered '+r.startWorkers+' a week ago and '+r.workersLeft+' after this loss.'
+ if(!r.workersLeft && r.others)$('workforce').textContent+=' Everyone left is too young to gather or hunt independently under these rules.'
+ if(r.movingHours)$('workforce').textContent+=' The camp was relocating during part of this week.'
+ $('ration').innerHTML='<tr><th>kcal</th>'+[r.plantsIn,r.meatIn,r.fishIn,r.eaten,r.expense].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>'
+}
+function selectGroup(){
+ historyRows=cases.filter(r=>r.arm===$('rule').value && groupKey(r)===$('group').value)
+ cursor=0
+ showCase()
+}
+function selectRule(){
+ const groups=new Map(cases.filter(r=>r.arm===$('rule').value).map(r=>[groupKey(r),r]))
+ const selected=$('group').value || '13883-1'
+ $('group').replaceChildren(...Array.from(groups,([key,r])=>new Option('Seed '+r.seed+' · camp ID '+r.camp,key)))
+ if(groups.has(selected))$('group').value=selected
+ selectGroup()
+}
+$('group').onchange=selectGroup
+$('rule').onchange=selectRule
+$('earlier').onclick=()=>{cursor--;showCase()}
+$('later').onclick=()=>{cursor++;showCase()}
+if(cases.length)selectRule()
+else $('incidents').hidden=true
+chooseArea()
+</script></body></html>

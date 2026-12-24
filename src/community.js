@@ -40,10 +40,14 @@ export function breakCredit(w,a,b){
     if(row)delete row.help
   }
 }
+export function donorReserve(w,c){
+  return Math.ceil(c.size*1.5*(w.range?.adaptive ? c.outlook?.perPerson??dayFood : dayFood))
+}
 export function localSurplus(w,c){
   const cache=(w.region??w.provisioning)?.caches?.find(s=>s.owner===c.id && s.x===c.x && s.z===c.z)
   const stock=cache?totalKcal(cache.stock):0
-  return stock + (c.diet?totalKcal(c.diet.stock):c.food*dayFood) >= (1.5*c.size+.5)*dayFood
+  const threshold=w.range?.adaptive ? donorReserve(w,c)+dayFood/2 : (1.5*c.size+.5)*dayFood
+  return stock + (c.diet?totalKcal(c.diet.stock):c.food*dayFood) >= threshold
 }
 
 // A traveller can describe only a place they have actually returned to.
@@ -58,6 +62,7 @@ export function routeExchange(w,p,q){
 // carry their own food, so only check that residents have a day's supply.
 export function hearthReport(w,c){
   const report={id:c.id,x:c.x,z:c.z,at:w.time}
+  if(w.range?.adaptive)report.surplus=localSurplus(w,c)
   if(w.bands?.reports)report.space=c.food<c.size ? 0 :
     Math.max(0,Math.floor(Math.min(18,c.water)-c.size))
   return report
@@ -70,6 +75,13 @@ export function returnStory(w,p,c){
   if(!r)return
   delete p.heardRoute
   if(c.id===r.id || w.time-r.at>14*DAY)return
+  if(w.range?.adaptive && typeof r.surplus==='boolean' && w.time-r.at<=7*DAY){
+    const news=c.provisionNews??={}
+    if(!news[r.id] || r.at>news[r.id].at){
+      news[r.id]={at:r.at,donor:r.id,surplus:r.surplus}
+      w.range.stats.foodReports++
+    }
+  }
   const sites=c.contacts??={}
   const old=sites[r.id]
   if(!old || r.at>old.at){

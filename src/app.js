@@ -45,7 +45,7 @@ import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
-import { annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
+import { rangeTrial, mainlandRegions, annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -147,6 +147,8 @@ const studySeed = Number(studyParams.get('seed'))
 const fieldReplay = launch==='scout' && (localGame || location.pathname==='/view/demo') &&
   [3701,5869].includes(studySeed)
 const studyArm = studyParams.get('arm')
+const rangeStudy = studyParams.get('study')==='range' && studySeeds.includes(studySeed) &&
+  (['A','B','R','D','E','F','Q','S','H'].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
 const seasonalCopy = studySeeds.includes(studySeed) && (
@@ -155,7 +157,7 @@ const seasonalCopy = studySeeds.includes(studySeed) && (
     : studyParams.get('study')==='seasonal' && !resilienceVariants.includes(studyArm) &&
       (studyArm==='closed' || seasonalVariants.includes(studyArm)))
 const studyLaunch = launch === 'persistence' && (localGame || location.pathname === '/view/demo') &&
-  (legacyStudy || islandStudy || seasonalCopy)
+  (legacyStudy || islandStudy || seasonalCopy || rangeStudy)
 // The same joint rules were D in the two-island comparison and A in the new one.
 // The study marker changes the label only. Both references share their saved slots.
 const referenceCopy = studyLaunch && studyArm === 'combined' &&
@@ -3682,7 +3684,7 @@ if ((wildlifeLaunch || calorieLaunch || annualLaunch || fieldLaunch) && !previou
 if (studyLaunch) {
   const riverCare=Object.hasOwn(riverVariants,studyArm)
   const arm=riverCare?riverVariants[studyArm]:Object.hasOwn(hourlyVariants,studyArm)?hourlyVariants[studyArm]:studyArm
-  timeline=Timeline.fresh(annualIsland(studySeed,arm,{riverCare,deepRest:riverCare||resilienceVariants.includes(studyArm)}))
+  timeline=Timeline.fresh(rangeStudy ? rangeTrial(studySeed,studyArm) : annualIsland(studySeed,arm,{riverCare,deepRest:riverCare||resilienceVariants.includes(studyArm)}))
   w=timeline.current
   syncScene()
   v.before(w)
@@ -3745,7 +3747,8 @@ else if (guide === 'chase') {
     guideHunt = { wolf, prey: chased(w, wolf), pack: huntingKey(wolf), until: w.time + 12 }
   }
 } else if(studyLaunch){
-  watchWild('wolf')
+  if(rangeStudy)watchPerson()
+  else watchWild('wolf')
   note(tr('Annual study')+' · '+studySeed+' · '+(studyArm==='control'?tr('A · Control'):experiment(w)))
 } else if(seasonLaunch){
   if(!previous){watchPerson();changeSpeed(.5)}

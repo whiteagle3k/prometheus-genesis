@@ -175,12 +175,23 @@ export class Grove extends LivingResource {
   constructor(w, pos, kind, amount, parents = []) {
     super(w, 'grove', pos, 9*(w.region?.strip??1), amount, parents, ['growth', 'hardiness'])
     this.kind = kind
+    if(w.range?.portions && [3,10,12].includes(kind))this.pieces=20
     if (w.field) {
       this.soil = pos.soil ?? soilCapacity
       if (!parents.length) w.field.initialSoil += this.soil
     }
     this.mature = parents.length ? w.time + yearHours(w) / 2 : 0
     this.rest = 0
+  }
+  get available(){
+    return this.pieces ? Math.floor(this.amount*this.pieces+1e-8)/this.pieces : super.available
+  }
+  take(n){
+    if(!this.pieces)return super.take(n)
+    if(!(n>0 && Number.isFinite(n)))return 0
+    const units=Math.min(this.available,Math.floor(n*this.pieces+1e-8)/this.pieces)
+    this.amount=Math.max(0,this.amount-units)
+    return units
   }
   harvest(w, n) {
     const units = this.take(n)
@@ -486,6 +497,12 @@ export function grow(w) {
     const index = Math.floor(rand(w) * w.groves.length),
       old = w.groves[index]
     if (!old || old.available || w.time < old.mature) continue
+    // An exhausted perennial patch can be dormant. Allow competitive
+    // replacement again in the growing season. No winter production.
+    if(w.range?.adaptive && season(w)===3 && [3,10,12].includes(old.kind)){
+      w.range.stats.rootDeferrals++
+      continue
+    }
     if (w.frontier?.diet && dormantCrop(w,old.kind)) continue
     if (w.calibration?.forest && (old.kind === 8 || old.kind === 11)) continue
     const donor = w.groves.find((g) => g.available >= 6 && dist(g, old) < 9)

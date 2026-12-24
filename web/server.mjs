@@ -65,6 +65,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    range: ['annual','paired','routes','access','seasonal','losses','mobility','opening','fasting','peers','field'],
     community: ['census', 'islands', 'comparisons', 'requests', 'encounters', 'branches', 'periods'],
     generations: ['census', 'islands', 'comparisons', 'training', 'requests', 'checkpoints', 'island-9437', 'choices', 'designs'],
     dynasties: ['census', 'lines', 'people', 'timeline'],
@@ -162,7 +163,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
@@ -281,7 +282,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

@@ -36,17 +36,20 @@ export function estimateCache(w,c,site) {
   return Math.floor(report.kcal * 2**(-(w.time-report.at)/(60*DAY)))
 }
 
-const capacity=p=>Math.floor(Math.min(12,(p.body?.mass??60)*0.16)*1400)
+export const cacheCapacity=p=>Math.floor(Math.min(12,(p.body?.mass??60)*0.16)*1400)
 function route(w,c,p) {
   let best, highest=0
   for (const r of c.cacheReports) {
     if (same(r,c)) continue
-    const expected=Math.min(estimateCache(w,c,r),capacity(p))
+    const expected=Math.min(estimateCache(w,c,r),cacheCapacity(p))
     if (expected<dayFood) continue
     const steps=returnSteps(r,c)
     const km=steps*w.region.km
-    if (km>8 || steps>48) continue
+    if (km>(w.range?.logistics?14:8) || steps>(w.range?.logistics?56:48)) continue
     const hours=Math.ceil(steps/(p.body?.pace??2.6)*(1+1/(p.body?.loaded??0.86)))+2
+    // A longer round trip is only planned before the household runs out.
+    if(w.range?.logistics && (km>8 || steps>48) &&
+       (hours>60 || totalKcal(c.diet.stock)<Math.max(dayFood,c.size*dayFood/2)))continue
     const net=expected-30*km*2.32-hours*dayFood/DAY
     const value=net/hours
     if (value>highest) {
@@ -58,12 +61,13 @@ function route(w,c,p) {
 }
 
 export function planCacheTrips(w,alive,log) {
-  if (!w.resilience?.retrieval || w.time%DAY!==6) return
+  const early=w.range?.logistics
+  if (!w.resilience?.retrieval || (w.time%DAY!==6 && !(early && w.time%DAY===9))) return
   const year=yearHours(w)
   for(const c of w.tribes) {
     if (!c.size || c.closed!=null || c.relocation || !c.cacheReports?.length ||
         c.water<3 || c.lastCacheTrip>w.time-DAY) continue
-    if (riskDays(w,c)>=2) continue
+    if (riskDays(w,c)>=(early?5:2) || (early && c.assembly)) continue
     const members=alive.filter(p=>!p.died && p.tribe===c.id)
     if (members.some(p=>p.errand)) continue
     const children=members.filter(p=>w.time-p.born<12*year)
@@ -85,7 +89,11 @@ export function planCacheTrips(w,alive,log) {
     p.rations=totalKcal(p.provisions)/dayFood
     c.water-=flask
     p.flask=flask
-    p.errand={...trip,host:c.id,cache:true,until:w.time+DAY,kcal:0}
+    p.errand={...trip,host:c.id,cache:true,until:w.time+(early?Math.max(DAY,trip.hours):DAY),kcal:0}
+    if(early){
+      w.range.stats.cacheDepartures++
+      if(returnSteps(trip,c)*w.region.km>8)w.range.stats.cacheLong++
+    }
     p.path=null
     p.trek={x:trip.x,z:trip.z}
     p.untilTrek=p.errand.until
@@ -108,6 +116,7 @@ function arrive(w,p,c,log) {
   if (m.kcal) {
     const accepted=totalKcal(deposit(c,p.loot))
     count(w,'cacheDeliveredKcal',accepted)
+    if(w.range?.logistics)w.range.stats.cacheDelivered+=accepted
     count(w,'cacheLostKcal',m.kcal-accepted)
     if (accepted) {
       count(w,'cacheDeliveries')
@@ -170,7 +179,7 @@ export function cacheStep(w,p,c,log) {
   if (m.back || !atSite) return
   const a=localCache(w,c,m)
   if (a) {
-    p.loot=draw(a.stock,capacity(p))
+    p.loot=draw(a.stock,cacheCapacity(p))
     m.kcal=totalKcal(p.loot)
     w.region.retrieved+=m.kcal
     count(w,'cachePickedKcal',m.kcal)

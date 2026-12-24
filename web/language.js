@@ -47,6 +47,10 @@ Compare 200 years on 12 islands in two climates. Can stored food and help from n
 Sleep and recovery|Сон и восстановление|睡眠与恢复|수면과 회복
 Who keeps a camp together?|Кто удерживает стоянку от распада?|谁让营地保持团结？|누가 야영지를 하나로 모을까요?
 Compare 50 years of visits, camp mergers and leadership under three sets of rules on the same twelve islands.|Сравните, как за 50 лет на одних и тех же 12 островах при трёх наборах правил люди ходили в гости, объединяли стоянки и выбирали лидеров.|比较相同的十二座岛屿在三套规则下五十年间的互访、营地合并与领袖更替。|같은 열두 섬에서 세 가지 규칙에 따라 50년간 이어진 방문, 야영지 합류, 지도자 교체를 비교해 보세요.
+How far can a camp reach?|Как далеко можно уйти от стоянки?|营地的活动范围有多大？|야영지에서 얼마나 멀리 갈 수 있을까요?
+Track seasonal moves along three rivers and compare hunger on twelve islands at two scales over 200 years.|Проследите сезонные переселения у трёх рек и сравните голод на двенадцати островах разного масштаба за 200 лет.|追踪三条河流沿岸的季节性迁移，比较十二座岛屿在两种面积下两百年间的饥荒情况。|세 강을 따라 계절별 이동을 살펴보고 열두 섬의 면적을 달리해 200년 동안의 기아를 비교하세요.
+Migration map|Карта переселений|迁移地图|이동 지도
+Methods and findings|Методика и результаты|方法与结果|연구 방법 및 결과
 Camp study|Исследование стоянок|营地研究|야영지 연구
 Would you risk the hunt?|Вы бы рискнули пойти на охоту?|你会冒险狩猎吗？|위험을 무릅쓰고 사냥하시겠어요?
 Watch two encounters with wild boar. Compare each decision with and without advice, then follow twelve islands for 200 years.|Две встречи с кабаном. Сравните решения с подсказкой и без неё, а затем проследите за жизнью 12 островов на протяжении 200 лет.|观察两次与野猪的遭遇。比较有无建议时的决定，再看看十二座岛屿在两百年间的变化。|멧돼지와 마주친 두 사람을 지켜보세요. 조언이 있을 때와 없을 때의 선택을 비교하고 열두 섬의 200년을 살펴보세요.

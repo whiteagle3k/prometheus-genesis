@@ -173,7 +173,86 @@ function serve(w, c, p, alive) {
   w.provisioning.recipients++
 }
 
+// Equalise unmet need from the highest hunger score down. Partial
+// portions are integer kcal, with vulnerability breaking the last ties.
+function byNeed(w,c,queue,keeper){
+  let required=0
+  for(const entry of queue){
+    entry.debt=Math.floor(entry.p.hunger*hungerKcal)
+    entry.limit=Math.min(dayFood,entry.debt)
+    required+=entry.limit
+  }
+  let stock=totalKcal(c.diet.stock)
+  if(stock<required && !c.relocation){
+    const a=w.region.caches.find(s=>s.owner===c.id && s.x===c.x && s.z===c.z && totalKcal(s.stock))
+    if(a && keeper){
+      const ration=draw(a.stock,Math.min(required,180*dayFood)-stock)
+      w.region.retrieved+=totalKcal(ration)
+      deposit(c,ration)
+      keeper.energy--
+      stock=totalKcal(c.diet.stock)
+    }
+  }
+  if(!stock)return
+  let cutoff=0
+  if(stock<required){
+    w.range.stats.shortMeals++
+    let high=Math.max(...queue.map(r=>r.debt))
+    while(cutoff<high){
+      const mid=Math.floor((cutoff+high)/2)
+      const need=queue.reduce((n,r)=>n+Math.min(r.limit,Math.max(0,r.debt-mid)),0)
+      if(need>stock)cutoff=mid+1
+      else high=mid
+    }
+  }
+  for(const r of queue){
+    r.kcal=Math.min(r.limit,Math.max(0,r.debt-cutoff))
+    stock-=r.kcal
+  }
+  if(cutoff && stock){
+    const ties=queue.filter(r=>r.debt-r.kcal===cutoff && r.kcal<r.limit)
+    ties.sort((a,b)=>b.priority-a.priority || (a.p.reserve??0)-(b.p.reserve??0) || a.p.id-b.p.id)
+    for(const entry of ties){
+      if(!stock)break
+      entry.kcal++
+      stock--
+    }
+  }
+  for(const {p,kcal,child} of queue){
+    if(!kcal)continue
+    const before=p.hunger
+    eat(c,p,false,kcal)
+    w.provisioning.shared+=kcal
+    w.provisioning.recipients++
+    if(before>82)w.range.stats.urgentKcal+=kcal
+    if(child){
+      w.provisioning.children++
+      w.households.stats.childMeals+=kcal
+      if(before>95 && p.hunger<=95)w.households.stats.rescued++
+    }
+  }
+}
+
+function communalMeal(w,alive,only){
+  const year=yearHours(w),groups=new Map()
+  for(const p of alive){
+    if(p.died || p.hp<=0)continue
+    const c=w.tribes[p.tribe]
+    if((only && only!==c) || dist(p,c)>6)continue
+    const age=(w.time-p.born)/year
+    if(age<.5)continue // Milk uses the caregiver's real energy.
+    let group=groups.get(c)
+    if(!group)groups.set(c,group={queue:[]})
+    if(age>=14 && p.energy>=1 && !group.keeper)group.keeper=p
+    const child=age<18
+    if(p.hunger>=(child?12:48))
+      group.queue.push({p,child,priority:Number(child || p.lactatingUntil>w.time)})
+  }
+  for(const [c,{queue,keeper}] of groups)if(queue.length)byNeed(w,c,queue,keeper)
+}
+
 export function childrenFirst(w, alive, only) {
+  if(w.range?.needFirst)return communalMeal(w,alive,only)
   const year = yearHours(w)
   const queue = []
   for (const p of alive) {

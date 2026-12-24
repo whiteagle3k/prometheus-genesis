@@ -13,7 +13,7 @@ export function foodSecurity(w, c) {
 // the hearth. The infant's debt is already charged to its caregiver.
 export function shareMeal(w, c, alive) {
   if (w.households) childrenFirst(w,alive,c)
-  if (!c.food) return
+  if (w.range?.needFirst || !c.food) return
   const diners = alive.filter(p => p.tribe === c.id && !p.died && p.hp > 0 &&
     w.time - p.born >= 3 * yearHours(w) && p.hunger >= 48 && dist(p, c) <= 6)
   if (!diners.length) return

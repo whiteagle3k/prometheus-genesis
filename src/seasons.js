@@ -7,19 +7,25 @@ import { decayStorage, packStorage } from './seasonalStorage.js'
 import { dailyDemand, riskDays } from './foodOutlook.js'
 import { estimateCache } from './cacheTrips.js'
 
-export function regionalRules(mode, layout, seed) {
+export function regionalRules(mode, layout, seed, range=false) {
   if (!['regional', 'compact', 'settled', 'fresh', 'hostile'].includes(mode))
     throw Error('Unknown regional model')
   const cells = gridFor(layout).cells.length
-  const area = mode === 'compact' ? catchment : 72 / 0.11
+  // Scale dry cells, not the rectangular bounding box. Keep the existing
+  // strip model for river length, vegetation and fish habitat.
+  const area = range==='C' ? cells * (70/280)**2 :
+    range && range!=='S' ? 72 / .0444 : mode === 'compact' ? catchment : 72 / 0.11
   // The grid is a projection. Valley strips grow with length, not total area.
   const strip = Math.sqrt(area / catchment)
+  // Hold starting deer and boar counts fixed across paired runs.
+  // Breeding capacity still depends on the new area and actual browse.
+  const founders = range ? Math.sqrt(72 / .11 / catchment) : strip
   return {
     mode,
     area,
     km: Math.sqrt(area / Math.max(1, cells)),
     strip,
-    herds: winterStock.map((n) => Math.round(n * Math.max(1, 0.1 * strip * strip))),
+    herds: winterStock.map((n) => Math.round(n * Math.max(1, 0.1 * founders * founders))),
     mobile: mode !== 'settled',
     storage: mode !== 'fresh',
     restraint: mode !== 'hostile',
@@ -110,6 +116,15 @@ export function preserve(w, c, alive) {
   keeper.energy -= 5
 }
 export function gatherNeed(w, c, need) {
+  // Build reserves while durable crops are available. No change to
+  // harvest rates, capacity, fuel cost, processing losses or spoilage.
+  if(w.range?.adaptive && season(w)===2 && c.size && c.food<3.5*c.size){
+    const stock=local(w,c)
+    if((!stock || totalKcal(stock.stock)<14*dailyDemand(c)) && need<1.12){
+      need=1.12
+      w.range.stats.autumnEffort++
+    }
+  }
   if (w.resilience?.planning && c.outlook?.warning) need=Math.max(need,1.08)
   if (!(w.region ?? w.provisioning)?.storage || season(w) === 3 || !c.size) return need
   const a = local(w, c)

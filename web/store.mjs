@@ -72,6 +72,7 @@ function upgradeCompatibleWorlds(db) {
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census, food web and resilience trials require opt-in rules.
   const compatible = [
+    '1bace04f53e166f2', // Research-only geography and sharing rules
     '624601d9cb68c63b', // New social rules are opt-in per world
     'dc7322df4d743509', // Community rules apply only to new worlds
     '55651eb2e137dc85', // Older worlds keep open culture without adaptation

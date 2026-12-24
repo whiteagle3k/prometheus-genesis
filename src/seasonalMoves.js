@@ -1,7 +1,7 @@
 // Residential mobility. Timing, range, carrying limits and
 // choice weights are scenario assumptions, separate from the regional model.
 import { dist, move, returnSteps } from './island.js'
-import { dayFood, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
+import { dayFood, draw, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
 import { regionalDestination, scout } from './seasons.js'
 import { riskDays } from './foodOutlook.js'
 import { DAY, season, YEAR, yearHours } from './species.js'
@@ -70,6 +70,24 @@ function selectSite(w,c,urgent) {
   return best
 }
 
+// Departing carriers can use spare carrying capacity for their own stored
+// food. Retain the same four-ration cap used to admit a move. A cancelled
+// move returns what's left, via the usual provisions ledger.
+export function packForMove(w,c,carriers){
+  const cache=w.region.caches.find(s=>s.owner===c.id && s.x===c.x && s.z===c.z)
+  if(!cache)return
+  for(const p of carriers){
+    const food=draw(cache.stock,4*dayFood-totalKcal(p.provisions))
+    for(let i=0;i<food.length;i++)p.provisions[i]=(p.provisions[i]??0)+food[i]
+    p.rations=totalKcal(p.provisions)/dayFood
+    w.region.retrieved+=totalKcal(food)
+    w.range.stats.packedKcal+=totalKcal(food)
+  }
+  // Update the departing camp's memory to avoid chasing its own cargo.
+  const report=c.cacheReports?.find(s=>s.x===c.x && s.z===c.z)
+  if(report)Object.assign(report,{at:w.time,kcal:totalKcal(cache.stock)})
+}
+
 function depart(w,c,members) {
   const urgent = c.ledger.leanStreak >= 2 || (w.resilience?.migration && riskDays(w,c)<1)
   if (!urgent && members.some(p=>p.restUntil>w.time)) return
@@ -112,6 +130,7 @@ function depart(w,c,members) {
     p.bundleWood = Math.min(1,c.wood)
     c.wood -= p.bundleWood
   }
+  if(w.range?.logistics)packForMove(w,c,carriers)
   // Excess water and wood stay at the old location until the move succeeds.
   c.fire = 0
   for (const p of members) {

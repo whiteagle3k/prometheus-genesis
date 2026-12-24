@@ -1,9 +1,10 @@
-import { obligation, deliveredGift, breakCredit, localSurplus } from './community.js'
+import { obligation, deliveredGift, breakCredit, localSurplus, donorReserve } from './community.js'
 import { breach } from './alliances.js'
 import { clamp, dist, move, rand, returnSteps } from './island.js'
 import { DAY, yearHours } from './species.js'
 import { dayFood, deposit, draw, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
 import { foodSecurity, shareMeal } from './provisioning.js'
+import { cacheCapacity } from './cacheTrips.js'
 import { remember } from './mind.js'
 
 export const exchangeSalt = 0x52413e
@@ -96,25 +97,32 @@ export function seekHelp(w, c, members, log, outlook) {
       q.parents[0] === p.id && w.time - q.born < 3 * yearHours(w)))
   if (!ready.length) return
   const p = ready.sort((a,b) => b.energy - a.energy)[0]
+  const logistics=w.range?.logistics
   const memory = (w.region?.mobile ? 1 : 5) * yearHours(w)
   let best, cost = Infinity
   for (const [id, site] of Object.entries(c.contacts)) {
     if (+id === c.id || w.time - site.at > memory || w.time - site.asked < 5 * DAY) continue
     const report = c.provisionNews?.[id]
-    const known = report && w.time - report.at <= 7 * DAY
+    const known = report && w.time - report.at <= 7 * DAY && (!w.range?.adaptive || site.at-report.at<=DAY)
     if (w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
     const steps = returnSteps(site, c)
     if (steps > 52 || (w.community && c.food<=0 && steps>24)) continue
+    // Do not wait for an empty pantry if a recent report makes a longer
+    // journey worth trying. The traveller still has to find a willing host.
+    const lead=logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
     // Budget one round trip, rest and a half-day margin. A known location
     // may now be empty. A hostile encounter suppresses anticipatory trips.
-    if (early && (outlook > (w.community ? 1.5 : 0.5) + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
+    if (early && (outlook > lead + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
     const score = steps - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
     if (score < cost) {
       cost = score
       best = { host: +id, x: site.x, z: site.z }
+      if(w.range?.adaptive && known && report.surplus)best.informed=true
     }
   }
   if (!best) return
+  if(w.range?.adaptive && best.informed)
+    w.range.stats.informedTrips++
   if(w.community && c.food<=0)w.community.stats.emergencyTrips++
   const wood = c.wood >= 4 ? 1 : 0
   c.wood -= wood
@@ -159,8 +167,11 @@ function ask(w, p, host, q, log) {
   const stores = w.region ?? w.provisioning
   const cache = (w.community || w.exchange.openCache || m.early) && stores?.caches?.find(a =>
     a.owner === host.id && a.x === host.x && a.z === host.z)
+  // Protect 1.5 days at the host's recently observed burn rate. Never
+  // pledge a remote cache. The donor still decides whether to give.
+  const reserve=donorReserve(w,host)
   const spare = totalKcal(host.diet.stock) + (cache ? totalKcal(cache.stock) : 0) -
-    Math.ceil(host.size * 1.5 * dayFood)
+    reserve
   if (spare < dayFood / 2) {
     s.unavailable++
     note(w, p, 'shortage', 'Neighbors had no surplus', log)
@@ -189,8 +200,8 @@ function ask(w, p, host, q, log) {
     if (w.community) m.gift=true
     else recipient.help = w.time
   }
-  const amount = Math.min(spare, 4 * dayFood)
-  const freshSurplus = Math.max(0, totalKcal(host.diet.stock) - Math.ceil(host.size * 1.5 * dayFood))
+  const amount = Math.min(spare, w.range?.logistics ? cacheCapacity(p) : 4 * dayFood)
+  const freshSurplus = Math.max(0, totalKcal(host.diet.stock) - reserve)
   p.loot = withdraw(host, Math.min(amount, freshSurplus))
   if (cache && totalKcal(p.loot) < amount) {
     const extra = draw(cache.stock, amount - totalKcal(p.loot))

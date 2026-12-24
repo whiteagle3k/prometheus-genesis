@@ -154,6 +154,8 @@ export function deliver(c, p) {
     const food = empty()
     food[i] =
       p.load * (i === 0 ? plantKcal(p.plant, d) : i === 1 ? (d.kg ? fieldMeatKcal : meatKcal) : 1550)
+    // A partial basket represents integral kcal. Remove division roundoff.
+    if (i === 0 && !Number.isInteger(p.load)) food[i]=Math.round(food[i])
     if (i === 0 && d.plantYield != null) food[i] = Math.round(food[i] * d.plantYield)
     if (d.stock.length > 3) classify(food, p.plant)
     const kept = deposit(c, food, true)

@@ -260,6 +260,7 @@ export function create(
     adaptiveCulture = false,
     community = false,
     socialBands = false,
+    range = false,
     packs = false,
     cycle = false,
     adaptation = false,
@@ -324,6 +325,9 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
+  if(range && (!['B','R','C','D','E','F','Q','S','H'].includes(range) || foraging!=='resilient' ||
+    (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
+    throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
   activate(layout)
   const sites = setup?.sites
@@ -353,7 +357,7 @@ export function create(
     ...([...herdModes,...dynamicModes].includes(connections) ? {herds:herdStudy(seed)} : {}),
     ...(['range','paths','spatial','woodland','basin','winterPaths',...herdModes,...dynamicModes].includes(connections) ? {access:accessStudy(connections)} : {}),
     ...(connections ? {links:{mode:connections,visits:connections!=='packs',wolves:connections==='visits'?null:budget(),trips:0,settled:0,crossBirths:0}} : {}),
-    ...(adaptation ? {region:regionalRules(adaptation,layout,seed)} : {}),
+    ...(adaptation ? {region:regionalRules(adaptation,layout,seed,range)} : {}),
     ...(yearDays===365 ? {yearDays} : {}),
     ...(cycle ? {cycle, fieldwork:annualStudy(cycle)} : {}),
     seed,
@@ -419,6 +423,23 @@ export function create(
     w.region.woodland = km2 / (0.1 * w.region.area)
     w.region.herds = [4.5, (4.5 * 37.8) / 35.4].map(n=>Math.round(km2*n))
     w.region.browseTrips = 0
+  }
+  if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
+  if(range==='D' || range==='F'){
+    w.range.logistics=true
+    Object.assign(w.range.stats,{packedKcal:0,cacheDepartures:0,cacheDelivered:0,cacheLong:0})
+  }
+  if(range==='E' || range==='F'){
+    w.range.finishUnit=true
+    w.range.stats.hungryUnits=0
+  }
+  if(range==='H'){
+    w.range.needFirst=true
+    Object.assign(w.range.stats,{shortMeals:0,urgentKcal:0})
+  }
+  if(range==='Q' || range==='S' || range==='H'){
+    w.range.portions=true
+    Object.assign(w.range.stats,{digQuarters:0,dugKcal:0,fieldKcal:0})
   }
   const founderSkills = { seed: seed ^ 0x632db0 }
   // Match age-draw counts and the island across founder comparisons.
@@ -1278,7 +1299,8 @@ export function tick(w) {
     if(w.resilience.planning) updateOutlook(w)
   }
   if (w.seasonalMoves) seasonalMoves(w,alive,log)
-  if (w.resilience?.retrieval && w.time%DAY===6) planCacheTrips(w,alive,log)
+  if (w.resilience?.retrieval && (w.time%DAY===6 || (w.range?.logistics && w.time%DAY===9)))
+    planCacheTrips(w,alive,log)
   if(w.bands && w.time%DAY===6)for(const c of w.tribes)if(c.size && !c.relocation)
     selectGuide(w,c,alive.filter(p=>p.tribe===c.id),log)
   if (w.resilience?.support || w.bands) campSupport(w,alive,log)

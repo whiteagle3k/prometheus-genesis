@@ -1,5 +1,7 @@
 // The command-line experiment and the live 3D copy share the same starting rules.
+import { livingState } from './living.js'
 import { create } from './world.js'
+import { suggest } from './placement.js'
 import { defaultSetup } from './scenarios.js'
 import { seasonalVariants } from './gathering.js'
 export { seasonalVariants }
@@ -12,13 +14,36 @@ export const annualSeeds = [6648,731]
 export const studyVariants = ['closed','open','noMice']
 export const studySeeds = [6648,731,2089,3701,4943,5869,7949,8563,9437,10949,12011,13883]
 
-export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false}={}) {
+// Modern land and river masks only. These are bounded mainland windows.
+export const mainlandRegions={
+  6648:{lat:48.15,lon:16.3,km:70},
+  731:{lat:48.89,lon:2.4,km:70},
+  2089:{lat:49.9,lon:8.35,km:70},
+}
+
+export function rangeTrial(seed,arm) {
+  if(!studySeeds.includes(seed) || !['A','B','R','C','D','E','F','Q','S','H'].includes(arm))
+    throw Error('Invalid food access study')
+  const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,
+    openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',range:arm==='A'?false:arm})
+  w.living=livingState(seed)
+  return w
+}
+
+export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false}={}) {
   const seasonal = seasonalVariants.includes(variant)
   const study = seasonal || studyVariants.includes(variant)
   if ((!study && !annualVariants.includes(variant)) || !Number.isInteger(seed))
     throw Error('Invalid annual island')
+  const setup=defaultSetup()
+  if(range==='C'){
+    const region=mainlandRegions[seed]
+    if(!region)throw Error('Missing mainland window')
+    Object.assign(setup,{geo:'earth',region})
+    setup.sites=suggest(setup)
+  }
   return create(seed,12,{
-    openCulture, adaptiveCulture, community, socialBands, setup:defaultSetup(), avoidCamps:true, magic:false, cooperation:true, exchange:true,
+    openCulture, adaptiveCulture, community, socialBands, setup, range, avoidCamps:true, magic:false, cooperation:true, exchange:true,
     alliances:true, climate:true, demography:true, nutrition:true, specialize:true,
     households:'generations', innovation:true, trace:true, audit:true,
     yearDays:365,cycle:'full',connections:'wildlands',adaptation:'regional',

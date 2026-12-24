@@ -256,7 +256,8 @@
     "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0040503",
     "usedIn": [
       "docs/calories/README.md",
-      "docs/households/README.md"
+      "docs/households/README.md",
+      "docs/range/README.md"
     ],
     "year": 2012
   },
@@ -286,6 +287,7 @@
       "docs/cache-trips.md",
       "docs/food-outlook.md",
       "docs/households/README.md",
+      "docs/range/README.md",
       "docs/seasonal-trials/README.md"
     ],
     "year": "2012"
@@ -473,6 +475,16 @@
     "year": "2020"
   },
   {
+    "title": "Agta resource-transfer experiment",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10057092/1/Mace_FriendInNeed_AcceptedManuscript.pdf#page=3",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
+  },
+  {
     "title": "Apicella, 2014",
     "topics": [
       "Food and energy"
@@ -527,6 +539,22 @@
     "usedIn": [
       "docs/work.md"
     ]
+  },
+  {
+    "author": "Smith D",
+    "doi": "10.1098/rsos.160131",
+    "title": "Camp stability predicts patterns of hunter-gatherer cooperation.",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27493770/",
+    "usedIn": [
+      "docs/camp-support.md",
+      "docs/exchange/README.md",
+      "docs/range/README.md"
+    ],
+    "year": "2016"
   },
   {
     "author": "Hanley ME",
@@ -821,6 +849,16 @@
     "year": "2020"
   },
   {
+    "title": "Food storage, mobility, and the density-dependence of hunter-gatherer movement ecology",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S2352409X24000695",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
+  },
+  {
     "author": "Wood",
     "doi": "10.1038/s41562-020-01002-7",
     "title": "Gendered movement ecology and landscape use in Hadza hunter-gatherers",
@@ -831,7 +869,8 @@
     "url": "https://www.nature.com/articles/s41562-020-01002-7",
     "usedIn": [
       "docs/access/README.md",
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/range/README.md"
     ],
     "year": "2021"
   },
@@ -844,7 +883,8 @@
     ],
     "url": "https://link.springer.com/article/10.1007/s00334-022-00882-1",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/range/README.md"
     ],
     "year": 2023
   },
@@ -857,7 +897,8 @@
     ],
     "url": "https://www.nature.com/articles/s41559-021-01548-3",
     "usedIn": [
-      "docs/field-data/README.md"
+      "docs/field-data/README.md",
+      "docs/range/README.md"
     ],
     "year": 2021
   },
@@ -907,7 +948,8 @@
     ],
     "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al89hardworkingHadzaGrams.pdf#page=5",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/range/README.md"
     ],
     "year": 1989
   },
@@ -936,6 +978,16 @@
       "docs/survival/README.md"
     ],
     "year": 2014
+  },
+  {
+    "title": "Household and kin provisioning by Hadza men",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23813245/",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
   },
   {
     "author": "FAO/WHO/UNU",
@@ -983,6 +1035,21 @@
     "doi": "10.1073/pnas.1617542114",
     "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
     "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28265058/",
+    "usedIn": [
+      "docs/access/README.md",
+      "docs/range/README.md"
+    ],
+    "year": "2017"
+  },
+  {
+    "author": "Venkataraman VV",
+    "doi": "10.1073/pnas.1617542114",
+    "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
+    "topics": [
       "Food and energy"
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5373393/",
@@ -993,6 +1060,16 @@
       "docs/seasons/README.md"
     ],
     "year": "2017"
+  },
+  {
+    "title": "Hunter–gatherers have less famine than agriculturalists",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3917328/",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
   },
   {
     "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
@@ -1109,6 +1186,16 @@
       "docs/hunting-research.md"
     ],
     "year": "2023"
+  },
+  {
+    "title": "Longevity among hunter-gatherers, table 5 and discussion",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://gurven.anth.ucsb.edu/sites/default/files/sitefiles/papers/GurvenKaplan2007pdr.pdf#page=20",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
   },
   {
     "author": "Brown CT, Liebovitch LS and Glendon R",
@@ -1234,6 +1321,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/15165997/",
     "usedIn": [
+      "docs/range/README.md",
       "docs/stamina.md"
     ],
     "year": 2004
@@ -1302,6 +1390,16 @@
     ]
   },
   {
+    "title": "New estimations of habitable land area and human population size at the Last Glacial Maximum",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0305440315001211",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
+  },
+  {
     "author": "Ngan’gi knowledge holders and CSIRO",
     "title": "Ngan’gi seasons calendar",
     "topics": [
@@ -1324,6 +1422,16 @@
       "docs/field-mobility.md"
     ],
     "year": "2012"
+  },
+  {
+    "title": "Nonlinear scaling of space use in human hunter–gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1810510/",
+    "usedIn": [
+      "docs/range/README.md"
+    ]
   },
   {
     "author": "Kurek et al.",
@@ -1488,6 +1596,7 @@
     "url": "https://collections.lib.utah.edu/dl_files/c2/1a/c21ac8166da4456225f31cae41f306195932a89c.pdf#page=9",
     "usedIn": [
       "docs/island-diet.md",
+      "docs/range/README.md",
       "docs/seasonal-trials/README.md"
     ],
     "year": 1999
@@ -1637,7 +1746,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/19350623/",
     "usedIn": [
-      "docs/island-diet.md"
+      "docs/island-diet.md",
+      "docs/range/README.md"
     ],
     "year": 2009
   },
@@ -1888,20 +1998,6 @@
     "usedIn": [
       "docs/networks/README.md"
     ]
-  },
-  {
-    "author": "Smith D",
-    "doi": "10.1098/rsos.160131",
-    "title": "Camp stability predicts patterns of hunter-gatherer cooperation.",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/27493770/",
-    "usedIn": [
-      "docs/camp-support.md",
-      "docs/exchange/README.md"
-    ],
-    "year": "2016"
   },
   {
     "author": "Konjević",
@@ -2843,19 +2939,6 @@
       "docs/ecology.md"
     ],
     "year": 2017
-  },
-  {
-    "author": "Venkataraman VV",
-    "doi": "10.1073/pnas.1617542114",
-    "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/28265058/",
-    "usedIn": [
-      "docs/access/README.md"
-    ],
-    "year": "2017"
   },
   {
     "author": "Vucetich et al.",

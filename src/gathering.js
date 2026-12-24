@@ -1,8 +1,8 @@
 import { extraPlants } from './craft.js'
-// A field unit remains indivisible. Only labour can be fractional.
+// Legacy trials use whole field units. The portions trial divides roots into smaller pieces.
 // Rates are gross on-patch estimates. See docs/seasonal-trials/README.md.
 import { dist, returnSteps, staminaPace } from './island.js'
-import { plantKcal } from './nutrition.js'
+import { hungerKcal, plantKcal } from './nutrition.js'
 
 import { startStorage } from './seasonalStorage.js'
 import { applyEpoch } from './epochs.js'
@@ -45,6 +45,13 @@ export function planBasket(w, p, c, site) {
   if (work < 1) return null
   const kcal = plantKcal(site.kind, c.diet)
   const rate = pickingRate(p, site.kind)
+  if(w.range?.portions && underground(site.kind)){
+    // This fraction is a unit of accounting, not an individual root.
+    const piece=kcal/20
+    const pieces=Math.min(Math.floor(site.available*20+1e-8),basketSize(p)*20,Math.floor(work*rate/piece))
+    if(!pieces)return null
+    return {units:pieces/20,hours:Math.ceil(pieces*piece/rate),rate,kcal,pieces,piece}
+  }
   const units = Math.min(site.available, basketSize(p), Math.floor(work * rate / kcal))
   if (!units) return null
   return { units, hours: Math.ceil(units * kcal / rate), rate, kcal }
@@ -55,14 +62,61 @@ export function planBasket(w, p, c, site) {
 export function continueBasket(w, p, c, local) {
   const job = p.gatherTrip
   if (!job || job.at !== w.time - 1 || p.wound > w.time || p.energy < 18 ||
-      p.hunger > 82 || p.thirst > 75 || p.bringChild > w.time || p.returning ||
+      p.thirst > 75 || p.bringChild > w.time || p.returning ||
       (p.load && (p.cargo !== 'fruit' || p.plant !== job.kind))) return null
+  // Reserves hold hunger near 85. Aborting every hour at 82 otherwise
+  // makes a two-hour dig impossible, even at a stocked patch. Stop with
+  // the first unit in hand. Thirst, danger and the walk home still matter.
+  if(p.hunger>82 && (!w.range?.finishUnit || p.load || !(job.credit>0)))return null
   const site = local.find(g => g.uid === job.uid && g.available > 0 && dist(p, g) < 0.7)
   if (!site) return null
   const back = Math.ceil(returnSteps(site, c) / ((p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86) * staminaPace(p)))
-  const next = Math.ceil((job.kcal - job.credit) / job.rate)
+  const next = job.pieces ? 1 : Math.ceil((job.kcal - job.credit) / job.rate)
   if (w.time % 24 + next + back > 21) return null
   return site
+}
+
+// Run up to four local work intervals per world hour. Credit is in
+// quarter-kcal so integer arithmetic preserves even a non-divisible rate.
+// Earlier work remains in cargo when the worker is interrupted.
+export function digQuarter(w,p,site,job){
+  const stats=w.range.stats
+  job.credit+=job.rate
+  stats.digQuarters++
+  const count=Math.min(job.pieces, Math.floor(job.credit/(4*job.piece)))
+  const dug=Math.round(site.harvest(w,count/20)*20)
+  job.credit-=dug*job.piece*4
+  job.pieces-=dug
+  stats.dugKcal+=dug*job.piece
+  // Only the generic edible tuber is modelled as ready for field consumption.
+  // Keep at least one piece to carry, with no credit to the camp until delivery.
+  const snack=site.kind===3 && p.hunger>82 && !p.load ? Math.max(0,dug-1) : 0
+  if(snack){
+    stats.fieldKcal+=snack*job.piece
+    p.hunger-=snack*job.piece/hungerKcal
+  }
+  if(dug){
+    p.load=(Math.round(p.load*20)+dug-snack)/20
+    p.plant=site.kind
+    p.cargo='fruit'
+  }
+  return dug
+}
+
+function digHour(w,p,site,job,stats){
+  const first=!p.load
+  let made=0
+  for(let i=0;i<4 && job.pieces && site.available;i++)
+    made+=digQuarter(w,p,site,job)
+  if(made){
+    if(first){stats.baskets++;stats.rootBaskets++}
+    else stats.topUps++
+    stats.plantUnits+=made/20
+    stats.rootUnits+=made/20
+    stats.harvestKcal+=made*job.piece
+  }
+  if(!site.available || !job.pieces || job.spent>=job.hours)p.gatherTrip=null
+  return made/20
 }
 
 export function gatherHour(w, p, site) {
@@ -78,12 +132,14 @@ export function gatherHour(w, p, site) {
   job.at = w.time
   job.spent++
   stats.workHours++
+  if(job.pieces)return digHour(w,p,site,job,stats)
   job.credit += job.rate
   const earned = Math.min(job.units - p.load, Math.floor(job.credit / job.kcal))
   const n = earned > 0 ? site.harvest(w, earned) : 0
   if (n) {
     if (!p.load) {
       stats.baskets++
+      if(w.range?.finishUnit && p.hunger>82 && job.spent>1)w.range.stats.hungryUnits+=n
       if (underground(site.kind)) stats.rootBaskets++
     } else stats.topUps++
     job.credit -= n * job.kcal
