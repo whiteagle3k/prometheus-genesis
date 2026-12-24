@@ -1,6 +1,7 @@
 import { translate as tr } from './i18n.js'
 import { variants, traitHistory, traitRanking, demographics } from './evolution.js'
 import { traits } from './traits.js'
+import { techniqueName, effect } from './cultureLabels.js'
 import { techniques } from './innovation.js'
 import { html } from './names.js'
 import { yearHours } from './species.js'
@@ -13,7 +14,7 @@ const source = (url, name) =>
   '" target="_blank" rel="noopener noreferrer">' +
   name +
   ' ↗</a>'
-export const knowHow = (p) => Object.keys(p.know ?? {}).map((k) => techniques[k].name)
+export const knowHow = (p,w) => Object.keys(p.know ?? {}).map(k => w ? techniqueName(w,k) : techniques[k].name)
 export function evolution(
   w,
   page,
@@ -108,11 +109,12 @@ export function evolution(
       line(tr('Lessons'), lab.lessons) +
       line(tr('Between camps'), lab.crossings) +
       line(tr('Uses'), lab.uses) +
-      (found.length < Object.keys(techniques).length
+      (w.openCulture || found.length < Object.keys(techniques).length
         ? watch('invention', tr('Watch for a new technique'))
         : '') +
       para(
         tr(
+          w.openCulture ? 'People test ways to shape wood. A design must improve on what they know. Repeated demonstrations can pass it on.' :
           'Trying an idea takes work, wood and energy. These eight possible techniques are model choices. Their dates and effects are hypothetical.',
         ),
       ) +
@@ -126,20 +128,20 @@ export function evolution(
       found
         .reverse()
         .map(([id, e]) => {
-          const r = techniques[id],
+          const r = lab.designs?.[id] ?? techniques[id],
             p = w.people[e.id],
             s = lab.stats[id],
             carriers = live.filter((a) => a.know?.[id])
           const f = s.firstLesson
           return (
             '<div class="discovery">' +
-            sub(tr(r.name)) +
+            sub(techniqueName(w,id)) +
             line(tr('First observed'), date(e.at)) +
             line(p.name, html(w.tribes[e.tribe].name)) +
             (r.needs.length
-              ? para(tr('Builds on {0}.', r.needs.map((k) => tr(techniques[k].name)).join(' + ')))
+              ? para(tr('Builds on {0}.', r.needs.map(k => techniqueName(w,k)).join(' + ')))
               : '') +
-            para(tr(r.effect)) +
+            para(effect(r)) +
             line(tr('Living practitioners'), carriers.length || tr('Lost')) +
             line(tr('Camps with practitioners'), new Set(carriers.map((a) => a.tribe)).size) +
             line(tr('Independent discoveries'), s.discoveries) +

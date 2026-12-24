@@ -1,3 +1,4 @@
+import { exchangeSignal, syllableBank as syllables } from './signals.js'
 import { deliberate } from './living.js'
 import { clamp, rand } from './island.js'
 // Portable subset of Prometheus core/affect/mood_state.py. One simulation hour per tick.
@@ -54,7 +55,6 @@ export function decide(w, p, options) {
   p.reason = chosen[2]
   return chosen[3]
 }
-const syllables = 'ka ru shi va um to e ni li ma ar ha u yo ta sa'.split(' ')
 const sound = (w) => syllables[Math.floor(rand(w) * syllables.length)]
 // A renderer can listen to its own world. Forecast clones, batch jobs and
 // checkpoints never inherit this channel or duplicate a spoken signal.
@@ -65,11 +65,17 @@ export function listenToSignals(w) {
 }
 export function speak(w, p, peer, context, log) {
   // No globally assigned signal, dictionary or automatic sharing.
+  const signal = w.openCulture && exchangeSignal(w, p, peer)
+  if (w.openCulture && !signal) return
+  if (signal) context = signal.key
   let word = p.words[context]
-  if (!word) {
-    if (rand(w) > 0.11 * p.genes.learn) return
-    const form = sound(w) + (rand(w) < 0.6 ? sound(w) : '')
-    word = p.words[context] = { form, count: 1 }
+  if (!word || signal?.coined) {
+    if (!signal) {
+      if (rand(w) > 0.11 * p.genes.learn) return
+      const form = sound(w) + (rand(w) < 0.6 ? sound(w) : '')
+      word = p.words[context] = { form, count: 1 }
+    }
+    const { form } = word
     if (w.innovation && !w.innovation.signal && !w.firstSound.some(Boolean))
       w.innovation.signal = { at: w.time, id: p.id, tribe: p.tribe, context, form }
     if (!w.firstSound[p.tribe]) {
@@ -80,7 +86,7 @@ export function speak(w, p, peer, context, log) {
   }
   channels.get(w)?.set(p, { at: w.time, form: word.form })
   const heard = peer.words[context]
-  if (heard?.form === word.form) {
+  if (signal ? signal.understood : heard?.form === word.form) {
     heard.count++
     word.count++
     const before = peer.bonds[p.id] || 0
@@ -110,9 +116,9 @@ export function speak(w, p, peer, context, log) {
         after: peer.bonds[p.id],
       }
     }
-    if (context === 'prey' && p.patch) peer.patch = p.patch
-  } else if (!heard || rand(w) < 0.45 / (1 + heard.count)) {
-    peer.words[context] = { form: word.form, count: 1 }
+    if ((signal ? context === 'forage' : context === 'prey') && p.patch) peer.patch = p.patch
+  } else if (signal ? signal.learned : !heard || rand(w) < 0.45 / (1 + heard.count)) {
+    if (!signal) peer.words[context] = { form: word.form, count: 1 }
     const lab = w.innovation
     if (lab?.signal && !lab.shared && lab.signal.context === context && lab.signal.form === word.form) {
       const speakers = w.people.filter(

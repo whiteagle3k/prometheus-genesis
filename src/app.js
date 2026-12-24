@@ -1,3 +1,4 @@
+import { gloss } from './cultureLabels.js'
 import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
 import { documentary, filmIcon } from './cinema.js'
 import { introduction } from './welcome.js'
@@ -87,7 +88,7 @@ const speeds = [0.25, 1, 5, 25, 100, 1000]
 let movementLimit = 12,
   bookTab = 0,
   campTab = 0
-const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, living = false) => {
+const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, living = false, openCulture = living) => {
   const households = Object.hasOwn(householdPresets, preset) && preset
   const connections = households ? 'wildlands' : ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
   // The field guide follows a recorded sequence of speakers and inventions.
@@ -96,6 +97,7 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
   return Timeline.fresh(
     create(seed, 12, {
       living,
+      openCulture,
       avoidCamps: true,
       nightRest,
       deepRest: nightRest,
@@ -621,7 +623,7 @@ function stopAtClue() {
 const wizard = builder(
   (setup, seed, rules, random = false, challenge = false, quick = false, magic = true, living = false) => {
     if (random) beforeRandom = timeline
-    const next = newWorld(seed, rules, setup, magic, !challenge, living && !challenge)
+    const next = newWorld(seed, rules, setup, magic, !challenge, living && !challenge, true)
     if (challenge) {
       try {
         beginGame(next, crypto.randomUUID(), localStorage)
@@ -1483,7 +1485,7 @@ function person() {
         .join('') || para(tr('No active grievances.'))) +
       sub(tr('Learned signals')) +
       (Object.entries(p.words)
-        .map(([k, v]) => line('“' + v.form + '”', tr(k) + ' · ' + v.count))
+        .map(([k, v]) => line('“' + v.form + '”', (w.openCulture ? gloss(k) : tr(k)) + ' · ' + v.count))
         .join('') || empty()) +
       sub(tr('Recent memories')) +
       (p.memory
@@ -1537,7 +1539,7 @@ function person() {
       (p.know
         ? sub(tr('Learned techniques')) +
           para(
-            knowHow(p)
+            knowHow(p,w)
               .map((name) => tr(name))
               .join(' · '),
           )
@@ -1739,7 +1741,7 @@ function culture(members) {
   const usage = new Map()
   for (const p of members)
     for (const [context, word] of Object.entries(p.words)) {
-      const key = tr(context) + ' · “' + word.form + '”'
+      const key = (w.openCulture ? gloss(context) : tr(context)) + ' · “' + word.form + '”'
       usage.set(key, (usage.get(key) || 0) + 1)
     }
   const rows = Array.from(usage).sort((a, b) => b[1] - a[1])

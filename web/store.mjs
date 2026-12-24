@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|affinity|alliances|ancestry|annual|atlas-data|cacheTrips|calibration|campSupport|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|species|stamina|subsistence|territory|timeline|traits|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|affinity|alliances|ancestry|annual|atlas-data|cacheTrips|calibration|campSupport|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|subsistence|territory|timeline|traits|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -72,6 +72,7 @@ function upgradeCompatibleWorlds(db) {
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census, food web and resilience trials require opt-in rules.
   const compatible = [
+    '7b5b0ed811e7c4c9', // Open culture is enabled only on newly created worlds
     '0bbdd6b87bb8b381', // Bridge usage reporting leaves the simulation unchanged
     'faf11b6b5d15181c', // Living decisions require new explicit world settings
     'b6c493f608581fb3', // Optional viewer-only speech observation

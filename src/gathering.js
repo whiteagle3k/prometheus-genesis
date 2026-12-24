@@ -1,3 +1,4 @@
+import { extraPlants } from './craft.js'
 // A field unit remains indivisible. Only labour can be fractional.
 // Rates are gross on-patch estimates. See docs/seasonal-trials/README.md.
 import { dist, returnSteps, staminaPace } from './island.js'
@@ -24,7 +25,7 @@ export function startForaging(w, variant) {
 }
 
 export const underground = kind => kind === 3 || kind === 10 || kind === 12
-export const basketSize = p => 3 + Math.floor(3 * p.skills.gather) + (p.know?.sling ? 2 : 0)
+export const basketSize = p => 3 + Math.floor(3 * p.skills.gather) + extraPlants(p)
 
 export function pickingRate(p, kind) {
   if (underground(kind)) return 1615 + Math.round(340 * p.skills.gather)

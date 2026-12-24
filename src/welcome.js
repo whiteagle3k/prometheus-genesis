@@ -31,7 +31,7 @@ export function introduction(start) {
     const influence = challenge
       ? tr('Spend crystals on decisions. Try giving someone first aid or a lesson.')
       : tr('Try a lean year in A/B. Compare both futures and choose which one to keep.')
-    const change = invent
+    const change = invent && scene.open ? tr('Follow new signals and tools in Changes. The world stays in the Stone Age.') : invent
       ? tr('Check Changes for births, first words and up to {0} inventions. The world stays in the Stone Age.', limit)
       : tr('Watch families grow, camps move and signals spread. This world stays in the Stone Age.')
     panel.innerHTML = `
@@ -85,7 +85,7 @@ export function introduction(start) {
     show(timeline, person, hunt, manual = false) {
       if (!person || panel.open || (!manual && dismissed)) return
       const w = timeline.current
-      scene = { person, hunt, live:!!w.living, seed:w.origin, sketch: observation(w, person), ...resources(w), challenge: !!timeline.origin.gameId, invent: !!w.innovation }
+      scene = { person, hunt, live:!!w.living, seed:w.origin, sketch: observation(w, person), ...resources(w), challenge: !!timeline.origin.gameId, open:!!w.openCulture, invent: !!w.innovation }
       paint()
       panel.showModal()
       panel.querySelector('[data-welcome=start]').focus({ preventScroll:true })

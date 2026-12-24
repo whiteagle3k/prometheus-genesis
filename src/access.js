@@ -1,3 +1,4 @@
+import { extraPlants } from './craft.js'
 import { gatheringLimit } from './islandDiet.js'
 import { planBasket } from './gathering.js'
 import { seasonalChoices, deferPatch } from './seasonalKnowledge.js'
@@ -80,7 +81,7 @@ export function tripRate(w, p, c, site, kcal, work, loaded = 1.32) {
 // have no live link to the resource, even if somebody else empties them.
 export function patchChoice(w, p, c, local, visibility, energy) {
   const memory = (p.places ??= [])
-  const load = 3 + Math.floor(3 * p.skills.gather) + (p.know?.sling ? 2 : 0)
+  const load = 3 + Math.floor(3 * p.skills.gather) + extraPlants(p)
   let best = null,
     rate = 0
   const score = (g, discount) => {

@@ -1,3 +1,4 @@
+import { project, prototype, equip } from './craft.js'
 import { rand, dist } from './island.js'
 import { remember } from './mind.js'
 import { DAY, yearHours } from './species.js'
@@ -62,6 +63,7 @@ export const techniques = {
     effect: 'Reduce fatigue when carrying a load.',
   },
 }
+export const catalog = w => w.innovation?.designs ?? techniques
 const keys = Object.keys(techniques)
 export const workshop = (seed) => ({
   seed: seed ^ 0x7d3bcd,
@@ -104,6 +106,12 @@ function conditions(w, p, c) {
 // approach. Competes with sleep, gathering, care and other utility goals.
 export function propose(w, p, c, options) {
   if (!conditions(w, p, c) || (w.time + p.id) % 13 !== 0) return
+  if (w.openCulture) {
+    const idea = project(p)
+    if (idea) options.push(['invent', 0.4 + 0.38 * p.genes.curious + 0.1 * p.genes.learn,
+      'Trying a new technique · ' + idea.name, {x:p.x, z:p.z, idea}])
+    return
+  }
   const ids = keys.filter(
     (id) => eligible(p, id) && p.practice[techniques[id].task] >= techniques[id].practice,
   )
@@ -135,12 +143,29 @@ function acquire(w, p, id, log, teacher) {
     lab.history.unshift(event)
     if (lab.history.length > 60) lab.history.pop()
   }
-  const text = (teacher ? 'Learned from ' + teacher.name : 'Invented') + ' · ' + techniques[id].name
+  if (w.openCulture) equip(p, lab.designs[id])
+  const text = (teacher ? 'Learned from ' + teacher.name : 'Invented') + ' · ' + catalog(w)[id].name
   remember(w, p, text, 0.52)
   if (first || stats.firstLesson === event)
     log(w, p, p.name + ' · ' + text, first ? 'invention-' + id : 'teaching-' + id)
 }
 export function tryIdea(w, p, c, id, log) {
+  if (w.openCulture) {
+    if (!conditions(w,p,c) || dist(p,c) >= 5) return
+    const idea = project(p)
+    if (!idea || idea.id !== id?.id) return
+    const lab = w.innovation
+    lab.attempts++
+    c.wood--
+    p.energy -= 7
+    p.nextTrial = w.time + DAY * 3
+    if (prototype(w,p,idea)) acquire(w,p,idea.id,log)
+    else {
+      lab.failures++
+      remember(w,p,'A trial failed · ' + idea.name,-0.08)
+    }
+    return
+  }
   const r = techniques[id]
   if (
     !r ||
@@ -167,6 +192,11 @@ export function tryIdea(w, p, c, id, log) {
     remember(w, p, 'A trial failed · ' + r.name, -0.08)
   }
 }
+export function performanceOf(w, p, task) {
+  const design = p.tools?.[task]
+  if (!design || !use(w,p,design.id)) return 0
+  return design.merit
+}
 export function use(w, p, id) {
   const k = p.know?.[id]
   if (!w.innovation || !k) return false
@@ -181,6 +211,22 @@ export function use(w, p, id) {
 // Contact is already checked by the social routine. Copy a recent demonstration,
 // or practice together at a hearth. A learner must know the prerequisite steps.
 export function teach(w, p, other, log) {
+  if (w.openCulture) {
+    const demo = other.demonstration
+    if (!demo || p.know?.[demo.id] || w.time - demo.at >= DAY || w.time - p.born < 6 * yearHours(w)) return
+    const design = w.innovation.designs[demo.id]
+    if (p.tools?.[design.task]?.merit >= design.merit) return
+    const observed = p.observed ??= {}
+    const sample = observed[demo.id] ??= {count:0}
+    if (sample.at === demo.at && sample.teacher === other.id) return
+    sample.at = demo.at
+    sample.teacher = other.id
+    if (++sample.count >= 1 + design.steps.length) {
+      acquire(w,p,demo.id,log,other)
+      delete observed[demo.id]
+    }
+    return
+  }
   if (!other.know || w.time - p.born < 6 * yearHours(w) || rand(w.innovation) > 0.025) return
   const aroundFire = dist(p, w.tribes[p.tribe]) < 5 && w.tribes[p.tribe].fire > 0
   const keys = Object.keys(other.know).filter(

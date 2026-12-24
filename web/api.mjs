@@ -70,6 +70,7 @@ function validate(data) {
       mode,
       seed,
       innovation,
+      openCulture: true,
       ...(data.living === true ? {living:true} : {}),
       avoidCamps: true,
       nightRest: true,

@@ -59,7 +59,8 @@ import { encounter, feelings, depart, travel, relations } from './encounters.js'
 import { zoneFor, validateSetup, abundance } from './scenarios.js'
 import { fieldTrial, fieldCost, feed, decay } from './field.js'
 import { mortality } from './demography.js'
-import { workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
+import { extraPlants } from './craft.js'
+import { performanceOf, workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
 import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
@@ -244,6 +245,7 @@ export function create(
     reciprocity,
     crystalCulture = false,
     innovation = false,
+    openCulture = false,
     packs = false,
     cycle = false,
     adaptation = false,
@@ -357,7 +359,9 @@ export function create(
     ...(dailyWindow ? { dailyWindow: true } : {}),
     fertility,
     ...(demography ? { demography: { seed: seed ^ 0x61547c13 } } : {}),
-    ...(innovation ? { innovation: workshop(seed) } : {}),
+    ...(innovation ? { innovation: openCulture ? {...workshop(seed), designs:{}} : workshop(seed) } : {}),
+    ...(openCulture ? {openCulture:{seed:seed ^ 0x479fd1, utterances:0, understood:0,
+      adoptions:0, coinages:0, compounds:0}} : {}),
     ...(specialize ? { specialize: true } : {}),
     swap,
     equalCosts,
@@ -637,8 +641,13 @@ function social(w, p, alive) {
       if (other.skills[skill] > p.skills[skill])
         p.skills[skill] = Math.min(other.skills[skill], p.skills[skill] + 0.012)
     }
-    if (w.innovation) teach(w, p, other, log)
+    if (w.innovation && !w.openCulture) teach(w, p, other, log)
     if (w.magic) teachMineral(w, p, other, log)
+  }
+  if (w.openCulture) {
+    if (w.innovation && p.action !== 'sleep' && other.action !== 'sleep') teach(w,p,other,log)
+    speak(w,p,other,null,log)
+    return
   }
   const subject =
     p.load < 0
@@ -727,7 +736,7 @@ function family(w, p, alive) {
 // Rank visible patches by the food a person can bring home per hour.
 export function foragingChoice(p, c, patches, visibility) {
   const pace = p.body?.pace ?? 2.55 + p.genes.strength * 0.65
-  const load = 3 + Math.floor(3 * p.skills.gather) + (p.know?.sling ? 2 : 0)
+  const load = 3 + Math.floor(3 * p.skills.gather) + extraPlants(p)
   let best = null,
     rate = 0
   for (const g of patches) {
@@ -1111,7 +1120,8 @@ function act(w, p, alive) {
     case 'fire':
       if (tendFire(c, p)) {
         practice(w, p, 'fire')
-        if (use(w, p, 'ash')) c.fire += 3
+        if (w.openCulture) c.fire += 3 * performanceOf(w,p,'fire')
+        else if (use(w, p, 'ash')) c.fire += 3
       }
       break
     case 'fetch':

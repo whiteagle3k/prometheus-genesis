@@ -1,4 +1,5 @@
-import { techniques } from './innovation.js'
+import { techniqueName, effect as describe, gloss } from './cultureLabels.js'
+import { catalog } from './innovation.js'
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 
@@ -26,8 +27,8 @@ export function preview(w, event) {
         (p) => !p.died && p.tribe === event.tribe && p.words[event.context]?.form === event.form,
       )
     : []
-  const technique = techniques[event.tech]
-  const subject = technique ? tr(technique.name) : '“' + event.form + '” · ' + tr(event.context)
+  const technique = catalog(w)[event.tech]
+  const subject = technique ? techniqueName(w,event.tech) : '“' + event.form + '” · ' + (w.openCulture ? gloss(event.context) : tr(event.context))
   const detail = {
     signal: () => tr('{0} tries a new sound.', actor.name),
     shared: () => tr('{0} picks it up from {1}.', actor.name, teacher.name),
@@ -50,7 +51,7 @@ export function preview(w, event) {
     event.type === 'use' && event.tech === 'cord' && w.time === event.at && actor.cargo === 'wood'
       ? tr('Capacity 5 → 6 branches. Collected {0}.', actor.load)
       : technique
-        ? tr(technique.effect)
+        ? describe(technique)
         : tr('{0} speakers in {1}', speakers.length, w.tribes[event.tribe].name)
   return { subject, detail, effect, actor }
 }
@@ -87,7 +88,7 @@ export function ideaPanel(hud) {
     if (lab) {
       const n = Object.keys(lab.first).length
       label.textContent =
-        tr('Ideas') + ' · ' + (n ? n + '/8' : lab.signal ? '“' + lab.signal.form + '”' : '▶')
+        tr('Ideas') + ' · ' + (n ? n + (w.openCulture ? '' : '/8') : lab.signal ? '“' + lab.signal.form + '”' : '▶')
       label.title = tr('Watch ideas spread')
     }
     card.hidden = !busy && !event
@@ -112,7 +113,7 @@ export function ideaPanel(hud) {
     const taught = lab.stats[event.tech]?.firstLesson
     const lesson = event.type === 'use' && !taught
     const completed =
-      Object.keys(lab.first).length === 8 &&
+      !w.openCulture && Object.keys(lab.first).length === 8 &&
       Object.values(lab.stats).every((s) => s.firstLesson && s.uses)
     const next = completed ? 'inventions' : lesson ? 'ideaLesson' : 'nextIdea'
     const title = completed ? 'Inventions' : lesson ? 'Find the first lesson' : 'Next event'
@@ -148,7 +149,7 @@ export function ideaPanel(hud) {
         ? '<button data-a="vocabulary:' + event.tribe + '">' + tr('Culture') + '</button>'
         : '') +
       '</footer>'
-    balloon.textContent = event.form ? '“' + event.form + '”' : tr(techniques[event.tech].name)
+    balloon.textContent = event.form ? '“' + event.form + '”' : techniqueName(w,event.tech)
   }
   function position(w, v) {
     if (!current?.form || card.hidden) return

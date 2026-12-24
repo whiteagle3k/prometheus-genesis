@@ -5,7 +5,7 @@ import { gatherHour } from './gathering.js'
 import { rememberHarvest } from './seasonalKnowledge.js'
 import { deliver } from './nutrition.js'
 import { clamp, dist, rand, spot } from './island.js'
-import { practice, use } from './innovation.js'
+import { practice, use, performanceOf } from './innovation.js'
 import { thrust } from './subsistence.js'
 import { remember } from './mind.js'
 import { claim, takeMeat } from './wolves.js'
@@ -25,7 +25,10 @@ function effort(w, p, target, hours) {
     p.work = { uid: target.uid, action: p.action, hours: 0 }
   p.work.at = w.time
   p.work.hours++
-  p.energy = Math.max(0, p.energy - (p.action === 'forage' && use(w, p, 'tine') ? 1 : 2))
+  const saving = w.openCulture
+    ? (['forage','butcher','fetch'].includes(p.action) ? performanceOf(w,p,p.action) : 0)
+    : (p.action === 'forage' && use(w, p, 'tine') ? 1 : 0)
+  p.energy = Math.max(0, p.energy - (2 - saving))
   if (p.work.hours < hours) return false
   p.work = null
   return true
@@ -95,14 +98,15 @@ export function collect(w, p, target, log) {
   const limit = water
     ? 12
     : wood
-      ? use(w, p, 'cord')
+      ? w.openCulture ? 5 + Math.round(2 * performanceOf(w,p,'wood'))
+        : use(w, p, 'cord')
         ? 6
         : 5
       : meat
         ? w.fieldwork?.logistics
           ? carryingLimit(p)
           : 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
-        : 3 + Math.floor(3 * p.skills.gather) + (use(w, p, 'sling') ? 2 : 0)
+        : 3 + Math.floor(3 * p.skills.gather) + (w.openCulture ? Math.round(2 * (p.tools?.forage?.merit ?? 0)) : use(w, p, 'sling') ? 2 : 0)
   p.load =
     p.action === 'forage'
       ? target.harvest(w, w.frontier?.diet ? gatheringLimit(w,p,target,limit) : limit)
@@ -170,7 +174,7 @@ export function fish(w, p, reach, log) {
     0.28 * p.genes.dexterity +
     (p.body ? 0.16 * (p.genes.aim - 0.525) : 0)
   const chance =
-    (skill + (use(w, p, 'line') ? 0.1 : 0)) *
+    (skill + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
     Math.sqrt(reach.available / reach.capacity) *
     (w.weather ? 0.7 : 1)
   if (rand(w) >= chance || !reach.take(1)) return
@@ -211,13 +215,13 @@ export function hunt(w, p, target, alive, log) {
   if (w.fieldwork && party.length > 1) w.fieldwork.teamAttempts++
   const ambush = w.fieldwork?.hunting && encircled(party, target)
   if (ambush) w.fieldwork.ambushes++
-  const shared =
-    party.filter((q) => q.words.prey && q.words.prey.form === p.words.prey?.form).length >= 2
+  const cue = w.openCulture ? 'hunt' : 'prey'
+  const shared = party.filter(q => q.words[cue] && q.words[cue].form === p.words[cue]?.form).length >= 2
   const mean = (key) => party.reduce((sum, q) => sum + key(q), 0) / party.length
   const skill = mean(
     (q) =>
       q.skills.spear * 0.43 +
-      (use(w, q, 'barb') ? 0.075 : 0) +
+      (w.openCulture ? 0.075 * performanceOf(w,q,'hunt') : use(w, q, 'barb') ? 0.075 : 0) +
       thrust(w, q) * 0.19 +
       (q.body ? 0.22 * (thrust(w, q) - 0.525) + 0.22 * (q.genes.aim - 0.525) : 0) +
       q.energy * 0.002,

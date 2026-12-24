@@ -1,5 +1,6 @@
 import { translate as tr } from './i18n.js'
 import { actions } from './world.js'
+import { techniqueName } from './cultureLabels.js'
 import { techniques } from './innovation.js'
 import { html } from './names.js'
 import { icon } from './icons.js'
@@ -84,10 +85,10 @@ export function changePanel(timeline, date, hour, offerNature = false) {
     (w.innovation ?
       '<h3>'+tr('First words and tools')+'</h3>'+
       (signal ? scene(signal, tr('First signal')+' · “'+html(signal.form)+'”') : '')+
-      inventions.map(event => scene(event,tr(techniques[event.tech].name),event.tech)).join('')+
-      row('inventions', tr('Inventions')+' · '+inventions.length+'/'+total,
+      inventions.map(event => scene(event,techniqueName(w,event.tech),event.tech)).join('')+
+      row('inventions', tr('Inventions')+' · '+inventions.length+(w.openCulture?'':'/'+total),
         tr('Living people who know a technique · {0}',skilled),icon('fire',18))+
-      (inventions.length < total ?
+      (w.openCulture || inventions.length < total ?
         row('newTool',tr('Find the next invention'),tr('Runs time forward for up to 20 years. Pause to stop.'),icon('step',18)) : '') : '')+
     '<h3>'+tr('Try it yourself')+'</h3>'+
     (offerNature ? row('playNature',tr('Play as Nature'),tr('A separate story. Choose when the rain falls and see who brings dinner home.'),carving('rain',20)) : '')+

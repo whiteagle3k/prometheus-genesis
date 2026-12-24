@@ -323,7 +323,7 @@ export function builder(start, undo, lab, race) {
           'Experimental. Wolves hunt together and share kills. Track shared prey and meat taken at carcasses under Resources.',
         ),
         combined: tr(
-          'Use the same age model and let people test eight possible techniques. The costs and discovery rates are experimental.',
+          'People test ways to shape wood. A design must improve on what they know. Repeated demonstrations can pass it on.',
         ),
         standard: tr(
           'Repeat the original island experiment with 26 inherited traits and the earlier survival rules.',

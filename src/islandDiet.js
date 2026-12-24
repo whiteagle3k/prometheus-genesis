@@ -1,3 +1,4 @@
+import { extraPlants } from './craft.js'
 // Experimental temperate food calendar and on-site labour. See docs/island-diet.md.
 import { month } from './species.js'
 import { plantKcal } from './nutrition.js'
@@ -60,7 +61,7 @@ export function rankHarvest(w, p, c, options) {
   if (!g?.available || g.kind == null) return
   // Don't displace the only available food task with exploration or idle time.
   if (!options.some(o => o[1] > 0 && (o[0] === 'fish' || o[0] === 'hunt' || o[0] === 'butcher'))) return
-  const basket = Math.min(g.available, 3 + Math.floor(3 * p.skills.gather) + (p.know?.sling ? 2 : 0))
+  const basket = Math.min(g.available, 3 + Math.floor(3 * p.skills.gather) + extraPlants(p))
   const feasible = gatheringLimit(w, p, g, basket)
   // Temper the change because the camp's learned returns already capture
   // part of the cost. No score or caloric floor for animal foods.

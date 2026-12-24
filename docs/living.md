@@ -1,5 +1,7 @@
 # Living worlds
 
+Read the [20-year decision experiment](decision-islands/README.md) or open the [interactive island comparison](decision-islands/index.html). The later [culture prototype](culture.md) has a separate one-year check.
+
 Start in [Watch.html](../Watch.html). Let the clock run for a few hours. Open **Changes** and pick a close choice. The camera finds that person and opens **Memory** at the hour of the choice. The panel lists the selected task, an alternative, the source of the decision and relevant motives. The initial scores belong to the most recent decision. They may refer to a different hour. Open a camp to see its current priority.
 
 Watch draws a fresh seed for every new visit. To repeat a start, substitute the number from **Changes** in `#watch/731` on the game site or `Genesis.html?launch=watch&seed=731` offline. The same seed, rules and engine give the same local run until an intervention. For the original lesson use [Hunt.html](../Hunt.html). Watch and the lesson have separate offline slots. Save a world manually before starting a new Watch session.

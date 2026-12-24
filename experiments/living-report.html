@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoSim · Twelve islands, twenty years</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#172e32;--muted:#536867;--jade:#006d65;--ochre:#b35422;--line:#d5dcd3;--pale:#e2eee8;--paper:#f6f5ee;--white:#fffefa}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#123335;color:#fcf9eb;position:relative;overflow:hidden}
+header svg{position:absolute;right:-5%;top:-120px;width:min(760px,68%);height:620px;opacity:.34;pointer-events:none}
+main,.wrap{width:min(1120px,93%);margin:auto} .wrap{position:relative;padding:26px 0 42px}
+.brand{font:600 14px/1.6 system-ui;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.brand b{color:#f4cd82}.brand span{opacity:.7;font-size:11px;border-left:1px solid #ffffff50;padding-left:12px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.num{font-family:Georgia,serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(39px,6.1vw,76px);margin:38px 0 17px;letter-spacing:-.043em}
+header p{max-width:680px;color:#d4e5e0;font-size:17px}
+main{padding:24px 0 38px} section,article{background:var(--white);border-radius:17px;border:1px solid var(--line);padding:clamp(14px,2.4vw,27px);min-width:0}
+section+section,section+.grid,.grid+section{margin-top:19px}
+h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.03em}h3{font-size:23px}
+p{max-width:75ch} .sub{color:var(--muted);font-size:14px;margin-top:8px}
+.flex,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.controls{margin:20px 0 18px;justify-content:flex-start}
+select,button{background:white;border:1px solid #bdcbc4;min-height:40px;padding:8px 12px;color:var(--ink);border-radius:9px;font:inherit;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--jade)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d88d51;outline-offset:3px}
+label, .eyebrow{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+select{font-size:15px;font-weight:500;max-width:100%}
+.toggle{background:var(--pale);border:0;color:var(--jade);font-weight:600}
+.numbers,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.numbers{margin:12px 0 17px}.numbers>div{border-top:2px solid #bac7bf;padding-top:10px}
+.numbers>div:first-child{border-color:var(--ochre)}.numbers>div:nth-child(2){border-color:var(--jade)}
+.numbers small{display:block;color:var(--muted);font-weight:500}
+.num{font-size:clamp(28px,4vw,43px);display:block;margin:4px 0 3px;letter-spacing:-.03em}
+#bNum,.teal{color:var(--jade)}#aNum,.rust{color:var(--ochre)}
+.legend{justify-content:flex-start;font-size:13px;font-weight:550;margin:12px 0}
+.legend span:before{display:inline-block;content:'';vertical-align:middle;border-top:3px solid;width:23px;margin-right:6px}
+.legend span:first-child:before{border-top-style:dashed}
+#plot svg{display:block;width:100%;height:auto;overflow:visible}
+#plot{cursor:crosshair;touch-action:pan-y}#plot text{fill:var(--muted);font:12px system-ui}
+.scrub{display:flex;align-items:center;gap:13px;margin:6px 0} input{min-width:0;flex:1;accent-color:var(--jade)}
+output{font-weight:650;min-width:67px} .scrub button{padding:5px 10px;min-height:34px}
+.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:19px}
+#seeds button{display:grid;grid-template-columns:49px 1fr 54px;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #e8ebe4;min-height:35px;background:transparent;padding:5px 7px;text-align:left;font-size:13px;border-radius:4px}
+#seeds button:hover,#seeds .active{background:var(--pale)}
+#seeds .bar{position:relative;height:14px;background:linear-gradient(to right,transparent 49.8%,#afbab0 49.8% 50.2%,transparent 50.2%)}
+#seeds i{display:block;height:10px;position:absolute;top:2px;border-radius:2px}#seeds strong{text-align:right}
+#seeds{margin-top:12px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:right;padding:8px 4px;border-bottom:1px solid #e5e8e1}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted)}td:last-child{font-weight:650;color:var(--jade)}
+footer{color:var(--muted);padding:21px 5px 0;font-size:13px}.note{font-size:14px;background:#eef2eb;padding:13px;border-radius:9px;margin-top:12px}
+details{margin-top:15px}summary{cursor:pointer;color:var(--jade);font-weight:600}
+details p{margin-top:8px;color:var(--muted)}.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.mini b{font:31px Georgia,serif;letter-spacing:-.02em;color:var(--jade);display:block}
+.mini div{font-size:13px;color:var(--muted)}
+#student{font-weight:600;color:var(--jade)}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.controls{gap:9px}.controls label{flex:1;min-width:min(160px,100%)}.mini{grid-template-columns:1fr 1fr}#student{font-size:14px}.numbers{gap:6px}header svg{opacity:.18;width:100%}header p{font-size:15px}.wrap{padding-bottom:29px}h1{margin-top:24px}}
+@media(max-width:480px){.controls label{flex:auto;width:100%} .numbers small{font-size:11px}.num{font-size:25px}th,td{font-size:12px}.scrub{gap:6px}.brand{font-size:12px}main{padding-top:13px}#plot text{font-size:11px}output{min-width:56px;font-size:14px}}
+</style></head>
+<body><header>
+<svg viewBox="0 0 740 600" aria-hidden="true"><g fill="none" stroke="#88c7ae" id="contour"></g></svg>
+<div class="wrap"><div class="brand"><b>EvoSim</b><span>Research notebook &nbsp; / &nbsp; 01</span></div>
+<h1>Twelve islands, twenty years</h1>
+<p>Can advice from Gemini Decision 2 help communities survive and pass on skills? Each island starts with 72 people in six camps. The teacher visits during year one. The next 19 years run locally.</p></div></header>
+<main>
+<section>
+<div class="flex"><h2>Follow the experiment</h2><button class="toggle" id="reset">Reset view</button></div>
+<div class="controls">
+<label>Compare<select id="base"><option value="A">B vs A · Full intervention</option><option value="C">B vs C · Keep learned policy</option></select></label>
+<label>Measure<select id="metric"></select></label>
+<label>Island seed<select id="island"><option value="all">All 12 islands</option></select></label>
+</div>
+<p class="sub" id="context"></p>
+<div class="numbers" aria-live="polite">
+<div><small id="ref"></small><b class="num" id="aNum"></b></div>
+<div><small>B · Gemini + learning</small><b class="num" id="bNum"></b></div>
+<div><small id="diff"></small><b class="num" id="delta"></b></div>
+</div>
+<div class="legend"><span class="rust" id="refLabel"></span><span class="teal">B · Gemini + learning</span></div>
+<div id="plot"></div>
+<div class="scrub"><output id="yearLabel" for="year"></output><button aria-label="Previous year" id="prev">−</button><input id="year" type="range" min="0" max="20" value="20" aria-label="Year"><button aria-label="Next year" id="next">+</button></div>
+<p class="sub" id="definition"></p>
+<p class="note" id="interval"></p>
+</section>
+<div class="grid">
+<article><div class="flex"><h3>Island differences</h3><button id="all">All islands</button></div>
+<p id="split" class="sub"></p><div id="seeds"></div>
+<p class="sub">Choose a seed to inspect that pair. The center line means no difference. Left is lower in B, right is higher.</p></article>
+<article><h3 id="ledger"></h3><p class="sub" id="ledgerSub"></p><table><thead id="head"></thead><tbody id="body"></tbody></table><div class="note" id="knowledge"></div></article>
+</div>
+<section><h2>How much did Gemini decide?</h2>
+<div class="mini" id="stats"></div><p id="student"></p>
+<p class="sub">The teacher sees two feasible options for an ambiguous choice. Urgent needs, movement and the outcomes of actions stay in the local simulation. People can learn from the outcomes of their own work in every arm.</p>
+<details><summary>Read the protocol and limitations</summary>
+<p>All runs use the same twelve island seeds, a 365-day year, three generations of founders, no immigration, no magic and hourly simulation. Each seed has its own learned table. Shared input describes the task. Each question contains its own anonymous observations.</p>
+<p>Every fifth day of the first year, a provisional local run supplies up to 24 hours of choices. The simulator checks answers again at the actual hour. A confidence below 65%, a changed pair, a changed target or a changed observation prevents reuse. Local imitation requires five accepted examples in a similar context with at least 80% agreement.</p>
+<p>In C, the state at the end of year one exactly matches B. The frequency table is cleared then, leaving the people and their cultural knowledge intact. Comparing B with C tests continued use of the learned rules. A has no teacher and no imitation table.</p>
+<p>These are twelve matched model worlds. The uncertainty interval resamples whole island pairs 20,000 times. It describes sensitivity to the islands in the sample. It cannot establish historical effects or predict performance on new landscapes. More inventions do not guarantee that anyone still knows how to use them.</p>
+</details>
+</section>
+<footer>EvoSim &nbsp; / &nbsp; Living worlds &nbsp; · &nbsp; 12 matched seeds &nbsp; · &nbsp; 3 arms &nbsp; · &nbsp; 175,200 hourly steps per run</footer>
+</main>
+<script>
+const data=/*MODEL_DATA*/
+const $=id=>document.getElementById(id)
+const fields={
+population:['People alive','Living residents at the selected census, including children.'],
+surviving:['Inhabited islands','An island counts as inhabited if even one person remains. This is a low threshold.'],
+personYears:['Person-years lived','Sum of hourly population counts divided by 8,760. This captures losses throughout the run.'],
+camps:['Occupied camps','Camps with at least one resident at the census, including newly formed camps.'],
+initialCamps:['Original camps occupied','Number of the six founding camps still occupied per island.'],
+founders:['Founders alive','Members of the original 72 still alive.'],
+children:['Children under 15','Living residents younger than 15 at the selected census.'],
+births:['Births','Live births since the start of the simulation.'],
+deaths:['Deaths','All deaths since the start of the simulation.'],
+hunger:['Hunger deaths','Cumulative deaths assigned to hunger by the simulation.'],
+childrenLost:['Deaths under 15','Cumulative deaths before age 15, including children already alive at launch.'],
+hunts:['Successful hunts','Cumulative kills on hunting expeditions and individual hunts.'],
+invented:['Techniques invented','Distinct techniques discovered on each island, including those later lost.'],
+retained:['Techniques retained','Techniques known by at least one living resident on the island.'],
+carriers:['Skilled residents','Living people who know at least one of the eight possible techniques.'],
+lessons:['Skills passed on','Cumulative transmissions of a technique from one person to another.'],
+between:['Cross-camp lessons','Transmissions between two people from different camps.'],
+signalUsers:['Signal users','Living residents with at least one signal in memory. This does not measure linguistic complexity.']}
+const fmt=(x,n=1)=>x.toLocaleString('en-US',{maximumFractionDigits:n})
+const signed=(x,n)=>x>0?'+'+fmt(x,n):fmt(x,n)
+const {stats,seeds,rows}=data, ticks=Array.from({length:21},(_,i)=>i)
+const by=new Map(rows.map(r=>[[r.seed,r.arm,r.day/365].join('/'),r]))
+const val=(s,a,t,k)=>by.get([s,a,t].join('/'))[k]
+const total=(ss,a,t,k)=>ss.reduce((sum,s)=>sum+val(s,a,t,k),0)
+const tones=['#b35422','#006d65']
+const names={ash:'Banked embers',cord:'Bark cord',tine:'Digging stick',sling:'Carrying sling',carrier:'Frame pack',rack:'Drying rack',barb:'Spear point',line:'Baited line'}
+$('metric').innerHTML=Object.entries(fields).map(([v,f])=>'<option value="'+v+'">'+f[0]+'</option>').join('')
+for(const s of seeds)$('island').add(new Option('Island '+s,s))
+$('contour').innerHTML=Array.from({length:20},(_,i)=>'<path transform="translate(510 260) scale('+(1.6-i*.075)+')" d="M-155 -15 C-230 -90 -30 -200 12 -171 S42 -81 153 -56 S120 43 90 132 S-82 153 -77 76 S-116 29 -155 -15Z"/>').join('')
+$('stats').innerHTML=[[stats.batches,'API requests'],[stats.sent,'Questions'],[stats.accepted,'Answers applied'],[stats.switched,'Local choices reversed']].map(([n,label])=>'<div><b>'+fmt(n)+'</b>'+label+'</div>').join('')
+$('student').textContent=fmt(stats.learned)+' later decisions made by the local classifier in B across all twelve islands.'
+function render(){
+  const m=$('metric').value, base=$('base').value, all=$('island').value==='all', t=+$('year').value
+  const ss=all?seeds:[+$('island').value],ref=base==='A'?'A · Local only':'C · Learning off after year 1'
+  const diff=(s)=>val(s,'B',t,m)-val(s,base,t,m)
+  const n=a=>total(ss,a,t,m)
+  $('yearLabel').textContent='Year '+t
+  $('ref').textContent=$('refLabel').textContent=ref
+  $('aNum').textContent=fmt(n(base));$('bNum').textContent=fmt(n('B'))
+  $('diff').textContent='B − '+base+' · Year '+t
+  $('delta').textContent=signed(n('B')-n(base))
+  $('context').textContent=base==='A'?'A uses local decisions throughout. B receives Gemini advice in year one and keeps the learned rules.':'B and C have identical first years. C stops using the learned rules from year two onward.'
+  $('definition').textContent=fields[m][1]+(all?' Values are summed across islands.':'')
+  $('ledger').textContent=(all?'All islands':'Island '+ss[0])+' · Year '+t
+  $('ledgerSub').textContent=all?'Totals for twelve islands. A technique counts once on each island.':'One matched pair. The founding population was 72.'
+  $('head').innerHTML='<tr><th>Measure</th><th>'+base+'</th><th>B</th></tr>'
+  $('body').innerHTML=['population','founders','children','camps','births','deaths','hunger','invented','retained','carriers','lessons','between'].map(k=>'<tr><td>'+fields[k][0]+'</td><td>'+fmt(total(ss,base,t,k))+'</td><td>'+fmt(total(ss,'B',t,k))+'</td></tr>').join('')
+  const tech=a=>all?fmt(total(ss,a,t,'invented')-total(ss,a,t,'retained'))+' lost':val(ss[0],a,t,'tech').map(k=>names[k]).join(', ')||'None'
+  $('knowledge').textContent=(all?'Local losses of techniques':'Still in use or remembered')+' · '+base+' — '+tech(base)+' · B — '+tech('B')
+  const d=seeds.map(diff),max=Math.max(1,...d.map(Math.abs))
+  $('split').textContent=fields[m][0]+' in B compared with '+base+' at year '+t+'. Higher on '+d.filter(v=>v>0).length+', tied on '+d.filter(v=>!v).length+', lower on '+d.filter(v=>v<0).length+'.'
+  $('seeds').innerHTML=seeds.map((s,i)=>'<button data-seed="'+s+'" class="'+(!all&&ss[0]===s?'active':'')+'" aria-pressed="'+(!all&&ss[0]===s)+'"><span>'+s+'</span><span class="bar"><i style="'+(d[i]<0?'right:50%':'left:50%')+';width:'+Math.abs(d[i])*49/max+'%;background:'+tones[+(d[i]>0)]+'"></i></span><strong>'+signed(d[i])+'</strong></button>').join('')
+  const ci=data.intervals.find(r=>r.contrast==='B-'+base&&r.metric===m)
+  $('interval').hidden=!ci||!all||t!==20
+  if(ci)$('interval').textContent='At year 20, mean difference per island for '+fields[m][0].toLowerCase()+' is '+signed(ci.meanDelta,2)+'. Paired 95% bootstrap interval from '+fmt(ci.low,2)+' to '+fmt(ci.high,2)+'.'
+  const W=Math.max(280,$('plot').clientWidth),H=W<480?225:280,L=W<480?42:62,R=W-14,Y=12,F=H-28
+  const series=[base,'B'].map(a=>ticks.map(j=>total(ss,a,j,m)))
+  const ceiling=Math.max(1,...series.flat()),step=Math.max(1,Math.ceil(ceiling/4)),x=j=>L+j*(R-L)/20,y=v=>F-v*(F-Y)/(4*step)
+  let svg='<rect x="'+L+'" y="'+Y+'" width="'+(x(1)-L)+'" height="'+(F-Y)+'" fill="#e1ede7"/>'
+  for(let i=0;i<5;i++){
+    const v=step*i
+    svg+='<path d="M'+L+' '+y(v)+'H'+R+'" stroke="#dbe2da"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(v>=10000?fmt(v/1000)+'k':fmt(v))+'</text>'
+  }
+  for(const i of [0,5,10,15,20])svg+='<text x="'+x(i)+'" y="'+(F+20)+'" text-anchor="middle">'+i+'</text>'
+  svg+='<path d="M'+x(t)+' '+Y+'V'+F+'" stroke="#75847a" stroke-dasharray="3 4"/>'
+  for(let i=0;i<2;i++){
+    const coords=series[i].map((v,j)=>x(j)+','+y(v)).join(' ')
+    svg+='<polyline stroke-linejoin="round" fill="none" points="'+coords+'" stroke="'+tones[i]+'" stroke-width="3" '+(i?'':'stroke-dasharray="6 4"')+'/><circle cx="'+x(t)+'" cy="'+y(series[i][t])+'" r="4.3" stroke="white" stroke-width="2" fill="'+tones[i]+'"/>'
+  }
+  $('plot').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+fields[m][0]+' by year, from year zero to twenty">'+svg+'</svg>'
+  $('plot').onclick=e=>{$('year').value=Math.round(20*(e.clientX-$('plot').getBoundingClientRect().left-L)/(R-L));render()}
+}
+$('seeds').onclick=e=>{const b=e.target.closest('button');if(b){$('island').value=b.dataset.seed;render();$('seeds').querySelector('.active').focus({preventScroll:true})}}
+$('reset').onclick=()=>{$('year').value=20;$('base').value='A';$('metric').value='population';$('island').value='all';render()}
+$('all').onclick=()=>{$('island').value='all';render()}
+$('prev').onclick=()=>{$('year').stepDown();render()}
+$('next').onclick=()=>{$('year').stepUp();render()}
+for(const id of ['base','metric','year','island'])$(id).oninput=render
+addEventListener('resize',render);render()
+</script></body></html>

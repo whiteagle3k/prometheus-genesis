@@ -111,9 +111,11 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+The [20-year Gemini trial](docs/decision-islands/README.md) compares twelve matched islands, including a third arm that stops using learned decisions after the first year. Download the [interactive report](docs/decision-islands/index.html) and open it locally to inspect an island or year.
+
 ## How much of this is history?
 
-Every simulated hour, people [score possible actions](src/mind.js) using their needs, mood, previous actions and seeded randomness. The 3D scene animates the time between decisions. The model includes 26 inherited traits, a fixed set of possible inventions and signals that people can coin for predefined situations.
+Every simulated hour, people [score possible actions](src/mind.js) using their needs, mood, previous actions and seeded randomness. The 3D scene animates the time between decisions. The model includes 26 inherited traits. In new worlds, [local techniques and signals](docs/culture.md) develop through practice and contact. People combine woodworking operations and learn sounds for shared situations. The material properties, actions and perceptible cues are model assumptions.
 
 The island is fictional. Its starting conditions draw on [Stone Age tools](https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools), [Neanderthal archaeology](https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis) and [evidence from Chagyrskaya Cave](https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x). We chose a starting population of twelve per camp as an experiment. The same applies to starting without shared words, given the [limits of the evidence for speech](https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html).
 

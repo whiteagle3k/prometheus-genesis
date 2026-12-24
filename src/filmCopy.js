@@ -1,5 +1,6 @@
 import { language, translate as tr } from './i18n.js'
-import { techniques } from './innovation.js'
+import { techniqueName } from './cultureLabels.js'
+import { catalog } from './innovation.js'
 import { actions, beasts } from './world.js'
 import { atBed, sleeping } from './staging.js'
 
@@ -69,8 +70,8 @@ function wildlife(w, { subject: a, partner, kind }) {
 }
 
 function activity(w, { subject: p, kind, partner, camp, tech }) {
-  if (kind === 'teach' && partner && techniques[tech]) {
-    const skill = tr(techniques[tech].name)
+  if (kind === 'teach' && partner && catalog(w)[tech]) {
+    const skill = techniqueName(w,tech)
     return say(
       `${partner.name} passes on a skill · ${skill}`,
       `${partner.name} передаёт приём «${skill}»`,

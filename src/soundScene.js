@@ -52,6 +52,10 @@ export function landscape(w, camera, banks, day, rain, quiet) {
 // Match a complete word. A greedy prefix would turn u + ma into um + a.
 const voiced = new Set(Object.keys(cues).filter(k=>k.startsWith('low_')).map(k=>k.slice(4)))
 export function syllables(form) {
+  if (/[ -]/.test(form)) {
+    const parts = form.split(/[ -]/).map(syllables)
+    return parts.every(p => p.length) ? parts.flat() : []
+  }
   if (voiced.has(form)) return [form]
   for (const first of voiced) {
     if (!form.startsWith(first)) continue
