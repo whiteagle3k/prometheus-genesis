@@ -171,6 +171,14 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Can knowledge survive its makers?</h2>
+ <p>Compare 200 years on 12 islands with earlier rules, adaptive culture and Gemini Decision 2.</p>
+ <div class="actions"><a class="btn" href="/docs/generations/index.html">Compare generations</a>
+ <a href="/docs/generations/README.md">Methods</a>
+ <a href="/docs/adaptation.md">Evidence and assumptions</a>
+ <a download href="/docs/generations/census.csv">census.csv ↓</a>
+ <a download href="/docs/generations/comparisons.csv">comparisons.csv ↓</a>
+ <a download href="/docs/generations/island-9437.csv">island-9437.csv ↓</a></div>
  <h2>Will food reach the camp in time?</h2>
  <p>Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.</p>
  <div class="actions"><a class="btn" href="/docs/resilience-trials/index.html">Compare survival</a>

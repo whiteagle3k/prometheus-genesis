@@ -3,6 +3,10 @@ import { rand } from './island.js'
 // Glosses are observer labels for visible situations, never a vocabulary
 // supplied to the residents. The same referent may have rival local names.
 export function cues(w, p) {
+  if(w.adaptiveCulture) {
+    if(p.alarm && w.time-p.alarm.at<6)return [p.action,'danger']
+    if(p.hunger>65 && w.tribes[p.tribe].food<w.tribes[p.tribe].size)return [p.action,'scarcity']
+  }
   const demo = p.demonstration
   const tool = demo && w.time - demo.at <= 1 && w.innovation?.designs[demo.id]
   if (tool) return [tool.task, tool.steps.join(' → ')]
@@ -34,6 +38,40 @@ function observe(p, key, form) {
   return true
 }
 
+function phrase(p,parts){
+  const forms=parts.map(k=>p.words[k].form)
+  if(p.order<0) forms.reverse()
+  return forms.join(' ')
+}
+
+// Infer an order only when the two forms can already be grounded in the
+// listener's own vocabulary. No direct copying of the speaker's grammar.
+function interpret(w,p,peer,key,word,parts) {
+  const a=w.adaptiveCulture, cross=p.tribe!==peer.tribe
+  let understood=peer.words[key]?.form===word.form, inferred=false
+  if(word.form.includes(' ') && parts.length===2 && parts.every(k=>peer.words[k])) {
+    const [x,y]=parts.map(k=>peer.words[k].form)
+    const evidence=x===y ? 0 : word.form===x+' '+y ? 1 : word.form===y+' '+x ? -1 : 0
+    if(evidence) {
+      const before=peer.order??0
+      if(!understood && before*evidence>0){
+        peer.words[key]={form:word.form,count:1}
+        inferred=understood=true
+        a.inferred++
+      }
+      peer.order=Math.max(-8,Math.min(8,before+evidence))
+      if ((before<0)!==(peer.order<0))a.orderChanges++
+    }
+  }
+  const learned=!understood && observe(peer,key,word.form)
+  if(cross){
+    a.crossTalk++
+    if(understood)a.crossUnderstood++
+    if(learned)a.borrowed++
+  }
+  return {understood,learned,inferred}
+}
+
 export function exchangeSignal(w, p, peer) {
   if (peer.action === 'sleep' || p.action === 'sleep' || p.action === 'infant' || peer.action === 'infant') return
   const parts = cues(w, p)
@@ -46,15 +84,17 @@ export function exchangeSignal(w, p, peer) {
     const seen = p.encounters ??= {}
     seen[key] = (seen[key] ?? 0) + 1
     if (seen[key] < 2) return
+    if(w.adaptiveCulture && parts.length>1 && p.order==null)p.order=rand(stream)<.5 ? 1 : -1
     const form = key === parts.join(' + ') && parts.length > 1
-      ? parts.map(k => p.words[k].form).join(' ')
+      ? phrase(p,parts)
       : coin(stream, p)
     word = p.words[key] = {form, count:1}
     coined = true
     delete seen[key]
   }
-  const understood = peer.words[key]?.form === word.form
-  const learned = !understood && observe(peer, key, word.form)
+  const interpreted=w.adaptiveCulture && interpret(w,p,peer,key,word,parts)
+  const understood = interpreted ? interpreted.understood : peer.words[key]?.form === word.form
+  const learned = interpreted ? interpreted.learned : !understood && observe(peer, key, word.form)
   stream.utterances++
   if (understood) stream.understood++
   if (learned) stream.adoptions++

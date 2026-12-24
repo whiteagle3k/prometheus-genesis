@@ -1,4 +1,5 @@
-import { project, prototype, equip } from './craft.js'
+import { transmit } from './adaptation.js'
+import { project, prototype, equip, bill, supply } from './craft.js'
 import { rand, dist } from './island.js'
 import { remember } from './mind.js'
 import { DAY, yearHours } from './species.js'
@@ -107,7 +108,7 @@ function conditions(w, p, c) {
 export function propose(w, p, c, options) {
   if (!conditions(w, p, c) || (w.time + p.id) % 13 !== 0) return
   if (w.openCulture) {
-    const idea = project(p)
+    const idea = project(p,w,c)
     if (idea) options.push(['invent', 0.4 + 0.38 * p.genes.curious + 0.1 * p.genes.learn,
       'Trying a new technique · ' + idea.name, {x:p.x, z:p.z, idea}])
     return
@@ -144,6 +145,11 @@ function acquire(w, p, id, log, teacher) {
     if (lab.history.length > 60) lab.history.pop()
   }
   if (w.openCulture) equip(p, lab.designs[id])
+  if(w.adaptiveCulture){
+    const d=lab.designs[id]
+    if (bill(d.steps).length) (p.wear??={})[d.task]=teacher ? 0 : 96
+    else delete p.wear?.[d.task]
+  }
   const text = (teacher ? 'Learned from ' + teacher.name : 'Invented') + ' · ' + catalog(w)[id].name
   remember(w, p, text, 0.52)
   if (first || stats.firstLesson === event)
@@ -152,9 +158,10 @@ function acquire(w, p, id, log, teacher) {
 export function tryIdea(w, p, c, id, log) {
   if (w.openCulture) {
     if (!conditions(w,p,c) || dist(p,c) >= 5) return
-    const idea = project(p)
+    const idea = project(p,w,c)
     if (!idea || idea.id !== id?.id) return
     const lab = w.innovation
+    if(w.adaptiveCulture && !supply(w,c,bill(idea.steps)))return
     lab.attempts++
     c.wood--
     p.energy -= 7
@@ -194,12 +201,22 @@ export function tryIdea(w, p, c, id, log) {
 }
 export function performanceOf(w, p, task) {
   const design = p.tools?.[task]
-  if (!design || !use(w,p,design.id)) return 0
+  if (!design) return 0
+  if(w.adaptiveCulture && p.wear?.[task]!=null) {
+    if(!p.wear[task]){
+      w.adaptiveCulture.shortages++
+      return 0
+    }
+    p.wear[task]--
+    w.adaptiveCulture.compoundUses++
+  }
+  if(!use(w,p,design.id))return 0
   return design.merit
 }
 export function use(w, p, id) {
   const k = p.know?.[id]
   if (!w.innovation || !k) return false
+  if(w.adaptiveCulture)k.last=w.time
   k.uses++
   const stats = w.innovation.stats[id]
   if (!stats.uses) stats.firstUse = { at: w.time, id: p.id, tribe: p.tribe, tech: id }
@@ -221,7 +238,7 @@ export function teach(w, p, other, log) {
     if (sample.at === demo.at && sample.teacher === other.id) return
     sample.at = demo.at
     sample.teacher = other.id
-    if (++sample.count >= 1 + design.steps.length) {
+    if (w.adaptiveCulture ? transmit(w,p,other,design,sample) : ++sample.count >= 1 + design.steps.length) {
       acquire(w,p,demo.id,log,other)
       delete observed[demo.id]
     }
@@ -236,6 +253,17 @@ export function teach(w, p, other, log) {
       (aroundFire || (other.demonstration?.id === id && w.time - other.demonstration.at < DAY)),
   )
   if (keys.length) acquire(w, p, keys[Math.floor(rand(w.innovation) * keys.length)], log, other)
+}
+export function refit(w,c,p) {
+  if (!p.wear || c.wood<2 || p.energy<35 || dist(p,c)>5)return
+  for(const [task,left] of Object.entries(p.wear)) {
+    if(left || !supply(w,c,bill(p.tools[task].steps)))continue
+    c.wood--
+    p.energy-=3
+    p.wear[task]=96
+    w.adaptiveCulture.repairs++
+    break
+  }
 }
 export function protectFood(w, c, alive, spoil) {
   if (!w.innovation || spoil < 2 || c.wood < 2 || c.fire <= 0) return spoil

@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+The [200-year comparison](docs/generations/README.md) follows twelve closed islands under earlier rules, adaptive culture and teacher-assisted decisions. Open the [interactive report](docs/generations/index.html) locally to compare survival and knowledge across generations. See [evidence and assumptions](docs/adaptation.md) for the calibration.
+
 The [20-year Gemini trial](docs/decision-islands/README.md) compares twelve matched islands, including a third arm that stops using learned decisions after the first year. Download the [interactive report](docs/decision-islands/index.html) and open it locally to inspect an island or year.
 
 ## How much of this is history?

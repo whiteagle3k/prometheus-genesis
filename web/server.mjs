@@ -28,6 +28,8 @@ const whitelist = new Map([
   ]),
   ...['art','annual-mobility','annual-wolves','ecology-controls','evosim','field-mobility','food-web','history','hunting-research','nature','nature-dynamics','wolves'].map(n=>['docs/'+n+'.md','text/plain']),
   ['docs/sources.json', 'application/json'],
+  ['docs/decision-islands/README.md', 'text/plain'],
+  ['docs/adaptation.md', 'text/plain'],
   ['docs/fieldcraft/index.html', 'text/html'],
   ['docs/annual-persistence/index.html', 'text/html'],
   ...['herds','diet','hunting','visitors'].map(n=>['docs/island-'+n+'.md','text/plain']),
@@ -60,6 +62,7 @@ const whitelist = new Map([
   ['docs/communities.html', 'text/html'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    generations: ['census', 'islands', 'comparisons', 'training', 'requests', 'checkpoints', 'island-9437', 'choices', 'designs'],
     dynasties: ['census', 'lines', 'people', 'timeline'],
     survival: ['annual', 'hunger', 'lineage', 'worlds'],
     exchange: ['hunger', 'lineage', 'worlds'],

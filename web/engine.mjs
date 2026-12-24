@@ -18,6 +18,7 @@ function launch(config, rival) {
     climate: true,
     living: config.living === true,
     openCulture: config.openCulture === true,
+    adaptiveCulture: config.adaptiveCulture === true,
     // Legacy queued worlds have no flag and keep their original physics.
     avoidCamps: config.avoidCamps === true,
     nightRest: config.nightRest === true,

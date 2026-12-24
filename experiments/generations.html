@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two centuries of learning · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15342e;background:#f5f3e9;font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1180px;padding:26px;margin:auto}header{background:#113731;color:#f5f3e9}
+a{color:#176348}h1,h2,p{margin:0}h1{font:normal clamp(36px,5vw,68px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:22px 0 12px}
+h2{font:normal 27px/1.18 Georgia,serif}header p{max-width:700px;color:#c3dfd3}
+small{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:700}
+header small{color:#acdcc3}button,select{background:#fffef9;color:#16382d;padding:10px;border:1px solid #becdc4;border-radius:6px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:#215746}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c57c45}
+#selectors,.flex{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+label{font-size:13px;font-weight:650}select{display:block;width:100%;margin-top:4px}#selectors label{flex:1}
+article{border:1px solid #d5dad0;border-radius:13px;background:#fffef9;padding:20px;min-width:0}
+.metrics,.spread{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metrics div{border-top:4px solid;padding:8px 0}
+.metrics b{display:block;font:normal clamp(23px,3.8vw,42px)/1.2 Georgia,serif;overflow-wrap:anywhere}
+.metrics span{font-size:13px;font-weight:600}.spread{grid-template-columns:1.55fr 1fr;gap:16px;margin:16px 0}
+#plot svg{width:100%;display:block;cursor:crosshair;touch-action:pan-y}#plot text{fill:#4a665a;font-size:15px}
+.muted{color:#486358;font-size:14px}#definition{min-height:44px}
+#clock{display:flex;gap:8px;align-items:center;margin-top:12px}#clock input{flex:1;min-width:60px;accent-color:#216655}
+output{font-weight:750;min-width:76px}#clock button{width:36px;padding:5px 0}
+#years{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 14px}#years button{padding:4px 10px;font-size:13px}
+button.on{color:white;background:#225945}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{text-align:right;padding:8px 4px;border-bottom:1px solid #e6e9e3}th:first-child,td:first-child{text-align:left}
+#islands button{width:100%;text-align:left;padding:4px 8px}#islands tr:last-child>*{border:0}
+#islands .head{margin-bottom:13px}.flex{justify-content:space-between;align-items:center}.note{margin-top:14px;background:#ecf0e5;padding:14px;border-radius:7px}
+details{margin:20px 0}summary{cursor:pointer;font-weight:700}details p{max-width:850px;margin:12px 0}
+@media(max-width:850px){.spread{grid-template-columns:1fr}#islands td{padding:5px}}
+@media(max-width:540px){main,header>div{padding:15px}article{padding:13px}.metrics span{font-size:11px}.metrics b{font-size:21px}
+#selectors{gap:7px}#selectors label:first-child{flex-basis:100%}#plot text{font-size:21px}table{font-size:11px}th,td,#islands td{padding:7px 2px}#clock{gap:3px}#years button{padding:4px 7px}}
+</style></head>
+<body>
+<header><div><small>EvoSim &nbsp; / &nbsp; Field notes &nbsp; · &nbsp; 12 matched islands</small>
+<h1>Two centuries of learning</h1>
+<p>Can people pass on tools and language before their communities disappear? Compare 36 histories, each starting with 72 residents in six camps.</p></div></header>
+<main><div id="selectors">
+<label>Measure<select id="measure"></select></label>
+<label>Island<select id="seed"><option value="all">All 12 islands</option></select></label>
+<button id="reset">Reset</button></div>
+<div class="spread">
+<article>
+<div class="metrics" id="totals" aria-live="polite"></div>
+<div id="plot"></div>
+<div id="clock"><output id="stamp" for="year"></output><button aria-label="Previous year" id="prev">−</button><input id="year" type="range" min="0" max="200" value="200" aria-label="Year"><button aria-label="Next year" id="next">+</button></div>
+<div id="years"></div>
+<p class="muted" id="definition"></p>
+<div id="difference" class="note"></div>
+</article>
+<article id="islands"><div class="flex head"><h2>Island by island</h2><button id="all">Show all</button></div>
+<p class="muted">Choose a seed to follow one island. Columns show the selected measure.</p>
+<table><thead><tr><th>Seed</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody id="matrix"></tbody></table>
+</article>
+</div>
+<article><h2 id="ledger">At year 200</h2><table><thead><tr><th>Measure</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody id="details"></tbody></table>
+<p class="note" id="last"></p></article>
+<details open><summary>How to read the comparison</summary>
+<p>A uses the earlier woodworking and signal model. B adds personal feedback, composite tools, word order, specialist teaching and forgetting. C uses B with a Gemini Decision 2 teacher and a local imitation table. C minus B is the comparison for teacher-assisted decisions. B minus A tests the whole new package.</p>
+<p>The study uses hourly decisions and 365-day years. A closed island with no residents cannot be repopulated. After extinction, population and current knowledge stay at zero, and cumulative counts stop. A single resident does not guarantee a viable community. An em dash means a measure was unavailable or has no denominator.</p>
+<p id="usage"></p><p>Each island is one observation. The paired outcomes are sensitive to founding conditions and represent one set of teacher responses. Technology variants, word order and familiarity are properties of the simulation. Their counts do not estimate historical rates.</p></details>
+<div class="flex"><a href="README.md">Study notes</a><a href="census.csv">Annual census</a><a href="designs.csv">Designs</a><a href="choices.csv">Gemini choices</a><a href="island-9437.csv">Island 9437 by day</a></div>
+</main><script>
+const data=/*DATA*/
+const {series,seeds,usage}=data,$=id=>document.getElementById(id)
+const fields={
+ people:['Residents','People alive at the anniversary. All islands start with 72 people in six camps.'],
+ occupied:['Inhabited islands','At least one person alive. This includes islands too small to sustain another generation.'],
+ yearsLived:['Person-years','Sum of hourly population counts divided by 8,760. Counts everyone alive during the run, including those who died.'],
+ inhabitedYears:['Inhabited island-years','Time until the last death or the end of observation. Total over the selected islands.'],
+ withChildren:['Islands with children','Islands where at least one resident is under 15. This indicator cannot tell us whether the community will reproduce.'],
+ children:['Children under 15','Children alive at the anniversary.'],
+ camps:['Occupied camps','Camps with at least one resident, including new settlements.'],
+ births:['Births','Births since the start. No outside arrivals.'],
+ hunger:['Hunger deaths','Deaths the simulator assigned to hunger. Other stresses may contribute.'],
+ retained:['Remembered designs','Designs known by at least one living practitioner. Variants are counted independently on each island.'],
+ active:['Preferred designs','Distinct designs currently selected for work. Some may require replacement materials.'],
+ used:['Designs tried in the field','Distinct designs used at least once on each island, summed since the start. Includes designs later lost.'],
+ invented:['Designs discovered','Cumulative task and process combinations, including variants subsequently lost.'],
+ lessons:['Lessons','Cumulative successful transmissions of a technique between residents.'],
+ between:['Cross-camp lessons','Successful transmissions between members of different camps.'],
+ phrases:['Shared phrases','Compound form and context pairs known by at least three residents on an island.'],
+ recognition:['Recognition (%)','Recognized signals as a percentage of all utterances so far. The new rules allow inference from familiar parts.'],
+ mixedKnown:['Composite designs','Remembered designs with an insert and binding. B and C only.'],
+ generational:['Older to younger','Lessons given to members of a later generation. B and C only.'],
+ forgotten:['Skills forgotten','Personal skills dropped after prolonged disuse, excluding deaths. B and C only.'],
+ inferred:['Inferred phrases','Novel combinations recognized through local word order. B and C only.'],
+ borrowed:['Borrowed signals','Adoptions during encounters between different camps. B and C only.'],
+ contact:['Cross-camp recognition (%)','Signals understood during encounters between different camps, as a percentage of cross-camp utterances. B and C only.'],
+ survivingTaught:['Passed-on designs','Designs for which every living practitioner learned from someone else. B and C only.'],
+ teach:['Gemini answers used','Accepted answers. Only C consults Gemini.'],
+ learned:['Local imitation','Decisions made by the classifier trained on accepted examples. Only C learns from Gemini.']
+}
+const arms=['A','B','C'],labels=['Earlier rules','New rules','New + Gemini'],colors=['#934623','#246993','#137351']
+const fmt=v=>v==null?'—':v.toLocaleString('en-US',{maximumFractionDigits:1})
+const diff=(a,b)=>a==null||b==null?'—':(a>b?'+':'')+fmt(a-b)
+const select=$('measure')
+for(const [k,[name]] of Object.entries(fields))select.add(new Option(name,k))
+for(const s of seeds)$('seed').add(new Option('Island '+s,s))
+const year=$('year')
+const pick=y=>{year.value=y;draw()}
+function draw(){
+ const t=+year.value,m=select.value,all=$('seed').value==='all',ids=all?seeds:[+$('seed').value]
+ const value=(a,k,y,ss=ids)=>{
+   if(k==='recognition'||k==='contact'){
+    const n=value(a,k==='contact'?'crossTalk':'utterances',y,ss)
+    return n?100*value(a,k==='contact'?'crossUnderstood':'understood',y,ss)/n:null
+   }
+   if(!series[a][ss[0]][k])return null
+   return ss.reduce((total,s)=>total+series[a][s][k][y],0)
+ }
+ const at=arms.map(a=>value(a,m,t))
+ $('stamp').textContent='Year '+t
+ $('totals').innerHTML=arms.map((a,i)=>'<div style="color:'+colors[i]+'"><span>'+a+' · '+labels[i]+'</span><b>'+fmt(at[i])+'</b></div>').join('')
+ const paths=arms.map(a=>Array.from({length:201},(_,y)=>value(a,m,y)))
+ const max=Math.max(1,...paths.flat().filter(x=>x!=null))
+ const X=y=>88+y*3,Y=v=>284-260*v/max
+ let svg='<svg viewBox="0 0 710 340" role="img" aria-label="'+fields[m][0]+' over two hundred years">'
+ for(let i=0;i<5;i++){
+   const n=max*i/4,y=Y(n)
+   svg+='<path stroke="#dbe4db" d="M88 '+y+'H688"/><text x="79" text-anchor="end" y="'+(y+6)+'">'+(n>=10000?fmt(n/1000)+'k':fmt(n))+'</text>'
+ }
+ for(const v of [0,25,50,75,100,125,150,175,200])svg+='<text x="'+X(v)+'" text-anchor="middle" y="319">'+v+'</text>'
+ svg+='<path d="M'+X(t)+' 20V285" stroke="#66776e" stroke-dasharray="4 5"/>'
+ paths.forEach((v,i)=>{
+   const points=v.flatMap((n,y)=>n==null?[]:[X(y)+','+Y(n)])
+   if(points.length)svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-linejoin="round" stroke-width="3" points="'+points.join(' ')+'"/>'
+   if(at[i]!=null)svg+='<circle cx="'+X(t)+'" cy="'+Y(at[i])+'" r="5" fill="'+colors[i]+'"/>'
+ })
+ $('plot').innerHTML=svg+'</svg>'
+ $('definition').textContent=fields[m][1]
+ $('difference').textContent='New rules (B − A)  '+diff(at[1],at[0])+'   ·   Gemini and imitation (C − B)  '+diff(at[2],at[1])
+ $('years').innerHTML=[0,1,5,20,50,100,150,200].map(y=>'<button class="'+(y===t?'on':'')+'" data-year="'+y+'">'+y+'</button>').join('')
+ const cells=(k,ss)=>arms.map(a=>'<td>'+fmt(value(a,k,t,ss))+'</td>').join('')
+ $('matrix').innerHTML=seeds.map(s=>'<tr><th><button data-id="'+s+'" class="'+(!all&&ids[0]===s?'on':'')+'">'+s+'</button></th>'+cells(m,[s])+'</tr>').join('')
+ $('ledger').textContent=(all?'All islands':'Island '+ids[0])+' · year '+t
+ $('details').innerHTML=Object.entries(fields).map(([k,[name]])=>'<tr><th>'+name+'</th>'+cells(k,ids)+'</tr>').join('')
+ $('last').textContent=all?'Select an island to see when its last resident died.':arms.map(a=>{
+   const h=value(a,'extinct',t)
+   return a+' · '+(h?'last death after '+fmt(h/8760)+' years':'inhabited')
+ }).join('   /   ')
+}
+$('usage').textContent=fmt(usage.success)+' successful requests out of '+fmt(usage.requests)+'. Gemini received '+fmt(usage.count)+' questions. The simulation applied '+fmt(usage.applied)+' answers. The first year sampled one day in five. Each following year sampled the start of each season.'
+$('plot').onclick=e=>{const box=$('plot').getBoundingClientRect();pick(Math.round(((e.clientX-box.left)*710/box.width-88)/3))}
+$('years').onclick=e=>{if(e.target.dataset.year)pick(e.target.dataset.year)}
+$('matrix').onclick=e=>{if(e.target.dataset.id){$('seed').value=e.target.dataset.id;draw()}}
+$('all').onclick=()=>{$('seed').value='all';draw()}
+$('reset').onclick=()=>{$('seed').value='all';select.value='people';pick(200)}
+$('prev').onclick=()=>pick(+year.value-1)
+$('next').onclick=()=>pick(+year.value+1)
+year.oninput=select.onchange=$('seed').onchange=draw
+draw()
+</script></body></html>

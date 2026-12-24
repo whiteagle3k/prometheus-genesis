@@ -56,10 +56,12 @@
     "doi": "10.1007/s12110-017-9302-2",
     "title": "How Do Hunter-Gatherer Children Learn Subsistence Skills? : A Meta-Ethnographic Review.",
     "topics": [
-      "Childcare"
+      "Childcare",
+      "Modelling"
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/28994008/",
     "usedIn": [
+      "docs/adaptation.md",
       "docs/households/care.md"
     ],
     "year": "2017"
@@ -3521,6 +3523,7 @@
     ],
     "url": "https://www.nature.com/articles/s41598-020-61839-w",
     "usedIn": [
+      "docs/adaptation.md",
       "docs/calibration.md",
       "src/evolutionPanel.js"
     ],
@@ -3822,6 +3825,46 @@
     "year": 2025
   },
   {
+    "title": "Behrens et al., Learning the value of information in an uncertain world",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/nn1954",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
+    "title": "Bone working at Blombos",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11782112/",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
+    "title": "Decisions API",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://aistudio.google.com/docs/decisions-api#limits",
+    "usedIn": [
+      "docs/decision-islands/README.md"
+    ]
+  },
+  {
+    "title": "Dialect contact in real interactions and in an agent-based model",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0167639321000996",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
     "author": "Sümer AP",
     "doi": "10.1038/s41586-024-08420-x",
     "title": "Earliest modern human genomes constrain timing of Neanderthal admixture.",
@@ -3833,6 +3876,16 @@
       "docs/calibration.md"
     ],
     "year": "2025"
+  },
+  {
+    "title": "Evidence for early hafted hunting technology",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23161998/",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
   },
   {
     "title": "Evidence for Neanderthal speech is indirect",
@@ -3852,6 +3905,16 @@
     "url": "https://www.mpg.de/19367938/1014-evan-meet-the-first-neandertal-family-150495-x",
     "usedIn": [
       "README.md"
+    ]
+  },
+  {
+    "title": "Experimental evidence for the influence of group size on cultural complexity",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/nature12774",
+    "usedIn": [
+      "docs/adaptation.md"
     ]
   },
   {
@@ -3894,6 +3957,16 @@
     "year": 2019
   },
   {
+    "title": "Infants rapidly learn word-referent mappings via cross-situational statistics",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/17692305/",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
     "author": "Hajdinjak",
     "doi": "10.1038/s41586-021-03335-3",
     "title": "Initial Upper Palaeolithic humans in Europe had recent Neanderthal ancestry",
@@ -3920,6 +3993,36 @@
     "year": "2026"
   },
   {
+    "title": "intergenerational development of spatial grammar",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0885201403000625",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
+    "title": "Kirby et al. on iterated learning",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/18667697/",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
+    "title": "listed paid rate",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://aistudio.google.com/docs/pricing#gemini-decision-2",
+    "usedIn": [
+      "docs/decision-islands/README.md"
+    ]
+  },
+  {
     "author": "Degioanni",
     "doi": "10.1371/journal.pone.0216742",
     "title": "Living on the edge: Was demographic weakness the cause of Neanderthal demise?",
@@ -3931,6 +4034,16 @@
       "docs/literature.md"
     ],
     "year": 2019
+  },
+  {
+    "title": "Momentary subjective well-being depends on learning and not reward",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://elifesciences.org/articles/57977",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
   },
   {
     "author": "Grimm",
@@ -3959,6 +4072,16 @@
     "year": "2014"
   },
   {
+    "title": "Putting ochre to the test",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16126249/",
+    "usedIn": [
+      "docs/adaptation.md"
+    ]
+  },
+  {
     "title": "Simulation code",
     "topics": [
       "Modelling"
@@ -3976,6 +4099,16 @@
     "url": "https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools",
     "usedIn": [
       "README.md"
+    ]
+  },
+  {
+    "title": "The life history of human foraging",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314517/",
+    "usedIn": [
+      "docs/adaptation.md"
     ]
   },
   {

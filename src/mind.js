@@ -117,6 +117,8 @@ export function speak(w, p, peer, context, log) {
       }
     }
     if ((signal ? context === 'forage' : context === 'prey') && p.patch) peer.patch = p.patch
+    if (w.adaptiveCulture && context.endsWith(' + danger') && p.alarm &&
+        (!peer.alarm || p.alarm.at>peer.alarm.at)) peer.alarm={...p.alarm}
   } else if (signal ? signal.learned : !heard || rand(w) < 0.45 / (1 + heard.count)) {
     if (!signal) peer.words[context] = { form: word.form, count: 1 }
     const lab = w.innovation

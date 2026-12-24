@@ -12,13 +12,13 @@ export const annualSeeds = [6648,731]
 export const studyVariants = ['closed','open','noMice']
 export const studySeeds = [6648,731,2089,3701,4943,5869,7949,8563,9437,10949,12011,13883]
 
-export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false}={}) {
+export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false}={}) {
   const seasonal = seasonalVariants.includes(variant)
   const study = seasonal || studyVariants.includes(variant)
   if ((!study && !annualVariants.includes(variant)) || !Number.isInteger(seed))
     throw Error('Invalid annual island')
   return create(seed,12,{
-    openCulture, setup:defaultSetup(), avoidCamps:true, magic:false, cooperation:true, exchange:true,
+    openCulture, adaptiveCulture, setup:defaultSetup(), avoidCamps:true, magic:false, cooperation:true, exchange:true,
     alliances:true, climate:true, demography:true, nutrition:true, specialize:true,
     households:'generations', innovation:true, trace:true, audit:true,
     yearDays:365,cycle:'full',connections:'wildlands',adaptation:'regional',

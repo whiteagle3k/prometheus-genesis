@@ -45,6 +45,10 @@ Childcare|Уход за детьми|儿童照护|아동 돌봄
 Will food reach the camp in time?|Успеют ли доставить еду на стоянку?|食物能及时送到营地吗？|식량이 제때 야영지에 도착할까요?
 Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.|Сравните 200 лет жизни на 12 островах в двух климатах. Помогут ли запасы и поддержка соседей пережить голод? Проследите и за судьбой волчьих стай.|对比两种气候下 200 年间 12 座岛屿上的变化。储粮和邻居的帮助能让营地渡过饥荒吗？再看看狼群的命运如何。|두 가지 기후에서 200년 동안 12개 섬에 어떤 변화가 생기는지 비교해 보세요. 비축한 식량과 이웃의 도움으로 기근을 견딜 수 있을까요? 늑대 무리의 운명도 살펴보세요.
 Sleep and recovery|Сон и восстановление|睡眠与恢复|수면과 회복
+Can knowledge survive its makers?|Переживут ли знания своих создателей?|知识能在创造者离世后延续吗？|지식은 창안자가 세상을 떠난 뒤에도 남을까요?
+Compare 200 years on 12 islands with earlier rules, adaptive culture and Gemini Decision 2.|Сравните 200 лет на 12 островах по прежним правилам, с развитием культуры и с Gemini Decision 2.|比较12个岛屿在原有规则、适应性文化和 Gemini Decision 2 下的200年历程。|12개 섬에서 기존 규칙, 적응하는 문화, Gemini Decision 2로 진행한 200년을 비교하세요.
+Compare generations|Сравнить поколения|比较世代|세대 비교
+Evidence and assumptions|Данные и допущения|证据与假设|근거와 가정
 Compare survival|Сравнить выживаемость|比较生存情况|생존 양상 비교
 Follow Kiran to the river|С Кираном к реке|跟随基兰前往河边|키란을 따라 강으로
 Energy reserves|Запасы энергии в организме|体内能量储备|체내 에너지 비축량

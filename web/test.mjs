@@ -549,7 +549,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     for (const invalid of ['13883-wolves-3','731-closed-4','777-open-0','2089-unknown-1','777-resilient-0','731-resilientCold-4'])
       assert.ok(!slot.test('genesis-persistence-v1-'+invalid))
     assert.ok(annualCopy.data.includes('const checkpoint=null;'))
-    for (const study of ['dynasties', 'survival', 'exchange', 'refuge', 'founders']) {
+    for (const study of ['dynasties', 'survival', 'exchange', 'refuge', 'founders', 'generations']) {
       const report = await http('/docs/' + study + '/index.html')
       assert.equal(report.status, 200)
       assert.match(report.headers['Content-Security-Policy'], /sandbox allow-scripts allow-downloads;/)
@@ -561,6 +561,12 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
         assert.equal(csv.data.trim().split('\n').length, {exchange:55, refuge:19, founders:73}[study])
       }
     }
+    const generations = await http('/docs/generations/census.csv')
+    assert.equal(generations.status, 200)
+    assert.equal(generations.data.trim().split('\n').length, 1 + 12 * 3 * 201)
+    for (const file of ['choices', 'islands', 'training', 'comparisons', 'checkpoints', 'requests', 'designs', 'island-9437'])
+      assert.equal((await http('/docs/generations/' + file + '.csv')).status, 200)
+    assert.equal((await http('/docs/generations/C-731.json')).status, 404)
     assert.equal((await http('/docs/refuge/series.js')).status, 404)
     const sources = await http('/docs/sources.json')
     assert.equal(sources.status, 200)
@@ -688,6 +694,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     }
     assert.equal(game.state, 'finished')
     assert.equal(game.config.openCulture, true)
+    assert.equal(game.config.adaptiveCulture, true)
     assert.equal(game.config.avoidCamps, true)
     assert.equal(game.config.magic, true)
     assert.equal(game.config.exchange, true)
@@ -733,7 +740,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42','0c1f3d96e118b6d1','b6c493f608581fb3','faf11b6b5d15181c','0bbdd6b87bb8b381','7b5b0ed811e7c4c9'])
+for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42','0c1f3d96e118b6d1','b6c493f608581fb3','faf11b6b5d15181c','0bbdd6b87bb8b381','7b5b0ed811e7c4c9','55651eb2e137dc85'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })

@@ -1,3 +1,6 @@
+import { extraPlants } from './craft.js'
+import { proficiency } from './adaptation.js'
+import { yearHours } from './species.js'
 import { partners } from './alliances.js'
 import { carryingLimit, cuttingTime, encircled, huntable, reportKill } from './annual.js'
 import { gatheringLimit } from './islandDiet.js'
@@ -106,7 +109,7 @@ export function collect(w, p, target, log) {
         ? w.fieldwork?.logistics
           ? carryingLimit(p)
           : 5 + Math.floor(4 * (p.body?.power ?? p.genes.strength))
-        : 3 + Math.floor(3 * p.skills.gather) + (w.openCulture ? Math.round(2 * (p.tools?.forage?.merit ?? 0)) : use(w, p, 'sling') ? 2 : 0)
+        : 3 + Math.floor(3 * p.skills.gather) + (w.openCulture ? extraPlants(p) : use(w, p, 'sling') ? 2 : 0)
   p.load =
     p.action === 'forage'
       ? target.harvest(w, w.frontier?.diet ? gatheringLimit(w,p,target,limit) : limit)
@@ -128,6 +131,7 @@ export function collect(w, p, target, log) {
         }
       : null
   }
+  if (water && w.adaptiveCulture && p.load) p.gravel=target.uid
   if (water) p.load = -p.load
   if (p.action === 'forage') p.skills.gather = clamp(p.skills.gather + 0.012)
 }
@@ -220,7 +224,7 @@ export function hunt(w, p, target, alive, log) {
   const mean = (key) => party.reduce((sum, q) => sum + key(q), 0) / party.length
   const skill = mean(
     (q) =>
-      q.skills.spear * 0.43 +
+      q.skills.spear * 0.43 * (w.adaptiveCulture ? proficiency((w.time-q.born)/yearHours(w)) : 1) +
       (w.openCulture ? 0.075 * performanceOf(w,q,'hunt') : use(w, q, 'barb') ? 0.075 : 0) +
       thrust(w, q) * 0.19 +
       (q.body ? 0.22 * (thrust(w, q) - 0.525) + 0.22 * (q.genes.aim - 0.525) : 0) +
@@ -255,6 +259,7 @@ export function hunt(w, p, target, alive, log) {
     w.counts.hunts++
     for (const q of party) {
       q.hunting = null
+      if(w.adaptiveCulture && q.review?.task==='hunt') q.review.returns+=.6
       remember(w, q, 'Successful hunt · ' + s.name, 0.42)
     }
     log(

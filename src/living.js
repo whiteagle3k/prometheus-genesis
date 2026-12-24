@@ -1,5 +1,6 @@
 import { clamp, dist } from './island.js'
-import { yearHours } from './species.js'
+import { beginReview, review, payoff } from './adaptation.js'
+import { season, yearHours } from './species.js'
 
 // No networking or clock reads here. Old saves and research controls never
 // acquire this state. All parameters are experimental, not measured traits.
@@ -47,7 +48,13 @@ function pick(w,id,camp,role,facts,context,a,b,targets=null) {
   const pair=[a,b].sort().join('/')
   const sensitive=facts.reasons?.some(keys=>keys.includes('alarm')||keys.includes('kin'))
   const bucket=role+'/'+pair+'/'+context+(sensitive ? '/'+JSON.stringify([a,b,facts.reasons]) : '')
-  const counts=state.student[bucket] ?? {}
+  const adaptive=w.adaptiveCulture
+  const key=adaptive ? bucket+'/'+season(w)+'/'+Number(w.tribes[camp].food<w.tribes[camp].size*2) : bucket
+  if(adaptive && state.student[key] && w.time-state.student[key].at>yearHours(w)) {
+    delete state.student[key]
+    adaptive.expired++
+  }
+  const counts=state.student[key] ?? {}
   const n=(counts[a]||0)+(counts[b]||0)
   const winner=(counts[a]||0)>=(counts[b]||0) ? a : b
   const session=sessions.get(w)
@@ -59,12 +66,15 @@ function pick(w,id,camp,role,facts,context,a,b,targets=null) {
     const {pick,confidence}=advice
     const entries=state.record[w.time] ??= {}
     entries[id]={signature,pick,confidence}
-    const row=state.student[bucket] ??= {}
+    const row=state.student[key] ??= {}
+    if(adaptive)row.at=w.time
     row[pick]=(row[pick]||0)+1
     state.teacher++
     return {pick,source:'teacher',confidence}
   }
-  if(n>=5 && counts[winner]/n>=.8) {
+  const personal=adaptive && role==='person' && w.people[Number(id.slice(1))]
+  const discouraged=personal && payoff(w,personal,winner)<-.015
+  if(n>=5 && !discouraged && counts[winner]/n>=.8) {
     state.learned++
     return {pick:winner,source:'student',confidence:counts[winner]/n}
   }
@@ -103,6 +113,7 @@ export function council(w,alive) {
 }
 
 export function experience(w,p) {
+  if(w.adaptiveCulture)review(w,p)
   if(p.action==='flee') p.alarm={x:p.x,z:p.z,at:w.time}
   if(p.alarm && w.time-p.alarm.at>yearHours(w)) delete p.alarm
 }
@@ -136,6 +147,7 @@ export function deliberate(w,p,ranked) {
   for(const r of candidates) {
     r.effects=motives(w,p,r.option)
     r.adjusted=r.score+Object.values(r.effects).reduce((a,b)=>a+b,0)
+    if (w.adaptiveCulture) r.adjusted+=payoff(w,p,r.goal)
   }
   candidates.sort((a,b)=>b.adjusted-a.adjusted)
   const a=candidates[0], b=candidates.find(x=>x.goal!==a.goal)
@@ -149,12 +161,14 @@ export function deliberate(w,p,ranked) {
     reasons:[a,b].map(x=>Object.keys(x.effects).filter(k=>x.effects[k]!==0))}
   const targets=[a,b].map(({option})=>{
     const t=option[3]
+    if(w.adaptiveCulture && t?.idea)return [t.idea.id,t.x,t.z]
     return t ? [t.uid??t.id,t.x,t.z] : null
   })
   const result=a.adjusted-b.adjusted<=.1 ?
     pick(w,'p'+p.id,p.tribe,'person',facts,[hungry,cautious,facts.child].join('/'),a.goal,b.goal,targets)
     : {pick:a.goal,source:'local'}
   if(a.adjusted-b.adjusted>.1) w.living.local++
+  if (w.adaptiveCulture)beginReview(w,p,result)
   const chosen=result.pick===a.goal ? a : b
   const other=chosen===a ? b : a
   if(!p.purpose || w.time>=p.purpose.until)

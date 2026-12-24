@@ -30,6 +30,26 @@ const processes = {
   },
 }
 const operations = Object.keys(processes)
+// Composite designs need a shaft, a binding material and an insert.
+const materials = {
+  stone(s) { s.tip+=1.2; s.mass+=.45; s.strength*=.85 },
+  bone(s) { s.tip+=.65; s.mass+=.25; s.curve+=.18 },
+  hide(s) { s.cover+=.72; s.mass+=.36; s.flex+=.16 },
+  fibre(s) { s.flex+=.45; s.cover+=.22; s.strength*=1.08 },
+  resin(s) { s.mass+=.13; s.strength*=1.18; s.flex*=.87 },
+}
+export function bill(steps) {
+  return steps.filter(k=>Object.hasOwn(materials,k))
+}
+export function supply(w,c,parts) {
+  if (!parts.length) return true
+  if (!parts.every(k=>c.materials?.[k]>0)) return false
+  for (const k of parts) {
+    c.materials[k]--
+    w.adaptiveCulture.spent++
+  }
+  return true
+}
 // Interfaces to actions that already consume time and resources. No named
 // tool, technology tree, discovery date or chance of success.
 const demands = {
@@ -43,14 +63,14 @@ const demands = {
 }
 export function design(task, steps) {
   const shape = {mass:1, strength:1, flex:0.35, curve:0, cover:0, tip:0, char:0}
-  for (const step of steps) processes[step](shape)
+  for (const step of steps) (processes[step]??materials[step])(shape)
   const merit = demands[task](shape) - 0.056 * steps.length - 0.08 * shape.mass
   // Diminishing benefit. The best single design for this task is used.
   const value = Math.round(1000 * (1 - Math.exp(-Math.max(0, merit)))) / 1000
   return task === 'wood' ? Math.round(2 * value) / 2 : value
 }
 
-export function project(p) {
+export function project(p,w,c) {
   let best
   for (const [task, count] of Object.entries(p.practice)) {
     if (!Object.hasOwn(demands, task)) continue
@@ -65,7 +85,8 @@ export function project(p) {
     const sources = Object.values(p.tools ?? {}).filter(s => s !== parent)
     const offset = Math.floor(p.genes.dexterity * operations.length) + p.id
     const cycle = Math.floor(index / operations.length)
-    const donor = cycle % 2 && sources.length ? sources[Math.floor(cycle / 2) % sources.length] : null
+    const source = cycle % 2 && sources.length ? sources[Math.floor(cycle / 2) % sources.length] : null
+    const donor = source && !materials[source.steps.at(-1)] ? source : null
     const op = operations[(index + offset) % operations.length]
     if (donor) steps.push(...donor.steps.slice(-1))
     // A discarded intermediate can become useful after another operation.
@@ -73,6 +94,14 @@ export function project(p) {
     const rejected = p.trials?.[task]?.rejected
     if (!donor && rejected && index % 2) steps.push(rejected)
     steps.push(op)
+    if(w?.adaptiveCulture && c.materials && index%2 && !bill(steps).length) {
+      const have=ks=>ks.filter(k=>c.materials[k]>0)
+      const joints=have(['resin','fibre'])
+      const inserts=have(['stone','bone','hide'])
+      if(joints.length && inserts.length)
+        steps.push(joints[(index+offset)%joints.length],inserts[(cycle+offset+index)%inserts.length])
+    }
+    if(w?.adaptiveCulture && bill(steps).some(k=>!c.materials?.[k]))continue
     const id = [task,...steps].join('-')
     best = {task, steps, id, cost, pressure:effort / cost,
       name:task + ' · ' + steps.join(' → '), needs:[parent?.id,donor?.id].filter(Boolean)}
@@ -93,6 +122,8 @@ export function prototype(w, p, idea) {
     return false
   }
   delete trials.rejected
+  if (w.adaptiveCulture && bill(steps).length) w.adaptiveCulture.mixed++
+  if (p.review?.task==='invent') p.review.returns+=0.8
   // Preserve the first documented route to each process.
   w.innovation.designs[id] ??= {task, steps, id, name, needs, merit,
     effect:task + ' · ' + Math.round(merit * 100) + '%'}
@@ -105,4 +136,4 @@ export function equip(p, design) {
 }
 
 // Planning and harvesting must agree on capacity even before the next use.
-export const extraPlants = p => p.tools?.forage ? Math.round(2 * p.tools.forage.merit) : p.know?.sling ? 2 : 0
+export const extraPlants = p => p.wear?.forage===0 ? 0 : p.tools?.forage ? Math.round(2 * p.tools.forage.merit) : p.know?.sling ? 2 : 0

@@ -1,3 +1,4 @@
+import { adaptation as culturalState, returned, retain } from './adaptation.js'
 import { council as livingCouncil, experience as recallOutcome, livingState, personalSeed } from './living.js'
 import { seedIslandHerds } from './islandHerds.js'
 import { rankHarvest } from './islandDiet.js'
@@ -60,7 +61,7 @@ import { zoneFor, validateSetup, abundance } from './scenarios.js'
 import { fieldTrial, fieldCost, feed, decay } from './field.js'
 import { mortality } from './demography.js'
 import { extraPlants } from './craft.js'
-import { performanceOf, workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
+import { refit, performanceOf, workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
 import { heredity, develop, mutationRate } from './traits.js'
 import { mood, remember, decide, speak } from './mind.js'
 
@@ -246,6 +247,7 @@ export function create(
     crystalCulture = false,
     innovation = false,
     openCulture = false,
+    adaptiveCulture = false,
     packs = false,
     cycle = false,
     adaptation = false,
@@ -360,6 +362,7 @@ export function create(
     fertility,
     ...(demography ? { demography: { seed: seed ^ 0x61547c13 } } : {}),
     ...(innovation ? { innovation: openCulture ? {...workshop(seed), designs:{}} : workshop(seed) } : {}),
+    ...(adaptiveCulture && openCulture ? {adaptiveCulture:culturalState()} : {}),
     ...(openCulture ? {openCulture:{seed:seed ^ 0x479fd1, utterances:0, understood:0,
       adoptions:0, coinages:0, compounds:0}} : {}),
     ...(specialize ? { specialize: true } : {}),
@@ -1131,10 +1134,12 @@ function act(w, p, alive) {
       collect(w, p, target, log)
       break
     case 'care':
+      if(w.adaptiveCulture && p.review?.task==='care' && target.hp<100)p.review.returns+=.35
       target.hp = Math.min(100, target.hp + 5)
       target.bonds[p.id] = (target.bonds[p.id] || 0) + 5
       break
     case 'home':
+      if(w.adaptiveCulture) returned(w,c,p)
       if (w.fieldwork && p.cargo === 'meat') {
         if((w.fieldwork.logistics || w.fieldwork.reports) && p.killSite?.expires>w.time && p.killSite.remaining>0)reportKill(w,p,p.killSite,alive)
         w.fieldwork.trips++
@@ -1401,6 +1406,8 @@ export function tick(w) {
       if (w.nightRest && (w.resilience || w.time>=18) && !interacted) startRest(w,p,c)
     }
     if (w.living) recallOutcome(w,p)
+    if (w.adaptiveCulture && w.time%yearHours(w)===0) retain(w,p)
+    if (w.adaptiveCulture && w.time%24===9) refit(w,w.tribes[p.tribe],p)
     if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')
       w.fieldwork.carryDistance += hypot(p.x - p.lastX, p.z - p.lastZ)
   }

@@ -109,11 +109,17 @@ export function evolution(
       line(tr('Lessons'), lab.lessons) +
       line(tr('Between camps'), lab.crossings) +
       line(tr('Uses'), lab.uses) +
+      (w.adaptiveCulture ?
+        line(tr('Tools assembled again'), w.adaptiveCulture.repairs) +
+        line(tr('Lessons from older generations'), w.adaptiveCulture.generational) +
+        line(tr('Signals borrowed across camps'), w.adaptiveCulture.borrowed) +
+        line(tr('Phrases inferred from familiar words'), w.adaptiveCulture.inferred) : '') +
       (w.openCulture || found.length < Object.keys(techniques).length
         ? watch('invention', tr('Watch for a new technique'))
         : '') +
       para(
         tr(
+          w.adaptiveCulture ? 'People combine materials, replace worn tools and pass on techniques through practice.' :
           w.openCulture ? 'People test ways to shape wood. A design must improve on what they know. Repeated demonstrations can pass it on.' :
           'Trying an idea takes work, wood and energy. These eight possible techniques are model choices. Their dates and effects are hypothetical.',
         ),

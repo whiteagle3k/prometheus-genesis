@@ -1,5 +1,7 @@
 # How a camp learns
 
+New worlds now use [adaptive culture](adaptation.md). This page describes the earlier open culture baseline, still used in arm A of the [200-year experiment](generations/README.md).
+
 Open **Watch** and use **Changes → Find the next invention**. Follow the first recorded trial that improved someone's design. The **Inventions** panel shows the operations, earlier designs, benefits, first lesson and surviving practitioners. A camp's **Signals and speakers** list counts living residents who associate the same sound with the same situation.
 
 ## Tools

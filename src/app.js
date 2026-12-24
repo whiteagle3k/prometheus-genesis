@@ -1,3 +1,4 @@
+import { expert, payoff } from './adaptation.js'
 import { gloss } from './cultureLabels.js'
 import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
 import { documentary, filmIcon } from './cinema.js'
@@ -98,6 +99,7 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
     create(seed, 12, {
       living,
       openCulture,
+      adaptiveCulture:openCulture,
       avoidCamps: true,
       nightRest,
       deepRest: nightRest,
@@ -1470,6 +1472,12 @@ function person() {
       top +
       decisionJournal(p) +
       priorities(p) +
+      (w.adaptiveCulture && p.results
+        ? sub(tr('This season’s experience')) +
+          Object.keys(actions).filter(k=>p.results[k+season(w)])
+            .map(k=>line(tr(actions[k]),(payoff(w,p,k)>0?'↑ ':'↓ ')+date(p.results[k+season(w)].at)))
+            .join('') + para(tr('An arrow shows how this person’s past results affect similar choices.'))
+        : '') +
       sub(tr('Emotional state')) +
       gauge(tr('Anger'), 100 * (p.anger || 0), '#e79878') +
       gauge(tr('Fear'), 100 * (p.fear || 0), '#b6a3dd') +
@@ -1737,7 +1745,7 @@ function mineralLink(c) {
   const index = c ? w.deposits.reduce((best,d,i) => dist(c,d)<dist(c,w.deposits[best]) ? i : best, 0) : 0
   return btn('mineral:' + index, tr('Magic'), '✦ ' + tr('Explore crystals'), 'wide mineralLink')
 }
-function culture(members) {
+function culture(members,c) {
   const usage = new Map()
   for (const p of members)
     for (const [context, word] of Object.entries(p.words)) {
@@ -1752,6 +1760,13 @@ function culture(members) {
     (w.innovation
       ? line(tr('Practitioners'), members.filter((p) => p.know).length) +
         btn('inventions', tr('Inventions'), tr('Inventions'), 'wide')
+      : '') +
+    (w.adaptiveCulture && c.materials
+      ? sub(tr('Workshop supplies')) +
+        Object.entries(c.materials).map(([k,n])=>line(tr(k),n)).join('') +
+        sub(tr('Specialists')) +
+        members.flatMap(p=>Object.keys(p.practice??{}).filter(k=>expert(p,k))
+          .map(k=>personRow(p,tr(actions[k]??k)))).join('')
       : '') +
     sub(tr('Signals and speakers')) +
     (rows.map(([t, n]) => line(t, n + ' / ' + members.length)).join('') || empty())
@@ -1819,7 +1834,7 @@ function tribeView() {
       .join('') +
     tabs([tr('People'), tr('Culture')], campTab, 'culture') +
     (campTab
-      ? culture(members)
+      ? culture(members,c)
       : sub(tr('Follow a person')) +
         (members.map((p) => personRow(p)).join('') || para(tr('The camp is empty.'))))
   )
