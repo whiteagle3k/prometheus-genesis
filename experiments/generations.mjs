@@ -3,6 +3,7 @@
 import { annualIsland, studySeeds } from '../src/annualPersistence.js'
 import { tick } from '../src/world.js'
 import { livingState, decisionsFor } from '../src/living.js'
+import { observer } from './community-observer.mjs'
 import { energyBalance } from '../src/nutrition.js'
 import { checksum } from './living-census.mjs'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
@@ -12,12 +13,13 @@ import assert from 'node:assert/strict'
 
 export const horizon=200*365
 export function cohort(root,arm,seed){
-  assert.ok(['A','B','C'].includes(arm) && studySeeds.includes(seed))
+  assert.ok(['A','B','C','D','E'].includes(arm) && studySeeds.includes(seed))
   const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,openCulture:true,
-    adaptiveCulture:arm!=='A'})
+    adaptiveCulture:arm!=='A',community:arm==='D'||arm==='E'})
   w.living=livingState(seed)
   mkdirSync(root,{recursive:true})
   const base=join(root,arm+'-'+seed)
+  const measure=observer(w)
   const start=w.time
   let hours=0, extinct=null
   function save(year) {
@@ -44,7 +46,7 @@ export function cohort(root,arm,seed){
       forward:people.filter(p=>p.order>0).length,
       mixedKnown:[...known].filter(k=>/-(stone|hide|bone)(-|$)/.test(k)).length,
       survivingTaught:[...known].filter(k=>!people.some(p=>p.know?.[k]?.teacher===null)).length}
-    const row={arm,seed,year,elapsed:w.time-start,extinct,people:people.length,camps:camps.size,hours,
+    const row={arm,seed,year,...measure.report(),elapsed:w.time-start,extinct,people:people.length,camps:camps.size,hours,
       children:people.filter(p=>w.time-p.born<15*8760).length,
       generation:Math.max(...w.people.map(p=>p.generation)),...w.counts,hunger:causes.Hunger??0,
       attempts:lab.attempts,failed:lab.failures,invented:designs.length,derived:designs.filter(d=>d.needs.length).length,
@@ -69,6 +71,7 @@ export function cohort(root,arm,seed){
         const alive=w.people.length-w.counts.deaths
         hours+=alive
         const elapsed=w.time-start
+        if(elapsed%168===0)measure.weekly()
         if(!alive) extinct=elapsed
         if(extinct || elapsed%8760===0)save(Math.ceil(elapsed/8760))
       }
@@ -76,9 +79,9 @@ export function cohort(root,arm,seed){
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const [root,arm,id,tape]=process.argv.slice(2)
-  assert.ok(arm!=='C'||tape)
+  assert.ok(!['C','E'].includes(arm)||tape)
   const sim=cohort(root,arm,+id)
-  if(arm==='C'){
+  if(arm==='C'||arm==='E'){
     const saved=JSON.parse(readFileSync(tape))
     assert.equal(saved.seed,+id)
     decisionsFor(sim.w,{history:saved.record})

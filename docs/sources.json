@@ -1800,6 +1800,7 @@
     "url": "https://www.jasss.org/20/4/9.html",
     "usedIn": [
       "docs/camp-support.md",
+      "docs/community/README.md",
       "docs/islands.md"
     ],
     "year": "2017"
@@ -2021,6 +2022,26 @@
     ]
   },
   {
+    "title": "Human fatalities resulting from wild pig attacks worldwide",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://digitalcommons.usu.edu/hwi/vol17/iss1/4/",
+    "usedIn": [
+      "docs/community/README.md"
+    ]
+  },
+  {
+    "title": "Hunter-gatherer inter-band interaction rates",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0102806",
+    "usedIn": [
+      "docs/community/README.md"
+    ]
+  },
+  {
     "author": "Hill",
     "doi": "10.1371/journal.pone.0102806",
     "title": "Hunter-Gatherer Inter-Band Interaction Rates: Implications for Cumulative Culture",
@@ -2049,6 +2070,16 @@
     "year": 2018
   },
   {
+    "title": "Oral storytelling as evidence of pedagogy in forager societies",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5372815/",
+    "usedIn": [
+      "docs/community/README.md"
+    ]
+  },
+  {
     "author": "Jaeggi AV",
     "doi": "10.1098/rspb.2013.1615",
     "title": "Reciprocity explains food sharing in humans and other primates independent of kin selection and tolerated scrounging: a phylogenetic meta-analysis.",
@@ -2057,9 +2088,20 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3757985/",
     "usedIn": [
+      "docs/community/README.md",
       "docs/exchange/README.md"
     ],
     "year": "2013"
+  },
+  {
+    "title": "Reinforcement learning with replacing eligibility traces",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.math.s.chiba-u.ac.jp/~yasuda/open2all/Neuro/singh96reinforcement.pdf#page=1",
+    "usedIn": [
+      "docs/community/README.md"
+    ]
   },
   {
     "author": "Dyble M",
@@ -2073,6 +2115,16 @@
       "docs/founders/README.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "The economics of hunting megafauna",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416516300770",
+    "usedIn": [
+      "docs/community/README.md"
+    ]
   },
   {
     "title": "Whallon, 2006",

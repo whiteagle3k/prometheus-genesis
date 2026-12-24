@@ -62,6 +62,7 @@ const whitelist = new Map([
   ['docs/communities.html', 'text/html'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    community: ['census', 'islands', 'comparisons', 'requests', 'encounters', 'branches', 'periods'],
     generations: ['census', 'islands', 'comparisons', 'training', 'requests', 'checkpoints', 'island-9437', 'choices', 'designs'],
     dynasties: ['census', 'lines', 'people', 'timeline'],
     survival: ['annual', 'hunger', 'lineage', 'worlds'],

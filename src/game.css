@@ -276,6 +276,7 @@
 @keyframes appear {from {opacity:0}}
 #panel .decisionRow {display:flex;align-items:center;text-align:left;width:100%;gap:8px;
   padding:10px 12px;margin:6px 0;background:#91d6bc10;border:1px solid #abd4bd2b;border-radius:12px}
+#panel a.decisionRow {color:var(--gold);text-decoration:underline;text-underline-offset:3px;font-size:13px}
 #panel button.decisionRow:hover {background:#91d6bc22}
 .decisionRow span {flex:1;display:grid;gap:4px;line-height:1.35}
 .decisionRow small {color:var(--jade)}

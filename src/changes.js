@@ -61,7 +61,7 @@ export function changePanel(timeline, date, hour, offerNature = false) {
     for(const [at,answers] of Object.entries(w.living.record).reverse()) {
       if(+at<timeline.start || taught.length>=3) break
       for(const [key,d] of Object.entries(answers)) {
-        if(!key.startsWith('p')) continue
+        if(!key.startsWith('p') && !key.startsWith('s')) continue
         const person=w.people[Number(key.slice(1))]
         taught.push(row('deliberation:'+person.id+':'+at,html(person.name)+' · '+tr(actions[d.pick]),
           'Gemini Decision 2 · '+date(+at)+' · '+hour(+at),icon('rewind',16)))
@@ -77,6 +77,13 @@ export function changePanel(timeline, date, hour, offerNature = false) {
       row(null,tr('Close decisions'),tr('Local choice')+' '+w.living.local+
         (w.living.teacher ? ' · Gemini '+w.living.teacher+' · '+tr('Learned locally')+' '+w.living.learned : ''))+
       taught.join('')+
+      (w.community ? w.people.filter(p=>p.lastEncounter?.at>=timeline.start)
+        .sort((a,b)=>b.lastEncounter.at-a.lastEncounter.at).slice(0,2).map(p=>{
+          const d=p.lastEncounter
+          return row('deliberation:'+p.id+':'+d.at,html(p.name)+' · '+html(tr(d.facts.prey))+' · '+html(tr(actions[d.pick])),
+            date(d.at)+' · '+hour(d.at)+' · '+html(tr('Risk {0}/4 · Stamina {1}/4 · Allies {2}',
+              d.facts.risk,d.facts.stamina,d.facts.allies)),icon('rewind',16))
+        }).join(''):'')+
       recent.map(p=>{
         const d=p.deliberations[0]
         return row('deliberation:'+p.id+':'+d.at,html(p.name)+' · '+tr(actions[d.pick]),

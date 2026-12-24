@@ -7,6 +7,27 @@ from tools.decision_bridge import Decisions, choose
 
 
 class BridgeTest(unittest.IsolatedAsyncioTestCase):
+    async def test_scout(self):
+        def respond(request):
+            body = json.loads(request.content)
+            item = body["questions"]["q0"]
+            self.assertEqual(list(item["criteria"]), ["strike", "track", "retreat"])
+            self.assertIn("individual", item["instructions"])
+            self.assertEqual(json.loads(body["input"])["q0"]["prey"], "Wild boar")
+            return httpx.Response(200, json={"answers": {"q0": {
+                "type": "choice", "choice": "track", "confidence": .8,
+                "probabilities": {"strike": .1, "track": .8, "retreat": .1}}}})
+
+        client = Decisions("offline", transport=httpx.MockTransport(respond))
+        row = {"role": "scout", "facts": {"prey": "Wild boar", "range": 2, "stamina": 4},
+               "options": ["strike", "track", "retreat"]}
+        try:
+            self.assertEqual(await choose(client, [row]), [{"pick": "track", "confidence": .8}])
+            self.assertIsNone(await choose(client, [{**row, "options": ["steal", "strike"]}]))
+            self.assertIsNone(await choose(client, [{**row, "role": "camp"}]))
+        finally:
+            await client.aclose()
+
     async def test_decisions(self):
         requests = []
 

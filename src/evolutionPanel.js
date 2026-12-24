@@ -109,6 +109,12 @@ export function evolution(
       line(tr('Lessons'), lab.lessons) +
       line(tr('Between camps'), lab.crossings) +
       line(tr('Uses'), lab.uses) +
+      (w.community ?
+        (w.living ? line(tr('Choices informed by delayed outcomes'),w.community.stats.policyPicks) +
+          line(tr('Dangerous encounters with prey'),w.community.stats.strike+w.community.stats.track+w.community.stats.retreat) +
+          line('Gemini Decision 2 · '+tr('Dangerous encounters with prey'),w.community.stats.scoutTeacher) : '') +
+        (w.foraging?.memory ? line(tr('Visits to places learned at camp'),w.community.stats.storyVisits) : '') +
+        (w.exchange ? line(tr('Food delivered between camps'),Math.round(w.exchange.stats.delivered)+' kcal') : '') : '') +
       (w.adaptiveCulture ?
         line(tr('Tools assembled again'), w.adaptiveCulture.repairs) +
         line(tr('Lessons from older generations'), w.adaptiveCulture.generational) +

@@ -1,3 +1,5 @@
+import { communityState, routeExchange, returnStory } from './community.js'
+import { scoutChoice } from './scouting.js'
 import { adaptation as culturalState, returned, retain } from './adaptation.js'
 import { council as livingCouncil, experience as recallOutcome, livingState, personalSeed } from './living.js'
 import { seedIslandHerds } from './islandHerds.js'
@@ -79,6 +81,9 @@ export { DAY, YEAR, season, beasts }
 export const age = (w, p) => Math.floor(((p.died ?? w.time) - p.born) / yearHours(w))
 export const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
 export const actions = {
+  strike: 'Close for a hunt',
+  track: 'Follow at a distance',
+  retreat: 'Break contact',
   settle: 'Resettling',
   attack: 'Fighting',
   request: 'Requesting food',
@@ -248,6 +253,7 @@ export function create(
     innovation = false,
     openCulture = false,
     adaptiveCulture = false,
+    community = false,
     packs = false,
     cycle = false,
     adaptation = false,
@@ -358,7 +364,8 @@ export function create(
     movements: [],
     initialSize: size,
     origin: seed,
-    ...(dailyWindow ? { dailyWindow: true } : {}),
+    ...(dailyWindow || community ? { dailyWindow: true } : {}),
+    ...(community ? {community:communityState()} : {}),
     fertility,
     ...(demography ? { demography: { seed: seed ^ 0x61547c13 } } : {}),
     ...(innovation ? { innovation: openCulture ? {...workshop(seed), designs:{}} : workshop(seed) } : {}),
@@ -625,6 +632,8 @@ function social(w, p, alive) {
   if (!other) return
   if (encounter(w, p, other, log)) return true
   p.bonds[other.id] = Math.min(100, (p.bonds[other.id] || 0) + 1)
+  if(w.community && (w.links?.visits || w.provisioning) && age(w,p)>=16 && age(w,other)>=16)
+    routeExchange(w,p,other)
   if (w.links?.visits || w.provisioning) meet(w, p, other)
   if (p.tribe !== other.tribe && join(w, p, other, log)) return true
   if (other.ill && !p.ill && rand(w) < 0.024 * (1 - p.genes.immune)) sicken(w, p)
@@ -730,6 +739,11 @@ function family(w, p, alive) {
     ? observedPartner(w, p, alive.filter(eligible), closest)
     : closest
   if (q) {
+    if(w.community){
+      w.community.stats.conceptions++
+      if(retry)w.community.stats.laterConceptions++
+      if(q.tribe!==p.tribe)w.community.stats.otherCamp++
+    }
     if (w.dailyWindow) p.windowUntil = 0
     p.due = w.time + Math.round(0.75 * yearHours(w))
     p.mate = q.id
@@ -810,6 +824,7 @@ function act(w, p, alive) {
     observe(w,p,c)
     if(w.region?.mobile && !w.persistence?.mobility)scout(w,p,c)
   }
+  if (w.community && atHome && !child) returnStory(w,p,c)
   if (p.provisionNews) bringReport(w, p, c)
   if (!child && !p.errand) travel(w, p, c, atHome, log)
   if (p.visit!=null&&!p.trek)p.visit=null
@@ -870,7 +885,7 @@ function act(w, p, alive) {
     p.gatherTrip = null
   }
   const visibility = night && !(w.magic && p.lit > w.time) ? (p.body?.night ?? 5) : (p.body?.day ?? 10)
-  const prey =
+  let prey =
     child || p.load || p.energy < 26 || p.stamina < 25 || p.wound > w.time || w.resilience?.noHunting
       ? null
       : w.fieldwork?.hunting ? quarryFor(w,p,alive,local(p,w.animals,14),visibility)
@@ -881,6 +896,13 @@ function act(w, p, alive) {
           (a) => !a.dead && a.profile.party && a.adult(w.time) && !(a.flee > w.time) && clearPath(p, a),
         )
   if (w.expeditions && !child && !night) reportGround(w,p,c,prey)
+  if (w.community && w.living && years>=18 && !night && !p.load && !p.expedition && !p.raiding &&
+      p.visit==null && !p.returning && !p.ill && p.hp>=50 && p.thirst<75 && p.hunger<85 &&
+      p.energy>=26 && !(p.stamina<25) && !(p.wound>w.time) && p.skills.spear>.08 && !w.resilience?.noHunting) {
+    const tactic=scoutChoice(w,p,c,alive,prey,visibility,log)
+    if(tactic===true)return
+    if(tactic==='avoid')prey=null
+  }
   const localFood = child || p.load ? null : patches(w, p)
   const open = w.provisioning && localFood && !w.access?.people
     ? localFood.filter(g => !(g.claimUntil > w.time) || g.collector === p.id)
@@ -1246,7 +1268,7 @@ export function tick(w) {
   if (w.resilience?.support) campSupport(w,alive,log)
   if (w.expeditions) huntingCamps(w,alive,log)
   if(w.households)childrenFirst(w,alive)
-  if (day && w.foraging?.memory) teachSeasons(w, alive)
+  if (w.foraging?.memory && (w.community ? w.time%DAY===18 : day)) teachSeasons(w, alive)
   for (const c of w.tribes) {
     if (c.closed != null) continue
     c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))

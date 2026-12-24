@@ -171,6 +171,12 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Would you risk the hunt?</h2>
+ <p>Watch two encounters with wild boar. Compare each decision with and without advice, then follow twelve islands for 200 years.</p>
+ <div class="actions"><a class="btn" href="/docs/community/index.html">Explore the field study</a>
+ <a href="/view/demo?launch=scout&amp;seed=3701">Follow Yari</a>
+ <a href="/view/demo?launch=scout&amp;seed=5869">Follow Unkas</a>
+ <a href="/docs/community/README.md">Methods</a></div>
  <h2>Can knowledge survive its makers?</h2>
  <p>Compare 200 years on 12 islands with earlier rules, adaptive culture and Gemini Decision 2.</p>
  <div class="actions"><a class="btn" href="/docs/generations/index.html">Compare generations</a>

@@ -1,3 +1,4 @@
+import { obligation, deliveredGift, breakCredit, localSurplus } from './community.js'
 import { breach } from './alliances.js'
 import { clamp, dist, move, rand, returnSteps } from './island.js'
 import { DAY, yearHours } from './species.js'
@@ -32,10 +33,12 @@ export function historyEffect(w, from, to) {
 export function raidMemory(w, victim, raider) {
   const s = w.exchange
   if (recent(w, s.ties[raider + '/' + victim]?.refusal)) s.stats.afterRefusal++
+  breakCredit(w,victim,raider)
   breach(w,victim,raider)
   link(w, victim, raider).raid = w.time
 }
 export function attackMemory(w, victim, attacker) {
+  breakCredit(w,victim,attacker)
   breach(w,victim,attacker)
   link(w, victim, attacker).attack = w.time
 }
@@ -59,7 +62,9 @@ export function grantChance(r, previous, need, empathy, kin, hostility, barter) 
 // only learns on the visitor's return, and may act on stale information.
 export function hearReport(w, p, host) {
   p.provisionNews = { at: w.time, home: p.tribe, donor: host.id,
-    surplus: host.food >= 1.5 * host.size + 0.5 }
+    surplus: w.community ? localSurplus(w,host) : host.food >= 1.5 * host.size + 0.5 }
+  if(w.community && p.provisionNews.surplus && host.food<1.5*host.size+.5)
+    w.community.stats.cacheReports++
 }
 export function bringReport(w, p, c) {
   const news = p.provisionNews
@@ -99,10 +104,10 @@ export function seekHelp(w, c, members, log, outlook) {
     const known = report && w.time - report.at <= 7 * DAY
     if (w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
     const steps = returnSteps(site, c)
-    if (steps > 52) continue
+    if (steps > 52 || (w.community && c.food<=0 && steps>24)) continue
     // Budget one round trip, rest and a half-day margin. A known location
     // may now be empty. A hostile encounter suppresses anticipatory trips.
-    if (early && (outlook > 0.5 + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
+    if (early && (outlook > (w.community ? 1.5 : 0.5) + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
     const score = steps - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
     if (score < cost) {
       cost = score
@@ -110,6 +115,7 @@ export function seekHelp(w, c, members, log, outlook) {
     }
   }
   if (!best) return
+  if(w.community && c.food<=0)w.community.stats.emergencyTrips++
   const wood = c.wood >= 4 ? 1 : 0
   c.wood -= wood
   c.water -= 3
@@ -151,7 +157,7 @@ function ask(w, p, host, q, log) {
   // A research arm also permits the host to open its own on-site cache.
   // Never count a distant cache or another camp's stock.
   const stores = w.region ?? w.provisioning
-  const cache = (w.exchange.openCache || m.early) && stores.caches.find(a =>
+  const cache = (w.community || w.exchange.openCache || m.early) && stores?.caches?.find(a =>
     a.owner === host.id && a.x === host.x && a.z === host.z)
   const spare = totalKcal(host.diet.stock) + (cache ? totalKcal(cache.stock) : 0) -
     Math.ceil(host.size * 1.5 * dayFood)
@@ -161,7 +167,7 @@ function ask(w, p, host, q, log) {
     return
   }
   const trade = m.wood && host.wood < 8
-  const prior = recent(w, donor.help)
+  const prior = w.community ? clamp(obligation(w,from,to)/(2*dayFood)) : recent(w, donor.help)
   if (prior) s.earlierHelp++
   const hostility = Math.max(recent(w, donor.attack), recent(w, donor.raid))
   const chance = grantChance(w.exchange.reciprocity, prior, m.need, q.genes.empathy, +kin, hostility, +trade)
@@ -180,7 +186,8 @@ function ask(w, p, host, q, log) {
   } else {
     s.gifts++
     if (prior) s.returnedGifts++
-    recipient.help = w.time
+    if (w.community) m.gift=true
+    else recipient.help = w.time
   }
   const amount = Math.min(spare, 4 * dayFood)
   const freshSurplus = Math.max(0, totalKcal(host.diet.stock) - Math.ceil(host.size * 1.5 * dayFood))
@@ -224,6 +231,7 @@ export function courier(w, p, c, alive, log) {
     c.wood = Math.min(30, c.wood + m.wood)
     if (m.kcal) {
       const accepted = totalKcal(deposit(c, p.loot))
+      if(m.gift)deliveredGift(w,c.id,m.host,accepted)
       s.delivered += accepted
       s.lost += m.kcal - accepted
       if (accepted) {

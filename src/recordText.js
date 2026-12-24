@@ -20,6 +20,8 @@ function term(s) {
 export function recordText(s, type) {
   if (language === 'en' || !s) return s
   let m
+  if((m=/^(?:(.+) · )?(Closing on|Avoiding|Tracking) (.+)$/.exec(s)) &&
+    Object.hasOwn(messages,m[3]))return (m[1]?m[1]+' · ':'')+t(m[2]+' {0}',t(m[3]))
   if (['mineral', 'mineralLesson', 'school', 'council', 'exchange'].includes(type) && (m = /^(.+) · (.+)$/.exec(s)))
     return m[1] + ' · ' + t(m[2])
   if(type==='migration' && (m=/^(.+) · seasonal move · ([0-9.]+) km$/.exec(s)))

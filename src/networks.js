@@ -21,9 +21,13 @@ export function meet(w, p, q) {
   if (w.exchange?.informed) hearReport(w, p, site)
   if (w.alliances) welcome(w,p,q)
   const contacts = (w.tribes[p.tribe].contacts ??= {})
-  contacts[q.tribe] = { at: w.time, x: site.x, z: site.z }
+  contacts[q.tribe] = { ...(w.community ? contacts[q.tribe] : {}), at: w.time, x: site.x, z: site.z }
   if (p.sex === q.sex || relatives(w.people, p, q)) return
-  if (w.households?.local) p.lastContact = { camp:q.tribe, at:w.time }
+  if(w.community && p.visit===q.tribe && p.trek && p.pairVisitAt!==p.visited) {
+    p.pairVisitAt=p.visited
+    w.community.stats.visitingPairs++
+  }
+  if (w.households?.local || w.community) p.lastContact = { camp:q.tribe, at:w.time }
   q.bonds[p.id] = Math.min(100, (q.bonds[p.id] || 0) + 1)
   if (p.visit === q.tribe && p.trek) {
     p.bonds[q.id] = Math.min(100, (p.bonds[q.id] || 0) + 2)
@@ -45,6 +49,7 @@ export function visit(w, c, members) {
     w.time - (c.lastVisit ?? 0) < (shorter ? month : 28 * DAY)
   )
     return
+  const seeking=p=>!members.some(q=>q.sex!==p.sex && mature(w,q) && !relatives(w.people,p,q))
   const ready = members.filter(
     (p) =>
       mature(w, p) &&
@@ -58,7 +63,8 @@ export function visit(w, c, members) {
       p.hp > 70 &&
       p.energy > 45 &&
       dist(p, c) < 5 &&
-      w.time - (p.visited ?? 0) > (shorter ? quarter : 90 * DAY) &&
+      (!w.community || (!p.errand && !p.expedition && !p.gatherTrip && !(p.wound>w.time) && !(p.stamina<35))) &&
+      w.time - (p.visited ?? 0) > (shorter ? quarter : w.community && seeking(p) ? 42*DAY : 90 * DAY) &&
       !members.some((q) => q.parents[0] === p.id && w.time - q.born < 8 * yearHours(w)),
   )
   if (!ready.length) return
@@ -67,13 +73,16 @@ export function visit(w, c, members) {
       (q) =>
         p.sex !== q.sex && mature(w, q) && !relatives(w.people, p, q) && (p.bonds[q.id] || 0) > 5,
     )
-  ready.sort((p, q) => Number(single(q)) - Number(single(p)) || (p.visited ?? 0) - (q.visited ?? 0))
+  const reunion=p=>w.community && single(p) && p.lastContact &&
+    w.time-p.lastContact.at<yearHours(w) && c.contacts[p.lastContact.camp]?1:0
+  ready.sort((p, q) => Number(single(q)) - Number(single(p)) || reunion(q)-reunion(p) ||
+    (p.visited ?? 0) - (q.visited ?? 0))
   const p = ready[0]
   if (!single(p) && w.time - (c.lastVisit ?? 0) < (shorter ? quarter : 90 * DAY)) return
   // Fixed settlements on the short calendar can be revisited across
   // multiple winters. A report never reveals who still lives there.
   const memory = (shorter ? 5 : 1) * yearHours(w)
-  const preferred = w.households?.local && p.lastContact && w.time-p.lastContact.at<memory && single(p)
+  const preferred = (w.households?.local || w.community) && p.lastContact && w.time-p.lastContact.at<memory && single(p)
     ? p.lastContact.camp : -1
   const route = Object.entries(c.contacts)
     .filter(
@@ -86,6 +95,7 @@ export function visit(w, c, members) {
   const [id, s] = route
   depart(w, p, c, s, false)
   if (!p.trek) return
+  if(w.community && +id===preferred) w.community.stats.repeatVisits++
   p.visit = +id
   p.visited = c.lastVisit = s.tried = w.time
   if (w.links) w.links.trips++

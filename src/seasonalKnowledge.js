@@ -85,9 +85,50 @@ export function teachSeasons(w, alive) {
     }
     if (w.time - p.born < 5 * year || dist(p, c) >= 5 || c.relocation) continue
     if (w.foraging.reserves && p.spareReport && !p.load && p.gatherTrip?.at !== w.time) spare(w, p, c)
+    if (w.community && p.action!=='sleep' && !p.load && p.seasonalSites) {
+      // Only a witness at the hearth contributes a report. Retelling
+      // never extends its lifetime or accesses the live patch inventory.
+      const shelf=c.seasonStories??=[[],[],[],[]]
+      const sites=shelf[quarter]
+      for(const s of p.seasonalSites[quarter]){
+        if(s.taught || w.time-s.seen>7*DAY)continue
+        const i=sites.findIndex(r=>same(r,s))
+        if(i>=0 && sites[i].seen>=s.seen)continue
+        if(i>=0)sites.splice(i,1)
+        if(sites.length>=8)sites.shift()
+        sites.push({...s,by:p.id})
+      }
+    }
+    if (w.community && p.action!=='sleep' && p.alarm && w.time-p.alarm.at<DAY &&
+      (!c.warning || p.alarm.at>c.warning.at))c.warning={...p.alarm}
     if (day % 7 !== 0) continue
     if (!circles.has(c)) circles.set(c, [])
     circles.get(c).push(p)
+  }
+  if(w.community) for (const [c,group] of circles) {
+    // At least one participant must still remember the observation.
+    const sites=c.seasonStories?.[quarter]
+    const awake=group.filter(p=>p.action!=='sleep')
+    if(awake.length<2)continue
+    for(const p of awake){
+      if(c.warning && w.time-c.warning.at<7*DAY && (!p.alarm||p.alarm.at<c.warning.at)){
+        p.alarm={...c.warning}
+        w.community.stats.hazards++
+      }
+    }
+    if(!sites?.length)continue
+    const turn=day/7+c.id
+    const learner=awake[turn%awake.length]
+    for(let i=0;i<sites.length;i++){
+      const s=sites[(turn+i)%sites.length]
+      if(w.time-s.seen>=8*year || !awake.some(p=>p!==learner &&
+        p.seasonalSites?.[quarter].some(r=>same(s,r)&&r.seen===s.seen)))continue
+      if(learn(learner,{...s,taught:true,story:true},true)){
+        w.community.stats.stories++
+        count(w,'lessons')
+        break
+      }
+    }
   }
   // One encounter per hearth per week. Either an adult or a peer can demonstrate.
   for (const [c, group] of circles) {
@@ -119,6 +160,7 @@ export function seasonalChoices(w, p, c, local, visibility, score) {
     count(w, 'seasonalVisits')
     if (w.time - goal.seen >= year - 92 * DAY) count(w, 'annualVisits')
     if (goal.taught) count(w, 'taughtVisits')
+    if (w.community && goal.story) w.community.stats.storyVisits++
     if (!local.some(g => same(g, goal) && g.available)) count(w, 'seasonalMisses')
     p.seasonalRecall = null
   }

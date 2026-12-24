@@ -13,11 +13,34 @@ LABELS = {
         "care": "Help an injured person", "invent": "Experiment with a tool",
         "study": "Study a nearby mineral", "explore": "Explore a known route",
     },
+    "scout": {
+        "strike": "Close for a hunt now. An attempt can fail or injure the hunter.",
+        "track": "Keep a safe distance, watch the prey and reassess in a few hours.",
+        "retreat": "Break contact and move away from the animal.",
+    },
     "camp": {
         "provision": "Prioritize food gathering", "shelter": "Prioritize care and fuel",
         "discover": "Prioritize exploration and learning",
     },
 }
+
+
+SCOUT_GUIDE = (
+    "Decide for one hunter-gatherer encountering a wild animal. Only the observations "
+    "for this individual are known. Compare the risk and energy cost of a failed hunt "
+    "with the need for food, daylight left and the cost of carrying meat home. "
+    "Range is distance to prey. ReturnDistance is distance home. Daylight is time left. "
+    "Allies counts visible potential helpers, not guaranteed participants. RequiredAllies "
+    "is the minimum number of other hunters for an attempt. A scout has other work. "
+    "All numeric levels range from 0 to 4, with higher values meaning more. "
+    "Select only one available option."
+)
+
+
+def allowed_options(role, options):
+    return (role in LABELS and isinstance(options, list) and
+            len(options) in ((2, 3) if role == "scout" else (2,)) and
+            len(set(options)) == len(options) and set(options) <= LABELS[role].keys())
 
 
 async def choose(client, rows, metrics=None):
@@ -26,13 +49,13 @@ async def choose(client, rows, metrics=None):
     questions, data = {}, {}
     for i, row in enumerate(rows):
         role, options = row["role"], row["options"]
-        if role not in LABELS or len(options) != 2 or len(set(options)) != 2:
+        if not allowed_options(role, options):
             return None
         key = f"q{i}"
         data[key] = row["facts"]
         questions[key] = {
             "type": "choice",
-            "instructions": (
+            "instructions": (f"Use only observation {key}. " + SCOUT_GUIDE) if role == "scout" else (
                 f"Choose a plausible short-term priority for this hunter-gatherer {role}. "
                 f"Use only observation {key}. Other observations are unknown to this actor. "
                 "Levels range from 0 (absent) to 4 (very high). Both options are feasible. "

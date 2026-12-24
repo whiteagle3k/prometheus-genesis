@@ -1,4 +1,5 @@
 import { clamp, dist } from './island.js'
+import { decisionContext, updatePolicy } from './community.js'
 import { beginReview, review, payoff } from './adaptation.js'
 import { season, yearHours } from './species.js'
 
@@ -24,6 +25,7 @@ const sessions=new WeakMap()
 export function decisionsFor(world,options) {
   sessions.set(world,options)
 }
+export function decisionSession(w){return sessions.get(w)}
 export function replayFrom(world,latest) {
   if(world.living && world!==latest) decisionsFor(world,{history:latest.living.record})
 }
@@ -45,6 +47,9 @@ const benefit=(plan,task)=>plan==='provision' ? food.has(task)
 // real, locally feasible action from the same pair.
 function pick(w,id,camp,role,facts,context,a,b,targets=null) {
   const state=w.living
+  const actor=role==='camp'?w.tribes[camp]:w.people[Number(id.slice(1))]
+  const feedback=w.community && decisionContext(w,actor,role,a,b,w.tribes[camp])
+  const accept=result=>feedback ? feedback.accept(result) : result
   const pair=[a,b].sort().join('/')
   const sensitive=facts.reasons?.some(keys=>keys.includes('alarm')||keys.includes('kin'))
   const bucket=role+'/'+pair+'/'+context+(sensitive ? '/'+JSON.stringify([a,b,facts.reasons]) : '')
@@ -70,23 +75,30 @@ function pick(w,id,camp,role,facts,context,a,b,targets=null) {
     if(adaptive)row.at=w.time
     row[pick]=(row[pick]||0)+1
     state.teacher++
-    return {pick,source:'teacher',confidence}
+    return accept({pick,source:'teacher',confidence})
   }
   const personal=adaptive && role==='person' && w.people[Number(id.slice(1))]
   const discouraged=personal && payoff(w,personal,winner)<-.015
+  if(feedback?.prefer && !(personal && payoff(w,personal,feedback.prefer)<-.015)) {
+    w.community.stats.policyPicks++
+    if(feedback.prefer!==a)w.community.stats.policyChanges++
+    state.local++
+    return accept({pick:feedback.prefer,source:'outcome'})
+  }
   if(n>=5 && !discouraged && counts[winner]/n>=.8) {
     state.learned++
-    return {pick:winner,source:'student',confidence:counts[winner]/n}
+    return accept({pick:winner,source:'student',confidence:counts[winner]/n})
   }
   // The host keeps identifiers and targets. Only the coarse state below
   // is eligible to leave the simulator. No names, coordinates or free text.
   session?.collect?.({id,camp,signature,role,facts,options:[a,b]})
   state.local++
-  return {pick:a,source:'local'}
+  return accept({pick:a,source:'local'})
 }
 
 export function council(w,alive) {
   for(const c of w.tribes) {
+    if(w.community && c.size)updatePolicy(w,c)
     if(!c.size || c.relocation || (c.plan && w.time%24!==6 && w.time<c.plan.at+24)) continue
     const here=alive.filter(p=>w.tribes[p.tribe]===c && dist(c,p)<5 && p.action!=='sleep')
     if(!here.length) continue
@@ -113,6 +125,7 @@ export function council(w,alive) {
 }
 
 export function experience(w,p) {
+  if(w.community)updatePolicy(w,p)
   if(w.adaptiveCulture)review(w,p)
   if(p.action==='flee') p.alarm={x:p.x,z:p.z,at:w.time}
   if(p.alarm && w.time-p.alarm.at>yearHours(w)) delete p.alarm

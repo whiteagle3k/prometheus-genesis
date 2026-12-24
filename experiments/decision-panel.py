@@ -10,12 +10,12 @@ from pathlib import Path
 import httpx
 from core.decision_engine import MODEL, parse
 from core.decisions import API
-from tools.decision_bridge import LABELS
+from tools.decision_bridge import LABELS, SCOUT_GUIDE, allowed_options
 
 CONTEXT = """Independent decisions from a simulation of early hunter-gatherers.
 For each question choose the more plausible short-term activity for that person
 or the priority for that camp. Use only its own observations. No information
-about future outcomes is available. Both options are feasible. Respect needs,
+about future outcomes is available. The listed options are feasible. Respect needs,
 temperament, available skills and local knowledge. Numerical levels run from 0
 (absent) to 4 (very high). Reasons are ordered by the two options as shown.
 Plan means the camp priority, purpose a personal goal, practice recent experience,
@@ -25,10 +25,15 @@ LEVELS = set("hunger energy thirst caution curiosity empathy focus confidence fe
 
 def question(row):
     role, options = row["role"], row["options"]
-    assert role in LABELS and len(options) == len(set(options)) == 2
+    assert allowed_options(role, options)
     facts = row["facts"]
     for k, v in facts.items():
-        if k in LEVELS:
+        if role == "scout" and k == "prey":
+            assert v in ("Wild boar", "Moose", "European bison", "Straight-tusked elephant")
+        elif role == "scout" and k in ("adult", "scouting"):
+            assert type(v) is bool
+        elif k in LEVELS or (role == "scout" and k in ("risk", "range", "allies", "requiredAllies",
+                                                      "returnDistance", "stamina", "health", "daylight")):
             assert type(v) is int and 0 <= v <= 4
         elif k in ("child", "rain"):
             assert type(v) is bool
@@ -36,7 +41,8 @@ def question(row):
             assert k == "reasons" and len(v) == 2
             assert all(set(r) <= {"plan", "purpose", "practice", "kin", "alarm"} for r in v)
     detail = json.dumps(facts, separators=(",", ":"), allow_nan=False)
-    return {"type": "choice", "instructions": f"Choose for this {role}. Options in order: "
+    guide = SCOUT_GUIDE + " " if role == "scout" else ""
+    return {"type": "choice", "instructions": guide + f"Choose for this {role}. Options in order: "
             + ", ".join(options) + ". Observations: " + detail,
             "criteria": {k: LABELS[role][k] for k in options}}
 

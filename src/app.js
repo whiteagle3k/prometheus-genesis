@@ -1,3 +1,4 @@
+import { scoutReplay } from './scoutReplay.js'
 import { expert, payoff } from './adaptation.js'
 import { gloss } from './cultureLabels.js'
 import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
@@ -100,6 +101,7 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
       living,
       openCulture,
       adaptiveCulture:openCulture,
+      community:openCulture,
       avoidCamps: true,
       nightRest,
       deepRest: nightRest,
@@ -140,6 +142,8 @@ const watchSeed = !liveWatch ? 6648 :
   crypto.getRandomValues(new Uint32Array(1))[0]
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
 const studySeed = Number(studyParams.get('seed'))
+const fieldReplay = launch==='scout' && (localGame || location.pathname==='/view/demo') &&
+  [3701,5869].includes(studySeed)
 const studyArm = studyParams.get('arm')
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
@@ -1393,17 +1397,30 @@ function pack(entries) {
 function decisionJournal(p) {
   if(!w.living) return ''
   const motives={plan:'Camp priority',practice:'Recent practice',kin:'Close ties',purpose:'Personal goal',alarm:'Remembered danger'}
-  const source={teacher:'Gemini Decision 2',student:'Learned locally',local:'Local choice'}
-  const entries=p.deliberations ?? []
+  const source={teacher:'Gemini Decision 2',student:'Learned locally',local:'Local choice',outcome:'Learned from outcomes'}
+  const entries=[...(p.deliberations ?? [])]
+  if(p.lastEncounter && !entries.some(d=>d.at===p.lastEncounter.at))entries.push(p.lastEncounter)
   return sub(tr('Close decisions')) +
     (entries.length ? entries.map(d=>{
       const reasons=d.motives.map(key=>tr(motives[key])).join(' · ')
-      const text=tr(actions[d.pick])+' · '+tr('Alternative')+' · '+tr(actions[d.other])
+      const f=d.facts
+      const text=f ? tr(f.prey)+' · '+tr(actions[d.pick]) :
+        tr(actions[d.pick])+' · '+tr('Alternative')+' · '+tr(actions[d.other])
+      const context=f ? [
+        tr('Risk {0}/4 · Stamina {1}/4 · Allies {2}',f.risk,f.stamina,f.allies),
+        tr('Spear {0}/4 · Energy {1}/4 · Light left {2}/4',f.spear,f.energy,f.daylight),
+        f.rain && tr('Rain makes the hunt harder'),
+        tr('Alternative')+' · '+d.options.filter(k=>k!==d.pick).map(k=>tr(actions[k])).join(' / '),
+      ].filter(Boolean).map(line=>'<small>'+html(line)+'</small>').join(''):''
       const who=tr(source[d.source])+(d.confidence ? ' '+Math.round(100*d.confidence)+'%' : '')
       const stamp=date(d.at)+' · '+hour(d.at)
-      const content='<span><small>'+stamp+'</small><b>'+text+'</b><small>'+who+(reasons?' · '+reasons:'')+'</small></span>'
+      const content='<span><small>'+stamp+'</small><b>'+html(text)+'</b>'+context+'<small>'+who+(reasons?' · '+reasons:'')+'</small></span>'
+      const compare=fieldReplay && encounter.id===p.id && encounter.at===d.at && f
+      const held=studyParams.get('withhold')==='1'
+      const link=compare ? '<a class="decisionRow" href="?launch=scout&amp;seed='+studySeed+'&amp;withhold='+(held?0:1)+'">'+
+        tr(held?'Replay with the recorded answer':'Replay without this answer')+'</a>' : ''
       return d.at<timeline.start ? '<div class="decisionRow">'+content+'</div>' :
-        btn('deliberation:'+p.id+':'+d.at,stamp+' · '+text,content+icon('rewind',16),'decisionRow')
+        btn('deliberation:'+p.id+':'+d.at,html(stamp+' · '+text),content+icon('rewind',16),'decisionRow')+link
     }).join('') : empty())
 }
 function priorities(p) {
@@ -1783,7 +1800,7 @@ function tribeView() {
     sub(html(c.name) + ' · ' + originName(c)) +
     historyButton('camp',c.id) +
     (w.living && c.plan ? line(tr('Camp priority'),tr(({provision:'Secure food',shelter:'Care and firewood',discover:'Explore and learn'})[c.plan.pick]))+
-      para(date(c.plan.at)+' · '+hour(c.plan.at)+' · '+tr(({teacher:'Gemini Decision 2',student:'Learned locally',local:'Local choice'})[c.plan.source])) : '') +
+      para(date(c.plan.at)+' · '+hour(c.plan.at)+' · '+tr(({teacher:'Gemini Decision 2',student:'Learned locally',local:'Local choice',outcome:'Learned from outcomes'})[c.plan.source])) : '') +
     (!lab && !timeline.reviewing && c.size
       ? btn('rename', tr('Rename this camp'), tr('Rename camp'), 'wide')
       : '') +
@@ -1975,7 +1992,7 @@ const wildlifeLaunch = launch === 'wildlife' && localGame
 const chaseLaunch = launch === 'chase' && localGame
 // Keep the offline Watch now shortcut separate from the player's sandbox.
 // Embedded snapshots must keep their server-injected slot prefix.
-const storageName = localGame && liveWatch ? 'genesis-living-v1' : studyLaunch ? 'genesis-persistence-v1-'+studySeed+'-'+studyArm : localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const storageName = fieldReplay ? 'genesis-scout-v1-'+studySeed : localGame && liveWatch ? 'genesis-living-v1' : studyLaunch ? 'genesis-persistence-v1-'+studySeed+'-'+studyArm : localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
 const prefix = storageName === 'genesis-observer-en-v7' ? 'genesis-en-v7-' : storageName + '-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
@@ -2015,7 +2032,7 @@ function save(slot) {
   if (lab) return false
   // Study links always start at the common opening census. Keep manual
   // snapshots, but don't fill local storage with unused study autosaves.
-  if (studyLaunch && !slot) return true
+  if ((studyLaunch || fieldReplay) && !slot) return true
   const snapshot = timeline.snapshot(!!slot)
   if (speed < 0.25 && !reverse && !timeline.pending && (slot || !timeline.reviewing))
     snapshot.playback = { fraction: clamp(acc, 0, 0.999999999), speed }
@@ -2475,7 +2492,8 @@ function action(a, yes = false) {
   if (a === 'welcome') return welcomeWorld(true)
   if (a.startsWith('deliberation:')) {
     const [,id,at]=a.split(':').map(Number)
-    if (w.people[id]?.deliberations?.some(d=>d.at===at) || w.living?.record[at]?.['p'+id]) {
+    if (w.people[id]?.deliberations?.some(d=>d.at===at) || w.people[id]?.lastEncounter?.at===at ||
+        w.living?.record[at]?.['s'+id] || w.living?.record[at]?.['p'+id]) {
       openPanel('')
       seek(at,{id,memory:true})
     }
@@ -3598,7 +3616,8 @@ function frame(now) {
   markers()
   requestAnimationFrame(frame)
 }
-const previous = studyLaunch || liveWatch ? null : read(0)
+const previous = studyLaunch || liveWatch || fieldReplay ? null : read(0)
+const encounter = fieldReplay && scoutReplay(studySeed, studyParams.get('withhold')==='1')
 // The guest guide and the offline chase use the normal model and pause
 // on the observed outcome. Saved sessions keep their own playback state.
 const guide = !previous && (location.pathname === '/view/demo' || chaseLaunch) ? launch : null
@@ -3648,6 +3667,13 @@ if(research && !previous){
   syncScene()
   v.before(w)
 }
+if(encounter){
+  timeline=encounter.timeline
+  w=timeline.current
+  paused=true
+  syncScene()
+  v.before(w)
+}
 if (previous) {
   timeline = restoreSession(previous)
   readClock(previous)
@@ -3661,7 +3687,9 @@ controls()
 update(true)
 // The authenticated viewer may pin one server event in its isolated copy.
 const pinned = previous?.playback?.event
-if (launch === 'gemini' && previous?.playback?.decision) {
+if(encounter){
+  seek(encounter.at,{id:encounter.id,memory:true})
+} else if (launch === 'gemini' && previous?.playback?.decision) {
   const d=previous.playback.decision
   if (w.living?.record[d.at]?.['p'+d.id]) seek(d.at,{id:d.id,memory:true})
 } else if (pinned && w.time >= pinned.at && pinned.at >= timeline.start) {
