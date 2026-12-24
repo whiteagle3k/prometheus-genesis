@@ -20,7 +20,7 @@ LABELS = {
 }
 
 
-async def choose(client, rows):
+async def choose(client, rows, metrics=None):
     if not isinstance(rows, list) or not 1 <= len(rows) <= 16:
         return None
     questions, data = {}, {}
@@ -46,6 +46,8 @@ async def choose(client, rows):
     result = await client.choose(data, questions)
     if result is None:
         return None
+    if metrics is not None:
+        metrics.update(input_tokens=result.input_tokens, elapsed_ms=round(result.elapsed_ms))
     return [{"pick": result.choices[k], "confidence": result.confidence[k]} for k in questions]
 
 
@@ -53,9 +55,12 @@ async def main():
     key = os.environ.get("EVOSIM_GEMINI_KEY")
     if not key:
         return None
-    client = Decisions(key, proxy=os.environ.get("EVOSIM_DECISION_PROXY") or None)
+    client = Decisions(key, proxy=os.environ.get("EVOSIM_DECISION_PROXY") or None, timeout=3.0)
+    metrics = {}
     try:
-        return await choose(client, json.loads(sys.stdin.buffer.read(24001)))
+        rows = json.loads(sys.stdin.buffer.read(24001))
+        answers = await choose(client, rows, metrics)
+        return {"answers": answers, "metrics": metrics} if answers else None
     finally:
         await client.aclose()
 

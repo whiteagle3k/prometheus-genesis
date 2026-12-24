@@ -56,7 +56,15 @@ function askBridge(env,rows) {
       env:{PYTHONPATH:env.EVOSIM_PROMETHEUS,EVOSIM_GEMINI_KEY:env.EVOSIM_GEMINI_KEY,
         EVOSIM_DECISION_PROXY:env.EVOSIM_DECISION_PROXY}
     },(error,stdout)=>{
-      try { resolve(error ? null : JSON.parse(stdout)) } catch { resolve(null) }
+      try {
+        const response=error ? null : JSON.parse(stdout)
+        // The CLI reports only usage, never credentials, inputs or provider errors.
+        if(env.EVOSIM_DECISION_USAGE==='1') console.log(JSON.stringify({
+          questions:rows.length, answered:response?.answers?.length??0,
+          tokens:response?.metrics?.input_tokens, ms:response?.metrics?.elapsed_ms,
+        }))
+        resolve(response?.answers??null)
+      } catch { resolve(null) }
     })
     child.stdin.on('error',()=>{})
     child.stdin.end(JSON.stringify(rows))

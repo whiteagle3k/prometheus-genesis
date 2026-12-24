@@ -72,6 +72,7 @@ function upgradeCompatibleWorlds(db) {
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census, food web and resilience trials require opt-in rules.
   const compatible = [
+    '0bbdd6b87bb8b381', // Bridge usage reporting leaves the simulation unchanged
     'faf11b6b5d15181c', // Living decisions require new explicit world settings
     'b6c493f608581fb3', // Optional viewer-only speech observation
     '166ffcd35db8e69d',

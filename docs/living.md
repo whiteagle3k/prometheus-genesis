@@ -62,3 +62,9 @@ The optional client integration test uses in-memory HTTP. Run it in the Promethe
 ```sh
 PYTHONPATH="$EVOSIM_PROMETHEUS:." "$EVOSIM_DECISION_PYTHON" -B tests/decision_bridge_test.py
 ```
+
+## Public replay
+
+A provisioned trial can publish decisions for a synthetic, two-day island. Run the operator trial with `--seed 731 --days 2` and `--demo /private/new-demo.json` in place of the HTML option. Set `EVOSIM_DECISION_USAGE=1` for aggregate per-request question counts, reported input tokens and timing. After the trial verifies replay, publish only the generated JSON as `gemini-demo-v1.json` by atomic rename in the web service data directory. Keep the attempt ledger in a separate private directory.
+
+The web service reconstructs the island locally and hides the link if the file is absent or does not reproduce the accepted decisions. Both sites offer **Gemini decision replay** at `#gemini` when available. It opens a resident's Memory at a recorded decision, preferring the first time a resident took the alternative. **Latest** goes to the end of day two of the experiment. Continue locally from there. No visitor can send a model request through this route. Run `node web/gemini-browser.mjs` for a synthetic test or add `--live` for a read-only check after publication.

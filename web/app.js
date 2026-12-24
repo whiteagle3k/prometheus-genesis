@@ -27,6 +27,7 @@ const abundance = { normal: 'Balanced', scarce: 'Sparse', rich: 'Abundant' }
 const species = ['Homo sapiens', 'Neanderthals', 'Denisovans']
 const logo = `<a class="brand" href="#home" aria-label="EvoSim home"><svg width="37" height="37" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="21" cy="21" r="19"/><path d="M4 28 16 11 28 29M17 29 28 15 38 29M9 33H32"/><circle cx="25" cy="9" r="2" fill="currentColor" stroke="none"/></svg>EvoSim${dev ? '<i>.dev</i>' : ''}</a>`
 let user,
+  gemini,
   journal,
   release,
   timer,
@@ -82,7 +83,7 @@ function landing() {
  <p>Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.</p>
  ${action('#sources', 'Explore the research →', 'link')}</div>
  <div><div class="kicker">Try a different starting point</div>
- <div class="scenarios">${action('#hunt','Guided hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
+ <div class="scenarios">${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#hunt','Guided hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
  </section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
@@ -110,7 +111,7 @@ function chart(rows, labels = ['People', 'Rival']) {
 async function research() {
   const reports = await (await fetch('/docs/paired.json')).json()
   return `<section class="research"><div><div class="kicker">EvoSim / Methods &amp; data</div><h1>Test the <em>model.</em></h1><p>EvoSim simulates the life and evolution of Late Pleistocene hunter-gatherers. Explore the evidence behind the model and compare how different starting conditions affect survival.</p>
- <div class="actions">${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}${action('/docs/communities.html', 'Compare historical counts', 'link setup')}${action('/docs/living-knowledge.html', 'A century of inventions', 'link setup')}</div></div>
+ <div class="actions">${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}${action('/docs/communities.html', 'Compare historical counts', 'link setup')}${action('/docs/living-knowledge.html', 'A century of inventions', 'link setup')}</div></div>
  <aside><div class="kicker">Archive 01 / 50 model years</div><h3>Population at year 50</h3>
  ${reports.reports.map((r) => `<div class="bar"><span>Seed ${r.seed}</span><div><meter value="${r.control.population}" max="250"></meter> ${r.control.population}<br><meter value="${r.field.population}" max="250"></meter> ${r.field.population}</div></div>`).join('')}
  <div class="key"><b>Control</b> <b>Field trial</b></div></aside></section>
@@ -607,7 +608,7 @@ addEventListener('message', (event) => {
 function play(path, launch = 'watch', trip, event, seed) {
   const nature = launch === 'nature' && path === 'demo'
   const intro = welcomed || trip || event || nature ? '&amp;intro=off' : ''
-  const note = nature ? 'Play as Nature · Choices stay in this browser when storage is available'
+  const note = launch==='gemini' ? tr('Recorded Gemini decisions')+' · '+gemini.decisions+' / '+tr('Learned locally')+' · '+gemini.learned : nature ? 'Play as Nature · Choices stay in this browser when storage is available'
     : trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'
   return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${seed!=null ? '&amp;seed='+seed : ''}${intro}${mix ? '&amp;mix=' + mix : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
@@ -632,12 +633,14 @@ async function render(poll = false) {
       user = who.user
       release = who.release
       journal = who.journal
+      gemini = who.gemini
     }
     let rows, html,
       again = false
     const trip = expeditions.find(item => path === 'guide/' + item.key)
     if (trip) html = play('demo', trip.launch, trip)
     else if (path === 'home') html = dev ? await research() : landing()
+    else if (path === 'gemini' && gemini) html = play('demo','gemini')
     else if (path === 'guide') html = guide()
     else if (path === 'sources') {
       const response = await fetch('/docs/sources.json')

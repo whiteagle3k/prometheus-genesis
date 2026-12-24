@@ -3,6 +3,9 @@
 const vocabulary = `Language|Язык|语言|언어
 Living world|Живой мир|鲜活世界|살아 있는 세계
 A fresh world every time|Каждый раз новый мир|每次都是新世界|매번 새로운 세계
+Gemini decision replay|Посмотреть решения Gemini|回放 Gemini 决策|Gemini 결정 다시 보기
+Recorded Gemini decisions|Записанные решения Gemini|已记录的 Gemini 决策|기록된 Gemini 결정
+Learned locally|По примерам|参考过往案例|사례 학습
 Guided hunt|Учебная охота|狩猎教学|사냥 안내
 Residents weigh local needs and observations. Living worlds add personal goals and camp priorities. Only designated solo trials can consult Gemini Decision 2.|Жители учитывают свои потребности и то, что видят вокруг. В живых мирах добавляются личные цели и нужды стоянки. Gemini Decision 2 доступна только в специально настроенных одиночных экспериментах.|居民根据需求和周围的情况作决定。鲜活世界还会考虑个人目标和营地目标。只有指定的单人实验可以使用 Gemini Decision 2。|주민은 필요와 주변 상황에 따라 결정합니다. 살아 있는 세계에서는 개인 목표와 야영지 우선순위도 고려합니다. 지정된 개인 실험만 Gemini Decision 2를 쓸 수 있습니다.
 New camps|Новые стоянки|新营地|새 야영지

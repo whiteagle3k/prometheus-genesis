@@ -3644,7 +3644,10 @@ controls()
 update(true)
 // The authenticated viewer may pin one server event in its isolated copy.
 const pinned = previous?.playback?.event
-if (pinned && w.time >= pinned.at && pinned.at >= timeline.start) {
+if (launch === 'gemini' && previous?.playback?.decision) {
+  const d=previous.playback.decision
+  if (w.living?.record[d.at]?.['p'+d.id]) seek(d.at,{id:d.id,memory:true})
+} else if (pinned && w.time >= pinned.at && pinned.at >= timeline.start) {
   historyView.start(timeline, 'world', 0)
   const entry = historyView.find(pinned.at, pinned.id ?? '', pinned.type, pinned.text)
   if (entry) {

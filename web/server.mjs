@@ -1,3 +1,4 @@
+import { demoReader } from './geminiDemo.mjs'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -188,6 +189,7 @@ export function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
 }
 
 export function application({ dir, production = false, journal = false } = {}) {
+  const demo = demoReader(dir)
   const db = database(dir)
   const storage = journal ? connectJournal() : null
   const { wake, close, flush } = scheduler(db, undefined, storage)
@@ -233,6 +235,10 @@ export function application({ dir, production = false, journal = false } = {}) {
           cookie: headers.cookie,
           setCookie: (value) => res.setHeader('Set-Cookie', value),
         })
+        if (path === '/api/me') {
+          const trial = demo()
+          if (trial) result.gemini = { decisions: trial.decisions, learned: trial.learned }
+        }
         if (result.compressed) {
           res.setHeader('Content-Disposition', 'attachment; filename="evosim-checkpoint.json"')
           return send(200, snapshot(result.compressed, result.lane))
@@ -293,6 +299,9 @@ export function application({ dir, production = false, journal = false } = {}) {
         if ((slots && show) || (launch === 'fate' && host === 'evosim.dev'))
           throw new RequestError(404, 'Page not found.')
         let copy
+        if (launch === 'gemini') {
+          if (show || !(copy = demo()?.snapshot)) throw new RequestError(404, 'Experiment unavailable.')
+        }
         if (show) {
           const result = await handle({
             method: 'GET',
