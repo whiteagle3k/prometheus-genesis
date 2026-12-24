@@ -114,6 +114,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/21393537/",
     "usedIn": [
+      "docs/bands/README.md",
       "docs/camp-support.md",
       "docs/founders/README.md",
       "docs/households/README.md",
@@ -1978,6 +1979,7 @@
     ],
     "url": "https://www.nature.com/articles/s41586-022-05283-y",
     "usedIn": [
+      "docs/bands/README.md",
       "docs/camp-support.md",
       "docs/island-visitors.md",
       "docs/literature.md"
@@ -2057,6 +2059,16 @@
     "year": 2014
   },
   {
+    "title": "Hunter-gatherers maintain assortativity in cooperation despite high levels of residential change and mixing",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30245106/",
+    "usedIn": [
+      "docs/bands/README.md"
+    ]
+  },
+  {
     "author": "Smith et al.",
     "doi": "10.1016/j.cub.2018.07.064",
     "title": "Hunter-Gatherers Maintain Assortativity in Cooperation despite High Levels of Residential Change and Mixing",
@@ -2068,6 +2080,26 @@
       "docs/camp-support.md"
     ],
     "year": 2018
+  },
+  {
+    "title": "Leadership in an egalitarian society",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4258461/",
+    "usedIn": [
+      "docs/bands/README.md"
+    ]
+  },
+  {
+    "title": "Leadership solves collective action problems in small-scale societies",
+    "topics": [
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26503683/",
+    "usedIn": [
+      "docs/bands/README.md"
+    ]
   },
   {
     "title": "Oral storytelling as evidence of pedagogy in forager societies",

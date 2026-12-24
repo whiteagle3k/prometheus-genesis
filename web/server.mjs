@@ -60,6 +60,9 @@ const whitelist = new Map([
   ['docs/households/care.md', 'text/plain'],
   ...['worlds','annual','losses','lineage','feeding'].map(name => ['docs/households/' + name + '.csv', 'text/csv']),
   ['docs/communities.html', 'text/html'],
+  ['docs/bands/README.md', 'text/plain'],
+  ['docs/bands/census.csv', 'text/csv'],
+  ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
     community: ['census', 'islands', 'comparisons', 'requests', 'encounters', 'branches', 'periods'],

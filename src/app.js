@@ -1,3 +1,4 @@
+import { leaderOf, localPairs } from './bands.js'
 import { scoutReplay } from './scoutReplay.js'
 import { expert, payoff } from './adaptation.js'
 import { gloss } from './cultureLabels.js'
@@ -102,6 +103,7 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
       openCulture,
       adaptiveCulture:openCulture,
       community:openCulture,
+      socialBands:openCulture?'reports':false,
       avoidCamps: true,
       nightRest,
       deepRest: nightRest,
@@ -489,6 +491,8 @@ function travelLabel(p) {
   if(p.action==='sleep' && p.recoveryLeft>0 && sleeping(p))return tr('Recovery sleep')
   if (p.expedition && (p.action === 'explore' || p.action === 'sleep')) return tr(p.reason)
   const moving=w.tribes[p.tribe].relocation
+  if (moving?.support && !moving.returning && p.action==='settle')
+    return tr('Moving to {0}',w.tribes[moving.host].name)
   if (moving && p.action === 'settle') return tr(moving.returning ? 'Returning to camp' : 'Camp on the move')
   if (moving && p.action === 'sleep') return tr('Resting on the trail')
   if (p.action === 'hunt' && (p.reason === 'Following tracks' || p.reason === 'Moving into ambush')) return tr(p.reason)
@@ -1473,12 +1477,16 @@ function person() {
     `<div class="profile" style="--c:${color(p.tribe)}">${face(p, age(w, p))}<div><h2>${p.star ? '★ ' : ''}${html(p.name)}</h2><small>${html(w.tribes[p.tribe].name)} · ${tr('{0} yr', age(w, p))} · ${tr(p.sex ? 'F' : 'M')}</small></div></div>` +
     (!p.died ? followMovie() : '') +
     historyButton('person',p.id) +
+    (w.bands && leaderOf(w,w.tribes[p.tribe])===p ?
+      line(tr('Camp leader'),date(w.tribes[p.tribe].guide.since)) : '') +
+    (p.lastMove ? line(tr('New home after a visit'),html(w.tribes[p.lastMove.from].name)+' → '+
+      html(w.tribes[p.lastMove.to].name)+' · '+date(p.lastMove.at)) : '') +
     (!lab ? heroActions(timeline, p, (at) => date(at) + ' · ' + hour(at)) : '') +
     '<div class="focus">' +
     (p.action==='drink'?travelLabel(p):tr(actions[p.action])) +
     (p.died ? '' : ' · ' + mood) +
     '<small>' +
-    html(recordText(p.reason)) +
+    html(p.action==='settle' && w.tribes[p.tribe].relocation?.support ? travelLabel(p) : recordText(p.reason)) +
     '</small></div>' +
     (opponent
       ? personRow(opponent, tr('Other participant') + ' · ' + w.tribes[opponent.tribe].name)
@@ -1535,6 +1543,7 @@ function person() {
       originsCard(shares(p)) +
       line(tr('First camp'), html(w.tribes[p.birthCamp].name)) +
       line(p.died ? tr('Last camp') : tr('Current affiliation'), html(w.tribes[p.tribe].name)) +
+      (p.lastMove ? personRow(w.people[p.lastMove.contact],tr('Met on the visit')+' · '+date(p.lastMove.at)) : '')+
       sub(tr('Parents')) +
       (p.parents.map((i) => personRow(w.people[i])).join('') ||
         para(tr('The founders have no recorded parents.'))) +
@@ -1791,6 +1800,27 @@ function culture(members,c) {
 }
 const originName = (c) =>
   c.parent == null ? tr(populations[dominant(c)]) : tr('From {0}', html(w.tribes[c.parent].name))
+function bandPanel(c,members) {
+  if(!w.bands)return ''
+  if(c.mergedInto!=null){
+    const to=w.tribes[c.mergedInto]
+    return btn('camp:'+to.id,tr('Joined camp'),tr('Joined camp')+' · '+html(to.name)+' · '+date(c.mergedAt),'wide')
+  }
+  if(!members.length)return ''
+  const p=leaderOf(w,c),role=c.guide
+  const host=c.lastMerger
+  return (p ? sub(tr('Camp leader')) + personRow(p,tr('Leading since {0}',date(role.since)))+
+    line(tr('Trust of other adults'),Math.round(100*role.trust)+'%')+
+    (role.proposal ? line(tr('Proposed priority'),tr(({provision:'Secure food',shelter:'Care and firewood',discover:'Explore and learn'})[role.proposal])) : '')+
+    (role.visit ? personRow(w.people[role.visit.person],tr('Visit to {0}',w.tribes[role.visit.host].name)+' · '+date(role.visit.at)) : '')+
+    para(tr('Leadership depends on trust, experience, care and supplies brought home.')) : '') +
+    (c.assembly ? para(tr('Gathering for a move')) : '') +
+    (host ? btn('camp:'+host.from,tr('Inspect'),tr('Welcomed {0} from {1}',host.n,html(w.tribes[host.from].name)),'wide') : '')+
+    (!localPairs(w,members) ? para(tr('No unrelated pairs here')) : '')+
+    line(tr('Visits leading to settlement'),c.newcomers??0)+
+    line(tr('Parents born in different camps'),c.crossBirths??0)
+}
+
 function tribeView() {
   const family = familyStats(w, tribe)
   const offspring = w.tribes.filter((c) => c.parent === tribe)
@@ -1799,6 +1829,7 @@ function tribeView() {
   return (
     sub(html(c.name) + ' · ' + originName(c)) +
     historyButton('camp',c.id) +
+    bandPanel(c,members) +
     (w.living && c.plan ? line(tr('Camp priority'),tr(({provision:'Secure food',shelter:'Care and firewood',discover:'Explore and learn'})[c.plan.pick]))+
       para(date(c.plan.at)+' · '+hour(c.plan.at)+' · '+tr(({teacher:'Gemini Decision 2',student:'Learned locally',local:'Local choice',outcome:'Learned from outcomes'})[c.plan.source])) : '') +
     (!lab && !timeline.reviewing && c.size
@@ -1810,7 +1841,7 @@ function tribeView() {
       : '') +
     line(tr('Founded'), date(c.founded)) +
     (w.setup?.region ? line(tr('Location'), formatPoint(coordinates(w.setup.region, c.x, c.z))) : '') +
-    (c.closed != null ? line(tr('Abandoned'), date(c.closed)) : '') +
+    (c.closed != null && c.mergedInto==null ? line(tr('Abandoned'), date(c.closed)) : '') +
     (c.parent != null
       ? btn(
           'camp:' + c.parent,
@@ -1923,12 +1954,15 @@ function population() {
       )
       .join('') || para(tr('No one remains on the island.'))) +
     sub(tr('Settlement history')) +
-    w.tribes.filter(c=>!c.size).map(c=>btn('journal:camp:'+c.id,tr('Camp history'),icon('rewind',16)+html(c.name)+' · '+tr('Abandoned'),'wide')).join('') +
+    w.tribes.filter(c=>!c.size).map(c=>btn('journal:camp:'+c.id,tr('Camp history'),icon('rewind',16)+
+      (c.mergedInto==null ? html(c.name)+' · '+tr('Abandoned') :
+        html(tr('{0} merged with {1}',c.name,w.tribes[c.mergedInto].name))),'wide')).join('') +
     line(tr('New camps'), w.tribes.filter((c) => c.parent != null).length) +
     (w.region || w.seasonalMoves ? line(tr('Camp moves'), (w.region ?? w.seasonalMoves).moves) : '') +
     (w.seasonalMoves ? btn('watchMove', tr('Follow the next camp move'), tr('Follow the next camp move'), 'wide') : '') +
     line(tr('Individual moves'), w.movements.filter((m) => m.kind === 'migration').length) +
-    line(tr('Abandoned'), w.tribes.filter((c) => c.closed != null).length) +
+    (w.bands ? line(tr('Camp mergers'),w.bands.stats.fusions) : '') +
+    line(tr('Abandoned'), w.tribes.filter((c) => c.closed != null && c.mergedInto==null).length) +
     events(
       w.movements
         .slice(-movementLimit)

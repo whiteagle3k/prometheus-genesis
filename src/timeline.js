@@ -63,6 +63,7 @@ export class Timeline {
           mutation: world.genetics?.rate ?? world.magic?.inheritance.rate,
           trace: !!world.genetics?.trace,
           innovation: !!world.innovation,
+          ...(world.bands ? {socialBands:world.bands.reports?'reports':true} : {}),
           ...(world.community ? {community:true} : {}),
           ...(world.adaptiveCulture ? {adaptiveCulture:true} : {}),
           ...(world.openCulture ? {openCulture:true} : {}),

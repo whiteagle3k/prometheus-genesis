@@ -1,5 +1,5 @@
 import { translate as tr } from './i18n.js'
-import { variants, traitHistory, traitRanking, demographics } from './evolution.js'
+import { foundingValues, variants, traitHistory, traitRanking, demographics } from './evolution.js'
 import { traits } from './traits.js'
 import { techniqueName, effect } from './cultureLabels.js'
 import { techniques } from './innovation.js'
@@ -194,6 +194,12 @@ export function evolution(
   return (
     top +
     sub(tr('Change since the founding camps')) +
+    (w.bands ? line(tr('Changed leaders'),w.bands.stats.successions)+
+      line(tr('Visits leading to settlement'),w.bands.stats.mutualMoves)+
+      line(tr('Camp mergers'),w.bands.stats.fusions)+
+      line(tr('Parents born in different camps'),w.bands.stats.crossBirths)+
+      (w.genetics ? line(tr('Founding variants still present'),percentage(foundingValues(w)))+
+        para(tr('Share of original trait variants still found in living people. Each variant counts once at its own position.')) : '') : '') +
     pack([
       [tr('Deepest generation'), gen || '—'],
       [tr('Births'), w.counts.births],

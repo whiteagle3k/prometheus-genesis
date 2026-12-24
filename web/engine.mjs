@@ -20,6 +20,7 @@ function launch(config, rival) {
     openCulture: config.openCulture === true,
     adaptiveCulture: config.adaptiveCulture === true,
     community: config.community === true,
+    socialBands: config.socialBands === 'reports' ? 'reports' : config.socialBands === true,
     // Legacy queued worlds have no flag and keep their original physics.
     avoidCamps: config.avoidCamps === true,
     nightRest: config.nightRest === true,

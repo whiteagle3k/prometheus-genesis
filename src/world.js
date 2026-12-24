@@ -1,3 +1,4 @@
+import { bandState, introductions, selectGuide, served, rally } from './bands.js'
 import { communityState, routeExchange, returnStory } from './community.js'
 import { scoutChoice } from './scouting.js'
 import { adaptation as culturalState, returned, retain } from './adaptation.js'
@@ -226,6 +227,10 @@ function birth(w, tribe, mother, father, years = 0, newcomerSex) {
     }
     log(w, p, mother.name + ' and ' + father.name + ' · welcomed ' + name, 'birth')
     if(w.links&&mother.birthCamp!==father.birthCamp)w.links.crossBirths++
+    if(w.bands && mother.birthCamp!==father.birthCamp){
+      w.bands.stats.crossBirths++
+      w.tribes[tribe].crossBirths=(w.tribes[tribe].crossBirths??0)+1
+    }
     w.counts.births++
     w.tribes[tribe].lastBirth = w.time
   }
@@ -254,6 +259,7 @@ export function create(
     openCulture = false,
     adaptiveCulture = false,
     community = false,
+    socialBands = false,
     packs = false,
     cycle = false,
     adaptation = false,
@@ -558,6 +564,11 @@ export function create(
     for (const p of w.people)startWake(p)
   }
   if (living) w.living=livingState(seed)
+  if (socialBands && community && network) {
+    w.bands=bandState()
+    if(socialBands==='reports')w.bands.reports=true
+    for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
+  }
   return w
 }
 const fields = new WeakMap()
@@ -632,9 +643,9 @@ function social(w, p, alive) {
   if (!other) return
   if (encounter(w, p, other, log)) return true
   p.bonds[other.id] = Math.min(100, (p.bonds[other.id] || 0) + 1)
-  if(w.community && (w.links?.visits || w.provisioning) && age(w,p)>=16 && age(w,other)>=16)
+  if(w.community && (w.links?.visits || w.provisioning || w.bands) && age(w,p)>=16 && age(w,other)>=16)
     routeExchange(w,p,other)
-  if (w.links?.visits || w.provisioning) meet(w, p, other)
+  if (w.links?.visits || w.provisioning || w.bands) meet(w, p, other)
   if (p.tribe !== other.tribe && join(w, p, other, log)) return true
   if (other.ill && !p.ill && rand(w) < 0.024 * (1 - p.genes.immune)) sicken(w, p)
   if (rand(w) < p.genes.learn * 0.55) {
@@ -694,7 +705,7 @@ function compatible(w, p, q) {
     age(w, q) >= 18 &&
     age(w, q) < 54 &&
     q.hp > 60 &&
-    (!(w.links?.visits || w.provisioning) || !relatives(w.people,p,q)) &&
+    (!(w.links?.visits || w.provisioning || w.bands) || !relatives(w.people,p,q)) &&
     !q.parents.includes(p.id) &&
     !p.parents.includes(q.id) &&
     !q.parents.some((id) => p.parents.includes(id))
@@ -811,6 +822,7 @@ function act(w, p, alive) {
     }
   }
   if (c.relocation && seasonalStep(w,p,c)) return
+  if (c.assembly && rally(w,p,c))return
   if (p.settling) {
     if (!atHome) {
       p.action = 'settle'
@@ -1157,10 +1169,12 @@ function act(w, p, alive) {
       break
     case 'care':
       if(w.adaptiveCulture && p.review?.task==='care' && target.hp<100)p.review.returns+=.35
+      if(w.bands && target.hp<100)served(w,p)
       target.hp = Math.min(100, target.hp + 5)
       target.bonds[p.id] = (target.bonds[p.id] || 0) + 5
       break
     case 'home':
+      if(w.bands && p.load && p.cargo!=='stolen')served(w,p)
       if(w.adaptiveCulture) returned(w,c,p)
       if (w.fieldwork && p.cargo === 'meat') {
         if((w.fieldwork.logistics || w.fieldwork.reports) && p.killSite?.expires>w.time && p.killSite.remaining>0)reportKill(w,p,p.killSite,alive)
@@ -1265,7 +1279,9 @@ export function tick(w) {
   }
   if (w.seasonalMoves) seasonalMoves(w,alive,log)
   if (w.resilience?.retrieval && w.time%DAY===6) planCacheTrips(w,alive,log)
-  if (w.resilience?.support) campSupport(w,alive,log)
+  if(w.bands && w.time%DAY===6)for(const c of w.tribes)if(c.size && !c.relocation)
+    selectGuide(w,c,alive.filter(p=>p.tribe===c.id),log)
+  if (w.resilience?.support || w.bands) campSupport(w,alive,log)
   if (w.expeditions) huntingCamps(w,alive,log)
   if(w.households)childrenFirst(w,alive)
   if (w.foraging?.memory && (w.community ? w.time%DAY===18 : day)) teachSeasons(w, alive)
@@ -1412,6 +1428,7 @@ export function tick(w) {
       p.hp = 0
       w.counts.deaths++
       c.size--
+      if(c.guide?.id===p.id)delete c.guide
       log(w, p, p.name + ' · died (' + p.reason.toLowerCase() + ')', 'death')
       continue
     }
@@ -1436,6 +1453,7 @@ export function tick(w) {
   if (w.living) w.seed=sharedSeed
   if(w.households?.care && [9,13,17].includes(w.time%DAY))supervise(w,alive)
   w.predators = null
+  if (w.bands && (w.time%DAY===11 || w.time%DAY===17))introductions(w,alive,log)
   if (w.network && day) settlements(w, roster(w), log)
   // Newborns join the census after this hour's decisions.
   else for (let i = initialCount; i < w.people.length; i++) w.tribes[w.people[i].tribe].size++

@@ -24,6 +24,7 @@ export function recordText(s, type) {
     Object.hasOwn(messages,m[3]))return (m[1]?m[1]+' · ':'')+t(m[2]+' {0}',t(m[3]))
   if (['mineral', 'mineralLesson', 'school', 'council', 'exchange'].includes(type) && (m = /^(.+) · (.+)$/.exec(s)))
     return m[1] + ' · ' + t(m[2])
+  if(type==='migration' && (m=/^(.+) merged with (.+)$/.exec(s)))return t('{0} merged with {1}',m[1],m[2])
   if(type==='migration' && (m=/^(.+) · seasonal move · ([0-9.]+) km$/.exec(s)))
     return t('{0} moved {1} km',m[1],m[2])
   if (type === 'migration' && (m = /^(.+) arrived from another community$/.exec(s)))

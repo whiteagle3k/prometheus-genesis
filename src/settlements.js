@@ -1,3 +1,4 @@
+import { reserveProvider, hostile } from './bands.js'
 import { hospitality, partners } from './alliances.js'
 import { seekHelp } from './exchange.js'
 import { visit,relatives,mature } from './networks.js'
@@ -105,6 +106,7 @@ function announce(w, log, p, kind, text, from, to, ids) {
 export function changeHome(w, p, destination) {
   const source = w.tribes[p.tribe]
   source.size--
+  if(source.guide?.id===p.id)delete source.guide
   p.tribe = destination.id
   destination.size++
   p.bed = p.dest = p.path = p.patch = p.work = p.trek = p.hunting = null
@@ -147,20 +149,29 @@ export function join(w, p, host, log) {
   // The last provider cannot leave dependent children behind to join a visitor.
   if (w.provisioning && from.size > 1 && !w.people.some(q =>
     q !== p && !q.died && q.tribe === from.id && w.time - q.born >= 12 * yearHours(w))) return false
-  const mutual = w.households?.local && p.visit===to.id && mature(w,p) && mature(w,host) &&
+  if(w.bands && (p.stay || host.stay || p.ill || host.ill || from.assembly || to.assembly ||
+    hostile(w,from.id,to.id) || reserveProvider(w,p,from)))return false
+  const mutual = (w.households?.local || w.bands) && p.visit===to.id && mature(w,p) && mature(w,host) &&
     p.sex!==host.sex && !relatives(w.people,p,host) && p.bonds[host.id]>5 && host.bonds[p.id]>5
+  if(w.bands && p.visit===to.id && (!mutual || p.grudges?.[host.id]>0 || host.grudges?.[p.id]>0))return false
   const chance =
     (mutual ? 0.35 : 0.04) +
     (from.size < 7 ? 0.35 : 0) +
     (from.ledger.leanStreak > 1 ? 0.15 : 0) +
     Math.min(0.25, p.bonds[host.id] / 100)
   if (rand(w) > chance) return false
-  if ((w.links?.visits || w.provisioning) && p.visit === to.id) {
+  if ((w.links?.visits || w.provisioning || w.bands) && p.visit === to.id) {
     if(p.sex===host.sex||!mature(w,host)||relatives(w.people,p,host)||!(host.bonds[p.id]>2))return false
     if (w.links) w.links.settled++
-    else w.provisioning.settled++
+    else if(w.provisioning)w.provisioning.settled++
   }
-  if(mutual)w.households.stats.joins++
+  if(mutual && w.households?.local)w.households.stats.joins++
+  if(w.bands && mutual){
+    w.bands.stats.mutualMoves++
+    to.newcomers=(to.newcomers??0)+1
+    p.visit=null
+    p.lastMove={at:w.time,from:from.id,to:to.id,contact:host.id}
+  }
   changeHome(w, p, to)
   p.returning = true
   announce(
@@ -329,16 +340,16 @@ export function settlements(w, living, log) {
     if (c.closed != null) continue
     const members = living.filter((p) => !p.died && p.tribe === c.id)
     c.size = members.length
-    if (w.provisioning && !w.resilience?.support && c.size && !c.relocation && !members.some(p=>p.expedition)) reunite(w, c, members, log)
+    if (!w.bands && w.provisioning && !w.resilience?.support && c.size && !c.relocation && !members.some(p=>p.expedition)) reunite(w, c, members, log)
     if (!c.size) {
       if (c.diet) spoil(c, c.food)
       c.closed = w.time
       c.fire = 0
       announce(w, log, { tribe: c.id }, 'abandonment', c.name + ' is empty', c.id, null, [])
-    } else if (!c.relocation && !(w.region && migrateCamp(w,c,members,log))) {
+    } else if (!c.relocation && !c.assembly && !(w.region && migrateCamp(w,c,members,log))) {
       if (w.time % (6 * DAY) === 0 && splitBand(w,c,members,log)) continue
       if (w.exchange && !w.exchange.noRequests) seekHelp(w, c, members, log)
-      if ((w.links?.visits || w.provisioning) && w.time % ((w.yearDays ? 7 : 2) * DAY) === 0)
+      if ((w.links?.visits || w.provisioning || w.bands) && w.time % ((w.yearDays ? 7 : 2) * DAY) === 0)
         visit(w, c, members)
     }
   }

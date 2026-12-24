@@ -73,6 +73,7 @@ function validate(data) {
       openCulture: true,
       adaptiveCulture: true,
       community: true,
+      socialBands: 'reports',
       ...(data.living === true ? {living:true} : {}),
       avoidCamps: true,
       nightRest: true,

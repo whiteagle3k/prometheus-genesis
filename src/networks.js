@@ -1,3 +1,5 @@
+import { hearthReport } from './community.js'
+import { leaderOf, hostile, reserveProvider } from './bands.js'
 import { welcome } from './alliances.js'
 import { hearReport } from './exchange.js'
 import { DAY, yearHours } from './species.js'
@@ -22,12 +24,21 @@ export function meet(w, p, q) {
   if (w.alliances) welcome(w,p,q)
   const contacts = (w.tribes[p.tribe].contacts ??= {})
   contacts[q.tribe] = { ...(w.community ? contacts[q.tribe] : {}), at: w.time, x: site.x, z: site.z }
+  if(w.bands?.reports){
+    const address=contacts[q.tribe]
+    address.reported=w.time
+    address.space=hearthReport(w,site).space
+  }
   if (p.sex === q.sex || relatives(w.people, p, q)) return
+  if(w.bands && p.visit===q.tribe && p.trek){
+    p.lastContact={camp:q.tribe,at:w.time,person:q.id}
+    q.lastContact={camp:p.tribe,at:w.time,person:p.id}
+  }
   if(w.community && p.visit===q.tribe && p.trek && p.pairVisitAt!==p.visited) {
     p.pairVisitAt=p.visited
     w.community.stats.visitingPairs++
   }
-  if (w.households?.local || w.community) p.lastContact = { camp:q.tribe, at:w.time }
+  if ((w.households?.local || w.community) && !(w.bands && p.visit===q.tribe && p.trek)) p.lastContact = { camp:q.tribe, at:w.time }
   q.bonds[p.id] = Math.min(100, (q.bonds[p.id] || 0) + 1)
   if (p.visit === q.tribe && p.trek) {
     p.bonds[q.id] = Math.min(100, (p.bonds[q.id] || 0) + 2)
@@ -40,19 +51,23 @@ export function visit(w, c, members) {
   // Scale the interval between opportunities, never travel or the carried ration.
   const month = Math.round(yearHours(w) / 12)
   const quarter = Math.round(yearHours(w) / 4)
-  const shorter = w.provisioning && !w.yearDays
+  const guide=w.bands && leaderOf(w,c)
+  const directed=guide && dist(guide,c)<6 && !guide.ill
+  const gap=directed ? Math.round(yearHours(w)/24) : month
+  const shorter = (w.provisioning || w.bands) && !w.yearDays
   if (
     !c.contacts ||
     members.some((p) => p.visit != null && p.trek) ||
     c.food < c.size + 2 ||
     c.water < 6 ||
-    w.time - (c.lastVisit ?? 0) < (shorter ? month : 28 * DAY)
+    w.time - (c.lastVisit ?? 0) < (directed ? gap : shorter ? month : 28 * DAY)
   )
     return
   const seeking=p=>!members.some(q=>q.sex!==p.sex && mature(w,q) && !relatives(w.people,p,q))
   const ready = members.filter(
     (p) =>
       mature(w, p) &&
+      (!w.bands || !reserveProvider(w,p,c)) &&
       !p.stay &&
       !p.due &&
       !p.load &&
@@ -87,6 +102,7 @@ export function visit(w, c, members) {
   const route = Object.entries(c.contacts)
     .filter(
       ([id, s]) =>
+        (!w.bands || !hostile(w,c.id,+id)) &&
         +id !== c.id && w.time - s.at < memory && dist(s, c) > 10 && returnSteps(s, c) <= 52,
     )
     .sort((a,b)=>Number(+b[0]===preferred)-Number(+a[0]===preferred) ||
@@ -95,11 +111,15 @@ export function visit(w, c, members) {
   const [id, s] = route
   depart(w, p, c, s, false)
   if (!p.trek) return
+  if(directed){
+    w.bands.stats.initiatives++
+    c.guide.visit={at:w.time,person:p.id,host:+id}
+  }
   if(w.community && +id===preferred) w.community.stats.repeatVisits++
   p.visit = +id
   p.visited = c.lastVisit = s.tried = w.time
   if (w.links) w.links.trips++
-  else w.provisioning.trips++
+  else if(w.provisioning)w.provisioning.trips++
 }
 export function pairCounts(w) {
   const alive = w.people.filter((p) => mature(w, p))

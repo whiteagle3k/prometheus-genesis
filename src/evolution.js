@@ -30,6 +30,25 @@ export function demographics(w, from = 8, until = w.time) {
   }
 }
 
+// Distinct values at the same simulated locus. Either inherited copy
+// can carry the value. This does not infer a common ancestor from a match.
+export function foundingValues(w) {
+  const initial=new Set(), living=new Set()
+  for(const p of w.people){
+    if(!p.alleles)continue
+    const founder=p.born<=8 && !p.external
+    if(p.died && !founder)continue
+    for(let i=0;i<p.alleles.length;i++){
+      const code=Math.floor(i/2)*1024+p.alleles[i]
+      if(founder)initial.add(code)
+      if(!p.died)living.add(code)
+    }
+  }
+  let shared=0
+  for(const value of initial)if(living.has(value))shared++
+  return initial.size ? shared/initial.size : null
+}
+
 // Every new event labels one copy. Equal values from independent changes
 // are distinct. A later change on that copy replaces the previous label.
 export function variants(w) {

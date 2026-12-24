@@ -1,3 +1,4 @@
+import { hearthReport } from './community.js'
 import { attackMemory, historyEffect, raidMemory } from './exchange.js'
 import { competing, mediation } from './crystalCulture.js'
 import { defuse } from './seasons.js'
@@ -229,6 +230,10 @@ export function travel(w, p, c, atHome, log) {
       ? w.tribes[p.raidTarget]
       : w.tribes.find((a) => a !== c && a.size && Math.abs(a.x - p.x) < 8 && dist(p, a) < 8)
     if (other && other.size && dist(p, other) < 8) {
+      if(w.bands && !p.raiding && !other.relocation){
+        // The traveller takes a dated address home. No remote inventory.
+        p.heardRoute=hearthReport(w,other)
+      }
       p.knownCamp = other.id
       p.sawCamp = true
       if (p.raiding && !p.load && dist(p, other) < 3) {

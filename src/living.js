@@ -1,4 +1,5 @@
 import { clamp, dist } from './island.js'
+import { propose } from './bands.js'
 import { decisionContext, updatePolicy } from './community.js'
 import { beginReview, review, payoff } from './adaptation.js'
 import { season, yearHours } from './species.js'
@@ -113,6 +114,7 @@ export function council(w,alive) {
       ['shelter', .18+cold*.48+wounds*.45+(w.weather ? .1 : 0)],
       ['discover', .21+.39*curiosity],
     ].sort((a,b)=>b[1]-a[1])
+    if(w.bands)propose(w,c,here,options)
     const [[a,top],[b,next]]=options
     const facts={hunger:band(hunger),illness:band(wounds),curiosity:band(curiosity),
       foodShortage:band(shortage),woodShortage:band(cold),rain:!!w.weather}

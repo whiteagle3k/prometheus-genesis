@@ -54,10 +54,18 @@ export function routeExchange(w,p,q){
   if(!r || r.id!==q.tribe || w.time-r.at>7*DAY || p.grudges?.[q.id]>0 || p.bonds[q.id]<0)return
   if(!p.heardRoute || p.heardRoute.at<r.at)p.heardRoute={...r}
 }
+// A dated estimate of space and water at an observed hearth. Visitors
+// carry their own food, so only check that residents have a day's supply.
+export function hearthReport(w,c){
+  const report={id:c.id,x:c.x,z:c.z,at:w.time}
+  if(w.bands?.reports)report.space=c.food<c.size ? 0 :
+    Math.max(0,Math.floor(Math.min(18,c.water)-c.size))
+  return report
+}
 export function returnStory(w,p,c){
   if(!c.relocation && (!p.homeTrail || w.time-p.homeTrail.at>=DAY || p.homeTrail.id!==c.id ||
     p.homeTrail.x!==c.x || p.homeTrail.z!==c.z))
-    p.homeTrail={id:c.id,x:c.x,z:c.z,at:w.time}
+    p.homeTrail=hearthReport(w,c)
   const r=p.heardRoute
   if(!r)return
   delete p.heardRoute
@@ -65,7 +73,7 @@ export function returnStory(w,p,c){
   const sites=c.contacts??={}
   const old=sites[r.id]
   if(!old || r.at>old.at){
-    sites[r.id]={...old,at:r.at,x:r.x,z:r.z}
+    sites[r.id]={...old,at:r.at,x:r.x,z:r.z,...(w.bands?.reports?{space:r.space,reported:r.at}:{})}
     w.community.stats.routes++
   }
 }

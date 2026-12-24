@@ -45,6 +45,9 @@ Childcare|Уход за детьми|儿童照护|아동 돌봄
 Will food reach the camp in time?|Успеют ли доставить еду на стоянку?|食物能及时送到营地吗？|식량이 제때 야영지에 도착할까요?
 Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.|Сравните 200 лет жизни на 12 островах в двух климатах. Помогут ли запасы и поддержка соседей пережить голод? Проследите и за судьбой волчьих стай.|对比两种气候下 200 年间 12 座岛屿上的变化。储粮和邻居的帮助能让营地渡过饥荒吗？再看看狼群的命运如何。|두 가지 기후에서 200년 동안 12개 섬에 어떤 변화가 생기는지 비교해 보세요. 비축한 식량과 이웃의 도움으로 기근을 견딜 수 있을까요? 늑대 무리의 운명도 살펴보세요.
 Sleep and recovery|Сон и восстановление|睡眠与恢复|수면과 회복
+Who keeps a camp together?|Кто удерживает стоянку от распада?|谁让营地保持团结？|누가 야영지를 하나로 모을까요?
+Compare 50 years of visits, camp mergers and leadership under three sets of rules on the same twelve islands.|Сравните, как за 50 лет на одних и тех же 12 островах при трёх наборах правил люди ходили в гости, объединяли стоянки и выбирали лидеров.|比较相同的十二座岛屿在三套规则下五十年间的互访、营地合并与领袖更替。|같은 열두 섬에서 세 가지 규칙에 따라 50년간 이어진 방문, 야영지 합류, 지도자 교체를 비교해 보세요.
+Camp study|Исследование стоянок|营地研究|야영지 연구
 Would you risk the hunt?|Вы бы рискнули пойти на охоту?|你会冒险狩猎吗？|위험을 무릅쓰고 사냥하시겠어요?
 Watch two encounters with wild boar. Compare each decision with and without advice, then follow twelve islands for 200 years.|Две встречи с кабаном. Сравните решения с подсказкой и без неё, а затем проследите за жизнью 12 островов на протяжении 200 лет.|观察两次与野猪的遭遇。比较有无建议时的决定，再看看十二座岛屿在两百年间的变化。|멧돼지와 마주친 두 사람을 지켜보세요. 조언이 있을 때와 없을 때의 선택을 비교하고 열두 섬의 200년을 살펴보세요.
 Explore the field study|Открыть исследование|查看研究|연구 살펴보기

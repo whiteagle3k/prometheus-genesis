@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+The [camp study](docs/bands/README.md) compares three sets of social rules on the same twelve islands over 50 years. It tracks adults settling after visits, children whose parents came from different camps, camp mergers and changes of leadership.
+
 In [two wild boar encounters](docs/community/index.html), replay the same hour with and without a single piece of advice. The [community study](docs/community/README.md) compares food sharing, family ties, local learning and individual decisions across twelve islands. The replays work offline after building the viewer.
 
 The [200-year comparison](docs/generations/README.md) follows twelve closed islands under earlier rules, adaptive culture and teacher-assisted decisions. Open the [interactive report](docs/generations/index.html) locally to compare survival and knowledge across generations. See [evidence and assumptions](docs/adaptation.md) for the calibration.

@@ -208,7 +208,7 @@ export function seasonalMoves(w,alive,log) {
   for (const c of w.tribes) {
     if (!c.relocation && (hour !== 6 || !c.size || c.closed != null)) continue
     const members = alive.filter(p => !p.died && p.tribe === c.id)
-    if (c.relocation?.support) continue
+    if (c.relocation?.support || c.assembly) continue
     if (c.relocation) advance(w,c,members,log)
     else if (members.length) depart(w,c,members)
   }

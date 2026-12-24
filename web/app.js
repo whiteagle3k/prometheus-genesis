@@ -171,6 +171,11 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Who keeps a camp together?</h2>
+ <p>Compare 50 years of visits, camp mergers and leadership under three sets of rules on the same twelve islands.</p>
+ <div class="actions"><a class="btn" href="/docs/bands/README.md">Camp study</a>
+ <a download href="/docs/bands/census.csv">census.csv ↓</a>
+ <a download href="/docs/bands/comparisons.csv">comparisons.csv ↓</a></div>
  <h2>Would you risk the hunt?</h2>
  <p>Watch two encounters with wild boar. Compare each decision with and without advice, then follow twelve islands for 200 years.</p>
  <div class="actions"><a class="btn" href="/docs/community/index.html">Explore the field study</a>
