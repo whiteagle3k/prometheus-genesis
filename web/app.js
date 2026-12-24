@@ -572,6 +572,12 @@ function natureMessage({data, source}) {
     source.postMessage({type:'evosim:nature:v1:saved', available}, '*')
   }
 }
+const audioKey = 'evosim:audio:v1'
+let mix = ''
+try {
+  const saved = localStorage.getItem(audioKey)
+  if (/^[01]{2}$/.test(saved)) mix = saved
+} catch {}
 let welcomed = false
 try {
   welcomed = localStorage.getItem(welcomeKey) === 'done'
@@ -580,6 +586,11 @@ addEventListener('message', (event) => {
   if (event.origin !== 'null') return
   const viewer = root.querySelector('.play iframe[sandbox]')
   if (!viewer || event.source !== viewer.contentWindow) return
+  if (typeof event.data === 'string' && /^evosim:audio:v1:[01]{2}$/.test(event.data)) {
+    mix = event.data.slice(-2)
+    try { localStorage.setItem(audioKey, mix) } catch {}
+    return
+  }
   if (event.data === 'evosim:nature:v1:start') {
     location.hash = 'nature'
     return
@@ -596,7 +607,7 @@ function play(path, launch = 'watch', trip, event) {
   const intro = welcomed || trip || event || nature ? '&amp;intro=off' : ''
   const note = nature ? 'Play as Nature · Choices stay in this browser when storage is available'
     : trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'
-  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${intro}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${intro}${mix ? '&amp;mix=' + mix : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active, lastTrip
 function error(e) {

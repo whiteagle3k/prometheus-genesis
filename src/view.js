@@ -21,7 +21,8 @@ import { mouseStrike, drawMouse } from './mouseScene.js'
 import { boar } from './boar.js'
 import { meadow, shrubGeometry } from './meadow.js'
 import { island } from './terrain.js'
-import { clamp, rand, bounds, scale as terrainScale } from './island.js'
+import { updateSound } from './sound.js'
+import { clamp, rand, bounds, water as freshBanks, scale as terrainScale } from './island.js'
 import { age, season } from './world.js'
 const { cos, sin, PI } = Math
 export function view(canvas, onSelect, onPan, sites, earth = false) {
@@ -1405,7 +1406,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   // Only actor motion follows the simulation rate during time compression.
   let ambientTime = 0, lastMotion = 0
-  function draw(w, t, dt, motion, selected, offset, offsetY, slow = false, escaping, quiet = false) {
+  function draw(w, t, dt, motion, selected, offset, offsetY, slow = false, escaping, quiet = false, moving = true) {
     if (!quiet) ambientTime += Math.max(0, motion - lastMotion)
     lastMotion = motion
     const clock = ambientTime
@@ -1994,6 +1995,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         attr.needsUpdate = true
       }
     }
+    updateSound(w,positions,{x,z,angle,distance},freshBanks,day,rain,quiet,moving)
     portraitLens.render(lift > 0.01 ? Math.hypot(eye.x - x, eye.y - y, eye.z - z) : distance, movie?.dissolve)
   }
   return {

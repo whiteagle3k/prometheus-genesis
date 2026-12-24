@@ -59,16 +59,19 @@ try {
   assert.match(await at(),/08:15/)
   await shot('hunt')
   await run(46)
-  assert.equal(await title(),'Meiron → Yaram')
+  // In the fieldcraft opener the hunter delivers the meat himself.
+  // film-copy.test.mjs also exercises a handoff with the older rule set.
+  assert.equal(await title(),'Meiron')
+  assert.match(await el('#filmWords p').innerText(),/Тушу делят/)
   await shot('prepare')
   await run(45)
-  assert.equal(await title(),'Yaram')
+  assert.equal(await title(),'Meiron')
   assert.match(await el('#filmWords p').innerText(),/Heron/)
   await shot('carry')
-  await run(28)
+  await run(14)
   assert.match(await el('#filmWords p').innerText(),/теперь в лагере/)
   await run(22)
-  assert.notEqual(await title(),'Yaram')
+  assert.notEqual(await title(),'Meiron')
   await press('Space')
   await run(1)
   const paused = await at(), before = await title()
@@ -103,7 +106,7 @@ try {
   await visible('#reveal')
   await press('h')
   assert.ok(await el('#film').isHidden())
-  console.log('Watch now, handoff, delivery, pause, skip, CC, mobile, exit and manual camera passed.')
+  console.log('Watch now, preparation, delivery, pause, skip, CC, mobile, exit and manual camera passed.')
 
   await page.emulateMedia({reducedMotion:'reduce'})
   await go('Cinema')
@@ -154,7 +157,7 @@ try {
   assert.deepEqual(errors,[])
   console.log('Offline launch, reduced motion and playable Nature decisions passed. No rendering errors.')
 
-  // Follow the hunter past the handoff, through sleep and into the next
+  // Follow the hunter past delivery, through sleep and into the next
   // day. Only the wall clock is accelerated. Check the actual title and
   // elapsed indicator on every frame, including automatic changes of plan.
   await page.addInitScript(()=>localStorage.removeItem('genesis-watch-v1-0'))

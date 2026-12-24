@@ -49,6 +49,13 @@ export function decide(w, p, options) {
 }
 const syllables = 'ka ru shi va um to e ni li ma ar ha u yo ta sa'.split(' ')
 const sound = (w) => syllables[Math.floor(rand(w) * syllables.length)]
+// A renderer can listen to its own world. Forecast clones, batch jobs and
+// checkpoints never inherit this channel or duplicate a spoken signal.
+const channels = new WeakMap()
+export function listenToSignals(w) {
+  if (!channels.has(w)) channels.set(w, new WeakMap())
+  return channels.get(w)
+}
 export function speak(w, p, peer, context, log) {
   // No globally assigned signal, dictionary or automatic sharing.
   let word = p.words[context]
@@ -64,6 +71,7 @@ export function speak(w, p, peer, context, log) {
     }
     remember(w, p, 'New sound “' + form + '” · ' + context)
   }
+  channels.get(w)?.set(p, { at: w.time, form: word.form })
   const heard = peer.words[context]
   if (heard?.form === word.form) {
     heard.count++

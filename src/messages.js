@@ -1,5 +1,12 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Music": ["Музыка","音乐","음악"],
+  "World sounds": ["Звуки мира","环境音效","환경 소리"],
+  "Turn music off": ["Выключить музыку","关闭音乐","음악 끄기"],
+  "Turn music on": ["Включить музыку","开启音乐","음악 켜기"],
+  "Turn world sounds off": ["Выключить звуки мира","关闭环境音效","환경 소리 끄기"],
+  "Turn world sounds on": ["Включить звуки мира","开启环境音效","환경 소리 켜기"],
+  "Audio unavailable": ["Звук недоступен","音频不可用","오디오를 사용할 수 없습니다"],
   "Cinema": ["Кино","影院","시네마"],
   "Cinema automatically follows stories as they unfold.": ["В «Кино» камера сама выбирает, за кем следить.","影院会自动跟随岛上正在发生的故事。","시네마에서는 카메라가 섬에서 펼쳐지는 이야기를 자동으로 따라갑니다."],
   "Cinema · H": ["Кино · H","影院 · H","시네마 · H"],

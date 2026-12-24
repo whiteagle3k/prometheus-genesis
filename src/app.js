@@ -24,6 +24,7 @@ import { sleeping } from './staging.js'
 import { displayBust } from './bust.js'
 import { spotlight, nextSubject } from './spotlight.js'
 import { recordText } from './recordText.js'
+import { audioButtons, refreshAudio, pauseSound } from './sound.js'
 import { translate as tr, languagePicker, setLanguage, bindLabels } from './i18n.js'
 import { evolution, knowHow } from './evolutionPanel.js'
 let evolutionTab = 0,
@@ -227,7 +228,7 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
-<div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${btn('cinema','Cinema · H',filmIcon+'<span>Cinema</span>','tool filmLaunch')}</div></div>
+<div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${btn('cinema','Cinema · H',filmIcon+'<span>Cinema</span>','tool filmLaunch')}${audioButtons()}</div></div>
 <div id="liveJobs" class="glass" hidden></div><div id="tasks"></div><div id="follow" class="glass" hidden></div>`
 const movie = documentary({
   hud,
@@ -2967,6 +2968,7 @@ document.addEventListener('change', (e) => {
   if (!e.target.matches('[data-language]')) return
   setLanguage(e.target.value)
   labelHud()
+  refreshAudio()
   labelBrand()
   labelRename()
   zoom.relabel()
@@ -3293,7 +3295,7 @@ document.addEventListener('visibilitychange', () => {
 function drawWorld(dt) {
   if (movie.directing) {
     movie.frame(w,dt,paused,null,acc)
-    v.draw(w,clamp(acc),dt,clock,null,0,0,true,undefined,false)
+    v.draw(w,clamp(acc),dt,clock,null,0,0,true,undefined,false,!paused)
     return
   }
   v.draw(
@@ -3306,6 +3308,7 @@ function drawWorld(dt) {
     speed <= 1 && !reverse && !fastForward,
     target === 'animal' && kind === 7 ? escapingPrey(w.animals.find(a => a.uid === animalId)) : undefined,
     speed >= 100 || !!fastForward,
+    !paused && !reverse && !fastForward && speed <= 5 && !welcome.open,
   )
 }
 let welcomeFrame = 0
@@ -3320,6 +3323,7 @@ function frame(now) {
     experiments.open ||
     story.reading
   ) {
+    pauseSound()
     last = now
     requestAnimationFrame(frame)
     return
@@ -3346,6 +3350,7 @@ function frame(now) {
   zoom.update(now, dt)
   last = now
   if (timeline.pending) {
+    pauseSound()
     finishSeek()
     // Leave the last complete frame visible during long jumps. Yield for
     // input and progress updates instead of redrawing the same 3D scene.

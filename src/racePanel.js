@@ -1,5 +1,6 @@
 import { tutorial, schedule } from './fixtures.js'
 import { view } from './view.js'
+import { audioButtons } from './sound.js'
 import { age, actions, tick } from './world.js'
 import { face, icon } from './icons.js'
 import { html } from './names.js'
@@ -39,7 +40,7 @@ export function racePanel(done) {
   el.id = 'race'
   el.setAttribute('aria-label', raceTitle())
   el.innerHTML =
-    '<canvas></canvas><div class="raceHead"></div><div class="raceNews" role="status"></div><div class="raceFoot glass"></div>'
+    '<canvas></canvas><div class="raceHead"></div><div class="raceAudio glass">'+audioButtons()+'</div><div class="raceNews" role="status"></div><div class="raceFoot glass"></div>'
   const q = (s) => el.querySelector(s),
     top = q('.raceHead'),
     foot = q('.raceFoot'),
@@ -376,6 +377,7 @@ export function racePanel(done) {
       2
     // Hold on the unloading motion through the end of the replay.
     const frame = replay?.time === highlight?.at && replay ? progress * 0.55 : progress
-    scene.draw(replay ?? w, frame, dt, clock, actor.id, 0, offset, true)
+    scene.draw(replay ?? w, frame, dt, clock, actor.id, 0, offset, true, undefined, false,
+      phase==='replay' || (phase==='play' && !paused))
   }
 }

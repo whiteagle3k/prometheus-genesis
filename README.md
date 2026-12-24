@@ -12,6 +12,8 @@ The opening scenario imagines life about 75,000 years ago. On a fictional island
 
 Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline. Follow Meiron and see who brings dinner home. When the simulation pauses at camp, open **Changes** by the clock to see what happened elsewhere on the island. Select the first signal to replay it.
 
+**Listen to the island.** Click or tap inside the world to start audio. Zoom out for a soft instrumental score or move closer to hear footsteps, rivers, fire and voices. The music note and speaker switch music and world sounds independently. The browser remembers both settings when storage is available. At 25× and above, individual actions go quiet. At 100× and above, the background stays steady as days pass.
+
 **Watch a live documentary.** Choose **Cinema** in the opening dialog or press `H` in the world. Offline, open **Cinema.html** to start straight away. The camera follows real events, including the handoff from hunter to carrier. To watch one person's day, choose **Follow in cinema** on their profile or press `P` to pin whoever is in frame. Use `Space` to pause, `→` to change the angle (or switch scenes when unpinned) and **CC** to hide the captions. In **Play as Nature** the film waits for your weather decisions. **Exit**, `Esc` or `H` returns to your view at the current time. Use `Shift+H` in the regular world to hide the interface and keep manual camera control.
 
 In [Play as Nature](https://evosim.ai/#nature) or **Nature.html**, decide when the rain should fall. Will Heron have more food after two nights? Follow the catch, check the ledger, then decide when the wind picks up after a lightning strike. Each season allows one optional 24-hour shift. Open **Family** to follow a person or revisit a discovery. Open **Journal** to revisit past decisions or skip ahead with natural weather.
@@ -118,5 +120,7 @@ For historical comparisons, turn off [Magic](docs/field-guide.md#optional-magic)
 Start with the [hourly simulation](src/world.js), [decision rules](src/mind.js) or [world setup](src/wizard.js). For a reproducible bug report, include the seed, rules, game time and steps. For a model change, explain the assumption, cite the source and compare both versions on the same seeds.
 
 ## License and credits
+
+The original score, ambience, effects and two sets of vocal syllables were generated with OpenAI Sound. The voices illustrate signals learned in each simulated world. Their pronunciation is fictional.
 
 This repository has no project-wide license yet. Third-party components retain their own terms. See the [Three.js license](THREE-LICENSE.txt), [MakeHuman asset credits](docs/art.md#mesh-sources-and-reproduction) and [terrain and map sources](docs/earth.md#sources-and-rebuild).

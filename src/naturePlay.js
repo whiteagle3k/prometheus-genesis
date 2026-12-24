@@ -3,6 +3,7 @@ import { NatureRun, forecastKind, firstHour, horizon, stops, nextDecision, readB
 import { storage } from './natureStorage.js'
 import { t } from './natureText.js'
 import { story, family, journal, clock, date, button, rainPerson } from './naturePanels.js'
+import { audioButtons, refreshAudio, pauseSound } from './sound.js'
 import { translate as tr, languagePicker, setLanguage } from './i18n.js'
 import { icon, logo, face } from './icons.js'
 import { carving } from './illustrations.js'
@@ -87,7 +88,7 @@ function mount() {
     '<div id="nDock" class="nGlass"><div id="nTime">'+
     controls('prev',tr('Back one hour · ←'))+icon('previous',17)+'</button>'+
     '<input aria-label="'+t('clock')+'" type="range" min="'+firstHour+'" id="nSeek" step="1">'+
-    controls('latest',t('latest'))+icon('step',17)+'</button></div>'+
+    controls('latest',t('latest'))+icon('step',17)+'</button>'+audioButtons()+'</div>'+
     '<div id="nSpeed">'+button('play',t('playing'))+
     speeds.map((x,i)=> i ? button('speed:'+i,x+'×') :
       controls('speed:0',t('real'))+carving('clock',18)+'</button>').join('')+
@@ -100,6 +101,7 @@ function mount() {
   slider.oninput = () => jump(+slider.value)
   $('[data-language]').onchange = e => {
     setLanguage(e.target.value)
+    refreshAudio()
     mount()
     render()
   }
@@ -331,6 +333,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(.13,(now-last)/1000))
   last = now
   if (skip) {
+    pauseSound()
     runBudget()
     if (skip) {
       if (now-lastDraw>200) { drawHeader(); lastDraw=now }
@@ -346,7 +349,7 @@ function frame(now) {
   if (movie.directing) {
     movie.frame(current(),dt,!playing,filmQuestion(),fraction)
     if (!reduced.matches && playing) motion += dt
-    camera.draw(current(),Math.min(fraction,1),dt,motion,null,0,0,true,undefined,false)
+    camera.draw(current(),Math.min(fraction,1),dt,motion,null,0,0,true,undefined,false,playing)
     lastDraw = now
     force = false
     return
@@ -358,7 +361,7 @@ function frame(now) {
   const quiet = playing && speed>=100
   motion += reduced.matches || quiet ? 0 : Math.min(.12,(now-lastDraw)/1000)
   camera.draw(current(),(playing || fraction) ? Math.min(fraction,1) : 1, Math.min(.12,(now-lastDraw)/1000),
-    motion,selected,x/2,(y-55)/2,false,undefined,quiet)
+    motion,selected,x/2,(y-55)/2,false,undefined,quiet,playing && speed<=5)
   lastDraw = now
   force = false
 }

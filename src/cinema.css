@@ -10,7 +10,7 @@
 #welcome [data-welcome=cinema]:hover,#nature #nLang [data-n=cinema]:hover {background:#315955}
 #hud #tools .filmLaunch {color:var(--gold);background:#ffcf7318;gap:5px}
 #hud #tools .filmLaunch span {display:none;font-size:13px;font-weight:650}
-@media(min-width:1350px) and (min-height:611px) {
+@media(min-width:1560px) and (min-height:611px) {
   #hud #tools .filmLaunch {width:auto;padding-inline:10px}
   #hud #tools .filmLaunch span {display:inline}
 }

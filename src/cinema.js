@@ -1,3 +1,4 @@
+import { audioButtons } from './sound.js'
 import { translate as tr } from './i18n.js'
 import { icon } from './icons.js'
 import { yearHours } from './species.js'
@@ -47,6 +48,7 @@ export function documentary({hud, exit, toggle, choose}) {
         <button data-film="play"></button>
         <button data-film="next"></button>
         <button data-film="cc">${cc}</button>
+        ${audioButtons()}
       </div>
       <div id="filmDecision" hidden><button data-film="keep"></button><button data-film="delay"></button></div>
     </div>`
@@ -131,6 +133,11 @@ export function documentary({hud, exit, toggle, choose}) {
   reel.addEventListener('pointermove', wake)
   reel.addEventListener('pointerdown', wake)
   reel.addEventListener('focusin', wake)
+  // Space controls playback. Chromium can also click the last tapped
+  // button on keyup, undoing a pin or an audio toggle on touch screens.
+  reel.addEventListener('keyup', e=>{
+    if (e.code==='Space' && !simple) e.preventDefault()
+  })
   reel.addEventListener('click',e=>{
     const button = e.target.closest('button[data-film]')
     if (button) operate(button.dataset.film)
