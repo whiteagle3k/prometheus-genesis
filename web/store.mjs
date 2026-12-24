@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|affinity|alliances|ancestry|annual|atlas-data|cacheTrips|calibration|campSupport|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|species|stamina|subsistence|territory|timeline|traits|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|affinity|alliances|ancestry|annual|atlas-data|cacheTrips|calibration|campSupport|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|species|stamina|subsistence|territory|timeline|traits|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -16,6 +16,8 @@ for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
 }
 export const release = code
   .update(readFileSync(new URL('engine.mjs', import.meta.url)))
+  .update(readFileSync(new URL('decisions.mjs', import.meta.url)))
+  .update(readFileSync(new URL('../tools/decision_bridge.py', import.meta.url)))
   .digest('hex')
   .slice(0, 16)
 
@@ -70,6 +72,7 @@ function upgradeCompatibleWorlds(db) {
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census, food web and resilience trials require opt-in rules.
   const compatible = [
+    'faf11b6b5d15181c', // Living decisions require new explicit world settings
     'b6c493f608581fb3', // Optional viewer-only speech observation
     '166ffcd35db8e69d',
     '9accd343d3d7303b',
@@ -172,7 +175,7 @@ export function scheduler(db, onCommit = () => {}, storage) {
       })
     }
     deadline = setTimeout(() => worker.terminate(), 120000)
-    worker.postMessage({ config: JSON.parse(job.config), blob: job.checkpoint, journal: !!queue })
+    worker.postMessage({ id: job.id, config: JSON.parse(job.config), blob: job.checkpoint, journal: !!queue })
   }
   wake()
   return {

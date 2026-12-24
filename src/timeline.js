@@ -1,3 +1,4 @@
+import { replayFrom } from './living.js'
 import { exchangeSalt } from './exchange.js'
 import { inheritanceSalt } from './affinity.js'
 import { campName } from './names.js'
@@ -31,6 +32,7 @@ export class Timeline {
         size: world.initialSize,
         rules: {
           founders: world.founders,
+          ...(world.living ? {living:true} : {}),
           ...(world.persistence ? {persistence:world.persistence.mode} : {}),
           ...(world.frontier ? {frontier:world.frontier.mode} : {}),
           ...(world.foraging ? {foraging:world.foraging.variant} : {}),
@@ -83,6 +85,7 @@ export class Timeline {
     const { replay, replayPoint, playback, ...world } = structuredClone(snapshot)
     if (branchSeed !== undefined) {
       world.seed = branchSeed
+      if (world.living) world.living.salt=branchSeed>>>0
       if (world.magic?.inheritance) world.magic.inheritance.seed = branchSeed ^ inheritanceSalt
       if (world.exchange) world.exchange.seed = branchSeed ^ exchangeSalt
       if (world.magic) world.magic.seed = branchSeed ^ 0x2410ab71
@@ -202,6 +205,7 @@ export class Timeline {
       this.current = this.latest
       return true
     }
+    if (this.reviewing) replayFrom(this.current,this.latest)
     tick(this.current)
     this.applyEdits(this.current)
     this.cache(this.current, !this.reviewing)
@@ -228,6 +232,7 @@ export class Timeline {
     // A drag can change its destination while an old interval is rebuilding.
     let world = this.pending?.world
     if (!world || world.time > target || world.time < from) world = decode(data)
+    replayFrom(world,this.latest)
     this.applyEdits(world)
     this.pending = { world, target, from: world.time }
   }

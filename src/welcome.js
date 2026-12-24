@@ -43,11 +43,11 @@ export function introduction(start) {
         </div>
         <div class="welcomeCopy">
           <div class="welcomeTools">${languagePicker()}<button data-welcome="skip" aria-label="${tr('Close')}">${icon('close')}</button></div>
-          <small>${tr('Your first task')}</small>
+          <small>${scene.live ? tr('Living world')+' · '+tr('Seed')+' '+scene.seed : tr('Your first task')}</small>
           <h1 id="welcomeTitle">${hunt ? tr('Follow the hunt') : sketch ? tr('Catch a moment') : tr('Follow a day in camp')}</h1>
           <p id="welcomeGoal">${goal}</p>
           <ul>
-            ${hint(carving('living'),tr('You set the conditions. People decide based on needs and memory, without a neural network.'))}
+            ${hint(carving('living'),scene.live ? tr('Open Memory to see a close choice and replay it.') : tr('You set the conditions. People decide based on needs and memory, without a neural network.'))}
             ${hint(carving('clock'),change)}
             ${hint(icon('layer',20),influence)}
           </ul>
@@ -85,7 +85,7 @@ export function introduction(start) {
     show(timeline, person, hunt, manual = false) {
       if (!person || panel.open || (!manual && dismissed)) return
       const w = timeline.current
-      scene = { person, hunt, sketch: observation(w, person), ...resources(w), challenge: !!timeline.origin.gameId, invent: !!w.innovation }
+      scene = { person, hunt, live:!!w.living, seed:w.origin, sketch: observation(w, person), ...resources(w), challenge: !!timeline.origin.gameId, invent: !!w.innovation }
       paint()
       panel.showModal()
       panel.querySelector('[data-welcome=start]').focus({ preventScroll:true })

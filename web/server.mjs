@@ -158,7 +158,7 @@ const guestSlots = {
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
-function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
+export function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   // The isolated guest trial can hold its own slots and decision log only

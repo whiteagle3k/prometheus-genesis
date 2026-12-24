@@ -2,6 +2,10 @@
 
 Run one Node.js 22.13+ process from the repository root with `node web/server.mjs`. Local SQLite-only runs need no package install. Production with event history requires `npm ci --omit=dev --ignore-scripts`. The built-in SQLite module emits an experimental API warning on Node 22. Bind is loopback only. Open http://127.0.0.1:8080/ for the simulation and http://127.0.0.1:8080/dev for the research notebook. Set PORT or EVOSIM_DATA to override the port and database directory. The default database lives under web/.data.
 
+## Living worlds
+
+The guest route `#watch` starts with a fresh seed. Use `#watch/731` to repeat one starting world or `#hunt` for the guided lesson. All three are local. Only a designated solo worker can consult Prometheus with an explicit request budget. See [operation and replay](../docs/living.md#optional-teacher).
+
 ## Operations
 
 Deploy a verified immutable checkout using a read-only deploy key. Keep secrets and state outside the checkout. The sample service in deploy/ expects a current symlink and one writable state directory. Caddy supplies HTTPS, preserves the Host and sets X-Real-IP. Production rejects missing HTTPS forwarding or a different host. Check /health and the returned model identifier after each restart. Use a single application process per database. Preserve the prior release for rollback. Back up the database with SQLite online backup or stop the service before copying the entire database directory, including WAL files. Before activation, run `node --test web/test.mjs tests/race.test.mjs` on the fetched revision and verify that the standalone build includes the current observer, race and Fate interfaces. Confirm that the live model matches the target or a compatible predecessor listed in `web/store.mjs`. Unfinished worlds from b2340f9c71d9a0e6 and b350ca331c070c6b resume without packs or specialization. Other unknown models are archived. Existing results remain downloadable. Rollback across a change in simulation rules requires a matching database backup to keep active jobs compatible.

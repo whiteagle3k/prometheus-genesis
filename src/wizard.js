@@ -121,7 +121,7 @@ export function builder(start, undo, lab, race) {
   el.id = 'wizard'
   el.setAttribute('aria-labelledby', 'stepTitle')
   const q = (s) => el.querySelector(s)
-  let setup, seed, rules, page, fresh, challenge, magic = true
+  let setup, seed, rules, page, fresh, challenge, living = false, magic = true
   let active, zoom, atlas, region, canUndo, message
   const labels = ['World', 'Camps', 'Launch']
   const earth = () => setup.geo === 'earth'
@@ -259,6 +259,7 @@ export function builder(start, undo, lab, race) {
       '<p>' +
       tr('A seed is a number that lets you repeat a run with the same settings.') +
       '</p>' +
+      (challenge ? '' : '<label class="magicSwitch"><input type="checkbox" role="switch" id="living" '+(living?'checked':'')+'><span><b>Living world</b><small>Personal experience and camp priorities influence close decisions.</small></span></label>') +
       '<h3>Play mode</h3><select id="playMode" aria-label="Play mode">' +
       opts(
         [
@@ -428,6 +429,7 @@ export function builder(start, undo, lab, race) {
   el.onchange = (e) => {
     const t = e.target
     if (t.matches('[data-language]')) return
+    if (t.id === 'living') { living=t.checked; return }
     if (t.id === 'magic') {
       magic = t.checked
       return
@@ -495,7 +497,7 @@ export function builder(start, undo, lab, race) {
     }
     if (action === 'random') {
       const id = crypto.getRandomValues(new Uint32Array(1))[0]
-      start(randomSetup(id), id, 'generations', true, false, false, magic)
+      start(randomSetup(id), id, 'generations', true, false, false, magic, true)
       el.close()
       return
     }
@@ -555,7 +557,7 @@ export function builder(start, undo, lab, race) {
         q('#feedback').textContent = tr('Family starts need at least five people per camp.')
         return
       }
-      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick', magic) === false)
+      if (start(validateSetup(setup), seed, rules, false, challenge, action === 'quick', magic, living) === false)
         return
       el.close()
       return
@@ -591,6 +593,7 @@ export function builder(start, undo, lab, race) {
       fresh = first
       magic = first || !!w.magic
       challenge = false
+      living = !first && !!w.living
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
       rules = !first && Object.hasOwn(householdPresets, w.households?.profile) ? w.households.profile : first ? 'generations' : w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs

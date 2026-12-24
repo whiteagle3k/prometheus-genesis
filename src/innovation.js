@@ -76,6 +76,8 @@ export const workshop = (seed) => ({
   crossings: 0,
 })
 export function practice(w, p, task) {
+  // A recent experience can fade. Cumulative practice for inventions cannot.
+  if (w.living) p.recentPractice = { task, at:w.time }
   if (!w.innovation) return
   const work = (p.practice ??= {})
   work[task] = (work[task] ?? 0) + 1

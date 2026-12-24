@@ -1,3 +1,4 @@
+import { council as livingCouncil, experience as recallOutcome, livingState, personalSeed } from './living.js'
 import { seedIslandHerds } from './islandHerds.js'
 import { rankHarvest } from './islandDiet.js'
 import { continueBasket, startForaging } from './gathering.js'
@@ -271,6 +272,7 @@ export function create(
     setup = null,
     field = false,
     climate = field,
+    living = false,
     audit = false,
   } = {},
 ) {
@@ -541,6 +543,7 @@ export function create(
     w.recoveryStats={due:0,finished:0,interrupted:0}
     for (const p of w.people)startWake(p)
   }
+  if (living) w.living=livingState(seed)
   return w
 }
 const fields = new WeakMap()
@@ -899,7 +902,9 @@ function act(w, p, alive) {
     p.thirst < 25 &&
     (!w.provisioning || canDepart(w, p, c)) &&
     !(w.households?.family && p.lactatingUntil>w.time) &&
-    rand(w) < p.genes.curious * 0.018
+    rand(w) < p.genes.curious * 0.018 * (
+      w.living && p.hearthPlan?.camp===p.tribe && p.hearthPlan.until>w.time
+        ? (p.hearthPlan.goal==='discover' ? 1.25 : .85) : 1)
   ) {
     const neighbor = w.tribes[p.knownCamp]
     const visit = neighbor && neighbor.size && neighbor !== c
@@ -1284,7 +1289,10 @@ export function tick(w) {
   wildlifeStep(w, day, patches, near, alive, log)
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
   const trackHauls = (w.avoidCamps === true || !!w.persistence?.mobility) && !!w.nutrition
+  const sharedSeed = w.seed
+  if (w.living) livingCouncil(w,alive)
   for (const p of alive) {
+    if (w.living) w.seed=personalSeed(w,p.id)
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
     const positioned = p.lastX != null && p.lastZ != null
@@ -1382,9 +1390,11 @@ export function tick(w) {
       if (!interacted) act(w, p, alive)
       if (w.nightRest && (w.resilience || w.time>=18) && !interacted) startRest(w,p,c)
     }
+    if (w.living) recallOutcome(w,p)
     if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')
       w.fieldwork.carryDistance += hypot(p.x - p.lastX, p.z - p.lastZ)
   }
+  if (w.living) w.seed=sharedSeed
   if(w.households?.care && [9,13,17].includes(w.time%DAY))supervise(w,alive)
   w.predators = null
   if (w.network && day) settlements(w, roster(w), log)

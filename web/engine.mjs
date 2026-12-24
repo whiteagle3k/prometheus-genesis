@@ -1,3 +1,4 @@
+import { guidedTick, teacherFor } from './decisions.mjs'
 import { archive, records } from '../src/chronicle.js'
 import { create, tick, YEAR } from '../src/world.js'
 import { yearHours } from '../src/species.js'
@@ -15,6 +16,7 @@ function launch(config, rival) {
   const bands = rival ? strategy(mode) : camps.map(({ kind, size }) => ({ kind, size }))
   return create(seed, 12, {
     climate: true,
+    living: config.living === true,
     // Legacy queued worlds have no flag and keep their original physics.
     avoidCamps: config.avoidCamps === true,
     nightRest: config.nightRest === true,
@@ -51,6 +53,7 @@ function measure(w) {
   const living = new Set(alive.map((p) => p.tribe))
   return {
     population: alive.length,
+    ...(w.living ? {decisions:{local:w.living.local,teacher:w.living.teacher,learned:w.living.learned}} : {}),
     ...(w.alliances ? {
       jointHunts: w.alliances.stats.jointHunts, guestStays: w.alliances.stats.stays,
       earlyMergers: w.alliances.stats.earlyMergers,
@@ -113,7 +116,7 @@ export function reports(world, start, batch = []) {
   }))
 }
 
-export function advance(config, blob, journal = false) {
+function* season(config, blob, journal, teacher) {
   const worlds = blob
     ? JSON.parse(gunzipSync(blob)).map(hydrate)
     : [launch(config, false), ...(config.mode === 'solo' ? [] : [launch(config, true)])]
@@ -124,7 +127,8 @@ export function advance(config, blob, journal = false) {
     const batch = [], reading = { latest: world }
     if (journal) archive(reading, [], batch)
     for (let i = 0; i < yearHours(world) / 4; i++) {
-      tick(world)
+      if(teacher?.remaining && world.living) yield guidedTick(world,teacher)
+      else tick(world)
       if (journal) archive(reading, [], batch)
     }
     if (journal) entries.push(reports(world, start - 1, batch).filter(e => e.at >= start))
@@ -137,9 +141,22 @@ export function snapshot(blob, lane = 0) {
   return (w.magic?.migratedAt ? new Timeline(w) : Timeline.fresh(w)).snapshot()
 }
 
-parentPort?.on('message', ({ config, blob, journal }) => {
+export function advance(config, blob, journal = false) {
+  return season(config,blob,journal,null).next().value
+}
+
+export async function guidedSeason(config,blob,journal,teacher) {
+  const turns=season(config,blob,journal,teacher)
+  for(let turn=turns.next();;turn=turns.next()) {
+    if(turn.done) return turn.value
+    await turn.value
+  }
+}
+
+parentPort?.on('message', async ({ id, config, blob, journal }) => {
   try {
-    parentPort.postMessage(advance(config, blob, journal))
+    const teacher=teacherFor(id,config)
+    parentPort.postMessage(teacher ? await guidedSeason(config,blob,journal,teacher) : advance(config,blob,journal))
   } catch (e) {
     parentPort.postMessage({ error: e.name })
   }

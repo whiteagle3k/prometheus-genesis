@@ -1,4 +1,5 @@
 import { translate as tr } from './i18n.js'
+import { actions } from './world.js'
 import { techniques } from './innovation.js'
 import { html } from './names.js'
 import { icon } from './icons.js'
@@ -51,10 +52,35 @@ export function changePanel(timeline, date, hour, offerNature = false) {
     '<div><small>'+label+'</small><b>'+before+' → '+after+'</b></div>'
   const total = Object.keys(techniques).length
   const count = sketches(timeline,w.time).length
+  const recent = w.living && w.people.filter(p=>p.deliberations?.[0]?.at>=timeline.start)
+    .sort((a,b)=>b.deliberations[0].at-a.deliberations[0].at).slice(0,3)
+  // Teacher choices can be months older than a resident's four recent decisions.
+  const taught = []
+  if(w.living?.teacher) {
+    for(const [at,answers] of Object.entries(w.living.record).reverse()) {
+      if(+at<timeline.start || taught.length>=3) break
+      for(const [key,d] of Object.entries(answers)) {
+        if(!key.startsWith('p')) continue
+        const person=w.people[Number(key.slice(1))]
+        taught.push(row('deliberation:'+person.id+':'+at,html(person.name)+' · '+tr(actions[d.pick]),
+          'Gemini Decision 2 · '+date(+at)+' · '+hour(+at),icon('rewind',16)))
+        if(taught.length===3) break
+      }
+    }
+  }
   const stamp = tr('Since the start')+' → '+date(w.time)+' · '+hour(w.time)
   return '<section class="worldChanges"><small>'+stamp+'</small>'+
     '<div class="thenNow">'+summary(tr('People'),start.people,living)+summary(tr('Camps'),start.camps,camps)+'</div>'+
     row('journal:world:0', tr('Population history'),tr('Births')+' '+births+'　'+tr('Deaths')+' '+deaths,icon('people',18))+
+    (w.living ? '<h3>'+tr('Living world')+' · '+tr('Seed')+' '+w.origin+'</h3>'+
+      row(null,tr('Close decisions'),tr('Local choice')+' '+w.living.local+
+        (w.living.teacher ? ' · Gemini '+w.living.teacher+' · '+tr('Learned locally')+' '+w.living.learned : ''))+
+      taught.join('')+
+      recent.map(p=>{
+        const d=p.deliberations[0]
+        return row('deliberation:'+p.id+':'+d.at,html(p.name)+' · '+tr(actions[d.pick]),
+          date(d.at)+' · '+hour(d.at)+' · '+tr('Alternative')+' · '+tr(actions[d.other]),icon('rewind',16))
+      }).join('') : '')+
     (w.innovation ?
       '<h3>'+tr('First words and tools')+'</h3>'+
       (signal ? scene(signal, tr('First signal')+' · “'+html(signal.form)+'”') : '')+

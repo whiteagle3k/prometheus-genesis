@@ -49,7 +49,7 @@ try {
     await page.waitForTimeout(280)
     await run(7)
   }
-  await go('Watch')
+  await go('Hunt')
   await el('#welcome[open]').waitFor()
   await run(9)
   await shot('welcome')
@@ -162,7 +162,7 @@ try {
   // elapsed indicator on every frame, including automatic changes of plan.
   await page.addInitScript(()=>localStorage.removeItem('genesis-watch-v1-0'))
   await resize(1280,790)
-  await go('Cinema')
+  await page.goto(new URL('../Genesis.html?launch=hunt&intro=off&cinema=1',import.meta.url).href)
   await el('#film:not([hidden])').waitFor()
   await run(7)
   const pin = '[data-film=pin]'

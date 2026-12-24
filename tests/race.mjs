@@ -136,7 +136,7 @@ try {
   await tap('again')
   await tap('camp1')
   await tap('leave')
-  await page.goto(new URL('../Genesis.html?launch=watch&intro=off', import.meta.url).href)
+  await page.goto(new URL('../Genesis.html?launch=hunt&intro=off', import.meta.url).href)
   await page.locator('#pause').tap()
   await advance(24)
   for (const [lang, width, height] of [

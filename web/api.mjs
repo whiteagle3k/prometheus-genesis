@@ -39,6 +39,7 @@ function validate(data) {
       seed >= 0 &&
       seed <= 4294967295 &&
       typeof innovation === 'boolean' &&
+      (data.living === undefined || typeof data.living === 'boolean') &&
       (data.magic === undefined || typeof data.magic === 'boolean') &&
       (data.households === undefined || ['control','local','open','family','packed','protected','shared','generations','nuclear'].includes(data.households)) &&
       (data.nutrition === undefined || typeof data.nutrition === 'boolean'),
@@ -69,6 +70,7 @@ function validate(data) {
       mode,
       seed,
       innovation,
+      ...(data.living === true ? {living:true} : {}),
       avoidCamps: true,
       nightRest: true,
       deepRest: true,

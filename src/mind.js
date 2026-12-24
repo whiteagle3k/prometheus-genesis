@@ -1,3 +1,4 @@
+import { deliberate } from './living.js'
 import { clamp, rand } from './island.js'
 // Portable subset of Prometheus core/affect/mood_state.py. One simulation hour per tick.
 export function mood(p) {
@@ -22,7 +23,7 @@ export function remember(w, p, text, v = 0) {
 // IntentionEngine's focus selection on bounded actions. Keep a little inertia.
 export function decide(w, p, options) {
   const m = p.mood
-  const choices = w.audit ? [] : null
+  const choices = w.audit || w.living ? [] : null
   let best = -Infinity,
     chosen
   for (const option of options) {
@@ -31,17 +32,23 @@ export function decide(w, p, options) {
     if (goal === 'eat' || goal === 'drink') score *= 0.85 + 0.3 * m.arousal
     if (goal === p.action) score += p.body ? 0.08 + 0.16 * p.genes.persistence : 0.16
     score += rand(w) * (0.13 + 0.28 * m.cognitive_noise)
-    if (choices) choices.push({ goal, score, reason: option[2] })
+    if (choices) choices.push({ goal, score, reason: option[2], option })
     if (score > best) {
       best = score
       chosen = option
     }
   }
-  if (choices)
+  choices?.sort((a,b)=>b.score-a.score)
+  if (w.living) {
+    const result=deliberate(w,p,choices)
+    if (result) chosen=result.chosen.option
+  }
+  if (w.audit)
     p.decision = {
       at: w.time,
+      ...(w.living ? {selected:choices.findIndex(x=>x.option===chosen)} : {}),
       target: chosen[3] ? { x: chosen[3].x, z: chosen[3].z } : null,
-      options: choices.sort((a, b) => b.score - a.score).slice(0, 3),
+      options: choices.slice(0,w.living ? Math.max(3,choices.findIndex(x=>x.option===chosen)+1) : 3).map(({goal,score,reason})=>({goal,score,reason})),
     }
   p.action = chosen[0]
   p.reason = chosen[2]

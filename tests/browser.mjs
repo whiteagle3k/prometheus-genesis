@@ -632,7 +632,7 @@ try {
   await guest.close()
   const field = await browser.newPage({ viewport: {width:1280,height:840} })
   field.on('pageerror', e=>errors.push(e.message))
-  await field.goto(new URL('../Genesis.html?launch=watch&intro=off',import.meta.url).href)
+  await field.goto(new URL('../Genesis.html?launch=hunt&intro=off',import.meta.url).href)
   await field.locator('#pause').click()
   for (const [action,topic,author] of [
     ['watchExpedition','Hunting expedition','Moclán'],

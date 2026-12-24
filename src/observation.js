@@ -1,4 +1,5 @@
 import { translate as tr } from './i18n.js'
+import { copyHistory } from './living.js'
 import { choreograph } from './staging.js'
 import { tick } from './world.js'
 import { hydrate } from './resources.js'
@@ -8,6 +9,7 @@ import { clearPath, dist, returnSteps } from './island.js'
 // independently advanced copy never supplies decisions or stocks to the UI.
 export function forecast(w, layout, huntingPitch, current) {
   const next = hydrate(structuredClone(w))
+  copyHistory(w,next)
   tick(next)
   const tracks = new WeakMap()
   function add(p, q) {

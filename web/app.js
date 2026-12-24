@@ -73,7 +73,7 @@ function landing() {
  <p>On a fictional island, 72 hunter-gatherers live in six camps. Homo sapiens and Neanderthals decide for themselves when to hunt, share food or move.</p>
  <p class="role">You control the camera and time. Follow a hunt or trace a trait across generations.</p>
  <div class="launch">
-   <div><a class="btn" href="#watch" aria-describedby="watch-hint">Watch now &nbsp; →</a><small id="watch-hint">No sign-up needed</small></div>
+   <div><a class="btn" href="#watch" aria-describedby="watch-hint">Watch now &nbsp; →</a><small id="watch-hint">A fresh world every time</small></div>
    <div><a class="btn nature" href="#nature" aria-describedby="nature-hint">${rain}Play as Nature</a><small id="nature-hint">Optional game · control the weather</small></div>
  </div></div>
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
@@ -82,7 +82,7 @@ function landing() {
  <p>Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.</p>
  ${action('#sources', 'Explore the research →', 'link')}</div>
  <div><div class="kicker">Try a different starting point</div>
- <div class="scenarios">${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
+ <div class="scenarios">${action('#hunt','Guided hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
  </section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
@@ -256,7 +256,7 @@ async function datasets() {
 }
 function methods() {
   return `<article><div class="kicker">Model notes / ${release}</div><h1>Inside a run</h1>
- <p>Every hour each living person weighs options such as collecting water, resting or hunting. Decisions use local observations and changing needs. There is no language model in the loop.</p>
+ <p>Residents weigh local needs and observations. Living worlds add personal goals and camp priorities. Only designated solo trials can consult Gemini Decision 2.</p>
  <h2>Repeat an experiment</h2><p>Turn off magic for historical comparisons.</p><ol><li>In <a href="#new">New world</a>, choose Solo, seed 731, Three rivers, temperate climate and balanced resources. Keep all six groups at 12 and inventions off.</li><li>Run five years. A year is 365 days of 24 hourly decisions. Export the census and the checkpoint.</li><li>Repeat in this model release with the same settings. Compare the rows. Now change one input and repeat across several seeds.</li></ol>
  <h2>What is controlled?</h2><p>Server worlds use matched weather, experimental demography and inheritance tracking. Inventions are optional. A bot picks founding groups once. Both sides simulate independently on the same terrain with the same weather sequence. Their later decisions can consume different random draws.</p>
  <p>Twenty-six trait scores summarize inherited variation. They are abstract model values. Group membership, ancestry and learned behavior are different quantities. Survival in a run cannot establish what happened in prehistory.</p>
@@ -314,6 +314,8 @@ function editor(match) {
  <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
  ${select('households','Household nutrition',diets,'generations')}
  <small>Experimental rules include nursing up to age three. Only outside arrivals allow new people from beyond the island.</small>
+ <label class="check"><input name="living" type="checkbox"> Living world</label>
+ <small>Personal experience and camp priorities influence close decisions.</small>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
  <p id="rules"></p></div>
@@ -602,12 +604,12 @@ addEventListener('message', (event) => {
     localStorage.setItem(welcomeKey, 'done')
   } catch {}
 })
-function play(path, launch = 'watch', trip, event) {
+function play(path, launch = 'watch', trip, event, seed) {
   const nature = launch === 'nature' && path === 'demo'
   const intro = welcomed || trip || event || nature ? '&amp;intro=off' : ''
   const note = nature ? 'Play as Nature · Choices stay in this browser when storage is available'
     : trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'
-  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${intro}${mix ? '&amp;mix=' + mix : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${seed!=null ? '&amp;seed='+seed : ''}${intro}${mix ? '&amp;mix=' + mix : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active, lastTrip
 function error(e) {
@@ -648,7 +650,12 @@ async function render(poll = false) {
     else if (path === 'privacy') html = privacy()
     else if (path === 'play') html = play('demo', '')
     else if (path === 'nature') html = play('demo', 'nature')
-    else if (!dev && ['watch', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual', 'seasons'].includes(path)) html = play('demo', path)
+    else if (!dev && (path==='watch' || /^watch\/\d{1,10}$/.test(path))) {
+      const provided=Number(path.split('/')[1])
+      const seed=provided<=4294967295 ? provided : crypto.getRandomValues(new Uint32Array(1))[0]
+      html=play('demo','watch',null,null,seed)
+    }
+    else if (!dev && ['hunt', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual', 'seasons'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')
@@ -748,6 +755,7 @@ root.addEventListener('submit', async (e) => {
         geo,
         supply,
         innovation: !!innovation,
+        living: !!values.living,
         magic: !!values.magic,
         nutrition: !!values.nutrition,
         households: values.households,

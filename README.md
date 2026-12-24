@@ -10,7 +10,9 @@ The opening scenario imagines life about 75,000 years ago. On a fictional island
 
 ## Your first five minutes
 
-Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline. Follow Meiron and see who brings dinner home. When the simulation pauses at camp, open **Changes** by the clock to see what happened elsewhere on the island. Select the first signal to replay it.
+Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline for a fresh world. After a few hours, open **Changes** beside the clock. Select a close decision to see what a resident chose, what else they could have done and which needs influenced the choice. **Latest** returns to the present.
+
+For a repeatable first hunt, choose **Guided hunt** or open [Hunt.html](Hunt.html). Follow Meiron and see who brings dinner home.
 
 **Listen to the island.** Click or tap inside the world to start audio. Zoom out for a soft instrumental score or move closer to hear footsteps, rivers, fire and voices. The music note and speaker switch music and world sounds independently. The browser remembers both settings when storage is available. At 25× and above, individual actions go quiet. At 100× and above, the background stays steady as days pass.
 
@@ -102,6 +104,12 @@ In the [seasonal comparison](docs/seasonal-trials/index.html), pick a climate an
 The [twelve-island experiment](docs/island-trials/index.html) tracks individual islands for 200 years. Compare each island with and without wood mice, inspect young wolves' catches and see how a few arrivals affect the next generation. The [annual observations](docs/island-trials/annual.csv) and [paired differences](docs/island-trials/paired.csv) are available as CSV.
 
 Open the [interactive island comparison](docs/annual-persistence/index.html) locally with its adjacent `series.js`. Follow the last wolf pair, inspect the final 30 days of feeding, then compare how the camps moved and grew over 200 years.
+
+## How residents decide
+
+[Living worlds](docs/living.md) add short-term goals, remembered danger, personal experience and shared camp priorities. Watch and Random use this model. Custom worlds can enable it on the launch screen. Research presets and previous saves keep their original rules.
+
+Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
 ## How much of this is history?
 

@@ -1,0 +1,67 @@
+"""Private, one-shot EvoSim adapter for the Prometheus Decisions client."""
+import asyncio
+import json
+import os
+import sys
+
+from core.decisions import Decisions
+
+LABELS = {
+    "person": {
+        "fish": "Fish in the shallows", "hunt": "Pursue visible prey",
+        "forage": "Gather edible plants", "wood": "Collect firewood",
+        "care": "Help an injured person", "invent": "Experiment with a tool",
+        "study": "Study a nearby mineral", "explore": "Explore a known route",
+    },
+    "camp": {
+        "provision": "Prioritize food gathering", "shelter": "Prioritize care and fuel",
+        "discover": "Prioritize exploration and learning",
+    },
+}
+
+
+async def choose(client, rows):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 16:
+        return None
+    questions, data = {}, {}
+    for i, row in enumerate(rows):
+        role, options = row["role"], row["options"]
+        if role not in LABELS or len(options) != 2 or len(set(options)) != 2:
+            return None
+        key = f"q{i}"
+        data[key] = row["facts"]
+        questions[key] = {
+            "type": "choice",
+            "instructions": (
+                f"Choose a plausible short-term priority for this hunter-gatherer {role}. "
+                f"Use only observation {key}. Other observations are unknown to this actor. "
+                "Levels range from 0 (absent) to 4 (very high). Both options are feasible. "
+                "Reasons are ordered by option. Plan means community priority, purpose means "
+                "personal goal, practice means recent experience, kin means close ties. "
+                "Alarm means remembered danger at that location and counts against it. "
+                "Respect individual temperament and current needs. No future information."
+            ),
+            "criteria": {k: LABELS[role][k] for k in options},
+        }
+    result = await client.choose(data, questions)
+    if result is None:
+        return None
+    return [{"pick": result.choices[k], "confidence": result.confidence[k]} for k in questions]
+
+
+async def main():
+    key = os.environ.get("EVOSIM_GEMINI_KEY")
+    if not key:
+        return None
+    client = Decisions(key, proxy=os.environ.get("EVOSIM_DECISION_PROXY") or None)
+    try:
+        return await choose(client, json.loads(sys.stdin.buffer.read(24001)))
+    finally:
+        await client.aclose()
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(asyncio.run(main())))
+    except Exception:
+        print("null")

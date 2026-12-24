@@ -17,7 +17,9 @@ Open the linked HTML files from a local checkout. Run commands from the reposito
 
 ## Watch the island
 
-Open [Watch now](https://evosim.ai/#watch) or launch [Watch.html](../Watch.html) offline. The first visit starts on pause. Select **Follow Meiron** to track a hunt and follow the food if someone carries it home. The guided scene pauses at delivery. Close the introduction to watch freely, or reopen it under **? → How to play**. The offline shortcut has its own save slots.
+Open [Watch now](https://evosim.ai/#watch) or launch [Watch.html](../Watch.html) offline. Each start uses a new seed. Open **Changes** to find the seed and recent close decisions. Pick a decision to return to the exact hour and open that person's **Memory**. The first visit starts on pause. See [Living worlds](living.md) for seeded links and the optional experiment.
+
+For a repeatable introduction, choose **Guided hunt** or launch [Hunt.html](../Hunt.html). Select **Follow Meiron** to track a hunt and follow the food if someone carries it home. The guided scene pauses at delivery. Close the introduction to watch freely, or reopen it under **? → How to play**. The offline shortcut has its own save slots.
 
 **Caught** and **Escapes** are optional quiz answers. A guess never changes the hunt and costs nothing. Select the face beside a name for details or **Portrait** for a close-up.
 
@@ -40,7 +42,7 @@ Choose **Cinema** when you open **Watch now**, press **H** in the world, or laun
 
 The simulation keeps running. The camera slows down for a chase and moves on to another story when the action ends. In **Play as Nature**, the film waits for you at each weather decision.
 
-**Follow one day.** Choose **Follow in cinema** on a person's profile or tap **Pin** beside the name in the film. Try pinning Meiron before the handoff. The camera stays with him as Yaram leaves with the meat. It changes angle automatically. The ring marks 24 hours of simulation time from the moment you pin, then the film keeps rolling. The camera resumes choosing stories when the subject is gone or you unpin.
+**Follow one day.** Choose **Follow in cinema** on a person's profile or tap **Pin** beside the name in the film. Try pinning a hunter before a handoff. The camera stays with that hunter even if someone else takes the meat. It changes angle automatically. The ring marks 24 hours of simulation time from the moment you pin, then the film keeps rolling. The camera resumes choosing stories when the subject is gone or you unpin.
 
 - **P** toggles the pin. **→** changes the angle while pinned and switches scenes otherwise. Both work while paused.
 - Press **Space** to pause or resume.
