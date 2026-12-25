@@ -3,7 +3,7 @@
 import { dist, move, returnSteps } from './island.js'
 import { dayFood, draw, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
 import { regionalDestination, scout } from './seasons.js'
-import { riskDays } from './foodOutlook.js'
+import { riskDays, onSiteDays } from './foodOutlook.js'
 import { DAY, season, YEAR, yearHours } from './species.js'
 
 export const seasonalRules = () => ({ moves: 0, moveHours: 0, bySeason: [0, 0, 0, 0], cancelled: 0 })
@@ -88,14 +88,23 @@ export function packForMove(w,c,carriers){
   if(report)Object.assign(report,{at:w.time,kcal:totalKcal(cache.stock)})
 }
 
+// A week of expected losses is already estimated from observed deliveries.
+// Review daily while food remains and the next two days' margin is at risk.
+export function considerMove(w,c){
+  if(!w.subsistence || !c.outlook || c.outlook.recent>=.9 || c.ledger.leanStreak>=2)return false
+  const days=onSiteDays(w,c)
+  return days>=1 && days<c.outlook.gap+2
+}
+
 function depart(w,c,members) {
-  const urgent = c.ledger.leanStreak >= 2 || (w.resilience?.migration && riskDays(w,c)<1)
+  const early=considerMove(w,c)
+  const urgent = early || c.ledger.leanStreak >= 2 || (w.resilience?.migration && riskDays(w,c)<1)
   if (!urgent && members.some(p=>p.restUntil>w.time)) return
   // In the regional experiment review at dawn every week and respect
   // the existing residence and scarcity windows. The short calendar
   // still reviews at a seasonal boundary or after repeated shortages.
   if (w.persistence?.mobility) {
-    if (!w.region.mobile || w.time % (7*DAY) !== 6 ||
+    if (!w.region.mobile || (!early && w.time % (7*DAY) !== 6) ||
         w.time - (c.relocated ?? c.founded) < (urgent ? 18 : 55) * DAY) return
   } else if ((!urgent && w.time % (YEAR/4) >= 2 * DAY) ||
       w.time - (c.relocated ?? c.founded) < 9 * DAY) return
@@ -114,6 +123,10 @@ function depart(w,c,members) {
   const site = selectSite(w,c,urgent)
   if (!site) return
   c.relocation = {site:site.index, start:w.time}
+  if(early){
+    c.relocation.early=true
+    w.subsistence.stats.earlyMoves++
+  }
   // The hearth stays at the old coordinates until the walk finishes. All
   // portable stock travels with living carriers, including after a save.
   for (const [i,p] of carriers.entries()) {
@@ -171,7 +184,7 @@ export function seasonalStep(w,p,c) {
 }
 
 function advance(w,c,members,log) {
-  const {site,start} = c.relocation
+  const {site,start,early} = c.relocation
   const destination = w.sites[site]
   w.seasonalMoves.moveHours++
   // A rival group could have settled here since the last field report.
@@ -209,6 +222,7 @@ function advance(w,c,members,log) {
     w.region.moveDays[season(w)]++
     w.region.moveKm += km
   }
+  if(early)w.subsistence.stats.earlyArrivals++
   w.seasonalMoves.moves++
   w.seasonalMoves.bySeason[season(w)]++
   w.movements.push({at:w.time,kind:'seasonal',from:c.id,to:c.id,origin,destination:{x,z},

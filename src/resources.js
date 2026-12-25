@@ -1,3 +1,4 @@
+import { driveStep } from './fieldCooperation.js'
 import { herdCapacity, herdOpportunity } from './islandHerds.js'
 import { seasonalCrop, dormantCrop } from './islandDiet.js'
 import { mouseDay } from './woodMice.js'
@@ -193,8 +194,12 @@ export class Grove extends LivingResource {
     this.amount=Math.max(0,this.amount-units)
     return units
   }
-  harvest(w, n) {
-    const units = this.take(n)
+  harvest(w, n, smallFruit=false) {
+    // The rest of a fruit unit stays on the plant. Keep the existing
+    // whole-unit visibility threshold for ordinary gathering and grazing.
+    const partial=smallFruit && w.subsistence && !this.pieces && (n===.2 || n===.4)
+    const units = partial ? (this.available>=1 ? n : 0) : this.take(n)
+    if(partial)this.amount-=units
     if (units && !this.available) this.rest = w.time + Math.round(30 - 15 * this.genes.hardiness)
     return units
   }
@@ -758,6 +763,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       move(a, a.dest, a.pace * 1.55)
       continue
     }
+    if (w.subsistence && a.pressure && driveStep(w,a)) continue
     if (a.mate && !(a.flee > w.time)) {
       const mate = herd.get(a.mate)
       if (mate && a.accepts(w, mate)) {

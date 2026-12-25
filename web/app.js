@@ -171,6 +171,11 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Can cooperation prevent famine?</h2>
+ <p>Explore 200 years on twelve paired islands with new rules for food, movement and care.</p>
+ <div class="actions"><a class="btn" href="/docs/cooperation/index.html">Compare the camps</a>
+ <a href="/docs/cooperation/README.md">Methods and findings</a>
+ <a download href="/docs/cooperation/paired.csv">paired.csv ↓</a></div>
  <h2>How far can a camp reach?</h2>
  <p>Track seasonal moves along three rivers and compare hunger on twelve islands at two scales over 200 years.</p>
  <div class="actions"><a class="btn" href="/docs/range/index.html">Migration map</a>

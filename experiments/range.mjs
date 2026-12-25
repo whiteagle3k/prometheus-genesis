@@ -54,6 +54,10 @@ for(let year=0;year<=Number(limit);year++){
     moves:w.seasonalMoves.moves,moveKm:w.region.moveKm,cancelled:w.seasonalMoves.cancelled,
     expense:sum(c=>c.diet.expense),eaten:sum(c=>totalKcal(c.diet.eaten)),waste:sum(c=>totalKcal(c.diet.waste)),
     plant:sum(c=>c.diet.delivered[0]),meat:sum(c=>c.diet.delivered[1]),fish:sum(c=>c.diet.delivered[2]),
+    ...(arm==='Q'||arm==='T'?{
+      youngHunger:w.people.filter(p=>p.died && p.reason==='Hunger' && p.died-p.born<15*8760).length,
+      strikes:sum(c=>c.ledger.attempts),kills:sum(c=>c.ledger.kills),...w.subsistence?.stats
+    }:{}),
     ...w.range?.stats,hash:year===0||year===1||year%25===0||!live.length?checksum(w):''}
   assert.equal(row.hunger,loss.reduce((a,b)=>a+b,0))
   writeFileSync(file+'.ndjson',JSON.stringify(row)+'\n',{flag:year?'a':'wx'})

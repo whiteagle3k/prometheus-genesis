@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+[Compare 200 years of camp cooperation](docs/cooperation/index.html) on the same twelve islands. The [study notes](docs/cooperation/README.md) separate field evidence from model assumptions and explain how to reproduce the runs.
+
 Explore the [migration map](docs/range/index.html) to follow a camp along the Danube, Seine or Rhine. Compare two island sizes at the same census year and inspect a [200-year study of seasonal hunger, travel and food sharing](docs/range/README.md).
 
 The [camp study](docs/bands/README.md) compares three sets of social rules on the same twelve islands over 50 years. It tracks adults settling after visits, children whose parents came from different camps, camp mergers and changes of leadership.

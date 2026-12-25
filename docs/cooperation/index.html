@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can cooperation prevent famine? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5efdd;background:#0e1c20;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1060px);margin:38px auto 70px}
+h1,h2{font:400 2rem/1.12 Georgia,serif;letter-spacing:-.03em;margin:28px 0 12px}
+h1{font-size:clamp(2.35rem,5.3vw,4.7rem);margin:12px 0}
+p{color:#c4d4d2;max-width:76ch;margin:6px 0 16px}
+small{display:block;color:#b0c6c6}.kicker,label,dt{color:#97dec3;text-transform:uppercase;font-size:12px;letter-spacing:.11em;font-weight:650}
+.panel{padding:20px;border:1px solid #335054;background:#14282d;border-radius:16px;margin:18px 0}
+.controls,.legend,nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.controls{align-items:end}label{min-width:0;flex:auto;display:grid;gap:6px}
+button,select,.launch{min-height:44px;background:#21393c;color:#f2ecdc;border:1px solid #517071;border-radius:9px;padding:8px 13px;font:500 15px system-ui;cursor:pointer}
+select{max-width:100%}button:disabled{opacity:.55}button:hover,.launch:hover{background:#355655}
+:focus-visible{outline:3px solid #ffca7c;outline-offset:3px}
+.year{display:grid;align-items:center;gap:15px;grid-template-columns:auto 1fr auto;margin:10px 0}
+input{width:100%;margin:0;accent-color:#f8cc85;min-width:0}
+.legend{justify-content:space-between;font-size:14px;margin:10px 0}.a{color:#ffcb80}.b{color:#95e3c3}
+#yr{font-size:18px;font-variant-numeric:tabular-nums}svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:9px 5px;text-align:right;border-bottom:1px solid #31494d}th:first-child{text-align:left;font-weight:500}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}
+dl>div{background:#0e1c20;padding:14px;border-radius:10px}
+dd{font:400 26px Georgia,serif;margin:6px 0;color:#fcd093;overflow-wrap:anywhere}
+nav{margin:12px 0}a{color:#afebd4;text-underline-offset:4px}.launch{text-decoration:none;display:inline-flex;align-items:center}
+#islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#islands button{text-align:left;line-height:1.75}#islands button[aria-pressed=true]{border-color:#ffca7c;background:#2d494a}
+@media(max-width:600px){main{margin-top:22px}.panel{padding:12px}.controls{gap:7px}.legend{gap:6px;font-size:13px}table{font-size:13px}td{min-width:55px}dt{font-size:11px}#islands{grid-template-columns:1fr 1fr}#islands button{padding:7px}}
+</style></head>
+<body><main>
+<div class="kicker">EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; 12 matched pairs</div>
+<h1>Can cooperation prevent famine?</h1>
+<p>Two groups start in identical worlds. In B, children can gather close to home, hunters coordinate drives and camps can leave earlier, relay food reports and take in children who lose their parents.</p>
+<div class="controls">
+<label>Population<select id="seed"><option value="all">All twelve islands</option></select></label>
+<label>Trace<select id="metric"><option value="people">Living residents</option><option value="children">Children under 15</option><option value="rate">Hunger deaths per 100 person-years</option><option value="hunger">Cumulative hunger deaths</option><option value="empty">Empty pantry and cache (%)</option></select></label>
+</div>
+<section class="panel">
+<div class="legend"><b class="a">A · Root collection</b><b class="b">B · Cooperation</b><b id="yr"></b></div>
+<svg id="chart" role="img" aria-label="Time series for both groups" viewBox="0 0 800 240"></svg>
+<div class="year"><button id="prev" aria-label="Previous year">←</button><input id="year" type="range" min="0" aria-label="Census year"><button id="next" aria-label="Next year">→</button></div>
+<small>Drag the slider or select a year on the chart. Each year lasts 365 days. Every island starts with 72 residents in six camps.</small>
+<div class="scroll"><table><thead><tr><th>Through the selected year</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Rates divide cumulative deaths by time lived. Empty stores are the percentage of weekly resident checks without food at home. No exposure is shown as a dash.</small>
+</section>
+<h2>What happened over 200 years?</h2>
+<p>All twelve islands still had children in both versions. B finished with 47 more residents overall, gaining on six islands and losing on six. The early drop in hunger deaths per person-year faded. In B, 96% of hunger deaths occurred in winter or spring.</p>
+<h2>Did all islands respond alike?</h2>
+<p id="direction"></p>
+<div id="islands"></div>
+<h2>How did people respond?</h2>
+<p>Activity in B through the selected year. Each counter follows actual decisions. One hunt may involve several hunters and more than one attempt.</p>
+<div class="panel"><dl id="actions"></dl><small>Care counts include repeat placements. Reports can be repeated or stale. Calories from remote caches count only after delivery.</small></div>
+<h2>Watch a new run</h2>
+<p id="launchHint"></p>
+<nav><a class="launch a" id="startQ">Start A in 3D ↗</a><a class="launch b" id="startT">Start B in 3D ↗</a></nav>
+<h2>Evidence and data</h2>
+<p>All five rules changed together. These runs test the package on a single island layout, with different seeds. They cannot establish which rule produced an outcome or how often starvation occurred in prehistory.</p>
+<nav><a href="README.md">Study notes and sources</a><a href="annual.csv" download>Annual censuses</a><a href="paired.csv" download>Paired effects</a><a href="endpoints.csv" download>Final populations</a></nav>
+</main>
+<script src="series.js"></script>
+<script>
+const {runs,keys,seeds,limit}=comparison
+const $=id=>document.getElementById(id)
+const num=(n,dp=0)=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})
+const years=$('year')
+years.max=limit
+years.value=limit
+for(const s of seeds)$('seed').add(new Option('Island '+s,s))
+const series={}
+for(const seed of ['all',...seeds]){
+ const ids=seed==='all'?seeds:[seed]
+ series[seed]={}
+ for(const arm of ['Q','T'])series[seed][arm]=Array.from({length:limit+1},(_,y)=>{
+   const rows=ids.map(s=>runs[arm][s][y])
+   const v=Object.fromEntries(keys.map((k,i)=>[k,rows.reduce((n,r)=>n+r[i],0)]))
+   v.rate=v.hours?v.hunger*876000/v.hours:null
+   v.empty=v.residentWeeks?v.emptyWeeks*100/v.residentWeeks:null
+   v.occupied=rows.filter(r=>r[0]>0).length
+   v.families=rows.filter(r=>r[1]>0).length
+   return v
+ })
+}
+let width=800
+const px=t=>62+(width-86)*t/limit
+let pointer=false
+function render(){
+ const seed=$('seed').value,m=$('metric').value,y=Number(years.value)
+ const a=series[seed].Q[y],b=series[seed].T[y]
+ $('yr').textContent='Year '+y
+ $('prev').disabled=y===0
+ $('next').disabled=y===limit
+ width=Math.max(410,Math.min(800,$('chart').clientWidth))
+ $('chart').setAttribute('viewBox','0 0 '+width+' 240')
+ const top=Math.max(1,...[...series[seed].Q,...series[seed].T].map(r=>r[m]||0))
+ const height=v=>209-183*v/top
+ const line=(arm,col)=>'<polyline stroke="'+col+'" fill="none" stroke-width="3" points="'+series[seed][arm].flatMap((r,i)=>r[m]==null?[]:[px(i)+','+height(r[m])]).join(' ')+'"/>'
+ $('chart').innerHTML=[0,.5,1].map(f=>'<path stroke="#3b5357" d="M62 '+height(f*top)+'h'+(width-86)+'"/><text x="56" y="'+(height(f*top)+6)+'" fill="#bad0cd" text-anchor="end" font-size="17">'+num(f*top,top<10?1:0)+'</text>').join('')+
+   line('Q','#ffcb80')+line('T','#95e3c3')+'<path stroke="#e0e6dc" stroke-dasharray="4 4" d="M'+px(y)+' 20v189"/>'+
+   [0,Math.floor(limit/2),limit].map(t=>'<text x="'+px(t)+'" y="234" fill="#bad0cd" text-anchor="middle" font-size="18">'+t+'</text>').join('')
+ const metrics=[['people','Residents'],['children','Children under 15'],['occupied','Inhabited islands'],['families','Islands with children'],['births','Births'],['deaths','All deaths'],['hunger','Hunger deaths'],['youngHunger','Hunger deaths under 15'],['rate','Hunger deaths per 100 person-years',2],['empty','Empty stores (%)',2],['moves','Residential moves'],['deliveries','Food deliveries from neighbours']]
+ $('rows').innerHTML=metrics.map(([k,label,d])=>'<tr><th scope="row">'+label+'</th><td>'+num(a[k],d)+'</td><td>'+num(b[k],d)+'</td></tr>').join('')
+ const values=seeds.map(s=>[series[s].Q[y][m],series[s].T[y][m]])
+ const greater=values.filter(([a,b])=>b>a).length,lower=values.filter(([a,b])=>b<a).length
+ const d=['empty','rate'].includes(m)?2:0
+ $('direction').textContent=$('metric').selectedOptions[0].text+' at year '+y+'. '+(values[0][0]==null?'No exposure yet.':'B is higher on '+greater+' islands, lower on '+lower+' and unchanged on '+(12-lower-greater)+'.')+' Select a pair to inspect it.'
+ $('islands').innerHTML=seeds.map((s,i)=>'<button data-seed="'+s+'" aria-pressed="'+(s===+seed)+'">Island '+s+'<br><span class="a">A '+num(values[i][0],d)+'</span> &nbsp; <span class="b">B '+num(values[i][1],d)+'</span></button>').join('')
+ const card=(title,value,hint)=>'<div><dt>'+title+'</dt><dd>'+value+'</dd><small>'+hint+'</small></div>'
+ $('actions').innerHTML=card('Child deliveries',num(b.childLoads),num(b.childKcal)+' kcal brought home')+card('Drive kills',num(b.driveKills),num(b.driveStrikes)+' coordinated strikes')+card('Early moves',num(b.earlyArrivals),'completed arrivals')+card('Stored food',num(b.cacheDelivered)+' kcal',num(b.relays)+' relayed surplus reports')+card('New guardians',num(b.neighborCare),'in other camps · '+num(b.localCare)+' local')
+ const id=seed==='all'?seeds[0]:seed
+ $('launchHint').textContent='Both links start island '+id+' at the beginning. The codes in the simulation are Q for A and T for B.'
+ for(const arm of ['Q','T'])$('start'+arm).href='../../Genesis.html?launch=persistence&study=range&seed='+id+'&arm='+arm
+}
+$('seed').onchange=$('metric').onchange=years.oninput=render
+$('prev').onclick=()=>{years.stepDown();render()}
+$('next').onclick=()=>{years.stepUp();render()}
+$('islands').onclick=e=>{
+ const b=e.target.closest('button')
+ if(b){$('seed').value=b.dataset.seed;render();$('seed').focus()}
+}
+function seek(e){
+ const r=$('chart').getBoundingClientRect()
+ years.value=Math.round(limit*((e.clientX-r.left)*width/r.width-62)/(width-86))
+ render()
+}
+$('chart').onpointerdown=e=>{pointer=true;e.currentTarget.setPointerCapture(e.pointerId);seek(e)}
+$('chart').onpointermove=e=>{if(pointer)seek(e)}
+$('chart').onlostpointercapture=()=>{pointer=false}
+window.addEventListener('resize',render)
+render()
+</script></body></html>

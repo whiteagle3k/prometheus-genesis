@@ -47,6 +47,9 @@ Compare 200 years on 12 islands in two climates. Can stored food and help from n
 Sleep and recovery|Сон и восстановление|睡眠与恢复|수면과 회복
 Who keeps a camp together?|Кто удерживает стоянку от распада?|谁让营地保持团结？|누가 야영지를 하나로 모을까요?
 Compare 50 years of visits, camp mergers and leadership under three sets of rules on the same twelve islands.|Сравните, как за 50 лет на одних и тех же 12 островах при трёх наборах правил люди ходили в гости, объединяли стоянки и выбирали лидеров.|比较相同的十二座岛屿在三套规则下五十年间的互访、营地合并与领袖更替。|같은 열두 섬에서 세 가지 규칙에 따라 50년간 이어진 방문, 야영지 합류, 지도자 교체를 비교해 보세요.
+Can cooperation prevent famine?|Может ли взаимопомощь предотвратить голод?|合作能防止饥荒吗？|협력으로 기근을 막을 수 있을까요?
+Explore 200 years on twelve paired islands with new rules for food, movement and care.|Сравните 200 лет на двенадцати парах островов с новыми правилами добычи пищи, переездов и опеки.|在十二对岛屿上比较食物、迁移和照护新规则下的两百年。|열두 쌍의 섬에서 식량 조달, 이주, 돌봄 규칙을 바꾼 200년을 비교하세요.
+Compare the camps|Сравнить стоянки|比较营地|야영지 비교
 How far can a camp reach?|Как далеко можно уйти от стоянки?|营地的活动范围有多大？|야영지에서 얼마나 멀리 갈 수 있을까요?
 Track seasonal moves along three rivers and compare hunger on twelve islands at two scales over 200 years.|Проследите сезонные переселения у трёх рек и сравните голод на двенадцати островах разного масштаба за 200 лет.|追踪三条河流沿岸的季节性迁移，比较十二座岛屿在两种面积下两百年间的饥荒情况。|세 강을 따라 계절별 이동을 살펴보고 열두 섬의 면적을 달리해 200년 동안의 기아를 비교하세요.
 Migration map|Карта переселений|迁移地图|이동 지도

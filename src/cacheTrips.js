@@ -30,6 +30,22 @@ export function observeCaches(w) {
     if (a || c.cacheReports) remember(c,c,a ? totalKcal(a.stock) : 0,w.time)
   }
 }
+// Returning travellers update a remembered cache only after inspecting it.
+// A report is an estimate. It never credits calories to the camp.
+export function routeSurvey(w,p,c){
+  if(dist(p,c)<5){
+    if(p.sawStore?.owner===c.id){
+      const r=p.sawStore
+      remember(c,r,r.kcal,r.at)
+      w.subsistence.stats.routeReports++
+    }
+    delete p.sawStore
+    return
+  }
+  if(p.errand || p.raiding || p.sawStore?.at>w.time-DAY)return
+  const store=w.region.caches.find(s=>s.owner===c.id && !same(s,c) && dist(p,s)<1)
+  if(store)p.sawStore={owner:c.id,x:store.x,z:store.z,kcal:totalKcal(store.stock),at:w.time}
+}
 export function estimateCache(w,c,site) {
   const report=c.cacheReports?.find(a=>same(a,site))
   if (!report || w.time-report.at>=yearHours(w)) return 0

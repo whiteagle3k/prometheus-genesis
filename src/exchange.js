@@ -106,7 +106,8 @@ export function seekHelp(w, c, members, log, outlook) {
     const known = report && w.time - report.at <= 7 * DAY && (!w.range?.adaptive || site.at-report.at<=DAY)
     if (w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
     const steps = returnSteps(site, c)
-    if (steps > 52 || (w.community && c.food<=0 && steps>24)) continue
+    const informed=w.subsistence && known && report.surplus && c.food>0
+    if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>24)) continue
     // Do not wait for an empty pantry if a recent report makes a longer
     // journey worth trying. The traveller still has to find a willing host.
     const lead=logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
@@ -132,6 +133,7 @@ export function seekHelp(w, c, members, log, outlook) {
   p.rations = totalKcal(p.provisions) / dayFood
   p.errand = { ...best, wood, until: w.time + 48, need: clamp(1 - c.food / c.size) }
   if (early) {
+    if(w.subsistence && c.food>0)w.subsistence.stats.earlyRequests++
     p.errand.early = true
     p.errand.need = clamp(1 - Math.max(0, outlook - returnSteps(best,c) / DAY))
     const r = w.resilience.stats

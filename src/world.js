@@ -5,6 +5,8 @@ import { adaptation as culturalState, returned, retain } from './adaptation.js'
 import { council as livingCouncil, experience as recallOutcome, livingState, personalSeed } from './living.js'
 import { seedIslandHerds } from './islandHerds.js'
 import { rankHarvest } from './islandDiet.js'
+import { routeSurvey } from './cacheTrips.js'
+import { cooperationStudy, juvenilePatch, callDrive, driveGoal, findHomes } from './fieldCooperation.js'
 import { continueBasket, startForaging } from './gathering.js'
 import { teachSeasons } from './seasonalKnowledge.js'
 import { applyEpoch } from './epochs.js'
@@ -325,7 +327,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -425,7 +427,8 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='D' || range==='F'){
+  if(range==='T')w.subsistence=cooperationStudy()
+  if(range==='D' || range==='F' || range==='T'){
     w.range.logistics=true
     Object.assign(w.range.stats,{packedKcal:0,cacheDepartures:0,cacheDelivered:0,cacheLong:0})
   }
@@ -437,7 +440,7 @@ export function create(
     w.range.needFirst=true
     Object.assign(w.range.stats,{shortMeals:0,urgentKcal:0})
   }
-  if(range==='Q' || range==='S' || range==='H'){
+  if(range==='Q' || range==='S' || range==='H' || range==='T'){
     w.range.portions=true
     Object.assign(w.range.stats,{digQuarters:0,dugKcal:0,fieldKcal:0})
   }
@@ -857,6 +860,7 @@ function act(w, p, alive) {
     observe(w,p,c)
     if(w.region?.mobile && !w.persistence?.mobility)scout(w,p,c)
   }
+  if(w.subsistence && !child && (p.sawStore || hour%3===0))routeSurvey(w,p,c)
   if (w.community && atHome && !child) returnStory(w,p,c)
   if (p.provisionNews) bringReport(w, p, c)
   if (!child && !p.errand) travel(w, p, c, atHome, log)
@@ -907,6 +911,18 @@ function act(w, p, alive) {
     p.reason=w.nightRest && (!p.bed || dist(p,p.bed)>=0.65) ? 'Resting on the trail' : 'Recovering stamina'
     p.energy=Math.min(100,p.energy+(p.body?.recovery??19))
     return
+  }
+  if(w.subsistence && p.refuge){
+    if(w.time>p.refuge.until || !child){
+      delete p.refuge
+      p.retryRefuge=w.time+7*DAY
+      p.settling=true
+    }else if(!night && p.energy>18 && p.thirst<65 && !p.load && dist(p,p.refuge)>2){
+      p.action='settle'
+      p.reason='Seeking a nearby camp'
+      move(p,p.refuge,1.65)
+      return
+    }
   }
   if (w.foraging?.trips && p.gatherTrip) {
     const site = continueBasket(w, p, c, patches(w, p))
@@ -1020,6 +1036,10 @@ function act(w, p, alive) {
     if (bank || c.water >= 1)
       options.push(['drink', p.thirst / 44, bank ? 'Water at the riverbank' : 'Thirst', bank || c])
   }
+  if(w.subsistence && child && years>=5 && !night && !p.refuge && !p.load){
+    const food=juvenilePatch(w,p,c,patches(w,p),years,visibility)
+    if(food)options.push(['forage',.78+p.hunger/170,'Gathering close to camp',food])
+  }
   if (p.load) options.push(['home', 1.8, 'Returning to the hearth', c])
   else if (!child) {
     if (
@@ -1099,6 +1119,10 @@ function act(w, p, alive) {
     const ground = huntingGround(w,p,c,prey)
     if (ground && !grove) options.push(['explore',0.94,'Shared hunting grounds',ground])
   }
+  if(w.subsistence && p.drive?.until>w.time){
+    const join=options.find(o=>o[0]==='hunt' && o[3]?.uid===p.drive.uid && o[3]!==p.trail)
+    if(join)join[1]*=1.35
+  }
   if (c.diet) prefer(c, options)
   if (w.frontier?.diet && !child && !w.foraging?.trips) rankHarvest(w,p,c,options)
   if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people)
@@ -1138,7 +1162,8 @@ function act(w, p, alive) {
       if(move(p,target,pace))p.trail=null
       return
     }
-    const goal=approach(w,p,target,alive)
+    if(w.subsistence && !night)callDrive(w,p,target,alive)
+    const goal=(w.subsistence && driveGoal(w,p,target,alive)) || approach(w,p,target,alive)
     const gap=dist(p,target)
     if(goal!==target || gap>1.45)move(p,goal,goal===target?Math.min(pace,gap-.85):pace)
     if(dist(p,target)>1.45||!clearPath(p,target))return
@@ -1206,6 +1231,12 @@ function act(w, p, alive) {
         const before = c.diet?.spill
         unload(c,p)
         if (c.diet) w.fieldwork.spillKcal += c.diet.spill-before
+      } else if(w.subsistence && child && p.cargo==='fruit'){
+        const before=c.diet.delivered[0]
+        unload(c,p)
+        w.subsistence.stats.childKcal+=c.diet.delivered[0]-before
+        w.subsistence.stats.childLoads++
+        p.lastBasketDay=Math.floor(w.time/DAY)
       } else unload(c, p)
       if (w.provisioning) shareMeal(w, c, alive)
       break
@@ -1298,6 +1329,7 @@ export function tick(w) {
     observeCaches(w)
     if(w.resilience.planning) updateOutlook(w)
   }
+  if(w.subsistence && [6,12,18].includes(w.time%DAY))findHomes(w,alive,log)
   if (w.seasonalMoves) seasonalMoves(w,alive,log)
   if (w.resilience?.retrieval && (w.time%DAY===6 || (w.range?.logistics && w.time%DAY===9)))
     planCacheTrips(w,alive,log)

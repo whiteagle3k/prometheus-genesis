@@ -1,5 +1,14 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "T · Camp cooperation": ["T · Взаимопомощь стоянок","T · 营地合作","T · 야영지 협력"],
+  "Food brought by children": ["Дети принесли еды","儿童带回的食物","아이들이 가져온 식량"],
+  "Drive hunts · strikes / kills": ["Загонная охота · удары / добыча","围猎 · 攻击 / 猎获","몰이사냥 · 공격 / 사냥 성공"],
+  "Early moves completed": ["Заблаговременные переезды","提前完成迁营","사전 이주 완료"],
+  "Cache reports / relayed leads": ["Тайники / вести о запасах","储藏点报告 / 转告的消息","저장소 보고 / 전달된 소식"],
+  "Guardians within camp / elsewhere": ["Опека у своих / у соседей","本营地 / 外营地监护","같은 야영지 / 이웃 야영지 보호"],
+  "Gathering close to camp": ["Сбор рядом со стоянкой","营地附近采集","야영지 근처에서 채집"],
+  "Driving game": ["Загоняет добычу","驱赶猎物","사냥감을 모는 중"],
+  "Seeking a nearby camp": ["Ищет соседнюю стоянку","寻找附近营地","이웃 야영지를 찾는 중"],
   "Spear {0}/4 · Energy {1}/4 · Light left {2}/4": ["Копьё {0}/4 · Энергия {1}/4 · Остаток дня {2}/4","长矛 {0}/4 · 精力 {1}/4 · 剩余日照 {2}/4","창 {0}/4 · 활력 {1}/4 · 남은 일광 {2}/4"],
   "Rain makes the hunt harder": ["Дождь осложняет охоту","下雨增加狩猎难度","비 때문에 사냥이 어려워요"],
   "Replay without this answer": ["Повторить без этой подсказки","不采用这条建议重播","이 조언 없이 다시 보기"],

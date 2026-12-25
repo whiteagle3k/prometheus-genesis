@@ -214,6 +214,9 @@ export function hunt(w, p, target, alive, log) {
   target.attempt = w.time
   const ledger = w.tribes[p.tribe].ledger
   ledger.attempts++
+  const drive=w.subsistence && party.length>=2 && party.some(q=>q.drive?.joined && q.drive.uid===target.uid &&
+    q.drive.until>w.time && party.some(r=>r.id===q.drive.driver))
+  if(drive)w.subsistence.stats.driveStrikes++
   const joint = w.alliances && party.some(q=>q.tribe !== p.tribe)
   if (joint) w.alliances.stats.jointHunts++
   if (w.fieldwork && party.length > 1) w.fieldwork.teamAttempts++
@@ -253,6 +256,7 @@ export function hunt(w, p, target, alive, log) {
     w.carcasses.push(new Carcass(w, target, edible(w, target)))
     if (w.fieldwork?.logistics || w.fieldwork?.reports) reportKill(w, p, w.carcasses.at(-1), alive)
     ledger.kills++
+    if(drive)w.subsistence.stats.driveKills++
     if (joint) w.alliances.stats.jointKills++
     if (w.fieldwork && party.length > 1) w.fieldwork.teamKills++
     w.wildlife[target.kind].hunted++

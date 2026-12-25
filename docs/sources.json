@@ -541,6 +541,16 @@
     ]
   },
   {
+    "title": "Caching your savings",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416510000681",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
     "author": "Smith D",
     "doi": "10.1098/rsos.160131",
     "title": "Camp stability predicts patterns of hunter-gatherer cooperation.",
@@ -849,6 +859,16 @@
     "year": "2020"
   },
   {
+    "title": "field tables and focal follows",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://blackbooksdotpub.wordpress.com/wp-content/uploads/2021/11/crittenden2013.pdf#page=4",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
     "title": "Food storage, mobility, and the density-dependence of hunter-gatherer movement ecology",
     "topics": [
       "Food and energy"
@@ -967,6 +987,16 @@
     "year": 2010
   },
   {
+    "title": "Hewlett and colleagues on hunter-gatherer family diversity",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10204725/",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
     "author": "Lewis",
     "doi": "10.1038/ncomms6789",
     "title": "High mobility explains demand sharing and enforced cooperation in egalitarian hunter-gatherers",
@@ -1031,6 +1061,16 @@
     "year": 2012
   },
   {
+    "title": "Hunter-gatherer multilevel sociality accelerates cumulative cultural evolution",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7048420/",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
     "author": "Venkataraman VV",
     "doi": "10.1073/pnas.1617542114",
     "title": "Hunter-gatherer residential mobility and the marginal value of rainforest patches.",
@@ -1041,6 +1081,7 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/28265058/",
     "usedIn": [
       "docs/access/README.md",
+      "docs/cooperation/README.md",
       "docs/range/README.md"
     ],
     "year": "2017"
@@ -1101,6 +1142,26 @@
     "year": "2015"
   },
   {
+    "title": "Interpretative narratives of Neanderthal hunting",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0277379116300658",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
+    "title": "Juvenile foraging among the Hadza",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S1090513813000457",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
     "title": "Jędrzejewski et al.",
     "topics": [
       "Food and energy"
@@ -1108,6 +1169,16 @@
     "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf#page=5",
     "usedIn": [
       "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "Kakkoth and Chellan on Cholanaickan orphan care",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.3828/hgr.2024.29",
+    "usedIn": [
+      "docs/cooperation/README.md"
     ]
   },
   {
@@ -1624,6 +1695,16 @@
     "year": 2021
   },
   {
+    "title": "The contexts of female hunting in Central Africa",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://s3.amazonaws.com/WCSResources/file_20110823_034544_Noss%20Contexts%20Female%20Hunting%20Central%20Africa_SfDU.pdf#page=5",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
+  },
+  {
     "author": "Hamilton MJ",
     "doi": "10.1002/evan.21485",
     "title": "The ecological and evolutionary energetics of hunter-gatherer residential mobility.",
@@ -1837,6 +1918,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2006
+  },
+  {
+    "title": "Why care for someone else's child?",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6858278/",
+    "usedIn": [
+      "docs/cooperation/README.md"
+    ]
   },
   {
     "author": "Bliege Bird",

@@ -57,12 +57,24 @@ export function routeExchange(w,p,q){
   const r=q.homeTrail
   if(!r || r.id!==q.tribe || w.time-r.at>7*DAY || p.grudges?.[q.id]>0 || p.bonds[q.id]<0)return
   if(!p.heardRoute || p.heardRoute.at<r.at)p.heardRoute={...r}
+  // Carry at most one second-hand surplus lead. Preserve the witness's
+  // date and coordinates, with no onward propagation of relayed leads.
+  if(w.subsistence && r.lead && r.lead.id!==p.tribe && (!p.lead || p.lead.at<r.lead.at))
+    p.lead={...r.lead}
 }
 // A dated estimate of space and water at an observed hearth. Visitors
 // carry their own food, so only check that residents have a day's supply.
 export function hearthReport(w,c){
   const report={id:c.id,x:c.x,z:c.z,at:w.time}
   if(w.range?.adaptive)report.surplus=localSurplus(w,c)
+  if(w.subsistence){
+    for(const n of Object.values(c.provisionNews??{})){
+      const site=c.contacts?.[n.donor]
+      if(!n.surplus || n.relayed || !site || w.time-n.at>7*DAY || site.at-n.at>DAY ||
+         w.time-site.at>7*DAY || report.lead?.at>=n.at)continue
+      report.lead={id:n.donor,x:site.x,z:site.z,at:Math.min(site.at,n.at)}
+    }
+  }
   if(w.bands?.reports)report.space=c.food<c.size ? 0 :
     Math.max(0,Math.floor(Math.min(18,c.water)-c.size))
   return report
@@ -71,6 +83,17 @@ export function returnStory(w,p,c){
   if(!c.relocation && (!p.homeTrail || w.time-p.homeTrail.at>=DAY || p.homeTrail.id!==c.id ||
     p.homeTrail.x!==c.x || p.homeTrail.z!==c.z))
     p.homeTrail=hearthReport(w,c)
+  if(w.subsistence && p.lead){
+    const l=p.lead
+    delete p.lead
+    if(l.id!==c.id && w.time-l.at<=7*DAY &&
+       !(c.contacts?.[l.id]?.at>l.at) && !(c.provisionNews?.[l.id]?.at>=l.at)){
+      const sites=c.contacts??={}
+      sites[l.id]={...sites[l.id],at:l.at,x:l.x,z:l.z}
+      ;(c.provisionNews??={})[l.id]={at:l.at,donor:l.id,surplus:true,relayed:true}
+      w.subsistence.stats.relays++
+    }
+  }
   const r=p.heardRoute
   if(!r)return
   delete p.heardRoute

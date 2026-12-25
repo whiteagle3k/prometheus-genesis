@@ -75,7 +75,7 @@ export function quarryFor(w, p, alive, local, visibility) {
         sign = a.print
       continue
     }
-    const team = join.has(a.uid)
+    const team = join.has(a.uid) || (w.subsistence && p.drive?.until>now && p.drive.uid===a.uid && partners+1>=a.profile.party)
     if (a.profile.party > partners + 1 && !team) continue
     const value =
       ((team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1) * Math.min(16, a.profile.meat)) /

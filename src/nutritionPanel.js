@@ -198,7 +198,7 @@ export function islandArmTitle(w, seasonalCopy = false) {
     return tr(({A:'A · Original island',B:'B · Larger island and food sharing',
       R:'R · Larger island only',C:'C · Mainland window',
       D:'D · Earlier food transport',E:'E · Finish digging',F:'F · Digging and transport',Q:'Q · 15-minute harvests',
-      S:'S · 15-minute harvests on the original island',H:'H · Feed the hungriest first'})[w.range?.mode??'A'])
+      S:'S · 15-minute harvests on the original island',H:'H · Feed the hungriest first',T:'T · Camp cooperation'})[w.range?.mode??'A'])
   if(seasonalCopy==='resilience' && w.riverCare && w.resilience)
     return tr(w.foraging.epoch==='cold'?'B · River access · Cold':'B · River access · Mild')
   if(seasonalCopy==='resilience' && w.resilience && !w.nightRest)
@@ -234,7 +234,13 @@ function islandReadings(w, { sub, para, pack, btn, referenceCopy, seasonalCopy }
   const watch = (who, text) => btn('watchWild:' + who, text, text, 'wide')
   const stats = w.foraging?.stats
   const r = w.resilience?.stats
+  const team=w.subsistence?.stats
   const header = sub(islandArmTitle(w, seasonalCopy) + ' · ' + html(String(w.origin))) +
+    (team ? row(tr('Food brought by children'),kcal(team.childKcal)) +
+      row(tr('Drive hunts · strikes / kills'),pair(team.driveStrikes,team.driveKills)) +
+      row(tr('Early moves completed'),count(team.earlyArrivals)) +
+      row(tr('Cache reports / relayed leads'),pair(team.routeReports,team.relays)) +
+      row(tr('Guardians within camp / elsewhere'),pair(team.localCare,team.neighborCare)) : '') +
     (w.bands && w.region ? row(tr('Dry land'),count(w.region.area)+' km²')+
       row(tr('Camp moves'),count(w.region.moves))+
       row(tr('Food brought by neighbours'),kcal(w.exchange.stats.delivered)) : '')+

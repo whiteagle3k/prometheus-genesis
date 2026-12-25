@@ -38,21 +38,30 @@ export function pickingRate(p, kind) {
 export function planBasket(w, p, c, site) {
   const hour = w.time % 24
   if (hour < 6 || hour >= 21) return null
-  const pace = (p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1) * staminaPace(p)
+  const age=w.subsistence ? Math.floor((w.time-p.born)/8760) : 18
+  const young=age<12
+  const pace = (young ? 1.65 : p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1) * staminaPace(p)
   const out = Math.ceil(dist(p, site) / pace)
   const back = Math.ceil(returnSteps(site, c) / (pace * (p.body?.loaded ?? 0.86)))
   const work = Math.min(4, 21 - hour - Math.max(0, out - 1) - back)
   if (work < 1) return null
   const kcal = plantKcal(site.kind, c.diet)
-  const rate = pickingRate(p, site.kind)
+  const rate = Math.round(pickingRate(p, site.kind)*(young ? .35+.05*(age-5) : 1))
+  // A fifth of a soft fruit unit is 160–284 kcal. Older children
+  // can carry two fifths, or up to a quarter of a tuber unit.
+  const limit=young ? (underground(site.kind) ? (age<10 ? .2 : .25) : (age<8 ? .2 : .4)) : basketSize(p)
   if(w.range?.portions && underground(site.kind)){
     // This fraction is a unit of accounting, not an individual root.
     const piece=kcal/20
-    const pieces=Math.min(Math.floor(site.available*20+1e-8),basketSize(p)*20,Math.floor(work*rate/piece))
+    const pieces=Math.min(Math.floor(site.available*20+1e-8),limit*20,Math.floor(work*rate/piece))
     if(!pieces)return null
     return {units:pieces/20,hours:Math.ceil(pieces*piece/rate),rate,kcal,pieces,piece}
   }
-  const units = Math.min(site.available, basketSize(p), Math.floor(work * rate / kcal))
+  if(young){
+    if(site.available<1 || work*rate<limit*kcal)return null
+    return {units:limit,hours:Math.ceil(limit*kcal/rate),rate,kcal,smallFruit:true}
+  }
+  const units = Math.min(site.available, limit, Math.floor(work * rate / kcal))
   if (!units) return null
   return { units, hours: Math.ceil(units * kcal / rate), rate, kcal }
 }
@@ -67,10 +76,11 @@ export function continueBasket(w, p, c, local) {
   // Reserves hold hunger near 85. Aborting every hour at 82 otherwise
   // makes a two-hour dig impossible, even at a stocked patch. Stop with
   // the first unit in hand. Thirst, danger and the walk home still matter.
-  if(p.hunger>82 && (!w.range?.finishUnit || p.load || !(job.credit>0)))return null
+  const young=w.subsistence && w.time-p.born<12*8760
+  if(p.hunger>82 && (!(w.range?.finishUnit || young) || p.load || !(job.credit>0)))return null
   const site = local.find(g => g.uid === job.uid && g.available > 0 && dist(p, g) < 0.7)
   if (!site) return null
-  const back = Math.ceil(returnSteps(site, c) / ((p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86) * staminaPace(p)))
+  const back = Math.ceil(returnSteps(site, c) / ((young ? 1.65 : p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86) * staminaPace(p)))
   const next = job.pieces ? 1 : Math.ceil((job.kcal - job.credit) / job.rate)
   if (w.time % 24 + next + back > 21) return null
   return site
@@ -134,8 +144,9 @@ export function gatherHour(w, p, site) {
   stats.workHours++
   if(job.pieces)return digHour(w,p,site,job,stats)
   job.credit += job.rate
-  const earned = Math.min(job.units - p.load, Math.floor(job.credit / job.kcal))
-  const n = earned > 0 ? site.harvest(w, earned) : 0
+  const earned = job.smallFruit ? (job.credit>=job.units*job.kcal ? job.units : 0)
+    : Math.min(job.units - p.load, Math.floor(job.credit / job.kcal))
+  const n = earned > 0 ? site.harvest(w, earned, job.smallFruit) : 0
   if (n) {
     if (!p.load) {
       stats.baskets++
