@@ -98,8 +98,8 @@ export class TroutReach extends Resource {
   daily(w) {
     if (!firstOfMonth(w)) return
     const m = month(w.time, w)
-    if (m === 11) this.eggs = Math.floor(this.available / 2) * 1000
-    if (m === 2) {
+    if (m === (this.grayling?4:11)) this.eggs = Math.floor(this.available / 2) * 1000
+    if (m === (this.grayling?6:2)) {
       const fry = Math.min(Math.floor(this.capacity/2), Math.floor(this.eggs * 0.003))
       this.eggs = 0
       this.take(Math.ceil(this.available * 0.25))
@@ -487,7 +487,7 @@ export function grow(w) {
       if (reach.available >= reach.capacity / 3) continue
       for (const donor of w.fish) {
         if (
-          donor.river !== reach.river ||
+          donor.grayling !== reach.grayling || donor.river !== reach.river ||
           donor.available <= donor.capacity / 2 ||
           dist(donor, reach) > 22
         )
@@ -526,6 +526,14 @@ export function breed(w) {
     if(w.shortfall && a.kind===0)delete a.rutHind
     if (w.packs && a.kind === WOLF) a.approach = null
     if (!a.dead) groups[a.kind].push(a)
+  }
+  // Compare actual standing food on 1 December with 90 days of
+  // competing demand. Carry that signal into next year's breeding.
+  if(w.balance && firstOfMonth(w) && month(w.time,w)===12){
+    const food=w.groves.reduce((n,g)=>n+g.browse+(g.dormant??0),0)
+    const need=[59/89,1,.35,2,1,1.5,0,0,0,3]
+    const demand=groups.reduce((n,g,k)=>n+g.length*need[k],0)
+    w.balance.winterCoverage=clamp(food/Math.max(1,90*demand))
   }
   const foliage = w.foodWeb ? browseIndex(w) : 0
   for (const [k, group] of groups.entries()) {
@@ -702,6 +710,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       if(w.winterDiet && a.sex && a.kind<2)
         a.seasonCondition=(89*(a.seasonCondition??1)+clamp(a.condition))/90
       if (a.condition <= 0 || w.time >= a.end) {
+        w.onUngulateLoss?.(a,a.condition>0?'age':young?'orphan':'food')
         if (w.packs && a.kind < 6 && (w.links?.wolves || (a.adult(w.time) && a.condition > 0))) {
           // A winter death leaves lean carrion. The remainder is inaccessible.
           const fraction=a.condition>0?0.5:0.25
@@ -820,7 +829,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if(w.herds && a.kind<2 && followBand(w,a,herd)) continue
     // Experimental contrast. Search before the next grazing period rather
     // than after going hungry. Do not interrupt flight or migration.
-    if (w.links?.mode === 'winterPaths' && a.kind < 2 && season(w) === 3 &&
+    if ((w.links?.mode === 'winterPaths' || (w.balance && a.condition<.85)) && a.kind < 2 && season(w) === 3 &&
         !(a.flee > w.time) && w.time % DAY >= 16) {
       if (w.time % DAY === 16) {
         a.browseGoal = seekBrowse(w, a, patches(w, a))
@@ -858,6 +867,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       prey &&
       rand(w) < (a.kind === 7 ? 0.07 : 0.025)
     ) {
+      w.onUngulateLoss?.(prey,'wolf')
       prey.take(1)
       w.wildlife[prey.kind].lost++
       a.condition = 1

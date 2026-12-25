@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+[Who survives winter?](docs/winter-balance/index.html) Trace individual deer and boar losses, compare food and milk delivery and inspect a ten-year digging-cost experiment. [Methods and findings](docs/winter-balance/README.md)
+
 [What does a meal cost?](docs/foraging-returns/index.html) Compare food returns, child care and wolf routes on the same twelve islands. Inspect digging costs separately and browse the monthly boar census. [Results and sources](docs/foraging-returns/README.md).
 
 [Who can reach the food?](docs/food-access/index.html) Compare fishing, food exchange, nursing, gathering, hunting and wolf search across twelve paired islands. [Results and sources](docs/food-access/README.md).

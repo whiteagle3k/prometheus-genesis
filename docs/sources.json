@@ -372,7 +372,8 @@
     "usedIn": [
       "docs/field-data/README.md",
       "docs/foraging-returns/README.md",
-      "docs/households/README.md"
+      "docs/households/README.md",
+      "docs/winter-balance/README.md"
     ],
     "year": 2021
   },
@@ -644,6 +645,16 @@
     "year": "2010"
   },
   {
+    "title": "Austrian grayling waters",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.ichthyologie.de/wp-content/uploads/2019/10/Zur_Verbreitung_und_Gefahrdungssituation_der_Asche.pdf#page=1",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
     "title": "Białowieża field observations",
     "topics": [
       "Food and energy",
@@ -697,6 +708,16 @@
       "docs/field-mobility.md"
     ],
     "year": "2023"
+  },
+  {
+    "title": "Brown trout in the Çoruh basin",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://dergipark.org.tr/en/pub/limnofish/article/313520",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
   },
   {
     "title": "Brown trout telemetry in the Belgian Ardenne",
@@ -863,6 +884,16 @@
     "year": 2023
   },
   {
+    "title": "Cooperative fishing on Ifaluk",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://richardsosis.com/wp-content/uploads/2023/01/1998-barganing-theory-and-cooperative-fishing.pdf#page=2",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
     "author": "Anderson",
     "doi": "10.1371/journal.pone.0309543",
     "title": "Correction: The Myth of Man the Hunter: Women’s contribution to the hunt across ethnographic contexts",
@@ -918,6 +949,21 @@
     "usedIn": [
       "docs/winter-diet/README.md"
     ]
+  },
+  {
+    "author": "Gable",
+    "doi": "10.1038/s42003-023-05419-4",
+    "title": "Differential provisioning roles, prey size, and prey abundance shape the dynamic feeding behavior of gray wolves",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://www.nature.com/articles/s42003-023-05419-4",
+    "usedIn": [
+      "docs/networks/README.md",
+      "docs/winter-balance/README.md"
+    ],
+    "year": 2023
   },
   {
     "author": "Estalrrich A",
@@ -1137,7 +1183,8 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9250475/",
     "usedIn": [
       "docs/food-access/README.md",
-      "docs/foraging-returns/README.md"
+      "docs/foraging-returns/README.md",
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -1215,6 +1262,26 @@
     "url": "https://blackbooksdotpub.wordpress.com/wp-content/uploads/2021/11/crittenden2013.pdf#page=4",
     "usedIn": [
       "docs/cooperation/README.md"
+    ]
+  },
+  {
+    "title": "fish traps and weirs",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://researchonline.jcu.edu.au/17602/1/rowland%26ulm_2011.pdf#page=41",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "fisheries manual",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/290646/sw2-045-tr-e-e.pdf#page=17",
+    "usedIn": [
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -1312,6 +1379,16 @@
     "url": "https://www.mdpi.com/2076-2615/12/5/591",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Grayling movements in the Aisne",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://orbi.uliege.be/bitstream/2268/5839/1/FoliaZoologica2004-grayling.pdf#page=1",
+    "usedIn": [
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -1562,7 +1639,8 @@
       "docs/access/README.md",
       "docs/cache-trips.md",
       "docs/foraging-returns/README.md",
-      "docs/inheritance.md"
+      "docs/inheritance.md",
+      "docs/winter-balance/README.md"
     ],
     "year": 2012
   },
@@ -1765,6 +1843,16 @@
     "year": "1999"
   },
   {
+    "title": "lactation under energetic stress",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://jn.nutrition.org/article/S0022-3166%2823%2901738-8/fulltext",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
     "author": "Zilhão J",
     "doi": "10.1126/science.aaz7943",
     "title": "Last Interglacial Iberian Neandertals as fisher-hunter-gatherers.",
@@ -1912,13 +2000,24 @@
     ]
   },
   {
+    "title": "measurements in mothers feeding twins and triplets",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/3676208/",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
     "title": "Measurements of lean deer muscle",
     "topics": [
       "Food and energy"
     ],
     "url": "https://actaveterinaria.rs/uploads/documents/9acc0f51ef3bf3add9b3893f8368731a5da23134_06-Starcevic.pdf#page=5",
     "usedIn": [
-      "docs/stewardship/README.md"
+      "docs/stewardship/README.md",
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -2375,6 +2474,16 @@
     ]
   },
   {
+    "title": "Scandinavian wolf scavenging",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.10236",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
     "author": "De Vynck JC et al.",
     "doi": "10.7717/peerj.1679",
     "title": "Seasonal availability of edible underground and aboveground carbohydrate resources to human foragers on the Cape south coast, South Africa",
@@ -2418,6 +2527,16 @@
     "url": "https://trjfas.org/uploads/pdf_88.pdf#page=3",
     "usedIn": [
       "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "Short-term control of milk synthesis",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/7718103/",
+    "usedIn": [
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -2838,6 +2957,16 @@
     "year": 2008
   },
   {
+    "title": "Wild boar carrying capacity in a forest and heathland system",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/full/10.2981/wlb.1995.0013",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
     "title": "wild boar reproductive variation over 22 years",
     "topics": [
       "Food and energy"
@@ -2855,6 +2984,26 @@
     "url": "https://bec.ucla.edu/wp-content/uploads/sites/108/archive/papers/Schoeninger1.pdf#page=3",
     "usedIn": [
       "docs/winter-diet/README.md"
+    ]
+  },
+  {
+    "title": "Winter diets of sympatric deer",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0378112724000227",
+    "usedIn": [
+      "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "Winter weather and red deer density",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27616664/",
+    "usedIn": [
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -2887,7 +3036,8 @@
     ],
     "url": "https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=153",
     "usedIn": [
-      "docs/field-data/README.md"
+      "docs/field-data/README.md",
+      "docs/winter-balance/README.md"
     ]
   },
   {
@@ -3083,19 +3233,6 @@
       "docs/founders/README.md"
     ],
     "year": 1992
-  },
-  {
-    "author": "Gable",
-    "doi": "10.1038/s42003-023-05419-4",
-    "title": "Differential provisioning roles, prey size, and prey abundance shape the dynamic feeding behavior of gray wolves",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://www.nature.com/articles/s42003-023-05419-4",
-    "usedIn": [
-      "docs/networks/README.md"
-    ],
-    "year": 2023
   },
   {
     "author": "T.J. Kreeger",

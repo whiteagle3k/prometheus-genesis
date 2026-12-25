@@ -10,7 +10,8 @@ const referenceDensity = [0.79, 0.42] // red deer, wild boar per square kilometr
 // Cold-season reference plus the existing response to current browse.
 // This constrains conceptions. It cannot remove or introduce animals.
 export function herdCapacity(w, kind, foliage) {
-  return w.frontier.herdState.winterStock[kind] * (1 + 0.8 * clamp(foliage))
+  return w.frontier.herdState.winterStock[kind] * (1 + 0.8 * clamp(foliage)) *
+    (w.balance?.winterCoverage??1)
 }
 
 function potential(time, dam) {

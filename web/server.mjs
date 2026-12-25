@@ -68,6 +68,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    'winter-balance': ['annual','paired','summary','endpoints','animals','herds','energy','vitals','losses','days','windows','comparison','nursing'],
     'foraging-returns': ['annual','paired','summary','endpoints','losses','days','windows','comparison','timing','timing-pairs','calendar','nursing'],
     'food-access': ['annual','paired','summary','endpoints','losses','days','windows','comparison','roots','root-pairs'],
     'shortfalls': ['annual','paired','summary','endpoints','losses','days','last-wolves'],
@@ -175,7 +176,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|L|P|J|K|V|X|Y|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|L|P|J|K|V|X|Y|Z|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
@@ -294,7 +295,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

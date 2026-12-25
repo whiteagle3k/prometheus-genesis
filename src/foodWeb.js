@@ -29,7 +29,10 @@ export function growBrowse(w, patch) {
     // Phenology uses production per unit area, before grazing or storage caps.
     if (w.herds && season(w)===0) patch.flushRate=growth/(w.region?.strip??1)
     const habitat=w.region?.woodland??1
-    const reserve = Math.min(36*habitat - (patch.dormant || 0), growth * habitat * 0.27)
+    // Limit winter carry-over to half the 90-day season per patch.
+    // Wider strips still have to accumulate this from real growth.
+    const cap=w.balance?Math.min(45,36*w.region.strip):36
+    const reserve = Math.min(cap*habitat - (patch.dormant || 0), growth * habitat * 0.27)
     patch.dormant = (patch.dormant || 0) + reserve
     w.fieldwork.winterGrowth += reserve
     patch.browse = Math.min(7, (patch.browse ?? 0) + growth * habitat - reserve)
@@ -89,7 +92,7 @@ export function seekBrowse(w,a,local){
     }
   }
   if(best&&!(a.flee>w.time)){
-    if (w.links?.mode === 'winterPaths') return { x: best.x, z: best.z }
+    if (w.balance || w.links?.mode === 'winterPaths') return { x: best.x, z: best.z }
     a.dest={x:best.x,z:best.z}
     a.home={...a.dest}
     w.region.browseTrips++

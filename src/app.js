@@ -148,7 +148,7 @@ const fieldReplay = launch==='scout' && (localGame || location.pathname==='/view
   [3701,5869].includes(studySeed)
 const studyArm = studyParams.get('arm')
 const rangeStudy = studyParams.get('study')==='range' && studySeeds.includes(studySeed) &&
-  (['A','B','R','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y'].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
+  (['A','B','R','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z'].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
 const seasonalCopy = studySeeds.includes(studySeed) && (
@@ -1488,7 +1488,9 @@ function person() {
     (p.action==='drink'?travelLabel(p):tr(actions[p.action])) +
     (p.died ? '' : ' · ' + mood) +
     '<small>' +
-    html(p.action==='settle' && w.tribes[p.tribe].relocation?.support ? travelLabel(p) : recordText(p.reason)) +
+    html(p.action==='settle' && w.tribes[p.tribe].relocation?.support ? travelLabel(p) :
+      w.balance && p.reason==='Driving trout through the shallows' && w.fish.some(r=>r.grayling && dist(p,r)<=.7)
+        ? tr('Driving grayling through the shallows') : recordText(p.reason)) +
     '</small></div>' +
     (opponent
       ? personRow(opponent, tr('Other participant') + ' · ' + w.tribes[opponent.tribe].name)

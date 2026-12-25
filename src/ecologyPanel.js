@@ -148,9 +148,11 @@ export function ecologyPanels(w, ui) {
       sub(tr('Accessible stocks on the island')) +
       gaugeFor(tr('Edible plants'), w.groves) +
       gaugeFor(tr('Fresh water'), w.springs) +
-      gaugeFor(tr('Adult brown trout'), w.fish) +
+      (w.balance ? gaugeFor(tr('Adult brown trout'), w.fish.filter(r=>!r.grayling)) +
+        gaugeFor(tr('Adult grayling'), w.fish.filter(r=>r.grayling)) :
+        gaugeFor(tr('Adult brown trout'), w.fish)) +
       line(
-        tr('Young trout'),
+        tr(w.balance?'Young river fish':'Young trout'),
         w.fish.reduce((n, r) => n + r.young.reduce((a, b) => a + b, 0), 0),
       ) +
       line(
@@ -159,6 +161,7 @@ export function ecologyPanels(w, ui) {
       ) +
       para(
         tr(
+          w.balance ? 'Grayling spawn in spring and trout in autumn. Each catch removes an adult.' :
           w.nutrition
             ? 'A trout catch brings 3,100 kcal before storage losses.'
             : 'Trout spawn in November. Fry hatch in February and mature three years later. Fishing takes two hours and a catch yields two portions.',
@@ -196,7 +199,7 @@ export function ecologyPanels(w, ui) {
               ? gaugeFor(tr('River water'), [spring])
               : line(tr('Mapped fresh water'), tr('None'))) +
             gaugeFor(
-              tr('Trout near camp'),
+              tr(w.balance?'River fish near camp':'Trout near camp'),
               w.fish.filter((r) => dist(c, r) <= 14),
             ) +
             line(
@@ -262,7 +265,7 @@ export function ecologyPanels(w, ui) {
             line(tr('Injuries'), l.injuries) +
             line(tr('Meat delivered'), c.diet ? kcal(c.diet.delivered[1]) : l.meat) +
             line(tr('Spearfishing attempts'), l.casts) +
-            line(tr('Trout caught'), l.caught) +
+            line(tr(w.balance?'River fish caught':'Trout caught'), l.caught) +
             line(
               tr(c.diet ? 'Fish catch' : 'Fish portions delivered'),
               c.diet ? kcal(c.diet.delivered[2]) : l.fish,

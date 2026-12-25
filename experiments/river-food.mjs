@@ -4,6 +4,7 @@ import {writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {rangeTrial} from '../src/annualPersistence.js'
 import {tick} from '../src/world.js'
+import {balance} from '../src/wolves.js'
 import {energyBalance} from '../src/nutrition.js'
 import {season} from '../src/species.js'
 import {residual} from '../src/reserves.js'
@@ -17,7 +18,7 @@ const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
 const access=study==='access'
 const audit=study==='shortfall'||access
-assert.ok((access?['V','X','Y','Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok((access?['V','X','Y','Z','Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
 const w=rangeTrial(seed,arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
 if(arm==='Xbudget')w.overlapTest={included:0}
@@ -56,6 +57,19 @@ const history=audit?shortfallObserver(w,arm,seed,mode,out):null
 let hours=0,winterHours=0,winterLoss=0,lastLoss=0,endHour=0
 const sum=f=>w.tribes.reduce((n,c)=>n+f(c),0)
 const file=join(out,[arm,mode,seed].join('-')+'.ndjson')
+const census=access && ['Y','Xbudget','Z'].includes(arm)
+const causes=['human','wolf','food','age','orphan']
+const herd=['deer','boar']
+const events=[]
+const losses={}
+if(census){
+  for(const name of herd)for(const cause of causes)losses[name+'_'+cause]=0
+  w.onUngulateLoss=(a,cause)=>{
+    if(a.kind>1)return
+    losses[herd[a.kind]+'_'+cause]++
+    events.push([w.time-start,a.uid,herd[a.kind],w.time-a.born,season(w),cause].join(','))
+  }
+}
 const windows=access?watchSearch(w,file+'.wolves'):null
 for(let year=0;year<=years;year++){
   while(w.time<start+year*8760){
@@ -101,8 +115,17 @@ for(let year=0;year<=years;year++){
   else {
     const x=w.foodAccess,s=w.exchange.stats
     assert.equal(x.runFish,row.runCatch)
-    assert.equal(row.troutKcal,119*(row.caught-x.runFish)+172*x.runFish)
-    assert.equal(x.fishGrams,187.5*(row.caught-x.runFish)+270*x.runFish)
+    const gray=w.balance?.grayling??0, run=x.runFish-(w.balance?.graylingRun??0)
+    const resident=row.caught-gray-run
+    assert.ok(resident>=0 && run>=0)
+    assert.equal(row.troutKcal,119*resident+172*run+223*gray)
+    assert.equal(x.fishGrams,187.5*resident+270*run+350*gray)
+    if(w.balance){
+      Object.assign(row,w.balance,{milkExtra:w.lactation.extra,
+        fishArea:w.fish.reduce((n,r)=>n+r.ha,0),
+        adultFishKg:w.fish.reduce((n,r)=>n+r.available*(r.grayling?.350:.1875),0)})
+      assert.equal(w.households.stats.cost,w.households.stats.milk/.8)
+    }
     assert.ok(x.largeKills<=x.largeStrikes && x.largeKills<=row.kills)
     Object.assign(row,x)
     if(w.returns || w.timedDig)Object.assign(row,w.returns??w.timedDig)
@@ -110,6 +133,31 @@ for(let year=0;year<=years;year++){
     if(!wild)Object.assign(row,{aidTrips:s.trips,aidCount:s.deliveries,aidKcal:s.delivered,
       stays:w.alliances.stats.stays,guests:w.alliances.stats.guests,arrived:w.winter.stats.guestArrivals,
       otherMilk:w.households.care.otherMilk,allMilk:w.households.stats.milk})
+  }
+  if(census){
+    Object.assign(row,losses)
+    for(const [k,name] of herd.entries()){
+      const {initial,born,lost,hunted}=w.wildlife[k]
+      row[name+'Born']=born
+      assert.equal(initial+born-row[name],causes.reduce((n,c)=>n+losses[name+'_'+c],0))
+      assert.equal(hunted+lost,initial+born-row[name])
+    }
+    for(const [k,sex] of ['male','female'].entries()){
+      row[sex+'Hours']=w.calibration.adultHours[k]
+      row[sex+'Cost']=w.calibration.adultEnergy[k]
+    }
+    for(const origin of ['natural','human','wolf','fox']){
+      row[origin+'ToWolf']=w.packs.meat[origin].wolf
+      assert.equal(balance(w,origin),0)
+    }
+    if(w.balance){
+      assert.equal(row.leanKg,row.naturalToWolf)
+      assert.equal(row.pupKg+row.adultKg,row.leanKg+row.wolfToWolf+row.humanToWolf+row.foxToWolf)
+    }
+    if(events.length){
+      writeFileSync(file+'.herd',events.join('\n')+'\n',{flag:'a'})
+      events.length=0
+    }
   }
   assert.ok(row.fish<=row.troutKcal)
   if(wild)assert.equal(row.kills+row.caught+row.people+row.births,0)

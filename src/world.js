@@ -336,7 +336,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -436,7 +436,7 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z')w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -604,14 +604,31 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y')w.steward=stewardship()
-  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y')w.riverFood=riverStudy()
-  if(range==='V'||range==='X'||range==='Y')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
-  if(range==='X'||range==='Y')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
+  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z')w.steward=stewardship()
+  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z')w.riverFood=riverStudy()
+  if(range==='V'||range==='X'||range==='Y'||range==='Z')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
+  if(range==='X'||range==='Y'||range==='Z')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
     runFish:0,fishGrams:0,driveGrams:0,checks:0,earlyTrips:0,nursingMatches:0,
     milkVisits:0,dugHours:0,digExpense:0,rootPrep:0,largeStrikes:0,largeKills:0,largeKg:0}
-  if(range==='Y')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
+  if(range==='Y'||range==='Z')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
     missedMilk:0,careChanges:0,careFeeds:0,recalls:0,proteinHunts:0,repeatCasts:0,returnGrams:0}
+  if(range==='Z'){
+    w.overlapTest={included:0}
+    w.nursingQueue=[]
+    w.lactation={extra:0}
+    w.balance={winterCoverage:1,leanKg:0,pupKg:0,adultKg:0,grayling:0,graylingRun:0,sweeps:0}
+    // One adult habitat per reach. Keep the founding saturation and age mix.
+    // 1 ha per strip of length 6, 40 kg/ha of adult fish at capacity.
+    for(const [i,r] of w.fish.entries()){
+      r.grayling=i%3===2
+      r.ha=w.region.strip/6
+      const capacity=Math.round(40*r.ha/(r.grayling?.350:.1875))
+      const scale=capacity/r.capacity
+      r.amount=Math.round(r.amount*scale)
+      r.young=r.young.map(n=>Math.round(n*scale))
+      r.capacity=capacity
+    }
+  }
   if(range==='K'||w.shortfall){
     w.winterDiet=true
     for(const c of w.tribes){
@@ -1128,7 +1145,7 @@ function act(w, p, alive) {
       if (reach) {
         const value = need * (0.45 + 0.32 * p.skills.spear + (0.35 * reach.available) / reach.capacity)
         w.onFishingSpot?.(p,reach)
-        options.push(['fish', value, 'Brown trout in the shallows', reach])
+        options.push(['fish', value, reach.grayling?'Grayling in the shallows':'Brown trout in the shallows', reach])
       }
     }
     if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && !(p.stamina<25) && need>.34 && !w.resilience?.noHunting)

@@ -379,6 +379,16 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   // can still remove portions and the ordinary spoilage clock keeps running.
   const spatial=w.access?.packs
   const stride=spatial ? wolfStride(w,a) : a.pace
+  if(w.balance && hungry){
+    // Remember a scavenging site only after a local encounter. Never
+    // refresh its expiry or count it as a new kill.
+    const range=a.scoutSite??w.ranges.packs[a.pack]
+    if(!range.mealSite){
+      const c=near(a,w.carcasses,4,c=>c.origin!=='wolf' && c.available>=5 &&
+        c.expires>w.time && clearPath(a,c))
+      if(c)range.mealSite={x:c.x,z:c.z,source:c.source,expires:c.expires}
+    }
+  }
   if (w.resilience?.wolves) {
     if (handleCarcass(w,a,nearby,feedPack)) return
     const hour=w.time%DAY
@@ -508,6 +518,7 @@ function finishKill(w,prey,present,Carcass,people,leader) {
     if(kg>=10 && kg<=35)w.shortfall.boarKills++
   }
   if(w.riverFood && prey.kind<2)w.riverFood.stats[prey.kind?'wolfBoar':'wolfDeer']++
+  w.onUngulateLoss?.(prey,'wolf')
   prey.take(1)
   w.wildlife[prey.kind].lost++
   claim(w, 'wolf', prey, people)
@@ -523,6 +534,9 @@ export function feedPack(w, present, meat) {
   const eaters = [...present].sort((a, b) => a.fedUntil - b.fedUntil || a.condition - b.condition)
   let served = 0
   for (let turn = 0; turn < (w.nutrition ? 10 : 4) && meat.available; turn++) {
+    // Re-rank each pass by relative reserves. A depleted adult gets
+    // priority over a well-fed pup, with weaned pups first on ties.
+    if(w.balance)eaters.sort((a,b)=>a.kcal/a.normal-b.kcal/b.normal || b.born-a.born)
     for (const a of eaters) {
       if (a.dead || !meat.available || (w.links?.wolves ? !canEat(a) : a.fedUntil > w.time + 3 * DAY)) continue
       // Sensitivity study. When food is scarce, attending adults feed first.
@@ -530,7 +544,14 @@ export function feedPack(w, present, meat) {
           eaters.some(b=>!b.dead && w.time-b.born>=yearHours(w) && b.condition<0.6 && canEat(b)))continue
       const n = takeMeat(w, meat, 1, 'wolf')
       if (turn === 0) served++
-      if(w.links?.wolves)consume(w,a,n)
+      if(w.balance){
+        w.balance[w.time-a.born<yearHours(w)?'pupKg':'adultKg']+=n
+        // A lean natural death has less fat per edible kg. Keep the
+        // whole-prey estimate for fresh kills and the same gut ceiling.
+        const lean=meat.origin==='natural'
+        if(lean)w.balance.leanKg+=n
+        consume(w,a,n,n*(lean?1040:fieldMeatKcal))
+      }else if(w.links?.wolves)consume(w,a,n)
       else a.fedUntil = Math.max(a.fedUntil, w.time) + wolfHours(w, a) * n
     }
   }

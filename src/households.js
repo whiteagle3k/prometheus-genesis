@@ -458,6 +458,31 @@ function priority(w, p, q) {
   )
 }
 
+// Repeated milk removal signals demand. A second infant can stimulate
+// additional supply over days, never a second independent hourly quota.
+export function milkCapacity(w,m,p,need){
+  if(!w.lactation || !need)return 30
+  const day=Math.floor(w.time/DAY)
+  const s=m.supply??={day,capacity:30,requests:{},at:-1}
+  if(day!==s.day){
+    const target=Math.min(56,Math.max(30,s.demand??0))
+    s.capacity=30+(.65*(s.capacity-30)+.35*(target-30))*.65**(day-s.day-1)
+    s.demand=0
+    s.day=day
+  }
+  if(s.at!==w.time){
+    s.at=w.time
+    s.requests={}
+  }
+  // An end-of-hour retry must never stimulate supply twice.
+  const prior=s.requests[p.id]??0
+  s.requests[p.id]=Math.max(prior,need)
+  s.demand=(s.demand??0)+Math.max(0,need-prior)/DAY
+  const reserves=Math.min(1,(m.reserve??0)/Math.max(1,m.fatLimit??24000))
+  const stress=Math.max(0,Math.min(1,(m.hunger-60)/25))*(1-reserves)
+  return Math.round(s.capacity*(1-.35*stress))
+}
+
 // A second nursing adult may cover unmet demand even if the mother is
 // present. Limit total intake by child AND total production by donor.
 function sharedNursing(w, p, alive, mother, target) {
@@ -489,7 +514,9 @@ function sharedNursing(w, p, alive, mother, target) {
     }
     const headroom=Math.max(0,85-m.hunger)*hungerKcal
     const allowance=nursingBudget(w,m,p)
-    const amount=Math.min(need,30-m.milkUsed,Math.floor((headroom+allowance)*.8))
+    const capacity=milkCapacity(w,m,p,need)
+    const amount=Math.max(0,Math.min(need,capacity-m.milkUsed,Math.floor((headroom+allowance)*.8)))
+    if(w.lactation)w.lactation.extra+=Math.max(0,amount-Math.max(0,30-m.milkUsed))
     if (amount > 0) {
       const debit=Math.min(allowance,Math.max(0,amount/.8-headroom))
       mobilise(w,m,debit)

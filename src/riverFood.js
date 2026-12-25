@@ -13,7 +13,12 @@ export const riverStudy=()=>({stats:{
 // A seasonal migrant is represented by the midpoint of two observed
 // sex-specific riverine medians. Keep the resident reference year-round
 // outside the run. The same adult is charged exactly once per catch.
-export function troutPortion(w){
+export function spawningRun(w,r){
+  const m=month(w.time,w)
+  return r?.grayling ? m===3 || m===4 : m===10 || m===11
+}
+export function troutPortion(w,r){
+  if(r?.grayling)return {grams:350,kcal:Math.round(350*.6785*(4*17.36+9*2.71)/100)}
   const run=w.foodAccess && [10,11].includes(month(w.time,w))
   const grams=run?270:187.5
   return {grams,kcal:Math.round(grams*.6785*(4*17.36+9*2.71)/100)}
@@ -22,14 +27,14 @@ export function troutPortion(w){
 // The river population is unchanged. Autumn movement increases the number
 // of opportunities per two-hour visit, subject to the same adult stock.
 export function attempts(w,reach,method){
-  const run=month(w.time,w)===10 || month(w.time,w)===11
+  const run=spawningRun(w,reach)
   const trap=method==='trap'||method==='both'
   const drive=method==='drive'||method==='both'
   // An undisturbed fence concentrates fish over time but holds no food
   // outside the population ledger. Checking it resets the shared clock.
   const soak=w.foodAccess && trap ? Math.min(3,Math.floor(Math.max(0,
     w.time-(reach.barrier?.checked??w.time))/4)) : 0
-  return Math.min(reach.available,2+(run?2:0)+(trap?3+soak:0)+(drive ? (w.winterDiet?driveAttempts(w,reach):2) : 0))
+  return Math.min(reach.available,2+(run?2:0)+(trap?3+soak:0)+(drive ? (w.winterDiet?driveAttempts(w,reach,run):2) : 0))
 }
 
 export function takeSession(w,r,method,chance){
@@ -46,7 +51,14 @@ export function takeSession(w,r,method,chance){
   w.onCatchSession?.(method,caught)
   const stats=w.riverFood.stats
   if(caught>1)stats.multiple++
-  if(month(w.time,w)===10 || month(w.time,w)===11)stats.runCatch+=caught
+  if(spawningRun(w,r))stats.runCatch+=caught
+  if(w.balance){
+    if(r.grayling){
+      w.balance.grayling+=caught
+      if(spawningRun(w,r))w.balance.graylingRun+=caught
+    }
+    if(method==='drive'||method==='both')w.balance.sweeps++
+  }
   if(method==='drive'||method==='both')stats.driveCatch+=caught
   if(method==='trap'||method==='both')stats.trapCatch+=caught
   return caught
@@ -65,7 +77,7 @@ export function mealChoices(w,p,c,options){
       const local=Math.sqrt(t.available/t.capacity)/(1+dist(p,t)/4)
       // Compare a potential catch with a two-hour gathering bout. The
       // fallback term is for an empty pantry, especially at the water.
-      const kcal=w.foodAccess?troutPortion(w).kcal:119
+      const kcal=w.foodAccess?troutPortion(w,t).kcal:119
       o[1]*=Math.sqrt(sessions*kcal/1200)
       if(w.foodAccess && !working){
         // A visible second fisher must still work at the bank to help.
@@ -82,7 +94,7 @@ export function mealChoices(w,p,c,options){
         const n=paired?attempts(w,t,trap?'both':'drive'):sessions
         const chance=clamp(.18+.35*p.skills.spear+.28*p.genes.dexterity+(trap?.15:paired?.10:0))*
           Math.sqrt(t.available/t.capacity)*(w.weather?.7:1)
-        const load=n*chance*troutPortion(w).grams/1000
+        const load=n*chance*troutPortion(w,t).grams/1000
         const rate=tripRate(w,p,c,t,n*chance*kcal,2,1+1.6*load/(p.body?.mass??60))
         o[1]*=clamp(rate/100,.35+.35*gap,1.5)
       }

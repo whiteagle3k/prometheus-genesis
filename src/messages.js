@@ -1,5 +1,13 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Z · Winter survival": ["Z · Зимовка","Z · 越冬生存","Z · 겨울 생존"],
+  "River fish near camp": ["Рыба рядом со стоянкой","营地附近的河鱼","야영지 근처의 민물고기"],
+  "River fish caught": ["Выловлено речной рыбы","捕获的河鱼","잡은 민물고기"],
+  "Driving grayling through the shallows": ["Загоняет хариуса на мелководье","在浅滩驱赶茴鱼","얕은 물에서 사루기 몰기"],
+  "Grayling in the shallows": ["Хариус на мелководье","浅滩上的茴鱼","얕은 물의 사루기"],
+  "Adult grayling": ["Взрослые хариусы","成年茴鱼","다 자란 사루기"],
+  "Young river fish": ["Молодь речных рыб","河鱼幼鱼","어린 민물고기"],
+  "Grayling spawn in spring and trout in autumn. Each catch removes an adult.": ["Хариус нерестится весной, форель осенью. Каждая пойманная рыба уменьшает число взрослых особей.","茴鱼在春季产卵，鳟鱼在秋季产卵。每捕获一条鱼就会减少一条成鱼。","사루기는 봄에, 송어는 가을에 산란합니다. 물고기를 한 마리 잡을 때마다 성어가 한 마리 줄어듭니다."],
   "Y · Foraging returns": ["Y · Отдача от добычи пищи","Y · 觅食回报","Y · 채집 수익"],
   "X · Food access": ["X · Доступ к пище","X · 食物获取","X · 식량 접근성"],
   "V · Food shortfalls": ["V · Нехватка пищи","V · 食物短缺","V · 식량 부족"],

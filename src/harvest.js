@@ -1,4 +1,4 @@
-import { takeSession, troutPortion } from './riverFood.js'
+import { takeSession, spawningRun, troutPortion } from './riverFood.js'
 import { edibleKg } from './calibration.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
@@ -208,12 +208,12 @@ export function fish(w, p, reach, log) {
   if(method==='trap'||method==='both')w.lean.stats.barrierCatch++
   l.caught+=caught
   // The headless sensitivity run changes the catch alone, retaining L decisions.
-  const {grams,kcal}=troutPortion(w)
+  const {grams,kcal}=troutPortion(w,reach)
   if(w.steward || w.troutOnly)p.catchKcal=(repeat?p.catchKcal:0)+caught*kcal
   if(w.steward)w.steward.stats.troutKcal+=caught*kcal
   if(w.foodAccess){
     w.foodAccess.fishGrams+=grams*caught
-    if(grams===270)w.foodAccess.runFish+=caught
+    if(spawningRun(w,reach))w.foodAccess.runFish+=caught
     if(method==='drive'||method==='both')w.foodAccess.driveGrams+=grams*caught
   }
   p.cargo = 'fish'
@@ -225,8 +225,8 @@ export function fish(w, p, reach, log) {
      p.load+17*grams/1000<=carryingLimit(p) &&
      w.time%24+2+Math.ceil(returnSteps(p,w.tribes[p.tribe])/((p.body?.pace??2)*(p.body?.loaded??.86)))<21)
     p.fishingAgain={uid:reach.uid,until:w.time+2}
-  remember(w, p, caught>1?'Caught '+caught+' brown trout':'Caught a brown trout', 0.22)
-  if (l.caught === caught) log(w, p, p.name + ' · caught the first trout', 'fishing')
+  remember(w, p, reach.grayling?'Caught '+caught+' grayling':caught>1?'Caught '+caught+' brown trout':'Caught a brown trout', 0.22)
+  if (l.caught === caught) log(w, p, p.name + (reach.grayling?' · caught the first grayling':' · caught the first trout'), 'fishing')
 }
 export function hunt(w, p, target, alive, log) {
   const s = target.profile
@@ -304,6 +304,7 @@ export function hunt(w, p, target, alive, log) {
     if(success)h.wins++
   }
   if (success) {
+    w.onUngulateLoss?.(target,'human')
     target.take(1)
     claim(w, 'human', target)
     w.carcasses.push(new Carcass(w, target, edible(w, target)))

@@ -87,7 +87,8 @@ export function observeWinter(f,m,brought,need){
 
 // Each participant must have worked. A drive can sweep more water when
 // fish concentrate, but the swept fraction falls as a pool is depleted.
-export function driveAttempts(w,r){
-  const run=[10,11].includes(month(w.time,w))
+export function driveAttempts(w,r,run=[10,11].includes(month(w.time,w))){
+  // A pair sweeps a finite share of the shoal. Keep the seven-attempt ceiling.
+  if(w.balance)return Math.min(7,Math.floor(r.available*(run?.05:.03)))
   return 2+Math.floor((run?5:3)*clamp(r.available/r.capacity))
 }
