@@ -434,6 +434,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
   if(hungry)observeSearch(w,a,prey)
   if (prey) w.packs.targets[key] = prey.uid
+  if(w.riverFood && prey?.kind===1 && a.condition<.9)w.riverFood.stats.boarFallbacks++
   if(spatial)w.access[prey?'pursuits':'search']++
   if(prey && w.herds && alarm(w,prey,a,herd)) {
     packStep(w,a,prey,stride)
@@ -472,6 +473,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
 }
 
 function finishKill(w,prey,present,Carcass,people,leader) {
+  if(w.riverFood && prey.kind<2)w.riverFood.stats[prey.kind?'wolfBoar':'wolfDeer']++
   prey.take(1)
   w.wildlife[prey.kind].lost++
   claim(w, 'wolf', prey, people)

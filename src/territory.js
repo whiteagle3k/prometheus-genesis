@@ -1,3 +1,4 @@
+import { boarWeight } from './riverFood.js'
 import { dietWeight, patrolRadius } from './dynamics.js'
 import { dist, spot, clearPath, move, rand, clamp } from './island.js'
 import { DAY, yearHours } from './species.js'
@@ -107,7 +108,8 @@ export function rangeMove(w, a, hungry) {
       if(w.links?.wolves && b.kind===2)continue
       if (memory && !sighting && d < 13 && clearPath(a, b)) sighting = true
       if (d > (w.access?.packs ? 18 : 45) || (!ranging && dist(r.center, b) > reach)) continue
-      const score = (w.links?.wolves ? Math.min(35,edibleKg(w,b)) : b.kind === 2 ? 0.25 : 1) / (d + 6) * dietWeight(w,b.kind)
+      const score = (w.links?.wolves ? Math.min(35,edibleKg(w,b)) : b.kind === 2 ? 0.25 : 1) / (d + 6) *
+        (w.riverFood?boarWeight(w,a,b,dietWeight(w,b.kind)):dietWeight(w,b.kind))
       if (score <= best) continue
       const value = score * (1 - rivalScent(w, a.pack, b) * a.condition)
       if (value <= best) continue

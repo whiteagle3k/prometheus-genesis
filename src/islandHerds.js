@@ -26,7 +26,9 @@ export function herdOpportunity(w, dam, pressure) {
   if (pressure >= 1 || !dam.canMate(w.time)) return 0
   const m = month(w.time,w)
   const weight = dam.kind === 0 ? 1/61 : (m >= 10 || m <= 1 ? 4 : 1)/(365 + 3*123)
-  const p = potential(w.time,dam) * dam.condition * (1 - clamp(pressure)**3)
+  // Adult potential in J is tested separately from subadult fertility.
+  const adult=w.riverFood && dam.kind===0 && w.time-dam.born>=3*yearHours(w)
+  const p = (adult?.85:potential(w.time,dam)) * dam.condition * (1 - clamp(pressure)**3)
   return -Math.expm1(Math.log1p(-p)*weight)
 }
 

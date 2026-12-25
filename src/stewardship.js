@@ -1,3 +1,4 @@
+import { rootLife } from './riverFood.js'
 // Arm P only. See docs/stewardship for evidence and unmeasured assumptions.
 import { DAY, season } from './species.js'
 
@@ -52,6 +53,7 @@ export function smokeBatch(w,c,a,food,keeper){
 
 export function storageLives(w,a,cold){
   const days=[3,2,1,45,180,210,60,45,35]
+  if(w.riverFood)days[3]=rootLife(w,a)
   if(cold && (a.stock[6] || a.stock[8]))w.steward.stats.coldCacheDays++
   for(const [tag,key,smoked] of [[6,'smokedMeat',120],[8,'smokedFish',90]]){
     if(!a.stock[tag])continue

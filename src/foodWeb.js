@@ -1,3 +1,4 @@
+import { boarWeight } from './riverFood.js'
 import { dietWeight, hareReach, huntingKey } from './dynamics.js'
 import { migrationSeason, rememberPasture, selectivity } from './herds.js'
 import { edibleKg, preyWeight } from './calibration.js'
@@ -223,7 +224,9 @@ export function quarry(w, leader, number) {
     if(w.herds&&!clearPath(leader,a))continue
     // Diminishing benefit of a large carcass when a pack may lose the surplus.
     const reward = w.herds && w.links.mode!=='neutral' && a.kind<2 ? Math.sqrt(food*12*number) : food
-    const value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a) * dietWeight(w,a.kind)
+    const baseline=dietWeight(w,a.kind)
+    const diet=w.riverFood?boarWeight(w,leader,a,baseline):baseline
+    const value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a) * diet
     if (value > score && (w.herds || clearPath(leader, a))) {
       score = value
       best = a

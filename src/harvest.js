@@ -1,3 +1,4 @@
+import { takeSession } from './riverFood.js'
 import { troutEnergy } from './stewardship.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
@@ -195,18 +196,20 @@ export function fish(w, p, reach, log) {
     (skill + bonus + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
     Math.sqrt(reach.available / reach.capacity) *
     (w.weather ? 0.7 : 1)
-  if (rand(w) >= chance || !reach.take(1)) return
+  const caught=w.riverFood ? takeSession(w,reach,method,chance) :
+    (rand(w)<chance ? reach.take(1) : 0)
+  if(!caught)return
   if(poor)w.lean.stats.fallbackCatch++
   if(method==='drive'||method==='both')w.lean.stats.jointCatch++
   if(method==='trap'||method==='both')w.lean.stats.barrierCatch++
-  l.caught++
+  l.caught+=caught
   // The headless sensitivity run changes the catch alone, retaining L decisions.
-  if(w.steward || w.troutOnly)p.catchKcal=troutEnergy
-  if(w.steward)w.steward.stats.troutKcal+=troutEnergy
+  if(w.steward || w.troutOnly)p.catchKcal=caught*troutEnergy
+  if(w.steward)w.steward.stats.troutKcal+=caught*troutEnergy
   p.cargo = 'fish'
-  p.load = 2
-  remember(w, p, 'Caught a brown trout', 0.22)
-  if (l.caught === 1) log(w, p, p.name + ' · caught the first trout', 'fishing')
+  p.load = w.riverFood ? caught*.1875 : 2
+  remember(w, p, caught>1?'Caught '+caught+' brown trout':'Caught a brown trout', 0.22)
+  if (l.caught === caught) log(w, p, p.name + ' · caught the first trout', 'fishing')
 }
 export function hunt(w, p, target, alive, log) {
   const s = target.profile

@@ -450,6 +450,26 @@
     ]
   },
   {
+    "title": "A field trial of low-cost pit and clamp storage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://assets.publishing.service.gov.uk/media/57a08c14e5274a27b2000f7d/R6317a.pdf#page=3",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "A Norwegian study",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1095-8649.2004.00275.x",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "a review of dry smoking in Ghana",
     "topics": [
       "Food and energy"
@@ -530,6 +550,18 @@
     "year": "2010"
   },
   {
+    "title": "Białowieża field observations",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/publications/1356.pdf#page=5",
+    "usedIn": [
+      "docs/food-web.md",
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Binford on settlement systems",
     "topics": [
       "Food and energy"
@@ -579,7 +611,8 @@
     ],
     "url": "https://orbi.uliege.be/handle/2268/5853",
     "usedIn": [
-      "docs/lean-years/README.md"
+      "docs/lean-years/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -661,6 +694,7 @@
     ],
     "url": "https://in-africa.org/wp-content/uploads/2012/12/OConnell-JF-et-al-1988-JAR-Hadza-hunting-butchering-and-bone-transport.pdf#page=33",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/winter-access/README.md"
     ]
   },
@@ -725,6 +759,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2024
+  },
+  {
+    "title": "cultivar differences in keeping quality",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0925521402001801",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "Veen et al.",
@@ -896,6 +940,16 @@
     ]
   },
   {
+    "title": "European red deer fertility",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1616504717300927",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "European ungulate diet synthesis",
     "topics": [
       "Food and energy"
@@ -961,6 +1015,16 @@
       "docs/seasons/README.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "FAO’s review of root storage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.fao.org/4/X5415E/x5415e03.htm",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Feeding ecology in Yellowstone",
@@ -1123,6 +1187,31 @@
       "docs/seasonal-trials/README.md"
     ],
     "year": 1995
+  },
+  {
+    "author": "Smith KM",
+    "doi": "10.1098/rsbl.2022.0157",
+    "title": "Hadza hunter-gatherers with greater exposure to other cultures share more with generous campmates.",
+    "topics": [
+      "Food and energy",
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/",
+    "usedIn": [
+      "README.md",
+      "docs/river-food/README.md"
+    ],
+    "year": "2022"
+  },
+  {
+    "title": "Hadza hunting returns",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/1685582/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "O'Connell",
@@ -1846,6 +1935,16 @@
     "year": 2003
   },
   {
+    "title": "Prehistoric freshwater techniques",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://e-journals.ku.lt/journal/AB/article/1088/info",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Tallavaara M",
     "doi": "10.1073/pnas.1715638115",
     "title": "Productivity, biodiversity, and pathogens influence the global hunter-gatherer population density.",
@@ -1915,6 +2014,16 @@
     "url": "https://www.fecpl.ca/wp-content/uploads/2017/07/Pieman_2017_Zoology_BrownTrout.pdf#page=5",
     "usedIn": [
       "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "Residential mobility",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9130266/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -2350,6 +2459,16 @@
     "year": "2020"
   },
   {
+    "title": "wolf diet in Italy",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://caiscuola.cai.it/wp-content/uploads/2022/08/mattioli.pdf#page=13",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Wolf energetics synthesis, chapter 4",
     "topics": [
       "Food and energy"
@@ -2357,6 +2476,16 @@
     "url": "https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=153",
     "usedIn": [
       "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "Wolf feeding habits in Germany",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1616504711001625",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -2371,6 +2500,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2023
+  },
+  {
+    "title": "wooden installations in Stone Age Denmark",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/journals/proceedings-of-the-prehistoric-society/article/fishing-with-stationary-wooden-structures-in-stone-age-denmark-new-evidence-from-syltholm-fjord-southern-lolland/5A369D414D231A844450162B300CD53D",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "Reuven Yeshurun et al.",
@@ -3208,16 +3347,6 @@
     "usedIn": [
       "docs/ecology-controls.md",
       "docs/wolves.md"
-    ]
-  },
-  {
-    "title": "Białowieża field observations",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://ibs.bialowieza.pl/publications/1356.pdf#page=5",
-    "usedIn": [
-      "docs/food-web.md"
     ]
   },
   {
@@ -4558,19 +4687,6 @@
     "usedIn": [
       "docs/adaptation.md"
     ]
-  },
-  {
-    "author": "Smith KM",
-    "doi": "10.1098/rsbl.2022.0157",
-    "title": "Hadza hunter-gatherers with greater exposure to other cultures share more with generous campmates.",
-    "topics": [
-      "Modelling"
-    ],
-    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/",
-    "usedIn": [
-      "README.md"
-    ],
-    "year": "2022"
   },
   {
     "author": "Wang RJ",

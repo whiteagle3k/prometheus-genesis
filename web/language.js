@@ -51,6 +51,9 @@ Can cooperation prevent famine?|Может ли взаимопомощь пре�
 Explore 200 years on twelve paired islands with new rules for food, movement and care.|Сравните 200 лет на двенадцати парах островов с новыми правилами добычи пищи, переездов и опеки.|在十二对岛屿上比较食物、迁移和照护新规则下的两百年。|열두 쌍의 섬에서 식량 조달, 이주, 돌봄 규칙을 바꾼 200년을 비교하세요.
 Who makes it through winter?|Кто переживёт зиму?|谁能熬过寒冬？|누가 겨울을 이겨낼까요?
 Compare survival by age, births and the cost of feeding families on twelve islands.|Сравните выживаемость по возрастам, число рождений и затраты на питание семей на двенадцати островах.|比较十二座岛上各年龄层的生存情况、出生人数和家庭食物成本。|열두 섬의 연령별 생존율, 출생 수와 가족 부양 비용을 비교하세요.
+What happens when the hunters leave?|Что происходит, когда охотники уходят?|猎人离开后会发生什么？|사냥꾼들이 떠나면 어떻게 될까요?
+Compare ten years on twelve islands with people, without people and without either people or wolves.|Сравните 12 островов за десять лет. Что изменится, если убрать сначала людей, а затем и волков?|比较十二座岛屿在有人类、无人类以及无人类也无狼的情况下十年间的变化。|사람이 있는 섬, 사람이 없는 섬, 사람과 늑대가 모두 없는 섬에서 10년 동안 일어난 변화를 비교하세요.
+Explore river food and hunting|Изучить рыбалку и охоту|探索捕鱼与狩猎|낚시와 사냥 살펴보기
 Can a camp save too much food?|Может ли стоянка запасти слишком много еды?|营地会储存过多食物吗？|야영지에 식량을 너무 많이 비축할 수도 있을까요?
 Track food from the river and forest to the cache. See what people eat, what spoils and when families move.|Проследите путь еды от реки и леса до тайника. Узнайте, что люди едят, что портится и когда семьи переезжают.|追踪食物从河流和森林到储藏点的旅程。了解人们吃什么、什么食物会腐坏，以及家庭何时迁移。|강과 숲에서 저장소까지 식량의 이동을 따라가세요. 사람들이 무엇을 먹고, 어떤 음식이 상하며, 가족들이 언제 이동하는지 살펴보세요.
 Follow the food|Проследить путь еды|追踪食物|식량 추적하기

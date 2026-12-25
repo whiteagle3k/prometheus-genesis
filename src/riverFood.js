@@ -1,0 +1,103 @@
+// J is a matched counterfactual to P. See docs/river-food for sources and limits.
+import { DAY, month, season, yearHours } from './species.js'
+import { clamp, dist, rand } from './island.js'
+
+export const riverStudy=()=>({stats:{
+  multiple:0,runCatch:0,trapCatch:0,driveCatch:0,pits:0,pitDays:0,
+  jointOffers:0,stalkOffers:0,splitReviews:0,splitDeferred:0,
+  wolfBoar:0,wolfDeer:0,boarFallbacks:0
+}})
+
+// The river population is unchanged. Autumn movement increases the number
+// of opportunities per two-hour visit, subject to the same adult stock.
+export function attempts(w,reach,method){
+  const run=month(w.time,w)===10 || month(w.time,w)===11
+  const trap=method==='trap'||method==='both'
+  const drive=method==='drive'||method==='both'
+  return Math.min(reach.available,2+(run?2:0)+(trap?3:0)+(drive?2:0))
+}
+
+export function takeSession(w,r,method,chance){
+  const limit=attempts(w,r,method)
+  const initial=r.available
+  let caught=0
+  for(let i=0;i<limit;i++){
+    if(rand(w)<chance*Math.sqrt(r.available/initial))caught+=r.take(1)
+  }
+  const stats=w.riverFood.stats
+  if(caught>1)stats.multiple++
+  if(month(w.time,w)===10 || month(w.time,w)===11)stats.runCatch+=caught
+  if(method==='drive'||method==='both')stats.driveCatch+=caught
+  if(method==='trap'||method==='both')stats.trapCatch+=caught
+  return caught
+}
+
+export function mealChoices(w,p,c,options){
+  if(p.load)return
+  const gap=clamp(1-c.food/Math.max(1,c.size*2))
+  for(const o of options){
+    const t=o[3]
+    if(!t?.uid)continue
+    const working=p.work?.uid===t.uid && p.work.action===o[0] && p.work.at===w.time-1
+    if(o[0]==='fish' && !t.marine){
+      const trap=t.barrier?.until>w.time
+      const sessions=attempts(w,t,trap?'trap':'solo')
+      const local=Math.sqrt(t.available/t.capacity)/(1+dist(p,t)/4)
+      // Compare a potential catch with a two-hour gathering bout. The
+      // fallback term is for an empty pantry, especially at the water.
+      o[1]*=Math.sqrt(sessions*119/1200)
+      if(p.energy>=20 && p.thirst<=75 && p.stamina>=20)o[1]+=local*(.7*gap+(working?.6:0))
+    }else if(o[0]==='hunt' && t.profile){
+      const joint=p.drive?.uid===t.uid && p.drive.until>w.time
+      if(working || joint){
+        o[1]+=(working?.42:.22)*(1-t.profile.risk)
+        if(working)w.riverFood.stats.stalkOffers++
+        if(joint)w.riverFood.stats.jointOffers++
+      }
+    }
+  }
+}
+
+// Insulation is paid for at a real cache, lasts one season and protects
+// a finite root load. Use a weighted hazard for overflow.
+export function linePit(w,c,a,food,keeper){
+  if(food[3]<1200 || a.linedUntil>w.time || c.wood<2 || keeper.energy<15)return
+  c.wood--
+  keeper.energy-=5
+  a.linedUntil=w.time+90*DAY
+  w.riverFood.stats.pits++
+}
+export function rootLife(w,a){
+  if(!(a.linedUntil>w.time) || !a.stock[3])return 45
+  w.riverFood.stats.pitDays++
+  const covered=Math.min(1,36000/a.stock[3])
+  const life=w.weather?70:season(w)===3?150:100
+  return 1/(covered/life+(1-covered)/45)
+}
+
+// A potential daughter camp needs enough hands and dependants must
+// have a resident carer. Acute food stress still allows a move or merger.
+export function viableSplit(w,c,members,group){
+  const stats=w.riverFood.stats
+  stats.splitReviews++
+  const left=members.filter(p=>!group.includes(p))
+  const adult=p=>w.time-p.born>=18*yearHours(w) && p.hp>=45 && !p.ill
+  const viable=party=>party.length>=5 && party.filter(adult).length>=3 &&
+    party.every(p=>w.time-p.born>=12*yearHours(w) ||
+      !members.some(q=>q.id===(p.guardian??p.parents[0])) ||
+      party.some(q=>q.id===(p.guardian??p.parents[0])))
+  const ok=viable(group) && viable(left) && c.food>=2*c.size
+  if(!ok)stats.splitDeferred++
+  return ok
+}
+
+// This signal is only applied to visible quarry. Small piglets can be
+// well guarded and yield little. Hungry packs relax the seasonal penalty
+// on boar, without a bonus to strike probability.
+export function boarWeight(w,leader,prey,baseline){
+  if(prey.kind!==1)return baseline
+  if(w.time-prey.born<45*DAY)return baseline*.45
+  const hungry=clamp((.9-leader.condition)/.45)
+  const winter=season(w)===3
+  return Math.max(baseline,1+hungry*.5+(winter?.25:0))
+}

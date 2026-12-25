@@ -1,3 +1,4 @@
+import { riverStudy, mealChoices } from './riverFood.js'
 import { stewardship, restSite, fishRatio } from './stewardship.js'
 import { bandState, introductions, selectGuide, served, rally } from './bands.js'
 import { communityState, routeExchange, returnStory } from './community.js'
@@ -334,7 +335,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -434,7 +435,7 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J')w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -602,7 +603,8 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P')w.steward=stewardship()
+  if(range==='P'||range==='J')w.steward=stewardship()
+  if(range==='J')w.riverFood=riverStudy()
   return w
 }
 const fields = new WeakMap()
@@ -1155,7 +1157,8 @@ function act(w, p, alive) {
     const need=w.lean ? scarcity(p,c,options,night) : 0
     supplyScore(p, c, options, night, !w.access?.people, w.winter?.fishingRule, need)
     if(w.lean && !night)localChoices(w,p,c,options,need)
-    if(w.steward)for(const o of options)
+    if(w.riverFood && !night)mealChoices(w,p,c,options)
+    else if(w.steward)for(const o of options)
       if(o[0]==='fish' && !o[3]?.marine)o[1]*=Math.sqrt(fishRatio)
   }
   // Avoid starting a second night immediately after a full one, or

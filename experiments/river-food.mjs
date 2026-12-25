@@ -1,0 +1,74 @@
+// Run each arm and island in a separate process. No policy service or immigration.
+import assert from 'node:assert/strict'
+import {writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {rangeTrial} from '../src/annualPersistence.js'
+import {tick} from '../src/world.js'
+import {energyBalance} from '../src/nutrition.js'
+import {season} from '../src/species.js'
+import {residual} from '../src/reserves.js'
+import {storeObserver} from './store-observer.mjs'
+import {checksum} from './living-census.mjs'
+
+const [out,arm,id,mode='settled',duration='10']=process.argv.slice(2)
+const seed=Number(id),years=Number(duration)
+assert.ok(['P','J'].includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok(Number.isInteger(years) && years>0)
+const w=rangeTrial(seed,arm), start=w.time
+const wild=mode!=='settled'
+if(mode==='noWolves'){
+  assert.equal(arm,'P')
+  w.animals=w.animals.filter(a=>a.kind!==7)
+  w.wildlife[7].initial=0
+}
+if(wild){
+  w.people=[]
+  for(const c of w.tribes){
+    c.fire=c.size=c.water=c.food=c.wood=0
+    c.closed=start
+    c.diet.stock.fill(0)
+  }
+  w.nutrition.initial=0
+}
+const stores=storeObserver(w)
+let hours=0,winterHours=0,winterLoss=0,lastLoss=0,endHour=0
+const sum=f=>w.tribes.reduce((n,c)=>n+f(c),0)
+const file=join(out,[arm,mode,seed].join('-')+'.ndjson')
+for(let year=0;year<=years;year++){
+  while(w.time<start+year*8760){
+    tick(w)
+    const n=w.people.length-w.counts.deaths
+    hours+=n
+    if(season(w)===3){
+      winterHours+=n
+      if(lastLoss!==w.counts.deaths)winterLoss+=w.people.filter(p=>p.died===w.time && p.reason==='Hunger').length
+    }
+    lastLoss=w.counts.deaths
+    if(!endHour && !w.animals.some(a=>a.kind===7 && !a.dead))endHour=w.time-start
+  }
+  const dead=w.people.filter(p=>p.died && p.reason==='Hunger')
+  const count=i=>w.animals.filter(a=>a.kind===i && !a.dead).length
+  const b=w.links.wolves
+  const row={arm,mode,seed,year,hours,winterHours,winter:winterLoss,people:sum(c=>c.size),
+    children:w.people.filter(p=>!p.died && w.time-p.born<15*8760).length,
+    births:w.counts.births,deaths:w.counts.deaths,hunger:dead.length,
+    youngHunger:dead.filter(p=>p.died-p.born<15*8760).length,
+    camps:w.tribes.filter(c=>c.size).length,moves:w.seasonalMoves.moves,
+    shortCamps:w.tribes.slice(6).filter(c=>c.closed!=null && c.closed-c.founded<90*24).length,
+    fish:sum(c=>c.diet.delivered[2]),meat:sum(c=>c.diet.delivered[1]),plant:sum(c=>c.diet.delivered[0]),
+    casts:sum(c=>c.ledger.casts),caught:sum(c=>c.ledger.caught),kills:sum(c=>c.ledger.kills),
+    cached:w.region.saved,retrieved:w.region.retrieved,rot:w.region.rot,
+    trout:w.fish.reduce((n,r)=>n+r.available,0),deer:count(0),boar:count(1),hare:count(2),
+    wolfEndHour:endHour,pups:w.wildlife[7].born,starved:b.starved,early:b.early,aged:b.age,orphaned:b.orphaned,
+    attacks:w.packs.attempts,wolfKills:w.packs.kills.reduce((a,b)=>a+b,0),
+    wolfIntake:b.eaten,wolfCost:b.spent,barriers:w.lean.stats.barriers,
+    ...stores(),...w.riverFood?.stats,hash:year<=1||year===years?checksum(w):''}
+  assert.equal(row.people,(wild?0:72)+row.births-row.deaths)
+  assert.equal(energyBalance(w),0)
+  assert.ok(Math.abs(residual(w))<.01)
+  assert.equal(row.cached,row.rot+row.retrieved+row.cacheRemaining)
+  assert.equal(row.troutKcal,119*row.caught)
+  assert.ok(row.fish<=row.troutKcal)
+  if(wild)assert.equal(row.kills+row.caught+row.people+row.births,0)
+  writeFileSync(file,JSON.stringify(row)+'\n',{flag:year?'a':'wx'})
+}

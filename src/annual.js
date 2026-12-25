@@ -48,6 +48,7 @@ export function quarryFor(w, p, alive, local, visibility) {
     camp = w.tribes[p.tribe]
   if (p.trail?.until < now || (p.trail && dist(p, p.trail) < 0.7)) p.trail = null
   const join = new Set()
+  const helpers=w.riverFood?new Map():null
   let partners = 0
   for (const q of alive) {
     if (
@@ -62,7 +63,11 @@ export function quarryFor(w, p, alive, local, visibility) {
     )
       continue
     partners++
-    if (q.action === 'hunt' && q.hunting) join.add(q.hunting)
+    if (q.action === 'hunt' && q.hunting){
+      join.add(q.hunting)
+      if(helpers && q.stamina>=25 && q.thirst<65 && !q.ill)
+        helpers.set(q.hunting,(helpers.get(q.hunting)??0)+carryingLimit(q))
+    }
   }
   let best,
     score = 0,
@@ -96,8 +101,12 @@ export function quarryFor(w, p, alive, local, visibility) {
           1 + (1.6 * load) / (p.body?.mass ?? 60),
         )
       : 0
+    // Count only visible hunters already committed to this animal.
+    // Discount a potential second load for field loss and coordination.
+    const extra=helpers && load?Math.min(load,yieldKg-load,helpers.get(a.uid)??0)/load:0
+    const reward=w.riverFood ? 1+.6*extra : team?2:1
     const rank = w.access?.people
-      ? (benefit * (team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1)) / (1 + a.profile.risk)
+      ? (benefit * reward * (p.trail?.uid === a.uid ? 1.5 : 1)) / (1 + a.profile.risk)
       : value
     if (rank > score) {
       best = a

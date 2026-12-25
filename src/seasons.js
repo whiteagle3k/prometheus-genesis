@@ -1,3 +1,4 @@
+import { linePit } from './riverFood.js'
 import { fishRatio, storeTarget, storageLives, smokeBatch } from './stewardship.js'
 import { frost } from './winterAccess.js'
 // Scenario assumptions and comparisons are documented in docs/seasons/README.md.
@@ -137,6 +138,7 @@ export function preserve(w, c, alive) {
     f.caches.push(a)
   }
   const food = withdraw(c, batch)
+  if(w.riverFood)linePit(w,c,a,food,keeper)
   if(w.steward)smokeBatch(w,c,a,food,keeper)
   if (food.length > 3) packStorage(food, a.stock, c.diet.waste, f)
   else for (let i = 0; i < 3; i++) {

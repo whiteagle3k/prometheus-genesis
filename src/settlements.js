@@ -1,3 +1,4 @@
+import { viableSplit } from './riverFood.js'
 import { reserveProvider, hostile } from './bands.js'
 import { hospitality, partners } from './alliances.js'
 import { seekHelp } from './exchange.js'
@@ -221,7 +222,8 @@ function chooseSite(w, c) {
 
 export function splitBand(w, c, members, log) {
   const strained=w.steward && c.outlook?.strain>=7
-  const pressure = c.size - 15 + (c.ledger.leanStreak >= 2 || strained ? 3 : 0)
+  const pressure = w.riverFood ? c.size-(strained ? 17 : 20) :
+    c.size - 15 + (c.ledger.leanStreak >= 2 || strained ? 3 : 0)
   if (
     pressure <= 0 || members.some(p=>p.stay || p.expedition) ||
     w.time - c.founded < yearHours(w) ||
@@ -265,6 +267,7 @@ export function splitBand(w, c, members, log) {
     const left = members.filter(p => !group.includes(p))
     if (workers(left) < left.length / 2 || workers(group) < group.length / 2) return
   }
+  if(w.riverFood && !viableSplit(w,c,members,group))return
   const share = group.length / c.size
   const dest = settlement(
     w.tribes.length,
