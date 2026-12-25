@@ -440,6 +440,16 @@
     ]
   },
   {
+    "title": "A critical period for provisioning by Hadza men",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S109051380300014X",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
+  },
+  {
     "author": "Hackman et al.",
     "doi": "10.1098/rspb.2024.0110",
     "title": "Adipose development is consistent across hunter–gatherers and diverges from western references",
@@ -510,6 +520,16 @@
     "year": "2010"
   },
   {
+    "title": "Binford on settlement systems",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://arkeobotanika.pbworks.com/f/Binford%2080%20American%20Antiquity%20Willow%20smoke.pdf#page=13",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
+  },
+  {
     "title": "Blasco et al. on bone marrow at Qesem Cave",
     "topics": [
       "Food and energy"
@@ -541,6 +561,16 @@
       "docs/field-mobility.md"
     ],
     "year": "2023"
+  },
+  {
+    "title": "Brown trout telemetry in the Belgian Ardenne",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://orbi.uliege.be/handle/2268/5853",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
   },
   {
     "title": "Burial with hunting equipment in the Andes",
@@ -841,6 +871,16 @@
     "year": 2022
   },
   {
+    "title": "Ethnographic accounts of collective fishing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.arlis.org/docs/vol1/123036101.pdf#page=48",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
+  },
+  {
     "title": "European ungulate diet synthesis",
     "topics": [
       "Food and energy"
@@ -927,7 +967,18 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S2352409X24000695",
     "usedIn": [
+      "docs/lean-years/README.md",
       "docs/range/README.md"
+    ]
+  },
+  {
+    "title": "Freshwater and anadromous fishing in Ice Age Beringia",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10413661/",
+    "usedIn": [
+      "docs/lean-years/README.md"
     ]
   },
   {
@@ -1030,6 +1081,16 @@
     "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al01HadzaMeatSharing%20EHB%20.pdf#page=5",
     "usedIn": [
       "docs/winter-access/README.md"
+    ]
+  },
+  {
+    "title": "Hadza time allocation and offspring provisioning",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al97HadzaTimeAllocationGrams%20CA.pdf#page=8",
+    "usedIn": [
+      "docs/lean-years/README.md"
     ]
   },
   {
@@ -1254,6 +1315,16 @@
     ]
   },
   {
+    "title": "Kaplan et al., table 1",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.unm.edu/~hkaplan/KaplanHillLancasterHurtado_2000_LHEvolution.pdf#page=3",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
+  },
+  {
     "author": "Jędrzejewski W et al.",
     "title": "Kill rates and predation by wolves on ungulate populations in Białowieża Primeval Forest (Poland)",
     "topics": [
@@ -1326,6 +1397,16 @@
       "docs/seasons/README.md"
     ],
     "year": "2013"
+  },
+  {
+    "title": "life history diversity across small-scale societies",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7899333/",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
   },
   {
     "author": "Smallwood A",
@@ -1652,6 +1733,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5187744/",
     "usedIn": [
       "docs/winter-access/README.md"
+    ]
+  },
+  {
+    "title": "Postpartum fecundity in Toba women",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/15446353/",
+    "usedIn": [
+      "docs/lean-years/README.md"
     ]
   },
   {
@@ -1997,6 +2088,16 @@
     "year": 2009
   },
   {
+    "title": "Tubers as fallback foods and their impact on Hadza hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/ajpa.21040",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
+  },
+  {
     "author": "Woodward et al.",
     "doi": "10.1111/j.1442-8903.2011.00622.x",
     "title": "Utilising Indigenous seasonal knowledge in northern Australia",
@@ -2082,6 +2183,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2006
+  },
+  {
+    "title": "WHO estimates for complementary food",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://iris.who.int/bitstream/handle/10665/44117/9789241597494_eng.pdf#page=32",
+    "usedIn": [
+      "docs/lean-years/README.md"
+    ]
   },
   {
     "title": "Why care for someone else's child?",

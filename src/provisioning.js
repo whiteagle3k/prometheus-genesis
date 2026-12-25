@@ -32,7 +32,7 @@ export function shareMeal(w, c, alive) {
 
 // Less than one day of food left. Finish a short harvest before starting
 // a new trip. Water, exhaustion and immediate danger can still interrupt.
-export function supplyScore(p, c, options, night, shortRoutes, fishingRule) {
+export function supplyScore(p, c, options, night, shortRoutes, fishingRule, need=0) {
   if (p.load || p.trek || p.returning || night || p.energy < 18 || p.thirst > 75 || c.food >= c.size) return
   const pressure = clamp(1 - c.food / c.size)
   // An almost empty fish pool has a low catch probability. Once nearby
@@ -46,8 +46,11 @@ export function supplyScore(p, c, options, night, shortRoutes, fishingRule) {
       const fraction = choice[3].available / choice[3].capacity
       // Separate the two decision penalties in the short replay only.
       // None of these switches changes stock, effort or catch probability.
-      if(fishingRule!=='noMultiplier' && fishingRule!=='neither')choice[1] *= Math.sqrt(fraction)
-      if(fraction<.4 && fishingRule!=='noThreshold' && fishingRule!=='neither')continue
+      if(fishingRule!=='noMultiplier' && fishingRule!=='neither')choice[1] *= need ? need+(1-need)*Math.sqrt(fraction) : Math.sqrt(fraction)
+      if(fraction<.4 && fishingRule!=='noThreshold' && fishingRule!=='neither'){
+        choice[1]+=need*pressure*(.65+(p.work?.uid===choice[3].uid ? .4 : 0))
+        continue
+      }
     }
     if (choice[0] === 'forage' || choice[0] === 'fish' || choice[0] === 'butcher') {
       choice[1] += pressure * (0.65 + (p.work?.uid === choice[3].uid ? 0.4 : 0))

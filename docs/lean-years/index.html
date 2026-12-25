@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean seasons and family care · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf1ec;background:radial-gradient(ellipse at 86% 0,#294843,transparent 55%),#0c191f;font:16px/1.53 system-ui,sans-serif}
+main{width:min(980px,94%);margin:40px auto 80px}h1,h2{font:normal clamp(38px,6.6vw,72px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:19px 0 12px}h2{font-size:clamp(26px,4vw,36px);margin-top:30px}
+p{margin:8px 0 18px;max-width:760px;color:#c5d6d5}small,label{font-size:14px;color:#a8c1c6}header{font-weight:600;letter-spacing:.14em;color:#95c7bf;font-size:12px;text-transform:uppercase}
+a{color:#86e2cb;text-decoration-thickness:1px;text-underline-offset:.19em}a:hover{color:#fff}.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav a,.cta,select,button{background:#1c3440;border-radius:9px;color:#eaf1ec;padding:10px 14px;border:1px solid #476370;text-decoration:none;min-height:44px;font:inherit;cursor:pointer}
+.cta{display:inline-block;background:#91e2c6;font-weight:650;color:#0f2328}.cta:hover{color:#0f2328;background:#b8f5de}
+.a{color:#8edfc9}.b{color:#ffce86}label{flex:1;min-width:170px}label:last-child{flex:1.55}select{display:block;width:100%;margin-top:4px;font-size:16px}
+section{margin-top:16px;padding:clamp(12px,3vw,26px);background:#12232cef;border:1px solid #36515b;border-radius:17px}
+svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}svg text{fill:#b8ced4;font:14px system-ui}
+#year{flex:1;min-width:40px;accent-color:#f6cb86}#stamp{margin-left:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin-top:8px}td,th{border-bottom:1px solid #304851;padding:9px 5px;text-align:right}th:first-child{text-align:left;font-weight:400}tr:last-child>*{border:0}
+#cases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#cases a{border:1px solid #3a5660;padding:13px;border-radius:10px;background:#152a33;text-decoration:none}
+#cases a:hover{border-color:#8edfc9}#cases b,#cases small{display:block}#cases b{color:#eaf1ec;margin-bottom:4px}#cases small{font-size:13px}#cases em{font-style:normal;float:right;color:#86e2cb}
+#summary{border-left:3px solid #f6cb86;padding-left:16px}nav{gap:7px;margin-top:12px;font-size:14px}
+@media(max-width:640px){main{margin-top:20px}#cases{grid-template-columns:repeat(2,1fr)}.row{gap:7px}.legend{font-size:13px}label{min-width:min(100%,210px)}table{font-size:13px}td,th{padding:9px 2px}small{font-size:13px}#cases a{padding:9px}#stamp{margin:0}}
+</style></head>
+<body><main>
+<header>EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; Lean seasons</header>
+<h1>Who makes it through winter?</h1>
+<p>Two groups start with the same land, people and food. In B, neighbours can drive trout into the shallows, store food earlier and give young children and nursing families a larger share during shortages.</p>
+<p id="summary"></p>
+<p>B ended with 1,361 residents against 1,074 in A. Its early advantage in hunger mortality faded. In the second century its winter rate reached 4.48 against 3.73 in A. Choose <b>Last 20 years</b> to see when the pattern changed.</p>
+<div class="row"><label>World<select id="seed"><option value="all">All twelve islands</option></select></label>
+<label>Measure<select id="metric"><option value="rate">Hunger deaths per 100 person-years</option>
+<option value="infantRate">Hunger rate · under 6 months</option>
+<option value="childRate">Hunger rate · 6 months to under 15</option>
+<option value="olderRate">Hunger rate · 15 and older</option>
+<option value="winterRate">Hunger rate · winter only</option>
+<option value="springRate">Hunger rate · spring only</option>
+<option value="people">Living residents</option><option value="children">Children under 15</option>
+<option value="birthRate">Births per 100 person-years</option>
+<option value="trout">Adult trout in all reaches</option>
+<option value="fishDaily">Fish delivered per person per day (kcal)</option></select></label>
+<label>Time span<select id="span"><option value="0">Since the start</option><option value="20">Last 20 years</option></select></label></div>
+<section>
+<div class="row legend"><strong class="a">━ A · Winter access</strong><strong class="b">┄ B · Lean seasons</strong><strong id="stamp"></strong></div>
+<svg id="chart" role="img" aria-label="Comparison of both runs over time"></svg>
+<div class="row"><button id="prev" aria-label="Previous year">−</button><input id="year" type="range" min="1" value="200" aria-label="Selected year"><button id="next" aria-label="Next year">+</button></div>
+<table><thead><tr><th>Through the selected year</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="rows"></tbody></table>
+<small>Population and trout counts are snapshots. Rates count deaths per 100 person-years lived in each age group or season during the selected period. The 20-year view uses all available years until year 20. The youngest group depends on milk. A low rate can still represent many deaths in a large population.</small>
+</section>
+<h2>Where did the births go?</h2>
+<p>The previous experiment recorded fewer births under winter access. Here you can compare that experiment with the new one. Check how much time women spent at reproductive ages, how often conditions allowed a pregnancy and how many births followed.</p>
+<section><table><thead><tr><th>Through the selected year</th><th>T</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="demography"></tbody></table>
+<small>T is the earlier camp cooperation model. A and B use the same conception and birth rules as T. Eligibility is checked daily. An open window lasts one day and a suitable partner must be close by.</small></section>
+<h2>What happened to the caches?</h2>
+<section><strong class="b" id="cacheTitle"></strong>
+<p id="cacheNote"></p>
+<div id="stores" role="img" style="display:flex;background:#42515b;height:18px;border-radius:4px;overflow:hidden"><div style="background:#8edfc9"></div><div style="background:#eca388"></div></div>
+<p id="cacheLabel"></p>
+<small>These percentages follow all stored food from year one to the selected year. They exclude preservation losses and pantry spoilage. Food taken from caches can still be lost in transit.</small>
+</section>
+<h2>The last 30 days</h2>
+<p>Explore individual hunger deaths in B on each island, or compare the <a href="../winter-access/index.html">earlier records for A and T</a>. Food nearby may be inaccessible or require more work than a person can manage.</p>
+<div id="cases"></div>
+<h2>Watch a new world</h2>
+<p id="which"></p>
+<nav><a class="a" id="startW">Start A in 3D ↗</a><a class="b" id="startL">Start B in 3D ↗</a></nav>
+<h2>Evidence and data</h2>
+<p>Each world starts with 72 people in six camps. A year is 365 days. The two versions differ in several ways, so individual changes cannot take credit for the outcome.</p>
+<nav><a href="README.md">Study notes and sources</a><a download href="annual.csv">Annual censuses</a><a download href="endpoints.csv">Final census</a><a download href="paired.csv">Paired results</a><a download href="periods.csv">20-year intervals</a><a download href="births.csv">Birth accounting</a><a download href="losses.csv">Death records</a></nav>
+</main><script src="series.js"></script>
+<script>
+const {keys,seeds,runs,limit}=comparison
+const $=id=>document.getElementById(id)
+const num=(n,dp=0)=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})
+const years=$('year')
+years.max=limit
+years.value=limit
+function compare(span){
+const series={}
+for(const seed of ['all',...seeds]){
+  const ids=seed==='all'?seeds:[seed]
+  const pair=series[seed]={}
+  for(const a of ['T','W','L'])pair[a]=Array.from({length:limit+1},(_,y)=>{
+    const rows=ids.map(i=>runs[a][i][y])
+    const r=Object.fromEntries(keys.map((k,i)=>[k,rows.reduce((v,row)=>v+row[i],0)]))
+    if(span && y>span){
+      for(const [i,k] of keys.entries()){
+        if(!['people','children','trout'].includes(k))
+          for(const id of ids)r[k]-=runs[a][id][y-span][i]
+      }
+    }
+    r.rate=r.hours?r.hunger*876000/r.hours:null
+    for(const k of ['infant','child','older','winter','spring']){
+      const count=r[k+'Loss']??r[k]
+      r[k+'Rate']=r[k+'Hours']?876000*count/r[k+'Hours']:null
+    }
+    r.birthRate=r.hours?876000*r.births/r.hours:null
+    r.women=r.womanHours/8760
+    r.intensity=r.women?100*r.births/r.women:null
+    r.eligible=r.womanDays?100*r.readyDays/r.womanDays:null
+    r.spacing=r.intervals?r.months/r.intervals:null
+    r.fishDaily=r.hours?24*r.fish/r.hours:null
+    return r
+  })
+  if(seed==='all'||span)continue
+  $('seed').add(new Option('Island '+seed,seed))
+  const link=document.createElement('a')
+  link.href=seed+'.html'
+  link.innerHTML='<b>Island '+seed+' <em>↗</em></b><small>'+num(pair.L[limit].hunger)+' records in B</small>'
+  $('cases').append(link)
+}
+return series
+}
+const totals=compare(0)
+const recent=compare(20)
+const final=totals.all
+$('summary').textContent='Over '+limit+' years the model recorded '+num(final.W[limit].hunger)+' hunger deaths in A and '+num(final.L[limit].hunger)+' in B. Accounting for the time people lived, the rates were '+num(final.W[limit].rate,2)+' and '+num(final.L[limit].rate,2)+' per 100 person-years.'
+function render(){
+  const seed=$('seed').value,m=$('metric').value,y=Number(years.value)
+  const span=Number($('span').value)
+  const pair=(span?recent:totals)[seed]
+  $('stamp').textContent='Year '+y
+  for(const heading of document.querySelectorAll('thead th:first-child'))
+    heading.textContent=y===1?'Year 1':'Years '+(span?Math.max(1,y-span+1):1)+'–'+y
+  const w=Math.max(248,$('chart').clientWidth),h=w<530?202:248,l=60,edge=w-12
+  const max=Math.max(.001,...['W','L'].flatMap(a=>pair[a].slice(1).map(r=>r[m])))*1.06
+  const x=i=>l+(i-1)*(edge-l)/Math.max(1,limit-1),v=n=>h-32-(h-54)*n/max
+  let svg=''
+  for(let i=0;i<5;i++){
+    const n=max*i/4,py=v(n)
+    svg+='<path d="M'+l+' '+py+'H'+edge+'" stroke="#354d58"/><text x="0" y="'+(py+4)+'">'+num(n,max<10?2:0)+'</text>'
+  }
+  for(const year of [1,Math.ceil(limit/2),limit])svg+='<text x="'+x(year)+'" y="'+(h-6)+'" text-anchor="'+(year===limit?'end':'middle')+'">'+year+'</text>'
+  svg+='<path stroke="#b7c8ce" d="M'+x(y)+' 10V'+(h-30)+'"/>'
+  for(const a of ['W','L']){
+    const stroke=a==='W'?'#8edfc9':'#ffce86'
+    const pts=pair[a].slice(1).map((r,i)=>x(i+1)+','+v(r[m])).join(' ')
+    svg+='<polyline stroke="'+stroke+'" points="'+pts+'" fill="none" stroke-width="2.5" '+(a==='L'?'stroke-dasharray="6 4"':'')+'/><circle cx="'+x(y)+'" cy="'+v(pair[a][y][m])+'" r="4" fill="'+stroke+'"/>'
+  }
+  $('chart').setAttribute('viewBox','0 0 '+w+' '+h)
+  $('chart').innerHTML=svg
+  function table(fields,arms){
+    return fields.map(([label,key,dp])=>'<tr><th>'+label+'</th>'+arms.map(a=>'<td>'+num(pair[a][y][key],dp)+'</td>').join('')+'</tr>').join('')
+  }
+  $('rows').innerHTML=table([['Residents','people'],['Children under 15','children'],['Deaths from hunger','hunger'],['Hunger rate · all','rate',3],['Under 6 months','infantRate',2],['6 months to under 15','childRate',2],['15 and older','olderRate',2],['Winter only','winterRate',2],['Spring only','springRate',2],['Trout still in rivers','trout'],['Fish · kcal/person/day','fishDaily',1]],['W','L'])
+  $('demography').innerHTML=table([['Woman-years · ages 18–39','women',1],['Eligible days (%)','eligible',1],['Open windows','windows'],['Conceptions','conceptions'],['Births','births'],['Births per 100 woman-years','intensity',2],['Months between births','spacing',1]],['T','W','L'])
+  const stored=totals[seed].L[y]
+  const taken=stored.cached?100*stored.retrieved/stored.cached:0
+  const lost=stored.cached?100*stored.rot/stored.cached:0
+  $('cacheTitle').textContent='B · '+$('seed').selectedOptions[0].text+' · Through year '+y
+  $('cacheNote').textContent='Residents stored '+num(stored.cached*24/stored.hours,1)+' kcal per person per day. Spoilage consumed '+num(stored.rot*24/stored.hours,1)+' kcal of that amount.'
+  $('stores').children[0].style.width=taken+'%'
+  $('stores').children[1].style.width=lost+'%'
+  $('cacheLabel').textContent=stored.cached?num(taken,1)+'% retrieved · '+num(lost,1)+'% spoiled · '+num(100-taken-lost,1)+'% still stored':'No food stored yet'
+  $('stores').setAttribute('aria-label',$('cacheLabel').textContent)
+  $('prev').disabled=y===1
+  $('next').disabled=y===limit
+  const id=seed==='all'?seeds[0]:seed
+  $('which').textContent='Start on island '+id+' from the first morning. Choose another island above to change the starting conditions.'
+  for(const a of ['W','L'])$('start'+a).href='../../Genesis.html?launch=persistence&study=range&seed='+id+'&arm='+a
+}
+years.oninput=$('span').onchange=$('seed').onchange=$('metric').onchange=window.onresize=render
+$('chart').onclick=e=>{
+  const bounds=$('chart').getBoundingClientRect()
+  years.value=1+Math.round((limit-1)*(e.clientX-bounds.left-60)/(bounds.width-72))
+  render()
+}
+$('prev').onclick=()=>{years.stepDown();render()}
+$('next').onclick=()=>{years.stepUp();render()}
+render()
+</script></body></html>

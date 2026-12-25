@@ -101,8 +101,14 @@ def case_summary(r):
     return compact
 
 
-def histories(folder, out, data, limit):
+def histories(folder, out, data, limit, arms='TW'):
     template=(root/'experiments/winter-case.html').read_text()
+    if arms=='L':
+        template=template.replace('<option value="T">A · Control</option><option value="W">B · Winter access</option>',
+                                  '<option value="L">B · Lean seasons</option>')
+        reader=(root/'docs/winter-access/reader.js').read_text()
+        reader=reader.replace("['W','T'].includes", "['L'].includes")
+        template=template.replace('<script src="reader.js"></script>', '<script>'+reader+'</script>')
     events=[]
     for seed in seeds:
         actions=[]
@@ -111,7 +117,7 @@ def histories(folder, out, data, limit):
                 actions.append(name)
             return actions.index(name)
         cases=[]
-        for arm in 'TW':
+        for arm in arms:
             seen=set()
             with (folder/f'{arm}-{seed}.deaths').open() as f:
                 for line in f:
@@ -138,7 +144,7 @@ def histories(folder, out, data, limit):
         payload=dict(day=day_keys,state=state_keys,actions=actions,seed=seed,cases=cases)
         (out/f'{seed}.html').write_text(template.replace('/*RECORDS*/',encode(payload)))
     save(out/'losses.csv',events)
-    for a in 'TW':
+    for a in arms:
         rows=[r for r in events if r['arm']==a]
         assert sum(r['age']<15 for r in rows)==sum(data[a,s,limit]['youngHunger'] for s in seeds)
         for season in seasons:

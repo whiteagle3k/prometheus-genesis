@@ -6,6 +6,7 @@ import { council as livingCouncil, experience as recallOutcome, livingState, per
 import { seedIslandHerds } from './islandHerds.js'
 import { rankHarvest } from './islandDiet.js'
 import { guestMeals } from './households.js'
+import { leanStudy, scarcity, localChoices } from './leanSeason.js'
 import { winterAccess, winterChoices, nextCut, frost } from './winterAccess.js'
 import { routeSurvey } from './cacheTrips.js'
 import { cooperationStudy, juvenilePatch, callDrive, driveGoal, findHomes } from './fieldCooperation.js'
@@ -332,7 +333,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -432,7 +433,8 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='W')w.winter=winterAccess()
+  if(range==='L')w.lean=leanStudy()
+  if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
     w.range.logistics=true
@@ -752,6 +754,8 @@ function family(w, p, alive) {
     birth(w, p.tribe, p, w.people[p.mate])
     p.due = null
   }
+  if (w.onFamilyDay && w.time % DAY === 0 && p.sex && age(w,p)>=18 && age(w,p)<40)
+    w.onFamilyDay(p,w.tribes[p.tribe])
   if (
     !p.sex ||
     p.due ||
@@ -773,6 +777,7 @@ function family(w, p, alive) {
     (!retry && rand(w) > dailyChance(w, (w.fertility ?? 0.009) * readiness * clamp(2.4 - c.size / 40)))
   )
     return
+  if (!retry) w.onFamilyWindow?.(p)
   if (w.dailyWindow && !retry) p.windowUntil = w.time + DAY
   const eligible = v => compatible(w, p, v) && (p.bonds[v.id] || 0) > 5
   const closest = near(p, alive, 6, eligible)
@@ -1143,7 +1148,11 @@ function act(w, p, alive) {
   if(w.winter && !child)winterChoices(w,p,c,options)
   if (c.diet) prefer(c, options)
   if (w.frontier?.diet && !child && !w.foraging?.trips) rankHarvest(w,p,c,options)
-  if (w.provisioning && !child) supplyScore(p, c, options, night, !w.access?.people, w.winter?.fishingRule)
+  if (w.provisioning && !child) {
+    const need=w.lean ? scarcity(p,c,options,night) : 0
+    supplyScore(p, c, options, night, !w.access?.people, w.winter?.fishingRule, need)
+    if(w.lean && !night)localChoices(w,p,c,options,need)
+  }
   // Avoid starting a second night immediately after a full one, or
   // trading ordinary daytime work for a whole sleep cycle when still fit.
   // Watch opens mid-morning with no record of the preceding night.

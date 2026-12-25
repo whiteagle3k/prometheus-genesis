@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+[Compare survival by age and trace the birth gap](docs/lean-years/index.html) over 200 years on the same twelve islands. [Study notes, calibration and replication](docs/lean-years/README.md).
+
 [Investigate winter food access](docs/winter-access/index.html) with the 30-day individual records, seasonal mortality rates and carcass accounting from a second 200-year series. [Methods and reproducible analysis](docs/winter-access/README.md).
 
 [Compare 200 years of camp cooperation](docs/cooperation/index.html) on the same twelve islands. The [study notes](docs/cooperation/README.md) separate field evidence from model assumptions and explain how to reproduce the runs.

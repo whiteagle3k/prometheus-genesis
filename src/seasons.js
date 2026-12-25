@@ -1,4 +1,5 @@
 // Scenario assumptions and comparisons are documented in docs/seasons/README.md.
+import { fishingValue } from './leanSeason.js'
 import { dist, gridFor, returnSteps, clearPath, rand, clamp } from './island.js'
 import { catchment, winterStock } from './calibration.js'
 import { DAY, season, yearHours } from './species.js'
@@ -74,7 +75,11 @@ export function preserve(w, c, alive) {
   const f = w.region ?? w.provisioning
   if (!f.storage || !c.size) return
   let a = local(w, c)
-  const daily = c.size * dayFood
+  // Use measured consumption to release a forecast deficit before
+  // a lean day. Never re-pack the withdrawal in the same shift.
+  const winter=w.lean && season(w)===3
+  const gap=c.outlook?.gap??0
+  const daily = winter ? Math.ceil(dailyDemand(c)*(1+Math.min(.5,gap/7))) : c.size * dayFood
   const stock = totalKcal(c.diet.stock)
   const keeper = alive.find(
     (p) =>
@@ -90,15 +95,35 @@ export function preserve(w, c, alive) {
     const food = draw(a.stock, Math.min(stored, daily - stock, 180 * dayFood - stock))
     deposit(c, food)
     f.retrieved += stored - totalKcal(a.stock)
+    if(winter)w.lean.stats.winterDraw+=stored-totalKcal(a.stock)
     keeper.energy -= 1
     return
   }
   if (w.resilience?.retrieval && c.noRecacheUntil > w.time) return
+  if(winter && c.fire>0 && c.wood>=1 && stock>daily){
+    // Dry surplus fish in small batches at the hearth. The preserved
+    // subset remains in pantry stock and the loss enters normal waste.
+    const food=c.diet.stock
+    const n=Math.floor(Math.min(food[2]-food[8],stock-daily,dayFood*2))
+    if(n>=dayFood/2){
+      const loss=Math.ceil(n*.1)
+      food[2]-=loss
+      food[8]+=n-loss
+      c.food=totalKcal(food)/dayFood
+      c.diet.waste[2]+=loss
+      w.lean.stats.dryFish+=n-loss
+      c.wood--
+      keeper.energy-=5
+    }
+  }
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
+  const autumn=w.lean && season(w)===2 && stored<14*dailyDemand(c)
+  const keep=autumn?Math.min(daily*1.5,Math.max(daily,1.15*dailyDemand(c))):daily*1.5
   const batch = Math.floor(
-    Math.min(stock - daily * 1.5, cacheDays(w) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
+    Math.min(stock - keep, cacheDays(w) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
   )
   if (batch < dayFood) return
+  if(autumn)w.lean.stats.autumnBatches++
   if (!a) {
     a = { owner: c.id, x: c.x, z: c.z, stock: [0, 0, 0] }
     f.caches.push(a)
@@ -118,6 +143,11 @@ export function preserve(w, c, alive) {
 export function gatherNeed(w, c, need) {
   // Build reserves while durable crops are available. No change to
   // harvest rates, capacity, fuel cost, processing losses or spoilage.
+  if(w.lean && season(w)===2 && c.size && c.food<5*c.size){
+    const stored=local(w,c)
+    if(!stored || totalKcal(stored.stock)<14*dailyDemand(c))
+      need=Math.max(need,1.12)
+  }
   if(w.range?.adaptive && season(w)===2 && c.size && c.food<3.5*c.size){
     const stock=local(w,c)
     if((!stock || totalKcal(stock.stock)<14*dailyDemand(c)) && need<1.12){
@@ -147,9 +177,13 @@ function survey(w, s) {
   }
   for (const a of w.animals)
     if (a.kind <= 2 && !a.dead && dist(a, s) < 11) value += a.kind === 2 ? 2 : 7
-  for (const r of w.fish) if (dist(r, s) < 11) value += r.available * 0.5
+  let shallows=0
+  for (const r of w.fish) if (dist(r, s) < 11) {
+    value += r.available * 0.5
+    if(w.lean && clearPath(s,r))shallows+=r.available
+  }
   const bank = w.springs.find((r) => s.spring && r.x === s.spring.x && r.z === s.spring.z)
-  return { at: w.time, value, hardy, water: bank?.available || 0 }
+  return { at: w.time, value, hardy, ...(w.lean?{shallows}:{}), water: bank?.available || 0 }
 }
 export function scout(w, p, c) {
   if ((c.scanned ?? 0) > w.time) return
@@ -175,7 +209,7 @@ export function regionalDestination(w,c,urgent) {
   const cacheAt = (s) => cacheValue(w,s,c.id)
   const winter = season(w) === 3
   const late = season(w) === 2 || winter
-  const worth = (r) => (late ? r.value * (winter ? 0.25 : 0.75) + r.hardy : r.value)
+  const worth = (r) => fishingValue(w,r) + (late ? r.value * (winter ? 0.25 : 0.75) + r.hardy : r.value)
   const plan=w.resilience?.migration
   const hungry=plan && riskDays(w,c)<2
   const cacheScore=s=>Math.min(14,estimateCache(w,c,s)/dailyDemand(c))*(hungry?9:4)
@@ -201,6 +235,7 @@ export function regionalDestination(w,c,urgent) {
       score = value
     }
   }
+  if(best && w.lean && fishingValue(w,c.reports[best.index]))w.lean.stats.fishSites++
   if(plan && best && estimateCache(w,c,best)>0) {
     const stats=w.resilience.stats
     stats.cacheDestinations=(stats.cacheDestinations??0)+1

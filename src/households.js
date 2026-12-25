@@ -1,5 +1,6 @@
 import { partners } from './alliances.js'
 import { donorReserve } from './community.js'
+import { familyClaim } from './leanSeason.js'
 import { nursingBudget, mobilise } from './winterAccess.js'
 import { familyStarts } from './founders.js'
 import { dist } from './island.js'
@@ -185,6 +186,7 @@ function byNeed(w,c,queue,keeper){
   for(const entry of queue){
     entry.debt=Math.floor(entry.p.hunger*hungerKcal)
     entry.limit=Math.min(dayFood,entry.debt)
+    if(w.lean)entry.debt+=entry.claim
     required+=entry.limit
   }
   let stock=totalKcal(c.diet.stock)
@@ -223,10 +225,11 @@ function byNeed(w,c,queue,keeper){
       stock--
     }
   }
-  for(const {p,kcal,child} of queue){
+  for(const {p,kcal,child,claim} of queue){
     if(!kcal)continue
     const before=p.hunger
     eat(c,p,false,kcal)
+    if(claim && cutoff)w.lean.stats[child?'familyKcal':'nursingKcal']+=kcal
     w.provisioning.shared+=kcal
     w.provisioning.recipients++
     if(before>82)w.range.stats.urgentKcal+=kcal
@@ -250,8 +253,9 @@ function communalMeal(w,alive,only){
     if(!group)groups.set(c,group={queue:[]})
     if(age>=14 && p.energy>=1 && !group.keeper)group.keeper=p
     const child=age<18
-    if(p.hunger>=(child?12:48))
-      group.queue.push({p,child,priority:Number(child || p.lactatingUntil>w.time)})
+    const claim=w.lean?familyClaim(w,p,hungerKcal):0
+    if(p.hunger>=(child || claim ? 12 : 48))
+      group.queue.push({p,child,claim,priority:Number(child || p.lactatingUntil>w.time)})
   }
   for(const [c,{queue,keeper}] of groups)if(queue.length)byNeed(w,c,queue,keeper)
 }

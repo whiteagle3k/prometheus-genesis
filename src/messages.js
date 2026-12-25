@@ -1,5 +1,11 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "L · Lean seasons and family care": ["L · Голодные сезоны и поддержка семей","L · 食物短缺季与家庭照护","L · 식량 부족기와 가족 돌봄"],
+  "Driving trout through the shallows": ["Загоняет форель на мелководье","在浅滩驱赶鳟鱼","얕은 물에서 송어 몰기"],
+  "Checking a brush trap": ["Проверяет ловушку из веток","检查树枝鱼陷阱","나뭇가지 통발 확인"],
+  "Building a brush trap in the shallows": ["Делает ловушку из веток на мелководье","在浅滩用树枝设置陷阱","얕은 물에 나뭇가지 통발 만들기"],
+  "Trying the shallows as stores run low": ["Ищет рыбу на мелководье, запасы на исходе","食物不足，尝试在浅滩捕鱼","식량 부족으로 얕은 물에서 낚시"],
+  "Joining a fishing drive": ["Присоединяется к загонной рыбалке","加入合作捕鱼","물고기 몰이에 합류"],
   "W · Winter food access": ["W · Доступ к пище зимой","W · 冬季食物获取","W · 겨울 식량 확보"],
   "T · Camp cooperation": ["T · Взаимопомощь стоянок","T · 营地合作","T · 야영지 협력"],
   "Food brought by children": ["Дети принесли еды","儿童带回的食物","아이들이 가져온 식량"],

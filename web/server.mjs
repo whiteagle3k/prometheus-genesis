@@ -50,6 +50,7 @@ const whitelist = new Map([
   ['docs/annual-persistence/annual.csv', 'text/csv'],
   ['docs/annual-persistence/wolf-history.csv', 'text/csv'],
   ['docs/annual-persistence/population.svg', 'image/svg+xml'],
+  ...studySeeds.map(seed=>['docs/lean-years/'+seed+'.html','text/html']),
   ...studySeeds.map(seed=>['docs/winter-access/'+seed+'.html','text/html']),
   ['docs/fieldcraft/README.md', 'text/plain'],
   ['docs/fieldcraft/annual.csv', 'text/csv'],
@@ -66,6 +67,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    'lean-years': ['annual','paired','periods','endpoints','births','losses'],
     'winter-access': ['annual','paired','endpoints','losses','seasons','harvest','replay','fishing','meals','meal-rates'],
     cooperation: ['annual','paired','endpoints'],
     range: ['annual','paired','routes','access','seasonal','losses','mobility','opening','fasting','peers','field'],
@@ -285,7 +287,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

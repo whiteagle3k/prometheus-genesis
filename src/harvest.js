@@ -1,3 +1,4 @@
+import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
 import { extraPlants } from './craft.js'
 import { proficiency } from './adaptation.js'
@@ -164,7 +165,9 @@ export function fish(w, p, reach, log) {
     p.load = 6
     return
   }
-  if (p.load || !reach.available || dist(p, reach) > 0.7 || !effort(w, p, reach, 2)) return
+  if (p.load || !reach.available || dist(p, reach) > 0.7) return
+  if(w.lean)bankWork(w,p,reach)
+  if(!effort(w,p,reach,2))return
   const l = w.tribes[p.tribe].ledger
   w.onCast?.(p,reach)
   l.casts++
@@ -174,16 +177,27 @@ export function fish(w, p, reach, log) {
     injure(w, p, 10, 'Slip while fishing', log)
     return
   }
+  const method=w.lean ? fishingMethod(w,p,reach) : 'solo'
+  if(method==='build'){
+    l.casts--
+    return
+  }
+  const poor=w.lean && reach.available<.4*reach.capacity
+  if(poor)w.lean.stats.fallbackCasts++
+  const bonus=method==='solo'?0:method==='drive' ? .10 : .15
   const skill =
     0.18 +
     0.35 * p.skills.spear +
     0.28 * p.genes.dexterity +
     (p.body ? 0.16 * (p.genes.aim - 0.525) : 0)
   const chance =
-    (skill + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
+    (skill + bonus + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
     Math.sqrt(reach.available / reach.capacity) *
     (w.weather ? 0.7 : 1)
   if (rand(w) >= chance || !reach.take(1)) return
+  if(poor)w.lean.stats.fallbackCatch++
+  if(method==='drive'||method==='both')w.lean.stats.jointCatch++
+  if(method==='trap'||method==='both')w.lean.stats.barrierCatch++
   l.caught++
   p.cargo = 'fish'
   p.load = 2
