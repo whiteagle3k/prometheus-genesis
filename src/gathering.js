@@ -102,6 +102,7 @@ export function digQuarter(w,p,site,job){
   // Keep at least one piece to carry, with no credit to the camp until delivery.
   const snack=site.kind===3 && p.hunger>82 && !p.load ? Math.max(0,dug-1) : 0
   if(snack){
+    w.onIntake?.(p,snack*job.piece,'field')
     stats.fieldKcal+=snack*job.piece
     p.hunger-=snack*job.piece/hungerKcal
   }

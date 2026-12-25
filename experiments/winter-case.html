@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life history · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eff4e8;background:radial-gradient(ellipse at 82% 0,#223c3b,transparent 58%),#0e1a20;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:30px auto 70px}a{color:#93ded1}h1,h2{font:normal clamp(31px,5vw,55px)/1.1 Georgia,serif;margin:20px 0 12px}h2{font-size:26px;margin:6px 0}p{color:#bed0d0;margin:6px 0 16px}nav,.row,.keys{display:flex;flex-wrap:wrap;gap:12px;align-items:center}nav,.spread{justify-content:space-between}small,label,nav span{color:#a7c0c6;font-size:13px}b{color:#f5cf90}label{flex:1;min-width:110px}label:last-child{flex:2;min-width:min(235px,100%)}button,select{background:#20363f;color:inherit;border:1px solid #47606c;border-radius:8px;cursor:pointer;font:inherit;min-height:42px;padding:8px}select{display:block;width:100%;margin-top:5px;font-size:16px;color:white}button:hover,a:hover{color:#f5cf90}button:disabled{opacity:.42;cursor:default}
+article{margin-top:18px;border:1px solid #39525e;border-radius:17px;background:#13252ef2;padding:clamp(12px,3vw,26px)}.keys{font-size:14px;color:#8ce4ca;margin:12px 0}.keys i{color:#f6cb86;font-style:normal}.plot{height:172px;display:flex;gap:2px;align-items:stretch;border-bottom:1px solid #59707a}.plot button{position:relative;flex:1;padding:0;border:0;min-width:0;background:#1a3039;border-radius:4px 4px 0 0}.plot button:hover,.plot button[aria-pressed=true]{background:#36515d;outline:1px solid #a9d8e0}.plot span,.plot i{position:absolute;bottom:0;left:15%;width:70%;background:#79d7bc;border-radius:3px 3px 0 0}.plot i{height:3px;background:#ffcd7b;left:0;width:100%}input{width:100%;margin:16px 0;accent-color:#f6cc85}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 20px}dl div{padding:10px;border-left:2px solid #3c606b}dt{font-size:13px;color:#b1c8cc}dd{font-size:20px;margin:0;font-variant-numeric:tabular-nums}
+ul{padding:0;list-style:none}li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #34515e}li span{height:7px;background:#6caaa9;border-radius:4px;margin-left:auto}
+@media(max-width:620px){main{margin-top:18px}dl{grid-template-columns:1fr 1fr}.row{gap:7px;font-size:14px}.plot{height:130px}dd{font-size:17px}li{font-size:13px}.plot i{height:2px}}
+</style></head>
+<body><main>
+<nav><a href="index.html">← All islands</a><span id="seed"></span><a href="README.md">Study notes</a></nav>
+<h1>The last 30 days</h1>
+<p>Explore a simulated death attributed to hunger. Choose a person and move through their final days. Each bar covers up to 24 hours, ending at the hour of death on the right.</p>
+<div class="row"><label>Experiment<select id="arm"><option value="T">A · Control</option><option value="W">B · Winter access</option></select></label>
+<label>Age at death<select id="age"><option value="all">All ages</option><option value="milk">Under 6 months</option><option value="child">Under 15</option><option value="older">15 and older</option></select></label>
+<label>Person<select id="person"></select></label></div>
+<p id="empty" hidden>No matching records. Choose another age group or experiment.</p>
+<article id="story" hidden>
+<div class="row spread"><h2 id="who"></h2><small id="date"></small></div>
+<div class="keys">▮ Energy received <i>━ Energy spent</i> <small id="scale"></small></div>
+<div id="bars" class="plot"></div>
+<div class="row spread"><small id="start"></small><small>Final day</small></div>
+<input type="range" min="0" max="29" id="day" aria-label="Day in history">
+<div class="row spread"><button id="prev" aria-label="Previous day">←</button><b id="when"></b><button id="next" aria-label="Next day">→</button></div>
+<dl id="numbers"></dl>
+<p id="food"></p>
+<h2>How did they spend their time?</h2>
+<ul id="work"></ul>
+<h2>At the hearth</h2><p id="hearth"></p><p id="range"></p>
+<h2>Family nearby and away</h2><p id="kin"></p>
+<small>Food and costs are totals over the selected hours. Location, health, relatives and local resources are snapshots taken at midnight or in the final hour. A nearby animal or a stocked fishing spot does not guarantee a catch. A household may have other people caring for a child.</small>
+</article>
+</main>
+<script>const archive=/*RECORDS*/</script>
+<script src="reader.js"></script>
+</body></html>

@@ -102,6 +102,9 @@ export function returnStory(w,p,c){
     const news=c.provisionNews??={}
     if(!news[r.id] || r.at>news[r.id].at){
       news[r.id]={at:r.at,donor:r.id,surplus:r.surplus}
+      if(w.winter && r.space>0 && r.surplus){
+        Object.assign(news[r.id],{invited:true,seats:r.space,x:r.x,z:r.z})
+      }
       w.range.stats.foodReports++
     }
   }

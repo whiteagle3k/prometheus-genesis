@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter food access · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf1ec;background:radial-gradient(ellipse at 86% 0,#294843,transparent 55%),#0c191f;font:16px/1.53 system-ui,sans-serif}
+main{width:min(980px,94%);margin:40px auto 80px}h1,h2{font:normal clamp(38px,6.6vw,72px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:19px 0 12px}h2{font-size:clamp(26px,4vw,36px);margin-top:30px}
+p{margin:8px 0 18px;max-width:760px;color:#c5d6d5}small,label{font-size:14px;color:#a8c1c6}header{font-weight:600;letter-spacing:.14em;color:#95c7bf;font-size:12px;text-transform:uppercase}
+a{color:#86e2cb;text-decoration-thickness:1px;text-underline-offset:.19em}a:hover{color:#fff}.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav a,.cta,select,button{background:#1c3440;border-radius:9px;color:#eaf1ec;padding:10px 14px;border:1px solid #476370;text-decoration:none;min-height:44px;font:inherit;cursor:pointer}
+.cta{display:inline-block;background:#91e2c6;font-weight:650;color:#0f2328}.cta:hover{color:#0f2328;background:#b8f5de}
+.a{color:#8edfc9}.b{color:#ffce86}label{flex:1;min-width:170px}label:last-child{flex:1.55}select{display:block;width:100%;margin-top:4px;font-size:16px}
+section{margin-top:16px;padding:clamp(12px,3vw,26px);background:#12232cef;border:1px solid #36515b;border-radius:17px}
+svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}svg text{fill:#b8ced4;font:14px system-ui}
+#year{flex:1;min-width:40px;accent-color:#f6cb86}#stamp{margin-left:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin-top:8px}td,th{border-bottom:1px solid #304851;padding:9px 5px;text-align:right}th:first-child{text-align:left;font-weight:400}tr:last-child>*{border:0}
+#cases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#cases a{border:1px solid #3a5660;padding:13px;border-radius:10px;background:#152a33;text-decoration:none}
+#cases a:hover{border-color:#8edfc9}#cases b,#cases small{display:block}#cases b{color:#eaf1ec;margin-bottom:4px}#cases small{font-size:13px}#cases em{font-style:normal;float:right;color:#86e2cb}
+#summary{border-left:3px solid #f6cb86;padding-left:16px}nav{gap:7px;margin-top:12px;font-size:14px}
+@media(max-width:640px){main{margin-top:20px}#cases{grid-template-columns:repeat(2,1fr)}.row{gap:7px}.legend{font-size:13px}label{min-width:min(100%,210px)}table{font-size:13px}td,th{padding:9px 2px}small{font-size:13px}#cases a{padding:9px}#stamp{margin:0}}
+</style></head>
+<body><main>
+<header>EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; Food access</header>
+<h1>Where did the food go?</h1>
+<p>On twelve islands, the same six camps face two versions of a changing food supply. In B, families can share a hearth during lean months, hunters bring home partial loads, and winter changes how people gather, store and share food.</p>
+<a class="cta" href="13883.html?arm=T&amp;id=73">Follow one infant’s last 30 days →</a>
+<h2>Two centuries, year by year</h2>
+<p id="summary"></p>
+<p>The rate fell on all twelve islands over 200 years. Most of the seasonal improvement came in spring. B also had 1,250 fewer births and ended with 1,074 residents, compared with 1,127 in A.</p>
+<details><summary>Which age groups were most affected?</summary>
+<table><thead><tr><th>Hunger deaths by age</th><th>A</th><th>B</th></tr></thead>
+<tbody><tr><th>Under 6 months</th><td>335</td><td>195</td></tr><tr><th>6 months to under 15</th><td>1,290</td><td>1,463</td></tr><tr><th>15 and older</th><td>1,894</td><td>950</td></tr></tbody></table>
+<small>These counts cover all twelve islands. We measured time lived in each age group separately in the ten-year meal study below.</small></details>
+<div class="row"><label>World<select id="seed"><option value="all">All twelve islands</option></select></label>
+<label>Measure<select id="metric"><option value="rate">Hunger deaths per 100 person-years</option><option value="people">Living residents</option><option value="children">Children under 15</option><option value="meatDaily">Meat delivered per person per day (kcal)</option><option value="fishDaily">Fish delivered per person per day (kcal)</option><option value="recovered">Human kills recovered by people (%)</option><option value="empty">Empty home stores (%)</option></select></label></div>
+<section>
+<div class="row legend"><strong class="a">━ A · Control</strong><strong class="b">┄ B · Winter access</strong><strong id="stamp"></strong></div>
+<svg id="chart" role="img" aria-label="Comparison of both runs over time"></svg>
+<div class="row"><button id="prev" aria-label="Previous year">−</button><input id="year" type="range" min="1" value="200" aria-label="Selected year"><button id="next" aria-label="Next year">+</button></div>
+<table><thead><tr><th>Through the selected year</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="rows"></tbody></table>
+<small>The chart starts after the first year. Resident counts are annual snapshots. Rates use all observed time to date. Recovery measures the share of edible mass taken from human kills before spoilage or scavenging. Meat delivered includes scavenging. Aid moves existing food between camps.</small>
+</section>
+<h2>Open a life history</h2>
+<p>Choose an island to see all hunger deaths across the full study. Compare what each person ate with the cost of their activities, then check their family, the stores at home and the nearest camp with food.</p>
+<p>In 2,543 of the 2,608 cases in B, both the pantry and local cache were empty. In 1,730 of those cases, fish remained within 3 km of camp. A fishing trip still takes time and can fail.</p>
+<div id="cases"></div>
+<h2>Why pass up a nearby fishing spot?</h2>
+<p>In one 48-day crisis, residents of camp 3 on island 8563 considered a nearby fishing spot 1,252 times. They chose it four times and never finished a cast there. At just 37 trout out of 238, its low stock counted against it twice in decisions.</p>
+<p>Removing both penalties in a separate replay brought local attempts up to 545. The camp recorded zero hunger deaths instead of eight, but the local fish count also hit zero. Other activities and camp membership changed too. Across all twelve islands, the five-year difference was 31 versus 20 deaths. Without this island it was 19 versus 20. <a href="8563.html?arm=W&amp;id=18">Explore the original cluster →</a></p>
+<h2>Who gets the next meal?</h2>
+<p>A separate ten-year replay kept all the new rules except for the meal queue. With children first, fewer older children died of hunger, but more infants and adults did. Results varied across islands. Infants under six months depend on milk in this model.</p>
+<table><thead><tr><th>Hunger deaths per 100 person-years</th><th>By need</th><th>Children first</th></tr></thead>
+<tbody><tr><th>Under 6 months</th><td>3.59</td><td>8.59</td></tr><tr><th>6 months to under 15</th><td>1.75</td><td>0.95</td></tr><tr><th>15 and older</th><td>0.53</td><td>1.00</td></tr></tbody></table>
+<small>The infant rates are based on only 7 and 16 deaths. <a href="meal-rates.csv" download>See uncertainty by age</a>.</small>
+<h2>Watch a new world</h2>
+<p id="which"></p>
+<nav><a class="a" id="startT">Start A in 3D ↗</a><a class="b" id="startW">Start B in 3D ↗</a></nav>
+<h2>Evidence and data</h2>
+<p>Both runs start with 72 people per island and use a 365-day year. All changes were tested together. These are model outcomes. Individual records can reveal patterns, but they cannot establish whether a death was preventable.</p>
+<nav><a href="README.md">Study notes and sources</a><a download href="annual.csv">Annual censuses</a><a download href="endpoints.csv">Final census</a><a download href="paired.csv">Paired results</a><a download href="losses.csv">Death records</a><a download href="seasons.csv">Seasonal rates</a><a download href="harvest.csv">Hunting and food</a><a download href="replay.csv">Fishing case study</a><a download href="fishing.csv">Fishing follow-up</a><a download href="meals.csv">Meal priorities</a></nav>
+</main><script src="series.js"></script>
+<script>
+const {keys,seeds,runs,limit}=comparison
+const $=id=>document.getElementById(id)
+const num=(n,dp=0)=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})
+const years=$('year')
+years.max=limit
+years.value=limit
+const series={}
+for(const seed of ['all',...seeds]){
+  const ids=seed==='all'?seeds:[seed]
+  const pair=series[seed]={}
+  for(const a of ['T','W'])pair[a]=Array.from({length:limit+1},(_,y)=>{
+    const rows=ids.map(i=>runs[a][i][y])
+    const r=Object.fromEntries(keys.map((k,i)=>[k,rows.reduce((v,row)=>v+row[i],0)]))
+    r.rate=r.hours?r.hunger*876000/r.hours:null
+    r.recovered=r.created?r.human*100/r.created:null
+    r.empty=r.residentWeeks?r.emptyWeeks*100/r.residentWeeks:null
+    for(const k of ['meat','plant','fish','delivered'])r[k+'Daily']=r.hours?r[k]*24/r.hours:null
+    return r
+  })
+  if(seed==='all')continue
+  $('seed').add(new Option('Island '+seed,seed))
+  const link=document.createElement('a')
+  link.href=seed+'.html'
+  const first=pair.T[limit].hunger,second=pair.W[limit].hunger
+  link.innerHTML='<b>Island '+seed+' <em>↗</em></b><small>'+first+' in A · '+second+' in B</small>'
+  if(!first && second)link.href+='?arm=W'
+  $('cases').append(link)
+}
+const final=series.all
+$('summary').textContent='Over '+limit+' years the model recorded '+num(final.T[limit].hunger)+' hunger deaths in A and '+num(final.W[limit].hunger)+' in B. Accounting for the time people lived, the rates were '+num(final.T[limit].rate,2)+' and '+num(final.W[limit].rate,2)+' per 100 person-years.'
+function render(){
+  const seed=$('seed').value,m=$('metric').value,y=Number(years.value)
+  const pair=series[seed]
+  $('stamp').textContent='Year '+y
+  const w=Math.max(248,$('chart').clientWidth),h=w<530?202:248,l=54,edge=w-12
+  const max=Math.max(.001,...['T','W'].flatMap(a=>pair[a].slice(1).map(r=>r[m])))*1.06
+  const x=i=>l+(i-1)*(edge-l)/Math.max(1,limit-1),v=n=>h-32-(h-54)*n/max
+  let svg=''
+  for(let i=0;i<5;i++){
+    const n=max*i/4,py=v(n)
+    svg+='<path d="M'+l+' '+py+'H'+edge+'" stroke="#354d58"/><text x="0" y="'+(py+4)+'">'+num(n,max<10?2:0)+'</text>'
+  }
+  for(const year of [1,Math.ceil(limit/2),limit])svg+='<text x="'+x(year)+'" y="'+(h-6)+'" text-anchor="'+(year===limit?'end':'middle')+'">'+year+'</text>'
+  svg+='<path stroke="#b7c8ce" d="M'+x(y)+' 10V'+(h-30)+'"/>'
+  for(const a of ['T','W']){
+    const stroke=a==='T'?'#8edfc9':'#ffce86'
+    const pts=pair[a].slice(1).map((r,i)=>x(i+1)+','+v(r[m])).join(' ')
+    svg+='<polyline stroke="'+stroke+'" points="'+pts+'" fill="none" stroke-width="2.5" '+(a==='W'?'stroke-dasharray="6 4"':'')+'/><circle cx="'+x(y)+'" cy="'+v(pair[a][y][m])+'" r="4" fill="'+stroke+'"/>'
+  }
+  $('chart').setAttribute('viewBox','0 0 '+w+' '+h)
+  $('chart').innerHTML=svg
+  $('rows').innerHTML=[['Residents','people'],['Children under 15','children'],['Hunger deaths','hunger'],['Under 15 at death from hunger','youngHunger'],['Hunger deaths / 100 person-years','rate',3],['Empty stores · weekly checks (%)','empty',2],['Recovered at kill sites (%)','recovered',1],['Meat · kcal/person/day','meatDaily',1],['Fish · kcal/person/day','fishDaily',1],['Plants · kcal/person/day','plantDaily',1],['Aid · kcal/person/day','deliveredDaily',1]].map(([label,key,dp])=>'<tr><th>'+label+'</th>'+['T','W'].map(a=>'<td>'+num(pair[a][y][key],dp)+'</td>').join('')+'</tr>').join('')
+  $('prev').disabled=y===1
+  $('next').disabled=y===limit
+  const id=seed==='all'?seeds[0]:seed
+  $('which').textContent='Start on island '+id+' from the first morning. Choose another island above to change the starting conditions.'
+  for(const a of ['T','W'])$('start'+a).href='../../Genesis.html?launch=persistence&study=range&seed='+id+'&arm='+a
+}
+years.oninput=$('seed').onchange=$('metric').onchange=window.onresize=render
+$('chart').onclick=e=>{
+  const bounds=$('chart').getBoundingClientRect()
+  years.value=1+Math.round((limit-1)*(e.clientX-bounds.left-54)/(bounds.width-66))
+  render()
+}
+$('prev').onclick=()=>{years.stepDown();render()}
+$('next').onclick=()=>{years.stepUp();render()}
+render()
+</script></body></html>

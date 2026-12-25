@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {appendFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {attachAudit} from './winter-audit.mjs'
 import {peers} from './range-peers.mjs'
 import {rangeTrial} from '../src/annualPersistence.js'
 import {tick} from '../src/world.js'
@@ -16,7 +17,10 @@ const w=rangeTrial(seed,arm)
 const file=join(out,arm+'-'+seed)
 const survey=observer(w),start=w.time
 const incidents=[]
-if(w.range?.needFirst)w.onLoss=(p,c)=>{
+const audit=process.argv[6]==='audit' && attachAudit(w,arm,seed,
+  event=>appendFileSync(file+'.deaths',JSON.stringify(event)+'\n'))
+if(audit)writeFileSync(file+'.deaths','',{flag:'wx'})
+if(!audit && w.range?.needFirst)w.onLoss=(p,c)=>{
   if(p.reason==='Hunger')incidents.push(peers(w,p,c,arm,seed))
 }
 let hours=0,movement=0,lastLoss=0
@@ -54,16 +58,17 @@ for(let year=0;year<=Number(limit);year++){
     moves:w.seasonalMoves.moves,moveKm:w.region.moveKm,cancelled:w.seasonalMoves.cancelled,
     expense:sum(c=>c.diet.expense),eaten:sum(c=>totalKcal(c.diet.eaten)),waste:sum(c=>totalKcal(c.diet.waste)),
     plant:sum(c=>c.diet.delivered[0]),meat:sum(c=>c.diet.delivered[1]),fish:sum(c=>c.diet.delivered[2]),
-    ...(arm==='Q'||arm==='T'?{
+    ...(arm==='Q'||arm==='T'||arm==='W'?{
       youngHunger:w.people.filter(p=>p.died && p.reason==='Hunger' && p.died-p.born<15*8760).length,
       strikes:sum(c=>c.ledger.attempts),kills:sum(c=>c.ledger.kills),...w.subsistence?.stats
     }:{}),
-    ...w.range?.stats,hash:year===0||year===1||year%25===0||!live.length?checksum(w):''}
+    ...w.range?.stats,...(audit?audit():{}),hash:year===0||year===1||year%25===0||!live.length?checksum(w):''}
+  if(audit)assert.equal(row.hunger,row.losses)
   assert.equal(row.hunger,loss.reduce((a,b)=>a+b,0))
   writeFileSync(file+'.ndjson',JSON.stringify(row)+'\n',{flag:year?'a':'wx'})
   if(!live.length)break
 }
-if(w.range?.needFirst){
+if(!audit && w.range?.needFirst){
   assert.equal(incidents.length,loss.reduce((a,b)=>a+b,0))
   writeFileSync(file+'.peers',JSON.stringify(incidents),{flag:'wx'})
 }

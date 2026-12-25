@@ -1,3 +1,5 @@
+import { partners } from './alliances.js'
+import { leanSeason } from './winterAccess.js'
 import { obligation, deliveredGift, breakCredit, localSurplus, donorReserve } from './community.js'
 import { breach } from './alliances.js'
 import { clamp, dist, move, rand, returnSteps } from './island.js'
@@ -64,6 +66,11 @@ export function grantChance(r, previous, need, empathy, kin, hostility, barter) 
 export function hearReport(w, p, host) {
   p.provisionNews = { at: w.time, home: p.tribe, donor: host.id,
     surplus: w.community ? localSurplus(w,host) : host.food >= 1.5 * host.size + 0.5 }
+  if(w.winter && leanSeason(w) && p.provisionNews.surplus && partners(w,p.tribe,host.id) &&
+      host.food>=host.size && host.water>host.size){
+    const seats=Math.floor(Math.min(18,host.water)-host.size)
+    if(seats>0)Object.assign(p.provisionNews,{x:host.x,z:host.z,invited:true,seats})
+  }
   if(w.community && p.provisionNews.surplus && host.food<1.5*host.size+.5)
     w.community.stats.cacheReports++
 }
@@ -83,8 +90,9 @@ export function bringReport(w, p, c) {
 // the recipient's current position, supplies or population before arrival.
 export function seekHelp(w, c, members, log, outlook) {
   const early = w.resilience?.support && Number.isFinite(outlook)
+  const urgent=w.winter && early && outlook<1 && members.some(p=>p.hunger>=70)
   if (c.water < 3 || (!early && foodSecurity(w, c) >= 0.75) || !c.contacts ||
-      w.time - c.lastRequest < 2 * DAY || members.some(p => p.errand)) return
+      w.time - c.lastRequest < (urgent?1:2) * DAY || members.some(p => p.errand)) return
   const adults = members.filter(p => w.time - p.born >= 16 * yearHours(w))
   if (adults.length < 2) return
   if (early && members.some(p=>w.time-p.born<12*yearHours(w)) &&
@@ -101,13 +109,14 @@ export function seekHelp(w, c, members, log, outlook) {
   const memory = (w.region?.mobile ? 1 : 5) * yearHours(w)
   let best, cost = Infinity
   for (const [id, site] of Object.entries(c.contacts)) {
-    if (+id === c.id || w.time - site.at > memory || w.time - site.asked < 5 * DAY) continue
+    if (+id === c.id || w.time - site.at > memory || w.time - site.asked < (urgent?2:5) * DAY) continue
     const report = c.provisionNews?.[id]
     const known = report && w.time - report.at <= 7 * DAY && (!w.range?.adaptive || site.at-report.at<=DAY)
     if (w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
     const steps = returnSteps(site, c)
     const informed=w.subsistence && known && report.surplus && c.food>0
-    if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>24)) continue
+    const rescue=urgent && known && report.surplus && partners(w,c.id,+id)
+    if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(rescue?36:24))) continue
     // Do not wait for an empty pantry if a recent report makes a longer
     // journey worth trying. The traveller still has to find a willing host.
     const lead=logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
@@ -132,6 +141,10 @@ export function seekHelp(w, c, members, log, outlook) {
   p.provisions = withdraw(c, Math.min(dayFood / 2, Math.floor(totalKcal(c.diet.stock) / c.size)))
   p.rations = totalKcal(p.provisions) / dayFood
   p.errand = { ...best, wood, until: w.time + 48, need: clamp(1 - c.food / c.size) }
+  if(urgent){
+    p.errand.urgent=true
+    w.winter.stats.urgentTrips++
+  }
   if (early) {
     if(w.subsistence && c.food>0)w.subsistence.stats.earlyRequests++
     p.errand.early = true
@@ -252,6 +265,10 @@ export function courier(w, p, c, alive, log) {
           const r = w.resilience.stats
           r.supportDelivered = (r.supportDelivered || 0) + accepted
           r.supportArrivals = (r.supportArrivals || 0) + 1
+        }
+        if(m.urgent){
+          w.winter.stats.urgentArrivals++
+          w.winter.stats.urgentDelivered+=accepted
         }
         s.deliveries++
         note(w, p, 'arrival', 'Brought food from neighbors', log)

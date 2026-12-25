@@ -50,6 +50,7 @@ const whitelist = new Map([
   ['docs/annual-persistence/annual.csv', 'text/csv'],
   ['docs/annual-persistence/wolf-history.csv', 'text/csv'],
   ['docs/annual-persistence/population.svg', 'image/svg+xml'],
+  ...studySeeds.map(seed=>['docs/winter-access/'+seed+'.html','text/html']),
   ['docs/fieldcraft/README.md', 'text/plain'],
   ['docs/fieldcraft/annual.csv', 'text/csv'],
   ['docs/fieldcraft/population.svg', 'image/svg+xml'],
@@ -65,6 +66,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    'winter-access': ['annual','paired','endpoints','losses','seasons','harvest','replay','fishing','meals','meal-rates'],
     cooperation: ['annual','paired','endpoints'],
     range: ['annual','paired','routes','access','seasonal','losses','mobility','opening','fasting','peers','field'],
     community: ['census', 'islands', 'comparisons', 'requests', 'encounters', 'branches', 'periods'],
@@ -164,7 +166,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
@@ -283,10 +285,13 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()
+            .replace('<script src="reader.js"></script>', tag => name.startsWith('docs/winter-access/')
+              ? '<script>' + read('docs/winter-access/reader.js').toString().replace(/<\/script/gi, '<\\/script') + '</script>'
+              : tag)
             .replace('<script src="series.js"></script>', tag => series
               ? '<script>' + series.replace(/<\/script/gi, '<\\/script') + '</script>'
               : tag)

@@ -1,3 +1,5 @@
+import { leanSeason } from './winterAccess.js'
+import { riskDays } from './foodOutlook.js'
 import { DAY, yearHours } from './species.js'
 import { dist, returnSteps } from './island.js'
 import { foodSecurity } from './provisioning.js'
@@ -62,6 +64,7 @@ export function welcome(w, p, q) {
   news.x = host.x
   news.z = host.z
   news.invited = host.food >= host.size && host.water >= host.size && host.size < 18
+  if(w.winter && news.invited)news.seats=Math.floor(Math.min(18,host.water)-host.size)
   // A hunter marks the last sighting, not the current position of a herd.
   if (host.game && w.time - host.game.at < 2 * DAY) news.game = { ...host.game }
 }
@@ -125,6 +128,15 @@ export function hospitality(w, living, relocate) {
       { home, until } = first.stay
     const host = w.tribes[first.tribe],
       base = w.tribes[home]
+    if(first.stay.seasonal){
+      for(const p of group)if(dist(p,host)<=5){
+        if(!p.stay.arrived){
+          p.stay.arrived=w.time
+          w.winter.stats.guestArrivals++
+        }
+        w.winter.stats.guestDays++
+      }
+    }
     if (host.relocation || base.relocation) continue
     if (base.size && w.time < until && partners(w, home, host.id)) continue
     // An abandoned home cannot be resurrected. Allow a grace period
@@ -136,6 +148,7 @@ export function hospitality(w, living, relocate) {
         !group.every((p) => free(p, host))
       )
         continue
+      if(first.stay.seasonal)w.winter.stats.guestReturns+=group.length
       relocate(group, host, base)
       s.returns++
     } else s.absorbed++
@@ -145,15 +158,19 @@ export function hospitality(w, living, relocate) {
     }
   }
   for (const c of w.tribes) {
+    // At a lean-season warning, visiting households can accept a dated
+    // invitation before a final crisis. A surplus lead alone is insufficient.
+    const seasonal=w.winter && c.size>=4 && leanSeason(w) && riskDays(w,c)<2
     if (
       c.relocation || c.size < 4 ||
       !c.provisionNews ||
-      foodSecurity(w, c) >= 0.75 ||
+      (!seasonal && foodSecurity(w, c) >= 0.75) ||
       w.time - c.lastStay < 7 * DAY
     )
       continue
     const reports = Object.values(c.provisionNews)
-      .filter((r) => r.invited && w.time - r.at <= 7 * DAY && partners(w, c.id, r.donor))
+      .filter((r) => r.invited && w.time - r.at <= 7 * DAY && partners(w, c.id, r.donor) &&
+        (!seasonal || (r.surplus && r.seats>0)))
       .sort((a, b) => b.at - a.at)
     if (!reports.length) continue
     const members = living.filter((p) => p.tribe === c.id)
@@ -161,7 +178,7 @@ export function hospitality(w, living, relocate) {
     const adults = members.filter((p) => w.time - p.born >= 18 * year)
     if (adults.length < 3) continue
     const children = (p) =>
-      members.filter((q) => q.parents[0] === p.id && w.time - q.born < 12 * year)
+      members.filter((q) => (seasonal ? (q.guardian??q.parents[0]) : q.parents[0]) === p.id && w.time - q.born < 12 * year)
     const candidates = adults.filter(
       (p) => free(p, c) && !(w.time - p.lastStay < 14 * DAY) && p.hp > 40,
     )
@@ -172,7 +189,7 @@ export function hospitality(w, living, relocate) {
       const parent = candidates.find(
         (p) =>
           children(p).every((q) => free(q, c)) &&
-          children(p).length + 1 <= Math.min(18 - host.size, c.size - 3),
+          children(p).length + 1 <= Math.min(18 - host.size, c.size - 3, seasonal?r.seats:18),
       )
       if (!parent) continue
       const group = [parent, ...children(parent)]
@@ -180,6 +197,12 @@ export function hospitality(w, living, relocate) {
         home: c.id,
         party: parent.id,
         until: w.time + Math.max(14 * DAY, Math.round(year / 8)),
+      }
+      if(seasonal){
+        stay.seasonal=true
+        stay.until=w.time+21*DAY
+        w.winter.stats.winterParties++
+        w.winter.stats.winterGuests+=group.length
       }
       for (const p of group) p.stay = { ...stay }
       relocate(group, c, host)

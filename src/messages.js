@@ -1,5 +1,6 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "W · Winter food access": ["W · Доступ к пище зимой","W · 冬季食物获取","W · 겨울 식량 확보"],
   "T · Camp cooperation": ["T · Взаимопомощь стоянок","T · 营地合作","T · 야영지 협력"],
   "Food brought by children": ["Дети принесли еды","儿童带回的食物","아이들이 가져온 식량"],
   "Drive hunts · strikes / kills": ["Загонная охота · удары / добыча","围猎 · 攻击 / 猎获","몰이사냥 · 공격 / 사냥 성공"],

@@ -1,3 +1,4 @@
+import { cutPortion } from './winterAccess.js'
 import { extraPlants } from './craft.js'
 import { proficiency } from './adaptation.js'
 import { yearHours } from './species.js'
@@ -61,7 +62,7 @@ export function collect(w, p, target, log) {
   // shorten a trip. A failed effort still loses time and carries injury risk.
   const quick = w.households?.energy && p.action === 'forage' && p.skills.gather >= 0.45 &&
     (target.available <= 3 || (p.know?.tine && [3,10,12].includes(target.kind)))
-  const hours = water || dig || quick ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
+  const hours = water || dig || quick || (meat && w.winter) ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
   const basket = w.foraging?.trips && p.action === 'forage'
   if (!effort(w, p, target, basket ? 1 : hours)) return
   const danger =
@@ -114,7 +115,7 @@ export function collect(w, p, target, log) {
     p.action === 'forage'
       ? target.harvest(w, w.frontier?.diet ? gatheringLimit(w,p,target,limit) : limit)
       : meat
-        ? takeMeat(w, target, limit, 'human')
+        ? w.winter ? cutPortion(w,p,target,limit,takeMeat) : takeMeat(w, target, limit, 'human')
         : target.take(limit)
   p.cargo = water ? 'water' : wood ? 'wood' : meat ? 'meat' : 'fruit'
   if (w.nutrition && p.cargo === 'fruit') p.plant = target.kind
@@ -165,6 +166,7 @@ export function fish(w, p, reach, log) {
   }
   if (p.load || !reach.available || dist(p, reach) > 0.7 || !effort(w, p, reach, 2)) return
   const l = w.tribes[p.tribe].ledger
+  w.onCast?.(p,reach)
   l.casts++
   practice(w, p, 'fish')
   p.angle = Math.atan2(reach.pool.x - p.x, reach.pool.z - p.z)

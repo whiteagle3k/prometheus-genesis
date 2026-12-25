@@ -1,3 +1,6 @@
+import { partners } from './alliances.js'
+import { donorReserve } from './community.js'
+import { nursingBudget, mobilise } from './winterAccess.js'
 import { familyStarts } from './founders.js'
 import { dist } from './island.js'
 import { yearHours, DAY } from './species.js'
@@ -122,10 +125,12 @@ export function nurse(w, p, alive) {
   transferMilk(w, p, mother, amount)
 }
 
-function transferMilk(w, p, mother, amount) {
+function transferMilk(w, p, mother, amount, reserveCost=0) {
   const cost = amount / 0.8
+  w.onIntake?.(p, amount, 'milk')
+  w.onIntake?.(mother, cost, 'nursing')
   mother.milkUsed += amount
-  mother.hunger += cost / hungerKcal
+  mother.hunger += (cost-reserveCost) / hungerKcal
   p.hunger = Math.max(0, p.hunger - amount / hungerKcal)
   const s = w.households.stats
   s.milk += amount
@@ -251,6 +256,29 @@ function communalMeal(w,alive,only){
   for(const [c,{queue,keeper}] of groups)if(queue.length)byNeed(w,c,queue,keeper)
 }
 
+// A visitor can be fed at the fire only after residents have eaten.
+// A lactating visitor may eat, but an infant still needs actual milk.
+export function guestMeals(w,alive){
+  const adults=alive.filter(p=>!p.died && p.hp>0 && !p.raiding &&
+    w.time-p.born>=16*yearHours(w) && dist(p,w.tribes[p.tribe])<4)
+  const guests=alive.filter(p=>!p.died && !p.raiding && p.hp>0 &&
+    w.time-p.born>=yearHours(w)/2 && p.hunger>=60)
+  guests.sort((a,b)=>b.hunger-a.hunger)
+  for(const p of guests){
+    const keeper=adults.find(q=>q.tribe!==p.tribe && partners(w,p.tribe,q.tribe) &&
+      dist(q,p)<3 && dist(p,w.tribes[q.tribe])<4)
+    if(!keeper)continue
+    const host=w.tribes[keeper.tribe]
+    if(host.relocation)continue
+    const spare=totalKcal(host.diet.stock)-donorReserve(w,host)
+    if(spare<1)continue
+    const portion=Math.min(spare,dayFood/3)
+    eat(host,p,false,portion)
+    w.winter.stats.guestMeals++
+    w.winter.stats.guestKcal+=portion
+  }
+}
+
 export function childrenFirst(w, alive, only) {
   if(w.range?.needFirst)return communalMeal(w,alive,only)
   const year = yearHours(w)
@@ -287,7 +315,7 @@ export function trailMeal(w, child, carer) {
     return
   const c = w.tribes[carer.tribe]
   const before = totalKcal(carer.provisions)
-  const donor = { hunger: child.hunger, provisions: carer.provisions }
+  const donor = { recipient:child, hunger: child.hunger, provisions: carer.provisions }
   eat(c, donor, true)
   child.hunger = donor.hunger
   carer.rations = donor.rations
@@ -403,13 +431,13 @@ function sharedNursing(w, p, alive, mother, target) {
       infant.fedAt !== w.time
     )
       return 0
-    const amount = Math.min(
-      need,
-      30 - m.milkUsed,
-      Math.floor(Math.max(0, 85 - m.hunger) * hungerKcal * 0.8),
-    )
+    const headroom=Math.max(0,85-m.hunger)*hungerKcal
+    const allowance=nursingBudget(w,m,p)
+    const amount=Math.min(need,30-m.milkUsed,Math.floor((headroom+allowance)*.8))
     if (amount > 0) {
-      transferMilk(w, p, m, amount)
+      const debit=Math.min(allowance,Math.max(0,amount/.8-headroom))
+      mobilise(w,m,debit)
+      transferMilk(w,p,m,amount,debit)
       need -= amount
     }
     return amount

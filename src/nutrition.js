@@ -1,3 +1,4 @@
+import { frost } from './winterAccess.js'
 import { berryEnergy, nutEnergy, fieldMeatKcal, adultReference, watchDemand } from './calibration.js'
 import { clamp } from './island.js'
 import { DAY, yearHours } from './species.js'
@@ -121,7 +122,9 @@ export function storeFood(w, c, alive, rate) {
   }
   if (d.stock.length > 3) {
     d.stock[6] = dry
-    const lost = decayStorage(d.stock, rate / 0.1)
+    const frozen=frost(w)
+    if(frozen)w.winter.stats.coldKcalDays+=d.stock[1]+d.stock[2]
+    const lost = decayStorage(d.stock, rate / 0.1, false, frozen)
     add(d.waste, lost)
     w.fieldwork.campMeatWaste += lost[1]
     sync(c)
@@ -158,6 +161,10 @@ export function deliver(c, p) {
     if (i === 0 && !Number.isInteger(p.load)) food[i]=Math.round(food[i])
     if (i === 0 && d.plantYield != null) food[i] = Math.round(food[i] * d.plantYield)
     if (d.stock.length > 3) classify(food, p.plant)
+    if(i===1 && p.boneShare && food.length>3){
+      food[6]=Math.floor(food[1]*p.boneShare)
+      p.boneShare=0
+    }
     const kept = deposit(c, food, true)
     d.delivered[i] += kept[i]
     d.returns[i] += kept[i]
@@ -189,6 +196,7 @@ export function eat(c, p, onTrail = false, limit = dayFood) {
   const meal = onTrail ? draw(p.provisions, need) : withdraw(c, need)
   if (onTrail) p.rations = totalKcal(p.provisions) / dayFood
   add(c.diet.eaten, meal)
+  c.onMeal?.(p.recipient ?? p, totalKcal(meal), onTrail ? "trail" : "pantry")
   p.hunger = Math.max(0, p.hunger - totalKcal(meal) / hungerKcal)
 }
 export function expenditure(w, p, distance, winter, haul = p) {

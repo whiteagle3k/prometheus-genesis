@@ -226,11 +226,13 @@
     "author": "FAO/WHO/UNU",
     "title": "Human energy requirements · Lactation",
     "topics": [
-      "Household nutrition"
+      "Household nutrition",
+      "Food and energy"
     ],
     "url": "https://www.fao.org/4/y5686e/y5686e0b.htm",
     "usedIn": [
-      "docs/households/README.md"
+      "docs/households/README.md",
+      "docs/winter-access/README.md"
     ]
   },
   {
@@ -508,6 +510,16 @@
     "year": "2010"
   },
   {
+    "title": "Blasco et al. on bone marrow at Qesem Cave",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6785254/",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "title": "Bliege Bird & Bird, 2008, Table 3",
     "topics": [
       "Food and energy"
@@ -551,6 +563,16 @@
     ]
   },
   {
+    "title": "Camp stability and cooperation among Agta",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4968462/",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "author": "Smith D",
     "doi": "10.1098/rsos.160131",
     "title": "Camp stability predicts patterns of hunter-gatherer cooperation.",
@@ -580,6 +602,26 @@
     "year": "2019"
   },
   {
+    "title": "Cold storage in Alaska and Chukotka",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journalhosting.ucalgary.ca/index.php/arctic/article/view/75259",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
+    "title": "comparative transport observations",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://in-africa.org/wp-content/uploads/2012/12/OConnell-JF-et-al-1988-JAR-Hadza-hunting-butchering-and-bone-transport.pdf#page=33",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "author": "Lieberman DE",
     "doi": "10.1016/j.ajcnut.2023.06.013",
     "title": "Comparing measured dietary variation within and between tropical hunter-gatherer groups to the Paleo Diet.",
@@ -591,6 +633,16 @@
       "docs/calories/README.md"
     ],
     "year": "2023"
+  },
+  {
+    "title": "Cooked starch at Klasies River Cave",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0047248418300216",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
   },
   {
     "author": "Larbey C et al.",
@@ -923,6 +975,16 @@
     "year": 2021
   },
   {
+    "title": "Gurven and Kaplan on cross-cultural mortality",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1728-4457.2007.00171.x",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "title": "Hadza butchery and transport revisited",
     "topics": [
       "Food and energy"
@@ -959,6 +1021,16 @@
       "docs/island-hunting.md"
     ],
     "year": 1988
+  },
+  {
+    "title": "Hadza meat sharing and transport",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al01HadzaMeatSharing%20EHB%20.pdf#page=5",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
   },
   {
     "author": "Hawkes K, O’Connell JF and Blurton Jones NG",
@@ -1231,6 +1303,16 @@
     "year": "2020"
   },
   {
+    "title": "Late Dorset aggregation sites",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416522000459",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "author": "Fry DP",
     "doi": "10.1126/science.1235675",
     "title": "Lethal aggression in mobile forager bands and implications for the origins of war.",
@@ -1280,6 +1362,16 @@
       "docs/annual-mobility.md"
     ],
     "year": "2007"
+  },
+  {
+    "title": "Madrigal and Holt on meat and marrow returns",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.2307/1593802",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
   },
   {
     "author": "Dunbar RIM.",
@@ -1411,6 +1503,18 @@
     "year": 2005
   },
   {
+    "title": "Nature Ecology & Evolution · DOI 10.1038/s41559-022-01910-z",
+    "topics": [
+      "Food and energy",
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/s41559-022-01910-z",
+    "usedIn": [
+      "docs/winter-access/README.md",
+      "src/spotlight.js"
+    ]
+  },
+  {
     "author": "Paola Villa and Wil Roebroeks",
     "doi": "10.1371/journal.pone.0096424",
     "title": "Neandertal Demise: An Archaeological Analysis of the Modern Human Superiority Complex",
@@ -1458,6 +1562,16 @@
     "url": "https://antropogenez.ru/interview/390/",
     "usedIn": [
       "docs/hunting-research.md"
+    ]
+  },
+  {
+    "title": "network simulations of starvation risk",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10171659/",
+    "usedIn": [
+      "docs/winter-access/README.md"
     ]
   },
   {
@@ -1531,6 +1645,16 @@
     "year": "2024"
   },
   {
+    "title": "plant foods at Gesher Benot Ya'aqov",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5187744/",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "author": "Nunes MCN, Emond JP and Brecht JK",
     "title": "Predicting shelf life and quality of raspberries under different storage temperatures",
     "topics": [
@@ -1595,6 +1719,16 @@
     "year": 2025
   },
   {
+    "title": "reciprocity and demand sharing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4550639/",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "author": "Botha et al.",
     "title": "Return rates from plant foraging on the Cape south coast: Understanding early human economies",
     "topics": [
@@ -1646,6 +1780,16 @@
     "year": "2018"
   },
   {
+    "title": "Social network maintenance models",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4157219/",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
     "author": "N. Blurton Jones, K. Hawkes & J. F. O’Connell",
     "doi": "10.1017/CBO9780511542466.009",
     "title": "Some current ideas about the evolution of the human life history",
@@ -1693,6 +1837,26 @@
       "docs/stamina.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "the carcass transport reanalysis",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0305440397902417",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
+  },
+  {
+    "title": "The complex structure of hunter–gatherer social networks",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2706200/",
+    "usedIn": [
+      "docs/winter-access/README.md"
+    ]
   },
   {
     "title": "The contexts of female hunting in Central Africa",
@@ -3836,16 +4000,6 @@
       "docs/art.md"
     ],
     "year": "2021"
-  },
-  {
-    "title": "Nature Ecology & Evolution · DOI 10.1038/s41559-022-01910-z",
-    "topics": [
-      "Human evolution"
-    ],
-    "url": "https://www.nature.com/articles/s41559-022-01910-z",
-    "usedIn": [
-      "src/spotlight.js"
-    ]
   },
   {
     "title": "Neanderthal profile",

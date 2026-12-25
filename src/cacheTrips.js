@@ -172,7 +172,7 @@ export function cacheStep(w,p,c,log) {
   if (p.hunger>53 && m.kcal) {
     // The carrier can eat part of the load. Debit the same food that
     // would otherwise reach camp and preserve all composition tags.
-    const carrier={hunger:p.hunger,provisions:p.loot}
+    const carrier={recipient:p,hunger:p.hunger,provisions:p.loot}
     eat(c,carrier,true)
     p.hunger=carrier.hunger
     const remaining=totalKcal(p.loot)
