@@ -29,7 +29,11 @@ export function herdOpportunity(w, dam, pressure) {
   // Leave the cumulative opportunity unchanged at constant condition.
   const day=Math.floor(w.time/DAY)%365
   const rut=w.shortfall ? (day>=184 && day<203 ? .6/19 : .4/42) : 1/61
-  const weight = dam.kind === 0 ? rut : (m >= 10 || m <= 1 ? 4 : 1)/(365 + 3*123)
+  // Shift the March–May birth window back by the midpoint of gestation.
+  // Normalise the hazard over the whole year, including off-season matings.
+  const spring=(day+114)%365<92
+  const weight = dam.kind === 0 ? rut : w.returns ? (spring ? .574/92 : .426/273)
+    : (m >= 10 || m <= 1 ? 4 : 1)/(365 + 3*123)
   // Adult potential in J is tested separately from subadult fertility.
   const adult=w.riverFood && dam.kind===0 && w.time-dam.born>=3*yearHours(w)
   const condition=w.winterDiet ? Math.min(dam.condition,dam.seasonCondition??1) : dam.condition

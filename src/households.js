@@ -3,7 +3,7 @@ import { donorReserve } from './community.js'
 import { familyClaim } from './leanSeason.js'
 import { nursingBudget, mobilise } from './winterAccess.js'
 import { familyStarts } from './founders.js'
-import { dist } from './island.js'
+import { dist, clearPath } from './island.js'
 import { yearHours, DAY } from './species.js'
 import {
   eat,
@@ -130,6 +130,7 @@ function transferMilk(w, p, mother, amount, reserveCost=0) {
   const cost = amount / 0.8
   w.onIntake?.(p, amount, 'milk')
   w.onIntake?.(mother, cost, 'nursing')
+  if(w.returns && mother.id===p.relief)w.returns.careFeeds+=amount
   mother.milkUsed += amount
   mother.hunger += (cost-reserveCost) / hungerKcal
   p.hunger = Math.max(0, p.hunger - amount / hungerKcal)
@@ -347,6 +348,49 @@ export function packMeal(w, p, c) {
   }
 }
 
+// Re-evaluate the *feeding* role, without replacing identity or parentage.
+// A transfer requires a local handoff. No distant stock or milk is used.
+export function checkCare(w,p,alive){
+  const c=w.tribes[p.tribe],age=(w.time-p.born)/yearHours(w)
+  if(age>=.5){
+    delete p.relief
+    if(age<12 && p.hunger>=70 && dist(p,c)>6){
+      const carer=w.people[p.guardian??p.parents[0]]
+      if(age<3 && carer && !carer.died && carer.tribe===p.tribe && dist(p,carer)<3)
+        carer.bringChild=w.time+12
+      else if(age>=3 && !p.refuge && !p.settling && !c.relocation && dist(p,c)<=14 && clearPath(p,c)){
+        p.settling=true
+        w.returns.recalls++
+      }
+    }
+    return
+  }
+  const eligible=q=>q && !q.died && q.sex && q.hp>0 && !q.ill && !q.raiding &&
+    !q.errand && !q.expedition && q.lactatingUntil>w.time && q.hunger<70 &&
+    q.tribe===p.tribe && dist(p,q)<=3 && clearPath(p,q)
+  if(eligible(w.people[p.parents[0]])){delete p.relief;return}
+  if(eligible(w.people[p.relief]))return
+  delete p.relief
+  if(p.hunger<2)return
+  w.returns.missedMilk++
+  let best,score=-Infinity
+  for(const q of alive){
+    if(!eligible(q))continue
+    const own=w.people[q.youngest]
+    const busy=own && own!==p && !own.died && w.time-own.born<yearHours(w)/2
+    const value=(busy?0:4)-dist(q,p)
+    if(value>score){best=q;score=value}
+  }
+  if(best){
+    p.relief=best.id
+    w.returns.careChanges++
+  }else{
+    const carer=w.people[p.guardian??p.parents[0]]
+    if(carer && !carer.died && carer.tribe===p.tribe && dist(carer,p)<=3 && dist(c,p)>6)
+      carer.bringChild=w.time+12
+  }
+}
+
 // A carer must first encounter the child. Keep a nearby carer as long
 // as possible, favouring a nursing adult for an infant. No pedigree edits.
 export function fosterCarer(w, child, alive) {
@@ -425,6 +469,7 @@ function sharedNursing(w, p, alive, mother, target) {
       ? Math.floor((target * (hour + 1)) / DAY) - Math.floor((target * hour) / DAY)
       : 30,
   )
+  let waiting=false
   function give(m) {
     if (m.milkAt !== w.time) {
       m.milkAt = w.time
@@ -438,8 +483,10 @@ function sharedNursing(w, p, alive, mother, target) {
       w.time - infant.born < yearHours(w) / 2 &&
       dist(infant, m) <= 5 &&
       infant.fedAt !== w.time
-    )
+    ){
+      if(w.nursingQueue && !Number.isFinite(target) && m!==mother)waiting=true
       return 0
+    }
     const headroom=Math.max(0,85-m.hunger)*hungerKcal
     const allowance=nursingBudget(w,m,p)
     const amount=Math.min(need,30-m.milkUsed,Math.floor((headroom+allowance)*.8))
@@ -471,18 +518,32 @@ function sharedNursing(w, p, alive, mother, target) {
       !q.raiding &&
       dist(q, p) <= 3,
   )
-  const rank=q=>priority(w,p,q)+(w.foodAccess && q.id===p.guardian ? 20 : 0)
+  const rank=q=>priority(w,p,q)+(w.foodAccess && q.id===(p.relief??p.guardian) ? 20 : 0)
   helpers.sort((a, b) => rank(b)-rank(a))
-  for (const q of helpers) {
+  function offer(q){
     const donated = give(q)
     if (donated > 0) {
       const care = w.households.care
       p.lastNurse = q.id
       care.otherMilk += donated
       if (close) care.withMother += donated
-      if(!w.foodAccess || Number.isFinite(target) || !need)break
     }
+    return donated
   }
+  for(const q of helpers){
+    if(offer(q) && (!w.foodAccess || Number.isFinite(target) || !need))break
+  }
+  // Optional follow-up. Keep this hour's residual allowance in the
+  // closure, never a second full quota. The queue drains before tick ends.
+  if(waiting && need>0)w.nursingQueue.push(()=>{
+    if(p.died || p.hp<=0)return
+    for(const q of helpers){
+      if(!need)break
+      if(q.died || q.hp<=0 || q.hunger>=70 || q.raiding || dist(q,p)>3 || !clearPath(p,q))continue
+      const amount=offer(q)
+      if(amount)w.onRelief?.(p,q,amount)
+    }
+  })
 }
 
 // Sample three opportunities each day, not three hours of continuous care.

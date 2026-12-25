@@ -148,7 +148,7 @@ const fieldReplay = launch==='scout' && (localGame || location.pathname==='/view
   [3701,5869].includes(studySeed)
 const studyArm = studyParams.get('arm')
 const rangeStudy = studyParams.get('study')==='range' && studySeeds.includes(studySeed) &&
-  (['A','B','R','D','E','F','Q','S','H','T','W','L','P','J','K','V','X'].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
+  (['A','B','R','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y'].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
 const seasonalCopy = studySeeds.includes(studySeed) && (

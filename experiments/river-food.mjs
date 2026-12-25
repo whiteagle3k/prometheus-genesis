@@ -17,9 +17,14 @@ const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
 const access=study==='access'
 const audit=study==='shortfall'||access
-assert.ok((access?['V','X','Xroots']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok((access?['V','X','Y','Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
-const w=rangeTrial(seed,arm==='Kfixed'?'K':arm==='Xroots'?'X':arm), start=w.time
+const w=rangeTrial(seed,arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
+if(arm==='Xbudget')w.overlapTest={included:0}
+if(arm==='Xtime'||arm==='Xbudget'){
+  assert.equal(mode,'settled')
+  w.timedDig={digTicks:0,adultTicks:0}
+}
 if(arm==='Xroots'){
   assert.equal(mode,'settled')
   w.legacyDig=true
@@ -100,6 +105,8 @@ for(let year=0;year<=years;year++){
     assert.equal(x.fishGrams,187.5*(row.caught-x.runFish)+270*x.runFish)
     assert.ok(x.largeKills<=x.largeStrikes && x.largeKills<=row.kills)
     Object.assign(row,x)
+    if(w.returns || w.timedDig)Object.assign(row,w.returns??w.timedDig)
+    if(w.overlapTest)Object.assign(row,w.overlapTest)
     if(!wild)Object.assign(row,{aidTrips:s.trips,aidCount:s.deliveries,aidKcal:s.delivered,
       stays:w.alliances.stats.stays,guests:w.alliances.stats.guests,arrived:w.winter.stats.guestArrivals,
       otherMilk:w.households.care.otherMilk,allMilk:w.households.stats.milk})

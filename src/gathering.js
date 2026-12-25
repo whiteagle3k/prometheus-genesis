@@ -126,9 +126,15 @@ export function digQuarter(w,p,site,job){
 
 function digHour(w,p,site,job,stats){
   const first=!p.load
-  let made=0
-  for(let i=0;i<4 && job.pieces && site.available;i++)
+  let made=0,ticks=0
+  for(;ticks<4 && job.pieces && site.available;ticks++)
     made+=digQuarter(w,p,site,job)
+  const timed=w.returns??w.timedDig
+  if(timed){
+    p.digTicks=ticks
+    timed.digTicks+=ticks
+    w.foodAccess.rootPrep+=preparationShare(site.kind)*ticks/4
+  }
   if(made){
     if(first){stats.baskets++;stats.rootBaskets++}
     else stats.topUps++
@@ -157,7 +163,11 @@ export function gatherHour(w, p, site) {
   if(w.foodAccess && !w.legacyDig && underground(site.kind)){
     p.dugAt=w.time
     w.foodAccess.dugHours++
-    w.foodAccess.rootPrep+=preparationShare(site.kind)
+    const timed=w.returns??w.timedDig
+    if(!timed || !job.pieces){
+      w.foodAccess.rootPrep+=preparationShare(site.kind)
+      if(timed){p.digTicks=4;timed.digTicks+=4}
+    }
   }
   if(job.pieces)return digHour(w,p,site,job,stats)
   job.credit += job.rate

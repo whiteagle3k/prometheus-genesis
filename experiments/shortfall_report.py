@@ -26,7 +26,7 @@ def measures(rows, year):
             d[t+'Hours'] = hours
         for i in range(15):
             d['crop'+str(i)] = total('crop'+str(i))
-    if rows[0]['arm'] in ('V','X','Xroots'):
+    if rows[0]['arm'] in ('V','X','Xroots','Y','Xtime','Xbudget'):
         for k in ('rutSearches','boarTargets','boarKills'):
             d[k] = total(k)
         if rows[0]['mode']=='settled':

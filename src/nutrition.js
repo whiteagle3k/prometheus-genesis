@@ -241,6 +241,8 @@ export function expenditure(w, p, distance, winter, haul = p) {
         ((p.body?.mass ?? 60) / 60) *
         (w.fieldwork?.logistics && haul?.cargo === 'meat'
           ? 1 + (1.6 * haul.load) / (p.body?.mass ?? 60)
+          : w.returns && haul?.cargo==='fish'
+            ? 1+1.6*haul.load/(p.body?.mass??60)
           : haul?.load
             ? 1.32
             : 1) *
@@ -256,7 +258,25 @@ export function spend(w, c, p, distance, winter, haul = p) {
   if(w.foodAccess && p.dugAt===w.time-1 && w.time-p.born>=18*yearHours(w)){
     // Gross cost replaces, rather than adds to, the stationary hourly rate.
     const stationary=expenditure(w,p,0,winter,haul)
-    const extra=Math.max(0,Math.round(4.54*p.body.mass)-stationary)
+    const timed=w.returns??w.timedDig
+    const ticks=timed ? p.digTicks : 4
+    if(timed)timed.adultTicks+=ticks
+    let extra=Math.round(Math.max(0,Math.round(4.54*p.body.mass)-stationary)*ticks/4)
+    if(w.overlapTest){
+      // Sensitivity bound only. Two historical calibrations leave
+      // different amounts of ordinary work implicit in daily expenditure.
+      // Credit the difference once per active day, never against walking.
+      const day=Math.floor((w.time-1)/DAY)
+      if(p.digDay!==day){
+        p.digDay=day
+        const delta=adultReference(p,w.calibration,true)-adultReference(p,w.calibration,false)
+        p.includedDig=Math.max(0,Math.round(delta*p.body.demand))
+      }
+      const included=Math.min(extra,p.includedDig)
+      p.includedDig-=included
+      w.overlapTest.included+=included
+      extra-=included
+    }
     w.foodAccess.digExpense+=extra
     cost+=extra
   }

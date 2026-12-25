@@ -11,7 +11,7 @@ import { gatheringLimit } from './islandDiet.js'
 import { gatherHour } from './gathering.js'
 import { rememberHarvest } from './seasonalKnowledge.js'
 import { deliver } from './nutrition.js'
-import { clamp, dist, rand, spot } from './island.js'
+import { clamp, dist, rand, spot, returnSteps } from './island.js'
 import { practice, use, performanceOf } from './innovation.js'
 import { thrust } from './subsistence.js'
 import { remember } from './mind.js'
@@ -167,10 +167,13 @@ export function fish(w, p, reach, log) {
     p.load = 6
     return
   }
-  if (p.load || !reach.available || dist(p, reach) > 0.7) return
+  const repeat=w.returns && p.cargo==='fish' && p.load && p.fishingAgain?.uid===reach.uid &&
+    p.fishingAgain.until>=w.time
+  if ((p.load && !repeat) || !reach.available || dist(p, reach) > 0.7) return
   w.onBankHour?.()
   if(w.lean)bankWork(w,p,reach)
   if(!effort(w,p,reach,2))return
+  if(repeat){delete p.fishingAgain;w.returns.repeatCasts++}
   const l = w.tribes[p.tribe].ledger
   w.onCast?.(p,reach)
   l.casts++
@@ -206,7 +209,7 @@ export function fish(w, p, reach, log) {
   l.caught+=caught
   // The headless sensitivity run changes the catch alone, retaining L decisions.
   const {grams,kcal}=troutPortion(w)
-  if(w.steward || w.troutOnly)p.catchKcal=caught*kcal
+  if(w.steward || w.troutOnly)p.catchKcal=(repeat?p.catchKcal:0)+caught*kcal
   if(w.steward)w.steward.stats.troutKcal+=caught*kcal
   if(w.foodAccess){
     w.foodAccess.fishGrams+=grams*caught
@@ -214,7 +217,14 @@ export function fish(w, p, reach, log) {
     if(method==='drive'||method==='both')w.foodAccess.driveGrams+=grams*caught
   }
   p.cargo = 'fish'
-  p.load = w.riverFood ? caught*(grams/1000) : 2
+  p.load = w.riverFood ? (repeat?p.load:0)+caught*(grams/1000) : 2
+  // At a productive shoal, share the return walk across two paid bouts.
+  // Reserve daylight for the loaded walk. No extra fish per attempt.
+  if(w.returns && repeat)w.returns.returnGrams+=grams*caught
+  if(w.returns && !repeat && caught*kcal>=200 && reach.available>.4*reach.capacity &&
+     p.load+17*grams/1000<=carryingLimit(p) &&
+     w.time%24+2+Math.ceil(returnSteps(p,w.tribes[p.tribe])/((p.body?.pace??2)*(p.body?.loaded??.86)))<21)
+    p.fishingAgain={uid:reach.uid,until:w.time+2}
   remember(w, p, caught>1?'Caught '+caught+' brown trout':'Caught a brown trout', 0.22)
   if (l.caught === caught) log(w, p, p.name + ' · caught the first trout', 'fishing')
 }

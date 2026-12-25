@@ -5,9 +5,10 @@ import { application } from '../web/server.mjs'
 
 const diet=process.argv.includes('--diet')
 const short=process.argv.includes('--shortfalls')
-const access=process.argv.includes('--food-access')
-const folder=access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
-const arms=access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
+const returns=process.argv.includes('--foraging-returns')
+const access=returns||process.argv.includes('--food-access')
+const folder=returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
+const arms=returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
 const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
 const browser=await chromium.launch({
@@ -51,9 +52,29 @@ try {
       await page.locator('#day').press('Home')
       assert.match(await page.textContent('#details'),/earlier/)
       await page.click('#stock')
-      assert.equal(await page.locator('#case option').count(),12)
+      if(returns){
+        await page.click('#second')
+        assert.match(await page.textContent('#who'),/Kagir/)
+        assert.ok(await page.isVisible('#retry'))
+        assert.match(await page.textContent('#details'),/0 from milk/)
+        await page.click('#all')
+        await page.locator('#year').press('End')
+        assert.equal(await page.locator('#season tr').count(),12)
+        assert.equal(await page.locator('#sensitivity tr').count(),4)
+        await page.selectOption('#measure','visible')
+        assert.equal(await page.locator('#yearly tr').count(),10)
+        await page.selectOption('#harvestMetric','wildDeer')
+        assert.deepEqual(await page.locator('#yearly tr:last-child td').allTextContents(),
+          arms.map(a=>expected('deer','wild',a,10)))
+        await page.selectOption('#harvestMetric','largeKills')
+        assert.deepEqual(await page.locator('#yearly tr:first-child td').allTextContents(),
+          arms.map(a=>expected('largeKills','settled',a,1)))
+        assert.equal(await page.locator('#case option').count(),
+          arms.reduce((n,a)=>n+Number(expected('stockedDeaths','settled',a,10)),0))
+      }else assert.equal(await page.locator('#case option').count(),12)
       await page.click('#infant')
       assert.match(await page.textContent('#who'),/Yarra/)
+      if(returns)assert.ok(!await page.isVisible('#retry'))
       assert.match(await page.textContent('#details'),/0 from milk/)
       assert.equal(await page.inputValue('#year'),'7')
       await page.click('#stock')
@@ -64,7 +85,7 @@ try {
       assert.equal(await page.inputValue('#seed'),'731')
       await page.locator('#year').press('Home')
       assert.deepEqual(await page.locator('#metrics tr:first-child td').allTextContents(),
-        await page.evaluate(()=>['V','X'].map(a=>String(trial.runs['settled'+a][731][1][trial.panel.indexOf('people')]))))
+        await page.evaluate(arms=>arms.map(a=>String(trial.runs['settled'+a][731][1][trial.panel.indexOf('people')])),arms))
       assert.ok(!/NaN|Infinity|undefined/.test(await page.textContent('main')))
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.click('#all')
@@ -137,7 +158,7 @@ try {
     await page.click('#start'+arm)
     await page.locator('#world').waitFor({state:'visible'})
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0)
-    assert.match(await page.textContent('#notice'),arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:arm==='X'?/731 · X · Food access/:arm==='V'?/731 · V · Food shortfalls/:/731 · K · Winter diets/)
+    assert.match(await page.textContent('#notice'),arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:arm==='Y'?/731 · Y · Foraging returns/:arm==='X'?/731 · X · Food access/:arm==='V'?/731 · V · Food shortfalls/:/731 · K · Winter diets/)
     console.log('Verified '+arm+' at '+width+'px, '+(web?'web':'offline'))
   }
   assert.deepEqual(errors,[])

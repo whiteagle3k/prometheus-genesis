@@ -88,6 +88,9 @@ export function rangeMove(w, a, hungry) {
     return true
   }
   const ranging = w.links?.wolves && hungry && a.condition<0.7
+  // When food is scarce avoid drawing every new route around an old kill.
+  // Keep the walk continuous and bounded relative to the territory.
+  const scout=w.returns && ranging && (r.encounters??.5)<.3
   if (
     a.dest &&
     !(ranging && w.time%12===0) &&
@@ -129,7 +132,8 @@ export function rangeMove(w, a, hungry) {
     let lowest = Infinity
     let adjusted = Infinity, route
     for (let i = 0; i < 5; i++) {
-      const p = spot(w.packs, ranging && !adaptive ? a : r.center, reach, reach * 0.45)
+      const outward=scout && dist(r.center,a)<2*reach
+      const p = spot(w.packs, outward || (ranging && !adaptive) ? a : r.center, reach, reach * 0.45)
       const cost = patrolCost(w, a, r, p)
       if (cost < lowest) {
         lowest = cost
@@ -160,6 +164,15 @@ export function rangeMove(w, a, hungry) {
         const stats = w.resilience.stats
         stats.memoryRoutes = (stats.memoryRoutes ?? 0) + 1
         a.dest = { x: route.x, z: route.z }
+      }
+    }
+    if(scout){
+      w.returns.scouts++
+      // A sequence of failed patrols can displace the activity centre.
+      const next={x:r.center.x+.15*(a.x-r.center.x),z:r.center.z+.15*(a.z-r.center.z)}
+      if(clearPath(r.center,next) && dist(r.center,a)>reach){
+        r.center=next
+        w.returns.reroutes++
       }
     }
     r.patrols++

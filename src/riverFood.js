@@ -1,3 +1,4 @@
+import { tripRate } from './access.js'
 import { driveAttempts } from './winterDiet.js'
 // J is a matched counterfactual to P. See docs/river-food for sources and limits.
 import { DAY, month, season, yearHours } from './species.js'
@@ -73,6 +74,18 @@ export function mealChoices(w,p,c,options){
         if(joining)o[1]*=Math.sqrt(attempts(w,t,trap?'both':'drive')/Math.max(1,sessions))
       }
       if(p.energy>=20 && p.thirst<=75 && p.stamina>=20)o[1]+=local*(.7*gap+(working?.6:0))
+      if(w.returns && !working){
+        // Compare expected gross catch net of walking with a typical
+        // hourly expense. Keep an option of last resort at an empty camp.
+        const paired=t.fisher && t.fisher.id!==p.id && t.fisher.camp===p.tribe &&
+          w.time-t.fisher.at<=1 && dist(p,t)<=4 && t.available>.25*t.capacity
+        const n=paired?attempts(w,t,trap?'both':'drive'):sessions
+        const chance=clamp(.18+.35*p.skills.spear+.28*p.genes.dexterity+(trap?.15:paired?.10:0))*
+          Math.sqrt(t.available/t.capacity)*(w.weather?.7:1)
+        const load=n*chance*troutPortion(w).grams/1000
+        const rate=tripRate(w,p,c,t,n*chance*kcal,2,1+1.6*load/(p.body?.mass??60))
+        o[1]*=clamp(rate/100,.35+.35*gap,1.5)
+      }
     }else if(o[0]==='hunt' && t.profile){
       const joint=p.drive?.uid===t.uid && p.drive.until>w.time
       if(working || joint){

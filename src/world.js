@@ -8,7 +8,7 @@ import { adaptation as culturalState, returned, retain } from './adaptation.js'
 import { council as livingCouncil, experience as recallOutcome, livingState, personalSeed } from './living.js'
 import { seedIslandHerds } from './islandHerds.js'
 import { rankHarvest } from './islandDiet.js'
-import { guestMeals } from './households.js'
+import { guestMeals, checkCare } from './households.js'
 import { leanStudy, scarcity, localChoices } from './leanSeason.js'
 import { winterAccess, winterChoices, nextCut, frost } from './winterAccess.js'
 import { routeSurvey } from './cacheTrips.js'
@@ -336,7 +336,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -436,7 +436,7 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y')w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -604,12 +604,14 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X')w.steward=stewardship()
-  if(range==='J'||range==='K'||range==='V'||range==='X')w.riverFood=riverStudy()
-  if(range==='V'||range==='X')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
-  if(range==='X')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
+  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y')w.steward=stewardship()
+  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y')w.riverFood=riverStudy()
+  if(range==='V'||range==='X'||range==='Y')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
+  if(range==='X'||range==='Y')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
     runFish:0,fishGrams:0,driveGrams:0,checks:0,earlyTrips:0,nursingMatches:0,
     milkVisits:0,dugHours:0,digExpense:0,rootPrep:0,largeStrikes:0,largeKills:0,largeKg:0}
+  if(range==='Y')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
+    missedMilk:0,careChanges:0,careFeeds:0,recalls:0,proteinHunts:0,repeatCasts:0,returnGrams:0}
   if(range==='K'||w.shortfall){
     w.winterDiet=true
     for(const c of w.tribes){
@@ -852,7 +854,9 @@ function act(w, p, alive) {
   const atHome = dist(c, p) < 5
   if (years < 3) {
     const mother = w.people[p.parents[0]]
-    const carer = mother && !mother.died ? mother :
+    const relief=w.returns && w.people[p.relief]
+    const carer = relief && !relief.died && dist(relief,p)<=3 ? relief :
+      mother && !mother.died ? mother :
       w.households?.foster ? fosterCarer(w,p,alive) : near(p, alive, 15, (a) => age(w, a) > 15 && !a.died)
     if (carer) {
       p.x = passable(carer.x + 0.2, carer.z) ? carer.x + 0.2 : carer.x
@@ -953,6 +957,16 @@ function act(w, p, alive) {
       move(p,p.refuge,1.65)
       return
     }
+  }
+  if(w.returns && p.fishingAgain){
+    const r=w.fish.find(t=>t.uid===p.fishingAgain.uid)
+    if(r && p.fishingAgain.until>=w.time && !night && p.load && p.cargo==='fish' &&
+       dist(p,r)<=.7 && p.thirst<65 && p.energy>=25 && p.stamina>=25 && p.hunger<70 &&
+       !(p.wound>w.time) && r.available>.4*r.capacity){
+      p.action='fish'
+      return fish(w,p,r,log)
+    }
+    delete p.fishingAgain
   }
   if(w.winter && p.cuttingUid){
     const carcass=nextCut(w,p,night)
@@ -1122,11 +1136,16 @@ function act(w, p, alive) {
     const recalled=(w.fieldwork?.logistics || w.fieldwork?.reports) && recallKill(w,p,c,visibility)
     const meat = recalled || near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
     if (meat) options.push(['butcher', 0.45 + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
-    const huntNeeded = !w.links?.wolves || (!meat && (c.food<c.size*1.5 || p.action==='hunt'))
-    if (huntNeeded && (need > 0.34 || p.action === 'hunt') && prey && p.skills.spear > 0.08) {
+    // A caloric surplus can coexist with a week of low protein intake.
+    const balance=w.returns && !night && !meat && !p.ill && p.hunger<70 &&
+      p.energy>=35 && p.stamina>=35 && c.food>=c.size && c.diet.mix.proteinGap>.2
+    const huntNeeded = balance || !w.links?.wolves || (!meat && (c.food<c.size*1.5 || p.action==='hunt'))
+    if (huntNeeded && (balance || need > 0.34 || p.action === 'hunt') && prey && p.skills.spear > 0.08) {
       const s = prey.profile
+      const motive=balance ? Math.max(need,Math.min(1,2*c.diet.mix.proteinGap)) : need
+      if(motive>need)w.returns.proteinHunts++
       const value =
-        need *
+        motive *
         (0.54 +
           Math.min(0.38, (w.foodWeb ? yieldOf(w, prey) : s.meat) / 50) +
           thrust(w, p) * 0.64 +
@@ -1508,6 +1527,7 @@ export function tick(w) {
     )
     const c = w.tribes[p.tribe]
     if (w.households && w.time-p.born<18*yearHours(w)) {
+      if(w.returns && w.time-p.born<12*yearHours(w))checkCare(w,p,alive)
       if(w.time-p.born<3*yearHours(w))nurse(w,p,alive)
       if(w.households.packed && w.time-p.born<12*yearHours(w))packMeal(w,p,c)
       if (w.households.foster && p.guardian!=null && w.time-p.born<3*yearHours(w))
@@ -1575,6 +1595,10 @@ export function tick(w) {
     if (w.adaptiveCulture && w.time%24===9) refit(w,w.tribes[p.tribe],p)
     if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')
       w.fieldwork.carryDistance += hypot(p.x - p.lastX, p.z - p.lastZ)
+  }
+  if(w.nursingQueue?.length){
+    for(const retry of w.nursingQueue)retry()
+    w.nursingQueue.length=0
   }
   w.onResidents?.(alive)
   if (w.living) w.seed=sharedSeed

@@ -715,6 +715,11 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     if (a.pregnancy && w.time >= a.pregnancy.due) {
       const litter = a.deliver(w)
+      if(a.kind===1 && (w.returns || w.onLitter)){
+        const m=month(w.time,w)
+        if(w.returns && m>=3 && m<=5)w.returns.springBirths+=litter.length
+        w.onLitter?.(m,litter.length)
+      }
       if(w.dynamics && a.kind<2 && litter.length)recruitment(w,a)
       if (w.packs && a.kind === WOLF) {
         w.packs.litters++

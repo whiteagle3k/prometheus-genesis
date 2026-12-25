@@ -55,6 +55,9 @@ What happens when the hunters leave?|Что происходит, когда о�
 Compare ten years on twelve islands with people, without people and without either people or wolves.|Сравните 12 островов за десять лет. Что изменится, если убрать сначала людей, а затем и волков?|比较十二座岛屿在有人类、无人类以及无人类也无狼的情况下十年间的变化。|사람이 있는 섬, 사람이 없는 섬, 사람과 늑대가 모두 없는 섬에서 10년 동안 일어난 변화를 비교하세요.
 How much food lasts through winter?|Сколько еды хватает на зиму?|过冬需要多少食物？|겨울을 나려면 식량이 얼마나 필요할까요?
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
+What does a meal cost?|Сколько стоит добыть еду?|一餐需要付出多少代价？|한 끼를 구하는 데 드는 비용은?
+Compare digging time, hunting, fishing and child care. Track the spring birth pulse and the prey wolves can reach.|Сравните затраты на добычу корней, охоту, рыбалку и уход за детьми. Проследите за весенним рождением поросят и доступностью добычи для волков.|比较挖掘、狩猎、捕鱼和育儿的投入，追踪春季幼崽出生高峰和狼可捕获的猎物。|뿌리 채집, 사냥, 낚시와 육아를 비교하고 봄철 새끼 출생과 늑대의 먹이 접근성을 살펴보세요.
+Compare food returns|Сравнить отдачу от добычи пищи|比较觅食回报|채집 수익 비교
 Who can reach the food?|Кому доступна еда?|谁能获得食物？|누가 먹을 것을 구할 수 있을까요?
 Follow fish, game, milk and gifts between camps. Compare wolf packs in good months and during their final month.|Посмотрите, кому достаются рыба, дичь, молоко и помощь соседей. Сравните удачные месяцы волчьих стай с последним месяцем их жизни.|追踪鱼、猎物、母乳和营地之间的馈赠。比较狼群收获丰厚的月份与最后一个月。|물고기, 사냥감, 모유와 야영지 간의 나눔을 살펴보세요. 늑대 무리가 풍족했던 달과 마지막 달을 비교하세요.
 Explore food access|Исследовать доступ к пище|探索食物获取|식량 접근성 살펴보기

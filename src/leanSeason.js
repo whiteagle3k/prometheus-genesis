@@ -76,7 +76,7 @@ export function fishingMethod(w,p,r){
   const camp=w.foodAccess && w.tribes[p.tribe]
   const trained=w.foodAccess && p.practice.fish>=12 &&
     ([10,11].includes(month(w.time,w)) || camp.food<2*camp.size)
-  if((joint || trained) && !trap && p.practice.fish>=6 && r.available>.4*r.capacity && !w.weather){
+  if(!(w.returns && p.load) && (joint || trained) && !trap && p.practice.fish>=6 && r.available>.4*r.capacity && !w.weather){
     // Two paid hours include a short return walk to accessible brush.
     const brush=w.wood.find(b=>b.available && dist(b,r)<=2.5 && clearPath(r,b))
     if(brush?.take(1)){

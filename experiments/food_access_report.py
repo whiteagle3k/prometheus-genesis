@@ -32,10 +32,10 @@ def measures(rows,year):
                  largeSuccess=ratio('largeKills','largeStrikes'),
                  rootShare=100*sum(total(k) for k in ('crop3','crop10','crop12'))/total('plant'),
                  aidDaily=ratio('aidKcal','hours',24))
-        if rows[0]['arm']=='X':
+        if rows[0]['arm'] in ('X','Y','Xtime','Xbudget'):
             for k in 'runFish checks earlyTrips nursingMatches milkVisits digExpense rootPrep'.split():
                 d[k]=total(k)
-    if rows[0]['arm']=='X':
+    if rows[0]['arm'] in ('X','Y','Xtime','Xbudget'):
         for k in ['trailTurns','packSignals','heldTargets']:
             d[k]=total(k)
     return d
@@ -63,7 +63,7 @@ def controls(data,folder):
         assert r['driveGrams']<=r['fishGrams']
 
 
-def windows(data,folder,out):
+def windows(data,folder,out,variants=variants):
     all_windows, selected=[],[]
     with (root/'docs/shortfalls/last-wolves.csv').open() as f:
         baseline={int(r['seed']):r for r in csv.DictReader(f) if r['arm']=='V'}
