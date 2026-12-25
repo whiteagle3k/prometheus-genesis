@@ -103,11 +103,12 @@ def case_summary(r):
 
 def histories(folder, out, data, limit, arms='TW'):
     template=(root/'experiments/winter-case.html').read_text()
-    if arms=='L':
+    if arms in ('L','P'):
+        title='Lean seasons' if arms=='L' else 'Food stores'
         template=template.replace('<option value="T">A · Control</option><option value="W">B · Winter access</option>',
-                                  '<option value="L">B · Lean seasons</option>')
+                                  f'<option value="{arms}">B · {title}</option>')
         reader=(root/'docs/winter-access/reader.js').read_text()
-        reader=reader.replace("['W','T'].includes", "['L'].includes")
+        reader=reader.replace("['W','T'].includes", f"['{arms}'].includes")
         template=template.replace('<script src="reader.js"></script>', '<script>'+reader+'</script>')
     events=[]
     for seed in seeds:

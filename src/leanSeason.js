@@ -1,3 +1,4 @@
+import { fishRatio } from './stewardship.js'
 // L extends W only on matched research islands. Scenario assumptions and
 // validation targets are documented in docs/lean-years.
 import {clamp,dist,clearPath} from './island.js'
@@ -97,7 +98,7 @@ export function fishingMethod(w,p,r){
 // contribution in summer and when a report is more than a month old.
 export function fishingValue(w,r){
   if(!w.lean || !r?.shallows || w.time-r.at>30*DAY)return 0
-  return (season(w)===3 || month(w.time,w)===3) ? Math.min(20,.15*r.shallows) : 0
+  return (season(w)===3 || month(w.time,w)===3) ? Math.min(20,.15*r.shallows)*(w.steward?fishRatio:1) : 0
 }
 
 // Raise the priority of a lactating adult by at most half a day of

@@ -22,11 +22,11 @@ keys = ('people children births deaths hunger youngHunger hours womanHours '
             a+k for a in ages for k in ('Hours','Loss')]
 
 
-def read(folder,limit):
-    with (root/'docs/winter-access/annual.csv').open() as f:
+def read(folder,limit,arms='TWL',baseline='winter-access'):
+    with (root/'docs'/baseline/'annual.csv').open() as f:
         archive={(r['arm'],int(r['seed']),int(r['year'])):r for r in csv.DictReader(f)}
     data={}
-    for arm in 'TWL':
+    for arm in arms:
         for seed in seeds:
             with (folder/f'{arm}-{seed}.ndjson').open() as f:
                 rows=[json.loads(line) for line in f if line.endswith('\n')][:limit+1]
@@ -35,7 +35,7 @@ def read(folder,limit):
                 key=arm,seed,y
                 assert (r['arm'],r['seed'],r['year'])==key
                 assert r['elapsed']==y*year_hours
-                assert r['area']==float(archive['W',seed,y]['area'])
+                assert r['area']==float(archive[arms[-2],seed,y]['area'])
                 assert r['people']==72+r['births']-r['deaths']>=r['children']
                 assert r['deaths']==sum(r[a+'Deaths'] for a in ages)
                 assert r['hunger']==sum(r[s] for s in seasons)==sum(r[a+'Loss'] for a in ages)
@@ -43,7 +43,7 @@ def read(folder,limit):
                 assert r['womanDays']==sum(r[k] for k in gates)
                 assert r['readyDays']>=r['windows']>=r['conceptions']==r['births']+r['pending']+r['pregnantLoss']
                 assert r['trout']>=0
-                if arm in 'TW':
+                if arm in arms[:-1]:
                     for k in r.keys() & archive[key].keys():
                         assert str(r[k])==archive[key][k], (key,k)
                 else:
@@ -52,7 +52,7 @@ def read(folder,limit):
                     assert r['caught']<=r['casts']
                     assert r['cached']>=r['retrieved']+r['rot']
                     if y==0:
-                        assert all(r[k]==data['W',seed,0][k] for k in keys)
+                        assert all(r[k]==data[arms[-2],seed,0][k] for k in keys)
                 data[key]=r
     return data
 
@@ -81,6 +81,12 @@ def view(r):
     return d
 
 
+stores = ('cached retrieved rot homeRot awayRot movingRot closedRot homeStockDays '
+          'awayStockDays movingStockDays closedStockDays eatenPlants eatenFish eatenMeat '
+          'moves founded closed processing packed cacheDelivery cacheTrips rootRot nutRot '
+          'seedRot meatRot fruitRot fishRot').split()
+
+
 def window(data,arm,seed,start,end):
     r=data[arm,seed,end].copy()
     if start:
@@ -89,6 +95,9 @@ def window(data,arm,seed,start,end):
                   'intervals','months','meat','fish','plant',*gates,'womanDays',
                   'windows','conceptions','laterConceptions','otherCamp','pregnantLoss'):
             r[k]-=data[arm,seed,start][k]
+        if 'homeRot' in r:
+            for k in stores:
+                r[k]-=data[arm,seed,start][k]
         for name in ages+seasons:
             for suffix in (('Hours','Loss','Deaths') if name in ages else ('Hours','')):
                 k=name+suffix
@@ -96,8 +105,8 @@ def window(data,arm,seed,start,end):
     return r
 
 
-def periods(data,limit):
-    for arm in 'TWL':
+def periods(data,limit,arms='TWL'):
+    for arm in arms:
         for start in range(0,limit,20):
             end=min(start+20,limit)
             r=pool([window(data,arm,s,start,end) for s in seeds])
@@ -108,17 +117,17 @@ def periods(data,limit):
                        windows=r['windows'],conceptions=r['conceptions'])
 
 
-def effects(data,limit):
+def effects(data,limit,comparisons=('TW','WL'),measure=view):
     rng=random.Random(731)
     draws=[[rng.randrange(len(seeds)) for _ in seeds] for _ in range(10000)]
-    for left,right in ['TW','WL']:
+    for left,right in comparisons:
         windows=[(0,y) for y in checks if y<=limit]
         if limit==200:
             windows.append((100,200))
         for start,end in windows:
             pairs=[[window(data,a,s,start,end) for s in seeds] for a in (left,right)]
-            A,B=[view(pool(rows)) for rows in pairs]
-            av,bv=[[view(r) for r in rows] for rows in pairs]
+            A,B=[measure(pool(rows)) for rows in pairs]
+            av,bv=[[measure(r) for r in rows] for rows in pairs]
             for k in A:
                 if start and k in ('people','children','trout'):
                     continue

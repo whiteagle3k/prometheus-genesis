@@ -1,3 +1,4 @@
+import { troutEnergy } from './stewardship.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
 import { extraPlants } from './craft.js'
@@ -199,6 +200,9 @@ export function fish(w, p, reach, log) {
   if(method==='drive'||method==='both')w.lean.stats.jointCatch++
   if(method==='trap'||method==='both')w.lean.stats.barrierCatch++
   l.caught++
+  // The headless sensitivity run changes the catch alone, retaining L decisions.
+  if(w.steward || w.troutOnly)p.catchKcal=troutEnergy
+  if(w.steward)w.steward.stats.troutKcal+=troutEnergy
   p.cargo = 'fish'
   p.load = 2
   remember(w, p, 'Caught a brown trout', 0.22)

@@ -450,6 +450,16 @@
     ]
   },
   {
+    "title": "a review of dry smoking in Ghana",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.crc.uri.edu/download/GH2014_ACT072_SNV_FIN508.pdf#page=16",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
     "author": "Hackman et al.",
     "doi": "10.1098/rspb.2024.0110",
     "title": "Adipose development is consistent across hunter–gatherers and diverges from western references",
@@ -589,7 +599,8 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S0278416510000681",
     "usedIn": [
-      "docs/cooperation/README.md"
+      "docs/cooperation/README.md",
+      "docs/stewardship/README.md"
     ]
   },
   {
@@ -627,7 +638,8 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7787049/",
     "usedIn": [
-      "docs/field-data/README.md"
+      "docs/field-data/README.md",
+      "docs/stewardship/README.md"
     ],
     "year": "2019"
   },
@@ -638,6 +650,7 @@
     ],
     "url": "https://journalhosting.ucalgary.ca/index.php/arctic/article/view/75259",
     "usedIn": [
+      "docs/stewardship/README.md",
       "docs/winter-access/README.md"
     ]
   },
@@ -759,7 +772,8 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/abs/pii/S0023643820301596",
     "usedIn": [
-      "docs/seasonal-storage.md"
+      "docs/seasonal-storage.md",
+      "docs/stewardship/README.md"
     ],
     "year": 2020
   },
@@ -784,7 +798,8 @@
     ],
     "url": "https://www.spkx.net.cn/EN/abstract/article/1002-6630/9999",
     "usedIn": [
-      "docs/seasonal-storage.md"
+      "docs/seasonal-storage.md",
+      "docs/stewardship/README.md"
     ],
     "year": 2010
   },
@@ -904,6 +919,26 @@
     "year": 2018
   },
   {
+    "title": "Evidence for predomestication storage at Dhra’",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "experimental patch leaving",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s42003-024-06683-8",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
     "title": "Experimental spear trials",
     "topics": [
       "Food and energy"
@@ -968,7 +1003,18 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S2352409X24000695",
     "usedIn": [
       "docs/lean-years/README.md",
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "Forager subsistence comparisons",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/10702160/",
+    "usedIn": [
+      "docs/stewardship/README.md"
     ]
   },
   {
@@ -979,6 +1025,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10413661/",
     "usedIn": [
       "docs/lean-years/README.md"
+    ]
+  },
+  {
+    "title": "Game carcass accounting in Sweden",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s10344-024-01786-3",
+    "usedIn": [
+      "docs/stewardship/README.md"
     ]
   },
   {
@@ -1024,6 +1080,16 @@
       "docs/range/README.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "Great Lakes storage facilities and landscape knowledge",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416516000209",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
   },
   {
     "title": "Gurven and Kaplan on cross-cultural mortality",
@@ -1118,6 +1184,16 @@
       "docs/island-diet.md"
     ],
     "year": 2010
+  },
+  {
+    "title": "Hazelnut quality after processing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://publish.kne-publishing.com/index.php/JFQHC/article/view/5459",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
   },
   {
     "title": "Hewlett and colleagues on hunter-gatherer family diversity",
@@ -1215,7 +1291,8 @@
     "usedIn": [
       "docs/access/README.md",
       "docs/cooperation/README.md",
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/stewardship/README.md"
     ],
     "year": "2017"
   },
@@ -1505,6 +1582,16 @@
     ]
   },
   {
+    "title": "Measurements of lean deer muscle",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://actaveterinaria.rs/uploads/documents/9acc0f51ef3bf3add9b3893f8368731a5da23134_06-Starcevic.pdf#page=5",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
     "author": "Huang and Kuo",
     "doi": "10.1242/jeb.091587",
     "title": "Mechanics and energetics of load carriage during human walking",
@@ -1538,7 +1625,8 @@
     ],
     "url": "https://silvafennica.fi/pdf/181#page=1",
     "usedIn": [
-      "docs/field-data/README.md"
+      "docs/field-data/README.md",
+      "docs/stewardship/README.md"
     ]
   },
   {
@@ -1820,6 +1908,16 @@
     ]
   },
   {
+    "title": "resident brown trout in a spawning sample",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.fecpl.ca/wp-content/uploads/2017/07/Pieman_2017_Zoology_BrownTrout.pdf#page=5",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
     "author": "Botha et al.",
     "title": "Return rates from plant foraging on the Cape south coast: Understanding early human economies",
     "topics": [
@@ -1830,6 +1928,16 @@
       "docs/seasonal-trials/README.md"
     ],
     "year": 2020
+  },
+  {
+    "title": "Root and tuber storage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.fao.org/4/x5415e/x5415e04.htm",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
   },
   {
     "author": "De Vynck JC et al.",
@@ -1858,6 +1966,16 @@
     "year": 2025
   },
   {
+    "title": "separate study of wild trout",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://trjfas.org/uploads/pdf_88.pdf#page=3",
+    "usedIn": [
+      "docs/stewardship/README.md"
+    ]
+  },
+  {
     "author": "Beier J",
     "doi": "10.1038/s41586-018-0696-8",
     "title": "Similar cranial trauma prevalence among Neanderthals and Upper Palaeolithic modern humans.",
@@ -1877,6 +1995,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4157219/",
     "usedIn": [
+      "docs/stewardship/README.md",
       "docs/winter-access/README.md"
     ]
   },

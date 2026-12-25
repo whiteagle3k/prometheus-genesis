@@ -1,3 +1,5 @@
+import { fishRatio, storeTarget, storageLives, smokeBatch } from './stewardship.js'
+import { frost } from './winterAccess.js'
 // Scenario assumptions and comparisons are documented in docs/seasons/README.md.
 import { fishingValue } from './leanSeason.js'
 import { dist, gridFor, returnSteps, clearPath, rand, clamp } from './island.js'
@@ -54,7 +56,10 @@ export function weatherCaches(w) {
   for (const a of f.caches) {
     if (a.stock.length > 3) {
       const exposure = (season(w) === 3 ? 0.4 : 1) * (w.conditions?.spoil ?? 1)
-      f.rot += totalKcal(decayStorage(a.stock, exposure, true))
+      const before=w.onCacheWeather && a.stock.slice()
+      f.rot += totalKcal(decayStorage(a.stock, exposure, true, false,
+        w.steward?storageLives(w,a,frost(w)):undefined))
+      w.onCacheWeather?.(a,before)
       continue
     }
     for (let i = 0; i < 3; i++) {
@@ -91,8 +96,10 @@ export function preserve(w, c, alive) {
   )
   if (!keeper) return
   const stored = a ? totalKcal(a.stock) : 0
-  if (stored && stock < daily) {
-    const food = draw(a.stock, Math.min(stored, daily - stock, 180 * dayFood - stock))
+  const refill=w.steward ? Math.max(daily,Math.ceil(1.35*dailyDemand(c))) : daily
+  if (stored && stock < refill) {
+    const food = draw(a.stock, Math.min(stored, refill - stock, 180 * dayFood - stock))
+    if(w.steward)w.steward.stats.pantryDraw+=totalKcal(food)
     deposit(c, food)
     f.retrieved += stored - totalKcal(a.stock)
     if(winter)w.lean.stats.winterDraw+=stored-totalKcal(a.stock)
@@ -119,6 +126,7 @@ export function preserve(w, c, alive) {
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
   const autumn=w.lean && season(w)===2 && stored<14*dailyDemand(c)
   const keep=autumn?Math.min(daily*1.5,Math.max(daily,1.15*dailyDemand(c))):daily*1.5
+  if(w.steward && stored>=storeTarget(w,c)*dailyDemand(c))return
   const batch = Math.floor(
     Math.min(stock - keep, cacheDays(w) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
   )
@@ -129,6 +137,7 @@ export function preserve(w, c, alive) {
     f.caches.push(a)
   }
   const food = withdraw(c, batch)
+  if(w.steward)smokeBatch(w,c,a,food,keeper)
   if (food.length > 3) packStorage(food, a.stock, c.diet.waste, f)
   else for (let i = 0; i < 3; i++) {
     const loss = Math.ceil(food[i] * 0.1)
@@ -159,6 +168,7 @@ export function gatherNeed(w, c, need) {
   if (!(w.region ?? w.provisioning)?.storage || season(w) === 3 || !c.size) return need
   const a = local(w, c)
   const days = a ? totalKcal(a.stock) / (c.size * dayFood) : 0
+  if(w.steward && a && totalKcal(a.stock)>=storeTarget(w,c)*dailyDemand(c))return need
   if (days >= cacheDays(w) || c.food >= 3.5 * c.size) return need
   if(w.households?.stores && season(w)===2)
     return Math.max(need,0.94+0.18*(1-days/cacheDays(w)))
@@ -179,7 +189,7 @@ function survey(w, s) {
     if (a.kind <= 2 && !a.dead && dist(a, s) < 11) value += a.kind === 2 ? 2 : 7
   let shallows=0
   for (const r of w.fish) if (dist(r, s) < 11) {
-    value += r.available * 0.5
+    value += r.available * 0.5 * (w.steward?fishRatio:1)
     if(w.lean && clearPath(s,r))shallows+=r.available
   }
   const bank = w.springs.find((r) => s.spring && r.x === s.spring.x && r.z === s.spring.z)

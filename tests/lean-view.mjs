@@ -3,7 +3,10 @@ import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 import { application } from '../web/server.mjs'
 
-const root=new URL('../docs/lean-years/',import.meta.url)
+const stores=process.argv.includes('--stores')
+const folder=stores?'stewardship':'lean-years'
+const arms=stores?['L','P']:['W','L']
+const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
 const browser=await chromium.launch({
   executablePath:process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -30,7 +33,7 @@ try {
   })
   for(const [width,height,web] of [[1280,920,false],[375,812,true],[320,760,true]]){
     await page.setViewportSize({width,height})
-    await page.goto(web?'http://localhost/docs/lean-years/index.html':new URL('index.html',root).href)
+    await page.goto(web?'http://localhost/docs/'+folder+'/index.html':new URL('index.html',root).href)
 
     assert.equal(await page.locator('#cases a').count(),12,errors.join('\n'))
     const last=process.env.PREVIEW_YEARS||'200'
@@ -50,10 +53,12 @@ try {
     const rows=readFileSync(new URL('endpoints.csv',root),'utf8').trim().split('\n')
     const header=rows.shift().split(',')
     const ends=rows.map(r=>r.split(','))
-    assert.deepEqual(await first.allTextContents(),['W','L'].map(a=>ends.filter(r=>r[0]===a)
+    assert.deepEqual(await first.allTextContents(),arms.map(a=>ends.filter(r=>r[0]===a)
       .reduce((n,r)=>n+Number(r[header.indexOf('people')]),0).toLocaleString('en-US')))
     await page.locator('#year').press('Home')
-    assert.deepEqual(await first.allTextContents(),['887','888'])
+    const annual=readFileSync(new URL('annual.csv',root),'utf8').trim().split('\n').map(l=>l.split(','))
+    assert.deepEqual(await first.allTextContents(),arms.map(a=>String(annual.filter(r=>r[0]===a&&r[2]==='1')
+      .reduce((n,r)=>n+Number(r[annual[0].indexOf('people')]),0))))
     await page.click('#next')
     assert.equal(await page.textContent('#stamp'),'Year 2')
     await page.selectOption('#metric','infantRate')
@@ -63,8 +68,14 @@ try {
       assert.equal(await page.textContent('thead th:first-child'), 'Years '+(Number(last)-19)+'–'+last)
       const rows=readFileSync(new URL('periods.csv',root),'utf8').trim().split('\n').map(l=>l.split(','))
       if(Number(last)%20===0){
-        const expected=['W','L'].map(a=>rows.find(r=>r[0]===a&&r[2]===last)[rows[0].indexOf('hunger')])
+        const expected=arms.map(a=>rows.find(r=>r[0]===a&&r[2]===last)[rows[0].indexOf('hunger')])
         assert.deepEqual(await page.locator('#rows tr:nth-child(3) td').allTextContents(),expected)
+      }
+      if(stores && last==='200'){
+        await page.selectOption('#span','100')
+        assert.equal(await page.textContent('thead th:first-child'),'Years 101–200')
+        await page.selectOption('#metric','wolves')
+        assert.equal(await page.locator('#spoilage td').count(),12)
       }
       await page.selectOption('#span','0')
     }
@@ -73,7 +84,8 @@ try {
     assert.match(await page.textContent('#cacheLabel'),/% spoiled/)
     assert.ok(!/NaN|Infinity/.test(await page.textContent('main')))
     assert.ok(await fits())
-    assert.equal(await page.locator('#demography td').count(),21)
+    assert.equal(await page.locator('#demography td').count(),stores?28:21)
+    if(stores)assert.equal(await page.locator('#diet td').count(),30)
     const deaths=readFileSync(new URL('losses.csv',root),'utf8').trim().split('\n')
     const fields=deaths.shift().split(',')
     const record=deaths.map(r=>r.split(',')).find(row=>row[fields.indexOf('observedHours')]==='720')
@@ -89,7 +101,7 @@ try {
     assert.equal(await page.inputValue('#day'),'28')
     assert.ok(await fits())
     await page.click('nav a:first-child')
-    const arm=width===375?'W':'L'
+    const arm=arms[width===375?0:1]
     await page.locator('#start'+arm+'[href]').waitFor()
     const path=await page.getAttribute('#start'+arm,'href')
     assert.ok(path.startsWith(web?'/view/demo?':'../../Genesis.html?'))
@@ -97,7 +109,7 @@ try {
     await page.click('#start'+arm)
     await page.locator('#world').waitFor({state:'visible'})
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0)
-    assert.match(await page.textContent('#notice'),arm==='W'?/6648 · W · Winter food access/:/6648 · L · Lean seasons and family care/)
+    assert.match(await page.textContent('#notice'),arm==='P'?/6648 · P · Food stores and resource use/:arm==='W'?/6648 · W · Winter food access/:/6648 · L · Lean seasons and family care/)
     console.log('Verified '+arm+' at '+width+'px, '+(web?'web':'offline'))
   }
   assert.deepEqual(errors,[])

@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|subsistence|territory|timeline|traits|winterAccess|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|scenarios|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|subsistence|territory|timeline|traits|winterAccess|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )

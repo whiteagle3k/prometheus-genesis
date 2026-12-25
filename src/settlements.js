@@ -198,6 +198,13 @@ function chooseSite(w, c) {
     const steps = returnSteps(s, c)
     if (steps > 45) continue
     if (!s.spring) continue
+    if(w.steward){
+      const r=c.reports?.[index]
+      if(!r || w.time-r.at>60*DAY || r.water<12 || r.value<18)continue
+      const value=(r.value+r.water*.15)*(1-(w.time-r.at)/(120*DAY))/(steps+8)
+      if(value>score){best=s;score=value}
+      continue
+    }
     const bank = w.springs.find((r) => r.x === s.spring.x && r.z === s.spring.z)
     if (!bank || bank.available < 12) continue
     let food = 0
@@ -213,7 +220,8 @@ function chooseSite(w, c) {
 }
 
 export function splitBand(w, c, members, log) {
-  const pressure = c.size - 15 + (c.ledger.leanStreak >= 2 ? 3 : 0)
+  const strained=w.steward && c.outlook?.strain>=7
+  const pressure = c.size - 15 + (c.ledger.leanStreak >= 2 || strained ? 3 : 0)
   if (
     pressure <= 0 || members.some(p=>p.stay || p.expedition) ||
     w.time - c.founded < yearHours(w) ||
@@ -280,6 +288,7 @@ export function splitBand(w, c, members, log) {
     ;(c.contacts ??= {})[dest.id] = { at: w.time, x: dest.x, z: dest.z }
   }
   c.lastSplit = w.time
+  if(strained)w.steward.stats.pressureFoundings++
   w.tribes.push(dest)
   w.firstSound.push(false)
   for (const p of group) changeHome(w, p, dest)

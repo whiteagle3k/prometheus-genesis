@@ -3,6 +3,7 @@
 import { dist, move, returnSteps } from './island.js'
 import { dayFood, draw, eat, returnRations, totalKcal, withdraw } from './nutrition.js'
 import { regionalDestination, scout } from './seasons.js'
+import { cacheCapacity } from './cacheTrips.js'
 import { riskDays, onSiteDays } from './foodOutlook.js'
 import { DAY, season, YEAR, yearHours } from './species.js'
 
@@ -77,7 +78,10 @@ export function packForMove(w,c,carriers){
   const cache=w.region.caches.find(s=>s.owner===c.id && s.x===c.x && s.z===c.z)
   if(!cache)return
   for(const p of carriers){
-    const food=draw(cache.stock,4*dayFood-totalKcal(p.provisions))
+    const limit=w.steward?Math.min(6*dayFood,cacheCapacity(p)):4*dayFood
+    const used=totalKcal(p.provisions)
+    const food=draw(cache.stock,Math.max(0,limit-used))
+    if(w.steward)w.steward.stats.extraPacked+=Math.max(0,used+totalKcal(food)-4*dayFood)
     for(let i=0;i<food.length;i++)p.provisions[i]=(p.provisions[i]??0)+food[i]
     p.rations=totalKcal(p.provisions)/dayFood
     w.region.retrieved+=totalKcal(food)
@@ -93,7 +97,7 @@ export function packForMove(w,c,carriers){
 export function considerMove(w,c){
   if(!w.subsistence || !c.outlook || c.outlook.recent>=.9 || c.ledger.leanStreak>=2)return false
   const days=onSiteDays(w,c)
-  return days>=1 && days<c.outlook.gap+2
+  return days>=1 && days<c.outlook.gap+(w.steward && c.outlook.strain>=7?5:2)
 }
 
 function depart(w,c,members) {

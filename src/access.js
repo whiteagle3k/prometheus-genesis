@@ -1,3 +1,4 @@
+import { restSite } from './stewardship.js'
 import { extraPlants } from './craft.js'
 import { gatheringLimit } from './islandDiet.js'
 import { planBasket } from './gathering.js'
@@ -84,7 +85,8 @@ export function patchChoice(w, p, c, local, visibility, energy) {
   const load = 3 + Math.floor(3 * p.skills.gather) + extraPlants(p)
   let best = null,
     rate = 0
-  const score = (g, discount) => {
+  const score = (g, discount, visible=false) => {
+    if(w.steward && restSite(w,p,c,g,visible))return
     if (w.foraging?.reserves && deferPatch(w, p, c, g)) return
     const plan = w.foraging?.trips && planBasket(w, p, c, g)
     if (w.foraging?.trips && !plan) return
@@ -120,7 +122,7 @@ export function patchChoice(w, p, c, local, visibility, energy) {
   }
   for (const g of local) {
     if (!g.available || dist(g, p) >= visibility || !clearPath(p, g)) continue
-    score(g, 1)
+    score(g, 1, true)
     if (memory.length === 8) memory.shift()
     memory.push({
       uid: g.uid,

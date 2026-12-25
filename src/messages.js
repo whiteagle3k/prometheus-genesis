@@ -1,5 +1,6 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "P · Food stores and resource use": ["P · Запасы пищи и использование ресурсов","P · 食物储备与资源利用","P · 식량 비축과 자원 이용"],
   "L · Lean seasons and family care": ["L · Голодные сезоны и поддержка семей","L · 食物短缺季与家庭照护","L · 식량 부족기와 가족 돌봄"],
   "Driving trout through the shallows": ["Загоняет форель на мелководье","在浅滩驱赶鳟鱼","얕은 물에서 송어 몰기"],
   "Checking a brush trap": ["Проверяет ловушку из веток","检查树枝鱼陷阱","나뭇가지 통발 확인"],

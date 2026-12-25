@@ -50,6 +50,11 @@ export function updateOutlook(w) {
     // priorities, never credits food and never discounts existing costs.
     f.gap=7*clamp(1-ratio)
     const stock=onSiteDays(w,c)
+    if(w.steward){
+      const under=f.recent<.95 && stock<10
+      f.strain=clamp((f.strain??0)+(under?1:-1),0,30)
+      if(f.strain>=7)w.steward.stats.pressureDays++
+    }
     f.warning=stock>1 && stock<1+f.gap
     if (f.warning) {
       const stats=w.resilience.stats

@@ -77,8 +77,8 @@ export function packStorage(food, cache, waste, stores) {
 // clear with ceil, as in the original caches.
 const campDays = [3, 2, 1, 18, 80, 100, 35, 21, 21]
 const cacheDays = [3, 2, 1, 55, 160, 180, 60, 35, 35]
-export function decayStorage(stock, exposure, cached = false, frozen = false) {
-  const lives = cached ? cacheDays : campDays
+export function decayStorage(stock, exposure, cached = false, frozen = false, profile) {
+  const lives = profile ?? (cached ? cacheDays : campDays)
   const factor = -Math.LN2 * Math.max(0, exposure)
   const lost = [stock[0] - stock[ROOT] - stock[NUT] - stock[SEED] - stock[DRY_FRUIT],
     stock[1] - stock[DRY_MEAT], stock[2] - stock[DRY_FISH]]

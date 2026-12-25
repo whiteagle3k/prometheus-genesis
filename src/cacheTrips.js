@@ -100,22 +100,33 @@ export function planCacheTrips(w,alive,log) {
     if (!trip) continue
     const flask=trip.hours>24 ? 3 : 2
     if (c.water<flask+1) continue
-    const spare=Math.max(0,totalKcal(c.diet.stock)-children.length*dayFood/2)
-    p.provisions=withdraw(c,Math.min(spare,dayFood/2,Math.ceil(trip.hours*dayFood/(2*DAY))))
-    p.rations=totalKcal(p.provisions)/dayFood
-    c.water-=flask
-    p.flask=flask
-    p.errand={...trip,host:c.id,cache:true,until:w.time+(early?Math.max(DAY,trip.hours):DAY),kcal:0}
-    if(early){
-      w.range.stats.cacheDepartures++
-      if(returnSteps(trip,c)*w.region.km>8)w.range.stats.cacheLong++
+    const party=[p]
+    if(w.steward && ready[1] && adults.length>=3 && c.water>=2*flask+1){
+      const second=Math.min(cacheCapacity(ready[1]),estimateCache(w,c,trip)-cacheCapacity(p))
+      const cost=30*returnSteps(trip,c)*w.region.km*2.32+trip.hours*dayFood/DAY
+      if(second>Math.max(dayFood,cost)){
+        party.push(ready[1])
+        w.steward.stats.groupTrips++
+      }
     }
-    p.path=null
-    p.trek={x:trip.x,z:trip.z}
-    p.untilTrek=p.errand.until
-    c.lastCacheTrip=w.time
-    count(w,'cacheTrips')
-    log(w,p,p.name+' · Leaving to retrieve stored food','exchange')
+    for(const p of party){
+      const spare=Math.max(0,totalKcal(c.diet.stock)-children.length*dayFood/2)
+      p.provisions=withdraw(c,Math.min(spare,dayFood/2,Math.ceil(trip.hours*dayFood/(2*DAY))))
+      p.rations=totalKcal(p.provisions)/dayFood
+      c.water-=flask
+      p.flask=flask
+      p.errand={...trip,host:c.id,cache:true,until:w.time+(early?Math.max(DAY,trip.hours):DAY),kcal:0}
+      if(early){
+        w.range.stats.cacheDepartures++
+        if(returnSteps(trip,c)*w.region.km>8)w.range.stats.cacheLong++
+      }
+      p.path=null
+      p.trek={x:trip.x,z:trip.z}
+      p.untilTrek=p.errand.until
+      c.lastCacheTrip=w.time
+      count(w,'cacheTrips')
+      log(w,p,p.name+' · Leaving to retrieve stored food','exchange')
+    }
   }
 }
 

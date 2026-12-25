@@ -9,18 +9,23 @@ import {energyBalance,totalKcal} from '../src/nutrition.js'
 import {season} from '../src/species.js'
 import {foodSecurity} from '../src/provisioning.js'
 import {attachAudit} from './winter-audit.mjs'
+import {storeObserver} from './store-observer.mjs'
 import {observer} from './community-observer.mjs'
 import {checksum} from './living-census.mjs'
 
 const [out,arm,id,limit='200']=process.argv.slice(2)
 const seed=Number(id), yearHours=8760
-assert.ok(['T','W','L'].includes(arm) && +limit>0 && +limit<=200)
-const w=rangeTrial(seed,arm), start=w.time
+const stores=process.argv[6]==='stores'
+const troutOnly=stores && arm==='fishOnly'
+assert.ok((troutOnly || (stores?['L','P']:['T','W','L']).includes(arm)) && +limit>0 && +limit<=200)
+const w=rangeTrial(seed,troutOnly?'L':arm), start=w.time
+if(troutOnly)w.troutOnly=true
 const file=join(out,arm+'-'+seed+'.ndjson')
 const survey=observer(w)
 // T and W already have complete journals in docs/winter-access.
-if(arm==='L'){
-  const journal=join(out,'L-'+seed+'.deaths')
+const stock=stores && storeObserver(w)
+if(arm===(stores?'P':'L')){
+  const journal=join(out,arm+'-'+seed+'.deaths')
   writeFileSync(journal,'',{flag:'wx'})
   attachAudit(w,arm,seed,event=>appendFileSync(journal,JSON.stringify(event)+'\n'))
 }
@@ -81,7 +86,7 @@ for(let year=0;year<=+limit;year++){
       cached:w.region.saved,retrieved:w.region.retrieved,rot:w.region.rot}:{}),
     trout:w.fish.reduce((n,f)=>n+f.available,0),kills:sum(c=>c.ledger.kills),
     intervals,months,conceptions,laterConceptions,otherCamp,near,far,noMatch,noBond,awayOnly,...gates,...ages,
-    ...w.lean?.stats,hash:year===0||year===1||year%25===0||!live.length?checksum(w):''}
+    ...w.lean?.stats,...(stock?stock():{}),hash:year===0||year===1||year%25===0||!live.length?checksum(w):''}
   for(const [i,s] of ['spring','summer','autumn','winter'].entries()){
     row[s]=loss[i];row[s+'Hours']=exposure[i]
   }

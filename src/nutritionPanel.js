@@ -198,7 +198,7 @@ export function islandArmTitle(w, seasonalCopy = false) {
     return tr(({A:'A · Original island',B:'B · Larger island and food sharing',
       R:'R · Larger island only',C:'C · Mainland window',
       D:'D · Earlier food transport',E:'E · Finish digging',F:'F · Digging and transport',Q:'Q · 15-minute harvests',
-      S:'S · 15-minute harvests on the original island',H:'H · Feed the hungriest first',T:'T · Camp cooperation',W:'W · Winter food access',L:'L · Lean seasons and family care'})[w.range?.mode??'A'])
+      S:'S · 15-minute harvests on the original island',H:'H · Feed the hungriest first',T:'T · Camp cooperation',W:'W · Winter food access',L:'L · Lean seasons and family care',P:'P · Food stores and resource use'})[w.range?.mode??'A'])
   if(seasonalCopy==='resilience' && w.riverCare && w.resilience)
     return tr(w.foraging.epoch==='cold'?'B · River access · Cold':'B · River access · Mild')
   if(seasonalCopy==='resilience' && w.resilience && !w.nightRest)
