@@ -1,7 +1,7 @@
 import { boarWeight } from './riverFood.js'
 import { dietWeight, hareReach, huntingKey } from './dynamics.js'
 import { migrationSeason, rememberPasture, selectivity } from './herds.js'
-import { edibleKg, preyWeight } from './calibration.js'
+import { edibleKg, fieldMeatKcal, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
 import { DAY, yearHours, season } from './species.js'
 import { zoneFor } from './scenarios.js'
@@ -43,7 +43,8 @@ export function growBrowse(w, patch) {
 }
 
 export function graze(w, a, patches) {
-  const demand = [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
+  // Winter/summer dry matter intake in red deer. Retain the old summer unit.
+  const demand = w.winterDiet && a.kind===0 && season(w)===3 ? 59/89 : [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
   let best,
     value = 0
   const winter = w.fieldwork?.winter && season(w) === 3
@@ -226,7 +227,14 @@ export function quarry(w, leader, number) {
     const reward = w.herds && w.links.mode!=='neutral' && a.kind<2 ? Math.sqrt(food*12*number) : food
     const baseline=dietWeight(w,a.kind)
     const diet=w.riverFood?boarWeight(w,leader,a,baseline):baseline
-    const value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a) * diet
+    let value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a) * diet
+    if(w.winterDiet){
+      // Discount distant chases by marginal travel cost, relative to a
+      // conservative one-hunter expected share. Actual costs still use GPS.
+      const walkKcal=d*w.region.km*(15800-9900)/(17.8*4.184)
+      const expected=food*fieldMeatKcal*.13/(number*risk)
+      value*=expected/(expected+walkKcal)
+    }
     if (value > score && (w.herds || clearPath(leader, a))) {
       score = value
       best = a

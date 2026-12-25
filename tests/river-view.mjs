@@ -3,7 +3,9 @@ import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 import { application } from '../web/server.mjs'
 
-const folder='river-food'
+const diet=process.argv.includes('--diet')
+const folder=diet?'winter-diet':'river-food'
+const arms=diet?['J','K']:['P','J']
 const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
 const browser=await chromium.launch({
@@ -38,7 +40,7 @@ try {
     const column=key=>rows[0].indexOf(key)
     const expected=(key,mode,arm,y)=>Number(rows.find(row=>row[0]===mode && row[1]===arm && row[2]===String(y))[column(key)]).toLocaleString('en-US')
     const values=()=>page.locator('#rows .selected td').allTextContents()
-    assert.deepEqual(await values(),['P','J'].map(a=>expected('people','settled',a,10)))
+    assert.deepEqual(await values(),arms.map(a=>expected('people','settled',a,10)))
     assert.equal(await page.locator('polyline').count(),2)
     if(web){
       for(const path of await page.locator('nav a:not([id])').evaluateAll(all=>all.map(el=>el.href))){
@@ -51,24 +53,37 @@ try {
     await page.locator('#year').press('Home')
     await page.click('#next')
     assert.equal(await page.textContent('#stamp'),'Year 2')
-    for(const mode of ['wild','peopleP','peopleJ','predators']){
+    for(const mode of diet?['planning','withoutPlan','wild','peopleJ','peopleK']:['wild','peopleP','peopleJ','predators']){
       await page.selectOption('#pair',mode)
       await page.selectOption('#metric','deer')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       assert.ok(!/NaN|Infinity|undefined/.test(await page.textContent('main')))
     }
-    assert.deepEqual(await values(),['wild','noWolves'].map(m=>expected('deer',m,'P',2)))
+    assert.deepEqual(await values(),(diet?['settled','wild']:['wild','noWolves']).map(m=>expected('deer',m,diet?'K':'P',2)))
+    if(diet){
+      await page.selectOption('#pair','planning')
+      await page.selectOption('#metric','hunger')
+      await page.check('#annual')
+      assert.equal(await page.textContent('#period'),'Year 2')
+      assert.deepEqual(await values(),['Kfixed','K'].map(a=>String(
+        Number(expected('hunger','settled',a,2))-Number(expected('hunger','settled',a,1)))))
+      for(const [button,field] of [['plans','target'],['winter','winter'],['packs','wolves']]){
+        await page.click('#'+button)
+        assert.equal(await page.inputValue('#metric'),field)
+      }
+      await page.uncheck('#annual')
+    }
     await page.selectOption('#seed','731')
     await page.selectOption('#pair','settled')
     await page.selectOption('#metric','eatenFishDaily')
-    const arm=width===375?'P':'J'
+    const arm=arms[Number(width!==375)]
     const path=await page.getAttribute('#start'+arm,'href')
     assert.ok(path.startsWith(web?'/view/demo?':'../../Genesis.html?'))
     assert.ok(path.endsWith('launch=persistence&study=range&seed=731&arm='+arm))
     await page.click('#start'+arm)
     await page.locator('#world').waitFor({state:'visible'})
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0)
-    assert.match(await page.textContent('#notice'),arm==='P'?/731 · P · Food stores and resource use/:/731 · J · Rivers and hunting/)
+    assert.match(await page.textContent('#notice'),arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:/731 · K · Winter diets/)
     console.log('Verified '+arm+' at '+width+'px, '+(web?'web':'offline'))
   }
   assert.deepEqual(errors,[])

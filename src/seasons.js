@@ -125,7 +125,7 @@ export function preserve(w, c, alive) {
     }
   }
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
-  const autumn=w.lean && season(w)===2 && stored<14*dailyDemand(c)
+  const autumn=w.lean && season(w)===2 && stored<(w.winterDiet && !w.fixedAutumn?storeTarget(w,c):14)*dailyDemand(c)
   const keep=autumn?Math.min(daily*1.5,Math.max(daily,1.15*dailyDemand(c))):daily*1.5
   if(w.steward && stored>=storeTarget(w,c)*dailyDemand(c))return
   const batch = Math.floor(
@@ -154,6 +154,12 @@ export function preserve(w, c, alive) {
 export function gatherNeed(w, c, need) {
   // Build reserves while durable crops are available. No change to
   // harvest rates, capacity, fuel cost, processing losses or spoilage.
+  if(w.winterDiet && !w.fixedAutumn && season(w)===2 && c.size){
+    const target=storeTarget(w,c)
+    const days=totalKcal(local(w,c)?.stock ?? [0,0,0])/dailyDemand(c)
+    if(days>=target)return c.outlook?.warning?Math.max(need,1.08):need
+    if(c.food<5*c.size)return Math.max(need,1+.2*(1-days/target))
+  }
   if(w.lean && season(w)===2 && c.size && c.food<5*c.size){
     const stored=local(w,c)
     if(!stored || totalKcal(stored.stock)<14*dailyDemand(c))

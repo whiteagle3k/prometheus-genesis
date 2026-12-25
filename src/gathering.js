@@ -1,3 +1,4 @@
+import { rawRootEnergy } from './winterDiet.js'
 import { extraPlants } from './craft.js'
 // Legacy trials use whole field units. The portions trial divides roots into smaller pieces.
 // Rates are gross on-patch estimates. See docs/seasonal-trials/README.md.
@@ -102,9 +103,10 @@ export function digQuarter(w,p,site,job){
   // Keep at least one piece to carry, with no credit to the camp until delivery.
   const snack=site.kind===3 && p.hunger>82 && !p.load ? Math.max(0,dug-1) : 0
   if(snack){
-    w.onIntake?.(p,snack*job.piece,'field')
-    stats.fieldKcal+=snack*job.piece
-    p.hunger-=snack*job.piece/hungerKcal
+    const energy=w.winterDiet ? rawRootEnergy(snack*job.piece) : snack*job.piece
+    w.onIntake?.(p,energy,'field')
+    stats.fieldKcal+=energy
+    p.hunger-=energy/hungerKcal
   }
   if(dug){
     p.load=(Math.round(p.load*20)+dug-snack)/20

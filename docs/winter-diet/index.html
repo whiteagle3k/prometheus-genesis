@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter diets · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 0,#223d3c,transparent 58%),#0c191f;color:#eaf1ec;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:38px auto 80px}
+header,label,small,.muted{color:#abc6c6;font-size:14px}
+header{letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+h1,h2{font:normal clamp(37px,6.6vw,67px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:20px 0 12px}
+h2{font-size:clamp(25px,4vw,36px);margin-top:32px}
+p{max-width:740px;color:#c5d6d5}
+section{padding:clamp(12px,3vw,26px);border:1px solid #36515b;background:#11242bf2;border-radius:16px;margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px}
+select,a,button{background:#1c3440;border-radius:8px;color:#eaf1ec;padding:10px 12px;border:1px solid #476370;min-height:44px;font:inherit;text-decoration:none}
+select{display:block;width:100%;margin-top:6px;font-size:16px}
+label{min-width:0}
+a,button{display:inline-block;cursor:pointer}
+a:hover,button:hover{background:#2c4d5a}
+.row,nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0;font-size:14px}
+.a{color:#8edfc9}.b{color:#ffce86}
+#year{flex:1;min-width:50px;accent-color:#f6cb86}
+#summary{border-left:3px solid #ffce86;padding-left:14px}
+svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
+svg text{fill:#b8ced4;font:14px system-ui}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;border-top:1px solid #2e4851;padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+tr.selected{background:#223c41}
+button:disabled{opacity:.5}
+@media(max-width:670px){main{margin-top:20px}.grid{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 3px}.row,nav{gap:7px;font-size:13px}}
+</style>
+</head>
+<body><main>
+<header>EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; 12 islands</header>
+<h1>How much food lasts through winter?</h1>
+<p>Each island starts with six camps and eight wolves. What changes if people learn from past winters and predators weigh the cost of a chase? Compare the same ten years with and without people.</p>
+<p id="summary"></p>
+<p>The average daily meals were within three kcal of each other, yet the hunger death rate rose on 11 of 12 islands. Choose <b>Autumn target</b> and show individual years to see how quickly the plan changed. Switch to <b>Winter hunger deaths</b> to compare the outcomes.</p>
+<div class="row"><button id="plans">Compare autumn plans</button><button id="winter">See winter deaths</button><button id="packs">Track wolves without people</button></div>
+<div class="grid">
+<label>Island<select id="seed"><option value="all">All twelve islands</option></select></label>
+<label>Comparison<select id="pair">
+<option value="settled">Inhabited islands</option>
+<option value="planning">Change planning alone</option>
+<option value="withoutPlan">Keep the old plan</option>
+<option value="wild">Wildlife without people</option>
+<option value="peopleJ">Remove people from A</option>
+<option value="peopleK">Remove people from B</option>
+
+</select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<section>
+<label><input type="checkbox" id="annual"> Show each year separately</label>
+<div class="row"><strong class="a" id="a"></strong><strong class="b" id="b"></strong></div>
+<svg id="chart" role="img"></svg>
+<div class="row"><button id="prev" aria-label="Previous year">−</button><input id="year" type="range" min="1" max="10" value="10" aria-label="Selected year"><button id="next" aria-label="Next year">+</button><strong id="stamp"></strong></div>
+<table><thead><tr><th id="period">Years 1–10</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted">Populations and occupied camps are snapshots. Events accumulate from the start unless you select individual years. A dash means there was no exposure. Hunger rates count deaths per 100 person-years of exposure. Daily food values are kcal per person. The winter rate uses winter hours alone. Protein and fat shares estimate the composition of recorded meals. Wolf coverage divides food energy by expenditure. Carcass share always covers all years to date because wolves can return to kills after New Year.</p>
+</section>
+<h2>Follow the food</h2>
+<p>Choose <b>Trout kg per bank hour</b> to see how productive fishing was, then <b>Fish eaten daily</b> to find out how much reached a meal. Switch to <b>Wolf kills eaten by wolves</b> to follow the edible mass of prey through the food web.</p>
+<p>Without people, wolves lasted 3.71 years on average in J and 4.67 years in K. No island still had wolves at year ten. The deer population also changed. Select <b>Wildlife without people</b> and compare <b>Red deer</b> with <b>Deer calves born</b>.</p>
+<h2>How to read the experiment</h2>
+<p>A uses the previous river model J. B tests model K with new rules for hunting, winter forage, group fishing, diet and food storage. All five changes act together. The two wildlife runs remove people before the first hour. These are exploratory simulations, not reconstructions of specific populations.</p>
+<p><b>Change planning alone</b> compares K with the old autumn policy against K with the learned policy. This extra comparison was added after inspecting six island pairs. With the old plan K recorded 171 hunger deaths instead of 202. The mortality rate fell on eight islands and rose on four. Use <b>Keep the old plan</b> to compare the other four changes together.</p>
+<h2>Replay the main pair</h2>
+<p>Select an island above. These links always start the inhabited J and K worlds from the first morning. The wildlife and planning controls are data only.</p>
+<nav><a class="a" id="startJ"></a><a class="b" id="startK"></a></nav>
+<h2>Data and methods</h2>
+<nav><a href="README.md">Study notes and sources</a><a download href="annual.csv">Annual records</a><a download href="summary.csv">Totals</a><a download href="paired.csv">Paired results</a><a download href="endpoints.csv">Final census</a></nav>
+</main>
+<script src="series.js"></script>
+<script>
+const {seeds,runs,panel}=trial
+const $=id=>document.getElementById(id)
+const num=(v,d=0)=>v==null?"—":v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+const pairs={
+  settled:['settledJ','settledK','J · Previous','K · Winter diets'],
+  planning:['settledKfixed','settledK','Old plan','Learned plan'],
+  withoutPlan:['settledJ','settledKfixed','J · Previous','K with old plan'],
+  wild:['wildJ','wildK','J · Previous','K · Winter diets'],
+  peopleJ:['settledJ','wildJ','People and wolves','Without people'],
+  peopleK:['settledK','wildK','People and wolves','Without people'],
+
+}
+const animals=[['wolves','Wolves'],['deer','Red deer'],['boar','Wild boar'],['game','Game animals'],['trout','Adult trout'],['calves','Deer calves born'],['piglets','Piglets born'],['packShare','Wolf kills eaten by wolves (%)',1],['wolfCoverage','Wolf energy covered (%)',1]]
+const residents=[['people','Residents'],['children','Children under 15'],['camps','Occupied camps'],['youngHunger','Hunger deaths under 15'],['winter','Winter hunger deaths'],['moves','Camp moves'],['hunger','Hunger deaths'],['rate','Hunger rate',2],['winterRate','Winter rate',2],['kills','Game killed by people'],['casts','Fishing sessions'],['caught','Trout caught'],['kgPerHour','Trout kg per bank hour',3],['target','Autumn target (days)',1],['proteinShare','Protein (% kcal)',1],['fatShare','Fat (% kcal)',1],['eatenFishDaily','Fish eaten daily',2],['eatenMeatDaily','Meat eaten daily',1],['eatenPlantsDaily','Plants eaten daily',1],['rootRotDaily','Roots spoiled daily',1],['rotDaily','All cache losses daily',1]]
+for(const s of seeds)$('seed').add(new Option('Island '+s,s))
+const snapshots=new Set('people children camps deer boar wolves game trout wolfEndHour year carcassKg packKg'.split(' '))
+function data(key,ids,y,annual=false){
+  const r=Object.fromEntries(panel.map((k,i)=>{
+    const delta=annual && !snapshots.has(k)
+    return [k,ids.reduce((n,id)=>{
+      const run=runs[key][id]
+      return n+run[y][i]-(delta?run[y-1][i]:0)
+    },0)]
+  }))
+  r.packShare=r.carcassKg?100*r.packKg/r.carcassKg:null
+  r.wolfCoverage=r.wolfCost?100*r.wolfIntake/r.wolfCost:null
+  if(r.hours){
+    r.kgPerHour=r.bankHours?r.caught*.1875/r.bankHours:null
+    r.target=r.targets/r.planDays
+    r.proteinShare=100*r.protein/r.kcal
+    r.fatShare=100*r.fat/r.kcal
+    r.rate=r.hunger*876000/r.hours
+    r.winterRate=r.winter*876000/r.winterHours
+    for(const k of ['eatenFish','eatenMeat','eatenPlants','rootRot','rot'])r[k+'Daily']=24*r[k]/r.hours
+  }
+  return r
+}
+function fields(){return ['settled','planning','withoutPlan'].includes($('pair').value)?[...residents,...animals]:animals}
+function select(){
+  const last=$('metric').value
+  $('metric').replaceChildren(...fields().map(([k,name])=>new Option(name,k)))
+  if(fields().some(([k])=>k===last))$('metric').value=last
+  render()
+}
+function render(){
+  const [a,b,left,right]=pairs[$('pair').value],y=+$('year').value,k=$('metric').value
+  const ids=$('seed').value==='all'?seeds:[+$('seed').value]
+  const annual=$('annual').checked
+  const series=[a,b].map(arm=>Array.from({length:10},(_,i)=>data(arm,ids,i+1,annual)))
+  const [,title,precision]=fields().find(([key])=>key===k)
+  $('a').textContent='━ A · '+left+' · '+num(series[0][y-1][k],precision)
+  $('b').textContent='┄ B · '+right+' · '+num(series[1][y-1][k],precision)
+  $('stamp').textContent='Year '+y
+  $('period').textContent=annual||y===1?'Year '+y:'Years 1–'+y
+  $('rows').innerHTML=fields().map(([key,label,dp])=>'<tr class="'+(key===k?'selected':'')+'"><th>'+label+'</th>'+series.map(s=>'<td>'+num(s[y-1][key],dp)+'</td>').join('')+'</tr>').join('')
+  const width=$('chart').clientWidth,h=width<480?202:248,l=60
+  const max=Math.max(.01,...series.flatMap(s=>s.map(r=>r[k])))*1.06
+  const x=i=>l+i*(width-l-12)/9,v=n=>h-32-(h-54)*n/max
+  let svg=''
+  for(let i=0;i<5;i++){
+    const n=max*i/4,py=v(n)
+    svg+='<path d="M'+l+' '+py+'H'+(width-12)+'" stroke="#354d58"/><text x="0" y="'+(py+4)+'">'+num(n,max<1?3:max<10?2:0)+'</text>'
+  }
+  for(const i of [0,4,9])svg+='<text x="'+x(i)+'" y="'+(h-6)+'" text-anchor="middle">'+(i+1)+'</text>'
+  svg+='<path stroke="#b7c8ce" d="M'+x(y-1)+' 10V'+(h-30)+'"/>'
+  series.forEach((s,j)=>{
+    const stroke=j?'#ffce86':'#8edfc9'
+    let points=[]
+    function segment(){
+      if(points.length>1)svg+='<polyline stroke="'+stroke+'" fill="none" stroke-width="2.5" '+(j?'stroke-dasharray="6 4"':'')+' points="'+points.join(' ')+'"/>'
+      points=[]
+    }
+    s.forEach((r,i)=>{
+      if(r[k]==null){segment();return}
+      points.push(x(i)+','+v(r[k]))
+      svg+='<circle cx="'+x(i)+'" cy="'+v(r[k])+'" r="'+(i===y-1?4:2)+'" fill="'+stroke+'"/>'
+    })
+    segment()
+  })
+  $('chart').setAttribute('viewBox','0 0 '+width+' '+h)
+  $('chart').setAttribute('aria-label',title+' · '+$('a').textContent+' · '+$('b').textContent)
+  $('chart').innerHTML=svg
+  $('prev').disabled=y===1
+  $('next').disabled=y===10
+  for(const arm of ['J','K']){
+    $('start'+arm).href='../../Genesis.html?launch=persistence&study=range&seed='+ids[0]+'&arm='+arm
+    $('start'+arm).textContent='Start '+arm+' · '+ids[0]+' in 3D ↗'
+  }
+}
+$('chart').onclick=e=>{
+  const bounds=$('chart').getBoundingClientRect()
+  $('year').value=1+Math.round(9*(e.clientX-bounds.left-60)/(bounds.width-72))
+  render()
+}
+$('prev').onclick=()=>{$('year').stepDown();render()}
+$('next').onclick=()=>{$('year').stepUp();render()}
+function focusStudy(pair,metric){
+  $('pair').value=pair
+  $('annual').checked=true
+  select()
+  $('metric').value=metric
+  render()
+  $('metric').focus({preventScroll:true})
+  $('seed').scrollIntoView({block:'start'})
+}
+$('plans').onclick=()=>focusStudy('planning','target')
+$('winter').onclick=()=>focusStudy('planning','winter')
+$('packs').onclick=()=>focusStudy('wild','wolves')
+$('pair').onchange=select
+$('annual').onchange=$('seed').onchange=$('metric').onchange=$('year').oninput=window.onresize=render
+const [a,b]=['settledJ','settledK'].map(arm=>data(arm,seeds,10))
+$('summary').textContent='Across the inhabited islands, '+num(a.people)+' people lived to the final census under A and '+num(b.people)+' under B. Hunger caused '+num(a.hunger)+' deaths in A and '+num(b.hunger)+' in B.'
+select()
+</script></body></html>

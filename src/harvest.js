@@ -168,6 +168,7 @@ export function fish(w, p, reach, log) {
     return
   }
   if (p.load || !reach.available || dist(p, reach) > 0.7) return
+  w.onBankHour?.()
   if(w.lean)bankWork(w,p,reach)
   if(!effort(w,p,reach,2))return
   const l = w.tribes[p.tribe].ledger

@@ -22,7 +22,7 @@ export const mainlandRegions={
 }
 
 export function rangeTrial(seed,arm) {
-  if(!studySeeds.includes(seed) || !['A','B','R','C','D','E','F','Q','S','H','T','W','L','P','J'].includes(arm))
+  if(!studySeeds.includes(seed) || !['A','B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K'].includes(arm))
     throw Error('Invalid food access study')
   const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,
     openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',range:arm==='A'?false:arm})

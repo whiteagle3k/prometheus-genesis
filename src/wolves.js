@@ -382,7 +382,8 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   if (w.resilience?.wolves) {
     if (handleCarcass(w,a,nearby,feedPack)) return
     const hour=w.time%DAY
-    if (hour>=8 && hour<16) {
+    const urgent=w.winterDiet && hungry && nearby.some(b=>b.condition<.6)
+    if (hour>=8 && hour<16 && !(urgent && (hour<10 || hour>=14))) {
       w.access.resting++
       return
     }

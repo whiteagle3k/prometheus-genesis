@@ -30,6 +30,8 @@ export function restSite(w,p,c,site,visible,river=false){
 }
 
 export function storeTarget(w,c){
+  if(w.winterDiet && !w.fixedAutumn && season(w)===2 && c.outlook?.winterTarget!=null)
+    return c.outlook.winterTarget
   return (season(w)===2?30:10)+Math.ceil(c.outlook?.gap??0)
 }
 

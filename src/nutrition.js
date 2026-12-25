@@ -1,3 +1,4 @@
+import { newDietMemory, rawRootEnergy, recordMeal } from './winterDiet.js'
 import { frost } from './winterAccess.js'
 import { berryEnergy, nutEnergy, fieldMeatKcal, adultReference, watchDemand } from './calibration.js'
 import { clamp } from './island.js'
@@ -22,6 +23,8 @@ const source = { fruit: 0, meat: 1, fish: 2, marine: 2 }
 const activity = { forage: 0, hunt: 1, butcher: 1, fish: 2 }
 export function pantry(parent) {
   return {
+    ...(parent?.mix ? {mix:newDietMemory()} : {}),
+    ...(parent?.onRation ? {onRation:parent.onRation} : {}),
     ...(parent?.forest ? { forest: true } : {}),
     ...(parent?.kg ? { kg: true } : {}),
     ...(parent?.learnedRates ? { learnedRates: true } : {}),
@@ -165,6 +168,7 @@ export function deliver(c, p) {
     if (i === 0 && !Number.isInteger(p.load)) food[i]=Math.round(food[i])
     if (i === 0 && d.plantYield != null) food[i] = Math.round(food[i] * d.plantYield)
     if (d.stock.length > 3) classify(food, p.plant)
+    if(d.mix && food[3] && c.fire<=0)food[0]=food[3]=rawRootEnergy(food[0])
     if(i===1 && p.boneShare && food.length>3){
       food[6]=Math.floor(food[1]*p.boneShare)
       p.boneShare=0
@@ -199,6 +203,7 @@ export function eat(c, p, onTrail = false, limit = dayFood) {
   const need = Math.min(limit, dayFood, Math.round(p.hunger * hungerKcal))
   const meal = onTrail ? draw(p.provisions, need) : withdraw(c, need)
   if (onTrail) p.rations = totalKcal(p.provisions) / dayFood
+  recordMeal(c.diet,meal)
   add(c.diet.eaten, meal)
   c.onMeal?.(p.recipient ?? p, totalKcal(meal), onTrail ? "trail" : "pantry")
   p.hunger = Math.max(0, p.hunger - totalKcal(meal) / hungerKcal)

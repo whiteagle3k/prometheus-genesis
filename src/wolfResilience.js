@@ -27,8 +27,8 @@ export function movementCost(w,a) {
 export function markCarcass(w,a,meat) {
   if (meat.kind===2) return
   w.resilience.pack.ungulateKills++
-  if (meat.available<20) return
-  meat.expires=w.time+DAY*[5,3,6,10][season(w)]
+  if (meat.available<(w.winterDiet?5:20)) return
+  if(meat.available>=20)meat.expires=w.time+DAY*[5,3,6,10][season(w)]
   meat.killedAt=w.time
   const range=a.scoutSite ?? w.ranges.packs[a.pack]
   range.mealSite={x:meat.x,z:meat.z,source:meat.source,expires:meat.expires}

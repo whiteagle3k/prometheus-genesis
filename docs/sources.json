@@ -440,6 +440,16 @@
     ]
   },
   {
+    "title": "A controlled red deer feeding experiment",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/8011605/",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "title": "A critical period for provisioning by Hadza men",
     "topics": [
       "Food and energy"
@@ -524,6 +534,16 @@
     "url": "https://discovery.ucl.ac.uk/id/eprint/10057092/1/Mace_FriendInNeed_AcceptedManuscript.pdf#page=3",
     "usedIn": [
       "docs/range/README.md"
+    ]
+  },
+  {
+    "title": "An experimental study of cooking",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3228431/",
+    "usedIn": [
+      "docs/winter-diet/README.md"
     ]
   },
   {
@@ -785,6 +805,16 @@
     "year": 2023
   },
   {
+    "title": "different modes of food storage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/journals/american-antiquity/article/abs/modeling-modes-of-huntergatherer-food-storage/83C423E622E2D958EC07737F9DF99E88",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "author": "Estalrrich A",
     "doi": "10.1016/j.jhevol.2014.07.007",
     "title": "Division of labor by sex and age in Neandertals: an approach through the study of activity-related dental wear.",
@@ -869,7 +899,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/34138633/",
     "usedIn": [
-      "docs/calories/README.md"
+      "docs/calories/README.md",
+      "docs/winter-diet/README.md"
     ],
     "year": "2021"
   },
@@ -925,6 +956,7 @@
       "docs/annual-wolves.md",
       "docs/field-data/README.md",
       "docs/networks/README.md",
+      "docs/winter-diet/README.md",
       "docs/wolf-resilience.md"
     ],
     "year": 2022
@@ -1068,7 +1100,8 @@
     "usedIn": [
       "docs/lean-years/README.md",
       "docs/range/README.md",
-      "docs/stewardship/README.md"
+      "docs/stewardship/README.md",
+      "docs/winter-diet/README.md"
     ]
   },
   {
@@ -1877,6 +1910,16 @@
     ]
   },
   {
+    "title": "Onge observations at Dugong Creek",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.routledge.com/link/link/p/book/9781032151274",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "author": "Kurek et al.",
     "doi": "10.3897/neobiota.93.128008",
     "title": "Phenological gap in fruiting period and dispersal of seeds from alien fleshy-fruited plants by medium-sized carnivores in temperate forests of Central Europe",
@@ -2007,6 +2050,16 @@
     ]
   },
   {
+    "title": "Red deer mass and pregnancy",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/20508950/",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "title": "resident brown trout in a spawning sample",
     "topics": [
       "Food and energy"
@@ -2049,6 +2102,16 @@
     ]
   },
   {
+    "title": "Sama fishing returns",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10449209/",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "author": "De Vynck JC et al.",
     "doi": "10.7717/peerj.1679",
     "title": "Seasonal availability of edible underground and aboveground carbohydrate resources to human foragers on the Cape south coast, South Africa",
@@ -2073,6 +2136,16 @@
       "docs/annual/README.md"
     ],
     "year": 2025
+  },
+  {
+    "title": "Seasonal physiology in red deer",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26017492/",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
   },
   {
     "title": "separate study of wild trout",
@@ -2289,6 +2362,16 @@
     ]
   },
   {
+    "title": "time spent at kills",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://esajournals.onlinelibrary.wiley.com/doi/10.1002/ecm.1498",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "author": "Jang et al.",
     "doi": "10.1038/s41598-019-47247-9",
     "title": "Travel linearity and speed of human foragers and chimpanzees during their daily search for food in tropical rainforests",
@@ -2446,6 +2529,26 @@
     "year": 2008
   },
   {
+    "title": "wild boar reproductive variation over 22 years",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19549145/",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
+    "title": "Wild tuber composition",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://bec.ucla.edu/wp-content/uploads/sites/108/archive/papers/Schoeninger1.pdf#page=3",
+    "usedIn": [
+      "docs/winter-diet/README.md"
+    ]
+  },
+  {
     "author": "Hou G et al.",
     "doi": "10.1038/s41598-020-68518-w",
     "title": "Winter-to-summer seasonal migration of microlithic human activities on the Qinghai-Tibet Plateau",
@@ -2476,6 +2579,16 @@
     "url": "https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=153",
     "usedIn": [
       "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "Wolf feeding and fasting",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=151",
+    "usedIn": [
+      "docs/winter-diet/README.md"
     ]
   },
   {

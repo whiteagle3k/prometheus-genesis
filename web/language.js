@@ -53,6 +53,9 @@ Who makes it through winter?|Кто переживёт зиму?|谁能熬过寒
 Compare survival by age, births and the cost of feeding families on twelve islands.|Сравните выживаемость по возрастам, число рождений и затраты на питание семей на двенадцати островах.|比较十二座岛上各年龄层的生存情况、出生人数和家庭食物成本。|열두 섬의 연령별 생존율, 출생 수와 가족 부양 비용을 비교하세요.
 What happens when the hunters leave?|Что происходит, когда охотники уходят?|猎人离开后会发生什么？|사냥꾼들이 떠나면 어떻게 될까요?
 Compare ten years on twelve islands with people, without people and without either people or wolves.|Сравните 12 островов за десять лет. Что изменится, если убрать сначала людей, а затем и волков?|比较十二座岛屿在有人类、无人类以及无人类也无狼的情况下十年间的变化。|사람이 있는 섬, 사람이 없는 섬, 사람과 늑대가 모두 없는 섬에서 10년 동안 일어난 변화를 비교하세요.
+How much food lasts through winter?|Сколько еды хватает на зиму?|过冬需要多少食物？|겨울을 나려면 식량이 얼마나 필요할까요?
+Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
+Compare winter diets|Сравнить зимний рацион|比较冬季饮食|겨울 식단 비교
 Explore river food and hunting|Изучить рыбалку и охоту|探索捕鱼与狩猎|낚시와 사냥 살펴보기
 Can a camp save too much food?|Может ли стоянка запасти слишком много еды?|营地会储存过多食物吗？|야영지에 식량을 너무 많이 비축할 수도 있을까요?
 Track food from the river and forest to the cache. See what people eat, what spoils and when families move.|Проследите путь еды от реки и леса до тайника. Узнайте, что люди едят, что портится и когда семьи переезжают.|追踪食物从河流和森林到储藏点的旅程。了解人们吃什么、什么食物会腐坏，以及家庭何时迁移。|강과 숲에서 저장소까지 식량의 이동을 따라가세요. 사람들이 무엇을 먹고, 어떤 음식이 상하며, 가족들이 언제 이동하는지 살펴보세요.

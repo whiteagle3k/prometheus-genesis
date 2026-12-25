@@ -8,13 +8,19 @@ import {energyBalance} from '../src/nutrition.js'
 import {season} from '../src/species.js'
 import {residual} from '../src/reserves.js'
 import {storeObserver} from './store-observer.mjs'
+import {dietObserver} from './diet-observer.mjs'
 import {checksum} from './living-census.mjs'
 
-const [out,arm,id,mode='settled',duration='10']=process.argv.slice(2)
+const [out,arm,id,mode='settled',duration='10',study]=process.argv.slice(2)
 const seed=Number(id),years=Number(duration)
-assert.ok(['P','J'].includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok((study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
-const w=rangeTrial(seed,arm), start=w.time
+const w=rangeTrial(seed,arm==='Kfixed'?'K':arm), start=w.time
+// Headless ablation. Keep observing the forecast, restore J gathering and storage rules.
+if(arm==='Kfixed'){
+  assert.equal(mode,'settled')
+  w.fixedAutumn=true
+}
 const wild=mode!=='settled'
 if(mode==='noWolves'){
   assert.equal(arm,'P')
@@ -31,12 +37,14 @@ if(wild){
   w.nutrition.initial=0
 }
 const stores=storeObserver(w)
+const diet=study==='diet'?dietObserver(w):null
 let hours=0,winterHours=0,winterLoss=0,lastLoss=0,endHour=0
 const sum=f=>w.tribes.reduce((n,c)=>n+f(c),0)
 const file=join(out,[arm,mode,seed].join('-')+'.ndjson')
 for(let year=0;year<=years;year++){
   while(w.time<start+year*8760){
     tick(w)
+    if(w.time%24===0)diet?.day()
     const n=w.people.length-w.counts.deaths
     hours+=n
     if(season(w)===3){
@@ -63,6 +71,7 @@ for(let year=0;year<=years;year++){
     attacks:w.packs.attempts,wolfKills:w.packs.kills.reduce((a,b)=>a+b,0),
     wolfIntake:b.eaten,wolfCost:b.spent,barriers:w.lean.stats.barriers,
     ...stores(),...w.riverFood?.stats,hash:year<=1||year===years?checksum(w):''}
+  if(diet)Object.assign(row,diet.census(row))
   assert.equal(row.people,(wild?0:72)+row.births-row.deaths)
   assert.equal(energyBalance(w),0)
   assert.ok(Math.abs(residual(w))<.01)

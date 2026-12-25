@@ -1,3 +1,4 @@
+import { updateDiet, winterPlan } from './winterDiet.js'
 // A resident can know today's stores and past deliveries. Tomorrow's
 // weather, future harvests and distant cache inventories stay unobserved.
 import { clamp } from './island.js'
@@ -49,6 +50,10 @@ export function updateOutlook(w) {
     // The expected gap over a week is in days of rations. It changes
     // priorities, never credits food and never discounts existing costs.
     f.gap=7*clamp(1-ratio)
+    if(w.winterDiet){
+      updateDiet(c.diet.mix)
+      f.winterTarget=winterPlan(w,f)
+    }
     const stock=onSiteDays(w,c)
     if(w.steward){
       const under=f.recent<.95 && stock<10

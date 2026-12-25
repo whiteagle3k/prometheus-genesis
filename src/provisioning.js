@@ -1,3 +1,4 @@
+import { recordMeal } from './winterDiet.js'
 import { childrenFirst } from './households.js'
 import { clamp, dist } from './island.js'
 import { dayFood, hungerKcal, totalKcal, eat, withdraw } from './nutrition.js'
@@ -103,6 +104,7 @@ export function storeSurplus(w, c, alive) {
     const available = Math.min(share, Math.floor(daily / 4), (p.fatLimit ?? 30 * daily) - (p.reserve || 0))
     if (available <= 0) continue
     const meal = withdraw(c, available)
+    recordMeal(c.diet,meal)
     for (let i=0; i<3; i++) c.diet.eaten[i] += meal[i]
     w.onIntake?.(p, available, 'surplus')
     const stored = Math.floor(available * 0.8)

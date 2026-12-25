@@ -1,3 +1,4 @@
+import { driveAttempts } from './winterDiet.js'
 // J is a matched counterfactual to P. See docs/river-food for sources and limits.
 import { DAY, month, season, yearHours } from './species.js'
 import { clamp, dist, rand } from './island.js'
@@ -14,7 +15,7 @@ export function attempts(w,reach,method){
   const run=month(w.time,w)===10 || month(w.time,w)===11
   const trap=method==='trap'||method==='both'
   const drive=method==='drive'||method==='both'
-  return Math.min(reach.available,2+(run?2:0)+(trap?3:0)+(drive?2:0))
+  return Math.min(reach.available,2+(run?2:0)+(trap?3:0)+(drive ? (w.winterDiet?driveAttempts(w,reach):2) : 0))
 }
 
 export function takeSession(w,r,method,chance){
@@ -24,6 +25,7 @@ export function takeSession(w,r,method,chance){
   for(let i=0;i<limit;i++){
     if(rand(w)<chance*Math.sqrt(r.available/initial))caught+=r.take(1)
   }
+  w.onCatchSession?.(method,caught)
   const stats=w.riverFood.stats
   if(caught>1)stats.multiple++
   if(month(w.time,w)===10 || month(w.time,w)===11)stats.runCatch+=caught

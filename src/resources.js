@@ -690,6 +690,10 @@ export function wildlifeStep(w, day, patches, near, people, log) {
           a.condition + (fed ? 0.14 : ration ? 0.14 * ration + deficit * (1 - ration) : deficit),
         )
       }
+      // Spring recovery partly erases winter loss. A brief meal cannot
+      // instantly restore a dam's preceding season of body condition.
+      if(w.winterDiet && a.sex && a.kind<2)
+        a.seasonCondition=(89*(a.seasonCondition??1)+clamp(a.condition))/90
       if (a.condition <= 0 || w.time >= a.end) {
         if (w.packs && a.kind < 6 && (w.links?.wolves || (a.adult(w.time) && a.condition > 0))) {
           // A winter death leaves lean carrion. The remainder is inaccessible.

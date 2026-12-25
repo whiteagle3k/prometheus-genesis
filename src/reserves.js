@@ -37,6 +37,9 @@ export function metabolicHour(w, a, mother, pack) {
   if (age >= yearHours(w)) a.normal = wolfMean * a.body * 14
   else a.normal = wolfMean * a.body * (5 + (9 * age) / yearHours(w))
   a.daily = wolfRequirement(w, a)
+  // In K, bound an adult's surplus by the same seven-kg reference as
+  // daily feeding. No change to daily intake, expenditure or tissue stores.
+  if(w.winterDiet && age>=yearHours(w))a.gutKcal=Math.round(7*a.body)*fieldMeatKcal
   const nursing = a.dependent(w.time)
   const cost = nursing
     ? (a.daily * (0.2 + (0.5 * age) / (a.profile.nurse * DAY))) / DAY
@@ -71,7 +74,7 @@ export function metabolicHour(w, a, mother, pack) {
   update(w, a)
 }
 export function canEat(a) {
-  return a.meal + 1 <= Math.round(7 * a.body) && a.kcal + fieldMeatKcal <= a.normal + 2 * a.daily
+  return a.meal + 1 <= Math.round(7 * a.body) && a.kcal + fieldMeatKcal <= a.normal + (a.gutKcal ?? 2 * a.daily)
 }
 export function consume(w, a, kg, energy=kg*fieldMeatKcal) {
   a.kcal += energy
