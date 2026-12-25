@@ -170,7 +170,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|L|P|combined|' + [...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
