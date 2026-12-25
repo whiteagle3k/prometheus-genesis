@@ -523,6 +523,7 @@ export function breed(w) {
   const groups = species.map(() => [])
   for (const a of w.animals) {
     a.mate = null
+    if(w.shortfall && a.kind===0)delete a.rutHind
     if (w.packs && a.kind === WOLF) a.approach = null
     if (!a.dead) groups[a.kind].push(a)
   }
@@ -564,6 +565,12 @@ export function breed(w) {
         }
       if (!male) continue
       dam.mate = male.uid
+      if(w.shortfall && k===0){
+        // A stag can approach only one calling hind at a time. Both must
+        // still reach pairing distance before any conception can occur.
+        w.shortfall.rutSearches++
+        male.rutHind??=dam.uid
+      }
       pressure += (profile.minYoung + profile.maxYoung) / 2 / capacity
       if (k === 7 || pressure >= 1) break
     }
@@ -768,6 +775,14 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       continue
     }
     if (w.subsistence && a.pressure && driveStep(w,a)) continue
+    if(w.shortfall && a.rutHind!=null && !(a.flee>w.time)){
+      const hind=herd.get(a.rutHind)
+      if(hind?.mate===a.uid && hind.accepts(w,a) && !(hind.flee>w.time)){
+        if(dist(a,hind)>a.pairRange)move(a,hind,a.pace)
+        continue
+      }
+      delete a.rutHind
+    }
     if (a.mate && !(a.flee > w.time)) {
       const mate = herd.get(a.mate)
       if (mate && a.accepts(w, mate)) {

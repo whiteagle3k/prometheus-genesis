@@ -13,9 +13,9 @@ years = 10
 root = Path(__file__).resolve().parents[1]
 
 
-def audit(folder):
-    with (root/'docs/river-food/annual.csv').open() as f:
-        base = {(r['mode'],int(r['seed']),int(r['year'])):r for r in csv.DictReader(f) if r['arm']=='J'}
+def audit(folder, variants=variants, control_arm="J", archive="river-food"):
+    with (root/'docs'/archive/'annual.csv').open() as f:
+        base = {(r['mode'],int(r['seed']),int(r['year'])):r for r in csv.DictReader(f) if r['arm']==control_arm}
     data = {}
     for mode,arm in variants:
         for seed in seeds:
@@ -35,15 +35,15 @@ def audit(folder):
                 assert r['kcal']==sum(r['eaten'+k] for k in ('Plants','Meat','Fish'))
                 assert 0<=r['protein']+r['fat']<=r['kcal']+.01
                 assert r['packKg']+r['wolfRot']<=r['carcassKg']
-                if arm=='J':
+                if arm==control_arm:
                     old=base[mode,seed,y]
                     for k,v in old.items():
                         if v:
                             assert str(r[k])==v,(key,k,v,r[k])
                 if mode=='wild':
                     assert r['people']==r['kills']==r['caught']==r['hours']==0
-                if arm!='J' and not y:
-                    control=data[mode,'J',seed,0]
+                if arm!=control_arm and not y:
+                    control=data[mode,control_arm,seed,0]
                     assert all(r[k]==control[k] for k in control if k not in ('arm','hash'))
                 assert bool(r['wolfEndHour'])==(r['wolves']==0)
                 assert r['wolfEndHour']<=year_hours*y
@@ -72,18 +72,21 @@ def measures(rows, year):
 
 def build(folder,out):
     data=audit(folder)
+    publish(data,out,variants,measures,{
+        'settled': (('settled','J'),('settled','K')),
+        'wild': (('wild','J'),('wild','K')),
+        'planning': (('settled','Kfixed'),('settled','K')),
+        'withoutPlan': (('settled','J'),('settled','Kfixed')),
+    })
+
+
+def publish(data,out,variants,measures,contrasts,extra=(),cases=None):
     out.mkdir(parents=True,exist_ok=True)
     save(out/'annual.csv',list(data.values()))
     save(out/'endpoints.csv',[r for r in data.values() if r['year']==years])
     totals,paired=[],[]
     rng=random.Random(731)
     draws=[[rng.randrange(len(seeds)) for _ in seeds] for _ in range(10000)]
-    contrasts = {
-        'settled': (('settled','J'),('settled','K')),
-        'wild': (('wild','J'),('wild','K')),
-        'planning': (('settled','Kfixed'),('settled','K')),
-        'withoutPlan': (('settled','J'),('settled','Kfixed')),
-    }
     for y in range(1,years+1):
         estimates={}
         for mode,arm in variants:
@@ -109,10 +112,10 @@ def build(folder,out):
     panel=('people children camps hunger youngHunger winter hours winterHours deaths births moves '
            'deer boar wolves game trout wolfEndHour year kills casts caught rootRot rot eatenFish '
            'eatenMeat eatenPlants kcal protein fat bankHours planDays targets calves piglets '
-           'carcassKg packKg wolfIntake wolfCost').split()
+           'carcassKg packKg wolfIntake wolfCost').split()+list(extra)
     runs={m+a:{s:[[data[m,a,s,y][k] for k in panel] for y in range(years+1)] for s in seeds}
           for m,a in variants}
-    (out/'series.js').write_text('const trial='+json.dumps(dict(panel=panel,seeds=seeds,runs=runs),
+    (out/'series.js').write_text('const trial='+json.dumps(dict(panel=panel,seeds=seeds,runs=runs,**({'cases':cases} if cases is not None else {})),
                                                            separators=(',',':'))+';\n')
 
 

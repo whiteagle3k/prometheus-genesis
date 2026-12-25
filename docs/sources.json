@@ -490,6 +490,46 @@
     ]
   },
   {
+    "title": "Aché foraging and risk",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hill_al87ForagingAcheOFT.pdf#page=23",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Acorn composition",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.degruyterbrill.com/document/doi/10.1515/opag-2025-0423/html",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Acorn leaching experiments",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0889157525016047",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "acorn lipid variation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.mdpi.com/2304-8158/15/15/2747",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "author": "Hackman et al.",
     "doi": "10.1098/rspb.2024.0110",
     "title": "Adipose development is consistent across hunter–gatherers and diverges from western references",
@@ -683,6 +723,16 @@
     "year": "2016"
   },
   {
+    "title": "Central Italian wolf predation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://esj-journals.onlinelibrary.wiley.com/doi/abs/10.1111/1440-1703.12130",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "author": "Hanley ME",
     "doi": "10.1093/jpe/rty046",
     "title": "Climate variation, reproductive frequency and acorn yield in English Oaks.",
@@ -730,6 +780,16 @@
       "docs/calories/README.md"
     ],
     "year": "2023"
+  },
+  {
+    "title": "comparison of tree nuts",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.mdpi.com/2072-6643/14/15/3207",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
   },
   {
     "title": "Cooked starch at Klasies River Cave",
@@ -1179,6 +1239,16 @@
     "year": 2021
   },
   {
+    "title": "GPS observations of red deer in the rut",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.mdpi.com/2076-2615/12/5/591",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "title": "Great Lakes storage facilities and landscape knowledge",
     "topics": [
       "Food and energy"
@@ -1220,6 +1290,16 @@
       "docs/seasonal-trials/README.md"
     ],
     "year": 1995
+  },
+  {
+    "title": "Hadza consumption away from camp",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1090513816000118",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
   },
   {
     "author": "Smith KM",
@@ -1544,6 +1624,16 @@
     "year": "2002"
   },
   {
+    "title": "Kraft et al. on subsistence energetics",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://gurven.anth.ucsb.edu/sites/default/files/sitefiles/papers/kraft%20et%20al.%202021.pdf#page=5",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "author": "Politis G",
     "doi": "10.11606/issn.2594-5939.revmaesupl.1999.113473",
     "title": "La actividad infantil en la producción del registro arqueológico de cazadores-recolectores",
@@ -1728,6 +1818,16 @@
     "year": 2014
   },
   {
+    "title": "Meriam food sharing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S1090513802000983",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "author": "van Veen et al.",
     "doi": "10.1542/peds.2010-1706",
     "title": "Metabolic profiles in children during fasting",
@@ -1910,6 +2010,16 @@
     ]
   },
   {
+    "title": "nut composition data",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://academic.oup.com/view-large/385530508",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "title": "Onge observations at Dugong Creek",
     "topics": [
       "Food and energy"
@@ -1956,6 +2066,16 @@
     ]
   },
   {
+    "title": "Pontzer et al. on Hadza energy expenditure",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3405064/",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "title": "Postpartum fecundity in Toba women",
     "topics": [
       "Food and energy"
@@ -1986,6 +2106,21 @@
     "usedIn": [
       "docs/river-food/README.md"
     ]
+  },
+  {
+    "author": "Barja",
+    "doi": "10.2981/07-096",
+    "title": "Prey and Prey‐Age Preference by the Iberian Wolf\n                    Canis Lupus Signatus\n                    in a Multiple‐Prey Ecosystem",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/07-096",
+    "usedIn": [
+      "docs/food-web.md",
+      "docs/shortfalls/README.md"
+    ],
+    "year": 2009
   },
   {
     "author": "Tallavaara M",
@@ -2171,6 +2306,16 @@
     "year": "2018"
   },
   {
+    "title": "Slovak Carpathian evidence",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9236239/",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
+  },
+  {
     "title": "Social network maintenance models",
     "topics": [
       "Food and energy"
@@ -2207,6 +2352,16 @@
       "docs/seasonal-trials/README.md"
     ],
     "year": 1999
+  },
+  {
+    "title": "Storage by prehistoric European hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/books/abs/bad-year-economics/saving-it-for-later-storage-by-prehistoric-huntergatherers-in-europe/CAD6DA3147AA4D16CF8E31BA9802E719",
+    "usedIn": [
+      "docs/shortfalls/README.md"
+    ]
   },
   {
     "title": "Territory surveillance",
@@ -3938,19 +4093,6 @@
       "docs/wolves.md"
     ],
     "year": "2015"
-  },
-  {
-    "author": "Barja",
-    "doi": "10.2981/07-096",
-    "title": "Prey and Prey‐Age Preference by the Iberian Wolf\n                    Canis Lupus Signatus\n                    in a Multiple‐Prey Ecosystem",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/07-096",
-    "usedIn": [
-      "docs/food-web.md"
-    ],
-    "year": 2009
   },
   {
     "author": "V. Palacios & L. D. Mech",

@@ -24,6 +24,8 @@ const activity = { forage: 0, hunt: 1, butcher: 1, fish: 2 }
 export function pantry(parent) {
   return {
     ...(parent?.mix ? {mix:newDietMemory()} : {}),
+    ...(parent?.workCost ? {mix:{...newDietMemory(),detailed:true},workCost:empty()} : {}),
+    ...(parent?.onReturn ? {onReturn:parent.onReturn} : {}),
     ...(parent?.onRation ? {onRation:parent.onRation} : {}),
     ...(parent?.forest ? { forest: true } : {}),
     ...(parent?.kg ? { kg: true } : {}),
@@ -86,6 +88,7 @@ export function withdraw(c, kcal) {
 export function deposit(c, food, external = false) {
   const kept = draw(food, 180 * dayFood - totalKcal(c.diet.stock))
   add(c.diet.stock, kept)
+  if (kept.length>9)c.diet.stock[9]??=0
   if (c.diet.stock.length > 3)
     for (let i = 3; i < kept.length; i++) c.diet.stock[i] += kept[i]
   if (external) c.diet.spill += totalKcal(food)
@@ -168,12 +171,16 @@ export function deliver(c, p) {
     if (i === 0 && !Number.isInteger(p.load)) food[i]=Math.round(food[i])
     if (i === 0 && d.plantYield != null) food[i] = Math.round(food[i] * d.plantYield)
     if (d.stock.length > 3) classify(food, p.plant)
+    // Acorns lose a fraction during processing before the pantry boundary.
+    if(d.mix?.detailed && p.plant===8 && i===0)
+      food[9]=food[4]=food[0]=Math.round(food[0]*.90)
     if(d.mix && food[3] && c.fire<=0)food[0]=food[3]=rawRootEnergy(food[0])
     if(i===1 && p.boneShare && food.length>3){
       food[6]=Math.floor(food[1]*p.boneShare)
       p.boneShare=0
     }
     const kept = deposit(c, food, true)
+    d.onReturn?.(p,i,kept[i])
     d.delivered[i] += kept[i]
     d.returns[i] += kept[i]
     c.ledger[p.cargo] = (c.ledger[p.cargo] || 0) + p.load
@@ -250,8 +257,11 @@ export function spend(w, c, p, distance, winter, haul = p) {
   p.lastKcal = cost
   const i = p.action === 'home' ? source[haul?.cargo] : activity[p.action]
   if (w.calibration) watchDemand(w.calibration, p, (w.time - p.born) / yearHours(w), cost, i)
-  w.onCost?.(p, cost, i)
-  if (i !== undefined) c.diet.hours[i]++
+  w.onCost?.(p, cost, i, distance, haul)
+  if (i !== undefined){
+    c.diet.hours[i]++
+    if(c.diet.workCost)c.diet.workCost[i]+=cost
+  }
   return cost / hungerKcal
 }
 export function learnDiet(c) {
@@ -259,13 +269,19 @@ export function learnDiet(c) {
   // Compare each task with a reference return for that task. A rare but
   // productive fishing ground can matter even when plants supply most energy.
   const reference = d.learnedRates ? [605, 577, 180] : [600, 400, 300]
-  const rates = d.returns.map((v, i) => (v / reference[i] + 24) / (d.hours[i] + 24))
+  // Learn from successful and failed work, including pursuit and haul.
+  // The expense was paid in spend(). This ranking never debits it again.
+  const rates = d.returns.map((v,i)=>{
+    const net=d.workCost?Math.max(0,v-d.workCost[i]):v
+    return (net/reference[i]+24)/(d.hours[i]+24)
+  })
   const mean = totalKcal(rates) / 3
   let best = 0
   for (let i = 0; i < 3; i++) {
     const target = clamp(rates[i] / mean, 0.8, 1.28)
     d.weights[i] += 0.12 * (target - d.weights[i])
     if (d.weights[i] > d.weights[best]) best = i
+    if(d.workCost)d.workCost[i]*=.93
     d.hours[i] *= 0.93
     d.returns[i] *= 0.93
   }

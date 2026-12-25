@@ -1,7 +1,7 @@
 // Observer only. No calls to the simulation RNG and no data in checkpoints.
 // Each death closes 30 consecutive 24-hour windows at the fatal hour,
 // truncated at birth or the start of observation. Environment sampled daily.
-import {dist} from '../src/island.js'
+import {dist,returnSteps} from '../src/island.js'
 import {totalKcal} from '../src/nutrition.js'
 import {onSiteDays} from '../src/foodOutlook.js'
 import {season} from '../src/species.js'
@@ -14,7 +14,7 @@ function journal(t){
   return {start:t,actions:Array(span),cost:new Uint16Array(span),
     meals:[],snapshots:[]}
 }
-function record(w,p,c,alive,context){
+function record(w,p,c,alive,context,detail){
   const key=c.id
   let site=context.get(key)
   if(!site){
@@ -35,6 +35,17 @@ function record(w,p,c,alive,context){
       donor,donorKm:nearest==null?null:+nearest.toFixed(2),donorDays:+days.toFixed(2),
       game,plants,fish,meat,relocating:!!c.relocation,
       couriers:alive.filter(q=>q.tribe===key && !q.died && q.errand).length}
+    if(detail){
+      // A walkable path is only an opportunity. Do not equate it with a meal.
+      let nearestPlant=Infinity,nearestGame=Infinity,nearestFish=Infinity
+      for(const g of w.groves)if(g.available>0)nearestPlant=Math.min(nearestPlant,returnSteps(g,c))
+      for(const a of w.animals)if(huntable(w,a))nearestGame=Math.min(nearestGame,returnSteps(a,c))
+      for(const f of w.fish)if(f.available>0)nearestFish=Math.min(nearestFish,returnSteps(f,c))
+      const km=n=>Number.isFinite(n)?+(n*w.region.km).toFixed(2):null
+      const work={}
+      for(const q of alive)if(q.tribe===key && !q.died)work[q.action]=(work[q.action]??0)+1
+      Object.assign(site,{plantKm:km(nearestPlant),gameKm:km(nearestGame),fishKm:km(nearestFish),work})
+    }
     context.set(key,site)
   }
   const family=[]
@@ -45,7 +56,7 @@ function record(w,p,c,alive,context){
     hunger:+p.hunger.toFixed(2),reserve:p.reserve||0,ill:!!p.ill,wound:p.wound>w.time,
     carrying:p.cargo,travel:!!(p.trek||p.errand||p.expedition),family}
 }
-export function attachAudit(w,arm,seed,emit){
+export function attachAudit(w,arm,seed,emit,detail=false){
   const book=[],start=w.time
   let residents, terminal, losses=0, targets=0,huntHours=0
   w.onQuarry=()=>targets++
@@ -68,12 +79,16 @@ export function attachAudit(w,arm,seed,emit){
     const context=new Map()
     for(const p of alive)if(!p.died){
       const j=book[p.id]
-      j.snapshots.push(record(w,p,w.tribes[p.tribe],alive,context))
+      j.snapshots.push(record(w,p,w.tribes[p.tribe],alive,context,detail))
       if(j.snapshots.length>30)j.snapshots.shift()
       while(j.meals.length && j.meals[0][0]<=w.time-span)j.meals.shift()
     }
   }
-  w.onFatalHour=(p,c)=>{terminal=record(w,p,c,residents,new Map())}
+  w.onFatalHour=(p,c)=>{
+    terminal=record(w,p,c,residents,new Map(),detail)
+    if(detail)Object.assign(terminal,{provisions:p.provisions?totalKcal(p.provisions):0,
+      name:p.name,action:p.action,stamina:p.stamina})
+  }
   w.onLoss=(p,c)=>{
     const j=book[p.id]
     book[p.id]=null

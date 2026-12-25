@@ -31,6 +31,15 @@ function markPreserved(stock) {
   stock[DRY_FRUIT] = stock[0] - stock[ROOT] - stock[NUT] - stock[SEED]
 }
 
+// In V, index 9 is a subset of nut kcal from acorns. Keep the integer
+// remainder with the source across meals, transfers, processing and decay.
+function removeAcorns(stock,n){
+  if(!stock[9] || !n)return 0
+  const moved=Math.round(stock[9]*n/stock[NUT])
+  stock[9]-=moved
+  return moved
+}
+
 // Called AFTER the three totals have been drawn. Use fresh food first
 // within each category. Keep the longest-lived items in reserve.
 export function splitStorage(stock, out) {
@@ -38,6 +47,7 @@ export function splitStorage(stock, out) {
   let remaining = stock[0]
   for (const i of [SEED, NUT, DRY_FRUIT, ROOT]) {
     const moved = Math.max(0, stock[i] - remaining)
+    if(i===NUT && stock.length>9)out[9]=removeAcorns(stock,moved)
     out[i] = moved
     stock[i] -= moved
     remaining -= stock[i]
@@ -58,6 +68,7 @@ export function packStorage(food, cache, waste, stores) {
   ]
   for (let i = ROOT; i <= SEED; i++) {
     const n = Math.ceil(food[i] * 0.1)
+    if(i===NUT)removeAcorns(food,n)
     food[i] -= n
     loss[0] += n
   }
@@ -69,6 +80,7 @@ export function packStorage(food, cache, waste, stores) {
   }
   markPreserved(food)
   classify(cache)
+  if(food.length>9)cache[9]??=0
   for (let i = 0; i < food.length; i++) cache[i] += food[i]
 }
 
@@ -90,6 +102,7 @@ export function decayStorage(stock, exposure, cached = false, frozen = false, pr
   for (let i = ROOT; i <= DRY_FISH; i++) {
     if (!stock[i]) continue
     const n = Math.ceil(-stock[i] * Math.expm1(factor / lives[i]))
+    if(i===NUT)removeAcorns(stock,n)
     stock[i] -= n
     lost[i === DRY_MEAT ? 1 : i === DRY_FISH ? 2 : 0] += n
   }

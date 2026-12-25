@@ -210,7 +210,17 @@ export function migrate(w, a, patches, byId) {
 
 // Compare attainable food with travel and handling. Small prey remain a
 // fallback. Visibility and an unbroken path constrain the pack's final rush.
+// Short local encounter memory, independent of total island abundance.
+// The 10–35 kg window is live mass. Keep guarded piglets and large boar
+// in the candidate set, without raising strike probability.
+export function preyReturn(boarShare,kg,number){
+  if(kg<10)return .65
+  if(kg>35)return number<3?.65:.9
+  return 1+.8*boarShare
+}
 export function quarry(w, leader, number) {
+  let deer=0,boar=0
+  const share=leader.localBoarShare??.5
   let best,
     score = 0
   for (const a of w.animals) {
@@ -228,6 +238,12 @@ export function quarry(w, leader, number) {
     const baseline=dietWeight(w,a.kind)
     const diet=w.riverFood?boarWeight(w,leader,a,baseline):baseline
     let value = (reward * preyWeight(w, a.kind)) / ((3 + d) * risk) * selectivity(w,a) * diet
+    if(w.shortfall && a.kind<2){
+      if(a.kind===1){
+        boar++
+        value*=preyReturn(share,edibleKg(w,a,true),number)
+      }else deer++
+    }
     if(w.winterDiet){
       // Discount distant chases by marginal travel cost, relative to a
       // conservative one-hunter expected share. Actual costs still use GPS.
@@ -239,6 +255,10 @@ export function quarry(w, leader, number) {
       score = value
       best = a
     }
+  }
+  if(w.shortfall && deer+boar){
+    leader.localBoarShare=.8*share+.2*boar/(deer+boar)
+    if(best?.kind===1)w.shortfall.boarTargets++
   }
   return best
 }

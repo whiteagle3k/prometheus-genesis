@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food shortfalls · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 0,#223d3c,transparent 58%),#0c191f;color:#eaf1ec;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:38px auto 80px}
+header,label,small,.muted{color:#abc6c6;font-size:14px}
+header{letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+h1,h2{font:normal clamp(37px,6.6vw,67px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:20px 0 12px}
+h2{font-size:clamp(25px,4vw,36px);margin-top:32px}
+p{max-width:740px;color:#c5d6d5}
+section{padding:clamp(12px,3vw,26px);border:1px solid #36515b;background:#11242bf2;border-radius:16px;margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px}
+select,a,button{background:#1c3440;border-radius:8px;color:#eaf1ec;padding:10px 12px;border:1px solid #476370;min-height:44px;font:inherit;text-decoration:none}
+select{display:block;width:100%;margin-top:6px;font-size:16px}
+label{min-width:0}
+a,button{display:inline-block;cursor:pointer}
+a:hover,button:hover{background:#2c4d5a}
+.row,nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0;font-size:14px}
+.a{color:#8edfc9}.b{color:#ffce86}
+#year{flex:1;min-width:50px;accent-color:#f6cb86}
+#summary{border-left:3px solid #ffce86;padding-left:14px}
+svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
+svg text{fill:#b8ced4;font:14px system-ui}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;border-top:1px solid #2e4851;padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+tr.selected{background:#223c41}
+button:disabled{opacity:.5}
+@media(max-width:670px){main{margin-top:20px}.grid{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 3px}.row,nav{gap:7px;font-size:13px}}
+#bars{height:124px;display:flex;gap:1px;align-items:end;border-bottom:1px solid #476370}
+#bars button{flex:1;min-width:0;height:100%;display:flex;align-items:end;background:transparent;border:0;border-radius:0;padding:0}
+#bars button[aria-pressed=true]{background:#476370;outline:1px solid white}
+#bars i{flex:1;background:#8edfc9}
+#bars i+i{background:#ffce86}
+#day{display:block;width:100%;height:44px;margin:6px 0;accent-color:#ffce86}
+#context{min-height:44px}
+</style>
+</head>
+<body><main>
+<header>EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; 12 islands</header>
+<h1>Why did this camp go hungry?</h1>
+<p>Ten years on the same twelve islands. Model K learns from average winters. Model V also remembers the worst stretch of shortages, weighs the cost of each food source and changes how deer and wolves behave.</p>
+<p id="summary"></p>
+<p>The hunger death rate fell on nine islands and rose on three. In 162 of the 165 cases in V, local stores were empty at death. Select <b>Food left</b> to see why food at the hearth sometimes failed to reach a child.</p>
+<section>
+<header>Casebook &nbsp; / &nbsp; Final 30 days</header>
+<h2 id="who"></h2>
+<p id="story"></p>
+<div class="grid">
+<label>Local stores<select id="filter"><option value="all">Any amount</option><option value="empty">Empty</option><option value="stock">Food left</option></select></label>
+<label>Person<select id="case"></select></label>
+<label>Record timeline<input type="range" id="day" min="0" value="0" aria-label="Day in record"></label>
+</div>
+<div class="row"><strong class="a">Food received</strong><strong class="b">Energy spent</strong><small>kcal per day</small></div>
+<div id="bars"></div>
+<p id="details" aria-live="polite"></p>
+<p class="muted" id="context"></p>
+<div class="row"><button id="example">Infant with food in camp</button><button id="match">Compare this island ↓</button><small id="caseCount"></small></div>
+<small>Each bar covers up to 24 hours. Select a day for a snapshot of the camp. The last snapshot is taken at death. A route to game or a plant patch shows an opportunity. Harvest and delivery can still fail.</small>
+</section>
+<h2 id="comparison">Compare the islands</h2>
+<div class="row"><button id="plans">Compare autumn plans</button><button id="winter">See winter deaths</button><button id="packs">Track wolves without people</button></div>
+<div class="grid">
+<label>Island<select id="seed"><option value="all">All twelve islands</option></select></label>
+<label>Comparison<select id="pair">
+<option value="settled">Inhabited islands</option>
+<option value="wild">Wildlife without people</option>
+<option value="peopleK">Remove people from A</option>
+<option value="peopleV">Remove people from B</option>
+
+</select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<section>
+<label><input type="checkbox" id="annual"> Show each year separately</label>
+<div class="row"><strong class="a" id="a"></strong><strong class="b" id="b"></strong></div>
+<svg id="chart" role="img"></svg>
+<div class="row"><button id="prev" aria-label="Previous year">−</button><input id="year" type="range" min="1" max="10" value="10" aria-label="Selected year"><button id="next" aria-label="Next year">+</button><strong id="stamp"></strong></div>
+<table><thead><tr><th id="period">Years 1–10</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted">Populations and occupied camps are snapshots. Events accumulate from the start unless you select individual years. A dash means there was no exposure. Hunger rates count deaths per 100 person-years of exposure. Daily food values are kcal per person. The winter rate uses winter hours alone. Protein and fat shares estimate the composition of recorded meals. Wolf coverage divides food energy by expenditure. Carcass share always covers all years to date because wolves can return to kills after New Year.</p>
+</section>
+<h2>Reading the comparison</h2>
+<p>Choose <b>Net kcal</b> for the energy returned per hour of food work after expenses. Unsuccessful searches count too. The graph shows gaps where a task had no hours. The wildlife controls remove people from the first morning.</p>
+<p>Plants still made up 96.6% of meal energy in V. Fishing returned about 97 kcal less than it cost for each hour of work. Open <b>Track wolves without people</b> to see how quickly the packs disappeared even without human competition.</p>
+<p>In the final month on islands without people, V wolves could see a 10–35 kg boar in 10.9% of recorded wolf-hours. They ate enough to cover 52.8% of their energy costs. See <b>Last wolves</b> for the observations on each island.</p>
+<p>The casebook includes every simulated death classified as hunger. Cases from both models are listed together, independently of the year selector. The paired experiment tests all changes together. It cannot separate their individual effects.</p>
+<h2>Replay the main pair</h2>
+<p>Select an island above. These links always start the inhabited K and V worlds from the first morning. The wildlife controls are data only.</p>
+<nav><a class="a" id="startK"></a><a class="b" id="startV"></a></nav>
+<h2>Data and methods</h2>
+<nav><a href="README.md">Study notes and sources</a><a download href="annual.csv">Annual records</a><a download href="summary.csv">Totals</a><a download href="paired.csv">Paired results</a><a download href="endpoints.csv">Final census</a><a download href="losses.csv">Individual records</a><a download href="days.csv">Daily records</a><a download href="last-wolves.csv">Last wolves</a></nav>
+</main>
+<script src="series.js"></script>
+<script>
+const {seeds,runs,panel}=trial
+const $=id=>document.getElementById(id)
+const num=(v,d=0)=>v==null?"—":v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+const pairs={
+  settled:['settledK','settledV','K · Previous','V · Shortfalls'],
+  wild:['wildK','wildV','K · Previous','V · Shortfalls'],
+  peopleK:['settledK','wildK','People and wolves','Without people'],
+  peopleV:['settledV','wildV','People and wolves','Without people'],
+
+}
+const animals=[['wolves','Wolves'],['deer','Red deer'],['boar','Wild boar'],['game','Game animals'],['trout','Adult trout'],['calves','Deer calves born'],['piglets','Piglets born'],['packShare','Wolf kills eaten by wolves (%)',1],['wolfCoverage','Wolf energy covered (%)',1]]
+const residents=[['people','Residents'],['children','Children under 15'],['camps','Occupied camps'],['plantNet','Net kcal/h · plants',1],['meatNet','Net kcal/h · meat',1],['fishNet','Net kcal/h · fish',1],['plantShare','Plants (% kcal)',1],['youngHunger','Hunger deaths under 15'],['winter','Winter hunger deaths'],['moves','Camp moves'],['hunger','Hunger deaths'],['rate','Hunger rate',2],['winterRate','Winter rate',2],['kills','Game killed by people'],['casts','Fishing sessions'],['caught','Trout caught'],['kgPerHour','Trout kg per bank hour',3],['target','Autumn target (days)',1],['proteinShare','Protein (% kcal)',1],['fatShare','Fat (% kcal)',1],['eatenFishDaily','Fish eaten daily',2],['eatenMeatDaily','Meat eaten daily',1],['eatenPlantsDaily','Plants eaten daily',1],['rootRotDaily','Roots spoiled daily',1],['rotDaily','All cache losses daily',1]]
+for(const s of seeds)$('seed').add(new Option('Island '+s,s))
+const snapshots=new Set('people children camps deer boar wolves game trout wolfEndHour year carcassKg packKg'.split(' '))
+function data(key,ids,y,annual=false){
+  const r=Object.fromEntries(panel.map((k,i)=>{
+    const delta=annual && !snapshots.has(k)
+    return [k,ids.reduce((n,id)=>{
+      const run=runs[key][id]
+      return n+run[y][i]-(delta?run[y-1][i]:0)
+    },0)]
+  }))
+  r.packShare=r.carcassKg?100*r.packKg/r.carcassKg:null
+  r.wolfCoverage=r.wolfCost?100*r.wolfIntake/r.wolfCost:null
+  if(r.hours){
+    r.kgPerHour=r.bankHours?r.caught*.1875/r.bankHours:null
+    r.target=r.targets/r.planDays
+    r.proteinShare=100*r.protein/r.kcal
+    r.fatShare=100*r.fat/r.kcal
+    r.plantShare=100*r.eatenPlants/r.kcal
+    for(const t of ['plant','meat','fish']){
+      const hours=r[t+'_hours']
+      r[t+'Net']=hours?(r[t+'_delivered']+r[t+'_field']-r[t+'_cost'])/hours:null
+    }
+    r.rate=r.hunger*876000/r.hours
+    r.winterRate=r.winter*876000/r.winterHours
+    for(const k of ['eatenFish','eatenMeat','eatenPlants','rootRot','rot'])r[k+'Daily']=24*r[k]/r.hours
+  }
+  return r
+}
+function fields(){return $('pair').value==='settled'?[...residents,...animals]:animals}
+function select(){
+  const last=$('metric').value
+  $('metric').replaceChildren(...fields().map(([k,name])=>new Option(name,k)))
+  if(fields().some(([k])=>k===last))$('metric').value=last
+  render()
+}
+function render(){
+  const [a,b,left,right]=pairs[$('pair').value],y=+$('year').value,k=$('metric').value
+  const ids=$('seed').value==='all'?seeds:[+$('seed').value]
+  const annual=$('annual').checked
+  const series=[a,b].map(arm=>Array.from({length:10},(_,i)=>data(arm,ids,i+1,annual)))
+  const [,title,precision]=fields().find(([key])=>key===k)
+  $('a').textContent='━ A · '+left+' · '+num(series[0][y-1][k],precision)
+  $('b').textContent='┄ B · '+right+' · '+num(series[1][y-1][k],precision)
+  $('stamp').textContent='Year '+y
+  $('period').textContent=annual||y===1?'Year '+y:'Years 1–'+y
+  $('rows').innerHTML=fields().map(([key,label,dp])=>'<tr class="'+(key===k?'selected':'')+'"><th>'+label+'</th>'+series.map(s=>'<td>'+num(s[y-1][key],dp)+'</td>').join('')+'</tr>').join('')
+  const width=$('chart').clientWidth,h=width<480?202:248,l=60
+  const values=series.flatMap(s=>s.map(r=>r[k])).filter(Number.isFinite)
+  const min=Math.min(0,...values)*1.06,max=Math.max(.01,...values)*1.06
+  const x=i=>l+i*(width-l-12)/9,v=n=>h-32-(h-54)*(n-min)/(max-min)
+  let svg=''
+  for(let i=0;i<5;i++){
+    const n=min+(max-min)*i/4,py=v(n)
+    svg+='<path d="M'+l+' '+py+'H'+(width-12)+'" stroke="#354d58"/><text x="0" y="'+(py+4)+'">'+num(n,max-min<1?3:max-min<10?2:0)+'</text>'
+  }
+  for(const i of [0,4,9])svg+='<text x="'+x(i)+'" y="'+(h-6)+'" text-anchor="middle">'+(i+1)+'</text>'
+  svg+='<path stroke="#b7c8ce" d="M'+x(y-1)+' 10V'+(h-30)+'"/>'
+  series.forEach((s,j)=>{
+    const stroke=j?'#ffce86':'#8edfc9'
+    let points=[]
+    function segment(){
+      if(points.length>1)svg+='<polyline stroke="'+stroke+'" fill="none" stroke-width="2.5" '+(j?'stroke-dasharray="6 4"':'')+' points="'+points.join(' ')+'"/>'
+      points=[]
+    }
+    s.forEach((r,i)=>{
+      if(r[k]==null){segment();return}
+      points.push(x(i)+','+v(r[k]))
+      svg+='<circle cx="'+x(i)+'" cy="'+v(r[k])+'" r="'+(i===y-1?4:2)+'" fill="'+stroke+'"/>'
+    })
+    segment()
+  })
+  $('chart').setAttribute('viewBox','0 0 '+width+' '+h)
+  $('chart').setAttribute('aria-label',title+' · '+$('a').textContent+' · '+$('b').textContent)
+  $('chart').innerHTML=svg
+  $('prev').disabled=y===1
+  $('next').disabled=y===10
+  for(const arm of ['K','V']){
+    $('start'+arm).href='../../Genesis.html?launch=persistence&study=range&seed='+ids[0]+'&arm='+arm
+    $('start'+arm).textContent='Start '+arm+' · '+ids[0]+' in 3D ↗'
+  }
+}
+$('chart').onclick=e=>{
+  const bounds=$('chart').getBoundingClientRect()
+  $('year').value=1+Math.round(9*(e.clientX-bounds.left-60)/(bounds.width-72))
+  render()
+}
+$('prev').onclick=()=>{$('year').stepDown();render()}
+$('next').onclick=()=>{$('year').stepUp();render()}
+function focusStudy(pair,metric){
+  $('pair').value=pair
+  $('annual').checked=true
+  select()
+  $('metric').value=metric
+  render()
+  $('metric').focus({preventScroll:true})
+  $('seed').scrollIntoView({block:'start'})
+}
+$('plans').onclick=()=>focusStudy('settled','target')
+$('winter').onclick=()=>focusStudy('settled','winter')
+$('packs').onclick=()=>focusStudy('wild','wolves')
+$('pair').onchange=select
+$('annual').onchange=$('seed').onchange=$('metric').onchange=$('year').oninput=window.onresize=render
+const [a,b]=['settledK','settledV'].map(arm=>data(arm,seeds,10))
+$('summary').textContent='Across the inhabited islands, '+num(a.people)+' people lived to the final census under A and '+num(b.people)+' under B. Hunger caused '+num(a.hunger)+' deaths in A and '+num(b.hunger)+' in B.'
+select()
+const histories=trial.cases
+function listCases(preferred){
+  const filter=$('filter').value
+  const options=[]
+  histories.forEach(([arm,seed,y,id,age,camp,name,stock,cache],i)=>{
+    if(filter!=='all' && (filter==='empty')!==!(stock+cache))return
+    options.push(new Option(arm+' · '+seed+' · '+(name||'Resident')+' #'+id+' · Y'+y,i))
+  })
+  $('case').replaceChildren(...options)
+  $('caseCount').textContent=options.length+' of '+histories.length+' records'
+  if(preferred!=null)$('case').value=preferred
+  showCase()
+}
+function showCase(){
+  const [arm,seed,y,id,age,camp,name,stock,cache,packed,days]=histories[+$('case').value]
+  $('who').textContent=(name||'Resident #'+id)+' · '+(age===0?'under one year':'age '+age)
+  $('story').textContent='Island '+seed+', camp '+camp+' · year '+y+', model '+arm+
+    '. At death the camp had '+num(stock)+' kcal in the pantry and '+num(cache)+' in its local cache. Personal provisions held '+num(packed)+' kcal.'
+  $('day').max=days.length-1
+  $('day').value=days.length-1
+  const peak=Math.max(1,...days.flatMap(d=>d.slice(0,2)))
+  $('bars').replaceChildren(...days.map(([food,cost],i)=>{
+    const button=document.createElement('button')
+    button.title=(i===days.length-1?'Final day':(days.length-1-i)+' days earlier')+' · '+num(food)+' in, '+num(cost)+' out'
+    button.setAttribute('aria-label',button.title)
+    button.onclick=()=>{$('day').value=i;showDay()}
+    for(const v of [food,cost]){
+      const bar=document.createElement('i')
+      bar.style.height=100*v/peak+'%'
+      button.append(bar)
+    }
+    return button
+  }))
+  showDay()
+}
+function showDay(){
+  const days=histories[+$('case').value].at(-1),i=+$('day').value
+  const [food,cost,milk,cover,km,plant,game,fish,reserve,hunger,work,donorKm,donorDays,couriers]=days[i]
+  const ago=days.length-1-i
+  $('details').textContent=(ago===0?'Final day':ago+' day'+(ago===1?'':'s')+' earlier')+
+    ' · '+num(food)+' kcal received ('+num(milk)+' from milk), '+num(cost)+' spent. Body reserve '+num(reserve)+' kcal. Camp food '+num(cover,2)+' days.'
+  $('context').textContent=work?'Distance to camp '+num(km,2)+' km. Shortest routes from camp in km · plants '+num(plant,2)+' / game '+num(game,2)+' / fish '+num(fish,2)+'. '+(donorKm==null?'No other camp above two days of food. ':'Nearest camp with over two days of food · '+num(donorKm,2)+' km away, '+num(donorDays,2)+' days left. ')+num(couriers)+' on errands. Camp activities · '+
+    Object.entries(work).map(([k,v])=>k+' × '+v).join(', ')+'.':'No snapshot for this partial day.'
+  ;[...$('bars').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+}
+$('case').onchange=showCase
+$('day').oninput=showDay
+$('filter').onchange=()=>listCases()
+$('example').onclick=()=>{
+  $('filter').value='stock'
+  listCases(histories.findIndex(([arm,seed,y,id])=>arm==='K' && seed===6648 && id===76))
+}
+$('match').onclick=()=>{
+  const [,seed,y]=histories[+$('case').value]
+  $('seed').value=seed
+  $('year').value=y
+  focusStudy('settled','hunger')
+}
+listCases()
+</script></body></html>

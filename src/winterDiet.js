@@ -7,12 +7,15 @@ export const newDietMemory=()=>({kcal:0,protein:0,fat:0,proteinGap:0,fatGap:0})
 
 // Energy shares in food after preparation. These are subsets of the meal,
 // never extra calories. Dried foods retain their original category.
-export function countMeal(n,meal){
+export function countMeal(n,meal,detailed=n.detailed){
   const [plants,meat,fish,roots=0,nuts=0,seeds=0]=meal
   const fruit=plants-roots-nuts-seeds
   n.kcal+=plants+meat+fish
-  n.protein+=.04*roots+.12*nuts+.15*seeds+.05*fruit+.55*meat+.74*fish
-  n.fat+=.02*roots+.60*nuts+.24*seeds+.04*fruit+.45*meat+.26*fish
+  const oak=meal[9]??0
+  const nutProtein=detailed?.05*oak+.09*(nuts-oak):.12*nuts
+  const nutFat=detailed?.18*oak+.86*(nuts-oak):.60*nuts
+  n.protein+=.04*roots+nutProtein+.15*seeds+.05*fruit+.55*meat+.74*fish
+  n.fat+=.02*roots+nutFat+.24*seeds+.04*fruit+.45*meat+.26*fish
 }
 
 export function recordMeal(d,meal){
@@ -41,7 +44,7 @@ export function variedDiet(p,c,options){
     if(action==='hunt'||action==='butcher'||action==='fish')
       o[1]*=1+.32*n.proteinGap+.12*n.fatGap
     else if(action==='forage' && [5,8,13,14].includes(k))
-      o[1]*=1+.10*n.proteinGap+.36*n.fatGap
+      o[1]*=n.detailed && k===8 ? 1+.04*n.proteinGap+.10*n.fatGap : 1+.10*n.proteinGap+.36*n.fatGap
   }
 }
 
@@ -59,7 +62,27 @@ export function winterPlan(w,f){
     const ratio=f.observations[m]
     days+=length*(ratio==null ? 1/3 : clamp(1-ratio))
   }
+  if(w.shortfall){
+    // Retain a month of cover until several winters have been observed.
+    // The rolling maximum protects against a run of bad days even when
+    // the same month's total deliveries were adequate.
+    const worst=Math.max(0,...(f.winters??[]))
+    days=Math.max(30,days,worst*1.25)
+  }
   return Math.min(90,Math.ceil(days+f.gap))
+}
+
+// A daily drawdown in ration-days. Positive balances can offset previous
+// shortfalls, never erase a completed winter's maximum. No weather lookahead.
+export function observeWinter(f,m,brought,need){
+  if(m===12 || m===1 || m===2){
+    f.drawdown=Math.max(0,(f.drawdown??0)+1-brought/need)
+    f.peakGap=Math.max(f.peakGap??0,f.drawdown)
+  }else if(f.peakGap!=null){
+    f.winters=[...(f.winters??[]).slice(-4),f.peakGap]
+    delete f.drawdown
+    delete f.peakGap
+  }
 }
 
 // Each participant must have worked. A drive can sweep more water when

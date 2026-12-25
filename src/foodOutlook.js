@@ -1,4 +1,4 @@
-import { updateDiet, winterPlan } from './winterDiet.js'
+import { updateDiet, winterPlan, observeWinter } from './winterDiet.js'
 // A resident can know today's stores and past deliveries. Tomorrow's
 // weather, future harvests and distant cache inventories stay unobserved.
 import { clamp } from './island.js'
@@ -35,6 +35,7 @@ export function updateOutlook(w) {
     f.harvest+=brought
     f.days++
     f.recent=0.8*f.recent+0.2*clamp(brought/need,0,2)
+    if(w.shortfall)observeWinter(f,month(w.time-DAY,w),brought,need)
     const now=month(w.time,w)
     if (now!==f.month) {
       if(f.days>=14) {

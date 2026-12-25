@@ -25,7 +25,11 @@ function potential(time, dam) {
 export function herdOpportunity(w, dam, pressure) {
   if (pressure >= 1 || !dam.canMate(w.time)) return 0
   const m = month(w.time,w)
-  const weight = dam.kind === 0 ? 1/61 : (m >= 10 || m <= 1 ? 4 : 1)/(365 + 3*123)
+  // Concentrate 60% of the seasonal hazard in the first 19 rut days.
+  // Leave the cumulative opportunity unchanged at constant condition.
+  const day=Math.floor(w.time/DAY)%365
+  const rut=w.shortfall ? (day>=184 && day<203 ? .6/19 : .4/42) : 1/61
+  const weight = dam.kind === 0 ? rut : (m >= 10 || m <= 1 ? 4 : 1)/(365 + 3*123)
   // Adult potential in J is tested separately from subadult fertility.
   const adult=w.riverFood && dam.kind===0 && w.time-dam.born>=3*yearHours(w)
   const condition=w.winterDiet ? Math.min(dam.condition,dam.seasonCondition??1) : dam.condition

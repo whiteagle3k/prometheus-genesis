@@ -6,7 +6,7 @@ import { revisit, strikeChance, wolfStride } from './access.js'
 import { clamp, clearPath, dist, rand, spot } from './island.js'
 import { DAY, yearHours, dailyChance, firstOfSeason, breedingYear, month, species } from './species.js'
 
-import { fieldMeatKcal, wolfReference } from './calibration.js'
+import { edibleKg, fieldMeatKcal, wolfReference } from './calibration.js'
 import {canEat,consume} from './reserves.js'
 import { shareWithPup, pounce, chaseHare } from './woodMice.js'
 import { meatKcal } from './nutrition.js'
@@ -474,6 +474,10 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
 }
 
 function finishKill(w,prey,present,Carcass,people,leader) {
+  if(w.shortfall && prey.kind===1){
+    const kg=edibleKg(w,prey,true)
+    if(kg>=10 && kg<=35)w.shortfall.boarKills++
+  }
   if(w.riverFood && prey.kind<2)w.riverFood.stats[prey.kind?'wolfBoar':'wolfDeer']++
   prey.take(1)
   w.wildlife[prey.kind].lost++

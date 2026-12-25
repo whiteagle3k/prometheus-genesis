@@ -65,7 +65,7 @@ export const wolfRequirement = (w, a) => {
   const seasonFactor = [1, 1.2, 1.17, 1][season(w)] / 1.0925
   return Math.round(wolfReference(w) * seasonFactor * a.body * clamp((w.time - a.born) / yearHours(w), 0.5, 1))
 }
-export function edibleKg(w, a) {
+export function edibleKg(w, a, live=false) {
   const age = w.time - a.born
   const proxy = w.calibration.profile === 'pilot'
   const mature = proxy
@@ -92,6 +92,7 @@ export function edibleKg(w, a) {
     kg = knots[i] + (years - i) * (knots[i + 1] - knots[i])
   }
   kg *= a.body
+  if(live)return kg
   return kg * (kg > 65 ? 0.65 : kg >= 20 ? 0.75 : 0.9)
 }
 

@@ -8,7 +8,7 @@ import {season} from '../src/species.js'
 // uninstrumented control hashes at setup, year one and year ten.
 export function dietObserver(w){
   const n={kcal:0,protein:0,fat:0,bankHours:0,drives:0,driveFish:0,planDays:0,targets:0}
-  for(const c of w.tribes)c.diet.onRation=meal=>countMeal(n,meal)
+  for(const c of w.tribes)c.diet.onRation=meal=>countMeal(n,meal,!!w.shortfall)
   w.onBankHour=()=>n.bankHours++
   w.onCatchSession=(method,catchCount)=>{
     if(method==='drive'||method==='both'){
