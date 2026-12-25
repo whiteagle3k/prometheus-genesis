@@ -9,17 +9,34 @@ export const riverStudy=()=>({stats:{
   wolfBoar:0,wolfDeer:0,boarFallbacks:0
 }})
 
+// A seasonal migrant is represented by the midpoint of two observed
+// sex-specific riverine medians. Keep the resident reference year-round
+// outside the run. The same adult is charged exactly once per catch.
+export function troutPortion(w){
+  const run=w.foodAccess && [10,11].includes(month(w.time,w))
+  const grams=run?270:187.5
+  return {grams,kcal:Math.round(grams*.6785*(4*17.36+9*2.71)/100)}
+}
+
 // The river population is unchanged. Autumn movement increases the number
 // of opportunities per two-hour visit, subject to the same adult stock.
 export function attempts(w,reach,method){
   const run=month(w.time,w)===10 || month(w.time,w)===11
   const trap=method==='trap'||method==='both'
   const drive=method==='drive'||method==='both'
-  return Math.min(reach.available,2+(run?2:0)+(trap?3:0)+(drive ? (w.winterDiet?driveAttempts(w,reach):2) : 0))
+  // An undisturbed fence concentrates fish over time but holds no food
+  // outside the population ledger. Checking it resets the shared clock.
+  const soak=w.foodAccess && trap ? Math.min(3,Math.floor(Math.max(0,
+    w.time-(reach.barrier?.checked??w.time))/4)) : 0
+  return Math.min(reach.available,2+(run?2:0)+(trap?3+soak:0)+(drive ? (w.winterDiet?driveAttempts(w,reach):2) : 0))
 }
 
 export function takeSession(w,r,method,chance){
   const limit=attempts(w,r,method)
+  if(w.foodAccess && (method==='trap'||method==='both') && r.barrier){
+    r.barrier.checked=w.time
+    w.foodAccess.checks++
+  }
   const initial=r.available
   let caught=0
   for(let i=0;i<limit;i++){
@@ -42,12 +59,19 @@ export function mealChoices(w,p,c,options){
     if(!t?.uid)continue
     const working=p.work?.uid===t.uid && p.work.action===o[0] && p.work.at===w.time-1
     if(o[0]==='fish' && !t.marine){
-      const trap=t.barrier?.until>w.time
+      const trap=t.barrier?.until>w.time && (!w.foodAccess || t.barrier.camp===p.tribe)
       const sessions=attempts(w,t,trap?'trap':'solo')
       const local=Math.sqrt(t.available/t.capacity)/(1+dist(p,t)/4)
       // Compare a potential catch with a two-hour gathering bout. The
       // fallback term is for an empty pantry, especially at the water.
-      o[1]*=Math.sqrt(sessions*119/1200)
+      const kcal=w.foodAccess?troutPortion(w).kcal:119
+      o[1]*=Math.sqrt(sessions*kcal/1200)
+      if(w.foodAccess && !working){
+        // A visible second fisher must still work at the bank to help.
+        const joining=t.fisher && t.fisher.id!==p.id && t.fisher.camp===p.tribe &&
+          w.time-t.fisher.at<=1 && dist(p,t)<=4 && t.available>.25*t.capacity
+        if(joining)o[1]*=Math.sqrt(attempts(w,t,trap?'both':'drive')/Math.max(1,sessions))
+      }
       if(p.energy>=20 && p.thirst<=75 && p.stamina>=20)o[1]+=local*(.7*gap+(working?.6:0))
     }else if(o[0]==='hunt' && t.profile){
       const joint=p.drive?.uid===t.uid && p.drive.until>w.time
@@ -88,7 +112,9 @@ export function viableSplit(w,c,members,group){
     party.every(p=>w.time-p.born>=12*yearHours(w) ||
       !members.some(q=>q.id===(p.guardian??p.parents[0])) ||
       party.some(q=>q.id===(p.guardian??p.parents[0])))
-  const ok=viable(group) && viable(left) && c.food>=2*c.size
+  const nursing=party=>!w.foodAccess || party.every(p=>w.time-p.born>=yearHours(w)/2 ||
+    party.some(q=>q.id===(p.guardian??p.parents[0]) && q.lactatingUntil>w.time && !q.ill && q.hunger<70))
+  const ok=viable(group) && viable(left) && nursing(group) && nursing(left) && c.food>=2*c.size
   if(!ok)stats.splitDeferred++
   return ok
 }

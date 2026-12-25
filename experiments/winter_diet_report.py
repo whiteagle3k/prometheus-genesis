@@ -30,8 +30,8 @@ def audit(folder, variants=variants, control_arm="J", archive="river-food"):
                 assert r['winter']<=r['hunger']
                 assert r['cached']==r['retrieved']+r['rot']+r['cacheRemaining']
                 assert r['rot']==sum(r[k+'Rot'] for k in ('root','nut','seed','meat','fruit','fish'))
-                assert r['troutKcal']==119*r['caught']>=r['fish']
-                assert r['driveFish']<=r['caught']<=14*r['casts'] and r['bankHours']>=2*r['casts']
+                assert r['troutKcal']==119*r['caught']+53*r.get('runFish',0)>=r['fish']
+                assert r['driveFish']<=r['caught']<=(17 if arm=='X' else 14)*r['casts'] and r['bankHours']>=2*r['casts']
                 assert r['kcal']==sum(r['eaten'+k] for k in ('Plants','Meat','Fish'))
                 assert 0<=r['protein']+r['fat']<=r['kcal']+.01
                 assert r['packKg']+r['wolfRot']<=r['carcassKg']

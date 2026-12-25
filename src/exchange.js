@@ -66,7 +66,7 @@ export function grantChance(r, previous, need, empathy, kin, hostility, barter) 
 export function hearReport(w, p, host) {
   p.provisionNews = { at: w.time, home: p.tribe, donor: host.id,
     surplus: w.community ? localSurplus(w,host) : host.food >= 1.5 * host.size + 0.5 }
-  if(w.winter && leanSeason(w) && p.provisionNews.surplus && partners(w,p.tribe,host.id) &&
+  if(w.winter && (leanSeason(w) || w.foodAccess) && p.provisionNews.surplus && partners(w,p.tribe,host.id) &&
       host.food>=host.size && host.water>host.size){
     const seats=Math.floor(Math.min(18,host.water)-host.size)
     if(seats>0)Object.assign(p.provisionNews,{x:host.x,z:host.z,invited:true,seats})
@@ -90,6 +90,7 @@ export function bringReport(w, p, c) {
 // the recipient's current position, supplies or population before arrival.
 export function seekHelp(w, c, members, log, outlook) {
   const early = w.resilience?.support && Number.isFinite(outlook)
+  const advance=w.foodAccess && early && c.outlook?.recent<.9 && outlook<5
   const urgent=w.winter && early && outlook<1 && members.some(p=>p.hunger>=70)
   if (c.water < 3 || (!early && foodSecurity(w, c) >= 0.75) || !c.contacts ||
       w.time - c.lastRequest < (urgent?1:2) * DAY || members.some(p => p.errand)) return
@@ -119,7 +120,8 @@ export function seekHelp(w, c, members, log, outlook) {
     if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(rescue?36:24))) continue
     // Do not wait for an empty pantry if a recent report makes a longer
     // journey worth trying. The traveller still has to find a willing host.
-    const lead=logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
+    const lead=advance && (informed || partners(w,c.id,+id)) ? 3.5 :
+      logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
     // Budget one round trip, rest and a half-day margin. A known location
     // may now be empty. A hostile encounter suppresses anticipatory trips.
     if (early && (outlook > lead + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
@@ -146,6 +148,7 @@ export function seekHelp(w, c, members, log, outlook) {
     w.winter.stats.urgentTrips++
   }
   if (early) {
+    if(w.foodAccess && outlook>=1)w.foodAccess.earlyTrips++
     if(w.subsistence && c.food>0)w.subsistence.stats.earlyRequests++
     p.errand.early = true
     p.errand.need = clamp(1 - Math.max(0, outlook - returnSteps(best,c) / DAY))
@@ -222,6 +225,7 @@ function ask(w, p, host, q, log) {
     const extra = draw(cache.stock, amount - totalKcal(p.loot))
     stores.retrieved += totalKcal(extra)
     s.cacheKcal = (s.cacheKcal || 0) + totalKcal(extra)
+    if(w.foodAccess && extra.length>9)p.loot[9]??=0
     for (let i = 0; i < extra.length; i++) p.loot[i] += extra[i]
   }
   m.kcal = totalKcal(p.loot)

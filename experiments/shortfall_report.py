@@ -26,7 +26,7 @@ def measures(rows, year):
             d[t+'Hours'] = hours
         for i in range(15):
             d['crop'+str(i)] = total('crop'+str(i))
-    if rows[0]['arm']=='V':
+    if rows[0]['arm'] in ('V','X','Xroots'):
         for k in ('rutSearches','boarTargets','boarKills'):
             d[k] = total(k)
         if rows[0]['mode']=='settled':
@@ -40,9 +40,9 @@ def encode(v):
     return json.dumps(v,separators=(',',':')) if isinstance(v,(dict,list)) else v
 
 
-def histories(data,folder,out):
+def histories(data,folder,out,arms=('K','V')):
     losses, days, cases = [], [], []
-    for arm in ['K','V']:
+    for arm in arms:
         for seed in seeds:
             file = folder/f'{arm}-settled-{seed}.losses'
             events = [json.loads(line) for line in file.read_text().splitlines()]

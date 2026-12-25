@@ -119,6 +119,11 @@ function depart(w,c,members) {
   if (w.persistence?.mobility && members.some(p => {
     if (w.time-p.born >= 3*yearHours(w)) return false
     const mother = w.people[p.parents[0]]
+    if(w.foodAccess && w.time-p.born<yearHours(w)/2 && (!mother || mother.died)){
+      const carer=w.people[p.guardian]
+      if(!carer || carer.died || carer.tribe!==c.id || !(carer.lactatingUntil>w.time) ||
+         carer.hunger>=70 || carer.ill || dist(carer,p)>5)return true
+    }
     return mother && !mother.died && mother.tribe !== c.id
   })) return
   const carriers = members.filter(p => w.time - p.born >= 14 * yearHours(w) && p.hp > 35 && !p.load &&

@@ -104,7 +104,11 @@ export function quarryFor(w, p, alive, local, visibility) {
     // Count only visible hunters already committed to this animal.
     // Discount a potential second load for field loss and coordination.
     const extra=helpers && load?Math.min(load,yieldKg-load,helpers.get(a.uid)??0)/load:0
-    const reward=w.riverFood ? 1+.6*extra : team?2:1
+    let reward=w.riverFood ? 1+.6*extra : team?2:1
+    // Rank observed game by past camp strikes, including misses. A
+    // four-strike prior prevents a single failure from excluding a species.
+    const record=w.foodAccess && camp.huntRecord?.[a.kind]
+    if(record)reward*=clamp((record.wins+1)/(.25*(record.tries+4)),.5,1.5)
     const rank = w.access?.people
       ? (benefit * reward * (p.trail?.uid === a.uid ? 1.5 : 1)) / (1 + a.profile.risk)
       : value

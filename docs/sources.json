@@ -420,6 +420,16 @@
     "year": "2021"
   },
   {
+    "title": "25-year brown trout migration study",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s10750-021-04720-9",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
+  },
+  {
     "title": "387 kcal per 100 g of raw kernel, with 38% shell",
     "topics": [
       "Food and energy"
@@ -577,6 +587,16 @@
     ]
   },
   {
+    "title": "Allomaternal nursing in humans",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24991682/",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
+  },
+  {
     "title": "An experimental study of cooking",
     "topics": [
       "Food and energy"
@@ -703,6 +723,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4968462/",
     "usedIn": [
+      "docs/food-access/README.md",
       "docs/winter-access/README.md"
     ]
   },
@@ -1075,6 +1096,16 @@
     ]
   },
   {
+    "title": "Experimental and ethnographic comparisons of digging",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9250475/",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
+  },
+  {
     "title": "experimental patch leaving",
     "topics": [
       "Food and energy"
@@ -1259,6 +1290,16 @@
     ]
   },
   {
+    "title": "group-size plateau in Yellowstone elk hunts",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubs.usgs.gov/publication/70037814",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
+  },
+  {
     "title": "Gurven and Kaplan on cross-cultural mortality",
     "topics": [
       "Food and energy"
@@ -1317,6 +1358,16 @@
     "year": "2022"
   },
   {
+    "title": "Hadza hunting income",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al91HadzaHuntingIncomeCAP.pdf#page=5",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
+  },
+  {
     "title": "Hadza hunting returns",
     "topics": [
       "Food and energy"
@@ -1352,6 +1403,16 @@
     ]
   },
   {
+    "title": "Hadza social networks",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/nature10736",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
+  },
+  {
     "title": "Hadza time allocation and offspring provisioning",
     "topics": [
       "Food and energy"
@@ -1359,6 +1420,16 @@
     "url": "https://content.csbs.utah.edu/~hawkes/Hawkes_al97HadzaTimeAllocationGrams%20CA.pdf#page=8",
     "usedIn": [
       "docs/lean-years/README.md"
+    ]
+  },
+  {
+    "title": "Hadza tuber composition",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S088915750090961X",
+    "usedIn": [
+      "docs/food-access/README.md"
     ]
   },
   {
@@ -1416,6 +1487,7 @@
     ],
     "url": "https://www.nature.com/articles/ncomms6789",
     "usedIn": [
+      "docs/food-access/README.md",
       "docs/survival/README.md"
     ],
     "year": 2014
@@ -1535,6 +1607,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2019
+  },
+  {
+    "title": "hunting and household transfers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://content.csbs.utah.edu/~hawkes/Hawkesetal01CAhuntNucFams.pdf#page=6",
+    "usedIn": [
+      "docs/food-access/README.md"
+    ]
   },
   {
     "author": "Borg BL",
@@ -2354,6 +2436,21 @@
     "year": 1999
   },
   {
+    "author": "Gurarie et al.",
+    "doi": "10.3389/fevo.2022.768478",
+    "title": "Spatial Memory Drives Foraging Strategies of Wolves, but in Highly Individual Ways",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2022.768478/full",
+    "usedIn": [
+      "docs/food-access/README.md",
+      "docs/pack-diagnosis.md"
+    ],
+    "year": 2022
+  },
+  {
     "title": "Storage by prehistoric European hunter-gatherers",
     "topics": [
       "Food and energy"
@@ -2413,6 +2510,16 @@
     "url": "https://s3.amazonaws.com/WCSResources/file_20110823_034544_Noss%20Contexts%20Female%20Hunting%20Central%20Africa_SfDU.pdf#page=5",
     "usedIn": [
       "docs/cooperation/README.md"
+    ]
+  },
+  {
+    "title": "the debate over indigestible fractions",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://collections.lib.utah.edu/dl_files/6f/80/6f80eeaaee1db864e8a998aaa32a4247c5f43f13.pdf#page=24",
+    "usedIn": [
+      "docs/food-access/README.md"
     ]
   },
   {
@@ -2776,6 +2883,7 @@
     ],
     "url": "https://www.cambridge.org/core/journals/proceedings-of-the-prehistoric-society/article/fishing-with-stationary-wooden-structures-in-stone-age-denmark-new-evidence-from-syltholm-fjord-southern-lolland/5A369D414D231A844450162B300CD53D",
     "usedIn": [
+      "docs/food-access/README.md",
       "docs/river-food/README.md"
     ]
   },
@@ -4153,19 +4261,6 @@
       "docs/wolves.md"
     ],
     "year": "2005"
-  },
-  {
-    "author": "Gurarie et al.",
-    "doi": "10.3389/fevo.2022.768478",
-    "title": "Spatial Memory Drives Foraging Strategies of Wolves, but in Highly Individual Ways",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2022.768478/full",
-    "usedIn": [
-      "docs/pack-diagnosis.md"
-    ],
-    "year": 2022
   },
   {
     "author": "Merkle",

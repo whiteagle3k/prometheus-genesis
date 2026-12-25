@@ -428,13 +428,36 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     else if (hungry) a.home = spot(w.packs, a, 60, 30)
     a.dest = spot(w.packs, a.home, trail ? 8 : 25)
   }
-  const prey =
+  let prey =
     hungry &&
     (w.foodWeb
       ? quarry(w, a, nearby.length)
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
+  if(w.foodAccess && hungry){
+    // Changing leaders should not erase a visible, ongoing pursuit.
+    const last=w.packs.followAt?.[key]===w.time-1 && chased(w,a)
+    if(last && last.kind<2 && last.flee>w.time && dist(a,last)<13 && clearPath(a,last)){
+      if(last!==prey)w.foodAccess.heldTargets++
+      prey=last
+    }
+    if(!prey && nearby.length>1){
+      // A pack mate can cue a bearing. Only a leader with direct contact
+      // can initiate an attack. Limit the search team to four adults.
+      const scouts=nearby.filter(q=>q!==a && w.time-q.born>=yearHours(w)).slice(0,3)
+      for(const q of scouts){
+        const sight=near(q,w.animals,13,b=>b.kind<2 && !b.dead && !(b.evade>w.time) && clearPath(q,b))
+        if(!sight)continue
+        a.dest={x:sight.x,z:sight.z}
+        w.foodAccess.packSignals++
+        break
+      }
+    }
+  }
   if(hungry)observeSearch(w,a,prey)
-  if (prey) w.packs.targets[key] = prey.uid
+  if (prey) {
+    w.packs.targets[key] = prey.uid
+    if(w.foodAccess)(w.packs.followAt??={})[key]=w.time
+  }
   if(w.riverFood && prey?.kind===1 && a.condition<.9)w.riverFood.stats.boarFallbacks++
   if(spatial)w.access[prey?'pursuits':'search']++
   if(prey && w.herds && alarm(w,prey,a,herd)) {
@@ -464,6 +487,12 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     w.foodWeb.outcomes[key] = { at: w.time, kind: prey.kind, caught: !miss }
   }
   if (miss) {
+    if(w.foodAccess){
+      const r=w.ranges.packs[a.pack]
+      r.disturbed={x:a.x,z:a.z,at:w.time}
+      a.dest=null
+      delete w.packs.targets[key]
+    }
     prey.evade = w.time + DAY
     prey.flee = w.time + 8
     prey.dest = spot(w.packs, prey, 15, 7)

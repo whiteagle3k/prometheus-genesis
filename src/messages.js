@@ -1,5 +1,6 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "X · Food access": ["X · Доступ к пище","X · 食物获取","X · 식량 접근성"],
   "V · Food shortfalls": ["V · Нехватка пищи","V · 食物短缺","V · 식량 부족"],
   "K · Winter diets": ["K · Зимний рацион","K · 冬季饮食","K · 겨울 식단"],
   "J · Rivers and hunting": ["J · Реки и охота","J · 河流与狩猎","J · 강과 사냥"],

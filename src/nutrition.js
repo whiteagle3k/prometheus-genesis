@@ -252,7 +252,14 @@ export function expenditure(w, p, distance, winter, haul = p) {
 // Learn delivered energy per hour from all work hours, including failed pursuits
 // and the loaded return journey. Smooth rare catches toward a shared prior.
 export function spend(w, c, p, distance, winter, haul = p) {
-  const cost = expenditure(w, p, distance, winter, haul)
+  let cost = expenditure(w, p, distance, winter, haul)
+  if(w.foodAccess && p.dugAt===w.time-1 && w.time-p.born>=18*yearHours(w)){
+    // Gross cost replaces, rather than adds to, the stationary hourly rate.
+    const stationary=expenditure(w,p,0,winter,haul)
+    const extra=Math.max(0,Math.round(4.54*p.body.mass)-stationary)
+    w.foodAccess.digExpense+=extra
+    cost+=extra
+  }
   c.diet.expense += cost
   p.lastKcal = cost
   const i = p.action === 'home' ? source[haul?.cargo] : activity[p.action]

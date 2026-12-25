@@ -26,6 +26,7 @@ export function startForaging(w, variant) {
 }
 
 export const underground = kind => kind === 3 || kind === 10 || kind === 12
+const preparationShare=kind=>kind===3 ? .05 : kind===10 ? .10 : .15
 export const basketSize = p => 3 + Math.floor(3 * p.skills.gather) + extraPlants(p)
 
 export function pickingRate(p, kind) {
@@ -47,7 +48,14 @@ export function planBasket(w, p, c, site) {
   const work = Math.min(4, 21 - hour - Math.max(0, out - 1) - back)
   if (work < 1) return null
   const kcal = plantKcal(site.kind, c.diet)
-  const rate = Math.round(pickingRate(p, site.kind)*(young ? .35+.05*(age-5) : 1))
+  let rate = Math.round(pickingRate(p, site.kind)*(young ? .35+.05*(age-5) : 1))
+  if(w.foodAccess && !w.legacyDig && underground(site.kind)){
+    // Some labor goes into sorting and removing fibrous tissue.
+    // The existing kcal represent edible portions, so charge time only.
+    if(young)rate=Math.min(rate,Math.round(163*(1+.1*(age-8))))
+    const prep=preparationShare(site.kind)
+    rate=Math.round(rate*(1-prep))
+  }
   // A fifth of a soft fruit unit is 160–284 kcal. Older children
   // can carry two fifths, or up to a quarter of a tuber unit.
   const limit=young ? (underground(site.kind) ? (age<10 ? .2 : .25) : (age<8 ? .2 : .4)) : basketSize(p)
@@ -145,6 +153,12 @@ export function gatherHour(w, p, site) {
   job.at = w.time
   job.spent++
   stats.workHours++
+  if(w.onDig && underground(site.kind))w.onDig()
+  if(w.foodAccess && !w.legacyDig && underground(site.kind)){
+    p.dugAt=w.time
+    w.foodAccess.dugHours++
+    w.foodAccess.rootPrep+=preparationShare(site.kind)
+  }
   if(job.pieces)return digHour(w,p,site,job,stats)
   job.credit += job.rate
   const earned = job.smallFruit ? (job.credit>=job.units*job.kcal ? job.units : 0)

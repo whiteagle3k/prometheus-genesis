@@ -55,6 +55,9 @@ What happens when the hunters leave?|Что происходит, когда о�
 Compare ten years on twelve islands with people, without people and without either people or wolves.|Сравните 12 островов за десять лет. Что изменится, если убрать сначала людей, а затем и волков?|比较十二座岛屿在有人类、无人类以及无人类也无狼的情况下十年间的变化。|사람이 있는 섬, 사람이 없는 섬, 사람과 늑대가 모두 없는 섬에서 10년 동안 일어난 변화를 비교하세요.
 How much food lasts through winter?|Сколько еды хватает на зиму?|过冬需要多少食物？|겨울을 나려면 식량이 얼마나 필요할까요?
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
+Who can reach the food?|Кому доступна еда?|谁能获得食物？|누가 먹을 것을 구할 수 있을까요?
+Follow fish, game, milk and gifts between camps. Compare wolf packs in good months and during their final month.|Посмотрите, кому достаются рыба, дичь, молоко и помощь соседей. Сравните удачные месяцы волчьих стай с последним месяцем их жизни.|追踪鱼、猎物、母乳和营地之间的馈赠。比较狼群收获丰厚的月份与最后一个月。|물고기, 사냥감, 모유와 야영지 간의 나눔을 살펴보세요. 늑대 무리가 풍족했던 달과 마지막 달을 비교하세요.
+Explore food access|Исследовать доступ к пище|探索食物获取|식량 접근성 살펴보기
 Why did this camp go hungry?|Почему эта стоянка голодала?|这个营地为何挨饿？|이 야영지는 왜 굶주렸을까요?
 Inspect the last 30 days of each hunger death. Compare food, work and wildlife across twelve islands.|Изучите последние 30 дней жизни каждого погибшего от голода. Сравните запасы, труд и животных на двенадцати островах.|查看每位饿死者最后30天的记录，比较十二座岛上的食物、劳动和野生动物。|아사자마다 마지막 30일의 기록을 살펴보고 열두 섬의 식량, 노동, 야생 동물을 비교하세요.
 Open the casebook|Открыть журнал наблюдений|打开观察记录|관찰 일지 열기

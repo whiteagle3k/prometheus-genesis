@@ -336,7 +336,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -436,7 +436,7 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X')w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -604,10 +604,13 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P'||range==='J'||range==='K'||range==='V')w.steward=stewardship()
-  if(range==='J'||range==='K'||range==='V')w.riverFood=riverStudy()
-  if(range==='V')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
-  if(range==='K'||range==='V'){
+  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X')w.steward=stewardship()
+  if(range==='J'||range==='K'||range==='V'||range==='X')w.riverFood=riverStudy()
+  if(range==='V'||range==='X')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
+  if(range==='X')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
+    runFish:0,fishGrams:0,driveGrams:0,checks:0,earlyTrips:0,nursingMatches:0,
+    milkVisits:0,dugHours:0,digExpense:0,rootPrep:0,largeStrikes:0,largeKills:0,largeKg:0}
+  if(range==='K'||w.shortfall){
     w.winterDiet=true
     for(const c of w.tribes){
       c.diet.mix=newDietMemory()

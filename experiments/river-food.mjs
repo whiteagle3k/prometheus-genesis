@@ -14,10 +14,17 @@ import {checksum} from './living-census.mjs'
 
 const [out,arm,id,mode='settled',duration='10',study]=process.argv.slice(2)
 const seed=Number(id),years=Number(duration)
-const audit=study==='shortfall'
-assert.ok((audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
+import {watchSearch} from './search-windows.mjs'
+const access=study==='access'
+const audit=study==='shortfall'||access
+assert.ok((access?['V','X','Xroots']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
-const w=rangeTrial(seed,arm==='Kfixed'?'K':arm), start=w.time
+const w=rangeTrial(seed,arm==='Kfixed'?'K':arm==='Xroots'?'X':arm), start=w.time
+if(arm==='Xroots'){
+  assert.equal(mode,'settled')
+  w.legacyDig=true
+  w.onDig=()=>w.foodAccess.dugHours++
+}
 // Headless ablation. Keep observing the forecast, restore J gathering and storage rules.
 if(arm==='Kfixed'){
   assert.equal(mode,'settled')
@@ -44,8 +51,10 @@ const history=audit?shortfallObserver(w,arm,seed,mode,out):null
 let hours=0,winterHours=0,winterLoss=0,lastLoss=0,endHour=0
 const sum=f=>w.tribes.reduce((n,c)=>n+f(c),0)
 const file=join(out,[arm,mode,seed].join('-')+'.ndjson')
+const windows=access?watchSearch(w,file+'.wolves'):null
 for(let year=0;year<=years;year++){
   while(w.time<start+year*8760){
+    if(!endHour)windows?.before()
     tick(w)
     if(w.time%24===0)diet?.day()
     const n=w.people.length-w.counts.deaths
@@ -55,7 +64,10 @@ for(let year=0;year<=years;year++){
       if(lastLoss!==w.counts.deaths)winterLoss+=w.people.filter(p=>p.died===w.time && p.reason==='Hunger').length
     }
     lastLoss=w.counts.deaths
-    if(!endHour && !w.animals.some(a=>a.kind===7 && !a.dead))endHour=w.time-start
+    if(!endHour){
+      if(!w.animals.some(a=>a.kind===7 && !a.dead))endHour=w.time-start
+      windows?.after(endHour || w.time-start===years*8760)
+    }
   }
   const dead=w.people.filter(p=>p.died && p.reason==='Hunger')
   const count=i=>w.animals.filter(a=>a.kind===i && !a.dead).length
@@ -80,7 +92,18 @@ for(let year=0;year<=years;year++){
   assert.equal(energyBalance(w),0)
   assert.ok(Math.abs(residual(w))<.01)
   assert.equal(row.cached,row.rot+row.retrieved+row.cacheRemaining)
-  assert.equal(row.troutKcal,119*row.caught)
+  if(!w.foodAccess)assert.equal(row.troutKcal,119*row.caught)
+  else {
+    const x=w.foodAccess,s=w.exchange.stats
+    assert.equal(x.runFish,row.runCatch)
+    assert.equal(row.troutKcal,119*(row.caught-x.runFish)+172*x.runFish)
+    assert.equal(x.fishGrams,187.5*(row.caught-x.runFish)+270*x.runFish)
+    assert.ok(x.largeKills<=x.largeStrikes && x.largeKills<=row.kills)
+    Object.assign(row,x)
+    if(!wild)Object.assign(row,{aidTrips:s.trips,aidCount:s.deliveries,aidKcal:s.delivered,
+      stays:w.alliances.stats.stays,guests:w.alliances.stats.guests,arrived:w.winter.stats.guestArrivals,
+      otherMilk:w.households.care.otherMilk,allMilk:w.households.stats.milk})
+  }
   assert.ok(row.fish<=row.troutKcal)
   if(wild)assert.equal(row.kills+row.caught+row.people+row.births,0)
   writeFileSync(file,JSON.stringify(row)+'\n',{flag:year?'a':'wx'})

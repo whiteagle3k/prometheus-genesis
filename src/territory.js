@@ -58,7 +58,9 @@ function recentFailure(w, a, point) {
 }
 
 function patrolCost(w, a, r, p) {
-  return rivalScent(w, a.pack, p) * 4 + Number(r.trail.some(m => dist(m, p) < 9))
+  const recent=w.foodAccess && r.disturbed
+  const avoid=recent && dist(recent,p)<13 ? clamp(1-(w.time-recent.at)/DAY) : 0
+  return avoid + rivalScent(w, a.pack, p) * 4 + Number(r.trail.some(m => dist(m, p) < 9))
 }
 
 // The centre follows successful hunts, never an unvisited prey location.
@@ -117,6 +119,11 @@ export function rangeMove(w, a, hungry) {
       goal = b
     }
   if (memory) noteSector(w, a, sighting ? 'sighting' : 'empty')
+  if(w.foodAccess && goal && r.disturbed && w.time-r.disturbed.at<DAY &&
+      dist(goal,r.disturbed)<13 && !sighting){
+    goal=null
+    w.foodAccess.trailTurns++
+  }
   if (goal) a.dest = spot(w.packs, goal, 6)
   else {
     let lowest = Infinity

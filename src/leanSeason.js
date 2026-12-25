@@ -73,12 +73,16 @@ export function fishingMethod(w,p,r){
     partner && !partner.died && partner.tribe===p.tribe && dist(partner,r)<=.7 &&
     partner.action==='fish' && r.available/r.capacity>.25
   const trap=r.barrier?.until>w.time
-  if(joint && !trap && p.practice.fish>=6 && r.available>.4*r.capacity && !w.weather){
+  const camp=w.foodAccess && w.tribes[p.tribe]
+  const trained=w.foodAccess && p.practice.fish>=12 &&
+    ([10,11].includes(month(w.time,w)) || camp.food<2*camp.size)
+  if((joint || trained) && !trap && p.practice.fish>=6 && r.available>.4*r.capacity && !w.weather){
     // Two paid hours include a short return walk to accessible brush.
     const brush=w.wood.find(b=>b.available && dist(b,r)<=2.5 && clearPath(r,b))
     if(brush?.take(1)){
       p.energy=Math.max(0,p.energy-2*Math.ceil(dist(brush,r)))
       r.barrier={camp:p.tribe,until:w.time+3*DAY}
+      if(w.foodAccess)r.barrier.checked=w.time
       stats.barriers++
       p.reason='Building a brush trap in the shallows'
       return 'build'

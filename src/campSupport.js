@@ -181,7 +181,10 @@ export function campSupport(w,alive,log) {
     if(c.assembly && (c.relocation || !c.size))delete c.assembly
     if(w.bands && (dawn || c.assembly) && c.size && c.closed==null && !c.relocation)
       gather(w,c,alive.filter(p=>!p.died && p.tribe===c.id),log)
-    if(!w.resilience?.support || !dawn || !c.size || c.closed!=null || c.relocation || c.assembly || !c.contacts)continue
+    // A second departure check after the morning return of foragers.
+    // The existing trip cooldown applies to both checks.
+    const noon=w.foodAccess && w.time%DAY===12 && c.outlook?.recent<.9
+    if(!w.resilience?.support || !(dawn || noon) || !c.size || c.closed!=null || c.relocation || c.assembly || !c.contacts)continue
     const members=alive.filter(p=>!p.died && p.tribe===c.id)
     if(members.some(p=>p.errand))continue
     if(!w.bands && Math.floor(w.time/DAY)%7===c.id%7 && leave(w,c,members,log))continue

@@ -361,13 +361,18 @@ export function fosterCarer(w, child, alive) {
     dist(a, child) <= 5
   const previous = w.people[child.guardian]
   const needsMilk = w.time - child.born < yearHours(w) / 2
-  if (valid(previous) && (!needsMilk || previous.lactatingUntil > w.time)) return previous
+  const nurseReady=a=>a.lactatingUntil>w.time && a.sex && a.hunger<70 && !a.ill &&
+    !a.errand && !a.expedition && a.tribe===child.tribe
+  const ready=a=>w.foodAccess?nurseReady(a):a.lactatingUntil>w.time
+  if (valid(previous) && (!needsMilk || ready(previous))) return previous
   const rank = (a) =>
-    (needsMilk && a.lactatingUntil > w.time ? 40 : 0) +
+    (needsMilk && ready(a) ? 40 : 0) +
+    (w.foodAccess && needsMilk && ready(a) && w.time-(w.people[a.youngest]?.born??-Infinity)>=yearHours(w)/2 ? 15 : 0) +
     (a.tribe === child.tribe ? 10 : 0) -
     dist(a, child)
   let best
   for (const a of alive) if (valid(a) && (!best || rank(a) > rank(best))) best = a
+  if(w.foodAccess && needsMilk && best && best!==previous && ready(best))w.foodAccess.nursingMatches++
   child.guardian = best?.id
   return best
 }
@@ -456,7 +461,8 @@ function sharedNursing(w, p, alive, mother, target) {
   const helpers = alive.filter(
     (q) =>
       q !== mother &&
-      q.tribe === p.tribe &&
+      (q.tribe===p.tribe || (w.foodAccess && !Number.isFinite(target) &&
+        partners(w,q.tribe,p.tribe) && q.id===p.guardian)) &&
       q.sex &&
       !q.died &&
       q.hp > 0 &&
@@ -465,7 +471,8 @@ function sharedNursing(w, p, alive, mother, target) {
       !q.raiding &&
       dist(q, p) <= 3,
   )
-  helpers.sort((a, b) => priority(w, p, b) - priority(w, p, a))
+  const rank=q=>priority(w,p,q)+(w.foodAccess && q.id===p.guardian ? 20 : 0)
+  helpers.sort((a, b) => rank(b)-rank(a))
   for (const q of helpers) {
     const donated = give(q)
     if (donated > 0) {
@@ -473,7 +480,7 @@ function sharedNursing(w, p, alive, mother, target) {
       p.lastNurse = q.id
       care.otherMilk += donated
       if (close) care.withMother += donated
-      break
+      if(!w.foodAccess || Number.isFinite(target) || !need)break
     }
   }
 }

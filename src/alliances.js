@@ -160,7 +160,8 @@ export function hospitality(w, living, relocate) {
   for (const c of w.tribes) {
     // At a lean-season warning, visiting households can accept a dated
     // invitation before a final crisis. A surplus lead alone is insufficient.
-    const seasonal=w.winter && c.size>=4 && leanSeason(w) && riskDays(w,c)<2
+    const warning=w.foodAccess && c.outlook?.recent<.9 && riskDays(w,c)<3
+    const seasonal=w.winter && c.size>=4 && (warning || (leanSeason(w) && riskDays(w,c)<2))
     if (
       c.relocation || c.size < 4 ||
       !c.provisionNews ||
@@ -185,10 +186,11 @@ export function hospitality(w, living, relocate) {
     candidates.sort((a, b) => children(b).length - children(a).length)
     for (const r of reports) {
       const host = w.tribes[r.donor]
-      if (host.relocation || !host.size || host.x !== r.x || host.z !== r.z || returnSteps(r, c) > 35) continue
+      if (host.relocation || !host.size || host.x !== r.x || host.z !== r.z || returnSteps(r, c) > (w.foodAccess && seasonal ? 52 : 35)) continue
       const parent = candidates.find(
         (p) =>
-          children(p).every((q) => free(q, c)) &&
+          children(p).every((q) => free(q, c) && (!w.foodAccess || w.time-q.born>=year/2 ||
+            (p.lactatingUntil>w.time && p.hunger<70 && !p.ill))) &&
           children(p).length + 1 <= Math.min(18 - host.size, c.size - 3, seasonal?r.seats:18),
       )
       if (!parent) continue
@@ -199,6 +201,7 @@ export function hospitality(w, living, relocate) {
         until: w.time + Math.max(14 * DAY, Math.round(year / 8)),
       }
       if(seasonal){
+        if(w.foodAccess && group.some(q=>w.time-q.born<year/2))w.foodAccess.milkVisits++
         stay.seasonal=true
         stay.until=w.time+21*DAY
         w.winter.stats.winterParties++
