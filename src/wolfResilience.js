@@ -1,4 +1,5 @@
 // Experimental seasonal runs only. See docs/wolf-resilience.md.
+import { legRatio } from './bottlenecks.js'
 import { clearPath, dist, spot } from './island.js'
 import { DAY, season, yearHours } from './species.js'
 import { packStep } from './disturbance.js'
@@ -19,7 +20,16 @@ export function movementCost(w,a) {
   const stats = w.resilience.pack
   if (km > 0) stats.trailHours++
   else stats.restingHours++
-  return (9.9 + (15.8-9.9)*km*DAY/17.8)/15.8
+  const chasing=w.limits && a.chasingAt===w.time-1
+  const ratio=w.limits?.travel?legRatio(km,chasing):(9.9 + (15.8-9.9)*km*DAY/17.8)/15.8
+  if(chasing){
+    const s=w.limits.stats
+    s.pursuitSteps++
+    s.pursuitKm+=km
+    s.pursuitKcal+=a.daily/DAY*ratio
+  }
+  w.onWolfLeg?.(km,a.daily/DAY*ratio,!!a.pursuit,a)
+  return ratio
 }
 
 // Large kills are finite and open to all consumers. Save the location and

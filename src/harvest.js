@@ -199,7 +199,7 @@ export function fish(w, p, reach, log) {
     (p.body ? 0.16 * (p.genes.aim - 0.525) : 0)
   const chance =
     (skill + bonus + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
-    Math.sqrt(reach.available / reach.capacity) *
+    Math.sqrt(reach.available / (reach.referenceCapacity??reach.capacity)) *
     (w.weather ? 0.7 : 1)
   const familiarity=w.crossing?clamp(((p.practice?.fish??0)+(p.bankLessons??0))/24):0
   if(w.crossing && p.bankLessons)w.crossing.learnedCasts++
@@ -225,7 +225,7 @@ export function fish(w, p, reach, log) {
   // At a productive shoal, share the return walk across two paid bouts.
   // Reserve daylight for the loaded walk. No extra fish per attempt.
   if(w.returns && repeat)w.returns.returnGrams+=grams*caught
-  if(w.returns && !repeat && caught*kcal>=200 && reach.available>.4*reach.capacity &&
+  if(w.returns && !repeat && (caught*kcal>=200 || (w.limits?.fish && p.hunger<48)) && reach.available>.4*reach.capacity &&
      p.load+(w.competition?1:17)*grams/1000<=carryingLimit(p) &&
      w.time%24+2+Math.ceil(returnSteps(p,w.tribes[p.tribe])/((p.body?.pace??2)*(p.body?.loaded??.86)))<21)
     p.fishingAgain={uid:reach.uid,until:w.time+2}

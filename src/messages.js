@@ -1,5 +1,12 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "AE · Food and survival": ["AE · Пища и выживание","AE · 食物与生存","AE · 식량과 생존"],
+  "Food stores": ["Запасы пищи","食物储备","식량 비축"],
+  "Wolf travel": ["Передвижение волков","狼群移动","늑대의 이동"],
+  "Selective hunting": ["Выборочная охота","选择性狩猎","선택적 사냥"],
+  "River fishing": ["Речная рыбалка","河流捕鱼","강낚시"],
+  "Child meals": ["Питание детей","儿童膳食","어린이 식사"],
+  "Nursing help": ["Помощь кормилицы","协助哺乳","수유 도움"],
   "AC · Patrol control": ["AC · Контроль патрулирования","AC · 巡逻对照","AC · 순찰 대조군"],
   "AD · Sharing a valley": ["AD · Одна долина","AD · 共享山谷","AD · 함께 사는 계곡"],
   "Repairing a brush trap": ["Чинит ловушку из хвороста","修理树枝鱼陷阱","나뭇가지 어살 수리 중"],

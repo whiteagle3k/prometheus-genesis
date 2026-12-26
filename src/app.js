@@ -45,6 +45,7 @@ import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
+import { limitArms } from './bottlenecks.js'
 import { rangeTrial, mainlandRegions, annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
@@ -148,7 +149,7 @@ const fieldReplay = launch==='scout' && (localGame || location.pathname==='/view
   [3701,5869].includes(studySeed)
 const studyArm = studyParams.get('arm')
 const rangeStudy = studyParams.get('study')==='range' && studySeeds.includes(studySeed) &&
-  (['A','B','R','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
+  (['A','B','R','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD',...limitArms].includes(studyArm) || (studyArm==='C' && Object.hasOwn(mainlandRegions,studySeed)))
 const legacyStudy = annualSeeds.includes(studySeed) && annualVariants.includes(studyArm)
 const islandStudy = studySeeds.includes(studySeed) && (studyArm === 'combined' || studyVariants.includes(studyArm))
 const seasonalCopy = studySeeds.includes(studySeed) && (

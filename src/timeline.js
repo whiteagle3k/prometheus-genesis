@@ -1,3 +1,4 @@
+import { configureLimits, limitArm } from './bottlenecks.js'
 import { replayFrom } from './living.js'
 import { exchangeSalt } from './exchange.js'
 import { inheritanceSalt } from './affinity.js'
@@ -10,13 +11,19 @@ const version = 12
 const decode = (json) => hydrate(JSON.parse(json))
 const maxChars = 32 * 1024 * 1024
 
+function openingWorld(origin){
+  const world=create(origin.seed,origin.size,origin.rules)
+  if(origin.limits)configureLimits(world,origin.limits)
+  return world
+}
+
 export class Timeline {
   constructor(world, origin, first) {
     this.latest = this.current = hydrate(world)
     this.origin = origin || { version, base: JSON.stringify(world) }
     this.first =
       this.origin.base ||
-      JSON.stringify(first || create(this.origin.seed, this.origin.size, this.origin.rules))
+      JSON.stringify(first || openingWorld(this.origin))
     this.start = JSON.parse(this.first).time
     this.points = new Map()
     this.local = new Map()
@@ -29,6 +36,7 @@ export class Timeline {
       {
         version,
         seed: world.origin,
+        ...(world.limits ? {limits:limitArm(world.limits)} : {}),
         size: world.initialSize,
         rules: {
           founders: world.founders,

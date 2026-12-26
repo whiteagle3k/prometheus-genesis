@@ -102,10 +102,20 @@ export function mealChoices(w,p,c,options){
           w.time-t.fisher.at<=1 && dist(p,t)<=4 && t.available>.25*t.capacity
         const n=paired?attempts(w,t,trap?'both':'drive'):sessions
         const chance=clamp(.18+.35*p.skills.spear+.28*p.genes.dexterity+(trap?.15:paired?.10:0))*
-          Math.sqrt(t.available/t.capacity)*(w.weather?.7:1)
+          Math.sqrt(t.available/(t.referenceCapacity??t.capacity))*(w.weather?.7:1)
         const load=n*chance*troutPortion(w,t).grams/1000
         const rate=tripRate(w,p,c,t,n*chance*kcal,2,1+1.6*load/(p.body?.mass??60))
         o[1]*=clamp(rate/100,.35+.35*gap,1.5)
+        if(w.limits?.fish){
+          // An unprofitable solo trip can still be worthwhile when starving.
+          // Preserve trap construction, learning and a genuine last resort.
+          if(rate<90 && !trap && !paired && !p.brush && p.hunger<70 && c.food>0){
+            o[1]*=Math.max(.05,rate/90)
+            w.limits.stats.declinedTrips++
+          }else if(rate>=90){
+            o[1]*=Math.min(2,rate/90)
+          }
+        }
         if(w.crossing && rate>=75){
           const practice=(p.practice?.fish??0)+(p.bankLessons??0)
           o[1]*=1+.25*clamp(practice/12)

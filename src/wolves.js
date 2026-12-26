@@ -467,6 +467,8 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   }
   if(hungry)observeSearch(w,a,prey)
   if (prey) {
+    if(w.limits)a.chasingAt=w.time
+    w.onPursuePrey?.(a)
     w.packs.targets[key] = prey.uid
     if(w.foodAccess)(w.packs.followAt??={})[key]=w.time
   }

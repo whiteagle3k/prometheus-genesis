@@ -153,10 +153,12 @@
     "doi": "10.1371/journal.pone.0131996",
     "title": "Food Sharing among Hadza Hunter-Gatherer Children.",
     "topics": [
-      "Household nutrition"
+      "Household nutrition",
+      "Food and energy"
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4494808/",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/households/README.md"
     ],
     "year": "2015"
@@ -290,6 +292,7 @@
     ],
     "url": "https://doi.org/10.7183/0002-7316.77.4.714",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/cache-trips.md",
       "docs/food-outlook.md",
       "docs/households/README.md",
@@ -329,10 +332,12 @@
   {
     "title": "PAHO and WHO, Guiding principles for complementary feeding of the breastfed child",
     "topics": [
-      "Household nutrition"
+      "Household nutrition",
+      "Food and energy"
     ],
     "url": "https://www.paho.org/sites/default/files/GuidingPrinciples.pdf#page=18",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/households/README.md"
     ]
   },
@@ -625,6 +630,7 @@
     ],
     "url": "https://nsojournals.onlinelibrary.wiley.com/doi/full/10.2981/wlb.1999.026",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/recovery/README.md"
     ]
   },
@@ -659,6 +665,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/24991682/",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/field-trial/README.md",
       "docs/food-access/README.md",
       "docs/foraging-returns/README.md",
@@ -919,6 +926,16 @@
     ]
   },
   {
+    "title": "Comparative locomotor costs of domestic dogs reveal energetic economy of wolf-like breeds",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27811300/",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
+    ]
+  },
+  {
     "title": "comparative transport observations",
     "topics": [
       "Food and energy"
@@ -1039,6 +1056,16 @@
     "url": "https://www.sciencedirect.com/science/article/abs/pii/S0925521402001801",
     "usedIn": [
       "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Dental wear and cementum at Covalejos Cave",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41598-019-50719-7",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
     ]
   },
   {
@@ -1239,6 +1266,16 @@
     "year": 2016
   },
   {
+    "title": "Energy cost and return for hunting in African wild dogs and cheetahs",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4820543/",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
+    ]
+  },
+  {
     "author": "Bryce",
     "doi": "10.1186/s40317-021-00272-w",
     "title": "Environmental correlates of activity and energetics in a wide-ranging social carnivore",
@@ -1250,6 +1287,7 @@
     "url": "https://link.springer.com/article/10.1186/s40317-021-00272-w",
     "usedIn": [
       "docs/annual-wolves.md",
+      "docs/bottlenecks/README.md",
       "docs/field-data/README.md",
       "docs/networks/README.md",
       "docs/passage/README.md",
@@ -1457,6 +1495,7 @@
     ],
     "url": "https://coastfish.spc.int/News/Trad/9/Tradition9.pdf#page=23",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/recovery/README.md"
     ]
   },
@@ -2506,6 +2545,16 @@
     ]
   },
   {
+    "title": "Nunamiut meat processing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0245213",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
+    ]
+  },
+  {
     "title": "nut composition data",
     "topics": [
       "Food and energy"
@@ -2523,6 +2572,16 @@
     "url": "https://www.routledge.com/link/link/p/book/9781032151274",
     "usedIn": [
       "docs/winter-diet/README.md"
+    ]
+  },
+  {
+    "title": "opportunity costs of storage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/journals/american-antiquity/article/abs/huntergatherer-storage-settlement-and-the-opportunity-costs-of-womens-foraging/8621F1D71396D8E1346D03C6E93FEEDB",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
     ]
   },
   {
@@ -2773,6 +2832,16 @@
     ]
   },
   {
+    "title": "Salmonid biomass in streams around the world",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/faf.12887",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
+    ]
+  },
+  {
     "title": "Sama fishing returns",
     "topics": [
       "Food and energy"
@@ -2856,6 +2925,7 @@
     ],
     "url": "https://trjfas.org/uploads/pdf_88.pdf#page=3",
     "usedIn": [
+      "docs/bottlenecks/README.md",
       "docs/stewardship/README.md"
     ]
   },
@@ -3201,6 +3271,16 @@
     "url": "https://www.nfrdi.da.gov.ph/tpjf/vol19/The%20Shelf-Life%20of%20Round%20Scad%20Dried%20by%20Using%20Different%20Drying%20Methods.pdf#page=9",
     "usedIn": [
       "docs/seasonal-storage.md"
+    ]
+  },
+  {
+    "title": "Time budgets of Hadza children",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6342658/",
+    "usedIn": [
+      "docs/bottlenecks/README.md"
     ]
   },
   {

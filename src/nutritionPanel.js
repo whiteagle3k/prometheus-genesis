@@ -194,6 +194,12 @@ export function territories(w, { btn, sub, para }) {
 }
 
 export function islandArmTitle(w, seasonalCopy = false) {
+  if(w.limits){
+    const labels={travel:'Wolf travel',hunt:'Selective hunting',fish:'River fishing',
+      store:'Food stores',child:'Child meals',care:'Nursing help'}
+    const active=Object.keys(labels).filter(k=>w.limits[k])
+    return active.length===1?'AE'+active[0]+' · '+tr(labels[active[0]]):tr('AE · Food and survival')
+  }
   if(w.bands && w.foraging?.variant==='resilient')
     return tr(({A:'A · Original island',B:'B · Larger island and food sharing',
       R:'R · Larger island only',C:'C · Mainland window',

@@ -97,7 +97,10 @@ export function preserve(w, c, alive) {
   )
   if (!keeper) return
   const stored = a ? totalKcal(a.stock) : 0
-  const refill=w.steward ? Math.max(daily,Math.ceil(1.35*dailyDemand(c))) : daily
+  // During a predicted shortfall keep one measured day at the hearth.
+  // Never draw and re-pack the withdrawal in the same shift.
+  const buffer=w.limits?.store && !winter && gap>=1 && !c.relocation
+  const refill=buffer?Math.ceil(dailyDemand(c)):w.steward ? Math.max(daily,Math.ceil(1.35*dailyDemand(c))) : daily
   if (stored && stock < refill) {
     const food = draw(a.stock, Math.min(stored, refill - stock, 180 * dayFood - stock))
     if(w.steward)w.steward.stats.pantryDraw+=totalKcal(food)
@@ -126,18 +129,20 @@ export function preserve(w, c, alive) {
   }
   if (season(w) === 3 || c.fire <= 0 || c.wood < 1) return
   const autumn=w.lean && season(w)===2 && stored<(w.winterDiet && !w.fixedAutumn?storeTarget(w,c):14)*dailyDemand(c)
-  const keep=autumn?Math.min(daily*1.5,Math.max(daily,1.15*dailyDemand(c))):daily*1.5
+  const keep=buffer?refill:autumn?Math.min(daily*1.5,Math.max(daily,1.15*dailyDemand(c))):daily*1.5
   if(w.steward && stored>=storeTarget(w,c)*dailyDemand(c))return
   const batch = Math.floor(
     Math.min(stock - keep, cacheDays(w) * daily - stored, (keeper.know?.rack ? 10 : 5) * dayFood),
   )
-  if (batch < dayFood) return
+  if (batch < (buffer?dayFood/2:dayFood)) return
+  if(buffer && batch<dayFood)w.limits.stats.smallBatches++
   if(autumn)w.lean.stats.autumnBatches++
   if (!a) {
     a = { owner: c.id, x: c.x, z: c.z, stock: [0, 0, 0] }
     f.caches.push(a)
   }
   const food = withdraw(c, batch)
+  if(buffer)w.limits.stats.packedKcal+=totalKcal(food)
   if(w.riverFood)linePit(w,c,a,food,keeper)
   if(w.steward)smokeBatch(w,c,a,food,keeper)
   if (food.length > 3) packStorage(food, a.stock, c.diet.waste, f)
@@ -152,6 +157,8 @@ export function preserve(w, c, alive) {
   keeper.energy -= 5
 }
 export function gatherNeed(w, c, need) {
+  if(w.limits?.store && c.size && c.outlook?.gap>=1 && riskDays(w,c)<2)
+    need=Math.max(need,1+.2*Math.min(1,c.outlook.gap/7))
   // Build reserves while durable crops are available. No change to
   // harvest rates, capacity, fuel cost, processing losses or spoilage.
   if(w.winterDiet && !w.fixedAutumn && season(w)===2 && c.size){

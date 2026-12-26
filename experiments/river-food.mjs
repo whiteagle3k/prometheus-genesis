@@ -16,11 +16,16 @@ import {checksum} from './living-census.mjs'
 const [out,arm,id,mode='settled',duration='10',study]=process.argv.slice(2)
 const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
-const access=study==='access'
+import {observeLimits} from './bottlenecks.mjs'
+import {limitArms} from '../src/bottlenecks.js'
+const limits=study==='limits'
+const access=study==='access'||limits
+const experiment=limits && limitArms.includes(arm)
+if(limits)assert.ok((arm==='AD'||experiment) && mode==='settled')
 const diagnostics=['ZhuntOff','ZbufferOff','Zprivate']
-const pressure=access && (arm==='Z'||arm==='AA'||arm==='AB'||arm==='AC'||arm==='AD'||arm==='ACrest'||arm==='ACmilk'||arm==='AAcare'||diagnostics.includes(arm))
+const pressure=experiment||access && (arm==='Z'||arm==='AA'||arm==='AB'||arm==='AC'||arm==='AD'||arm==='ACrest'||arm==='ACmilk'||arm==='AAcare'||diagnostics.includes(arm))
 const audit=study==='shortfall'||access
-assert.ok((access?['V','X','Y','Z','AA','AB','AC','AD','ACrest','ACmilk','AAcare',...diagnostics,'Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok((experiment|| (access?['V','X','Y','Z','AA','AB','AC','AD','ACrest','ACmilk','AAcare',...diagnostics,'Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm)) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
 const w=rangeTrial(seed,arm==='ACrest'?'AC':arm==='ACmilk'?'AB':arm==='AAcare'?'AA':diagnostics.includes(arm)?'Z':arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
 if(diagnostics.includes(arm)||arm==='AAcare')assert.equal(mode,'settled')
@@ -69,6 +74,7 @@ if(wild){
   }
   w.nutrition.initial=0
 }
+const diagnosticsView=limits?observeLimits(w,start):null
 const stores=storeObserver(w)
 const diet=study==='diet'||audit?dietObserver(w):null
 const history=audit?shortfallObserver(w,arm,seed,mode,out):null
@@ -93,7 +99,7 @@ for(let year=0;year<=years;year++){
   while(w.time<start+year*8760){
     if(!endHour)windows?.before()
     tick(w)
-    if(w.time%24===0)diet?.day()
+    if(w.time%24===0){diet?.day();diagnosticsView?.day()}
     const n=w.people.length-w.counts.deaths
     hours+=n
     if(season(w)===3){
@@ -123,6 +129,10 @@ for(let year=0;year<=years;year++){
     attacks:w.packs.attempts,wolfKills:w.packs.kills.reduce((a,b)=>a+b,0),
     wolfIntake:b.eaten,wolfCost:b.spent,barriers:w.lean.stats.barriers,
     ...stores(),...w.riverFood?.stats,hash:year<=1||year===years?checksum(w):''}
+  if(limits){
+    const {packedKcal:bufferKcal=0,...stats}=w.limits?.stats??{}
+    Object.assign(row,diagnosticsView.census(),stats,{bufferKcal})
+  }
   if(diet)Object.assign(row,diet.census(row))
   if(history)Object.assign(row,history.census(row,year===years))
   assert.equal(row.people,(wild?0:72)+row.births-row.deaths)

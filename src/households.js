@@ -235,11 +235,17 @@ function byNeed(w,c,queue,keeper){
     w.provisioning.recipients++
     if(before>82)w.range.stats.urgentKcal+=kcal
     if(child){
+      if(w.limits?.child && before<12)w.limits.stats.earlyFeeds++
       w.provisioning.children++
       w.households.stats.childMeals+=kcal
       if(before>95 && p.hunger<=95)w.households.stats.rescued++
     }
   }
+}
+
+// Complementary food per day with average nursing, not a limit on meals.
+export function complement(age){
+  return age<.5?0:age<.75?200:age<1?300:age<2?550:1000
 }
 
 function communalMeal(w,alive,only){
@@ -255,7 +261,9 @@ function communalMeal(w,alive,only){
     if(age>=14 && p.energy>=1 && !group.keeper)group.keeper=p
     const child=age<18
     const claim=w.lean?familyClaim(w,p,hungerKcal):0
-    if(p.hunger>=(child || claim ? 12 : 48))
+    const trigger=w.limits?.child && age<12 ?
+      (age<3?complement(age)/3/hungerKcal:6) : (child || claim ? 12 : 48)
+    if(p.hunger>=trigger)
       group.queue.push({p,child,claim,priority:Number(child || p.lactatingUntil>w.time)})
   }
   for(const [c,{queue,keeper}] of groups)if(queue.length)byNeed(w,c,queue,keeper)
@@ -338,13 +346,13 @@ export function packMeal(w, p, c) {
     return
   }
   if (age < 0.5) return
-  if (p.rations && p.hunger >= 12) {
+  if (p.rations && p.hunger >= (w.limits?.child?complement(age)/3/hungerKcal:12)) {
     const before = totalKcal(p.provisions)
     eat(c, p, true)
     w.households.stats.childMeals += before - totalKcal(p.provisions)
   }
   if (!p.rations && dist(p, c) <= 6 && c.food > c.size + 0.5) {
-    p.provisions = withdraw(c, age < 1 ? 300 : age < 2 ? 550 : 1000)
+    p.provisions = withdraw(c, w.limits?.child?complement(age):age < 1 ? 300 : age < 2 ? 550 : 1000)
     p.rations = totalKcal(p.provisions) / dayFood
   }
 }
@@ -539,6 +547,15 @@ function sharedNursing(w, p, alive, mother, target) {
   if (close) {
     if (mother.hunger > 48 && dist(mother, w.tribes[mother.tribe]) <= 6)
       eat(w.tribes[mother.tribe], mother)
+    // A designated neighbour can nurse before a depleted mother.
+    // The donor's own child keeps first claim through give().
+    const q=w.limits?.care && !Number.isFinite(target) && mother.hunger>=60 && w.people[p.backup]
+    if(q && q!==mother && !q.died && q.hp>0 && q.sex && q.lactatingUntil>w.time &&
+       !q.ill && !q.passage && !q.errand && !q.expedition && !q.raiding &&
+       q.tribe===p.tribe && q.hunger<48 && dist(q,p)<=3 && clearPath(p,q)){
+      w.limits.stats.helperKcal+=offer(q)
+    }
+    // Reset the hourly counter even when the remaining milk demand is zero.
     give(mother)
   }
   if (!Number.isFinite(target)) p.fedAt = w.time

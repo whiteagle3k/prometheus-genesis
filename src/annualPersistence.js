@@ -1,4 +1,5 @@
 // The command-line experiment and the live 3D copy share the same starting rules.
+import { limitArms, configureLimits } from './bottlenecks.js'
 import { livingState } from './living.js'
 import { create } from './world.js'
 import { suggest } from './placement.js'
@@ -22,6 +23,11 @@ export const mainlandRegions={
 }
 
 export function rangeTrial(seed,arm) {
+  if(limitArms.includes(arm)){
+    const w=rangeTrial(seed,'AD')
+    configureLimits(w,arm)
+    return w
+  }
   if(!studySeeds.includes(seed) || !['A','B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(arm))
     throw Error('Invalid food access study')
   const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,

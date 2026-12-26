@@ -1,3 +1,4 @@
+import { passDeer } from './bottlenecks.js'
 import { terrain } from './herds.js'
 import { partners as allied } from './alliances.js'
 import { tripRate } from './access.js'
@@ -93,6 +94,7 @@ export function quarryFor(w, p, alive, local, visibility) {
         sign = a.print
       continue
     }
+    if(w.limits?.hunt && a.kind===0 && passDeer(w,camp,a,p))continue
     const team = join.has(a.uid) || (w.subsistence && p.drive?.until>now && p.drive.uid===a.uid && partners+1>=a.profile.party)
     if (a.profile.party > partners + 1 && !team) continue
     const value =
