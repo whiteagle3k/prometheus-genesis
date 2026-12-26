@@ -70,7 +70,8 @@ export function pursuits(w, scene, animals, layout, metre = defaultMetre) {
     if(p.work?.throwRange && p.work.at===w.time)continue
     if (prey.flee > w.time) continue
     const working = p.work?.at === w.time && p.work.action === 'hunt' && p.work.uid === prey.uid
-    const final = working && spot.item === prey && p.work.hours >= (prey.profile.party >= 3 ? 2 : 1)
+    const final = working && spot.item === prey && prey.profile &&
+      p.work.hours >= (prey.profile.party >= 3 ? 2 : 1)
     if (final) {
       if (!groups.has(prey)) groups.set(prey, [])
       groups.get(prey).push(p)

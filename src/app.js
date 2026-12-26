@@ -3637,6 +3637,9 @@ function drawWorld(dt) {
   }else if(target==='person' && w.people[selected]?.work?.throwRange){
     const p=w.people[selected]
     story.thrown(p,v.huntOutcome(p))
+  }else if(target==='person' && w.people[selected]?.action==='explore'){
+    const p=w.people[selected]
+    story.survey(p,speed<stillSky && !fastForward ? v.surveyProgress(p) : null)
   }
   if (fieldOfView && v.firstPerson) {
     const value = Math.round(v.fieldOfView) + '°'

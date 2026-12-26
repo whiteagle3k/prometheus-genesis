@@ -14,7 +14,7 @@ import {inheritLoad,burden} from '../src/recessive.js'
 import {decisionsFor} from '../src/living.js'
 import council from '../src/watch78.json' with {type:'json'}
 import {choreograph,shelters} from '../src/staging.js'
-import {forecast} from '../src/observation.js'
+import {forecast,installProjection,projectMotion} from '../src/observation.js'
 import {sampleMotion} from '../src/animalMotion.js'
 import {sceneMetre} from '../src/sceneScale.js'
 
@@ -221,4 +221,22 @@ test('Watch retains paternal variants for existing pregnancies and restores old 
   assert.ok(young.length)
   for(const child of young)
     assert.deepEqual(child.loadVariants,inheritLoad(w.origin^0x24bdfab,child.uid,[first,expected]))
+})
+
+test('Server motion preserves the quarry when a hunt closes during the next hour',()=>{
+  const w=watchWorld(414)
+  while(w.time<35)tick(w)
+  const m=sceneMetre(w), layout=c=>shelters(c,()=>1,m)
+  const current=choreograph(w,layout,undefined,null,m)
+  const clip=JSON.parse(JSON.stringify(projectMotion(w)))
+  const expected=forecast(w,layout,undefined,current,m).poses.get(5)
+  assert.ok(expected.rush)
+  for(const positions of [clip.positions,clip.positions.map(a=>a.slice(0,7)).reverse()]){
+    installProjection(w,{...clip,positions})
+    const spot=forecast(w,layout,undefined,current,m).poses.get(5)
+    assert.equal(spot.rush,true)
+    assert.equal(spot.quarry.uid,expected.quarry.uid)
+    assert.equal(spot.quarry.profile.party,expected.quarry.profile.party)
+    assert.equal(spot.mode,expected.mode)
+  }
 })

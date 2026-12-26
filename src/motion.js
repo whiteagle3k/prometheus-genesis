@@ -131,7 +131,14 @@ export function pose(p, hour, seconds, step, resting) {
     right = .27 + (gathering ? .93 : 1.34) * swing + .009 * breath
     left = gathering ? 1.04 - .64 * support : .35 + .116 * support
   } else if (!resting && !moving) {
-    if (p.action === 'drink' || p.action === 'eat') {
+    if (frame?.survey?.still) {
+      // Inspect the ground, then lift the free arm to scan the horizon.
+      const down=frame.survey.ground
+      const shade=(1-down)*(.5+.5*Math.sin(seconds*.89+p.id))
+      bend=.044+.29*down+.012*breath
+      left=.13+.63*down+1.6*shade
+      right=.16+.18*down
+    } else if (p.action === 'drink' || p.action === 'eat') {
       handsFree = true
       right = 1.1 + swing * 0.91
       bend = .047 * swing

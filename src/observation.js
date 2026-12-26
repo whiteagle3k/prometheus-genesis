@@ -5,6 +5,7 @@ import { copyHistory } from './living.js'
 import { choreograph } from './staging.js'
 import { tick } from './world.js'
 import { hydrate } from './resources.js'
+import { localSpecies } from './species.js'
 import { traceRun } from './running.js'
 import { motionTrack } from './animalMotion.js'
 import { walkingTrack } from './walking.js'
@@ -147,24 +148,36 @@ function traceMotion(w,animated){
 // event log, births, interventions, learner state or random streams.
 export function projectMotion(w){
   const {next,paths,runs,pursuits,tracks}=traceMotion(w,true)
-  const positions=next.animals.map(a=>[a.uid,a.x,a.z,a.angle,a.flee,!!a.pursuit,a.agent?.action])
+  // A hunt can start during the projected hour. The renderer needs the
+  // species for close approaches and the actual target for a pursuit.
+  const position=a=>[a.uid,a.x,a.z,a.angle,a.flee,
+    a.pursuit && {id:a.pursuit.id,until:a.pursuit.until},a.agent?.action,a.kind,!!a.dead,
+    ...(a.kind===7 || a.evade>next.time ? [a.evade] : []),
+    ...(a.kind===7 ? [a.pack,!!a.scoutUntil,!!a.mate,!!a.migrating] : [])]
+  const positions=next.animals.map(position)
   const people=next.people.map(({id,x,z,angle,died,tribe,parents,action,cargo,load,work,bed,restUntil,
     hunting,expedition,mineral,lastFishing,lastThrow})=>({id,x,z,angle,died,tribe,parents,action,cargo,
     load,work,bed,restUntil,hunting,expedition,mineral,lastFishing,lastThrow}))
   const movements=runs && Array.from(runs,([uid,r])=>[uid,r.corners,r.frames,
-    r.actor.dead?[r.actor.x,r.actor.z,r.actor.angle,r.actor.flee,!!r.actor.pursuit,r.actor.agent?.action]:null])
-  return {positions,people,movements,paths,pursuits,fishing:[...tracks.fishing],sleds:[...tracks.sleds],
+    r.actor.dead?position(r.actor).slice(1):null])
+  return {positions,people,movements,paths,pursuits,targets:next.packs?.targets,fishing:[...tracks.fishing],sleds:[...tracks.sleds],
     chases:next.chases,carcasses:next.carcasses.map(({uid,source,x,z,type})=>({uid,source,x,z,type})),
     tribes:next.tribes.map(({id,x,z,size,outpost,relocation})=>({id,x,z,size,outpost,relocation}))}
 }
 function readMotion(w,clip){
-  const animal=([uid,x,z,angle,flee,pursuit,action])=>({uid,x,z,angle,flee,pursuit,type:'animal',agent:{action}})
+  const current=new Map(w.animals.map(a=>[a.uid,a]))
+  const animal=([uid,x,z,angle,flee,pursuit,action,kind,dead,evade,pack,scoutUntil,mate,migrating])=>{
+    // Earlier clips carried only the UID. Never index a changing herd by slot.
+    kind??=current.get(uid)?.kind
+    return {uid,x,z,angle,flee,pursuit,kind,dead,evade,pack,scoutUntil,mate,migrating,type:'animal',agent:{action},
+      profile:localSpecies(w,kind)}
+  }
   const animals=clip.positions.map(animal)
   const index=new Map(animals.map(a=>[a.uid,a]))
   const runs=clip.movements && new Map(clip.movements.map(([id,corners,frames,end])=>
     [id,{corners,frames,actor:end?animal([id,...end]):index.get(id)}]))
   const next={...w,time:w.time+1,animals,people:clip.people,tribes:clip.tribes,
-    carcasses:clip.carcasses,chases:clip.chases}
+    packs:w.packs && {targets:clip.targets},carcasses:clip.carcasses,chases:clip.chases}
   const tracks=new WeakMap()
   tracks.fishing=new Map(clip.fishing)
   tracks.sleds=new Map(clip.sleds)

@@ -417,6 +417,14 @@ export function spotlight(hud, handle, next, displayBust, pin, hasScenes) {
     if(prediction)box.dataset.result=prediction.guess===stage?'hit':'miss'
     if(headline.textContent!==text)headline.textContent=text
   }
+  function survey(p,step){
+    if(box.hidden || p!==actor || topic!=='camp' || !path.hidden)return
+    const action=!step ? '' : !step.still ? say('Scouting','Разведка','探索中','정찰 중') :
+      step.ground>.1 ? say('Checking the ground','Изучает землю','查看地面','땅을 살피는 중') :
+      say('Looking around','Осматривается','观察四周','주변을 살피는 중')
+    const text=step ? action+' · '+tr('{0} m',step.metres) : baseTitle
+    if(headline.textContent!==text)headline.textContent=text
+  }
   function fishing(p,cast){
     if(box.hidden || p!==actor || topic!=='fish')return
     const text=cast?.attempts ? fishingScore(cast.attempts,cast.caught,cast.grayling) : baseTitle
@@ -512,7 +520,7 @@ export function spotlight(hud, handle, next, displayBust, pin, hasScenes) {
     another.setAttribute('aria-label', another.title)
   }
   return {
-    show, fishing, thrown,
+    show, fishing, thrown, survey,
     get reading() {
       return fact.open
     },

@@ -1156,14 +1156,19 @@ function act(w, p, alive) {
     [child ? 'play' : 'explore', child ? 0.4 : 0.18 + 0.35 * p.genes.curious, 'Curiosity', p.dest],
   ]
   if (!p.expedition && p.trek && w.time < p.untilTrek && !p.load) {
-    options.push([
+    const nearby = dist(p,p.trek)<3
+    if (p.visit!=null && nearby) p.arrived??=w.time
+    const completed = !p.raiding && nearby &&
+      (p.visit==null || w.time-p.arrived>=(w.households?.local?36:18))
+    // Don't offer a completed destination to the utility selector. A
+    // preference for exploration can otherwise outrank the return journey.
+    if (!completed || !w.agency) options.push([
       p.raiding ? 'raid' : 'explore',
       1.22,
       p.visit!=null ? 'Visiting another camp' : p.raiding ? 'Seeking food at a known hearth' : 'Scouting beyond camp',
       p.trek,
     ])
-    if (p.visit!=null && dist(p,p.trek)<3) p.arrived??=w.time
-    if (!p.raiding && dist(p, p.trek) < 3 && (p.visit==null || w.time-p.arrived>=(w.households?.local?36:18))) {
+    if (completed) {
       p.trek = null
       p.returning = true
     }

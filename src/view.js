@@ -17,7 +17,7 @@ import { figures } from './figure.js'
 import { choreograph, between, ease, storeSite, shelterCount, shelterSize, settleAtBed } from './staging.js'
 import { supplyRack, bundle } from './props.js'
 import { sampleMotion } from './animalMotion.js'
-import { sampleWalk } from './walking.js'
+import { sampleWalk, surveying } from './walking.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
 import { hearths } from './hearth.js'
@@ -628,9 +628,11 @@ export function view(canvas, onSelect, onPan, world) {
         x = walk.x
         z = walk.z
         frame.travelled = walk.travelled
-        frame.waypoint = walk.goal
+        // A detour must not keep pulling the scout to the end of the
+        // entire route during a stop to examine the surroundings.
+        frame.waypoint = walk.paused ? {x,z} : walk.goal
         frame.pace = leg.speed
-        frame.walk = progress > 0 && progress < 1 ? 1 : 0
+        frame.walk = !walk.paused && progress > 0 && progress < 1 ? 1 : 0
         frame.facing = progress === 0 ? from.a ?? p.angle :
           progress === 1 ? to.a ?? walk.heading : walk.heading
         if (progress === 1 && to.fishing) frame.bank = to
@@ -685,6 +687,16 @@ export function view(canvas, onSelect, onPan, world) {
         }
       }
       frame.travelled ??= Math.hypot(x - from.x, z - from.z)
+      if (tracks && !route && !rush && !waking && !from.hut && !to.hut && !from.asleep &&
+          !to.asleep && !from.delivery && !to.delivery && !from.item && !to.item &&
+          (surveying(p) || (p.action==='explore' && p.reason==='Scouting beyond camp' && walk))) {
+        const still=walk ? walk.paused || progress===1 : !frame.walk
+        // Use the bounded gesture clock for the head and arms. At 60×,
+        // driving them with the hour fraction would cause rapid flicker.
+        const phase=(gesture+p.id*11)%24
+        frame.survey={metres:Math.round(frame.travelled/metre),still,
+          ground:still && phase<9 ? Math.sin(Math.PI*phase/9)**2 : 0}
+      }
       if (current.delivery && previous?.load && (!leg || t < leg.start)) {
         if (t < 0.38) frame.drop = previous
         frame.parcel = previous
@@ -773,6 +785,10 @@ export function view(canvas, onSelect, onPan, world) {
       }
       settleAtBed(b, previous.get(p), frame, elapsed, metre)
       settleStride(b, previous.get(p), frame, elapsed, b.strideScale, w.metricWalking || (w.metricWildlife && p.type==='animal') ? metre : 0)
+      if (frame.survey && frame.walk>.1) {
+        frame.survey.still=false
+        frame.survey.ground=0
+      }
       if (b.site && Math.cos(frame.facing - Math.atan2(b.site.x-b.x,b.site.z-b.z)) < .93)
         frame.atSite = false
       const old = previous.get(p)
@@ -2434,6 +2450,7 @@ export function view(canvas, onSelect, onPan, world) {
       const [x,z]=position(a,t), [u,v]=position(b,t)
       return Math.hypot(u-x,v-z)
     },
+    surveyProgress(p){return positions.get(p)?.[3]?.survey},
     huntOutcome(p){return positions.get(p)?.[3]?.outcome},
     catchProgress(p) {
       return positions.get(p)?.[3]?.cast

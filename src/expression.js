@@ -47,6 +47,7 @@ export function expression(p, seconds, g) {
   const hunting = p.action === 'hunt'
   const fleeing = p.action === 'flee'
   const scanning = attention(t, p.id, curiosity)
+  const survey = p.frame?.survey
   const lower = p.frame?.lower ?? 0
   const sip = g.meal ? g.swing ** 2 : 0
   const drinking = p.action === 'drink'
@@ -76,8 +77,8 @@ export function expression(p, seconds, g) {
     jaw: awake * clamp(0.48 * alert + 0.54 * chew + 0.18 * sip +
       (0.68 + 0.31 * breath) * (0.53 * tired + 0.52 * strain)),
     gaze: clamp(scanning.gaze * look + 0.55 * check + 0.052 * sin(t * 2.8) * awake, -1, 1),
-    down: awake * clamp(down + 0.21 * tired - 0.19 * alert - scanning.lift * look, -0.5, 1),
-    turn: scanning.turn * look * (0.11 + 0.16 * curiosity + alert * 0.06) +
+    down: awake * clamp(down + .48*(survey?.ground??0) + 0.21 * tired - 0.19 * alert - scanning.lift * look, -0.5, 1),
+    turn: scanning.turn * look * ((survey?.still ? .48 : .11) + 0.16 * curiosity + alert * 0.06) +
       (0.4 + 0.16 * caution) * check + 0.23 * rest,
     roll: 0.031 * scanning.turn * look + side * 0.067 * tilt + 0.1 * rest,
     nod: 0.015 * breath + 0.081 * tired - 0.071 * alert + 0.032 * chew +

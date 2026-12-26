@@ -81,3 +81,44 @@ test('Watch 78 walks at the profile pace and preserves checkpoints and the hourl
   assert.equal(restored.current.metricWalking,undefined)
   assert.equal(timeline.restart(78).first,timeline.first)
 })
+
+test('Watch 78 scouts throughout the hour without slowing strides or changing route length',()=>{
+  const w=watchWorld(78), m=sceneMetre(w), p=w.people[22]
+  const layout=c=>shelters(c,()=>1,m)
+  const scene=choreograph(w,layout,undefined,null,m)
+  const leg=forecast(w,layout,undefined,scene,m).walks.get(p)
+  assert.ok(leg.search)
+  let last=0, idle=0, longest=0, walking=0
+  for(let second=1;second<=3600;second++){
+    const step=sampleWalk(leg,second/3600)
+    const advance=(step.travelled-last)/m
+    assert.ok(advance>=-1e-8 && advance<=leg.speed/m/3600+1e-8)
+    if(advance<1e-8){
+      assert.ok(step.paused)
+      longest=Math.max(longest,++idle)
+    }else{
+      idle=0
+      if(advance>.99*leg.speed/m/3600)walking++
+    }
+    last=step.travelled
+  }
+  assert.ok(walking>600 && longest>10 && longest<65)
+  near(last,leg.length)
+  const replay=sampleWalk(leg,.57)
+  sampleWalk(leg,.17)
+  assert.deepEqual(sampleWalk(leg,.57),replay)
+  const direct=walkingTrack(w,{...p,action:'return'},scene.get(p.id),leg.points.at(-1))
+  assert.equal(direct.search,undefined)
+  near(sampleWalk(direct,direct.duration).travelled,direct.length)
+})
+
+test('Autonomous scouts stop proposing the destination once they reach it',()=>{
+  const w=watchWorld(731)
+  while(w.time<24)tick(w)
+  const p=w.people[26]
+  near(dist(p,p.trek),0)
+  const at={x:p.x,z:p.z}
+  tick(w)
+  assert.equal(p.action,'return')
+  assert.ok(dist(at,p)>0)
+})
