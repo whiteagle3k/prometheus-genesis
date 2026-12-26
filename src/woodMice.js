@@ -86,11 +86,12 @@ export function pounce(w,a){
   const p=m.patches[cell(a)]
   if(!p?.adults)return false
   const pup=age<yearHours(w)
-  const encounter=clamp(p.adults/(p.area*60))*(pup?0.7:0.2)
+  const encounter=clamp(p.adults/(p.area*60))*(pup?0.7:0.2)*(p.agent?.goal==='shelter'?.5:1)
   if(rand(m)>=encounter)return false
   m.attempts++
   if(pup)m.pupAttempts++
   a.mouseHunt=w.time
+  if(p.agent){p.agent.disturbed=w.time;p.agent.source='a'+a.uid}
   const skill=clamp((age/DAY-90)/180)
   if(rand(m)<0.14+0.32*skill){
     p.adults--

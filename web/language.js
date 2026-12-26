@@ -1,6 +1,27 @@
 // The page renderer only translates authored UI text. Personal data is
 // explicitly excluded, and option values and exported records stay canonical.
-const vocabulary = `Language|Язык|语言|언어
+const vocabulary = `Close|Закрыть|关闭|닫기
+Invention stories|Истории изобретений|发明故事|발명 이야기
+Language|Язык|语言|언어
+Simulation detail|Детализация симуляции|模拟精度|시뮬레이션 정밀도
+Detailed · hourly|Подробно · по часам|详细 · 每小时|상세 · 시간별
+Seasonal · experimental|По сезонам · эксперимент|按季节 · 实验性|계절별 · 실험용
+Follow individual people and animals. Includes 3D checkpoints and a census each season.|Наблюдайте за отдельными людьми и животными. Каждый сезон сохраняются перепись и снимок мира в 3D.|追踪每个人和动物。每季提供三维存档和人口普查。|사람과 동물을 개별 추적합니다. 계절마다 3D 저장본과 인구 통계를 제공합니다.
+Track people, families and inheritance. Food and wildlife are estimated by season. Census and CSV only.|Учитываются люди, родство и наследование. Пища и численность животных оцениваются по сезонам. Только перепись и CSV.|追踪个人、亲属和遗传。按季节估算食物和动物数量。仅提供普查和 CSV。|개인, 가족과 유전을 추적합니다. 식량과 야생동물은 계절별로 추산합니다. 통계와 CSV만 제공합니다.
+Solo only. Start with three generations. Magic, inventions and Gemini are off. Survival can differ substantially from hourly runs.|Только одиночный режим. На старте три поколения. Магия, изобретения и Gemini отключены. Выживаемость может сильно отличаться от почасового расчёта.|仅限单人模式。初始有三代人。关闭魔法、发明和 Gemini。存活率可能与每小时模拟有很大差异。|혼자서만 사용합니다. 세 세대로 시작합니다. 마법, 발명과 Gemini는 꺼집니다. 생존율이 시간별 모델과 크게 다를 수 있습니다.
+Choose how to simulate this long run. Detailed runs can take days.|Выберите детализацию для долгого прогона. Подробный расчёт может занять несколько суток.|请选择长期模拟的精度。详细模拟可能需要数天。|장기 시뮬레이션의 정밀도를 선택하세요. 상세 계산은 며칠이 걸릴 수 있습니다.
+Bot matches use hourly simulation.|В игре с ботом используется почасовой расчёт.|与机器人比赛时使用每小时模拟。|봇 대결은 시간별로 계산합니다.
+Long hourly runs can take days. Check the estimate after the first season.|Подробный расчёт может занять несколько суток. Оценка времени появится после первого сезона.|详细模拟可能需要数天。第一季结束后将显示预计时间。|장기 상세 계산에는 며칠이 걸릴 수 있습니다. 첫 계절 후 예상 시간이 표시됩니다.
+Server report|Отчёт сервера|服务器报告|서버 보고서
+Peak population|Пик численности|人口峰值|최대 인구
+First empty census|Первая перепись без жителей|首次无人普查|첫 인구 0명 조사
+Charts show selected seasons. The CSV includes all seasons.|На графиках показаны отдельные сезоны. В CSV есть все сезоны.|图表展示选定季节。CSV 包含所有季节。|차트는 일부 계절을 보여줍니다. CSV에는 모든 계절이 포함됩니다.
+You can close this tab. The server saves progress automatically.|Можно закрыть вкладку. Сервер сохраняет прогресс автоматически.|可以关闭此标签页。服务器自动保存进度。|탭을 닫아도 됩니다. 서버가 진행 상황을 자동 저장합니다.
+Deaths from hunger|Смерти от голода|饥饿死亡人数|아사자
+Disease outbreaks|Вспышки болезней|疾病暴发|질병 발생
+Conflicts|Конфликты|冲突|충돌
+Seasons with a food shortage|Сезоны с нехваткой пищи|缺粮季节|식량 부족 계절
+Moves between camps|Переходы между стоянками|营地间迁移|야영지 간 이동
 Living world|Живой мир|鲜活世界|살아 있는 세계
 A fresh world every time|Каждый раз новый мир|每次都是新世界|매번 새로운 세계
 Gemini decision replay|Посмотреть решения Gemini|回放 Gemini 决策|Gemini 결정 다시 보기
@@ -171,7 +192,7 @@ You control the camera and time. Follow a hunt or trace a trait across generatio
 No sign-up needed|Без регистрации|无需注册即可观察|가입 없이 관찰하기
 Optional game · control the weather|Игра · меняйте погоду|可选游戏模式 · 改变天气|선택형 게임 모드 · 날씨 바꾸기
 What helps a camp survive?|Что помогает стоянке выжить?|什么能帮助营地延续下去？|야영지가 살아남으려면 무엇이 필요할까요?
-Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.|Узнайте, как запасы еды, родственные связи и передача навыков влияют на выживание охотников и собирателей. Все события происходят в каменном веке. В первом сценарии год длится 48 дней, а среди минералов есть вымышленные.|探索食物、亲属关系和技能传承如何影响世代生存。模拟始终处于石器时代。初始场景中每年有 48 天，部分矿物是虚构的。|식량과 친족 관계, 기술 전수가 여러 세대의 생존에 어떤 영향을 주는지 알아보세요. 시뮬레이션은 석기 시대 안에서 진행돼요. 첫 시나리오에서는 한 해가 48일이고 가상의 광물도 등장해요.
+Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. Watch now uses 365-day years and includes fictional minerals.|Узнайте, как запасы еды, родственные связи и передача навыков влияют на выживание охотников и собирателей. Все события происходят в каменном веке. В режиме «Смотреть» год длится 365 дней, а среди минералов есть вымышленные.|探索食物、亲属关系和技能传承如何影响世代生存。模拟始终处于石器时代。初始场景中每年有 365 天，部分矿物是虚构的。|식량과 친족 관계, 기술 전수가 여러 세대의 생존에 어떤 영향을 주는지 알아보세요. 시뮬레이션은 석기 시대 안에서 진행돼요. 첫 시나리오에서는 한 해가 365일이고 가상의 광물도 등장해요.
 Explore the research|Изучить источники|查看研究文献|연구 자료 보기
 Try a different starting point|Другие условия и сценарии|尝试不同的初始条件|다른 조건으로 시작하기
 Watch now|Смотреть|立即观看|관찰하기
@@ -446,6 +467,7 @@ Successful hunts|Удачная охота|成功狩猎次数|사냥 성공 횟�
 Stored food|Запасы пищи|食物储备|비축 식량
 Land species|Виды на суше|陆生物种|육상 종
 Mutations|Мутации|突变|돌연변이
+Deepest living generation|Поколение среди живых|在世最深世代|생존한 최장 세대
 Deepest generation|Длина родословной в поколениях|最长世系代数|최대 세대 수
 Discoveries|Открытия|发现|발견
 Signal users|Используют сигналы|使用信号的人数|신호 사용자

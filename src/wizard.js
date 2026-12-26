@@ -10,16 +10,8 @@ import { defaultSetup, zones, geographies, supplies, validateSetup } from './sce
 import { icon, logo } from './icons.js'
 const names = initialSites.map((s, i) => settlement(i, s, null, 0, 8).name)
 import { populations, colors } from './ancestry.js'
-export const householdPresets = {
-  local: 'Nursing and camp visits',
-  open: 'Camp visits and outside arrivals',
-  family: 'Camp visits and shared travel food',
-  packed: 'Camp visits and packed child meals',
-  protected: 'Child meals and foster care',
-  shared: 'Shared childcare',
-  generations: 'Three generations',
-  nuclear: 'Parents and children',
-}
+import { householdPresets } from './launch.js'
+export { householdPresets }
 const maps = new Map()
 // Read the actual height function without switching the active world's path map.
 export function terrainMap(setup) {
@@ -594,7 +586,7 @@ export function builder(start, undo, lab, race) {
       fresh = first
       magic = first || !!w.magic
       challenge = false
-      living = !first && !!w.living
+      living = first || !!w.living
       setup = structuredClone(w.setup ?? defaultSetup())
       seed = w.origin
       rules = !first && Object.hasOwn(householdPresets, w.households?.profile) ? w.households.profile : first ? 'generations' : w.dynamics ? 'wildlands' : w.herds ? 'herds' : w.access ? 'spatial' : w.links ? (w.links.mode==='valley'?'valley':'linked') : w.region ? 'regional' : w.cycle ? 'annual' : w.calibration ? 'calibrated' : w.nutrition ? 'calories' : w.foodWeb ? 'wildlife' : w.packs

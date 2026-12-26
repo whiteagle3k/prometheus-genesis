@@ -1,3 +1,4 @@
+import { watchAgents, attachWatch } from './watchAgents.mjs'
 import { demoReader } from './geminiDemo.mjs'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync } from 'node:fs'
@@ -16,6 +17,9 @@ const whitelist = new Map([
   ['app.js', 'text/javascript'],
   ...['recordText', 'messages', 'i18n'].map(name=>['src/'+name+'.js','text/javascript']),
   ['guide.js', 'text/javascript'],
+  ['inventions.js', 'text/javascript'],
+  ['src/inventions.json','application/json'],
+  ['docs/inventions.md','text/plain'],
   ['guide-art.js', 'text/javascript'],
   ['language.js', 'text/javascript'],
   ['island.svg', 'image/svg+xml'],
@@ -189,7 +193,7 @@ const guestSlots = {
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
-export function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
+export function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/, native=false) {
   if (!['en', 'ru', 'zh', 'ko'].includes(language)) language = 'en'
   const data = copy ? JSON.stringify(JSON.stringify(copy)).replaceAll('<', '\\u003c') : 'null'
   // The isolated guest trial can hold its own slots and decision log only
@@ -203,6 +207,7 @@ export function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
     removeItem:k=>memory.delete(k)
   },indexedDB=undefined;
   memory.set('evosim-language', ${JSON.stringify(language)});
+  if(${!!native})memory.set('evosim-native','1');
   const checkpoint=${data};
   if(checkpoint)memory.set('genesis-en-v7-0',checkpoint);
   `
@@ -219,6 +224,7 @@ export function viewer(copy, language, allowed = /^genesis-en-v7-[0-3]$/) {
 }
 
 export function application({ dir, production = false, journal = false } = {}) {
+  const agents = watchAgents()
   const demo = demoReader(dir)
   const db = database(dir)
   const storage = journal ? connectJournal() : null
@@ -355,7 +361,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           }
         }
         res.setHeader('Content-Security-Policy', sandboxPolicy)
-        return send(200, viewer(copy, params.get('lang'), slots), 'text/html')
+        return send(200, viewer(copy, params.get('lang'), slots, !show && (!launch || launch==='watch'||launch==='mammoths') && host!=='evosim.dev'), 'text/html')
       }
       throw new RequestError(404, 'Page not found.')
     } catch (error) {
@@ -364,9 +370,17 @@ export function application({ dir, production = false, journal = false } = {}) {
       return send(500, { error: 'Unable to complete the request.' })
     }
   }
+  let stopWatch
   return {
     request,
+    server(){
+      const server=createServer({requestTimeout:15000,headersTimeout:10000},request)
+      stopWatch=attachWatch(server,agents,production)
+      return server
+    },
     async close() {
+      stopWatch?.()
+      await agents.close()
       await close()
       db.close()
     },
@@ -377,10 +391,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const production = process.env.NODE_ENV === 'production'
   if (production && !process.env.EVOSIM_DATA) throw Error('Set EVOSIM_DATA')
   const app = application({ dir: process.env.EVOSIM_DATA || join(root, '.data'), production, journal: process.env.EVOSIM_EVENTS === '1' })
-  const server = createServer({ requestTimeout: 15000, headersTimeout: 10000 }, app.request)
+  const server = app.server()
   server.listen(Number(process.env.PORT || 8080), '127.0.0.1', () =>
     console.log('EvoSim ready on loopback', server.address().port, release),
   )
   for (const signal of ['SIGINT', 'SIGTERM'])
-    process.once(signal, () => server.close(() => app.close()))
+    process.once(signal, () => {server.close(); void app.close()})
 }

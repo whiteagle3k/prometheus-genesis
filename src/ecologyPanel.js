@@ -329,6 +329,7 @@ export function ecologyPanels(w, ui) {
                     ? tr('Breeding season')
                     : tr('Adult'),
           ) +
+          (ui.agentLines?.(a)??'') +
           (a.pregnancy
             ? '<div class="focus">' +
               tr('Due') +

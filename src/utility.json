@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "features": ["bias","hunger","fatigue","thirst","danger","day","curiosity","social","experience","phase"],
+  "types": {
+    "RedDeer": {"watch": 3},
+    "WildBoar": {"browse": 4},
+    "MountainHare": {"watch": 6},
+    "EuropeanBison": {"browse": 3},
+    "AlpineIbex": {"range": 4},
+    "Moose": {"water": 4},
+    "RedFox": {"range": 5},
+    "GrayWolf": {"track": 4},
+    "BrownBear": {"rest": 5},
+    "StraightTuskedElephant": {"water": 6},
+    "WoollyMammoth": {"range": 3},
+    "HomoSapiens": {},
+    "Neanderthal": {},
+    "Denisovan": {},
+    "MixedAncestry": {},
+    "BrownTroutSchool": {},
+    "GraylingSchool": {"shelter": 1},
+    "WoodMouseColony": {"shelter": 2}
+  },
+  "signals": {
+    "alarm": {"watch": 37, "care": 20, "shelter": 16},
+    "contact": {"range": 5, "care": 4},
+    "rally": {"range": 14, "track": 15, "provision": 10},
+    "food": {"browse": 9, "track": 6, "provision": 8},
+    "water": {"water": 14},
+    "help": {"care": 21}
+  },
+  "group": {
+    "feed": [18, 2, 0, 0, -2, 0, 0, 0, 0, 1],
+    "shelter": [2, 0, 0, 0, 7, 0, 0, 0, 1, -1]
+  },
+  "animal": {
+    "browse": [27, 8, -3, -1, -6, 2, 0, 0, 2, 2],
+    "range": [22, 3, -4, 0, -3, 1, 4, 0, 0, -3],
+    "rest": [9, -3, 12, -3, -5, -2, 0, 0, 0, 2],
+    "water": [-15, -1, 0, 14, -4, 1, 0, 0, 0, 0],
+    "watch": [5, -2, -1, 0, 14, 1, 1, 2, 0, 1],
+    "track": [18, 12, -4, 0, -1, -1, 1, 3, 1, 2]
+  },
+  "person": {
+    "provision": [22, 10, -2, 0, -2, 2, 0, 1, 1, 1],
+    "recover": [6, 0, 13, 0, 0, -2, 0, 0, 0, 0],
+    "water": [4, 0, 0, 14, 0, 0, 0, 0, 0, 0],
+    "care": [10, 0, -1, 0, 5, 0, 0, 6, 0, 0],
+    "learn": [16, -3, -1, 0, -4, 2, 6, 0, 1, -2]
+  }
+}

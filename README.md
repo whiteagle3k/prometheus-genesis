@@ -44,6 +44,7 @@ On day 92 of [the annual scenario](https://evosim.ai/#annual), the camp drops fr
 
 ### Three more ways to play
 
+- **Investigate an invention.** Open **Field guide → Invention stories** or **Real finds** in hosted Watch. Compare dated evidence, try the quiz and [test a prototype](docs/inventions.md) in a pair of simulated worlds.
 - **Follow a family.** Select a person and press `G` to trace their relatives. Press `E` to explore inherited traits and inventions.
 - **Change one thing.** Pause in Sandbox and press `B` to split the world into two branches. Compare the outcomes, then choose which history to keep.
 - **Play against the bot.** In [Race to dusk](https://evosim.ai/#race), choose whose deliveries will score double. The hunter might leave the carrying to someone else.
@@ -115,7 +116,7 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 [Living worlds](docs/living.md) add short-term goals, remembered danger, personal experience and shared camp priorities. Watch and Random use this model. Custom worlds can enable it on the launch screen. Research presets and previous saves keep their original rules.
 
-Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
+Hosted Watch runs on a WebSocket worker with Prometheus utility entities and inter-agent messages. The offline edition uses a portable policy. Public seed 78 reuses recorded advice for matching observations. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
 [Hunting pressure](docs/pressure/index.html) Compare prey detection, the memory of danger, choice of prey, diets and wolf responses across twelve islands. [Methods and findings](docs/pressure/README.md)
 

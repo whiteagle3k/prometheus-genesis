@@ -30,7 +30,7 @@ export function attempts(w,reach,method){
   const run=spawningRun(w,reach)
   const trap=method==='trap'||method==='both'
   const drive=method==='drive'||method==='both'
-  if(w.timedFishing && !trap)return spearOpenings(w,reach,drive)
+  if(w.timedFishing && !trap)return spearOpenings(w,reach,drive)*(reach.agent?.goal==='shelter'?.65:1)
   // An undisturbed fence concentrates fish over time but holds no food
   // outside the population ledger. Checking it resets the shared clock.
   const soak=w.foodAccess && trap ? Math.min(3,Math.floor(Math.max(0,

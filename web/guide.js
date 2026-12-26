@@ -76,7 +76,7 @@ const tally = () => [...answers.values()].filter(g => g.checked).length
 
 export function guide() {
   return `<section class="guide">
-    <div class="guide-head"><div><h1>Field guide</h1>
+    <div class="guide-head"><div><h1>Field guide</h1><a href="#inventions">Invention stories</a>
     <p>Try the quiz. Pick an answer, watch in 3D and come back to check. You spend nothing and the scene plays out on its own.</p></div>
     <div class="guide-progress"><span>Explored</span> <b>${tally()} / ${expeditions.length}</b>
     <progress max="${expeditions.length}" value="${tally()}" aria-label="Explored"></progress></div></div>

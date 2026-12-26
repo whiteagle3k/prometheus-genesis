@@ -1,0 +1,47 @@
+{
+  "seed": 78,
+  "model": "gemini-decision-2",
+  "record": {
+    "9": {
+      "c3": {
+        "signature": "[3,\"discover\",\"provision\",{\"hunger\":1,\"illness\":0,\"curiosity\":3,\"foodShortage\":0,\"woodShortage\":0,\"rain\":false},null]",
+        "pick": "discover",
+        "confidence": 0.6667040646440763
+      },
+      "p12": {
+        "signature": "[1,\"forage\",\"explore\",{\"hunger\":1,\"energy\":3,\"thirst\":1,\"caution\":2,\"curiosity\":3,\"empathy\":3,\"focus\":2,\"confidence\":3,\"fear\":0,\"spear\":3,\"gather\":1,\"rain\":false,\"child\":false,\"priority\":\"provision\",\"experience\":0,\"cue\":null,\"reasons\":[[],[\"plan\"]]},[[984,59,7],[null,107,30]]]",
+        "pick": "forage",
+        "confidence": 0.6643604297602419
+      },
+      "p16": {
+        "signature": "[1,\"forage\",\"explore\",{\"hunger\":2,\"energy\":3,\"thirst\":0,\"caution\":1,\"curiosity\":3,\"empathy\":1,\"focus\":2,\"confidence\":3,\"fear\":0,\"spear\":2,\"gather\":1,\"rain\":false,\"child\":false,\"priority\":\"provision\",\"experience\":0,\"cue\":null,\"reasons\":[[],[\"plan\"]]},[[727,54,-8],[null,111,12]]]",
+        "pick": "forage",
+        "confidence": 0.7094168151035163
+      },
+      "p65": {
+        "signature": "[5,\"forage\",\"fish\",{\"hunger\":1,\"energy\":3,\"thirst\":1,\"caution\":3,\"curiosity\":4,\"empathy\":1,\"focus\":2,\"confidence\":3,\"fear\":0,\"spear\":1,\"gather\":3,\"rain\":false,\"child\":false,\"priority\":\"learn\",\"experience\":0,\"cue\":null,\"reasons\":[[],[]]},[[270,31,45],[1059,33.15232825954713,40]]]",
+        "pick": "forage",
+        "confidence": 0.7313138820805752
+      }
+    },
+    "12": {
+      "p56": {
+        "signature": "[4,\"fish\",\"forage\",{\"hunger\":0,\"energy\":3,\"thirst\":1,\"caution\":1,\"curiosity\":2,\"empathy\":3,\"focus\":2,\"confidence\":3,\"fear\":0,\"spear\":3,\"gather\":1,\"rain\":false,\"child\":false,\"priority\":\"provision\",\"experience\":0,\"cue\":\"food\",\"reasons\":[[\"practice\"],[]]},[[1058,-3.8476717404528706,39],[99,-10,46]]]",
+        "pick": "fish",
+        "confidence": 0.7461704288888121
+      }
+    },
+    "14": {
+      "s22": {
+        "signature": "[1,[\"strike\",\"track\",\"retreat\"],{\"prey\":\"Moose\",\"risk\":2,\"range\":0,\"allies\":2,\"requiredAllies\":1,\"returnDistance\":1,\"rain\":false,\"spear\":2,\"health\":4,\"stamina\":3,\"caution\":1,\"hunger\":1,\"thirst\":2,\"energy\":3,\"fear\":0,\"scouting\":false,\"priority\":\"provision\",\"experience\":0,\"cue\":null,\"adult\":true,\"daylight\":2},1484,63.67041835494779,22.975012012763656,[12,15]]",
+        "pick": "strike",
+        "confidence": 0.7341166183852881
+      },
+      "p29": {
+        "signature": "[2,\"forage\",\"fish\",{\"hunger\":1,\"energy\":2,\"thirst\":2,\"caution\":1,\"curiosity\":1,\"empathy\":4,\"focus\":2,\"confidence\":3,\"fear\":0,\"spear\":1,\"gather\":3,\"rain\":false,\"child\":false,\"priority\":\"water\",\"experience\":0,\"cue\":\"water\",\"reasons\":[[],[\"practice\"]]},[[780,-11,-4],[1056,-10.84767174045287,-13]]]",
+        "pick": "forage",
+        "confidence": 0.6665438370968355
+      }
+    }
+  }
+}

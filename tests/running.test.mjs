@@ -61,7 +61,7 @@ test('Preview and live pursuit agree at contact without changing the decision st
 })
 
 test('A tracker follows successive flushes, pays stamina and cannot continue on empty reserves',()=>{
-  const w=watchWorld(731),m=sceneMetre(w)
+  const w=watchWorld(731,false,false),m=sceneMetre(w)
   while(w.time<36)tick(w)
   const p=w.people[14], before=p.stamina
   const tracks=preview(w)
@@ -83,7 +83,7 @@ test('A tracker follows successive flushes, pays stamina and cannot continue on 
 
 test('A sustained hunt can reach spear distance after hours, with no free kill at the initial sighting',()=>{
   // Preserve the original three-hour pursuit as a legacy replay fixture.
-  const legacy=Timeline.fresh(watchWorld(3701))
+  const legacy=Timeline.fresh(watchWorld(3701,false,false))
   delete legacy.origin.rules.handSpears
   delete legacy.origin.rules.timedFishing
   const w=legacy.restart(3701).current

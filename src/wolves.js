@@ -450,6 +450,10 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
       return
     }
   }
+  if(!hungry && a.agent?.goal==='rest'){
+    a.agent.action='rest'
+    return
+  }
   if (w.ranges) {
     if (rangeMove(w, a, hungry)) return
   } else if (!a.dest || dist(a, a.dest) < 1 || rand(w.packs) < 0.026) {

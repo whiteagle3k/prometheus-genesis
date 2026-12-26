@@ -1,10 +1,14 @@
 # EvoSim web applications
 
-Run one Node.js 22.13+ process from the repository root with `node web/server.mjs`. Local SQLite-only runs need no package install. Production with event history requires `npm ci --omit=dev --ignore-scripts`. The built-in SQLite module emits an experimental API warning on Node 22. Bind is loopback only. Open http://127.0.0.1:8080/ for the simulation and http://127.0.0.1:8080/dev for the research notebook. Set PORT or EVOSIM_DATA to override the port and database directory. The default database lives under web/.data.
+Run one Node.js 22.13+ process from the repository root with `node web/server.mjs`. Install runtime dependencies with `npm ci --omit=dev --ignore-scripts`. The built-in SQLite module emits an experimental API warning on Node 22. Bind is loopback only. Open http://127.0.0.1:8080/ for the simulation and http://127.0.0.1:8080/dev for the research notebook. Set PORT or EVOSIM_DATA to override the port and database directory. The default database lives under web/.data.
 
 ## Living worlds
 
-The guest route `#watch` starts with a fresh seed. Use `#watch/731` to repeat one starting world or `#hunt` for the guided lesson. All three are local. Only a designated solo worker can consult Prometheus with an explicit request budget. See [operation and replay](../docs/living.md#optional-teacher).
+The guest route `#watch` starts with a fresh seed. Use `#watch/731` to repeat one starting world or `#hunt` for the guided lesson. The hosted Watch, mammoth hunt and guest setup use a WebSocket worker. Forward upgrades on `/watch-agents` and preserve Host and Origin. Each tab has a temporary session and can resume for 60 seconds after disconnection. Production requires `EVOSIM_ENTITIES=native`, a Prometheus checkout (`EVOSIM_PROMETHEUS`) and its Python environment (`EVOSIM_DECISION_PYTHON`). Development can use `EVOSIM_ENTITIES=portable` to exercise the protocol without Python. Offline files, the guided hunt, Nature, races and saved-world previews still have browser paths. The #watch/78 lesson uses recorded Gemini answers where inputs match. Only a designated solo worker can request live advice with an explicit budget.
+
+Open `#inventions` or select **Real finds → Invention stories** while following a resident. Five [what-if experiments](../docs/inventions.md) start a matched comparison on seed 78 or on the paused guest island. Reading progress stays in this browser.
+
+Solo jobs support up to 10,000 years. At 100 years and above choose hourly simulation or the experimental seasonal approximation. Seasonal jobs estimate food and wildlife, retain people and family links, and produce a census and CSV without 3D playback. Do not mix the two modes in a matched comparison. See [operation and replay](../docs/living.md#optional-teacher).
 
 ## Operations
 
@@ -59,7 +63,7 @@ The selector stores en, ru, zh or ko in local storage under `evosim-language` fo
 
 ## Verification
 
-Run `node --test web/test.mjs`. For browser checks install the repository's existing Playwright development dependency. From a disposable working directory, run `node /path/to/web/browser.mjs` with CHROME pointing to Chrome. This launches an isolated loopback listener and writes screenshots in that working directory. The optional `--live` flag explicitly tests the two public domains with synthetic accounts, including account removal. Do not run it as a routine health check.
+Run `node --test web/test.mjs`. Run `EVOSIM_ENTITIES=native node web/inventions-browser.mjs` to exercise the four languages and a touch-screen A/B study on a disposable local server. For browser checks install the repository's existing Playwright development dependency. From a disposable working directory, run `node /path/to/web/browser.mjs` with CHROME pointing to Chrome. This launches an isolated loopback listener and writes screenshots in that working directory. The optional `--live` flag explicitly tests the two public domains with synthetic accounts, including account removal. Do not run it as a routine health check.
 
 ## Following knowledge
 

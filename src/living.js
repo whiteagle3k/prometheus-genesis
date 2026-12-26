@@ -55,12 +55,15 @@ function pick(w,id,camp,role,facts,context,a,b,targets=null) {
   const sensitive=facts.reasons?.some(keys=>keys.includes('alarm')||keys.includes('kin'))
   const bucket=role+'/'+pair+'/'+context+(sensitive ? '/'+JSON.stringify([a,b,facts.reasons]) : '')
   const adaptive=w.adaptiveCulture
+  // The resident's examples travel with that resident. Camp knowledge
+  // still travels through the existing council and teaching mechanisms.
+  const student=w.agency && role==='person' && actor.agent ? (actor.agent.examples??={}) : state.student
   const key=adaptive ? bucket+'/'+season(w)+'/'+Number(w.tribes[camp].food<w.tribes[camp].size*2) : bucket
-  if(adaptive && state.student[key] && w.time-state.student[key].at>yearHours(w)) {
-    delete state.student[key]
+  if(adaptive && student[key] && w.time-student[key].at>yearHours(w)) {
+    delete student[key]
     adaptive.expired++
   }
-  const counts=state.student[key] ?? {}
+  const counts=student[key] ?? {}
   const n=(counts[a]||0)+(counts[b]||0)
   const winner=(counts[a]||0)>=(counts[b]||0) ? a : b
   const session=sessions.get(w)
@@ -72,9 +75,10 @@ function pick(w,id,camp,role,facts,context,a,b,targets=null) {
     const {pick,confidence}=advice
     const entries=state.record[w.time] ??= {}
     entries[id]={signature,pick,confidence}
-    const row=state.student[key] ??= {}
+    const row=student[key] ??= {}
     if(adaptive)row.at=w.time
     row[pick]=(row[pick]||0)+1
+    if(actor.agent)actor.agent.advice=(actor.agent.advice??0)+1
     state.teacher++
     return accept({pick,source:'teacher',confidence})
   }
@@ -87,6 +91,7 @@ function pick(w,id,camp,role,facts,context,a,b,targets=null) {
     return accept({pick:feedback.prefer,source:'outcome'})
   }
   if(n>=5 && !discouraged && counts[winner]/n>=.8) {
+    if(actor.agent)actor.agent.learned=(actor.agent.learned??0)+1
     state.learned++
     return accept({pick:winner,source:'student',confidence:counts[winner]/n})
   }
@@ -173,6 +178,8 @@ export function deliberate(w,p,ranked) {
     focus:band(p.mood.focus),confidence:band(p.mood.confidence),fear:band(p.fear||0),
     spear:band(p.skills.spear),gather:band(p.skills.gather),rain:!!w.weather,
     child:w.time-p.born<12*yearHours(w),
+    ...(p.agent ? {priority:p.agent.goal,experience:band(p.agent.experience/40),
+      cue:p.agent.heard?.at===w.time?p.agent.heard.kind:null} : {}),
     reasons:[a,b].map(x=>Object.keys(x.effects).filter(k=>x.effects[k]!==0))}
   const targets=[a,b].map(({option})=>{
     const t=option[3]

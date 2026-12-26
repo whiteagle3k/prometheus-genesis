@@ -3345,3 +3345,11 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
   #stocks .metric {padding-inline:3px}
   nav .tool {width:27px}
 }
+
+#fork #policyField[hidden], #fact #stories[hidden] {display:none}
+#fork #intervention, #fork #inventionPolicy {max-width:100%; min-width:0; text-overflow:ellipsis}
+#fact #stories {margin-top:8px; color:var(--gold)}
+@media (max-width:550px) and (min-height:580px) {
+  /* Keep the actions above the browser's lower edge in the embedded player. */
+  #fork {margin:4dvh auto auto; max-height:82dvh}
+}

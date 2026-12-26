@@ -12,7 +12,7 @@ import { guidedTick } from './decisions.mjs'
 const live=process.argv.includes('--live')
 const dir=live?null:mkdtempSync(join(tmpdir(),'evosim-replay-'))
 const app=dir && application({dir})
-const server=app && createServer(app.request).listen(0,'127.0.0.1')
+const server=app && app.server().listen(0,'127.0.0.1')
 if(server) await once(server,'listening')
 const host=live?'https://evosim.ai':'http://127.0.0.1:'+server.address().port
 const browser=await chromium.launch({

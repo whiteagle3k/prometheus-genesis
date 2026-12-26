@@ -1,3 +1,6 @@
+import { projection } from './seasonal.mjs'
+import { participants } from './participants.mjs'
+import { prepareAgents } from '../src/entities.js'
 import { guidedTick, teacherFor } from './decisions.mjs'
 import { archive, records } from '../src/chronicle.js'
 import { create, tick, YEAR } from '../src/world.js'
@@ -11,7 +14,7 @@ import { parentPort } from 'node:worker_threads'
 
 export const quarter = YEAR / 4
 
-function launch(config, rival) {
+export function launch(config, rival) {
   const { geo, zone, supply, seed, innovation, mode, camps } = config
   const bands = rival ? strategy(mode) : camps.map(({ kind, size }) => ({ kind, size }))
   return create(seed, 12, {
@@ -22,6 +25,7 @@ function launch(config, rival) {
     community: config.community === true,
     socialBands: config.socialBands === 'reports' ? 'reports' : config.socialBands === true,
     // Legacy queued worlds have no flag and keep their original physics.
+    agency: config.agency === true,
     riverside: config.riverside === true,
     handSpears: config.handSpears === true,
     timedFishing: config.timedFishing === true,
@@ -125,7 +129,7 @@ export function reports(world, start, batch = []) {
   }))
 }
 
-function* season(config, blob, journal, teacher) {
+function* season(config, blob, journal, teacher, backend) {
   const worlds = blob
     ? JSON.parse(gunzipSync(blob)).map(hydrate)
     : [launch(config, false), ...(config.mode === 'solo' ? [] : [launch(config, true)])]
@@ -136,6 +140,7 @@ function* season(config, blob, journal, teacher) {
     const batch = [], reading = { latest: world }
     if (journal) archive(reading, [], batch)
     for (let i = 0; i < yearHours(world) / 4; i++) {
+      if(backend && world.agency)yield prepareAgents(world,backend)
       if(teacher?.remaining && world.living) yield guidedTick(world,teacher)
       else tick(world)
       if (journal) archive(reading, [], batch)
@@ -154,19 +159,30 @@ export function advance(config, blob, journal = false) {
   return season(config,blob,journal,null).next().value
 }
 
-export async function guidedSeason(config,blob,journal,teacher) {
-  const turns=season(config,blob,journal,teacher)
+export async function guidedSeason(config,blob,journal,teacher,backend=null) {
+  const turns=season(config,blob,journal,teacher,backend)
   for(let turn=turns.next();;turn=turns.next()) {
     if(turn.done) return turn.value
     await turn.value
   }
 }
 
-parentPort?.on('message', async ({ id, config, blob, journal }) => {
+parentPort?.on('message', async ({ id, config, blob, journal, quarters }) => {
+  let backend
   try {
+    if(config.resolution==='seasonal'){
+      const result=await projection(config,blob,null,quarters,launch,()=>backend=participants())
+      await backend?.close()
+      parentPort.postMessage(result)
+      return
+    }
+    if(config.agency)backend=participants()
     const teacher=teacherFor(id,config)
-    parentPort.postMessage(teacher ? await guidedSeason(config,blob,journal,teacher) : advance(config,blob,journal))
+    const result=teacher || backend ? await guidedSeason(config,blob,journal,teacher,backend) : advance(config,blob,journal)
+    await backend?.close()
+    parentPort.postMessage(result)
   } catch (e) {
+    await backend?.close()
     parentPort.postMessage({ error: e.name })
   }
 })

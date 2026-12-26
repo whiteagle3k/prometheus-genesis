@@ -292,7 +292,7 @@ export function moment(w, p) {
   return ['camp', w.tribes[p.tribe].name + ' · ' + tr(actions[p.action])]
 }
 
-export function spotlight(hud, handle, next, displayBust, pin) {
+export function spotlight(hud, handle, next, displayBust, pin, hasScenes) {
   const box = document.createElement('section')
   box.id = 'story'
   box.className = 'glass'
@@ -320,6 +320,12 @@ export function spotlight(hud, handle, next, displayBust, pin) {
   fact.setAttribute('aria-labelledby', 'factTitle')
   fact.innerHTML = '<h2 id="factTitle"></h2><p></p><cite></cite><button type="button"></button>'
   fact.querySelector('button').onclick = () => fact.close()
+  const stories=document.createElement('button')
+  stories.id='stories'
+  stories.onclick=()=>window.parent.postMessage({type:'evosim:stories',
+    key:({hunt:'spear',fish:'cooking',camp:'hearth',wood:'axe',butcher:'axe',forage:'bread',
+      expedition:'travois',relocation:'wheel'})[topic]??'wheel'},location.origin)
+  fact.append(stories)
   hud.append(watch, box)
   document.body.appendChild(fact)
   const [yes, no, more] = box.querySelectorAll('button')
@@ -385,6 +391,9 @@ export function spotlight(hud, handle, next, displayBust, pin) {
       cite.replaceChildren(link)
     }
     fact.querySelector('button').textContent = tr('Close')
+    stories.textContent=tr('Invention stories')+' →'
+    stories.hidden=fact.classList.contains('bust') || location.pathname!=='/view/demo' ||
+      localStorage.getItem('evosim-native')!=='1'
     fact.showModal()
   }
   // Restrict swiping to the caption, leaving 3D orbit and pinch untouched.
@@ -416,7 +425,8 @@ export function spotlight(hud, handle, next, displayBust, pin) {
   function show(w, p, hidden, overview, job) {
     portrait.hidden = box.hidden = another.hidden = hidden || !p || !!p.died
     watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
-    if (!watch.hidden && watch.textContent !== tr('Watch a person')) watch.innerHTML = icon('eye', 17) + tr('Watch a person')
+    const label=tr(hasScenes?.()?'Choose a scene':'Watch a person')
+    if (!watch.hidden && watch.textContent !== label) watch.innerHTML = icon('eye', 17) + label
     if (box.hidden) {
       prediction = interrupted = null
       return

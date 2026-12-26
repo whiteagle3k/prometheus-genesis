@@ -1,3 +1,4 @@
+import { burden } from './recessive.js'
 import { clamp } from './island.js'
 import { yearHours } from './species.js'
 
@@ -38,7 +39,7 @@ export function endurance(w,p,distance,haul,rested=p.action==='sleep' && distanc
   const missed=Math.max(0,p.sleepDebt-need)
   const depleted=p.fatLimit?clamp(1-p.reserve/p.fatLimit):0
   const hungry=clamp((p.hunger-48)/48)
-  const ceiling=Math.max(25,100-1.6*missed-18*depleted-14*hungry-(p.ill?8:0))
+  const ceiling=Math.max(25,100*(1-burden(p))-1.6*missed-18*depleted-14*hungry-(p.ill?8:0))
   if(rested) {
     p.stamina=Math.min(ceiling,p.stamina+12*(1-0.3*hungry-0.25*depleted))
     s.restHours=(s.restHours??0)+1

@@ -135,6 +135,9 @@ export function archive(t, saved = [], batch = null) {
   }
   if (!batch && log.length > 1400) log.splice(0, log.length - 1200)
 }
+export function installArchive(t,events){
+  journals.set(t,events.slice(-1200))
+}
 export function archived(t, at) {
   return (journals.get(t) || []).filter((e) => e.at <= at).slice(-1200)
 }

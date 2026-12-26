@@ -702,7 +702,7 @@ export function fauna(scene, grain, height) {
     begin() {
       for (const m of batches.values()) m.count = 0
     },
-    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike, clearance = 0, fall=0) {
+    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike, clearance = 0, fall=0, activity) {
       const k = a.kind
       const rack =
         k === 1
@@ -778,15 +778,19 @@ export function fauna(scene, grain, height) {
       // Look up during alarm. At rest an animal samples the ground or
       // scans to one side on its own rhythm, independent of stride phase.
       const scan = time * (0.94 + 0.08 * (a.uid % 6)) + a.uid * 2.31
-      const dip =
-        alert || k === 9 ? 0 : (1 - speed) * T.MathUtils.smoothstep(Math.sin(scan), -0.32, 0.65)
+      const grazing=activity==='browse'||activity==='drink'
+      const scanning=activity==='watch'
+      const idle=activity==='rest'
+      const dip = alert || k===9 || scanning ? 0 : idle ? .35 :
+        (1-speed)*(grazing ? .76+.19*Math.sin(scan*1.6) :
+          T.MathUtils.smoothstep(Math.sin(scan), -.32, .65))
       const focus = strike?.focus ?? 0
-      const nod = (alert ? 0.11 : 0) + 0.054 * Math.sin(scan * 1.8) -
+      const nod = (alert || scanning ? 0.11 : 0) + (idle?.015:.054) * Math.sin(scan * 1.8) -
         dip * (k === 0 || k === 5 ? 0.78 : 0.38)
       m.geometry.attributes.attention.setXYZ(
         i,
         nod * (1-focus) + (strike?.look ?? 0),
-        Math.sin(scan * 0.79) * (alert ? 0.069 : 0.32 - 0.21 * speed) * (1-focus),
+        Math.sin(scan * 0.79) * (alert ? 0.069 : scanning?.51:idle?.08:grazing?.12:.32-.21*speed) * (1-focus),
         time * 2.15 + a.uid,
       )
       m.geometry.attributes.motion.setXYZW(i, speed, phase, hip, gallop)

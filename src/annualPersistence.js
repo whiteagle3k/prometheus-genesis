@@ -24,16 +24,17 @@ export const mainlandRegions={
 
 // Watch uses the full island model with minerals and reactions to passing people.
 // It accepts any unsigned seed and never reads the research census.
-export function watchWorld(seed, cold=false) {
+export const mammothScene={seed:414,at:38}
+export function watchWorld(seed, cold=false, agency=true) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Invalid Watch seed')
-  const world = rangeWorld(seed, 'AD', true, cold)
+  const world = rangeWorld(seed, 'AD', true, cold, agency)
   configureLimits(world, 'AJ')
   return world
 }
 
-function rangeWorld(seed, arm, watch = false, cold=false) {
+function rangeWorld(seed, arm, watch = false, cold=false, agency=watch) {
   const w=annualIsland(seed,cold?'resilientCold':'resilient',{nightRest:true,deepRest:true,riverCare:true,
-    openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',watch,range:arm==='A'?false:arm})
+    openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',watch,agency,range:arm==='A'?false:arm})
   if (!watch) w.living=livingState(seed)
   return w
 }
@@ -49,7 +50,7 @@ export function rangeTrial(seed,arm) {
   return rangeWorld(seed,arm)
 }
 
-export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false}={}) {
+export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false,agency=watch}={}) {
   const seasonal = seasonalVariants.includes(variant)
   const study = seasonal || studyVariants.includes(variant)
   if ((!study && !annualVariants.includes(variant)) || !Number.isInteger(seed))
@@ -63,7 +64,7 @@ export function annualIsland(seed, variant, {nightRest=false,deepRest=false,rive
   }
   return create(seed,12,{
     openCulture, adaptiveCulture, community, socialBands, setup, range, avoidCamps:true, cooperation:true, exchange:true,
-    riverside:watch, timedFishing:watch, handSpears:watch,
+    agency, riverside:watch, timedFishing:watch, handSpears:watch,
     metricWalking:watch, metricWildlife:watch, wildlifeResponse:watch, living:watch, magic:watch, crystalCulture:watch,
     alliances:true, climate:true, demography:true, nutrition:true, specialize:true,
     households:'generations', innovation:true, trace:true, audit:true,

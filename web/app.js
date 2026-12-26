@@ -1,3 +1,4 @@
+import { bindStories, shelf } from './inventions.js'
 import { expeditions, guide, bindGuide } from './guide.js'
 import { choose, languages, language, localize, tr } from './language.js'
 const { mode, other } = document.documentElement.dataset
@@ -80,10 +81,10 @@ function landing() {
  <figure><img src="/island.svg" alt="Two travelers look across a valley toward a riverside camp at sunset"><figcaption>01 &nbsp; / &nbsp; Three rivers</figcaption></figure></section>
  <section class="about-model">
  <div><h2>What helps a camp survive?</h2>
- <p>Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.</p>
+ <p>Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. Watch now uses 365-day years and includes fictional minerals.</p>
  ${action('#sources', 'Explore the research →', 'link')}</div>
  <div><div class="kicker">Try a different starting point</div>
- <div class="scenarios">${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#hunt','Guided hunt','link')}${action('#mammoths','Mammoth hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
+ <div class="scenarios">${action('#inventions','Invention stories','link')}${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#hunt','Guided hunt','link')}${action('#mammoths','Mammoth hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
  </section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
@@ -92,12 +93,14 @@ function landing() {
  <a href="#fate"><img src="/docs/earned.jpg" alt=""><b>03 &nbsp; Guest trial</b><h3>Fate · 10 crystals</h3><p>Choose who to protect. Leaving or reloading resets your progress and crystals.</p></a>
  </section>`
 }
-function chart(rows, labels = ['People', 'Rival']) {
-  const max = Math.max(1, ...rows.flat())
+function chart(rows, labels = ['People', 'Rival'], ticks) {
+  const peak=Math.max(...rows.flat())
+  const max = Math.max(1,peak)
+  const ratio=j=>ticks?ticks[j]/Math.max(1,ticks.at(-1)):j/Math.max(1,rows.length-1)
   const colors = ['#d15a36', '#26756e']
   const line = (i) =>
     rows
-      .map((r, j) => 12 + (j * 576) / Math.max(1, rows.length - 1) + ',' + (164 - (148 * r[i]) / max))
+      .map((r, j) => 12 + ratio(j) * 576 + ',' + (164 - (148 * r[i]) / max))
       .join(' ')
   return `<div class="chart"><div>${labels
     .slice(0, rows[0].length)
@@ -106,7 +109,7 @@ function chart(rows, labels = ['People', 'Rival']) {
  <svg viewBox="0 0 600 180" role="img" aria-label="Trend from start to latest observation. Maximum ${max}.">
  <path d="M12 16H588 M12 90H588 M12 164H588" fill="none" stroke="#adb9a7" stroke-dasharray="4 5"/>
  ${rows[0].map((_, i) => `<polyline points="${line(i)}" stroke="${colors[i]}" stroke-width="4" fill="none" stroke-linejoin="round" ${i ? 'stroke-dasharray="8 5"' : ''}/>`).join('')}</svg>
- <small>Start <span>Peak ${max} · ${rows.length} samples</span> Latest</small></div>`
+ <small>Start <span>Peak ${peak} · ${rows.length} samples</span> ${ticks?time(ticks.at(-1)):"Latest"}</small></div>`
 }
 async function research() {
   const reports = await (await fetch('/docs/paired.json')).json()
@@ -421,26 +424,44 @@ function editor(match) {
  <label>World name<input required maxlength="48" name="title" value="${tr('River valley')}"></label>
  ${select('mode', 'Play mode', worlds, match ? 'balance' : 'solo')}
  ${select('geo', 'Terrain', maps)}${select('zone', 'Climate', climates)}${select('supply', 'Resources', abundance)}
- ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years' }, 5)}
+ ${select('years', 'Duration', { 1: '1 year', 5: '5 years', 10: '10 years', 25: '25 years', 50: '50 years', 100:'100 years', 200:'200 years', 500:'500 years', 1000:'1,000 years', 5000:'5,000 years', 10000:'10,000 years' }, 5)}
  <label>Seed<input name="seed" required type="number" min="0" max="4294967295" value="${seed}"></label>
  ${select('count', 'Founding camps', { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, 6)}</div>
+ <fieldset class="resolution">
+ <legend>Simulation detail</legend>
+ <label><input type="radio" name="resolution" value="hourly" required checked><span><b>Detailed · hourly</b>
+ <small>Follow individual people and animals. Includes 3D checkpoints and a census each season.</small></span></label>
+ <label><input type="radio" name="resolution" value="seasonal"><span><b>Seasonal · experimental</b>
+ <small>Track people, families and inheritance. Food and wildlife are estimated by season. Census and CSV only.</small></span></label>
+ <small id="costNote" role="status"></small></fieldset>
+ <div id="detailedRules">
  <label class="check"><input name="magic" type="checkbox" checked> Magic</label>
  <small>Crystals store sunlight. Inherited sensitivity determines who can release sparks, light or heat.</small>
  <label class="check"><input name="nutrition" type="checkbox" checked> Track calories, camp diets and wolf territories</label>
  ${select('households','Household nutrition',diets,'generations')}
  <small>Experimental rules include nursing up to age three. Only outside arrivals allow new people from beyond the island.</small>
- <label class="check"><input name="living" type="checkbox"> Living world</label>
+ <label class="check"><input name="living" type="checkbox" checked> Living world</label>
  <small>Personal experience and camp priorities influence close decisions.</small>
  <label class="check"><input name="innovation" type="checkbox" checked> Enable experimental inventions</label>
  <small>All worlds use experimental demography and inheritance tracking. Keep the seed to repeat the run.</small>
- <p id="rules"></p></div>
+ </div><p id="rules"></p></div>
  <div class="sheet"><h3>02 &nbsp; Founding groups</h3><p>Each camp starts with 10–15 people.</p>
  ${[0, 1, 1, 0, 0, 1].map((k, i) => `<div class="camp"><b>0${i + 1}</b>${select('kind' + i, 'Group ' + (i + 1), species, k)}${select('size' + i, 'People', { 10: 10, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15 }, 12)}</div>`).join('')}
- <strong id="budget"></strong><button class="btn">Run in background →</button><small>You can close this tab. The server saves one checkpoint every season.</small></div></form>`
+ <strong id="budget"></strong><button class="btn">Run in background →</button><small>You can close this tab. The server saves progress automatically.</small></div></form>`
 }
 function updateEditor(f) {
   const e = f.elements
   const rival = e.mode.value !== 'solo'
+  const large=+e.years.value>=100
+  // Ask for an explicit choice on long solo runs, retaining an earlier choice.
+  if(!f.dataset.chosen || rival)e.resolution[0].checked=rival || !large
+  const seasonal=e.resolution.value==='seasonal'
+  e.mode.disabled=seasonal
+  f.querySelector('[value="seasonal"]').disabled=rival
+  f.querySelector('#detailedRules').hidden=seasonal
+  const note=!e.resolution.value?'Choose how to simulate this long run. Detailed runs can take days.':seasonal?'Solo only. Start with three generations. Magic, inventions and Gemini are off. Survival can differ substantially from hourly runs.':
+    rival?'Bot matches use hourly simulation.':+e.years.value>=100?'Long hourly runs can take days. Check the estimate after the first season.':''
+  f.querySelector('#costNote').textContent=tr(note)
   if (rival) e.count.value = 6
   e.count.disabled = rival
   e.households.disabled = !e.nutrition.checked
@@ -448,6 +469,7 @@ function updateEditor(f) {
   f.querySelectorAll('.camp').forEach((el, i) => (el.hidden = i >= +e.count.value))
   f.querySelector('#budget').textContent = total + (rival ? ' / 72' : '') + ' founders'
   f.querySelector('button').disabled = rival && total !== 72
+  f.querySelector('#rules').hidden=seasonal
   f.querySelector('#rules').replaceChildren(
     ...(rival
       ? [
@@ -478,7 +500,7 @@ function dashboard(items) {
      (
        g,
      ) => `<a href="#world/${g.id}" class="sheet"><div class="flex">${status(g)}<small>Seed ${g.config.seed}</small></div><h3 translate="no">${esc(g.title)}</h3>
- <p>${maps[g.config.geo]} · ${g.series.length ? g.series.at(-1)[0].population + ' people' : 'Awaiting first sample'}</p>${progress(g)}</a>`,
+ <p>${maps[g.config.geo]} · ${tr(g.config.resolution==='seasonal'?'Seasonal · experimental':'Detailed · hourly')} · ${g.series.length ? g.series.at(-1)[0].population + ' people' : 'Awaiting first sample'}</p>${progress(g)}</a>`,
    )
    .join('')}</div>
  ${items.length ? '<p>Runs continue on the server while you are away. Keep up to 12 worlds and run three at once.</p>' : '<section class="empty"><img src="/island.svg" alt=""><h3>Your first island awaits.</h3><p>Start a solo study or prepare a fair match against a bot.</p></section>'}`
@@ -490,6 +512,8 @@ const metrics = {
   practitioners: 'People with crystal skills',
   mineralStock: 'Mineral stock',
   population: 'Population',
+  hungerDeaths:'Deaths from hunger',outbreaks:'Disease outbreaks',clashes:'Conflicts',
+  shortageSeasons:'Seasons with a food shortage',relocations:'Moves between camps',
   camps: 'Occupied camps',
   births: 'Births',
   deaths: 'Deaths',
@@ -526,7 +550,7 @@ const metrics = {
   retreats: 'Retreats from rival scent',
   species: 'Land species',
   mutations: 'Mutations',
-  generation: 'Deepest generation',
+  generation: 'Deepest living generation',
   signalUsers: 'Signal users',
   known: 'Techniques still known',
   techniques: 'Distinct techniques discovered',
@@ -535,19 +559,33 @@ const metrics = {
   uses: 'Uses of inventions',
 }
 let plotted = 'population'
-function censusChart(series, mode) {
+function censusChart(series, mode, report) {
   // Earlier releases recorded fewer fields. Leave incomplete series out of the plot.
   const available = Object.keys(metrics).filter(k => series.every(pair => pair.every(l => Number.isFinite(l[k]))))
   if (!available.includes(plotted)) plotted = 'population'
   const options = available.map(k => '<option value="' + k + '"' +
     (plotted === k ? ' selected' : '') + '>' + metrics[k] + '</option>').join('')
+  const focus=plotted==="population" && report?.population
   return '<label>Observation<select id="censusMetric">' + options + '</select></label>' +
-    chart(series.map(pair => pair.map(l => l[plotted])), [plotted === 'population' ? 'Your population' : 'You', worlds[mode]])
+    chart(focus?focus.map(r=>r[1]):series.map(pair => pair.map(l => l[plotted])),
+      [plotted === 'population' ? 'Your population' : 'You', worlds[mode]],focus&&focus.map(r=>r[0]))
+}
+function reportCard(g){
+  if(g.target<=200)return ''
+  if(!g.report)return '<p>Running on the server. You can close the tab. The first seasonal checkpoint will include a time estimate.</p>'
+  const {remainingMs,summary,stride}=g.report
+  const estimate=remainingMs>86400000?Math.ceil(remainingMs/86400000)+' days':remainingMs>3600000?Math.ceil(remainingMs/3600000)+' h':Math.ceil(remainingMs/60000)+' min'
+  return '<h3>Server report</h3>'+summary.map((s,i)=>'<p>'+(i?'Bot':'Your camps')+' · '+tr('Peak population')+' '+s.peak+
+    (s.generations?' · '+tr('Deepest generation')+' '+s.generations:'')+
+    (s.firstEmpty!=null?' · '+tr('First empty census')+' '+time(s.firstEmpty):'')+'</p>').join('')+
+    (g.state==='running'?'<p>Estimated compute time left · '+estimate+'. This excludes queue delays. You can close the tab.</p>':'')+
+    (stride>1?'<small>Charts show selected seasons. The CSV includes all seasons.</small>':'')
 }
 function result(g) {
   const { config: c, id, state, series } = g
   const last = series.at(-1),
     bot = c.mode !== 'solo',
+    seasonal=c.resolution==='seasonal',
     current = release === g.release
   const diff = bot && last ? last[0].population - last[1].population : 0
   const outcome = diff > 0 ? 'Your camps win' : diff < 0 ? worlds[c.mode] + ' wins' : 'Draw'
@@ -560,12 +598,15 @@ function result(g) {
   return `<div class="subhead"><div class="kicker"><a href="#worlds">My worlds</a> / ${worlds[c.mode]}</div><h1 translate="no">${esc(g.title)}</h1></div>
  <div class="editor"><div class="sheet"><div class="flex">${status(g)}${control ? '<button class="btn small ghost" data-action="' + control + '">' + (control === 'pause' ? 'Pause' : 'Resume') + '</button>' : ''}</div>
  ${progress(g)}
+ <p><b>${seasonal?'Seasonal · experimental':'Detailed · hourly'}</b></p>
+ ${seasonal?'<small>Solo only. Start with three generations. Magic, inventions and Gemini are off. Survival can differ substantially from hourly runs.</small>':''}
+ ${reportCard(g)}
  ${state === 'failed' ? '<p>The worker stopped. The latest committed sample is preserved.</p>' : ''}
  ${!current ? '<p>Archived release. Export the recorded data or start a new run.</p>' : ''}
  ${bot && state === 'finished' ? '<h2>' + outcome + '</h2>' : ''}
  ${
    last
-     ? censusChart(series,c.mode) +
+     ? censusChart(series,c.mode,g.report) +
        '<table><thead><tr><th>Observation</th><th>You</th>' +
        (bot ? '<th>Bot</th>' : '') +
        '</tr></thead><tbody>' +
@@ -580,11 +621,11 @@ function result(g) {
      : '<h3>Preparing the first season…</h3><p>Each sample covers a quarter of a year.</p>'
  }
  </div><aside class="sheet">
- <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}<br>${c.magic ? 'Magic on' : 'Magic off'}<br>${c.nutrition ? esc(tr(diets[c.households || 'control'])) + '<br>' : ''}Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}</p>
+ <h3>${maps[c.geo]}</h3><p>Seed ${c.seed} · ${climates[c.zone]} · ${abundance[c.supply]}${seasonal?'':`<br>${c.magic ? 'Magic on' : 'Magic off'}<br>${c.nutrition ? esc(tr(diets[c.households || 'control'])) + '<br>' : ''}Inventions ${c.innovation ? 'on' : 'off'}${c.adaptation ? '<br>Seasonal camps' : c.cycle ? '<br>Foragers · 365 days' : c.calibration ? '<br>Foragers · Field data' : c.nutrition ? '<br>Calories and territories' : ''}`}</p>
  ${c.camps.map(({ kind, size }, i) => '<small>0' + (i + 1) + ' &nbsp; ' + species[kind] + ' · ' + size + '</small>').join('')}
  <small>Model ${g.release}</small>
  ${bot ? '<p>The bot uses the same weather, terrain and initial number of people. The larger living population at the end wins.</p>' : ''}
- ${last ? '<div class="actions">' + (journal ? action('#archive/' + id, 'Event archive','btn ghost') : '') + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
+ ${last && seasonal ? '<button data-action="csv">Census ↓ CSV</button>' : last ? '<div class="actions">' + (journal ? action('#archive/' + id, 'Event archive','btn ghost') : '') + (current ? action('#view/' + id + '/snapshot', 'Open 3D copy') + (bot ? action('#view/' + id + '/rival', 'View bot in 3D', 'btn ghost') : '') : '') + '</div><p>Browser copies are temporary. Server runs continue independently.</p><div class="downloads"><button data-action="csv">Census ↓ CSV</button><a href="' + route + 'snapshot" download>Checkpoint ↓ JSON</a>' + (bot ? '<a href="' + route + 'rival" download>Bot checkpoint ↓ JSON</a>' : '') + '</div>' : ''}
  <button class="remove" data-action="delete">Delete world</button></aside></div>`
 }
 async function eventArchive(path) {
@@ -699,10 +740,68 @@ let welcomed = false
 try {
   welcomed = localStorage.getItem(welcomeKey) === 'done'
 } catch {}
+let observerLink
+function disconnectObserver(){
+  const link=observerLink
+  observerLink=null
+  link?.socket?.close()
+}
+addEventListener('hashchange',disconnectObserver)
+addEventListener('pagehide',disconnectObserver)
+function sendCommand(viewer,{command,seq}){
+  if(observerLink?.viewer!==viewer){
+    disconnectObserver()
+    observerLink={viewer,id:null}
+  }
+  const link=observerLink
+  if(link.pending)return
+  link.pending={seq,command}
+  const submit=()=>{
+    if(observerLink===link && link.pending)link.socket.send(JSON.stringify({id:link.id,...link.pending}))
+  }
+  function connect(){
+    if(observerLink!==link || !link.pending)return
+    const url=new URL('/watch-agents',location.href)
+    url.protocol=location.protocol==='https:'?'wss:':'ws:'
+    const socket=new WebSocket(url)
+    link.socket=socket
+    socket.binaryType='arraybuffer'
+    socket.onopen=submit
+    socket.onclose=event=>{
+      if(observerLink!==link||socket!==link.socket)return
+      if(event.code===1008){
+        viewer.contentWindow?.postMessage({type:'evosim:expired'},'*')
+        return
+      }
+      if(link.pending)setTimeout(connect,1000)
+    }
+    socket.onerror=()=>socket.close()
+    socket.onmessage=event=>{
+      if(observerLink!==link||socket!==link.socket)return
+      if(typeof event.data==='string'){
+        link.id=JSON.parse(event.data).id
+        return
+      }
+      const seq=link.pending.seq
+      link.pending=null
+      viewer.contentWindow?.postMessage({type:'evosim:frame',seq,packet:event.data},'*',[event.data])
+    }
+  }
+  if(link.socket?.readyState===WebSocket.OPEN)submit()
+  else connect()
+}
 addEventListener('message', (event) => {
   if (event.origin !== 'null') return
   const viewer = root.querySelector('.play iframe[sandbox]')
   if (!viewer || event.source !== viewer.contentWindow) return
+  if(event.data?.type==='evosim:stories'){
+    openStories(viewer,event.data.key)
+    return
+  }
+  if(event.data?.type==='evosim:command'){
+    sendCommand(viewer,event.data)
+    return
+  }
   if (typeof event.data === 'string' && /^evosim:audio:v1:[01]{2}$/.test(event.data)) {
     mix = event.data.slice(-2)
     try { localStorage.setItem(audioKey, mix) } catch {}
@@ -719,12 +818,35 @@ addEventListener('message', (event) => {
     localStorage.setItem(welcomeKey, 'done')
   } catch {}
 })
-function play(path, launch = 'watch', trip, event, seed) {
+async function openStories(viewer,key){
+  const host=viewer.closest('.play')
+  if(host.querySelector('.storyDialog'))return
+  const dialog=document.createElement('dialog')
+  dialog.className='storyDialog'
+  dialog.setAttribute('aria-label',tr('Invention stories'))
+  dialog.innerHTML='<button autofocus>'+tr('Close')+' ×</button><div>…</div>'
+  host.append(dialog)
+  dialog.onclose=()=>dialog.remove()
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  try{
+    if(document.fullscreenElement===viewer)await document.exitFullscreen()
+    dialog.showModal()
+    const rows=await shelf()
+    if(!dialog.open)return
+    bindStories(dialog.querySelector('div'),rows,key,id=>{
+      viewer.contentWindow.postMessage({type:'evosim:trial',id:id+'-supplied'},'*')
+      dialog.close()
+    })
+  }catch{
+    dialog.querySelector('div').textContent=tr('Could not load sources')
+  }
+}
+function play(path, launch = 'watch', trip, event, seed, trial) {
   const nature = launch === 'nature' && path === 'demo'
   const intro = welcomed || trip || event || nature ? '&amp;intro=off' : ''
   const note = launch==='gemini' ? tr('Recorded Gemini decisions')+' · '+gemini.decisions+' / '+tr('Learned locally')+' · '+gemini.learned : nature ? 'Play as Nature · Choices stay in this browser when storage is available'
     : trip ? trip.clue : 'Temporary copy · Changes stay here until you leave'
-  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${seed!=null ? '&amp;seed='+seed : ''}${intro}${mix ? '&amp;mix=' + mix : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
+  return `<section class="play"${nature ? ' data-nature' : ''}><div class="flex">${action(trial?'#inventions/'+trial:trip ? '#guide' : path === 'demo' ? '#home' : event ? '#archive/'+path.split('/')[0]+'?lane='+Number(path.endsWith('/rival')) : '#world/' + path.split('/')[0], trip ? '← Field guide' : '← Return', 'link')}<small>${note}</small><button data-action="expand">Full screen</button></div><iframe title="3D island" src="/view/${path}?lang=${language}${event ? '&amp;event='+event : ''}${launch ? '&amp;launch=' + launch : ''}${seed!=null ? '&amp;seed='+seed : ''}${trial?'&amp;experiment='+trial+'-supplied':''}${intro}${mix ? '&amp;mix=' + mix : ''}" sandbox="allow-scripts allow-downloads" allowfullscreen></iframe></section>`
 }
 let active, lastTrip
 function error(e) {
@@ -749,13 +871,24 @@ async function render(poll = false) {
       journal = who.journal
       gemini = who.gemini
     }
-    let rows, html,
+    let rows, html, inventions,
       again = false
     const trip = expeditions.find(item => path === 'guide/' + item.key)
     if (trip) html = play('demo', trip.launch, trip)
     else if (path === 'home') html = dev ? await research() : landing()
     else if (path === 'gemini' && gemini) html = play('demo','gemini')
     else if (path === 'guide') html = guide()
+    else if(path==='inventions'||path.startsWith('inventions/')){
+      inventions=await shelf()
+      html='<section id="inventions"></section>'
+    }
+    else if(path.startsWith('try/')){
+      const trial=(await shelf()).find(r=>r.trial && path==='try/'+r.id)
+      if(serial!==epoch)return
+      if(!trial){location.hash='inventions';return}
+      if(dev){location.assign(other+'#try/'+trial.id);return}
+      html=play('demo','watch',null,null,78,trial.id)
+    }
     else if (path === 'sources') {
       const response = await fetch('/docs/sources.json')
       if (!response.ok) throw Error('Could not load sources')
@@ -801,6 +934,7 @@ async function render(poll = false) {
     if (!poll || document.activeElement === document.body) frame(html)
     else if (again === false) frame(html)
     if (rows) bindSources(rows)
+    if(inventions)bindStories(root.querySelector('#inventions'),inventions,path.split('/')[1])
     if (again) timer = setTimeout(() => render(true), 2400)
     if (!poll) {
       scrollTo(0, 0)
@@ -836,7 +970,7 @@ root.addEventListener('change', (e) => {
     }
     // Event titles contain personal names and are localized by the simulator.
     // Rebuild them with the current filters when the language changes.
-    if (root.querySelector('.eventArchive')) return render()
+    if (root.querySelector('.eventArchive,#inventions')) return render()
     localizeSite()
     root.querySelector('#query')?.oninput()
     if (viewer) {
@@ -846,7 +980,10 @@ root.addEventListener('change', (e) => {
       viewer.src = url.href
     }
   }
-  if (e.target.form?.id === 'new') updateEditor(e.target.form)
+  if (e.target.form?.id === 'new') {
+    if(e.target.name==='resolution')e.target.form.dataset.chosen='1'
+    updateEditor(e.target.form)
+  }
 })
 root.addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -862,10 +999,11 @@ root.addEventListener('submit', async (e) => {
   btn.disabled = true
   try {
     if (form.id === 'new') {
-      const { title, mode, seed, years, zone, geo, supply, innovation } = values
+      const { title, seed, years, zone, geo, supply, innovation } = values
       const { id } = await api('worlds', {
         title,
-        mode,
+        resolution:values.resolution,
+        mode:form.elements.mode.value,
         seed: +seed,
         years: +years,
         zone,
@@ -876,6 +1014,7 @@ root.addEventListener('submit', async (e) => {
         magic: !!values.magic,
         nutrition: !!values.nutrition,
         households: values.households,
+        ...(values.resolution==='seasonal'?{innovation:false,living:false,magic:false,nutrition:true,households:'generations'}:{}),
         camps: camps(form),
       })
       location.hash = 'world/' + id
@@ -910,18 +1049,25 @@ root.addEventListener('click', async (e) => {
     }
     if (!active) return
     if (action === 'csv') {
-      const fields = Object.keys(metrics).filter((k) => active.series.some((pair) => k in pair[0]))
-      const lines = [
-        ['quarter', 'lane', ...fields],
-        ...active.series.flatMap((pair, i) =>
-          pair.map((l, j) => [i, j ? 'bot' : 'player', ...fields.map((k) => l[k])]),
-        ),
-      ]
+      const game=active
+      const fields = Object.keys(metrics).filter((k) => game.series.some((pair) => k in pair[0]))
+      const lines=[['quarter','lane','resolution','seed','release',...fields].join(',')]
+      function add(pair,i){
+        pair.forEach((l,j)=>lines.push([i,j?'bot':'player',game.config.resolution||'hourly',game.config.seed,game.release,...fields.map(k=>l[k])].join(',')))
+      }
+      if(game.report){
+        for(let after=-1;after<game.elapsed;){
+          const page=await api('worlds/'+game.id+'/census?after='+after)
+          if(!page.length)throw Error('Missing census')
+          for(const [i,pair] of page)if(i<=game.elapsed)add(pair,i)
+          after=page.at(-1)[0]
+        }
+      }else game.series.forEach(add)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(
-        new Blob([lines.map((row) => row.join(',')).join('\n')], { type: 'text/csv' }),
+        new Blob([lines.join('\n')], { type: 'text/csv' }),
       )
-      a.download = 'evosim-' + active.id + '.csv'
+      a.download = 'evosim-' + game.id + '.csv'
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       return

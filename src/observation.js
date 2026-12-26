@@ -1,5 +1,6 @@
 import { translate as tr } from './i18n.js'
 import { sceneMetre } from './sceneScale.js'
+import { previewBatch } from './entities.js'
 import { copyHistory } from './living.js'
 import { choreograph } from './staging.js'
 import { tick } from './world.js'
@@ -9,32 +10,13 @@ import { motionTrack } from './animalMotion.js'
 import { walkingTrack } from './walking.js'
 import { clearPath, dist, returnSteps, traceWalk } from './island.js'
 
-// For slow playback, sample motion between two authoritative hours. The
-// independently advanced copy never supplies decisions or stocks to the UI.
+// Online views interpolate the trajectory supplied by the simulation worker.
+const projections=new WeakMap()
+export function installProjection(w,clip){projections.set(w,clip)}
+
 export function forecast(w, layout, huntingPitch, current, metre=sceneMetre(w)) {
-  const next = hydrate(structuredClone(w))
-  const paths = w.metricWalking && layout ? next.people.map(traceWalk) : null
-  const runs=w.metricWildlife && layout ? new Map(next.animals.map(a=>[a.uid,{
-    corners:traceWalk(a),frames:traceRun(a),actor:a
-  }])) : null
-  const pursuits=runs && next.people.map(traceRun)
-  copyHistory(w,next)
-  const tracks = new WeakMap()
-  // Keep the actual outcomes from the same cloned tick that supplies motion.
-  // Never run a second accuracy check in the renderer.
-  tracks.fishing=new Map()
-  next.onSpearBout=(p,reach,passes)=>{
-    const work=w.people[p.id]?.work
-    if(work?.action==='fish' && work.at===w.time && work.uid===reach.uid)
-      tracks.fishing.set(p.id,{passes,uid:reach.uid,grayling:!!reach.grayling})
-  }
-  tracks.sleds=new Map()
-  next.onSledMove=(uid,sled,pulling)=>tracks.sleds.set(uid,{
-    x:sled.x,z:sled.z,angle:sled.angle,crew:pulling.map(p=>p.id)
-  })
-  tick(next)
-  delete next.onSledMove
-  delete next.onSpearBout
+  const remote=projections.get(w)
+  const {next,paths,runs,pursuits,tracks}=remote?readMotion(w,remote):traceMotion(w,!!layout)
   tracks.throws=new Map()
   tracks.impacts=new Map()
   for(const p of next.people){
@@ -66,13 +48,16 @@ export function forecast(w, layout, huntingPitch, current, metre=sceneMetre(w)) 
     tracks.poses = choreograph(next, layout, huntingPitch, current, metre)
     if(runs){
       tracks.runs=new WeakMap()
+      tracks.activity=new WeakMap()
       for(const a of w.animals){
         const path=runs.get(a.uid)
         const from=current?.wild.get(a.uid) || {...a,a:a.angle}
         const to=tracks.poses.wild.get(a.uid) || path.actor
         const alert=path.actor.flee>next.time && a.flee<=w.time ||
           path.actor.pursuit && !a.pursuit || from.rush
-        const leg=motionTrack(w,a,from,to,path.frames,path.corners,metre,alert)
+        const activity=path.actor.agent?.action
+        if(activity)tracks.activity.set(a,activity)
+        const leg=motionTrack(w,a,from,to,path.frames,path.corners,metre,alert,activity)
         if(leg)tracks.runs.set(a,leg)
       }
     }
@@ -127,4 +112,61 @@ export function activity(w, p) {
   if (working) rows.unshift(['Work completed', tr('{0} h', p.work.hours)])
   if (p.action === 'wood' || p.cargo === 'wood') rows.push(['Firewood in camp', String(c.wood)])
   return rows.map(([k, v]) => [tr(k), v])
+}
+
+
+function traceMotion(w,animated){
+  const next = hydrate(structuredClone(w))
+  const paths = w.metricWalking && animated ? next.people.map(traceWalk) : null
+  const runs=w.metricWildlife && animated ? new Map(next.animals.map(a=>[a.uid,{
+    corners:traceWalk(a),frames:traceRun(a),actor:a
+  }])) : null
+  const pursuits=runs && next.people.map(traceRun)
+  copyHistory(w,next)
+  const tracks = new WeakMap()
+  // Keep the actual outcomes from the same cloned tick that supplies motion.
+  // Never run a second accuracy check in the renderer.
+  tracks.fishing=new Map()
+  next.onSpearBout=(p,reach,passes)=>{
+    const work=w.people[p.id]?.work
+    if(work?.action==='fish' && work.at===w.time && work.uid===reach.uid)
+      tracks.fishing.set(p.id,{passes,uid:reach.uid,grayling:!!reach.grayling})
+  }
+  tracks.sleds=new Map()
+  next.onSledMove=(uid,sled,pulling)=>tracks.sleds.set(uid,{
+    x:sled.x,z:sled.z,angle:sled.angle,crew:pulling.map(p=>p.id)
+  })
+  previewBatch(w,next)
+  tick(next)
+  delete next.onSledMove
+  delete next.onSpearBout
+  return {next,paths,runs,pursuits,tracks}
+}
+
+// Ship only movement inputs for the next hour, never its future stocks,
+// event log, births, interventions, learner state or random streams.
+export function projectMotion(w){
+  const {next,paths,runs,pursuits,tracks}=traceMotion(w,true)
+  const positions=next.animals.map(a=>[a.uid,a.x,a.z,a.angle,a.flee,!!a.pursuit,a.agent?.action])
+  const people=next.people.map(({id,x,z,angle,died,tribe,parents,action,cargo,load,work,bed,restUntil,
+    hunting,expedition,mineral,lastFishing,lastThrow})=>({id,x,z,angle,died,tribe,parents,action,cargo,
+    load,work,bed,restUntil,hunting,expedition,mineral,lastFishing,lastThrow}))
+  const movements=runs && Array.from(runs,([uid,r])=>[uid,r.corners,r.frames,
+    r.actor.dead?[r.actor.x,r.actor.z,r.actor.angle,r.actor.flee,!!r.actor.pursuit,r.actor.agent?.action]:null])
+  return {positions,people,movements,paths,pursuits,fishing:[...tracks.fishing],sleds:[...tracks.sleds],
+    chases:next.chases,carcasses:next.carcasses.map(({uid,source,x,z,type})=>({uid,source,x,z,type})),
+    tribes:next.tribes.map(({id,x,z,size,outpost,relocation})=>({id,x,z,size,outpost,relocation}))}
+}
+function readMotion(w,clip){
+  const animal=([uid,x,z,angle,flee,pursuit,action])=>({uid,x,z,angle,flee,pursuit,type:'animal',agent:{action}})
+  const animals=clip.positions.map(animal)
+  const index=new Map(animals.map(a=>[a.uid,a]))
+  const runs=clip.movements && new Map(clip.movements.map(([id,corners,frames,end])=>
+    [id,{corners,frames,actor:end?animal([id,...end]):index.get(id)}]))
+  const next={...w,time:w.time+1,animals,people:clip.people,tribes:clip.tribes,
+    carcasses:clip.carcasses,chases:clip.chases}
+  const tracks=new WeakMap()
+  tracks.fishing=new Map(clip.fishing)
+  tracks.sleds=new Map(clip.sleds)
+  return {next,paths:clip.paths,runs,pursuits:clip.pursuits,tracks}
 }

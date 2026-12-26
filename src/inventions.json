@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "flakes",
+    "title": "Stone flaking",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 3300000,
+      "toYear": 3300000,
+      "unit": "ago"
+    },
+    "site": "Lomekwi 3, Kenya",
+    "maker": null,
+    "evidence": "Assemblage",
+    "observation": "Cores and flakes show deliberate percussion. The maker species remains uncertain.",
+    "requirements": [
+      "Hard stone",
+      "hammerstones",
+      "skill in controlling a blow"
+    ],
+    "hypothesis": "Sharp edges change the cost of cutting and processing materials.",
+    "sources": [
+      "https://www.nature.com/articles/nature14464"
+    ],
+    "question": "How do you make a knife without metal?",
+    "ru": {
+      "question": "Как сделать нож без металла?",
+      "story": "Удар по камню откалывает острую пластинку. В Кении такие орудия делали задолго до появления нашего вида. Кто именно, пока неясно.",
+      "title": "Каменные отщепы"
+    },
+    "zh": {
+      "question": "没有金属怎么做刀？",
+      "story": "敲击石块就能剥出锋利的石片。肯尼亚的工具比智人古老得多，制造者的身份仍不清楚。",
+      "title": "打制石片"
+    },
+    "ko": {
+      "question": "금속 없이 칼을 만들 수 있을까요?",
+      "story": "돌을 두드리면 날카로운 조각이 떨어져요. 케냐의 도구는 우리 종보다 오래됐지만 누가 만들었는지는 몰라요.",
+      "title": "뗀석기"
+    }
+  },
+  {
+    "id": "burning",
+    "title": "Fire inside a cave",
+    "group": "Fire",
+    "dates": {
+      "fromYear": 1000000,
+      "toYear": 1000000,
+      "unit": "ago"
+    },
+    "site": "Wonderwerk, South Africa",
+    "maker": null,
+    "evidence": "Trace",
+    "observation": "Burnt bone and plant ash occur inside the cave. The ignition source is unknown.",
+    "requirements": [
+      "Fuel",
+      "access to a flame"
+    ],
+    "hypothesis": "A fire can provide heat before anyone learns to make a spark.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/22474385/"
+    ],
+    "question": "Does ash prove someone could light a fire?",
+    "ru": {
+      "question": "Доказывает ли пепел, что люди умели добывать огонь?",
+      "story": "В глубине пещеры нашли обгоревшие кости и пепел растений. Огонь там был, но угольки могли принести и с природного пожара.",
+      "title": "Огонь в пещере"
+    },
+    "zh": {
+      "question": "灰烬能证明会生火吗？",
+      "story": "洞内的焦骨和植物灰说明这里有过火。人们也可能从野火中带回火种。",
+      "title": "洞穴里的火"
+    },
+    "ko": {
+      "question": "재가 있으면 불을 피울 줄 알았을까요?",
+      "story": "동굴에서 탄 뼈와 재가 나왔어요. 자연에서 불씨를 가져왔을 수도 있어요.",
+      "title": "동굴 속 불"
+    }
+  },
+  {
+    "id": "hearth",
+    "title": "Managed hearths",
+    "group": "Fire",
+    "dates": {
+      "fromYear": 790000,
+      "toYear": 790000,
+      "unit": "ago"
+    },
+    "site": "Gesher Benot Ya’aqov, Israel",
+    "maker": null,
+    "evidence": "Inference",
+    "observation": "Burnt flint clusters, wood and seeds suggest localized fires. A tended hearth is one interpretation.",
+    "requirements": [
+      "Fuel",
+      "a sheltered spot",
+      "tending"
+    ],
+    "hypothesis": "Protecting embers could reduce the work spent refuelling a fire.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/15118160/"
+    ],
+    "trial": [
+      "heat"
+    ],
+    "question": "Where did the flames burn?",
+    "ru": {
+      "question": "Где горел очаг?",
+      "story": "На берегу озера мелкие обгоревшие кусочки кремня лежали группами. Возможно, люди собирались вокруг нескольких очагов. Попробуй защитить огонь от ветра.",
+      "title": "Очаги"
+    },
+    "zh": {
+      "question": "火堆在哪里？",
+      "story": "湖畔烧过的燧石碎片集中在几处。人们可能围着固定的火堆活动。试试保护余火。",
+      "title": "管理火塘"
+    },
+    "ko": {
+      "question": "불을 어디에 피웠을까요?",
+      "story": "호숫가에서 탄 부싯돌이 몇 곳에 모여 있었어요. 사람들이 화덕 주위에서 활동했을 수 있어요.",
+      "title": "화덕 관리"
+    }
+  },
+  {
+    "id": "cooking",
+    "title": "Cooking fish",
+    "group": "Food",
+    "dates": {
+      "fromYear": 780000,
+      "toYear": 780000,
+      "unit": "ago"
+    },
+    "site": "Gesher Benot Ya’aqov, Israel",
+    "maker": null,
+    "evidence": "Inference",
+    "observation": "Changes in fish tooth enamel suggest controlled heating of fish. The cooking apparatus is unknown.",
+    "requirements": [
+      "Fish",
+      "low heat",
+      "time"
+    ],
+    "hypothesis": "Cooking changes which foods a group can prepare and share.",
+    "sources": [
+      "https://www.nature.com/articles/s41559-022-01910-z"
+    ],
+    "question": "Can a tooth reveal a recipe?",
+    "ru": {
+      "question": "Как прочитать рецепт по зубу рыбы?",
+      "story": "Нагрев меняет кристаллы зубной эмали. Учёные предполагают, что рыбу готовили при умеренной температуре. Как именно — загадка.",
+      "title": "Приготовление рыбы"
+    },
+    "zh": {
+      "question": "牙齿能告诉我们怎样做饭吗？",
+      "story": "加热会改变牙釉质晶体。鱼牙显示鱼可能经过温和加热，具体做法仍未知。",
+      "title": "烤鱼"
+    },
+    "ko": {
+      "question": "물고기 이빨에 요리법이 남을까요?",
+      "story": "열은 치아의 결정 구조를 바꿔요. 이빨을 보면 물고기를 약한 열로 익혔을 가능성이 있어요.",
+      "title": "생선 익히기"
+    }
+  },
+  {
+    "id": "spear",
+    "title": "Composite hunting spears",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 500000,
+      "toYear": 500000,
+      "unit": "ago"
+    },
+    "site": "Kathu Pan 1, South Africa",
+    "maker": null,
+    "evidence": "Inference",
+    "observation": "Stone points show damage consistent with experimental spear tips. The original joints did not survive.",
+    "requirements": [
+      "Point",
+      "shaft",
+      "secure joint"
+    ],
+    "hypothesis": "A replaceable point can preserve a valuable shaft after impact.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/23161998/"
+    ],
+    "question": "What survives when a spear rots away?",
+    "ru": {
+      "question": "Что осталось от копья, когда дерево сгнило?",
+      "story": "Следы ударов на каменных остриях похожи на повреждения копий в экспериментах. Древки и крепления до нас не дошли.",
+      "title": "Составные копья"
+    },
+    "zh": {
+      "question": "木杆腐烂后，长矛还剩什么？",
+      "story": "石尖的损伤与实验中矛尖的撞击痕迹相似。木杆和接头没有保存下来。",
+      "title": "复合猎矛"
+    },
+    "ko": {
+      "question": "나무가 썩으면 창의 무엇이 남을까요?",
+      "story": "돌촉의 흔적이 실험에서 창으로 찌를 때 생긴 흔적과 비슷해요. 자루와 이음매는 남지 않았어요.",
+      "title": "복합 사냥창"
+    }
+  },
+  {
+    "id": "joinery",
+    "title": "Structural woodworking",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 499000,
+      "toYear": 453000,
+      "unit": "ago"
+    },
+    "site": "Kalambo Falls, Zambia",
+    "maker": null,
+    "evidence": "Structure",
+    "observation": "Two timbers interlock at a deliberately cut notch. Their exact use remains uncertain.",
+    "requirements": [
+      "Timber",
+      "cutting edges",
+      "coordinated labour"
+    ],
+    "hypothesis": "Fitted parts let builders make structures larger than one trunk.",
+    "sources": [
+      "https://www.nature.com/articles/s41586-023-06557-9"
+    ],
+    "question": "How do you join logs without nails?",
+    "ru": {
+      "question": "Как соединить брёвна без гвоздей?",
+      "story": "В Замбии вода сохранила два бревна. Одно лежало поперёк другого в специально вырезанном пазу. Для чего нужна была конструкция, неизвестно.",
+      "title": "Соединение брёвен"
+    },
+    "zh": {
+      "question": "不用钉子怎么接木头？",
+      "story": "赞比亚发现两根交叉的原木，一根嵌入另一根的凹槽。用途仍有待研究。",
+      "title": "木构件连接"
+    },
+    "ko": {
+      "question": "못 없이 통나무를 이으려면?",
+      "story": "잠비아에서 홈으로 맞물린 통나무 두 개가 발견됐어요. 무엇을 지었는지는 몰라요.",
+      "title": "목재 결구"
+    }
+  },
+  {
+    "id": "sparks",
+    "title": "Making fire on demand",
+    "group": "Fire",
+    "dates": {
+      "fromYear": 400000,
+      "toYear": 400000,
+      "unit": "ago"
+    },
+    "site": "Barnham, England",
+    "maker": null,
+    "evidence": "Inference",
+    "observation": "Heated sediment, heat-damaged flint and pyrite together support deliberate ignition. No one witnessed the technique.",
+    "requirements": [
+      "Suitable minerals",
+      "tinder",
+      "dry fuel"
+    ],
+    "hypothesis": "A camp that loses its last ember could restart a fire.",
+    "sources": [
+      "https://www.nature.com/articles/s41586-025-09855-6"
+    ],
+    "question": "What if the last ember goes out?",
+    "ru": {
+      "question": "Что делать, если погас последний уголёк?",
+      "story": "Вместе с прогретой землёй и кремнем нашли пирит. Эти камни позволяют высечь искру. По мнению исследователей, здесь могли разводить огонь сами.",
+      "title": "Добывание огня"
+    },
+    "zh": {
+      "question": "最后的余火灭了怎么办？",
+      "story": "烧过的土和燧石旁发现了黄铁矿。撞击这些石头能产生火花，研究者认为这里的人可能已会生火。",
+      "title": "主动生火"
+    },
+    "ko": {
+      "question": "마지막 불씨가 꺼지면 어떡하죠?",
+      "story": "열을 받은 흙과 부싯돌 옆에서 황철석이 나왔어요. 돌로 불꽃을 만들어 불을 피웠을 가능성이 있어요.",
+      "title": "불 피우기"
+    }
+  },
+  {
+    "id": "adhesive",
+    "title": "Compound adhesives",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 70000,
+      "toYear": 70000,
+      "unit": "ago"
+    },
+    "site": "Sibudu, South Africa",
+    "maker": null,
+    "evidence": "Residue and replication",
+    "observation": "Hafting residues and experiments support the use of plant gum mixed with ochre. Recipes could vary.",
+    "requirements": [
+      "Gum",
+      "mineral filler",
+      "controlled preparation"
+    ],
+    "hypothesis": "Stronger joints can make composite tools more reliable.",
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC2700998/"
+    ],
+    "question": "Why put rock dust in glue?",
+    "ru": {
+      "question": "Зачем добавлять в клей каменный порошок?",
+      "story": "Смесь растительной камеди и охры помогала закрепить камень на рукояти. Эксперименты показывают, что успех зависит от состава и подготовки смеси.",
+      "title": "Составной клей"
+    },
+    "zh": {
+      "question": "为什么在胶里加石粉？",
+      "story": "树胶和赭石能把石片固定在柄上。实验发现配比和处理方法都很重要。",
+      "title": "复合胶"
+    },
+    "ko": {
+      "question": "왜 접착제에 돌가루를 넣었을까요?",
+      "story": "식물성 검과 황토를 섞어 돌을 자루에 붙일 수 있어요. 비율과 준비 과정이 중요해요.",
+      "title": "복합 접착제"
+    }
+  },
+  {
+    "id": "cord",
+    "title": "Twisted cord",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 52000,
+      "toYear": 41000,
+      "unit": "ago"
+    },
+    "site": "Abri du Maras, France",
+    "maker": null,
+    "evidence": "Object",
+    "observation": "A three-ply fragment of inner bark fibre survived on a flake in a Neanderthal context.",
+    "requirements": [
+      "Long fibres",
+      "twisting",
+      "plying"
+    ],
+    "hypothesis": "Cord can bind tools or secure a bundle for transport.",
+    "sources": [
+      "https://www.nature.com/articles/s41598-020-61839-w"
+    ],
+    "question": "Could Neanderthals make string?",
+    "ru": {
+      "question": "Умели ли неандертальцы вить верёвки?",
+      "story": "На каменном орудии уцелел крошечный обрывок шнура. Три пряди из внутренней части коры были скручены вместе.",
+      "title": "Витой шнур"
+    },
+    "zh": {
+      "question": "尼安德特人会搓绳吗？",
+      "story": "石器上保存了一小段绳子，三股树皮内层纤维绞在一起。",
+      "title": "捻绳"
+    },
+    "ko": {
+      "question": "네안데르탈인도 줄을 꼬았을까요?",
+      "story": "석기에서 작은 끈 조각이 발견됐어요. 나무 속껍질 섬유 세 가닥을 꼬았어요.",
+      "title": "꼰 끈"
+    }
+  },
+  {
+    "id": "edge",
+    "title": "Ground axe edges",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 49000,
+      "toYear": 44000,
+      "unit": "ago"
+    },
+    "site": "Carpenter’s Gap, Australia",
+    "maker": null,
+    "evidence": "Fragment",
+    "observation": "A flake preserves part of a ground edge. The handle is missing.",
+    "requirements": [
+      "Tough stone",
+      "abrasives",
+      "labour"
+    ],
+    "hypothesis": "Grinding adds preparation time but allows repeated edge maintenance.",
+    "sources": [
+      "https://www.tandfonline.com/10.1080/03122417.2016.1164379"
+    ],
+    "question": "Why spend hours polishing a stone?",
+    "ru": {
+      "question": "Зачем часами шлифовать камень?",
+      "story": "В Австралии нашли осколок шлифованного лезвия топора. Кромку можно было подправлять снова и снова. Рукоять не сохранилась.",
+      "title": "Шлифованные лезвия"
+    },
+    "zh": {
+      "question": "为什么花时间磨石头？",
+      "story": "澳大利亚出土了磨制斧刃碎片。刃口可以反复修磨，斧柄没有留下。",
+      "title": "磨制斧刃"
+    },
+    "ko": {
+      "question": "돌을 왜 오래 갈았을까요?",
+      "story": "호주에서 간 돌도끼 날 조각이 나왔어요. 날은 다시 갈 수 있지만 자루는 남지 않았어요.",
+      "title": "갈아 만든 도끼날"
+    }
+  },
+  {
+    "id": "sea",
+    "title": "Offshore fishing",
+    "group": "Food",
+    "dates": {
+      "fromYear": 42000,
+      "toYear": 42000,
+      "unit": "ago"
+    },
+    "site": "Jerimalai, Timor-Leste",
+    "maker": null,
+    "evidence": "Inference",
+    "observation": "Pelagic fish bones indicate access to open-water species. The hook evidence is younger.",
+    "requirements": [
+      "Access to water",
+      "equipment",
+      "local knowledge"
+    ],
+    "hypothesis": "Fishing can diversify food sources when terrestrial prey is scarce.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/22116883/"
+    ],
+    "question": "How far offshore did fishers go?",
+    "ru": {
+      "question": "Как далеко от берега ловили рыбу?",
+      "story": "На Тиморе нашли кости рыб открытого моря. Крючки на этой стоянке моложе, и первые рыбаки могли использовать другие снасти.",
+      "title": "Морская рыбалка"
+    },
+    "zh": {
+      "question": "捕鱼的人走了多远？",
+      "story": "帝汶出土了远洋鱼骨。遗址里的鱼钩更晚，早期渔民可能使用了其他工具。",
+      "title": "远海捕鱼"
+    },
+    "ko": {
+      "question": "얼마나 멀리 나가서 물고기를 잡았을까요?",
+      "story": "티모르에서 먼바다 물고기 뼈가 나왔어요. 낚싯바늘은 더 후대라 다른 도구를 썼을 수 있어요.",
+      "title": "먼바다 낚시"
+    }
+  },
+  {
+    "id": "leather",
+    "title": "Piercing hides",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 39600,
+      "toYear": 39600,
+      "unit": "ago"
+    },
+    "site": "Canyars, Spain",
+    "maker": null,
+    "evidence": "Replication",
+    "observation": "Punctures in bone resemble marks produced when piercing hides against a backing. The garment itself is unknown.",
+    "requirements": [
+      "Hide",
+      "sharp point",
+      "firm backing"
+    ],
+    "hypothesis": "Closely spaced holes can support fitted clothing.",
+    "sources": [
+      "https://www.science.org/doi/10.1126/sciadv.adg0834"
+    ],
+    "question": "Can a bone remember a stitch?",
+    "ru": {
+      "question": "Как кость запомнила стежки?",
+      "story": "Если прокалывать шкуру на костяной подложке, останется цепочка ямок. Такой след нашли в Испании и смогли повторить в эксперименте.",
+      "title": "Работа с кожей"
+    },
+    "zh": {
+      "question": "骨头能记住针脚吗？",
+      "story": "在骨垫上给皮革打孔会留下一排小坑。西班牙的发现与实验结果相似。",
+      "title": "给皮革打孔"
+    },
+    "ko": {
+      "question": "뼈에 바느질 자국이 남을까요?",
+      "story": "뼈를 받치고 가죽을 뚫으면 홈이 줄지어 남아요. 스페인의 뼈에서 비슷한 흔적이 발견됐어요.",
+      "title": "가죽에 구멍 뚫기"
+    }
+  },
+  {
+    "id": "travois",
+    "title": "Pole drag or travois",
+    "group": "Transport",
+    "dates": {
+      "fromYear": 22000,
+      "toYear": 22000,
+      "unit": "ago"
+    },
+    "site": "White Sands, New Mexico, USA",
+    "maker": null,
+    "evidence": "Contested interpretation",
+    "observation": "Grooves alongside footprints fit dragged poles. Some associated tracks date to around 22,000 years ago. No sled survives.",
+    "requirements": [
+      "Poles",
+      "lashings",
+      "a passable route",
+      "pullers"
+    ],
+    "hypothesis": "Dragging may reduce the effort of moving a heavy load.",
+    "sources": [
+      "https://www.sciencedirect.com/science/article/pii/S2666033425000103"
+    ],
+    "trial": [
+      "weave",
+      "split"
+    ],
+    "question": "What left long grooves beside the footprints?",
+    "ru": {
+      "question": "Откуда борозды рядом со следами ног?",
+      "story": "Такой след могут оставить жерди волокуши. Самих жердей не нашли, поэтому это одна из версий. Попробуй перетащить груз до стоянки.",
+      "title": "Волокуши"
+    },
+    "zh": {
+      "question": "脚印旁为什么有长沟？",
+      "story": "拖动木杆可以留下这样的痕迹。木杆并未出土，因此这仍是一种解释。",
+      "title": "拖架"
+    },
+    "ko": {
+      "question": "발자국 옆 긴 홈은 뭘까요?",
+      "story": "장대를 끌면 이런 자국이 남아요. 장대 자체는 발견되지 않아 가설로 남아 있어요.",
+      "title": "끌개"
+    }
+  },
+  {
+    "id": "pottery",
+    "title": "Fired clay vessels",
+    "group": "Food",
+    "dates": {
+      "fromYear": 20000,
+      "toYear": 19000,
+      "unit": "cal BP"
+    },
+    "site": "Xianrendong, China",
+    "maker": null,
+    "evidence": "Fragments",
+    "observation": "Dated deposits contain pottery from a hunter-gatherer context. Farming was unnecessary for pottery here.",
+    "requirements": [
+      "Clay",
+      "shaping",
+      "drying",
+      "firing"
+    ],
+    "hypothesis": "A heat-resistant vessel expands cooking and storage options.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/22745428/"
+    ],
+    "question": "Did pots come before farms?",
+    "ru": {
+      "question": "Что появилось раньше — горшок или поле?",
+      "story": "В китайской пещере нашли черепки сосудов, которыми пользовались охотники и собиратели. Для обжига глины земледелие не понадобилось.",
+      "title": "Керамика"
+    },
+    "zh": {
+      "question": "陶锅和农田哪个更早？",
+      "story": "中国洞穴中的陶片来自狩猎采集群体。他们在当地农业出现前就会烧陶。",
+      "title": "陶器"
+    },
+    "ko": {
+      "question": "토기와 농사 중 무엇이 먼저였을까요?",
+      "story": "중국 동굴에서 수렵채집민의 토기가 발견됐어요. 그곳에서 농사보다 토기가 먼저였어요.",
+      "title": "토기"
+    }
+  },
+  {
+    "id": "bread",
+    "title": "Bread-like foods",
+    "group": "Food",
+    "dates": {
+      "fromYear": 14400,
+      "toYear": 14400,
+      "unit": "cal BP"
+    },
+    "site": "Shubayqa 1, Jordan",
+    "maker": null,
+    "evidence": "Food remains",
+    "observation": "Charred fragments suggest bread-like preparations made from wild plants before local agriculture.",
+    "requirements": [
+      "Wild grains or tubers",
+      "grinding",
+      "water",
+      "heat"
+    ],
+    "hypothesis": "Processing can turn diverse wild plants into portable meals.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/30012614/"
+    ],
+    "question": "Could you bake bread without a farm?",
+    "ru": {
+      "question": "Можно ли испечь хлеб без полей?",
+      "story": "В Иордании уцелели обугленные крошки еды, похожей на хлеб. Люди могли молоть дикорастущие злаки и клубни.",
+      "title": "Хлеб"
+    },
+    "zh": {
+      "question": "没有农田也能烤面包吗？",
+      "story": "约旦出土了炭化的面包状碎屑。人们可能磨碎了野生谷物和块茎。",
+      "title": "早期面包"
+    },
+    "ko": {
+      "question": "농사 없이 빵을 구울 수 있었을까요?",
+      "story": "요르단에서 빵과 비슷한 탄 조각이 나왔어요. 야생 곡물과 덩이줄기를 갈아 썼을 수 있어요.",
+      "title": "초기 빵"
+    }
+  },
+  {
+    "id": "granary",
+    "title": "Ventilated granaries",
+    "group": "Food",
+    "dates": {
+      "fromYear": 11300,
+      "toYear": 11175,
+      "unit": "cal BP"
+    },
+    "site": "Dhra’, Jordan",
+    "maker": null,
+    "evidence": "Structure",
+    "observation": "Raised floors and storage structures predate full local plant domestication.",
+    "requirements": [
+      "Dry stores",
+      "construction materials",
+      "maintenance"
+    ],
+    "hypothesis": "A dry store can move part of a harvest into the lean season.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/19549877/"
+    ],
+    "trial": [
+      "split",
+      "weave"
+    ],
+    "question": "Why build a floor above the ground?",
+    "ru": {
+      "question": "Зачем поднимать пол над землёй?",
+      "story": "Под приподнятым полом мог проходить воздух. Такие хранилища помогали сберечь урожай ещё до полного одомашнивания местных растений.",
+      "title": "Зернохранилища"
+    },
+    "zh": {
+      "question": "为什么架高地板？",
+      "story": "架空地板有助于通风。这些粮仓早于当地作物的完全驯化。",
+      "title": "通风粮仓"
+    },
+    "ko": {
+      "question": "왜 바닥을 높였을까요?",
+      "story": "바닥 아래로 바람이 통해요. 이런 저장고는 그 지역 작물의 완전한 재배화보다 먼저 나타났어요.",
+      "title": "통풍 곡물 창고"
+    }
+  },
+  {
+    "id": "barley",
+    "title": "Barley domestication",
+    "group": "Food",
+    "dates": {
+      "fromYear": 10000,
+      "toYear": 10000,
+      "unit": "ago"
+    },
+    "site": "Fertile Crescent",
+    "maker": null,
+    "evidence": "Long process",
+    "observation": "Domesticated barley emerged over generations. The cited ancient grains from the Judean Desert are much younger.",
+    "requirements": [
+      "Seed stocks",
+      "repeated planting and harvest"
+    ],
+    "hypothesis": "Repeated cultivation changes seasonal work and food supply.",
+    "sources": [
+      "https://www.nature.com/articles/ng.3611"
+    ],
+    "question": "Can one harvest change the next?",
+    "ru": {
+      "question": "Как один урожай меняет следующий?",
+      "story": "Когда люди много поколений подряд отбирают и сеют зерно, меняются сами растения. У одомашнивания ячменя нет одного дня рождения.",
+      "title": "Одомашнивание ячменя"
+    },
+    "zh": {
+      "question": "收获怎样改变下一季？",
+      "story": "许多代人连续选种和播种，植物也会改变。大麦驯化是漫长的过程。",
+      "title": "大麦驯化"
+    },
+    "ko": {
+      "question": "수확이 다음 작물을 바꿀까요?",
+      "story": "여러 세대에 걸쳐 씨를 골라 심으면 식물도 변해요. 보리의 재배화에는 긴 시간이 걸렸어요.",
+      "title": "보리 작물화"
+    }
+  },
+  {
+    "id": "smelting",
+    "title": "Copper smelting",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 5000,
+      "toYear": 5000,
+      "unit": "BCE"
+    },
+    "site": "Belovode, Serbia",
+    "maker": null,
+    "evidence": "Slag",
+    "observation": "Analysis of slag supports ore reduction. People had already worked naturally occurring copper.",
+    "requirements": [
+      "Ore",
+      "fuel",
+      "heat control"
+    ],
+    "hypothesis": "Smelting opens access to metal beyond native deposits.",
+    "sources": [
+      "https://www.sciencedirect.com/science/article/pii/S0305440310001986"
+    ],
+    "question": "What can a lump of waste tell us?",
+    "ru": {
+      "question": "Что можно узнать по комку шлака?",
+      "story": "В Сербии учёные нашли следы выплавки меди из руды. Брать готовую медь из природы люди научились раньше.",
+      "title": "Выплавка меди"
+    },
+    "zh": {
+      "question": "废渣能告诉我们什么？",
+      "story": "塞尔维亚的炉渣记录了从矿石冶炼铜的技术。人们更早就会使用自然铜。",
+      "title": "炼铜"
+    },
+    "ko": {
+      "question": "찌꺼기로 무엇을 알 수 있나요?",
+      "story": "세르비아의 광재는 광석에서 구리를 뽑은 증거예요. 자연 구리는 더 일찍 썼어요.",
+      "title": "구리 제련"
+    }
+  },
+  {
+    "id": "wheel",
+    "title": "Wheeled transport",
+    "group": "Transport",
+    "dates": {
+      "fromYear": 3400,
+      "toYear": 3400,
+      "unit": "BCE"
+    },
+    "site": "Flintbek, Germany",
+    "maker": null,
+    "evidence": "Tracks",
+    "observation": "Paired tracks at a burial site are interpreted as wagon ruts. Evidence from several regions leaves the place of origin open.",
+    "requirements": [
+      "Woodworking",
+      "axle alignment",
+      "stable joints",
+      "firm terrain"
+    ],
+    "hypothesis": "A rolling load can save effort on firm ground. Rough terrain can erase that advantage.",
+    "sources": [
+      "https://www.uni-kiel.de/en/details/news/051-wheel-tracks",
+      "https://www.cambridge.org/core/journals/antiquity/article/abs/earliest-evidence-of-wheeled-vehicles-in-europe-and-the-near-east/4835B594180234DC116F6F0105771573",
+      "https://slovenia.si/art-and-cultural-heritage/worlds-oldest-wheel-found-in-slovenia"
+    ],
+    "trial": [
+      "split",
+      "taper",
+      "weave"
+    ],
+    "question": "Who invented the wheel?",
+    "ru": {
+      "question": "Кто придумал колесо?",
+      "story": "Имен мы не знаем. Колеи повозки в Германии и деревянное колесо с осью в Словении — разные улики. На рыхлой земле тащить груз иногда проще. Проверь на острове.",
+      "title": "Колесо и ось"
+    },
+    "zh": {
+      "question": "谁发明了车轮？",
+      "story": "名字无人知晓。德国的车辙和斯洛文尼亚的木轮与车轴是不同的线索。松软地面上滚动未必更好。",
+      "title": "轮轴运输"
+    },
+    "ko": {
+      "question": "누가 바퀴를 발명했을까요?",
+      "story": "이름은 몰라요. 독일의 수레 자국과 슬로베니아의 바퀴와 축이 단서예요. 무른 땅에서도 잘 굴러갈까요?",
+      "title": "바퀴와 차축"
+    }
+  },
+  {
+    "id": "writing",
+    "title": "Early writing",
+    "group": "Information",
+    "dates": {
+      "fromYear": 3300,
+      "toYear": 3300,
+      "unit": "BCE"
+    },
+    "site": "Uruk, present-day Iraq",
+    "maker": null,
+    "evidence": "Tablets",
+    "observation": "Accounting signs on clay document an early writing tradition. Other writing systems have their own histories.",
+    "requirements": [
+      "Shared signs",
+      "recording surfaces",
+      "training"
+    ],
+    "hypothesis": "Records can preserve obligations beyond one person’s memory.",
+    "sources": [
+      "https://www.metmuseum.org/essays/the-origins-of-writing"
+    ],
+    "question": "Why write down a delivery?",
+    "ru": {
+      "question": "Зачем записывать, кто сколько привёз?",
+      "story": "В Уруке на глине отмечали товары и количества. С такой записью запасы можно проверить, даже когда того, кто считал, нет рядом.",
+      "title": "Письменность"
+    },
+    "zh": {
+      "question": "为什么要记录交货量？",
+      "story": "乌鲁克的人把商品和数量记在泥板上。即使清点的人离开，别人也能核对库存。",
+      "title": "早期文字"
+    },
+    "ko": {
+      "question": "배달량을 왜 적었을까요?",
+      "story": "우루크 사람들은 물건과 수량을 점토판에 남겼어요. 셌던 사람이 떠나도 재고를 확인할 수 있죠.",
+      "title": "초기 문자"
+    }
+  },
+  {
+    "id": "axe",
+    "title": "Hafted axe with antler sleeve",
+    "group": "Tools",
+    "dates": {
+      "fromYear": 5000,
+      "toYear": 5000,
+      "unit": "ago"
+    },
+    "site": "Switzerland",
+    "maker": null,
+    "evidence": "Museum object",
+    "observation": "An axe head retains part of its antler sleeve, a joint between stone and wood. This is one surviving example of composite percussion.",
+    "requirements": [
+      "Stone edge",
+      "handle",
+      "fitted sleeve",
+      "repair skill"
+    ],
+    "hypothesis": "A fitted axe could reduce work per bundle of wood.",
+    "sources": [
+      "https://www.mylearning.org/stories/stone-age-hafted-axe/three-million-year-old-axe"
+    ],
+    "trial": [
+      "split",
+      "taper"
+    ],
+    "question": "Why put antler between stone and wood?",
+    "ru": {
+      "question": "Зачем между камнем и деревом кусок рога?",
+      "story": "В Швейцарии уцелела часть роговой втулки. Она соединяла каменное лезвие с рукоятью. Проверь, изменит ли такой топор заготовку дров.",
+      "title": "Топор с роговой втулкой"
+    },
+    "zh": {
+      "question": "石头和木头之间为什么有鹿角？",
+      "story": "瑞士出土的角套连接石刃和木柄。试试看斧子能否节省收集木材的时间。",
+      "title": "鹿角套柄石斧"
+    },
+    "ko": {
+      "question": "돌과 나무 사이에 왜 사슴뿔을 넣었을까요?",
+      "story": "스위스에서 돌날과 나무 자루를 잇는 뿔 부품이 남았어요. 나무를 모을 때 써 보세요.",
+      "title": "사슴뿔 소켓 도끼"
+    }
+  },
+  {
+    "id": "printing",
+    "title": "Woodblock printing",
+    "group": "Information",
+    "dates": {
+      "fromYear": 868,
+      "toYear": 868,
+      "unit": "CE"
+    },
+    "site": "China, found at Dunhuang",
+    "maker": null,
+    "evidence": "Dated copy",
+    "observation": "The Diamond Sutra colophon dates this printed copy. Printing already existed.",
+    "requirements": [
+      "Carved blocks",
+      "paper",
+      "ink"
+    ],
+    "hypothesis": "Reusing one block reduces the work of copying a text.",
+    "sources": [
+      "https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/articles/buddhism-on-the-ground/buddhist-texts-the-diamond-sutra/"
+    ],
+    "question": "How do you copy a page a hundred times?",
+    "ru": {
+      "question": "Как повторить страницу сто раз?",
+      "story": "Вырезанный на доске текст можно отпечатать много раз. У китайского свитка есть дата печати. Сам способ существовал раньше.",
+      "title": "Ксилография"
+    },
+    "zh": {
+      "question": "一页书如何复制一百遍？",
+      "story": "把文字刻在木板上就能反复印刷。中国这卷书标有印制日期，印刷术比它更早。",
+      "title": "雕版印刷"
+    },
+    "ko": {
+      "question": "한 쪽을 백 번 복사하려면?",
+      "story": "글을 나무에 새겨 여러 번 찍을 수 있어요. 중국의 이 두루마리에는 인쇄 날짜가 있지만 기술은 더 오래됐어요.",
+      "title": "목판 인쇄"
+    }
+  },
+  {
+    "id": "type",
+    "title": "Movable metal type in Europe",
+    "group": "Information",
+    "dates": {
+      "fromYear": 1455,
+      "toYear": 1455,
+      "unit": "CE"
+    },
+    "site": "Mainz, Germany",
+    "maker": "Johannes Gutenberg and workshop",
+    "evidence": "Printed book",
+    "observation": "The Gutenberg Bible is a landmark of European movable metal type. East Asian printing traditions are earlier.",
+    "requirements": [
+      "Type casting",
+      "ink",
+      "press",
+      "paper or vellum"
+    ],
+    "hypothesis": "Reusable letters can be rearranged for a new page.",
+    "sources": [
+      "https://loc.gov/exhibits/bibles/the-gutenberg-bible.html"
+    ],
+    "question": "What if you could rearrange a page?",
+    "ru": {
+      "question": "Что, если страницу можно разобрать на буквы?",
+      "story": "В мастерской Гутенберга металлические литеры можно было переставлять. До европейских печатников свои способы печати уже разработали в Восточной Азии.",
+      "title": "Наборная печать в Европе"
+    },
+    "zh": {
+      "question": "如果能把一页书拆成单字呢？",
+      "story": "古腾堡的工坊可以重新排列金属活字。东亚更早就发展了印刷技术。",
+      "title": "欧洲金属活字"
+    },
+    "ko": {
+      "question": "한 쪽을 글자별로 나눌 수 있다면?",
+      "story": "구텐베르크의 공방은 금속 활자를 다시 배열했어요. 동아시아에서는 더 일찍 인쇄 기술이 발달했어요.",
+      "title": "유럽의 금속 활자"
+    }
+  },
+  {
+    "id": "steam",
+    "title": "Atmospheric pumping engine",
+    "group": "Power",
+    "dates": {
+      "fromYear": 1712,
+      "toYear": 1712,
+      "unit": "CE"
+    },
+    "site": "England",
+    "maker": "Thomas Newcomen",
+    "evidence": "Historical record",
+    "observation": "Newcomen’s atmospheric engine used steam and condensation to drive a pump.",
+    "requirements": [
+      "Fuel",
+      "boiler",
+      "cylinder",
+      "pump"
+    ],
+    "hypothesis": "Mechanical drainage could reach deeper mines.",
+    "sources": [
+      "https://collection.sciencemuseumgroup.org.uk/objects/co2000/demainbrays-newcomen-engine-model"
+    ],
+    "question": "How can steam empty a mine?",
+    "ru": {
+      "question": "Как пар помог осушать шахты?",
+      "story": "Пар в цилиндре охлаждался, давление падало, и воздух снаружи толкал поршень. Через коромысло движение передавалось насосу.",
+      "title": "Паровая машина"
+    },
+    "zh": {
+      "question": "蒸汽如何排出矿井积水？",
+      "story": "蒸汽冷凝后气压下降，外部空气推动活塞，杠杆带动水泵。",
+      "title": "蒸汽抽水机"
+    },
+    "ko": {
+      "question": "증기로 광산의 물을 어떻게 빼죠?",
+      "story": "증기가 식으면 압력이 내려가요. 바깥 공기가 피스톤을 밀고 지렛대가 펌프를 움직여요.",
+      "title": "증기 양수기"
+    }
+  },
+  {
+    "id": "pile",
+    "title": "Voltaic pile",
+    "group": "Power",
+    "dates": {
+      "fromYear": 1800,
+      "toYear": 1800,
+      "unit": "CE"
+    },
+    "site": "Italy, reported to London",
+    "maker": "Alessandro Volta",
+    "evidence": "Letter",
+    "observation": "Volta described an arrangement of dissimilar conductors that could supply current.",
+    "requirements": [
+      "Dissimilar metals",
+      "moist separators"
+    ],
+    "hypothesis": "A sustained current made new electrical experiments possible.",
+    "sources": [
+      "https://makingscience.royalsociety.org/items/l-and-p_11_137?page=1"
+    ],
+    "question": "How do you keep a current flowing?",
+    "ru": {
+      "question": "Как получить ток дольше одной искры?",
+      "story": "Вольта сложил столбик из разных металлов и влажных прокладок. Такой источник позволил проводить длительные опыты с электричеством.",
+      "title": "Вольтов столб"
+    },
+    "zh": {
+      "question": "怎样让电流持续下去？",
+      "story": "伏打把不同的金属和潮湿的垫片叠起来，让持续通电的实验成为可能。",
+      "title": "伏打电堆"
+    },
+    "ko": {
+      "question": "전류를 계속 흐르게 하려면?",
+      "story": "볼타는 서로 다른 금속과 젖은 천을 쌓아 전류를 오래 공급했어요.",
+      "title": "볼타 전지"
+    }
+  },
+  {
+    "id": "transistor",
+    "title": "Point-contact transistor",
+    "group": "Information",
+    "dates": {
+      "fromYear": 1947,
+      "toYear": 1947,
+      "unit": "CE"
+    },
+    "site": "Bell Labs, USA",
+    "maker": "John Bardeen and Walter Brattain",
+    "evidence": "Demonstration",
+    "observation": "Bardeen and Brattain demonstrated amplification using a semiconductor device.",
+    "requirements": [
+      "Purified germanium",
+      "precision contacts",
+      "laboratory instruments"
+    ],
+    "hypothesis": "Compact amplification helped enable modern electronics.",
+    "sources": [
+      "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/"
+    ],
+    "question": "How do you make a tiny signal stronger?",
+    "ru": {
+      "question": "Как усилить крошечный сигнал?",
+      "story": "Два контакта и кристалл германия помогли усилить электрический сигнал. Дальнейшее развитие транзисторов открыло путь компактной электронике.",
+      "title": "Транзистор"
+    },
+    "zh": {
+      "question": "怎样放大微弱信号？",
+      "story": "两个触点和一块锗晶体可以放大电信号。晶体管的发展推动了电子设备小型化。",
+      "title": "点接触晶体管"
+    },
+    "ko": {
+      "question": "작은 신호를 어떻게 키울까요?",
+      "story": "두 접점과 게르마늄 결정으로 전기 신호를 키웠어요. 트랜지스터의 발전으로 전자 장치가 작아졌어요.",
+      "title": "점접촉 트랜지스터"
+    }
+  }
+]

@@ -58,7 +58,7 @@ test('An unsuccessful volley sends live prey out of spear range on the same tick
 })
 
 function hunt(){
-  const history=Timeline.fresh(watchWorld(106,true))
+  const history=Timeline.fresh(watchWorld(106,true,false))
   while(history.current.time<32)history.advance()
   return history
 }

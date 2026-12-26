@@ -4,7 +4,9 @@ import { attachHistory, fates, price, proposal } from './heroes.js'
 import { Timeline } from './timeline.js'
 import { DAY, YEAR, yearHours } from './species.js'
 
+import {interventions} from './inventionTrial.js'
 export const choices = {
+  ...interventions,
   fruit: {
     name: 'Long growing season',
     text: 'Plant regrowth +50% · Spring refill −30%',
@@ -158,6 +160,7 @@ export function census(w) {
   const active = w.tribes.filter((c) => occupied.has(c.id))
   return {
     people: alive.length,
+    prototypes:w.workshop?.adoptions??0, attempts:w.workshop?.attempts??0, applications:w.workshop?.uses??0,
     camps: occupied.size,
     hungry: alive.filter((p) => p.hunger > 95).length,
     food: Math.floor(active.reduce((sum, c) => sum + (c.diet ? totalKcal(c.diet.stock) : c.food), 0)),

@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
+import { report,quarterPage } from './report.mjs'
 import { release } from './store.mjs'
 
 const derive = promisify(scrypt)
@@ -34,7 +35,7 @@ function validate(data) {
   )
   check(['scarce', 'normal', 'rich'].includes(supply) && ['solo', 'balance', 'frontier'].includes(mode))
   check(
-    [1, 5, 10, 25, 50].includes(years) &&
+    [1, 5, 10, 25, 50, 100, 200, 500, 1000, 5000, 10000].includes(years) &&
       Number.isInteger(seed) &&
       seed >= 0 &&
       seed <= 4294967295 &&
@@ -53,6 +54,12 @@ function validate(data) {
           c && [0, 1, 2].includes(c.kind) && Number.isInteger(c.size) && c.size >= 10 && c.size <= 15,
       ),
   )
+  check(data.resolution===undefined || ['hourly','seasonal'].includes(data.resolution))
+  if(data.resolution==='seasonal'){
+    check(mode==='solo' && !innovation && !data.magic && !data.living && data.nutrition!==false &&
+      (!data.households || data.households==='generations'),400,'Seasonal projections require the solo demographic preset.')
+    data={...data,living:false,magic:false}
+  }
   if (mode !== 'solo') {
     check(
       camps.length === 6 && camps.reduce((n, c) => n + c.size, 0) === 72,
@@ -64,6 +71,7 @@ function validate(data) {
     title: title.trim(),
     target: years * 4,
     config: {
+      ...(data.resolution?{resolution:data.resolution}:{}),
       geo,
       zone,
       supply,
@@ -74,7 +82,8 @@ function validate(data) {
       adaptiveCulture: true,
       community: true,
       socialBands: 'reports',
-      ...(data.living === true ? {living:true} : {}),
+      agency:true,
+      ...(data.living !== false ? {living:true} : {}),
       riverside: true,
       handSpears: true,
       timedFishing: data.nutrition !== false,
@@ -257,14 +266,22 @@ export function api(db, wake, production, storage, flush) {
       wake()
       return { id }
     }
-    const match = /^\/api\/worlds\/([a-f0-9-]{36})(?:\/(pause|resume|delete|snapshot|rival|events))?$/.exec(
+    const match = /^\/api\/worlds\/([a-f0-9-]{36})(?:\/(pause|resume|delete|snapshot|rival|events|census))?$/.exec(
       path,
     )
     check(match, 404, 'World not found.')
     const [, id, action] = match
     const game = db.prepare('SELECT ' + columns + ' FROM games WHERE owner=? AND id=?').get(user.id, id)
     check(game, 404, 'World not found.')
-    if (!action && !post) return parse(game)
+    if (!action && !post) return report(db,parse(game))
+    if(['events','snapshot','rival'].includes(action))
+      check(JSON.parse(game.config).resolution!=='seasonal',404,'Seasonal projections only have census data.')
+    if(action==='census'){
+      check(!post && game.target>200)
+      const after=Number(query.get('after')??-1)
+      check(Number.isInteger(after) && after>=-1 && after<=game.elapsed)
+      return quarterPage(db,id,after)
+    }
     const published = () => db.prepare('SELECT season FROM event_cursor WHERE game=?').get(id)?.season ?? 0
     const stillOwned = () => check(db.prepare('SELECT 1 FROM games WHERE owner=? AND id=?').get(user.id,id),404,'World not found.')
     if (action === 'events' && !post) {

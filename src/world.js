@@ -85,6 +85,7 @@ import { mortality } from './demography.js'
 import { extraPlants } from './craft.js'
 import { refit, performanceOf, workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
 import { heredity, develop, mutationRate } from './traits.js'
+import { beginAgents, finishAgents, setupAgents } from './entities.js'
 import { mood, remember, decide, speak } from './mind.js'
 
 import { dailyChance, DAY, YEAR, yearHours, season, beasts } from './species.js'
@@ -268,6 +269,7 @@ export function create(
     riverside = false,
     timedFishing = false,
     handSpears = false,
+    agency = false,
     metricWalking = false,
     metricWildlife = false,
     fieldcraft = false,
@@ -689,6 +691,7 @@ export function create(
     w.metricWalking = true
     for (const p of w.people) if (p.bed) p.bed = bedSite(w,w.tribes[p.tribe])
   }
+  if(agency)setupAgents(w)
   return w
 }
 const fields = new WeakMap()
@@ -1504,10 +1507,12 @@ export function outsideContact(w, living) {
   return p
 }
 
+import {workshop as runWorkshop,applyDevice,haulSaving} from './inventionTrial.js'
 export function tick(w) {
   activate(layoutFor(w.setup))
   hydrate(w)
   const zone = zoneFor(w)
+  if(w.agency)beginAgents(w)
   w.time++
   if(w.metricWildlife)beginPursuits(w)
   if (w.conditions && w.time > w.conditions.until) delete w.conditions
@@ -1530,6 +1535,7 @@ export function tick(w) {
     if (p.action === 'wood' || p.cargo === 'wood') c.chopping++
     if (p.action === 'fetch' || p.load < 0) c.fetching++
   }
+  if(w.conditions?.technology)runWorkshop(w,alive,log)
   if (w.resilience && w.time%DAY===5) {
     observeCaches(w)
     if(w.resilience.planning) updateOutlook(w)
@@ -1548,7 +1554,8 @@ export function tick(w) {
   if (w.foraging?.memory && (w.community ? w.time%DAY===18 : day)) teachSeasons(w, alive)
   for (const c of w.tribes) {
     if (c.closed != null) continue
-    c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1))
+    const protectedFire=c.fire>0 && c.size && applyDevice(w,c.id,'hearth')
+    c.fire = Math.max(0, c.fire - (w.weather ? 1.4 : 1)*(protectedFire?.75:1))
     if (day) {
       if ((w.region || w.provisioning) && c.size) {
         if (w.region) w.region.campDays++
@@ -1558,7 +1565,8 @@ export function tick(w) {
         shareMeal(w, c, alive)
         storeSurplus(w, c, alive)
       }
-      const lossRate=zone.spoil[season(w)] * (w.conditions?.spoil ?? 1)
+      const lossRate=zone.spoil[season(w)] * (w.conditions?.spoil ?? 1) *
+        (c.food>0 && c.size && applyDevice(w,c.id,'granary')?.6:1)
       let spoiled = w.fieldwork?.logistics ? 0 : protectFood(
         w,
         c,
@@ -1684,6 +1692,7 @@ export function tick(w) {
     // A pickup or drop happens at the end of a walk. Null means the
     // previous leg was empty. Older checkpoints have no departure record.
     const haul = trackHauls && positioned && p.lastHaul !== undefined ? p.lastHaul : p
+    const saving=w.conditions?.technology?haulSaving(w,p,haul,distance):0
     if(w.region)w.region.walkKm+=distance*w.region.km
     if(w.fieldwork?.logistics)checkLoad(w,p)
     if(w.fieldwork && p.cargo==='meat'){
@@ -1715,7 +1724,7 @@ export function tick(w) {
     p.thirst = Math.min(110, p.thirst + thirstRate)
     p.energy = Math.max(
       0,
-      p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
+      p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1)-saving : 3.2),
     )
     const c = w.tribes[p.tribe]
     if(p.passage)roadMeal(w,p,c)
@@ -1771,4 +1780,5 @@ export function tick(w) {
   if (day && w.households?.open) outsideContact(w,roster(w))
   if (day && w.frontier) islandVisitors(w,roster(w),birth,experience,log)
   if (day && w.magic?.society) council(w, roster(w), log)
+  if(w.agency)finishAgents(w)
 }

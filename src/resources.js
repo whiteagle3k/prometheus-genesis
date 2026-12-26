@@ -1,3 +1,4 @@
+import { assignLoad, burden } from './recessive.js'
 import { intercept } from './running.js'
 import {avoidRisk} from './foragingRisk.js'
 import {shiftRange} from './habitat.js'
@@ -42,6 +43,7 @@ import { zoneFor, abundance } from './scenarios.js'
 import { initialSites } from './settlements.js'
 import { layoutFor } from './earth.js'
 import { activate } from './island.js'
+import { actOnGoal } from './entities.js'
 import { predatorStep } from './predators.js'
 import { riverbank } from './riverbank.js'
 import { sceneMetre } from './sceneScale.js'
@@ -237,6 +239,7 @@ export class Animal extends LivingResource {
     if (w.fieldwork?.kinship && kind === WOLF)
       this.grandparents = parents.flatMap((p) => p.parents ?? [])
     this.kind = kind
+    if(w.agency)assignLoad(w,this,parents)
     if(kind===9 && localSpecies(w,kind)===mammoth)this.woolly=true
     // A spring-born wolf can first compete for a mate in its second
     // winter. The breeding season, kinship and pack vacancies still apply.
@@ -277,7 +280,7 @@ export class Animal extends LivingResource {
     return 0.8 + 0.4 * this.genes.size
   }
   get pace() {
-    return this.profile.speed * (0.8 + 0.4 * this.genes.agility)
+    return this.profile.speed * (0.8 + 0.4 * this.genes.agility) * (1-burden(this))
   }
   canMate(time) {
     const s = this.profile
@@ -335,6 +338,7 @@ export class Animal extends LivingResource {
         uid: male.uid,
         generation: male.generation,
         genes: { ...male.genes },
+        ...(male.loadVariants ? {loadVariants:male.loadVariants} : {}),
         ...(w.fieldwork?.kinship && this.kind === WOLF ? { parents: [...male.parents] } : {}),
       },
     }
@@ -724,6 +728,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
               (a.kind === WOLF && w.nutrition ? wolfHours(w, a) : DAY) *
                 takeMeat(w, meat, a.kind === 7 ? 2 : 1, a.kind === WOLF ? 'wolf' : 'fox')
         }
+        if(a.agent && ration>0)a.agent.meal=w.time
         if(w.region?.browseTrips!=null && a.kind<2 && graze && ration<1) {
           seekBrowse(w,a,local)
         }
@@ -814,6 +819,18 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if (w.packs && a.kind === WOLF) {
       if (travel(w, a, herd) || pairWolves(w, a, herd)) continue
       if(w.dynamics && returnScout(w,a,wolfStride(w,a)))continue
+      if(a.agent && (a.waterhole || a.agent.goal==='water') && !a.pursuit && a.flee<=w.time){
+        const bank=near(a,w.springs,12,b=>b.available && !disturbed(camps,b,a.kind,2) && clearPath(a,b))
+        if(bank){
+          a.waterhole=bank.uid
+          if(move(a,bank,a.pace)){
+            if(bank.take(1))a.agent.action='drink'
+            a.waterhole=null
+          }
+          continue
+        }
+        a.waterhole=null
+      }
       const party = parties?.get(a.uid)
       if (party) huntTogether(w, a, party, near, Carcass, people, herd)
       continue
@@ -849,6 +866,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     if (a.range && migrate(w, a, patches, herd)) continue
     if(w.adaptation?.memory && a.dangerSites && avoidRisk(w,a,patches))continue
     if (w.habitat?.move && a.kind<2 && shiftRange(w,a,patches)) continue
+    if(w.agency && !a.waterhole && actOnGoal(w,a,camps,patches,near))continue
     // Stagger visits to nearby water. Calves follow their mothers above.
     if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
       const bank = near(a, w.springs, 12, (s) => s.available && !disturbed(camps,s,a.kind,2) && clearPath(a, s))
@@ -859,6 +877,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       if (bank?.available && !disturbed(camps,bank,a.kind) && !(a.flee > w.time)) {
         if (!move(a, bank, a.pace)) continue
         bank.take(1)
+        if(a.agent){a.agent.action="drink";a.waterhole=null;continue}
       }
       a.waterhole = null
     }

@@ -8,6 +8,7 @@ User=evosim
 Group=evosim
 WorkingDirectory=/opt/evosim/current
 Environment=NODE_ENV=production
+Environment=EVOSIM_ENTITIES=native
 Environment=EVOSIM_DATA=/var/lib/evosim
 EnvironmentFile=-/etc/evosim/environment
 ExecStart=/usr/bin/node web/server.mjs

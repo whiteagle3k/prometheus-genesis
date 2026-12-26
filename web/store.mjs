@@ -1,3 +1,4 @@
+import {recordQuarters} from './report.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { outbox } from './journal.mjs'
 import { Worker } from 'node:worker_threads'
@@ -8,13 +9,18 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|entities|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|inventionTrial|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|recessive|reserves|resources|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
     code.update(readFileSync(new URL('../src/' + name, import.meta.url)))
 }
 export const release = code
+  .update(readFileSync(new URL('../src/inventions.json', import.meta.url)))
+  .update(readFileSync(new URL('../src/utility.json', import.meta.url)))
+  .update(readFileSync(new URL('participants.mjs', import.meta.url)))
+  .update(readFileSync(new URL('../entities/participant.py', import.meta.url)))
+  .update(readFileSync(new URL('seasonal.mjs', import.meta.url)))
   .update(readFileSync(new URL('engine.mjs', import.meta.url)))
   .update(readFileSync(new URL('decisions.mjs', import.meta.url)))
   .update(readFileSync(new URL('../tools/decision_bridge.py', import.meta.url)))
@@ -44,6 +50,11 @@ export function database(dir) {
       series TEXT NOT NULL DEFAULT '[]', checkpoint BLOB, release TEXT NOT NULL,
       updated INTEGER NOT NULL, created INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS census(
+      game TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+      quarter INTEGER NOT NULL, sample TEXT NOT NULL, ms INTEGER NOT NULL,
+      PRIMARY KEY(game,quarter)
+    ) WITHOUT ROWID;
     CREATE INDEX IF NOT EXISTS library ON games(owner,created);
     CREATE INDEX IF NOT EXISTS queue ON games(state,updated);
   `)
@@ -107,6 +118,7 @@ function upgradeCompatibleWorlds(db) {
     'c90dada263403d42',
     '0c1f3d96e118b6d1',
     '8791420bb3a9199f',
+    'b2f375cd52326a22',
   ]
   db.prepare(
     `UPDATE games SET release=? WHERE release IN (${compatible.map(() => '?').join(',')})
@@ -121,7 +133,7 @@ function upgradeCompatibleWorlds(db) {
   ).run(release, beforePacks, beforeSpecialization, release)
 }
 
-// One SQLite writer. Each worker turn advances one season in all lanes.
+// One SQLite writer. A projection commits a bounded batch of seasons atomically.
 // Pause, deletion and shutdown can only discard uncommitted calculations.
 export function scheduler(db, onCommit = () => {}, storage) {
   upgradeCompatibleWorlds(db)
@@ -129,10 +141,10 @@ export function scheduler(db, onCommit = () => {}, storage) {
     "UPDATE games SET state='archived' WHERE release<>? AND state IN ('running','paused')",
   ).run(release)
   const next = db.prepare(
-    "SELECT id,config,elapsed,series,checkpoint FROM games WHERE state='running' ORDER BY updated,rowid LIMIT 1",
+    "SELECT id,config,elapsed,target,series,checkpoint FROM games WHERE state='running' ORDER BY updated,rowid LIMIT 1",
   )
-  const save = db.prepare(`UPDATE games SET elapsed=elapsed+1,series=?,checkpoint=?,updated=?,
-    state=CASE WHEN target<=elapsed+1 THEN 'finished' ELSE 'running' END
+  const save = db.prepare(`UPDATE games SET elapsed=elapsed+?,series=?,checkpoint=?,updated=?,
+    state=CASE WHEN target<=elapsed+? THEN 'finished' ELSE 'running' END
     WHERE id=? AND elapsed=? AND state='running'`)
   let worker,
     busy,
@@ -147,6 +159,7 @@ export function scheduler(db, onCommit = () => {}, storage) {
     if (stopped || busy || queue?.full()) return
     const job = next.get()
     if (!job) return
+    job.started=Date.now()
     busy = job
     if (!worker) {
       worker = new Worker(new URL('engine.mjs', import.meta.url), {
@@ -168,12 +181,19 @@ export function scheduler(db, onCommit = () => {}, storage) {
         else {
           const series = JSON.parse(current.series)
           if (!series.length) series.push(result.before)
-          series.push(result.after)
+          if(current.target>200)series.length=1
+          const samples=result.samples??[result.after]
+          if(current.target>200)series.push(result.after)
+          else series.push(...samples)
           db.exec('BEGIN IMMEDIATE')
           let saved
           try {
-            saved = save.run(JSON.stringify(series), result.blob, Date.now(), current.id, current.elapsed).changes
-            if (saved) queue?.add(current.id, current.elapsed + 1, result)
+            saved = save.run(samples.length,JSON.stringify(series), result.blob, Date.now(), samples.length,current.id, current.elapsed).changes
+            if(saved && current.target>200){
+              const ms=Math.max(1,Date.now()-current.started)/samples.length
+              recordQuarters(db,current,samples,result.before,ms)
+            }
+            if (saved && !result.samples) queue?.add(current.id, current.elapsed + 1, result)
             db.exec('COMMIT')
           } catch (error) {
             db.exec('ROLLBACK')
@@ -187,8 +207,12 @@ export function scheduler(db, onCommit = () => {}, storage) {
         setImmediate(wake)
       })
     }
-    deadline = setTimeout(() => worker.terminate(), 120000)
-    worker.postMessage({ id: job.id, config: JSON.parse(job.config), blob: job.checkpoint, journal: !!queue })
+    deadline = setTimeout(() => worker.terminate(), job.target>200?600000:120000)
+    const config=JSON.parse(job.config)
+    // Once everyone has died out the remaining wildlife can advance without Python.
+    const empty=job.elapsed>0 && JSON.parse(job.series).at(-1)[0].population===0
+    const quarters=config.resolution==='seasonal'?Math.min(empty?2000:100,job.target-job.elapsed):1
+    worker.postMessage({ id: job.id, config, blob: job.checkpoint, journal: !!queue, quarters })
   }
   wake()
   return {

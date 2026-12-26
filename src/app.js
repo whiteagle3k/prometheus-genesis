@@ -1,3 +1,5 @@
+import {interventions} from './inventionTrial.js'
+import {mammothScene} from './annualPersistence.js'
 import { leaderOf, localPairs } from './bands.js'
 import { scoutReplay } from './scoutReplay.js'
 import { expert, payoff } from './adaptation.js'
@@ -5,6 +7,7 @@ import { gloss } from './cultureLabels.js'
 import { fieldNotes, sketches, readSketches, subject, sceneTitle, wolfEncounter } from './fieldNotes.js'
 import { visionProfile, HUMAN_VISION } from './vision.js'
 import { documentary, filmIcon } from './cinema.js'
+import { liveScenes } from './liveScenes.js'
 import { introduction } from './welcome.js'
 import { changePanel, markChanges } from './changes.js'
 import { carving } from './illustrations.js'
@@ -80,6 +83,9 @@ let ecoTab = 0,
   animalId = null,
   kind = 0
 import { create, familyStats, DAY, age, actions, season, beasts } from './world.js'
+import { opening,openWorld } from './watchAgents.js'
+import { decisionsFor } from './living.js'
+import council from './watch78.json' with {type:'json'}
 import { view } from './view.js'
 import { observer } from './observer.js'
 import { weight as loadWeight } from './fieldCamp.js'
@@ -96,53 +102,7 @@ const stillSky = playbackFor(100)
 let movementLimit = 12,
   bookTab = 0,
   campTab = 0
-const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, living = false, openCulture = living) => {
-  const households = Object.hasOwn(householdPresets, preset) && preset
-  const connections = households ? 'wildlands' : ['wildlands','herds','spatial','linked','valley'].includes(preset) ? preset : false
-  // The field guide follows a recorded sequence of speakers and inventions.
-  // Recreate its original rules so every step still arises in the simulation.
-  const kind = connections ? 'regional' : preset === 'discoveries' ? 'combined' : preset
-  return Timeline.fresh(
-    create(seed, 12, {
-      living,
-      openCulture,
-      adaptiveCulture:openCulture,
-      community:openCulture,
-      socialBands:openCulture?'reports':false,
-      riverside: openCulture,
-      handSpears: openCulture,
-      timedFishing: openCulture && ['calories','calibrated','annual','regional'].includes(kind),
-      metricWalking: openCulture,
-      metricWildlife: openCulture || preset==='annual',
-      avoidCamps: true,
-      nightRest,
-      deepRest: nightRest,
-      riverCare: nightRest,
-      fieldcraft: ['combined', 'calibrated', 'calories', 'wildlife', 'forager', 'packs'].includes(preset),
-      audit: true,
-      connections,
-      households,
-      magic,
-      cooperation: true,
-      exchange: true,
-      alliances: ['calories','calibrated','annual','regional'].includes(kind),
-      crystalCulture: magic,
-      setup,
-      field: kind === 'trial',
-      trace: true,
-      cycle: ['annual','regional'].includes(kind) && 'full',
-      adaptation: kind==='regional' && 'regional',
-      calibration: ['annual','calibrated','regional'].includes(kind) && 'combined',
-      nutrition: ['calories','calibrated','annual','regional'].includes(kind),
-      foodWeb: ['wildlife', 'calories', 'calibrated','annual','regional'].includes(kind) && 'seasonal',
-      packs: kind === 'packs',
-      demography: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
-      specialize: ['forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
-      innovation: ['combined', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
-      climate: ['trial', 'control', 'forager', 'combined', 'packs', 'wildlife', 'calories', 'calibrated','annual','regional'].includes(kind),
-    }),
-  )
-}
+import {newWorld} from './launch.js'
 const studyParams = new URLSearchParams(location.search)
 const huntLesson = studyParams.get('launch') === 'hunt'
 const mammothLesson=studyParams.get('launch')==='mammoths'
@@ -150,7 +110,7 @@ const launch = huntLesson || mammothLesson ? 'watch' : studyParams.get('launch')
 const liveWatch = launch==='watch' && !huntLesson &&
   (location.pathname==='/view/demo' || location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const requestedSeed = studyParams.get('seed')
-const watchSeed = !liveWatch ? 6648 : mammothLesson ? 106 :
+const watchSeed = !liveWatch ? 6648 : mammothLesson ? mammothScene.seed :
   /^\d{1,10}$/.test(requestedSeed) && +requestedSeed<=4294967295 ? +requestedSeed :
   crypto.getRandomValues(new Uint32Array(1))[0]
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
@@ -192,8 +152,8 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = liveWatch ? Timeline.fresh(watchWorld(watchSeed,mammothLesson)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
-  null, launch === 'watch', launch === 'watch'),
+let timeline = opening ?? (liveWatch ? Timeline.fresh(watchWorld(watchSeed,mammothLesson)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
+  null, launch === 'watch', launch === 'watch')),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -209,6 +169,8 @@ let timeline = liveWatch ? Timeline.fresh(watchWorld(watchSeed,mammothLesson)) :
   clock = 0,
   toastTimer,
   confirm = ''
+if(!opening && liveWatch && !mammothLesson && watchSeed===council.seed)
+  decisionsFor(w,{history:council.record})
 const btn = (a, t, content, cls = '') =>
   `<button class="${cls}" data-a="${a}" title="${t}" aria-label="${t}">${content}</button>`
 const tool = (a, t, i = a) => btn(a, t, icon(i), 'tool')
@@ -303,7 +265,7 @@ let job = null
 const story = spotlight(hud, $('#follow'), watchPerson, displayBust, () => {
   job = null
   caption()
-})
+},()=>timeline.remote && liveWatch && !mammothLesson)
 const nameHero = document.createElement('button')
 nameHero.dataset.a = 'nameHero'
 nameHero.id = 'nameHero'
@@ -407,6 +369,12 @@ const welcome = introduction((person, film) => {
   if (!person) return
   fastForward = watching = replayEvent = guideHunt = null
   acc = 0
+  if(person.type==='animal'){
+    job=guidedHunt=null
+    frameSubject('wolf',person)
+    changeSpeed(realTime)
+    return
+  }
   if (target !== 'person' || selected !== person.id) followActor(person)
   openPanel('')
   job = followJob(w, person)
@@ -417,7 +385,9 @@ const welcome = introduction((person, film) => {
 function welcomeWorld(manual = false) {
   if (lab || timeline.pending) return
   const p = target === 'person' && !w.people[selected]?.died ? w.people[selected] : nextSubject(w)
-  welcome.show(timeline, p, p?.action === 'hunt' && p.hunting != null, manual)
+  const choices=timeline.remote && liveWatch && !mammothLesson && p && !manual ?
+    {cards:liveScenes(w,p,a=>v.activity(a)),intent:wildState}:null
+  welcome.show(timeline, p, p?.action === 'hunt' && p.hunting != null, manual,choices)
 }
 function playJob() {
   if (!job) return
@@ -439,6 +409,10 @@ function playJob() {
 function watchPerson(start = false) {
   const p = nextSubject(w, target === 'person' ? selected : null)
   if (!p) return
+  if(start && timeline.remote && liveWatch && !mammothLesson){
+    welcome.show(timeline,p,false,true,{cards:liveScenes(w,p,a=>v.activity(a)),intent:wildState})
+    return
+  }
   followActor(p)
   job = followJob(w, p)
   openPanel('')
@@ -679,7 +653,30 @@ function stopAtClue() {
 }
 const wizard = builder(
   (setup, seed, rules, random = false, challenge = false, quick = false, magic = true, living = false) => {
-    if (random) beforeRandom = timeline
+    if (random) {
+      beforeRandom = timeline
+      timeline.store?.(4,timeline.current.time)
+    }
+    if(opening && !challenge){
+      paused=true
+      openWorld(seed,false,{preset:rules,setup,magic,living}).then(next=>{
+        timeline=next
+        w=next.current
+        syncScene()
+        reverse=paused=false
+        speed=realTime
+        acc=clock=0
+        v.home()
+        v.before(w)
+        openPanel('')
+        update(true)
+        save(0)
+        if(quick)watchPerson()
+        if(random)note(tr('Random world · Open setup to edit or return'))
+        welcomeWorld()
+      })
+      return true
+    }
     const next = newWorld(seed, rules, setup, magic, !challenge, living && !challenge, true)
     if (challenge) {
       try {
@@ -710,8 +707,8 @@ const wizard = builder(
     // Finish closing the setup dialog before handing focus to the welcome.
     if (launch !== 'fate') queueMicrotask(() => welcomeWorld())
   },
-  () => {
-    timeline = beforeRandom
+  async () => {
+    timeline = beforeRandom.remote ? await beforeRandom.restoreSlot(4) : beforeRandom
     beforeRandom = null
     w = timeline.current
     syncScene()
@@ -744,6 +741,15 @@ function restoreSession(data, branchSeed) {
   }
   return restored
 }
+addEventListener('message',event=>{
+  if(event.source!==window.parent || event.origin!==location.origin || event.data?.type!=='evosim:trial')return
+  if(!timeline.remote || timeline.pending || experiments.open || !story.reading ||
+    !Object.hasOwn(interventions,event.data.id))return
+  document.querySelector('#fact').close()
+  paused=true
+  experiments.show(timeline,false,event.data.id)
+  controls()
+})
 const experiments = experimentPanel(
   (at) => date(at) + ' · ' + hour(at),
   (next, message) => {
@@ -816,6 +822,28 @@ function herdFlight(a) {
     w.animals.some(b => b!==a && !b.dead && b.kind===a.kind && b.flee===a.flee &&
       b.evade===a.evade && b.dest?.x===a.dest.x && b.dest.z===a.dest.z)
 }
+function animalIntent(activity){
+  const key={watch:'Checking for danger',range:'Exploring the area',herd:'Following the herd',
+    rest:'Resting',water:'Seeking water',drink:'Drinking',browse:'Browsing for food',
+    track:'Searching for prey',mother:'Following mother',chase:'In pursuit',
+    flee:'Fleeing',migrate:'Seasonal travel'}[activity]
+  return key?tr(key):''
+}
+function agentLines(a){
+  const s=a.agent
+  if(!s)return ''
+  const cue={alarm:'Warning call',rally:'Group call',water:'Water cue',food:'Feeding cue',
+    help:'Call for help',contact:'Contact call'}[s.heard?.kind]
+  const wild=a.type==='animal',load=a.loadVariants
+  return (wild?line(tr('Activity'),animalIntent(v.activity(a))||tr('Getting oriented'))+
+      line(tr('Fatigue'),Math.round(s.fatigue)+'%')+line(tr('Thirst'),Math.round(s.water)+'%'):'')+
+    (cue?line(tr('Last signal'),tr(cue)+' · #'+Number(s.heard.from.slice(1))+' · '+hour(s.heard.at)):'')+
+    line(tr('Personal experience'),s.experience)+
+    (load?line(tr('Recessive variants'),tr('{0} carried · {1} expressed',load.single.length,load.double.length))+
+      (load.novel?line(tr('New recessive variants'),load.novel):''):'')+
+    line(tr('Decision engine'),timeline.reviewing?tr('Replay'):timeline.remote==='Prometheus'?'Prometheus':tr('Local utility'))+
+    (s.advice?line('Gemini Decision 2',s.advice):'')
+}
 function wildState(a) {
   if (a.flee > w.time && a.humanFlight === a.flee) return tr('Moving away from people')
   if (herdFlight(a)) return tr('Herd alarm · fleeing together')
@@ -827,6 +855,9 @@ function wildState(a) {
     if (a.recalled) return tr('Returning to pasture · {0} left', gap)
     return tr(a.migrating === 'summer' ? 'Uphill · {0} left' : 'Downhill · {0} left', gap)
   }
+  const activity=v.activity(a)
+  if(activity && !(a.kind===7 && (a.mouseHunt===w.time || chased(w,a) || wolfEncounter(w,a))))
+    return animalIntent(activity)
   if (a.range) return tr(a.rangeName === 'summer' ? 'Summer range' : 'Winter range')
   if (a.kind !== 7) return ''
   if (a.mouseHunt === w.time) {
@@ -1710,7 +1741,7 @@ function person() {
       line(tr('Sleep debt'),tr('{0} h',Math.max(0,p.sleepDebt-sleepReference(age(w,p))).toFixed(1))) +
       line(tr('Pace from stamina'),Math.round(100*staminaPace(p))+'%') +
       (p.stamina<25 ? para(tr('Low stamina limits travel and hunting. Sleep helps recovery.')) : '') : '') +
-    paceLine(p) +
+    paceLine(p) + agentLines(p) +
     (p.due ? para(tr('Expecting a child')) : '') +
     (w.specialize && !p.died && careLoad(w, p) === 1 ? para(tr('Caring for a child under three')) : '') +
     (p.body
@@ -2185,6 +2216,13 @@ function save(slot) {
       delete snapshot.replayPoint
       localStorage.setItem(prefix + slot, JSON.stringify(snapshot))
     }
+    if(timeline.remote){
+      const saving=timeline.store(slot,snapshot.time)
+      if(slot){
+        saving.then(()=>{note(tr('Snapshot saved'));refresh()})
+        return false
+      }
+    }
     return true
   } catch {
     note(tr('Unable to save. Check the available storage in your browser.'))
@@ -2499,7 +2537,7 @@ function encounters() {
 let panelHTML = ''
 function refresh() {
   if (!mode) return
-  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date, referenceCopy, seasonalCopy })
+  const eco = ecologyPanels(w, { tabs, sub, pack, line, para, btn, gauge, date, referenceCopy, seasonalCopy, agentLines })
   const title = {
     evolution: tr('Evolution'),
     lab: tr('Field lab'),
@@ -2606,7 +2644,7 @@ localForm(rename.querySelector('form'), () => {
   refresh()
   save(0)
 })
-function action(a, yes = false) {
+async function action(a, yes = false) {
   if (welcome.open) return
   if (a === 'welcome') return welcomeWorld(true)
   if (a.startsWith('deliberation:')) {
@@ -3081,6 +3119,14 @@ function action(a, yes = false) {
       seek(i - 1, personId === '' ? null : Number(personId))
       return
     case 'step':
+      if(timeline.remote){
+        paused=true
+        reverse=false
+        acc=0
+        timeline.seek(timeline.target+1,true)
+        finishSeek()
+        return
+      }
       if(mode==='journal') openPanel('')
       replayEvent=null
       if (timeline.pending) {
@@ -3141,7 +3187,7 @@ function action(a, yes = false) {
       speed = 1
       if (k === 'restart') {
         const seed = Number.isFinite(i) ? i : crypto.getRandomValues(new Uint32Array(1))[0]
-        timeline = timeline.restart(seed)
+        timeline = timeline.remote ? await timeline.restartRemote(seed) : timeline.restart(seed)
       } else if (k === 'reset' || k === 'trial' || k === 'control')
         timeline = newWorld(
           Number.isFinite(i) ? i : Math.floor(Math.random() * 999999),
@@ -3157,7 +3203,7 @@ function action(a, yes = false) {
         }
         const branchSeed =
           k === 'branch' ? (stored.seed + Math.floor(1 + Math.random() * 1e8)) >>> 0 : undefined
-        timeline = restoreSession(stored, branchSeed)
+        timeline = timeline.remote ? await timeline.restoreSlot(i,branchSeed) : restoreSession(stored, branchSeed)
         readClock(stored)
       }
       w = timeline.current
@@ -3641,7 +3687,7 @@ function frame(now) {
     // Leave the last complete frame visible during long jumps. Yield for
     // input and progress updates instead of redrawing the same 3D scene.
     if (timeline.pending) {
-      setTimeout(() => frame(performance.now()), 0)
+      setTimeout(() => frame(performance.now()), timeline.remote?16:0)
       return
     }
   } else if (reverse) {
@@ -3662,6 +3708,12 @@ function frame(now) {
         animalId===guideHunt.wolf.uid && acc>=guideHunt.cut)acc=Math.max(1,acc)
     const fast = !!fastForward || pace > 1000
     while (acc >= 1) {
+      const stride=fast && !watching && !job && !replayEvent && !movie.directing ?
+        Math.min(24,Math.floor(acc)):1
+      if(timeline.remote && !timeline.ready(stride)){
+        acc=Math.min(24,acc)
+        break
+      }
       if (!fast) v.before(w)
       const previousAttacks = w.relations?.external || 0
       // The director tracks handoffs separately without replacing the user's
@@ -3670,12 +3722,13 @@ function frame(now) {
       prepareJob(w, job)
       const protect = !timeline.reviewing && timeline.origin.heroes
       const safe = protect ? w.people.filter((p) => p.star && !p.died && !danger(w, p)) : []
+      const fromHour=w.time
       const reached = timeline.advance()
       if (!reached) archive(timeline)
       w = timeline.current
       playJob()
       if (!movie.directing && !fastForward && w.people[selected]?.star && speed===0.5 && !job) speed=1
-      acc--
+      acc=Math.max(0,acc-(w.time-fromHour))
       collectAwards()
       if (job?.stage === 'done' && job === guidedHunt && speed <= 1 && !fastForward) {
         paused = true
@@ -3929,7 +3982,7 @@ else if (guide === 'chase') {
 } else if (launch === 'race') enterRace()
 else if (launch === 'watch') {
   if(mammothLesson && liveWatch){
-    while(timeline.latest.time<32)timeline.advance()
+    while(!timeline.remote && timeline.latest.time<mammothScene.at)timeline.advance()
     w=timeline.current
     syncScene()
     v.before(w)
@@ -3938,7 +3991,13 @@ else if (launch === 'watch') {
     else watchPerson()
   } else watchPerson()
   changeSpeed(w.riverside ? realTime : 0.5)
-  if (new URLSearchParams(location.search).get('cinema')==='1') cinema(true)
+  const intervention=studyParams.get('experiment')
+  if(Object.hasOwn(interventions,intervention) && timeline.remote){
+    paused=true
+    drawWorld(0)
+    experiments.show(timeline,false,intervention)
+    controls()
+  }else if (new URLSearchParams(location.search).get('cinema')==='1') cinema(true)
   else if (!previous) welcomeWorld()
 } else if (!previous) {
   wizard.show(w, true)

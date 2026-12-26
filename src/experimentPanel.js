@@ -14,6 +14,8 @@ import { html } from './names.js'
 import { study, csv, pairCounts, pairedStats } from './study.js'
 import { DAY, YEAR, yearHours, season } from './species.js'
 import { zoneFor } from './scenarios.js'
+import {trials,policies,eligible,interventions} from './inventionTrial.js'
+const technologyMetrics={attempts:'Workshop attempts',prototypes:'Prototypes acquired',applications:'Uses of the prototype'}
 const metrics = {
   people: 'People',
   hungry: 'Severely hungry',
@@ -32,7 +34,7 @@ const period = (w, i) =>
   ['One day', w.yearDays ? 'One quarter' : 'One season', 'One year', 'Five years'][i]
 const number = (n) => n.toLocaleString(language)
 const metricName = (k, w) =>
-  tr(metrics[k]) + (w.nutrition && ['food', 'meat'].includes(k) ? ' · kcal' : '')
+  tr(metrics[k]??technologyMetrics[k]) + (w.nutrition && ['food', 'meat'].includes(k) ? ' · kcal' : '')
 function graph(pair, duration, metric, w) {
   const rows = pair.samples.map((row) => row.values),
     values = rows.flatMap((row) => row.map((c) => c[metric]))
@@ -234,9 +236,11 @@ export function experimentPanel(stamp, onKeep) {
                 .join('') +
               '</fieldset>'
             : '<label>Branch B<select id="intervention">' +
-              ['lean', 'rich', ...gameChoices, 'storage', 'refill', 'identical']
+              ['lean', 'rich', ...gameChoices, 'storage', 'refill', 'identical',...trials.map(r=>r.id+'-supplied')]
                 .map((id) => '<option value="' + id + '">' + choices[id].name + '</option>')
                 .join('') +
+              '</select></label><label id="policyField" hidden>'+tr('Invention rule')+
+              '<select id="inventionPolicy">'+Object.entries(policies).map(([v,n])=>'<option value="'+v+'">'+tr(n)+'</option>').join('')+
               '</select></label><div id="effects"></div>') +
           (game
             ? '<small>Committing spends one crystal. The decision stays with this game even if you reload an earlier save.</small>'
@@ -297,9 +301,18 @@ export function experimentPanel(stamp, onKeep) {
     if (!locked && !game) {
       const select = q('#intervention')
       const duration = q('#duration')
-      duration.onchange = select.onchange = () => {
+      const policy=q('#inventionPolicy')
+      policy.value='supplied'
+      duration.onchange = select.onchange = policy.onchange = () => {
         const choice = choices[select.value]
         const notices = [tr(choice.text)]
+        q('#policyField').hidden=!choice.technology
+        if(choice.technology){
+          const row=trials.find(r=>r.id===choice.technology)
+          if(policy.value==='supplied')notices.push(tr('Imagined trial. Each occupied camp gets one working prototype for a year.'))
+          else if(!eligible(w,row,policy.value))notices.push(tr('Too early on this island. The date rule blocks trials for now.'))
+          else notices.push(tr('Local craft skills, wood and a successful trial are required.')+' '+row.trial.map(s=>tr(s)).join(' + '))
+        }
         if (choice.water && !w.springs.length)
           notices.push(tr('No springs here. Changing refill has no effect.'))
         if (choice.growth) {
@@ -334,6 +347,8 @@ export function experimentPanel(stamp, onKeep) {
   }
   function results() {
     const { branches, id } = trial
+    const keys=Object.keys(metrics)
+    if(interventions[id])keys.push(...Object.keys(technologyMetrics))
     let selected = 0
     const row = (k) => {
       const [a, b] = batch.pairs[selected].samples.at(-1).values.map((v) => v[k])
@@ -359,7 +374,7 @@ export function experimentPanel(stamp, onKeep) {
       ' · ' +
       tr('Trend') +
       '</span><select id="metric">' +
-      Object.keys(metrics)
+      keys
         .map((k) => '<option value="' + k + '">' + metricName(k, source.current) + '</option>')
         .join('') +
       '</select></label><div id="trend"></div>' +
@@ -406,10 +421,13 @@ export function experimentPanel(stamp, onKeep) {
       const [a, b] = pair.samples.at(-1).values
       for (const label of el.querySelectorAll('[data-pair-label]'))
         label.textContent = tr('Pair {0}', selected + 1)
-      q('tbody').innerHTML = Object.keys(metrics).map(row).join('')
+      q('tbody').innerHTML = keys.map(row).join('')
       for (const id of ['a', 'b']) q('[data-fork=' + id + ']').hidden = selected !== 0
       q('[data-fork=primary]').hidden = selected === 0
       q('#trend').innerHTML =
+        (interventions[id]?'<p>'+tr(policies[interventions[id].policy])+' · '+
+          (b.applications?tr('Uses of the prototype')+' '+number(b.applications):
+            tr('No uses recorded. Try a longer run or check the invention rule.'))+'</p>':'')+
         graph(pair, trial.duration, metric.value, source.current) +
         '<div class="studyReading"><b class="pathA">A　' +
         number(a[metric.value]) +
@@ -456,13 +474,15 @@ export function experimentPanel(stamp, onKeep) {
       if (mark) selectPair(Number(mark.dataset.pair))
     }
     q('[data-fork=primary]').onclick = () => selectPair(0)
+    if(interventions[id])metric.value='applications'
     if (example && ['dry', 'storage', 'refill'].includes(trial.id)) metric.value = 'hungryDays'
     metric.onchange()
     el.scrollTop = 0
     q('[data-fork=cancel]').focus({ preventScroll: true })
   }
   function run() {
-    const id = q(game ? 'input:checked' : '#intervention').value
+    const selection = q(game ? 'input:checked' : '#intervention').value
+    const id=interventions[selection]?interventions[selection].technology+'-'+q('#inventionPolicy').value:selection
     if (game) {
       try {
         commitDecision(source, id, localStorage)
@@ -473,7 +493,8 @@ export function experimentPanel(stamp, onKeep) {
       accept(source, tr(choices[id].name) + ' · ' + tr('1 crystal spent'))
       return
     }
-    batch = study(source, id, +q('#duration').value, +q('#pairs').value)
+    const duration=+q('#duration').value,count=+q('#pairs').value
+    batch=source.study?source.study(id,duration,count):study(source,id,duration,count)
     trial = batch.primary
     el.innerHTML =
       heading(tr('Running both branches')) +
@@ -482,9 +503,11 @@ export function experimentPanel(stamp, onKeep) {
       '" value="0"></progress><p role="status"></p>' +
       footer(btn('cancel', tr('Stop and return')))
     const current = batch
-    function advance() {
+    async function advance() {
       if (!el.open || batch !== current) return
-      current.step(18)
+      if(source.study)await current.step()
+      else current.step(18)
+      if (!el.open || batch !== current) return
       if (current.done) return results()
       q('progress').value = current.elapsed
       q('[role=status]').textContent =
@@ -511,7 +534,7 @@ export function experimentPanel(stamp, onKeep) {
     e.preventDefault()
     dismiss()
   }
-  el.onclick = (e) => {
+  el.onclick = async (e) => {
     // Close first so the shared replay handler can focus the earner.
     if (e.target.closest('button.credit')) return dismiss()
     const id = e.target.closest('button')?.dataset.fork
@@ -540,18 +563,45 @@ export function experimentPanel(stamp, onKeep) {
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 10000)
     }
-    if ((id === 'a' || id === 'b') && batch?.done)
-      accept(trial.branches[id === 'a' ? 0 : 1], tr('Continuing branch') + ' ' + id.toUpperCase())
+    if ((id === 'a' || id === 'b') && batch?.done){
+      const index=id==='a'?0:1
+      if(batch.keep){
+        for(const button of el.querySelectorAll('button'))button.disabled=true
+        el.oncancel=e=>e.preventDefault()
+      }
+      const next=batch.keep?await batch.keep(index):trial.branches[index]
+      el.oncancel=e=>{e.preventDefault();dismiss()}
+      accept(next,tr('Continuing branch')+' '+id.toUpperCase())
+    }
   }
   return {
     get open() {
       return el.open
     },
-    show(t, preset = false) {
+    show(t, preset = false, intervention) {
       example = preset && !t.origin.gameId
       source = t
       game = !!t.origin.gameId
       setup()
+      if(!game && Object.hasOwn(interventions,intervention)){
+        const {technology,policy}=interventions[intervention]
+        q('#intervention').value=technology+'-supplied'
+        q('#inventionPolicy').value=policy
+        q('#duration').value=DAY
+        q('#intervention').onchange()
+        // Story links start with a single day. Keep the full lab one tap away.
+        const stats=q('.forkStats')
+        const more=document.createElement('details')
+        more.innerHTML='<summary>'+tr('Starting supplies and extra pairs')+'</summary>'
+        const pairs=q('#pairs').closest('label')
+        q('.forkActions').after(more)
+        more.append(stats,pairs,pairs.nextElementSibling)
+        q('#forkTitle').textContent=tr('What will change in one day?')
+        const duration=q('#duration')
+        duration.addEventListener('change',()=>{
+          q('#forkTitle').textContent=tr(duration.value==DAY?'What will change in one day?':'Try two futures')
+        })
+      }
       el.showModal()
       el.scrollTop = 0
     },

@@ -1,4 +1,5 @@
 import { exchangeSignal, syllableBank as syllables } from './signals.js'
+import { attention } from './entities.js'
 import { deliberate } from './living.js'
 import { clamp, rand } from './island.js'
 // Portable subset of Prometheus core/affect/mood_state.py. One simulation hour per tick.
@@ -33,6 +34,7 @@ export function decide(w, p, options) {
     if (goal === 'eat' || goal === 'drink') score *= 0.85 + 0.3 * m.arousal
     if (goal === p.action) score += p.body ? 0.08 + 0.16 * p.genes.persistence : 0.16
     score += rand(w) * (0.13 + 0.28 * m.cognitive_noise)
+    if(w.agency)score+=attention(p,goal)
     if (choices) choices.push({ goal, score, reason: option[2], option })
     if (score > best) {
       best = score

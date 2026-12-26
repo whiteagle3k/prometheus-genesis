@@ -1,3 +1,4 @@
+import { applyDevice } from './inventionTrial.js'
 import { evadeSpear } from './running.js'
 import { openFieldCamp } from './fieldCamp.js'
 import { approachRange, castAt, clearThrow } from './handSpear.js'
@@ -70,7 +71,8 @@ export function collect(w, p, target, log) {
   // shorten a trip. A failed effort still loses time and carries injury risk.
   const quick = w.households?.energy && p.action === 'forage' && p.skills.gather >= 0.45 &&
     (target.available <= 3 || (p.know?.tine && [3,10,12].includes(target.kind)))
-  const hours = water || dig || quick || (meat && w.winter) ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
+  const axe=wood && applyDevice(w,p.tribe,'axe')
+  const hours = axe || water || dig || quick || (meat && w.winter) ? 1 : meat ? (w.fieldwork?.logistics ? cuttingTime(p, target) : 3) : 2
   const basket = w.foraging?.trips && p.action === 'forage'
   if (!effort(w, p, target, basket ? 1 : hours)) return
   const danger =
@@ -225,6 +227,7 @@ export function fish(w, p, reach, log) {
     const passes=spearPasses(w,p,reach,shots)
     w.onSpearBout?.(p,reach,passes)
     if(timed){
+      if(shots.length && reach.agent){reach.agent.disturbed=w.time;reach.agent.source='p'+p.id}
       p.lastFishing={at:w.time,uid:reach.uid,passes,caught,grayling:!!reach.grayling}
       // A fisher who stays put need not spend another hour arriving.
       if(!caught && !p.load && reach.available)

@@ -27,6 +27,8 @@ function choose(w,p,c,a,alive){
     spear:band(p.skills.spear),health:band(p.hp/100),stamina:band((p.stamina??100)/100),
     caution:band(p.genes.caution),hunger:band(p.hunger/100),thirst:band(p.thirst/100),
     energy:band(p.energy/100),fear:band(p.fear||0),scouting:!!p.trek||p.action==='explore',
+    ...(p.agent ? {priority:p.agent.goal,experience:band(p.agent.experience/40),
+      cue:p.agent.heard?.at===w.time?p.agent.heard.kind:null} : {}),
     adult:a.adult(w.time),daylight:band((19-w.time%24)/12)}
   const options=['track','retreat']
   if(support.length>=facts.requiredAllies)options.unshift('strike')
@@ -44,6 +46,7 @@ function choose(w,p,c,a,alive){
   let pick=learning.prefer??ranked[0],source=learning.prefer?'outcome':'local'
   if(advice && advice.signature===signature && options.includes(advice.pick) &&
     Number.isFinite(advice.confidence) && advice.confidence>=.65 && advice.confidence<=1){
+    if(p.agent)p.agent.advice=(p.agent.advice??0)+1
     const hour=w.living.record[w.time]??={}
     pick=advice.pick
     hour[id]={signature,pick,confidence:advice.confidence}

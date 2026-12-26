@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'
 import { application } from './server.mjs'
 
 const app = application()
-const server = createServer(app.request).listen(0, '127.0.0.1')
+const server = app.server().listen(0, '127.0.0.1')
 await once(server, 'listening')
 const host = 'http://127.0.0.1:' + server.address().port
 const browser = await chromium.launch({

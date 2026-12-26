@@ -10,7 +10,7 @@ import { application } from './server.mjs'
 process.env.TMPDIR = process.cwd()
 const live = process.argv.includes('--live')
 const app = live ? null : application()
-const server = live ? null : createServer(app.request).listen(0, '127.0.0.1')
+const server = live ? null : app.server().listen(0, '127.0.0.1')
 if (server) await once(server, 'listening')
 const host = live ? 'https://evosim.ai' : 'http://127.0.0.1:' + server.address().port
 const dev = live ? 'https://evosim.dev' : host + '/dev'

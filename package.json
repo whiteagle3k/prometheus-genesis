@@ -12,7 +12,8 @@
   "dependencies": {
     "ioredis": "5.11.1",
     "pg": "8.23.1",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "esbuild": "0.25.10",

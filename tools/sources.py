@@ -16,7 +16,7 @@ TOPICS = {
     "Social networks": "networks exchange settlements founders island-visitors camp-support community bands",
     "Island communities": "islands communities",
     "Wildlife": "wolves wildlands herds ecology ecology-controls food-web access annual-wolves island-herds island-hunting wolf-resilience pack-diagnosis",
-    "Human evolution": "history inheritance spotlight evolutionPanel fieldLab art",
+    "Human evolution": "inventions history inheritance spotlight evolutionPanel fieldLab art",
     "Geography": "earth seasonal-climate",
     "Modelling": "calibration literature foragers",
     "Game design": "nature",

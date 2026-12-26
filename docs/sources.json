@@ -1623,10 +1623,12 @@
   {
     "title": "Fish remains from Jerimalai",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Human evolution"
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/22116883/",
     "usedIn": [
+      "docs/inventions.md",
       "docs/recovery/README.md"
     ]
   },
@@ -2787,6 +2789,7 @@
     ],
     "url": "https://www.nature.com/articles/s41559-022-01910-z",
     "usedIn": [
+      "docs/inventions.md",
       "docs/winter-access/README.md",
       "src/spotlight.js"
     ]
@@ -3969,11 +3972,13 @@
   {
     "title": "White Sands drag traces and human footprints",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Human evolution"
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S2666033425000103",
     "usedIn": [
-      "docs/hunting-research.md"
+      "docs/hunting-research.md",
+      "docs/inventions.md"
     ]
   },
   {
@@ -5156,11 +5161,13 @@
     "doi": "10.1126/sciadv.aau0757",
     "title": "Genomic signatures of extensive inbreeding in Isle Royale wolves, a population on the threshold of extinction.",
     "topics": [
-      "Wildlife"
+      "Wildlife",
+      "Human evolution"
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/31149628/",
     "usedIn": [
       "docs/annual-wolves.md",
+      "docs/inheritance.md",
       "docs/wolves.md"
     ],
     "year": "2019"
@@ -5947,6 +5954,36 @@
     "year": "2008"
   },
   {
+    "title": "Atmospheric pumping engine at England",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://collection.sciencemuseumgroup.org.uk/objects/co2000/demainbrays-newcomen-engine-model",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Barley domestication at Fertile Crescent",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/ng.3611",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Bread-like foods at Shubayqa 1, Jordan",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30012614/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
     "author": "Shultz",
     "doi": "10.1098/rspb.2019.0907",
     "title": "Comparing fitness and drift explanations of Neanderthal replacement",
@@ -5962,6 +5999,16 @@
     "year": 2019
   },
   {
+    "title": "Compound adhesives at Sibudu, South Africa",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2700998/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
     "title": "Contrebandiers Cave",
     "topics": [
       "Human evolution"
@@ -5969,6 +6016,16 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S2589004221009561",
     "usedIn": [
       "docs/art.md"
+    ]
+  },
+  {
+    "title": "Copper smelting at Belovode, Serbia",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0305440310001986",
+    "usedIn": [
+      "docs/inventions.md"
     ]
   },
   {
@@ -5997,9 +6054,82 @@
     "usedIn": [
       "docs/adaptation.md",
       "docs/calibration.md",
+      "docs/inventions.md",
       "src/evolutionPanel.js"
     ],
     "year": 2020
+  },
+  {
+    "title": "Early vehicles in Europe and the Near East",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.cambridge.org/core/journals/antiquity/article/abs/earliest-evidence-of-wheeled-vehicles-in-europe-and-the-near-east/4835B594180234DC116F6F0105771573",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Early writing at Uruk, present-day Iraq",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.metmuseum.org/essays/the-origins-of-writing",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Evidence for early hafted hunting technology",
+    "topics": [
+      "Human evolution",
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23161998/",
+    "usedIn": [
+      "docs/adaptation.md",
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Fire inside a cave at Wonderwerk, South Africa",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22474385/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Fired clay vessels at Xianrendong, China",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22745428/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Ground axe edges at Carpenter’s Gap, Australia",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.tandfonline.com/10.1080/03122417.2016.1164379",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Hafted axe with antler sleeve at Switzerland",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.mylearning.org/stories/stone-age-hafted-axe/three-million-year-old-axe",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
   },
   {
     "author": "Wang RJ",
@@ -6039,6 +6169,36 @@
     ]
   },
   {
+    "title": "Ljubljana Marshes wheel and axle",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://slovenia.si/art-and-cultural-heritage/worlds-oldest-wheel-found-in-slovenia",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Making fire on demand at Barnham, England",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/s41586-025-09855-6",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Managed hearths at Gesher Benot Ya’aqov, Israel",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/15118160/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
     "author": "Ni X",
     "doi": "10.1016/j.xinn.2021.100130",
     "title": "Massive cranium from Harbin in northeastern China establishes a new Middle Pleistocene human lineage.",
@@ -6050,6 +6210,16 @@
       "docs/art.md"
     ],
     "year": "2021"
+  },
+  {
+    "title": "Movable metal type in Europe at Mainz, Germany",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://loc.gov/exhibits/bibles/the-gutenberg-bible.html",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
   },
   {
     "title": "Neanderthal profile",
@@ -6076,6 +6246,26 @@
       "src/spotlight.js"
     ],
     "year": "2002"
+  },
+  {
+    "title": "Piercing hides at Canyars, Spain",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.science.org/doi/10.1126/sciadv.adg0834",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Point-contact transistor at Bell Labs, USA",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
   },
   {
     "title": "Skhūl V",
@@ -6116,6 +6306,26 @@
     "url": "https://humanorigins.si.edu/evidence/behavior/getting-food/oldest-wooden-spear",
     "usedIn": [
       "src/spotlight.js"
+    ]
+  },
+  {
+    "title": "Stone flaking at Lomekwi 3, Kenya",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/nature14464",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Structural woodworking at Kalambo Falls, Zambia",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.nature.com/articles/s41586-023-06557-9",
+    "usedIn": [
+      "docs/inventions.md"
     ]
   },
   {
@@ -6163,6 +6373,46 @@
       "docs/literature.md"
     ],
     "year": 2014
+  },
+  {
+    "title": "Ventilated granaries at Dhra’, Jordan",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19549877/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Voltaic pile at Italy, reported to London",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://makingscience.royalsociety.org/items/l-and-p_11_137?page=1",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Wheeled transport at Flintbek, Germany",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://www.uni-kiel.de/en/details/news/051-wheel-tracks",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
+  },
+  {
+    "title": "Woodblock printing at China, found at Dunhuang",
+    "topics": [
+      "Human evolution"
+    ],
+    "url": "https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/articles/buddhism-on-the-ground/buddhist-texts-the-diamond-sutra/",
+    "usedIn": [
+      "docs/inventions.md"
+    ]
   },
   {
     "author": "Menzel A et al.",
@@ -6338,16 +6588,6 @@
       "docs/calibration.md"
     ],
     "year": "2025"
-  },
-  {
-    "title": "Evidence for early hafted hunting technology",
-    "topics": [
-      "Modelling"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/23161998/",
-    "usedIn": [
-      "docs/adaptation.md"
-    ]
   },
   {
     "title": "Evidence for Neanderthal speech is indirect",

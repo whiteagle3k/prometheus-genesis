@@ -1128,7 +1128,7 @@ export function view(canvas, onSelect, onPan, world) {
         path.facing,
         poses.wild.has(a.uid),
         strike,
-        path.clearance,fall,
+        path.clearance,fall,tracks?.activity?.get(a)??a.agent?.action,
       )
     )
       return
@@ -2462,6 +2462,7 @@ export function view(canvas, onSelect, onPan, world) {
     panTo,
     scale,
     before,
+    activity(a){return tracks?.activity?.get(a)??a.agent?.action},
     get inFlight() {
       return !!flight
     },

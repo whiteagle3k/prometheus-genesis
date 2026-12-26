@@ -3,7 +3,7 @@ import { Timeline } from './timeline.js'
 import { yearHours, DAY } from './species.js'
 
 export const pairCounts = [1, 5, 10]
-export const flows = ['births', 'deaths', 'hunts', 'hungryDays', 'campDays', 'meat']
+export const flows = ['births', 'deaths', 'hunts', 'hungryDays', 'campDays', 'meat','attempts','prototypes','applications']
 const schema = 'evosim-pairs/1'
 export function readings(point, initial) {
   const values = { ...point }
@@ -30,13 +30,17 @@ export function study(source, id, duration, count = 1) {
     get elapsed() {
       return pairs.length * duration + (active?.elapsed ?? 0)
     },
-    step(budget = 12) {
-      if (this.done) return
+    branchesForStep() {
+      if (this.done) return []
       if (!active) {
         seed = (seed + 0x9e3779b9) >>> 0
         const base = Timeline.restore(start, seed)
         active = compare(base, id, duration)
       }
+      return active.branches
+    },
+    step(budget = 12) {
+      if (!this.branchesForStep().length) return
       active.step(budget)
       if (!active.done) return
       const samples = active.samples.map((row, i) => ({

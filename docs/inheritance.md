@@ -30,3 +30,11 @@ The observer shows current stature and estimated mass. Both change with age, inc
 Strength for hunting combines mass, muscle score and aging. A larger adult can carry more meat and may land a more effective strike. Spear skill, fatigue, accuracy, hunting partners, coordination, weather and the animal's agility and danger still matter. The largest prey require several participants.
 
 The direction of the energy relationship is informed by the association between fat-free mass and energy expenditure in [Pontzer et al.](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040503). [Research on muscle size and force](https://pubmed.ncbi.nlm.nih.gov/33935234/) illustrates why muscle size alone is insufficient. Here total mass is a coarse proxy. All growth landmarks, coefficients and score limits are design choices for a fictional island. No species-specific height advantage was assigned.
+
+## Recessive load in agent worlds
+
+Each founder without known parents carries two private, independent variants. A single copy is passed on with probability 1/2. Two copies always pass one on. Matching copies from both parents produce an expressed variant. Each birth has an independent 2% chance of one new single copy. One expressed variant reduces the human stamina ceiling by five points or the animal's routine travel budget by 5%, up to a total of 25%. This experimental layer is separate from the quantitative traits above. The parental pedigree includes the initial three generations and the recorded sire of each animal litter.
+
+Shared ancestry increases the chance of inheriting two matching copies. It leaves the new mutation rate unchanged. See [Robinson et al. on Isle Royale wolves](https://pubmed.ncbi.nlm.nih.gov/31149628/). The counts, probabilities and penalties here are scenario assumptions. The simplification that unrelated founders share no variants excludes background recessive risk. No clinical rates, species-specific estimates or actual genetic loci are inferred.
+
+The isolated inheritance test first turns off new mutations. For four private variants in the two common ancestors the expected fraction with at least one match is `1 − (63/64)^4` in the first-cousin control and `1 − (15/16)^4` in the full-sibling control. These are synthetic pedigree checks only. The world's partner selection rules still apply.
