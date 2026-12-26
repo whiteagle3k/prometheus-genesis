@@ -1,3 +1,4 @@
+import { precaution } from './competition.js'
 // Voluntary support between occupied camps. See docs/camp-support.md.
 // Hourly arrival checks run after ordinary moves and cache dispatch.
 import { hostile, leaderOf, localPairs } from './bands.js'
@@ -188,7 +189,7 @@ export function campSupport(w,alive,log) {
     const members=alive.filter(p=>!p.died && p.tribe===c.id)
     if(members.some(p=>p.errand))continue
     if(!w.bands && Math.floor(w.time/DAY)%7===c.id%7 && leave(w,c,members,log))continue
-    if(!w.exchange || w.exchange.noRequests || (!w.community && c.food<=0) || onSiteDays(w,c)>(w.subsistence && c.outlook?.recent<.9 ? 5 : 3))continue
+    if(!w.exchange || w.exchange.noRequests || (!w.community && c.food<=0) || onSiteDays(w,c)>(precaution(w,c)?7:w.subsistence && c.outlook?.recent<.9 ? 5 : 3))continue
     seekHelp(w,c,members,log,riskDays(w,c))
   }
 }

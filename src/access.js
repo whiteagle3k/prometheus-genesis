@@ -35,7 +35,7 @@ export function revisit(w, leader, hungry, near) {
     leader,
     w.carcasses,
     4,
-    (c) => c.available && c.expires > w.time && clearPath(leader, c),
+    (c) => (!w.privateKills || c.origin!=='human') && c.available && c.expires > w.time && clearPath(leader, c),
   )
   if (fresh) range.kill = { x: fresh.x, z: fresh.z, expires: fresh.expires }
   const site = range.kill

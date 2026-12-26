@@ -17,10 +17,25 @@ const [out,arm,id,mode='settled',duration='10',study]=process.argv.slice(2)
 const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
 const access=study==='access'
+const diagnostics=['ZhuntOff','ZbufferOff','Zprivate']
+const pressure=access && (arm==='Z'||arm==='AA'||diagnostics.includes(arm))
 const audit=study==='shortfall'||access
-assert.ok((access?['V','X','Y','Z','Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok((access?['V','X','Y','Z','AA',...diagnostics,'Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
-const w=rangeTrial(seed,arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
+const w=rangeTrial(seed,diagnostics.includes(arm)?'Z':arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
+if(diagnostics.includes(arm))assert.equal(mode,'settled')
+if(arm==='ZhuntOff')w.resilience.noHunting=true
+if(arm==='ZbufferOff')w.noWolfBuffer=true
+if(arm==='Zprivate')w.privateKills=true
+// The shortfall observer counts all visible selections. Record completed
+// strikes here, separately from proposed targets and successful kills.
+const hunting={deerAttempts:0,boarAttempts:0}
+if(pressure){
+  w.onStrike=a=>{
+    if(a.kind===0)hunting.deerAttempts++
+    if(a.kind===1)hunting.boarAttempts++
+  }
+}
 if(arm==='Xbudget')w.overlapTest={included:0}
 if(arm==='Xtime'||arm==='Xbudget'){
   assert.equal(mode,'settled')
@@ -57,7 +72,7 @@ const history=audit?shortfallObserver(w,arm,seed,mode,out):null
 let hours=0,winterHours=0,winterLoss=0,lastLoss=0,endHour=0
 const sum=f=>w.tribes.reduce((n,c)=>n+f(c),0)
 const file=join(out,[arm,mode,seed].join('-')+'.ndjson')
-const census=access && ['Y','Xbudget','Z'].includes(arm)
+const census=pressure || (access && ['Y','Xbudget'].includes(arm))
 const causes=['human','wolf','food','age','orphan']
 const herd=['deer','boar']
 const events=[]
@@ -158,6 +173,11 @@ for(let year=0;year<=years;year++){
       writeFileSync(file+'.herd',events.join('\n')+'\n',{flag:'a'})
       events.length=0
     }
+  }
+  if(pressure){
+    Object.assign(row,hunting,w.competition,w.reliefFirst,{wolfToHuman:w.packs.meat.wolf.human})
+    if(w.privateKills)assert.equal(row.wolfToHuman+row.humanToWolf,0)
+    if(arm==='ZhuntOff')assert.equal(row.kills+row.deerAttempts+row.boarAttempts,0)
   }
   assert.ok(row.fish<=row.troutKcal)
   if(wild)assert.equal(row.kills+row.caught+row.people+row.births,0)

@@ -18,6 +18,9 @@ export function occupiedCamps(w) {
       return p && !p.died && p.expedition && !p.returning && dist(p,site)<5
     })) camps.push({x:site.x,z:site.z,radius:day ? 5 : 4})
   }
+  // The occupied hearth still repels wolves at night. Relax only
+  // the outer margin, leaving the other species' buffers unchanged.
+  if(w.competition && !day)camps.nightWolf=true
   return camps.length ? camps : null
 }
 
@@ -30,7 +33,7 @@ function margin(kind) {
 
 export function disturbed(camps, point, kind, extra = 0) {
   if (!camps) return false
-  const buffer = margin(kind) + extra
+  const buffer = margin(kind) + extra - (kind===7 && camps.nightWolf?1.5:0)
   for (const c of camps) {
     const dx = point.x - c.x, dz = point.z - c.z, r = c.radius + buffer
     if (dx * dx + dz * dz < r * r) return true
@@ -109,14 +112,14 @@ function crossesCamp(camps, a, end) {
     const dx = c.x - a.x, dz = c.z - a.z
     const t = Math.min(1,(dx*x + dz*z)/length2)
     if (t <= 0) continue
-    const r = c.radius - 1
+    const r = c.radius - 1 - (camps.nightWolf?1.5:0)
     if ((dx - t*x)**2 + (dz - t*z)**2 < r*r) return true
   }
   return false
 }
 
 export function packStep(w, a, target, speed) {
-  if (!w.avoidCamps || speed < 3) return move(a,target,speed)
+  if (!w.avoidCamps || w.noWolfBuffer || speed < 3) return move(a,target,speed)
   const camps = occupiedCamps(w)
   if (!camps) return move(a,target,speed)
   const next = { x:a.x, z:a.z, path:a.path?.slice() }

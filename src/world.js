@@ -1,3 +1,4 @@
+import { competitionStudy, chooseReach } from './competition.js'
 import { newDietMemory, variedDiet } from './winterDiet.js'
 import { riverStudy, mealChoices } from './riverFood.js'
 import { stewardship, restSite, fishRatio } from './stewardship.js'
@@ -336,7 +337,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -436,7 +437,7 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -604,15 +605,19 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z')w.steward=stewardship()
-  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z')w.riverFood=riverStudy()
-  if(range==='V'||range==='X'||range==='Y'||range==='Z')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
-  if(range==='X'||range==='Y'||range==='Z')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
+  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.steward=stewardship()
+  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.riverFood=riverStudy()
+  if(range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
+  if(range==='X'||range==='Y'||range==='Z'||range==='AA')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
     runFish:0,fishGrams:0,driveGrams:0,checks:0,earlyTrips:0,nursingMatches:0,
     milkVisits:0,dugHours:0,digExpense:0,rootPrep:0,largeStrikes:0,largeKills:0,largeKg:0}
-  if(range==='Y'||range==='Z')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
+  if(range==='Y'||range==='Z'||range==='AA')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
     missedMilk:0,careChanges:0,careFeeds:0,recalls:0,proteinHunts:0,repeatCasts:0,returnGrams:0}
-  if(range==='Z'){
+  if(range==='Z'||range==='AA'){
+    if(range==='AA'){
+      w.competition=competitionStudy()
+      w.reliefFirst={retries:0,retryMilk:0,multiHours:0}
+    }
     w.overlapTest={included:0}
     w.nursingQueue=[]
     w.lactation={extra:0}
@@ -1140,7 +1145,9 @@ function act(w, p, alive) {
             site,
           ])
       }
-      const reach = near(p, w.fish, visibility, (s) => s.available && clearPath(p, s) &&
+      const reach = w.competition ?
+        chooseReach(w,p,c,visibility,s=>!restSite(w,p,c,s,true,true)) :
+        near(p, w.fish, visibility, (s) => s.available && clearPath(p, s) &&
         (!w.steward || !restSite(w,p,c,s,true,true)))
       if (reach) {
         const value = need * (0.45 + 0.32 * p.skills.spear + (0.35 * reach.available) / reach.capacity)
@@ -1151,7 +1158,7 @@ function act(w, p, alive) {
     if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && !(p.stamina<25) && need>.34 && !w.resilience?.noHunting)
       options.push(['hunt',need*1.1,'Following tracks',p.trail])
     const recalled=(w.fieldwork?.logistics || w.fieldwork?.reports) && recallKill(w,p,c,visibility)
-    const meat = recalled || near(p, w.carcasses, visibility, (t) => t.available && (!w.foodWeb || clearPath(p, t)))
+    const meat = recalled || near(p, w.carcasses, visibility, (t) => (!w.privateKills || t.origin!=='wolf') && t.available && (!w.foodWeb || clearPath(p, t)))
     if (meat) options.push(['butcher', 0.45 + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
     // A caloric surplus can coexist with a week of low protein intake.
     const balance=w.returns && !night && !meat && !p.ill && p.hunger<70 &&
@@ -1505,52 +1512,8 @@ export function tick(w) {
   const trackHauls = (w.avoidCamps === true || !!w.persistence?.mobility) && !!w.nutrition
   const sharedSeed = w.seed
   if (w.living) livingCouncil(w,alive)
-  for (const p of alive) {
-    if (w.living) w.seed=personalSeed(w,p.id)
-    if (day && p.body) develop(w, p)
-    // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
-    const positioned = p.lastX != null && p.lastZ != null
-    const distance = positioned ? Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ)) : 0
-    // A pickup or drop happens at the end of a walk. Null means the
-    // previous leg was empty. Older checkpoints have no departure record.
-    const haul = trackHauls && positioned && p.lastHaul !== undefined ? p.lastHaul : p
-    if(w.region)w.region.walkKm+=distance*w.region.km
-    if(w.fieldwork?.logistics)checkLoad(w,p)
-    if(w.fieldwork && p.cargo==='meat'){
-      w.fieldwork.carryHours++
-      if (!trackHauls) w.fieldwork.carryDistance += distance
-    }
-    const extra = w.field ? fieldCost(w, p, distance) : 0
-    p.lastX = p.x
-    p.lastZ = p.z
-    const travelCost =
-      w.equalCosts || age(w, p) < 16 ? 0 : p.ancestry * distance * (p.sex ? 0.003 : 0.01)
-    const winter = season(w) === 3 ? zone.winter : 1
-    const demand = w.nutrition
-      ? spend(w, w.tribes[p.tribe], p, distance, winter, haul)
-      : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
-    const debt = p.hunger + demand
-    p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
-    if (slept) {
-      const rested=slept.has(p)
-      endurance(w,p,distance,haul,rested)
-      recordWake(w,p,rested)
-    } else if (w.resilience?.physiology) endurance(w,p,distance,haul)
-    const thirstRate=(p.body?.water ?? 1) * zone.thirst[season(w)]
-    p.thirst = Math.min(110, p.thirst + thirstRate)
-    p.energy = Math.max(
-      0,
-      p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
-    )
-    const c = w.tribes[p.tribe]
-    if (w.households && w.time-p.born<18*yearHours(w)) {
-      if(w.returns && w.time-p.born<12*yearHours(w))checkCare(w,p,alive)
-      if(w.time-p.born<3*yearHours(w))nurse(w,p,alive)
-      if(w.households.packed && w.time-p.born<12*yearHours(w))packMeal(w,p,c)
-      if (w.households.foster && p.guardian!=null && w.time-p.born<3*yearHours(w))
-        fosterMeal(w,p,alive)
-      emergencyMeal(w,p,c,alive)
-    }
+  const deferred=w.reliefFirst?[]:null
+  function finishHour(p,c,thirstRate){
     if (day && rand(w) < dailyChance(w, 0.0025 * (1.3 - p.genes.immune)) && !p.ill) sicken(w, p)
     if (p.ill) {
       p.ill--
@@ -1593,7 +1556,7 @@ export function tick(w) {
       c.size--
       if(c.guide?.id===p.id)delete c.guide
       log(w, p, p.name + ' · died (' + p.reason.toLowerCase() + ')', 'death')
-      continue
+      return
     }
     if (day || p.due === w.time || (w.dailyWindow && p.windowUntil > w.time)) family(w, p, alive)
     mood(p)
@@ -1613,9 +1576,66 @@ export function tick(w) {
     if (trackHauls && w.fieldwork && p.lastHaul?.cargo === 'meat')
       w.fieldwork.carryDistance += hypot(p.x - p.lastX, p.z - p.lastZ)
   }
+
+  for (const p of alive) {
+    if (w.living) w.seed=personalSeed(w,p.id)
+    if (day && p.body) develop(w, p)
+    // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
+    const positioned = p.lastX != null && p.lastZ != null
+    const distance = positioned ? Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ)) : 0
+    // A pickup or drop happens at the end of a walk. Null means the
+    // previous leg was empty. Older checkpoints have no departure record.
+    const haul = trackHauls && positioned && p.lastHaul !== undefined ? p.lastHaul : p
+    if(w.region)w.region.walkKm+=distance*w.region.km
+    if(w.fieldwork?.logistics)checkLoad(w,p)
+    if(w.fieldwork && p.cargo==='meat'){
+      w.fieldwork.carryHours++
+      if (!trackHauls) w.fieldwork.carryDistance += distance
+    }
+    const extra = w.field ? fieldCost(w, p, distance) : 0
+    p.lastX = p.x
+    p.lastZ = p.z
+    const travelCost =
+      w.equalCosts || age(w, p) < 16 ? 0 : p.ancestry * distance * (p.sex ? 0.003 : 0.01)
+    const winter = season(w) === 3 ? zone.winter : 1
+    const demand = w.nutrition
+      ? spend(w, w.tribes[p.tribe], p, distance, winter, haul)
+      : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
+    const debt = p.hunger + demand
+    p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
+    if (slept) {
+      const rested=slept.has(p)
+      endurance(w,p,distance,haul,rested)
+      recordWake(w,p,rested)
+    } else if (w.resilience?.physiology) endurance(w,p,distance,haul)
+    const thirstRate=(p.body?.water ?? 1) * zone.thirst[season(w)]
+    p.thirst = Math.min(110, p.thirst + thirstRate)
+    p.energy = Math.max(
+      0,
+      p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
+    )
+    const c = w.tribes[p.tribe]
+    const waiting=deferred?w.nursingQueue.length:0
+    if (w.households && w.time-p.born<18*yearHours(w)) {
+      if(w.returns && w.time-p.born<12*yearHours(w))checkCare(w,p,alive)
+      if(w.time-p.born<3*yearHours(w))nurse(w,p,alive)
+      if(w.households.packed && w.time-p.born<12*yearHours(w))packMeal(w,p,c)
+      if (w.households.foster && p.guardian!=null && w.time-p.born<3*yearHours(w))
+        fosterMeal(w,p,alive)
+      emergencyMeal(w,p,c,alive)
+    }
+    // Resolve outstanding milk requests before injury, death or movement.
+    // Preserve each dependent's own random stream across this short delay.
+    if(deferred && w.nursingQueue.length>waiting)deferred.push({p,c,thirstRate,seed:w.seed})
+    else finishHour(p,c,thirstRate)
+  }
   if(w.nursingQueue?.length){
     for(const retry of w.nursingQueue)retry()
     w.nursingQueue.length=0
+  }
+  if(deferred)for(const item of deferred){
+    w.seed=item.seed
+    finishHour(item.p,item.c,item.thirstRate)
   }
   w.onResidents?.(alive)
   if (w.living) w.seed=sharedSeed

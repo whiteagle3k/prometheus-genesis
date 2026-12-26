@@ -1,3 +1,4 @@
+import { running } from './competition.js'
 import { fishRatio } from './stewardship.js'
 // L extends W only on matched research islands. Scenario assumptions and
 // validation targets are documented in docs/lean-years.
@@ -75,7 +76,7 @@ export function fishingMethod(w,p,r){
   const trap=r.barrier?.until>w.time
   const camp=w.foodAccess && w.tribes[p.tribe]
   const trained=w.foodAccess && p.practice.fish>=12 &&
-    ([10,11].includes(month(w.time,w)) || camp.food<2*camp.size)
+    ((w.competition?running(w,r):[10,11].includes(month(w.time,w))) || camp.food<2*camp.size)
   if(!(w.returns && p.load) && (joint || trained) && !trap && p.practice.fish>=6 && r.available>.4*r.capacity && !w.weather){
     // Two paid hours include a short return walk to accessible brush.
     const brush=w.wood.find(b=>b.available && dist(b,r)<=2.5 && clearPath(r,b))

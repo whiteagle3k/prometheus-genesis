@@ -1,5 +1,6 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "AA · Shared hunting grounds": ["AA · Общие охотничьи угодья","AA · 共享猎场","AA · 공동 사냥터"],
   "Z · Winter survival": ["Z · Зимовка","Z · 越冬生存","Z · 겨울 생존"],
   "River fish near camp": ["Рыба рядом со стоянкой","营地附近的河鱼","야영지 근처의 민물고기"],
   "River fish caught": ["Выловлено речной рыбы","捕获的河鱼","잡은 민물고기"],

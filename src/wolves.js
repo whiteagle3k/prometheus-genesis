@@ -354,7 +354,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   // A straggler or an unaccompanied weaned pup can feed at a carcass it
   // has physically reached, even if the party leader has already moved on.
   if (w.persistence?.wolves && a !== leader && canEat(a) && a.fedUntil<=w.time+6) {
-    const meal = near(a,w.carcasses,1.5,c=>c.available && c.expires>w.time && clearPath(a,c))
+    const meal = near(a,w.carcasses,1.5,c=> (!w.privateKills || c.origin!=='human') && c.available && c.expires>w.time && clearPath(a,c))
     if (meal && feedPack(w,[a],meal)) return
   }
   if (w.frontier && a!==leader) {
@@ -384,7 +384,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     // refresh its expiry or count it as a new kill.
     const range=a.scoutSite??w.ranges.packs[a.pack]
     if(!range.mealSite){
-      const c=near(a,w.carcasses,4,c=>c.origin!=='wolf' && c.available>=5 &&
+      const c=near(a,w.carcasses,4,c=> (!w.privateKills || c.origin!=='human') && c.origin!=='wolf' && c.available>=5 &&
         c.expires>w.time && clearPath(a,c))
       if(c)range.mealSite={x:c.x,z:c.z,source:c.source,expires:c.expires}
     }
@@ -400,7 +400,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   }
   if(spatial && revisit(w,a,hungry,near)) return
   if (w.links?.wolves) {
-    const kill=near(a,w.carcasses,4,c=>c.available&&c.expires>w.time&&clearPath(a,c))
+    const kill=near(a,w.carcasses,4,c=> (!w.privateKills || c.origin!=='human') && c.available&&c.expires>w.time&&clearPath(a,c))
     if(kill){
       if(spatial) w.access.meals++
       if(packStep(w,a,kill,stride))feedPack(w,nearby.filter(b=>dist(b,kill)<5&&clearPath(b,kill)),kill)
@@ -412,7 +412,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
       a,
       w.carcasses,
       15,
-      (c) => c.available && c.expires > w.time && clearPath(a, c),
+      (c) => (!w.privateKills || c.origin!=='human') && c.available && c.expires > w.time && clearPath(a, c),
     )
     if (remains) {
       if(spatial) w.access.meals++

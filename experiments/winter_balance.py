@@ -18,9 +18,9 @@ columns = [kind+'_'+key for kind in species for key in ['Born',*causes,'winterFo
 fields = columns + 'pups wolfKills allMilk otherMilk milkExtra digExpense included grayling fishGrams fish_hours fish_cost fish_field fish drives driveGrams naturalToWolf humanToWolf wolfToWolf adultFishKg fishArea'.split()
 
 
-def read(folder):
+def read(folder,groups=variants):
     data = {}
-    for mode,arm in variants:
+    for mode,arm in groups:
         for seed in seeds:
             file = folder/f'{arm}-{mode}-{seed}.ndjson'
             rows = list(map(json.loads,file.read_text().splitlines()))
@@ -32,7 +32,7 @@ def read(folder):
                 assert r['youngHunger']<=r['hunger']<=r['deaths']
                 assert r['cached']==r['retrieved']+r['rot']+r['cacheRemaining']
                 assert r['kcal']==sum(r['eaten'+k] for k in ('Plants','Meat','Fish'))
-                assert r['driveFish']<=r['caught']<=17*r['casts'] and r['bankHours']>=2*r['casts']
+                assert r['driveFish']<=r['caught']<=(27 if arm=='AA' else 17)*r['casts'] and r['bankHours']>=2*r['casts']
                 gray=r.get('grayling',0)
                 run=r['runFish']-r.get('graylingRun',0)
                 resident=r['caught']-gray-run
@@ -45,14 +45,14 @@ def read(folder):
                     assert r['people']==r['kills']==r['caught']==r['hours']==0
                     for k in ('aidTrips','aidCount','aidKcal','stays','guests','arrived'):
                         r.setdefault(k,0)
-                if arm in ('Y','Z'):
+                if not arm.startswith('X'):
                     if arm=='Y':
                         r['adultFishKg']=r['trout']*.1875
                     for k in fields:
                         if k not in columns:
                             r.setdefault(k,0)
                     assert 0<=r['milkExtra']<=r['allMilk'] and r['otherMilk']<=r['allMilk']
-                    if arm=='Z':
+                    if arm!='Y':
                         assert r['adultFishKg']<=40.3*r['fishArea']
                         assert r['leanKg']==r['naturalToWolf']
                         assert r['adultKg']+r['pupKg']==sum(r[o+'ToWolf'] for o in ('natural','wolf','fox','human'))
@@ -61,7 +61,7 @@ def read(folder):
                     for k in fields:
                         r.setdefault(k,None)
                     r['included']=r.get('included') or 0
-                if not y and arm in ('Z','Xbudget'):
+                if not y and ((arm=='Z' and (mode,'Y') in groups) or arm=='Xbudget'):
                     a=data[mode,'Y' if arm=='Z' else 'Xtime',seed,0]
                     for k in ('people','children','camps','deer','boar','wolves','hare','plant'):
                         assert r[k]==a[k]
@@ -73,12 +73,12 @@ def read(folder):
     return data
 
 
-def herds(data,folder,out):
+def herds(data,folder,out,groups=variants[:4]):
     summary=[]
     with (out/'animals.csv').open('w') as f:
         writer=csv.writer(f,lineterminator='\n')
         writer.writerow(['mode','arm','seed','year','hour','uid','species','ageHours','season','cause'])
-        for mode,arm in variants[:4]:
+        for mode,arm in groups:
             for seed in seeds:
                 seen=set()
                 records=Counter()

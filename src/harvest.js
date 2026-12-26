@@ -1,3 +1,4 @@
+import { markHunt } from './competition.js'
 import { takeSession, spawningRun, troutPortion } from './riverFood.js'
 import { edibleKg } from './calibration.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
@@ -200,7 +201,8 @@ export function fish(w, p, reach, log) {
     (skill + bonus + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
     Math.sqrt(reach.available / reach.capacity) *
     (w.weather ? 0.7 : 1)
-  const caught=w.riverFood ? takeSession(w,reach,method,chance) :
+  const room=w.competition?Math.max(0,Math.floor((carryingLimit(p)-(p.load||0))*1000/troutPortion(w,reach).grams)):Infinity
+  const caught=w.riverFood ? takeSession(w,reach,method,chance,room) :
     (rand(w)<chance ? reach.take(1) : 0)
   if(!caught)return
   if(poor)w.lean.stats.fallbackCatch++
@@ -222,7 +224,7 @@ export function fish(w, p, reach, log) {
   // Reserve daylight for the loaded walk. No extra fish per attempt.
   if(w.returns && repeat)w.returns.returnGrams+=grams*caught
   if(w.returns && !repeat && caught*kcal>=200 && reach.available>.4*reach.capacity &&
-     p.load+17*grams/1000<=carryingLimit(p) &&
+     p.load+(w.competition?1:17)*grams/1000<=carryingLimit(p) &&
      w.time%24+2+Math.ceil(returnSteps(p,w.tribes[p.tribe])/((p.body?.pace??2)*(p.body?.loaded??.86)))<21)
     p.fishingAgain={uid:reach.uid,until:w.time+2}
   remember(w, p, reach.grayling?'Caught '+caught+' grayling':caught>1?'Caught '+caught+' brown trout':'Caught a brown trout', 0.22)
@@ -291,6 +293,7 @@ export function hunt(w, p, target, alive, log) {
     q.skills.spear = clamp(q.skills.spear + 0.018)
   }
   const success=rand(w)<chance
+  if(w.competition)markHunt(w,target,success)
   w.onStrike?.(target,success)
   if(w.foodAccess){
     const kg=edibleKg(w,target,true)

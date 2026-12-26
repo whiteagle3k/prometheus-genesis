@@ -484,6 +484,16 @@
     ]
   },
   {
+    "title": "a model of saturation with soak time",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0165783610002869",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
+  },
+  {
     "title": "A Norwegian study",
     "topics": [
       "Food and energy"
@@ -511,6 +521,16 @@
     "url": "https://balticforestry.lammc.lt/bf/PDF_Articles/2016-22%5B2%5D/Baltic%20Forestry%202016.2_251-258.pdf",
     "usedIn": [
       "docs/foraging-returns/README.md"
+    ]
+  },
+  {
+    "title": "Aché food transfers on a reservation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26192409/",
+    "usedIn": [
+      "docs/field-trial/README.md"
     ]
   },
   {
@@ -607,6 +627,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/24991682/",
     "usedIn": [
+      "docs/field-trial/README.md",
       "docs/food-access/README.md",
       "docs/foraging-returns/README.md"
     ]
@@ -619,6 +640,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3228431/",
     "usedIn": [
       "docs/winter-diet/README.md"
+    ]
+  },
+  {
+    "title": "Apennine wolves",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1111/JZO.12708",
+    "usedIn": [
+      "docs/field-trial/README.md"
     ]
   },
   {
@@ -645,6 +676,16 @@
     "year": "2010"
   },
   {
+    "title": "archaeological evidence of selective salmon harvest",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41598-021-00154-4",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
+  },
+  {
     "title": "Austrian grayling waters",
     "topics": [
       "Food and energy"
@@ -652,6 +693,16 @@
     "url": "https://www.ichthyologie.de/wp-content/uploads/2019/10/Zur_Verbreitung_und_Gefahrdungssituation_der_Asche.pdf#page=1",
     "usedIn": [
       "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "Babine wood-stake weirs",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://unbc.arcabc.ca/_flysystem/repo-bin/2017-08/unbc_54738.pdf#page=47",
+    "usedIn": [
+      "docs/field-trial/README.md"
     ]
   },
   {
@@ -694,6 +745,16 @@
     "url": "https://elke-u-weber.com/media/2008_currentanthroplogy_weber.pdf#page=12",
     "usedIn": [
       "docs/hunting-research.md"
+    ]
+  },
+  {
+    "title": "Boar tracking across three hunting seasons",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41598-024-71098-8",
+    "usedIn": [
+      "docs/field-trial/README.md"
     ]
   },
   {
@@ -758,6 +819,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4968462/",
     "usedIn": [
+      "docs/field-trial/README.md",
       "docs/food-access/README.md",
       "docs/winter-access/README.md"
     ]
@@ -964,6 +1026,16 @@
       "docs/winter-balance/README.md"
     ],
     "year": 2023
+  },
+  {
+    "title": "Disturbance and habitat use",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://esajournals.onlinelibrary.wiley.com/doi/10.1002/ecs2.4281",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
   },
   {
     "author": "Estalrrich A",
@@ -1599,6 +1671,7 @@
     ],
     "url": "https://www.nature.com/articles/ncomms6789",
     "usedIn": [
+      "docs/field-trial/README.md",
       "docs/food-access/README.md",
       "docs/survival/README.md"
     ],
@@ -2247,6 +2320,16 @@
     ]
   },
   {
+    "title": "passive fishing survey manual",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.doc.govt.nz/globalassets/documents/science-and-technical/inventory-monitoring/im-toolbox-freshwater-fish/im-toolbox-freshwater-fish-passive-nets-fyke-nets.pdf#page=9",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
+  },
+  {
     "author": "Kurek et al.",
     "doi": "10.3897/neobiota.93.128008",
     "title": "Phenological gap in fruiting period and dispersal of seeds from alien fleshy-fruited plants by medium-sized carnivores in temperate forests of Central Europe",
@@ -2412,6 +2495,16 @@
     ]
   },
   {
+    "title": "rehabilitated wolves in northern Italy",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9817923/",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
+  },
+  {
     "title": "resident brown trout in a spawning sample",
     "topics": [
       "Food and energy"
@@ -2480,6 +2573,7 @@
     ],
     "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.10236",
     "usedIn": [
+      "docs/field-trial/README.md",
       "docs/winter-balance/README.md"
     ]
   },
@@ -2627,6 +2721,26 @@
     ]
   },
   {
+    "title": "Sunde and colleagues’ study",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/09-012",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
+  },
+  {
+    "title": "Swedish red deer telemetry",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://research.slu.se/en/publications/movement-pattern-of-red-deer-during-drive-hunts-in-sweden/",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
+  },
+  {
     "title": "Territory surveillance",
     "topics": [
       "Food and energy"
@@ -2647,6 +2761,16 @@
       "docs/stamina.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "The Ajumawi fishery",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://escholarship.org/content/qt8k53r4nn/qt8k53r4nn.pdf#page=10",
+    "usedIn": [
+      "docs/field-trial/README.md"
+    ]
   },
   {
     "title": "the carcass transport reanalysis",
@@ -2713,6 +2837,18 @@
       "docs/hunting-research.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "The economics of hunting megafauna",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416516300770",
+    "usedIn": [
+      "docs/community/README.md",
+      "docs/field-trial/README.md"
+    ]
   },
   {
     "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
@@ -3427,16 +3563,6 @@
       "docs/founders/README.md"
     ],
     "year": 2021
-  },
-  {
-    "title": "The economics of hunting megafauna",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://www.sciencedirect.com/science/article/pii/S0278416516300770",
-    "usedIn": [
-      "docs/community/README.md"
-    ]
   },
   {
     "title": "Whallon, 2006",

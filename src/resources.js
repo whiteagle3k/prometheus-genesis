@@ -753,7 +753,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
     }
     // Let active predator encounters resolve below. Nursing young follow
     // the mother instead of scattering independently at the camp edge.
-    if (camps && !a.pursuit && leaveCamp(w,camps,a)) continue
+    if (camps && !(w.noWolfBuffer && a.kind===WOLF) && !a.pursuit && leaveCamp(w,camps,a)) continue
     if (a.kind === 8 && season(w) === 3) continue
     // Weaning precedes independence. Young wolves stay with the hunting group.
     if (a.kind === 7 && !a.adult(w.time) && !w.packs) {

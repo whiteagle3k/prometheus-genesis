@@ -57,6 +57,9 @@ How much food lasts through winter?|Сколько еды хватает на з
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
 Who survives winter?|Кто переживёт зиму?|谁能熬过冬天？|누가 겨울을 이겨낼까요?
 Trace herd losses, food deliveries and wolf families. Test the cost of digging separately over ten years.|Проследите за потерями стад, доставкой пищи и волчьими семьями. Отдельно проверьте затраты на копание за десять лет.|追踪兽群损失、食物运送和狼群家庭，单独检验十年间挖掘的能量消耗。|초식동물의 감소, 식량 운반과 늑대 가족을 살펴보세요. 10년간 땅을 파는 데 드는 에너지도 따로 확인해 보세요.
+Who gets the next meal?|Кому достанется еда?|谁能吃到下一餐？|다음 끼니는 누구에게 돌아갈까요?
+Follow deer, wolves and families for ten years. Compare hunting, camp avoidance and access to carcasses one at a time.|Проследите за оленями, волками и семьями за десять лет. По отдельности оцените влияние охоты, обхода стоянок и доступа к тушам.|追踪鹿群、狼群和家庭十年的变化。分别比较狩猎、避开营地和获取猎物尸体的影响。|10년간 사슴과 늑대, 가족들을 관찰하세요. 사냥, 야영지 회피, 사체 접근의 영향을 하나씩 비교하세요.
+Explore shared hunting grounds|Изучить общие угодья|探索共享猎场|공동 사냥터 살펴보기
 Explore winter survival|Изучить зимовку|探索越冬情况|겨울 생존 살펴보기
 What does a meal cost?|Сколько стоит добыть еду?|一餐需要付出多少代价？|한 끼를 구하는 데 드는 비용은?
 Compare digging time, hunting, fishing and child care. Track the spring birth pulse and the prey wolves can reach.|Сравните затраты на добычу корней, охоту, рыбалку и уход за детьми. Проследите за весенним рождением поросят и доступностью добычи для волков.|比较挖掘、狩猎、捕鱼和育儿的投入，追踪春季幼崽出生高峰和狼可捕获的猎物。|뿌리 채집, 사냥, 낚시와 육아를 비교하고 봄철 새끼 출생과 늑대의 먹이 접근성을 살펴보세요.

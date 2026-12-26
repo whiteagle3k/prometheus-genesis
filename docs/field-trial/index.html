@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared hunting grounds · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e3efea;background:radial-gradient(ellipse at 70% 0,#223d3c,transparent 58%),#0c191f;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,92%);margin:38px auto 80px}
+header,label,small,.muted{color:#abc6c6;font-size:14px}
+header{letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+h1,h2{font:normal clamp(37px,6.6vw,67px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:20px 0 12px}
+h2{font-size:clamp(25px,4vw,36px);margin-top:32px}
+p{max-width:760px;color:#c5d6d5}
+section{padding:clamp(12px,3vw,26px);border:1px solid #36515b;background:#11242bf2;border-radius:16px;margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select,a,button{background:#1c3440;border-radius:8px;color:#eaf1ec;padding:10px 12px;border:1px solid #476370;min-height:44px;font:inherit;text-decoration:none}
+select,input{display:block;width:100%;margin:6px 0;font-size:16px;accent-color:#ffce86}
+input{height:36px}
+label{min-width:0}
+a,button{display:inline-block;cursor:pointer}
+a:hover,button:hover{background:#2c4d5a}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;font-size:14px}
+.a{color:#8edfc9}.b{color:#ffce86}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;border-top:1px solid #2e4851;padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+#islands{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#islands button{padding:10px 6px;font-size:14px;text-align:left}
+#islands strong{display:block;margin-bottom:6px}
+#islands i{height:5px;display:block;margin:4px 0;background:currentColor}
+[aria-pressed=true]{outline:2px solid #ffce86}
+#summary{border-left:3px solid #ffce86;padding-left:14px}
+#events{overflow-wrap:anywhere}
+@media(max-width:680px){main{margin-top:20px}.grid{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 3px}nav{gap:7px;font-size:13px}#islands{grid-template-columns:repeat(3,1fr)}}
+</style>
+<style>
+svg{width:100%;height:auto;overflow:visible}
+#outcome{font-size:clamp(22px,4vw,36px);line-height:1.3;margin:10px 0}
+#outcome span{white-space:nowrap} #trend{display:block}
+#timeline{margin-top:0}
+[hidden]{display:none}
+td{overflow-wrap:anywhere}table{table-layout:fixed}th:first-child{width:48%}
+td,th{font-variant-numeric:tabular-nums}
+#islands small{font-size:11px}
+#week th:first-child{width:24%}
+#week th{overflow-wrap:anywhere}
+@media(max-width:420px){td,th{font-size:12px}th:first-child{width:43%}}
+</style></head>
+<body><main>
+<header>EvoSim &nbsp; / &nbsp; Field notebook &nbsp; / &nbsp; 12 islands</header>
+<h1>Who gets the next meal?</h1>
+<p>When hunters leave more game alive, do wolves and families survive longer? Follow the same islands through ten years. Each inhabited island opens with six camps, 72 people, 294 deer, 315 boar and eight wolves. All decisions run locally.</p>
+<nav><a href="README.md">Findings &amp; sources</a><a href="paired.csv" download>Paired estimates ↓</a></nav>
+<section>
+<div class="grid">
+<label>Experiment<select id="pair"><option value="settled">Five changes together</option><option value="hunting">Switch off human hunting</option><option value="buffer">Remove wolf avoidance</option><option value="carcasses">Restrict access to kills</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<p id="summary"></p>
+<header id="scope"></header><div id="outcome" aria-live="polite"></div>
+<svg id="trend" viewBox="0 0 640 164" role="img"></svg>
+<label for="year" id="stamp"></label><input id="year" type="range" min="0" max="10" value="10">
+<div class="grid"><label>Island<select id="seed"><option value="all">All twelve islands</option></select></label>
+<label>Time window<select id="window"><option value="total">Since the start</option><option value="last">Selected year only</option></select></label></div>
+<p class="muted">Each tile shows one pair. Pick a tile to inspect the island. Line heights share a scale across all ten years.</p>
+<div id="islands"></div>
+<p class="muted" id="direction"></p>
+<nav id="launch"><a id="startZ" class="a">Open Z in 3D</a><a id="startAA" class="b">Open AA in 3D</a></nav>
+<small>Select one island in the first comparison to open it. 3D starts on day one. Only the two main versions are playable.</small>
+</section>
+<section>
+<header>Case files · Z and AA</header>
+<h2>There was food. Could they reach it?</h2>
+<p>Inspect each hunger death with food in the assigned camp’s stores or cache. Track the last seven daily samples. A new camp assignment can change the distance overnight.</p>
+<label>Case<select id="case"></select></label>
+<div id="week"></div>
+<p class="muted">Days of food measure on-site stores at the recorded camp. Distance is a straight line. The final day can be partial.</p>
+<button id="locate">Show this island and year ↑</button>
+</section>
+<section id="herds">
+<header>Herd ledger</header><h2>Where did the animals go?</h2>
+<label>Species<select id="species"><option value="deer">Red deer</option><option value="boar">Wild boar</option></select></label>
+<div id="ledger"></div>
+<p class="muted">Winter shortages and deaths before age one overlap other rows. A dependent animal that loses its mother can die later. That loss counts separately from the mother's death.</p>
+<nav><a download href="animals.csv">Individual deaths ↓</a><a download href="herds.csv">Annual herd ledger ↓</a></nav>
+</section>
+<section><header>Field measurements</header><h2 id="measureTitle"></h2>
+<div id="detail"></div><p id="note" class="muted"></p></section>
+<p>These are model experiments. The twelve seeds describe twelve synthetic environments. The same seeds recur across comparisons. Rates pool time or energy across the selection.</p>
+<nav id="files"></nav>
+</main>
+<script src="series.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const {panel,runs,seeds,cases}=trial
+const comparisons={
+ settled:['settledZ','settledAA','Z','AA','AA adds local alarm after hunting, a smaller night buffer for wolves, earlier food requests, shared nursing before hunger checks and seasonal fishing effort. The outcome combines all five changes.'],
+ hunting:['settledZ','settledZhuntOff','Z','ZhuntOff','People still gather, fish and scavenge. They can see prey but never strike. Removing hunting also changes the number of people and the scraps left for wolves.'],
+ buffer:['settledZ','settledZbufferOff','Z','ZbufferOff','Wolves can cross occupied camps. Prey avoidance and direct encounters with people still work.'],
+ carcasses:['settledZ','settledZprivate','Z','Zprivate','People and wolves can eat their own kills. Neither can eat the other’s kills. Natural deaths remain available.']
+}
+const labels={hunger:'Hunger deaths',people:'Living people',youngHunger:'Hunger deaths under 15',infantDeaths:'Hunger deaths under one',births:'Births',winter:'Winter hunger deaths',aidKcal:'Food aid delivered · kcal',otherMilk:'Milk from other carers · kcal',deer:'Living deer',deerAttempts:'Human strikes at deer',deer_human:'Deer killed by people',boar:'Living boar',boarAttempts:'Human strikes at boar',wolves:'Living wolves',wolfKills:'Wolf kills',pups:'Pups born',wolfToHuman:'Wolf kills taken by people · kg',humanToWolf:'Human kills taken by wolves · kg',caught:'Fish caught',trapCatch:'Fish on trap visits',runCatch:'Fish during runs'}
+const defaults={settled:'hunger',hunting:'deer',buffer:'wolves',carcasses:'wolfKills'}
+const stocks=['people','children','wolves','boar','deer','adultFishKg','fishArea','camps']
+const fmt=v=>v==null?'—':v.toLocaleString('en-US',{maximumFractionDigits:2})
+const add=(el,v,l)=>el.add(new Option(l,v))
+for(const s of seeds)add($('seed'),s,s)
+for(const name of ['annual','summary','endpoints','vitals','offers','effort','losses','days','windows','comparison']){
+ const a=document.createElement('a')
+ a.textContent=name+'.csv ↓'
+ a.href=a.download=name+'.csv'
+ $('files').append(a)
+}
+function update(){
+ const mode=$('pair').value,[a,b,left,right,desc]=comparisons[mode]
+ const y=+$('year').value,last=$('window').value==='last',k=$('metric').value
+ const all=$('seed').value==='all',group=all?seeds:[+$('seed').value]
+ function sum(run,key,t=y,ids=group,from=last?Math.max(0,t-1):0){
+  const i=panel.indexOf(key)
+  if(i<0)throw Error(key)
+  return ids.reduce((n,id)=>n+runs[run][id][t][i]-(stocks.includes(key)?0:runs[run][id][from][i]),0)
+ }
+ $('stamp').textContent=y?'Year '+y+' of 10':'Opening census'
+ $('summary').textContent=desc
+ $('scope').textContent=(all?'12 islands':'Island '+group[0])+' · '+labels[k]+' · '+(stocks.includes(k)?'census':last?'one year':'cumulative')
+ $('outcome').innerHTML='<span class="a">'+left+' '+fmt(sum(a,k))+'</span> &nbsp; <span class="b">'+right+' '+fmt(sum(b,k))+'</span>'
+ const curves=[a,b].map(v=>Array.from({length:11},(_,t)=>sum(v,k,t)))
+ const max=Math.max(1,...curves.flat())
+ const x=t=>14+61*t,top=v=>141-122*v/max
+ $('trend').setAttribute('aria-label',labels[k]+' from year 0 to 10. '+[left,right].map((l,i)=>l+' '+curves[i].join(', ')).join('. '))
+ $('trend').innerHTML='<path d="M14 141H624 M'+x(y)+' 9V146" stroke="#68818b"/>'+curves.map((line,i)=>{
+  const color=i?'#ffce86':'#8edfc9'
+  return '<polyline fill="none" stroke="'+color+'" stroke-width="4" '+(i?'stroke-dasharray="9 5"':'')+' points="'+line.map((n,t)=>x(t)+','+top(n)).join(' ')+'"/><circle fill="'+color+'" cx="'+x(y)+'" cy="'+top(line[y])+'" r="'+(i?5:9)+'"/>'
+ }).join('')
+ $('islands').replaceChildren()
+ const peak=Math.max(1,...seeds.flatMap(id=>[sum(a,k,y,[id]),sum(b,k,y,[id])]))
+ for(const id of seeds){
+  const button=document.createElement('button')
+  button.setAttribute('aria-pressed',String(!all&&id===group[0]))
+  button.innerHTML='<strong>'+id+'</strong>'+[a,b].map((run,i)=>{
+   const value=sum(run,k,y,[id])
+   return '<small class="'+(i?'b':'a')+'">'+(i?'B':'A')+' '+fmt(value)+'<i style="width:'+100*value/peak+'%"></i></small>'
+  }).join('')
+  button.onclick=()=>{$('seed').value=id;update();$('scope').scrollIntoView({block:'center'})}
+  $('islands').append(button)
+ }
+ const diffs=seeds.map(id=>sum(b,k,y,[id])-sum(a,k,y,[id]))
+ $('direction').textContent='Across all 12 islands, '+right+' is lower on '+diffs.filter(d=>d<0).length+', tied on '+diffs.filter(d=>!d).length+' and higher on '+diffs.filter(d=>d>0).length+'.'
+ $('launch').hidden=mode!=='settled'||all
+ for(const arm of ['Z','AA'])$('start'+arm).href='../../Genesis.html?launch=persistence&study=range&seed='+group[0]+'&arm='+arm
+ const rate=(c,d,n=1)=>s=>s(d)?s(c)*n/s(d):null
+ function table(rows){
+  return '<table><thead><tr><th>Measure</th><th class="a">'+left+'</th><th class="b">'+right+'</th></tr></thead><tbody>'+rows.map(([name,m])=>'<tr><th>'+name+'</th>'+[a,b].map(r=>'<td>'+fmt(typeof m==='string'?sum(r,m):m(key=>sum(r,key),r))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ }
+ {
+  const p=$('species').value
+  $('ledger').innerHTML=table([['At start',(_,r)=>sum(r,p,last?Math.max(0,y-1):0)],['Born',p+'_Born'],['Food shortage',p+'_food'],['Lost mother',p+'_orphan'],['Killed by wolves',p+'_wolf'],['Killed by humans',p+'_human'],['Age limit',p+'_age'],['Remaining',p],['Winter food deaths',p+'_winterFood'],['All deaths under one',p+'_young']])
+ }
+ const human=[['Living people','people'],['Births','births'],['Hunger deaths','hunger'],['Per 100 person-years',rate('hunger','hours',876000)],['Under 15','youngHunger'],['Under one','infantDeaths'],['Winter','winter'],['Aid journeys','aidTrips'],['Food aid (kcal)','aidKcal'],['Successful deliveries','aidCount'],['Prey sightings¹','targets'],['Strikes at deer','deerAttempts'],['Deer killed per 100 strikes',rate('deer_human','deerAttempts',100)],['Strikes at boar','boarAttempts'],['Boar killed per 100 strikes',rate('boar_human','boarAttempts',100)]]
+ const wildlife=[['Wolves','wolves'],['Pups born','pups'],['Kills','wolfKills'],['Intake / costs (%)',rate('wolfIntake','wolfCost',100)],['Wolf kills eaten (kg)','wolfToWolf'],['Natural deaths eaten (kg)','naturalToWolf'],['Human kills eaten by wolves (kg)','humanToWolf'],['Wolf kills taken by people (kg)','wolfToHuman']]
+ const fish=[['Adult fish (kg/ha)',rate('adultFishKg','fishArea')],['Fish caught','caught'],['Traps built','barriers'],['Trap visits','checks'],['Fish per trap visit',rate('trapCatch','checks')],['Fish during runs','runCatch'],['Paired casts','drives'],['kg/hour in drives',rate('driveGrams','drives',.0005)],['Meal kcal from fish (%)',rate('eatenFish','kcal',100)],['Net fish kcal/hour',s=>s('fish_hours')?(s('fish')+s('fish_field')-s('fish_cost'))/s('fish_hours'):null],['Milk (kcal)','allMilk'],['Other carers (kcal)','otherMilk'],['Above old limit (kcal)','milkExtra']]
+ $('measureTitle').textContent='Camps, rivers and packs'
+ $('detail').innerHTML=table([...human,...fish,...wildlife])
+ $('note').textContent='Stocks show the census at the selected year. Flows use the selected window. A dash means no exposure. Wolf intake includes prey and scavenging. Food work includes travel and failures. ¹ Includes repeated sightings of the same animal. Trap visits may also include a paired drive.'
+}
+function selectPair(){
+ $('metric').replaceChildren()
+ for(const k of Object.keys(labels))add($('metric'),k,labels[k])
+ $('metric').value=defaults[$('pair').value]
+ update()
+}
+for(const [i,c] of cases.entries())
+ add($('case'),i,c.arm+' · Island '+c.seed+' · #'+c.person+' · Age '+c.age+' · Year '+c.year)
+$('case').value=cases.findIndex(c=>c.arm==='AA')
+function inspect(){
+ const c=cases[+$('case').value]
+ $('week').innerHTML='<table><thead><tr><th>Days before death</th><th>Camp</th><th>Days of food</th><th>km</th><th>kcal eaten</th></tr></thead><tbody>'+
+  c.week.map((row,i)=>'<tr><th>'+(c.week.length-i-1)+'</th>'+row.map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+$('case').onchange=inspect
+$('locate').onclick=()=>{
+ const c=cases[+$('case').value]
+ $('pair').value='settled'
+ $('seed').value=c.seed
+ $('year').value=c.year
+ $('window').value='last'
+ selectPair()
+ $('scope').scrollIntoView({block:'center'})
+}
+inspect()
+$('pair').onchange=selectPair
+for(const key of ['year','seed','species','window','metric'])$(key).oninput=update
+selectPair()
+</script></body></html>

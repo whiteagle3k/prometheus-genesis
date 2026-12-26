@@ -1,3 +1,4 @@
+import { trapEffort, running } from './competition.js'
 import { tripRate } from './access.js'
 import { driveAttempts } from './winterDiet.js'
 // J is a matched counterfactual to P. See docs/river-food for sources and limits.
@@ -14,8 +15,7 @@ export const riverStudy=()=>({stats:{
 // sex-specific riverine medians. Keep the resident reference year-round
 // outside the run. The same adult is charged exactly once per catch.
 export function spawningRun(w,r){
-  const m=month(w.time,w)
-  return r?.grayling ? m===3 || m===4 : m===10 || m===11
+  return running(w,r??{})
 }
 export function troutPortion(w,r){
   if(r?.grayling)return {grams:350,kcal:Math.round(350*.6785*(4*17.36+9*2.71)/100)}
@@ -34,12 +34,17 @@ export function attempts(w,reach,method){
   // outside the population ledger. Checking it resets the shared clock.
   const soak=w.foodAccess && trap ? Math.min(3,Math.floor(Math.max(0,
     w.time-(reach.barrier?.checked??w.time))/4)) : 0
-  return Math.min(reach.available,2+(run?2:0)+(trap?3+soak:0)+(drive ? (w.winterDiet?driveAttempts(w,reach,run):2) : 0))
+  const extra=trap ? (w.competition?trapEffort(w,reach):3+soak) : 0
+  return Math.min(reach.available,2+(run?2:0)+extra+(drive ? (w.winterDiet?driveAttempts(w,reach,run):2) : 0))
 }
 
-export function takeSession(w,r,method,chance){
-  const limit=attempts(w,r,method)
+export function takeSession(w,r,method,chance,room=Infinity){
+  const limit=Math.min(room,attempts(w,r,method))
   if(w.foodAccess && (method==='trap'||method==='both') && r.barrier){
+    if(w.competition){
+      w.competition.trapHours+=w.time-r.barrier.checked
+      w.competition.trapChecks++
+    }
     r.barrier.checked=w.time
     w.foodAccess.checks++
   }
@@ -47,6 +52,10 @@ export function takeSession(w,r,method,chance){
   let caught=0
   for(let i=0;i<limit;i++){
     if(rand(w)<chance*Math.sqrt(r.available/initial))caught+=r.take(1)
+  }
+  if(w.competition){
+    if(method==='trap'||method==='both')w.competition.trapFish+=caught
+    if(spawningRun(w,r))w.competition.runChecks++
   }
   w.onCatchSession?.(method,caught)
   const stats=w.riverFood.stats

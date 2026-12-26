@@ -1,3 +1,4 @@
+import { precaution } from './competition.js'
 import { partners } from './alliances.js'
 import { leanSeason } from './winterAccess.js'
 import { obligation, deliveredGift, breakCredit, localSurplus, donorReserve } from './community.js'
@@ -90,6 +91,7 @@ export function bringReport(w, p, c) {
 // the recipient's current position, supplies or population before arrival.
 export function seekHelp(w, c, members, log, outlook) {
   const early = w.resilience?.support && Number.isFinite(outlook)
+  const prepare=early && precaution(w,c) && outlook>0 && outlook<7
   const advance=w.foodAccess && early && c.outlook?.recent<.9 && outlook<5
   const urgent=w.winter && early && outlook<1 && members.some(p=>p.hunger>=70)
   if (c.water < 3 || (!early && foodSecurity(w, c) >= 0.75) || !c.contacts ||
@@ -120,7 +122,8 @@ export function seekHelp(w, c, members, log, outlook) {
     if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(rescue?36:24))) continue
     // Do not wait for an empty pantry if a recent report makes a longer
     // journey worth trying. The traveller still has to find a willing host.
-    const lead=advance && (informed || partners(w,c.id,+id)) ? 3.5 :
+    const allied=prepare && partners(w,c.id,+id) && (informed || historyEffect(w,c.id,+id)>0)
+    const lead=allied ? 6 : advance && (informed || partners(w,c.id,+id)) ? 3.5 :
       logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
     // Budget one round trip, rest and a half-day margin. A known location
     // may now be empty. A hostile encounter suppresses anticipatory trips.
@@ -129,10 +132,12 @@ export function seekHelp(w, c, members, log, outlook) {
     if (score < cost) {
       cost = score
       best = { host: +id, x: site.x, z: site.z }
+      if(allied && outlook>3.5+steps/DAY)best.preventive=true
       if(w.range?.adaptive && known && report.surplus)best.informed=true
     }
   }
   if (!best) return
+  if(best.preventive)w.competition.earlyAsks++
   if(w.range?.adaptive && best.informed)
     w.range.stats.informedTrips++
   if(w.community && c.food<=0)w.community.stats.emergencyTrips++
@@ -262,6 +267,13 @@ export function courier(w, p, c, alive, log) {
     if (m.kcal) {
       const accepted = totalKcal(deposit(c, p.loot))
       if(m.gift)deliveredGift(w,c.id,m.host,accepted)
+      if(w.competition && accepted){
+        if(m.preventive){w.competition.earlyLoads++;w.competition.earlyKcal+=accepted}
+        if(Math.floor(w.time/DAY)%365>=275){
+          w.competition.winterLoads++
+          w.competition.winterAid+=accepted
+        }
+      }
       s.delivered += accepted
       s.lost += m.kcal - accepted
       if (accepted) {

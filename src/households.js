@@ -495,6 +495,7 @@ function sharedNursing(w, p, alive, mother, target) {
       : 30,
   )
   let waiting=false
+  let firstDonor,shared=false
   function give(m) {
     if (m.milkAt !== w.time) {
       m.milkAt = w.time
@@ -510,17 +511,26 @@ function sharedNursing(w, p, alive, mother, target) {
       infant.fedAt !== w.time
     ){
       if(w.nursingQueue && !Number.isFinite(target) && m!==mother)waiting=true
+      w.onMilkOffer?.(p,m,need,0,'reserved')
       return 0
     }
     const headroom=Math.max(0,85-m.hunger)*hungerKcal
     const allowance=nursingBudget(w,m,p)
     const capacity=milkCapacity(w,m,p,need)
     const amount=Math.max(0,Math.min(need,capacity-m.milkUsed,Math.floor((headroom+allowance)*.8)))
+    w.onMilkOffer?.(p,m,need,amount,amount?'fed':capacity<=m.milkUsed?'capacity':'energy')
     if(w.lactation)w.lactation.extra+=Math.max(0,amount-Math.max(0,30-m.milkUsed))
     if (amount > 0) {
       const debit=Math.min(allowance,Math.max(0,amount/.8-headroom))
       mobilise(w,m,debit)
       transferMilk(w,p,m,amount,debit)
+      if(w.reliefFirst){
+        firstDonor??=m.id
+        if(m.id!==firstDonor && !shared){
+          shared=true
+          w.reliefFirst.multiHours++
+        }
+      }
       need -= amount
     }
     return amount
@@ -536,15 +546,16 @@ function sharedNursing(w, p, alive, mother, target) {
     (q) =>
       q !== mother &&
       (q.tribe===p.tribe || (w.foodAccess && !Number.isFinite(target) &&
-        partners(w,q.tribe,p.tribe) && q.id===p.guardian)) &&
+        partners(w,q.tribe,p.tribe) && (q.id===p.guardian || (w.reliefFirst && grandmother(w,p,q))))) &&
       q.sex &&
       !q.died &&
       q.hp > 0 &&
       q.lactatingUntil > w.time &&
       q.hunger < 70 &&
       !q.raiding &&
-      dist(q, p) <= 3,
+      dist(q, p) <= 3 && (!w.reliefFirst || clearPath(p,q)),
   )
+  w.onNursingSearch?.(p,helpers.length,need)
   const rank=q=>priority(w,p,q)+(w.foodAccess && q.id===(p.relief??p.guardian) ? 20 : 0)
   helpers.sort((a, b) => rank(b)-rank(a))
   function offer(q){
@@ -558,16 +569,21 @@ function sharedNursing(w, p, alive, mother, target) {
     return donated
   }
   for(const q of helpers){
-    if(offer(q) && (!w.foodAccess || Number.isFinite(target) || !need))break
+    if(offer(q) && (!w.foodAccess || (!w.reliefFirst && Number.isFinite(target)) || !need))break
   }
   // Optional follow-up. Keep this hour's residual allowance in the
   // closure, never a second full quota. The queue drains before tick ends.
   if(waiting && need>0)w.nursingQueue.push(()=>{
     if(p.died || p.hp<=0)return
+    if(w.reliefFirst){
+      need=Math.min(need,Math.floor(p.hunger*hungerKcal+1e-8))
+      w.reliefFirst.retries++
+    }
     for(const q of helpers){
       if(!need)break
       if(q.died || q.hp<=0 || q.hunger>=70 || q.raiding || dist(q,p)>3 || !clearPath(p,q))continue
       const amount=offer(q)
+      if(amount && w.reliefFirst)w.reliefFirst.retryMilk+=amount
       if(amount)w.onRelief?.(p,q,amount)
     }
   })

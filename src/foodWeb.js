@@ -122,7 +122,10 @@ export function alertPrey(w, herd, people) {
     const d = dist(a, hunter)
     if (d < 1 || d > 9 || !clearPath(a, hunter)) return
     a.alertUntil = w.time + 12
-    if (rand(w.packs) > 0.18 + 0.38 * a.genes.agility) return
+    const wary=w.competition && a.waryUntil>w.time && hunter.action==='hunt'
+    const detect=.18+.38*a.genes.agility
+    if(wary)w.competition.waryChecks++
+    if (rand(w.packs) > (wary?1-(1-detect)**2:detect)) return
     let best = d
     for (let i = 0; i < 6; i++) {
       const exit = spot(w.packs, a, 15, 7)
