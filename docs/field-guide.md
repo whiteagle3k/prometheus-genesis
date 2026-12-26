@@ -17,13 +17,13 @@ Open the linked HTML files from a local checkout. Run commands from the reposito
 
 ## Watch the island
 
-Open [Watch now](https://evosim.ai/#watch) or launch [Watch.html](../Watch.html) offline. Each start uses a new seed. Open **Changes** to find the seed and recent close decisions. Pick a decision to return to the exact hour and open that person's **Memory**. The first visit starts on pause. See [Living worlds](living.md) for seeded links and the optional experiment.
+Open [Watch now](https://evosim.ai/#watch) or launch [Watch.html](../Watch.html) offline. Each start uses a new seed. Open **Changes** to find the ecology profile, seed and recent close decisions. Follow a wild animal to see when it moves away from a camp or a passing person. Pick a decision to return to the exact hour and open that person's **Memory**. The first visit starts on pause. See [Living worlds](living.md) for seeded links and the optional experiment.
 
 For a repeatable introduction, choose **Guided hunt** or launch [Hunt.html](../Hunt.html). Select **Follow Meiron** to track a hunt and follow the food if someone carries it home. The guided scene pauses at delivery. Close the introduction to watch freely, or reopen it under **? → How to play**. The offline shortcut has its own save slots.
 
 **Caught** and **Escapes** are optional quiz answers. A guess never changes the hunt and costs nothing. Select the face beside a name for details or **Portrait** for a close-up.
 
-In a new short-year Watch world, open **Resources and wildlife → Risks**. Choose **Follow a hunting party** or **Follow the next camp move**. The clock advances for up to one model year, then slows when a traveller sets out. Watch what reaches home. Select **Real finds** during the trip to compare the scene with [archaeological evidence](field-mobility.md). Older saves keep their original rules.
+In a saved short-year Watch world, open **Resources and wildlife → Risks**. Choose **Follow a hunting party** or **Follow the next camp move**. The clock advances for up to one model year, then slows when a traveller sets out. Watch what reaches home. Select **Real finds** during the trip to compare the scene with [archaeological evidence](field-mobility.md). Older saves keep their original rules.
 
 Open **Changes** beside the clock to compare the starting population and camps with the hour on screen. The button lights up for a new signal or invention. Choose a recorded discovery to revisit it, then use **Latest** to return. **Find the next invention** runs the simulation forward until a new technique appears or 20 model years pass. Pause to stop the search. Running it from the present advances your world.
 

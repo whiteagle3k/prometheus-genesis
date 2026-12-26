@@ -22,6 +22,22 @@ export const mainlandRegions={
   2089:{lat:49.9,lon:8.35,km:70},
 }
 
+// Watch uses the full island model with minerals and reactions to passing people.
+// It accepts any unsigned seed and never reads the research census.
+export function watchWorld(seed) {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Invalid Watch seed')
+  const world = rangeWorld(seed, 'AD', true)
+  configureLimits(world, 'AJ')
+  return world
+}
+
+function rangeWorld(seed, arm, watch = false) {
+  const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,
+    openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',watch,range:arm==='A'?false:arm})
+  if (!watch) w.living=livingState(seed)
+  return w
+}
+
 export function rangeTrial(seed,arm) {
   if(allLimitArms.includes(arm)){
     const w=rangeTrial(seed,'AD')
@@ -30,13 +46,10 @@ export function rangeTrial(seed,arm) {
   }
   if(!studySeeds.includes(seed) || !['A','B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(arm))
     throw Error('Invalid food access study')
-  const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,
-    openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',range:arm==='A'?false:arm})
-  w.living=livingState(seed)
-  return w
+  return rangeWorld(seed,arm)
 }
 
-export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false}={}) {
+export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false}={}) {
   const seasonal = seasonalVariants.includes(variant)
   const study = seasonal || studyVariants.includes(variant)
   if ((!study && !annualVariants.includes(variant)) || !Number.isInteger(seed))
@@ -49,7 +62,8 @@ export function annualIsland(seed, variant, {nightRest=false,deepRest=false,rive
     setup.sites=suggest(setup)
   }
   return create(seed,12,{
-    openCulture, adaptiveCulture, community, socialBands, setup, range, avoidCamps:true, magic:false, cooperation:true, exchange:true,
+    openCulture, adaptiveCulture, community, socialBands, setup, range, avoidCamps:true, cooperation:true, exchange:true,
+    wildlifeResponse:watch, living:watch, magic:watch, crystalCulture:watch,
     alliances:true, climate:true, demography:true, nutrition:true, specialize:true,
     households:'generations', innovation:true, trace:true, audit:true,
     yearDays:365,cycle:'full',connections:'wildlands',adaptation:'regional',

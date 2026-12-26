@@ -259,6 +259,7 @@ export function create(
   {
     // Published research controls retain the original geography unless requested.
     avoidCamps = false,
+    wildlifeResponse = false,
     fieldcraft = false,
     persistence = false,
     frontier = false,
@@ -360,6 +361,7 @@ export function create(
   if (alliances && !(exchange && cooperation && nutrition && network)) throw Error('Alliances require food exchange')
   const w = {
     ...(avoidCamps ? { avoidCamps: true } : {}),
+    ...(wildlifeResponse ? { wildlifeResponse: true } : {}),
     ...(alliances ? { alliances: newAlliances() } : {}),
     ...(exchange && cooperation && nutrition && network ? { exchange: exchangeState(seed, reciprocity) } : {}),
     ...(cooperation && nutrition ? { provisioning: {

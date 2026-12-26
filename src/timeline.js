@@ -46,6 +46,7 @@ export class Timeline {
           ...(world.foraging ? {foraging:world.foraging.variant} : {}),
           ...(world.fieldcraft ? {fieldcraft:{...world.fieldcraft}} : {}),
           ...(world.avoidCamps ? {avoidCamps:true} : {}),
+          ...(world.wildlifeResponse ? {wildlifeResponse:true} : {}),
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
           ...(world.links ? {connections:world.links.mode} : {}),
           ...(world.region ? {adaptation:world.region.mode} : {}),
@@ -92,6 +93,13 @@ export class Timeline {
       },
       world,
     )
+  }
+
+  restart(seed) {
+    // Limit switches are stored beside the constructor rules, including in
+    // Watch. Apply both when starting over, without copying the old history.
+    const origin = this.origin.rules ? this.origin : Timeline.fresh(this.current).origin
+    return Timeline.fresh(openingWorld({ ...origin, seed }))
   }
 
   static restore(snapshot, branchSeed) {

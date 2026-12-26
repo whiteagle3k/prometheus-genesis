@@ -41,6 +41,7 @@ function delivery({ subject, camp, cargo, load, kind }) {
 
 function wildlife(w, { subject: a, partner, kind }) {
   if (a.flee > w.time) {
+    if (a.humanFlight === a.flee) return tr('Moving away from people')
     if (a.campFlight === a.flee) return tr('Moving away from camp')
     if (a.kind === 7 || a.kind === 8)
       return say('Even a predator backs away.', 'Даже хищник порой отступает.', '猎手也会退避。', '때로는 포식자도 물러서요.')

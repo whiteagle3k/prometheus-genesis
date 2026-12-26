@@ -73,7 +73,7 @@ export function changePanel(timeline, date, hour, offerNature = false) {
   return '<section class="worldChanges"><small>'+stamp+'</small>'+
     '<div class="thenNow">'+summary(tr('People'),start.people,living)+summary(tr('Camps'),start.camps,camps)+'</div>'+
     row('journal:world:0', tr('Population history'),tr('Births')+' '+births+'　'+tr('Deaths')+' '+deaths,icon('people',18))+
-    (w.living ? '<h3>'+tr('Living world')+' · '+tr('Seed')+' '+w.origin+'</h3>'+
+    (w.living ? '<h3>'+tr('Living world')+' · '+(w.wildlifeResponse && w.limits?.adaptation ? html(w.limits.adaptation)+' · ' : '')+tr('Seed')+' '+w.origin+'</h3>'+
       row(null,tr('Close decisions'),tr('Local choice')+' '+w.living.local+
         (w.living.teacher ? ' · Gemini '+w.living.teacher+' · '+tr('Learned locally')+' '+w.living.learned : ''))+
       taught.join('')+

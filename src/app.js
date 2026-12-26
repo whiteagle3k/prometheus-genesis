@@ -47,7 +47,7 @@ import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
 import { allLimitArms } from './bottlenecks.js'
-import { rangeTrial, mainlandRegions, annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
+import { watchWorld, rangeTrial, mainlandRegions, annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -183,8 +183,8 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
-  null, launch === 'watch', launch === 'watch', liveWatch),
+let timeline = liveWatch ? Timeline.fresh(watchWorld(watchSeed)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
+  null, launch === 'watch', launch === 'watch'),
   w = timeline.current,
   reverse = false,
   jumpPerson = null,
@@ -803,6 +803,7 @@ function herdFlight(a) {
       b.evade===a.evade && b.dest?.x===a.dest.x && b.dest.z===a.dest.z)
 }
 function wildState(a) {
+  if (a.flee > w.time && a.humanFlight === a.flee) return tr('Moving away from people')
   if (herdFlight(a)) return tr('Herd alarm · fleeing together')
   if (a.flee > w.time) return tr(a.campFlight === a.flee ? 'Moving away from camp' : 'Fleeing')
   if (a.transfer) return tr('Seeking a new home range')
@@ -3088,8 +3089,7 @@ function action(a, yes = false) {
       speed = 1
       if (k === 'restart') {
         const seed = Number.isFinite(i) ? i : crypto.getRandomValues(new Uint32Array(1))[0]
-        const rules = timeline.origin.rules ?? Timeline.fresh(w).origin.rules
-        timeline = Timeline.fresh(create(seed, w.initialSize, rules))
+        timeline = timeline.restart(seed)
       } else if (k === 'reset' || k === 'trial' || k === 'control')
         timeline = newWorld(
           Number.isFinite(i) ? i : Math.floor(Math.random() * 999999),

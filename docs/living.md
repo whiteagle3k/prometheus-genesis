@@ -6,6 +6,24 @@ Start in [Watch.html](../Watch.html). Let the clock run for a few hours. Open **
 
 Watch draws a fresh seed for every new visit. To repeat a start, substitute the number from **Changes** in `#watch/731` on the game site or `Genesis.html?launch=watch&seed=731` offline. The same seed, rules and engine give the same local run until an intervention. For the original lesson use [Hunt.html](../Hunt.html). Watch and the lesson have separate offline slots. Save a world manually before starting a new Watch session.
 
+## Watch now and wildlife
+
+Watch builds a fresh Three rivers island in the browser with a temperate climate and balanced resources. The opening screen and **Changes** show the ecology identifier and seed. The AJ version starts with 72 people in six three-generation camps, 790 land animals and 365 days per year. It uses local decisions without a Gemini request or a prerecorded timeline. [The AJ study](pressure/README.md) supplies the ecology rules. Watch also enables the mineral system and a response to passers-by. Use the study links to reproduce the published experiment without those additions.
+
+Animals start turning away two scene units earlier at occupied sites. Depending on species, they can spot a passing person within three to five units on a clear path. They look for a dry escape route that increases their distance from people. A targeted stalk keeps its own detection roll. Active attacks, existing escapes and young following mothers take precedence. Temporary shelters, migration, blocked routes and a person approaching between observations can still bring animals close. The distances are design parameters for a compressed scene.
+
+### First 72 hours on twelve islands
+
+Run `node experiments/watch-wildlife.mjs` to reproduce the [36 observations by island and scenario](watch-wildlife.jsonl). Each animal contributes at most one observation to a column per hour, starting at 08:00 on the first day. Repeated proximity counts adjacent hourly pairs where the same animal is within four units of any awake person at both times, excluding active prey targets, attacks and animals marked as fleeing. The nearby person may change. These counts measure proximity in simulated time and do not count distinct encounters.
+
+| Scenario | Animal hours | Within 10 units of an occupied main camp | Repeated proximity | Human kills of animals |
+|---|---:|---:|---:|---:|
+| Previous 48-day Watch | 206,842 | 146 | 2,641 | 108 |
+| Annual AJ with minerals and the original avoidance | 680,135 | 337 | 3,214 | 45 |
+| Annual AJ with minerals and both avoidance changes | 681,029 | 27 | 88 | 32 |
+
+The last two rows isolate the combined change to camp buffers and passer response. In the new Watch run there were zero observations within six units of an occupied main camp and 23 within four units of an occupied outpost. Human hunting success in absolute kills fell. A three-day sample cannot establish long-term food security or ecological stability.
+
 ## How it works
 
 The founding hour is shared with the control. After that each resident has a random stream derived from the world salt, hour and person ID. Actions still affect others through the shared environment. Extra random draws by one resident no longer directly move the next resident's random cursor.
@@ -27,7 +45,7 @@ node tools/decision-trial.mjs --seed 731 --days 7 --html example.html
 node --test tests/living.test.mjs
 ```
 
-The first command prints one JSON record for each of the 12 study seeds. The second writes a fresh standalone, paused 3D copy of B using the bundled Genesis.html. It refuses to overwrite a file. Rebuild Genesis.html after source changes. The trial uses the resilient island, a 365-day year, protected sleep, river access and no magic. Each seed starts with 72 people. This differs from the short-year Watch scenario.
+The first command prints one JSON record for each of the 12 study seeds. The second writes a fresh standalone, paused 3D copy of B using the bundled Genesis.html. It refuses to overwrite a file. Rebuild Genesis.html after source changes. The trial uses the resilient island, a 365-day year, protected sleep, river access and no magic. Each seed starts with 72 people. This earlier trial predates the AJ ecology in Watch.
 
 In the [seven-day local comparison](living-trial.jsonl), A used the existing model and B enabled living worlds. In B, 1,240 of 8,259 close personal choices (15.0%) displaced the initial top score. Across both arms, actions differed in 48,108 of 145,152 matched founder-hours (33.1%). This second measure includes different random streams and downstream consequences. Successful hunts totaled 65 in A and 63 in B. All 864 founders per arm survived and neither arm invented a technique during this short window. This checks behavioral variation only. It does not measure long-term survival, historical accuracy or teacher quality.
 

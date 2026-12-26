@@ -43,7 +43,7 @@ export function introduction(start) {
         </div>
         <div class="welcomeCopy">
           <div class="welcomeTools">${languagePicker()}<button data-welcome="skip" aria-label="${tr('Close')}">${icon('close')}</button></div>
-          <small>${scene.live ? tr('Living world')+' · '+tr('Seed')+' '+scene.seed : tr('Your first task')}</small>
+          <small>${scene.live ? tr('Living world')+' · '+scene.model+tr('Seed')+' '+scene.seed : tr('Your first task')}</small>
           <h1 id="welcomeTitle">${hunt ? tr('Follow the hunt') : sketch ? tr('Catch a moment') : tr('Follow a day in camp')}</h1>
           <p id="welcomeGoal">${goal}</p>
           <ul>
@@ -85,7 +85,7 @@ export function introduction(start) {
     show(timeline, person, hunt, manual = false) {
       if (!person || panel.open || (!manual && dismissed)) return
       const w = timeline.current
-      scene = { person, hunt, live:!!w.living, seed:w.origin, sketch: observation(w, person), ...resources(w), challenge: !!timeline.origin.gameId, open:!!w.openCulture, invent: !!w.innovation }
+      scene = { person, hunt, live:!!w.living, model:w.wildlifeResponse && w.limits?.adaptation ? html(w.limits.adaptation)+' · ' : '', seed:w.origin, sketch: observation(w, person), ...resources(w), challenge: !!timeline.origin.gameId, open:!!w.openCulture, invent: !!w.innovation }
       paint()
       panel.showModal()
       panel.querySelector('[data-welcome=start]').focus({ preventScroll:true })

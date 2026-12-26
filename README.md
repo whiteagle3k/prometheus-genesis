@@ -84,7 +84,7 @@ The first argument is the **target year**. Each command prints annual measuremen
 
 | Starting point | Rules | Year length | Magic |
 | --- | --- | ---: | --- |
-| Watch now | Foragers with inventions | 48 days | On |
+| Watch now | [Living world with AJ ecology and wildlife avoidance](docs/living.md) | 365 days | On |
 | Quick start | [Three generations](docs/founders/README.md) | 365 days | On by default |
 | Command line | [Wildlands](docs/wildlands/README.md) | 365 days | Off |
 | Storage experiment | [Foragers with inventions](docs/paired-research.md) | 48 days | Off |

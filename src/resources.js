@@ -5,7 +5,7 @@ import { driveStep } from './fieldCooperation.js'
 import { herdCapacity, herdOpportunity } from './islandHerds.js'
 import { seasonalCrop, dormantCrop } from './islandDiet.js'
 import { mouseDay } from './woodMice.js'
-import { packStep, occupiedCamps, disturbed, leaveCamp, quietSpot, settleWildlife } from './disturbance.js'
+import { avoidPeople, packStep, occupiedCamps, disturbed, leaveCamp, quietSpot, settleWildlife } from './disturbance.js'
 import { seedAffinities } from './affinity.js'
 import { packDay, survey, startDispersal, relocate, recruitment, returnScout } from './dynamics.js'
 import { regroup, followBand } from './herds.js'
@@ -786,6 +786,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       predatorStep(w, a, people, log)
     )
       continue
+    if (w.wildlifeResponse && avoidPeople(w,camps,a,people)) continue
     if (a.flee > w.time && a.dest && (a.kind === 7 || a.kind === 8)) {
       move(a, a.dest, a.pace * 1.55)
       continue

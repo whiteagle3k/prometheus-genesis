@@ -6,17 +6,19 @@ export function occupiedCamps(w) {
   if (!w.avoidCamps) return null
   const hour = w.time % 24
   const day = hour >= 6 && hour < 20
+  // Start turning before a normal step can take an animal into the huts.
+  const approach = w.wildlifeResponse ? 2 : 0
   const camps = []
   for (const c of w.tribes) {
     if (!c.size || c.closed != null) continue
-    const radius = 7 + Math.min(1.5, c.size / 12) + (day ? 1.5 : 0) + (c.fire > 0 ? 1 : 0)
+    const radius = 7 + approach + Math.min(1.5, c.size / 12) + (day ? 1.5 : 0) + (c.fire > 0 ? 1 : 0)
     if (!c.relocation) camps.push({ x:c.x, z:c.z, radius })
     // A small, fireless shelter still disturbs animals while occupied.
     const site = c.outpost
     if (site?.established && site.members.some(id => {
       const p=w.people[id]
       return p && !p.died && p.expedition && !p.returning && dist(p,site)<5
-    })) camps.push({x:site.x,z:site.z,radius:day ? 5 : 4})
+    })) camps.push({x:site.x,z:site.z,radius:approach + (day ? 5 : 4)})
   }
   // The occupied hearth still repels wolves at night. Relax only
   // the outer margin, leaving the other species' buffers unchanged.
@@ -98,6 +100,58 @@ export function leaveCamp(w, camps, a) {
   }
   a.waterhole = null
   move(a,a.dest,a.pace*1.55)
+  return true
+}
+
+// A stalk already has its own detection roll. Passing gatherers, scouts
+// and other bystanders should also be visible to animals. These are scene
+// distances, not measured flight initiation distances in metres.
+export function avoidPeople(w, camps, a, people) {
+  if (a.pursuit || a.flee > w.time) return false
+  let nearest, gap = a.kind === 2 || a.kind === 6 ? 3 : a.kind === 0 || a.kind === 4 ? 5 : 4
+  for (const p of people) {
+    if (p.died || p.action === 'sleep' || (p.action === 'hunt' && p.hunting === a.uid) ||
+        Math.abs(p.x-a.x) >= gap || Math.abs(p.z-a.z) >= gap) continue
+    const d = dist(p,a)
+    if (d < gap && clearPath(a,p)) {
+      gap = d
+      nearest = p
+    }
+  }
+  if (!nearest) return false
+
+  // Select a dry way out without drawing from the hunt or breeding streams.
+  // Search both sides of the escape bearing at a bank or a second group.
+  const away = Math.atan2(a.z-nearest.z, a.x-nearest.x)
+  const stride = a.pace * 1.55
+  let exit, best = gap
+  for (const length of [stride*3, stride, stride/2]) {
+    for (const turn of [0,1,-1,2,-2,3,-3,4,-4]) {
+      const angle = away + turn*Math.PI/8
+      const x = Math.cos(angle), z = Math.sin(angle)
+      const point = {x:a.x+x*length, z:a.z+z*length}
+      if (disturbed(camps,point,a.kind) || (camps && crossesCamp(camps,a,point)) ||
+          !land(point.x,point.z) || !clearPath(a,point)) continue
+      const step = Math.min(stride,length)
+      const next = {x:a.x+x*step,z:a.z+z*step}
+      let clearance = dist(next,nearest)
+      for (const p of people) {
+        if (p.died || p.action === 'sleep' || Math.abs(p.x-next.x)>=clearance) continue
+        clearance = Math.min(clearance,dist(next,p))
+      }
+      if (clearance > best) {
+        best = clearance
+        exit = point
+      }
+    }
+    if (exit) break
+  }
+  if (!exit) return false
+  a.waterhole = a.path = null
+  a.dest = exit
+  a.flee = a.humanFlight = w.time + 3
+  if (w.foodWeb) w.foodWeb.flights++
+  move(a,exit,stride)
   return true
 }
 

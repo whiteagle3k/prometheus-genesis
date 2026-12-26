@@ -21,7 +21,7 @@ try {
   const open=async query=>{
     await page.goto(new URL('../Genesis.html?launch=watch'+query,import.meta.url).href)
     const line=await page.locator('#welcome[open] .welcomeCopy >small').innerText()
-    assert.match(line,/Living world.*Seed/i)
+    assert.match(line,/Living world · AJ · Seed/i)
     return Number(line.match(/\d+$/)[0])
   }
   assert.notEqual(await open(''),await open(''))
@@ -64,7 +64,7 @@ try {
   await rows.first().waitFor()
   const row=rows.last(), action=await row.getAttribute('data-a')
   const at=Number(action.split(':')[2])
-  assert.match(await page.locator('.worldChanges').innerText(),/Seed 6648/i)
+  assert.match(await page.locator('.worldChanges').innerText(),/AJ · Seed 6648/i)
   await row.click()
   await run(5)
   assert.equal(await page.inputValue('#seek'),String(at))
