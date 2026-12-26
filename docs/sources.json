@@ -487,6 +487,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/8011605/",
     "usedIn": [
+      "docs/trophic/README.md",
       "docs/winter-diet/README.md"
     ]
   },
@@ -743,6 +744,29 @@
     "url": "https://unbc.arcabc.ca/_flysystem/repo-bin/2017-08/unbc_54738.pdf#page=47",
     "usedIn": [
       "docs/field-trial/README.md"
+    ]
+  },
+  {
+    "title": "Białowieża cause-specific mortality",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://bioone.org/journals/wildlife-biology/volume-13/issue-1/0909-6396_2007_13_48_SACMOR_2.0.CO_2/Survival-and-Cause-specific-Mortality-of-Red-Deer-Cervus-Elaphus/10.2981/0909-6396%282007%2913%5B48%3ASACMOR%5D2.0.CO%3B2.pdf#page=2",
+    "usedIn": [
+      "docs/trophic/README.md"
+    ]
+  },
+  {
+    "title": "Białowieża field observations",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf#page=1",
+    "usedIn": [
+      "docs/ecology-controls.md",
+      "docs/trophic/README.md",
+      "docs/wolves.md"
     ]
   },
   {
@@ -1307,6 +1331,21 @@
     ]
   },
   {
+    "author": "T. Borowik & B. Jędrzejewska",
+    "doi": "10.1016/j.mambio.2017.10.005",
+    "title": "Europe-wide consistency in density-dependence of red deer (Cervus elaphus) fertility",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1016/j.mambio.2017.10.005",
+    "usedIn": [
+      "docs/island-herds.md",
+      "docs/trophic/README.md"
+    ],
+    "year": 2018
+  },
+  {
     "title": "European red deer fertility",
     "topics": [
       "Food and energy"
@@ -1394,6 +1433,16 @@
       "docs/seasons/README.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "FAO on roots and tubers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.fao.org/4/X5415E/x5415e02.htm",
+    "usedIn": [
+      "docs/trophic/README.md"
+    ]
   },
   {
     "title": "FAO’s review of root storage",
@@ -1697,7 +1746,8 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S1090513816000118",
     "usedIn": [
-      "docs/shortfalls/README.md"
+      "docs/shortfalls/README.md",
+      "docs/trophic/README.md"
     ]
   },
   {
@@ -1990,6 +2040,16 @@
     ]
   },
   {
+    "title": "Hunting and red deer activity",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12906980/",
+    "usedIn": [
+      "docs/trophic/README.md"
+    ]
+  },
+  {
     "title": "Hunting bison",
     "topics": [
       "Food and energy"
@@ -2027,6 +2087,16 @@
     ]
   },
   {
+    "title": "Isle Royale seasonal diet",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10019911/",
+    "usedIn": [
+      "docs/trophic/README.md"
+    ]
+  },
+  {
     "title": "Italian wolf diet",
     "topics": [
       "Food and energy"
@@ -2034,6 +2104,16 @@
     "url": "https://caiscuola.cai.it/wp-content/uploads/2022/08/mattioli.pdf#page=9",
     "usedIn": [
       "docs/passage/README.md"
+    ]
+  },
+  {
+    "title": "Jedermann and colleagues on shelf life",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4006167/",
+    "usedIn": [
+      "docs/trophic/README.md"
     ]
   },
   {
@@ -2545,6 +2625,16 @@
     ]
   },
   {
+    "title": "Norwegian red deer survival",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28307518/",
+    "usedIn": [
+      "docs/trophic/README.md"
+    ]
+  },
+  {
     "title": "Nunamiut meat processing",
     "topics": [
       "Food and energy"
@@ -2595,6 +2685,16 @@
     ]
   },
   {
+    "title": "Patch choice across mobile hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416516000210",
+    "usedIn": [
+      "docs/trophic/README.md"
+    ]
+  },
+  {
     "author": "Kurek et al.",
     "doi": "10.3897/neobiota.93.128008",
     "title": "Phenological gap in fruiting period and dispersal of seeds from alien fleshy-fruited plants by medium-sized carnivores in temperate forests of Central Europe",
@@ -2639,6 +2739,21 @@
     "usedIn": [
       "docs/shortfalls/README.md"
     ]
+  },
+  {
+    "author": "C. Bieber & T. Ruf",
+    "doi": "10.1111/j.1365-2664.2005.01094.x",
+    "title": "Population dynamics in wild boar Sus scrofa: ecology, elasticity of growth rate and implications for the management of pulsed resource consumers",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://doi.org/10.1111/j.1365-2664.2005.01094.x",
+    "usedIn": [
+      "docs/island-herds.md",
+      "docs/trophic/README.md"
+    ],
+    "year": 2005
   },
   {
     "title": "Postpartum fecundity in Toba women",
@@ -2859,6 +2974,7 @@
     "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.10236",
     "usedIn": [
       "docs/field-trial/README.md",
+      "docs/trophic/README.md",
       "docs/winter-balance/README.md"
     ]
   },
@@ -2959,7 +3075,8 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9236239/",
     "usedIn": [
-      "docs/shortfalls/README.md"
+      "docs/shortfalls/README.md",
+      "docs/trophic/README.md"
     ]
   },
   {
@@ -3328,6 +3445,16 @@
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/ajpa.21040",
     "usedIn": [
       "docs/lean-years/README.md"
+    ]
+  },
+  {
+    "title": "USDA commercial storage handbook",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://resources.sdspecialtyproducers.org/wp-content/uploads/2023/10/USDA-The-Commercial-Storage-Of-Fruits-and-Vegetables.pdf#page=79",
+    "usedIn": [
+      "docs/trophic/README.md"
     ]
   },
   {
@@ -4383,17 +4510,6 @@
     ]
   },
   {
-    "title": "Białowieża field observations",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf#page=1",
-    "usedIn": [
-      "docs/ecology-controls.md",
-      "docs/wolves.md"
-    ]
-  },
-  {
     "author": "C. Wikenros et al.",
     "doi": "10.1371/journal.pone.0077373",
     "title": "Biomass Flow and Scavengers Use of Carcasses after Re-Colonization of an Apex Predator",
@@ -4465,19 +4581,6 @@
       "docs/wolves.md"
     ],
     "year": "2023"
-  },
-  {
-    "author": "T. Borowik & B. Jędrzejewska",
-    "doi": "10.1016/j.mambio.2017.10.005",
-    "title": "Europe-wide consistency in density-dependence of red deer (Cervus elaphus) fertility",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://doi.org/10.1016/j.mambio.2017.10.005",
-    "usedIn": [
-      "docs/island-herds.md"
-    ],
-    "year": 2018
   },
   {
     "title": "European bison",
@@ -4830,19 +4933,6 @@
       "docs/wolves.md"
     ],
     "year": "2022"
-  },
-  {
-    "author": "C. Bieber & T. Ruf",
-    "doi": "10.1111/j.1365-2664.2005.01094.x",
-    "title": "Population dynamics in wild boar Sus scrofa: ecology, elasticity of growth rate and implications for the management of pulsed resource consumers",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://doi.org/10.1111/j.1365-2664.2005.01094.x",
-    "usedIn": [
-      "docs/island-herds.md"
-    ],
-    "year": 2005
   },
   {
     "author": "Peterson RO et al.",

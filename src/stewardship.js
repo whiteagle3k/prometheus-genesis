@@ -53,10 +53,24 @@ export function smokeBatch(w,c,a,food,keeper){
   }
 }
 
-export function storageLives(w,a,cold){
+// Effective cache temperatures for a temperate island, not measured weather.
+// Replace the old winter multiplier for plant stores. Animal products
+// retain their separate smoke and frost model.
+export function storageLives(w,a,cold,observe=true){
   const days=[3,2,1,45,180,210,60,45,35]
-  if(w.riverFood)days[3]=rootLife(w,a)
-  if(cold && (a.stock[6] || a.stock[8]))w.steward.stats.coldCacheDays++
+  if(w.trophic?.cache){
+    const s=season(w)
+    const temp=cold?0:[10,18,10,3][s]
+    const existing=s===3?.4:1
+    const scale=existing*2**((18-temp)/10)
+    for(const tag of [3,4,5,7])days[tag]*=scale
+    if(a.linedUntil>w.time && a.stock[3]){
+      if(observe)w.riverFood.stats.pitDays++
+      const covered=Math.min(1,36000/a.stock[3])
+      days[3]/=1-covered+covered*45/(w.weather?70:100)
+    }
+  }else if(w.riverFood)days[3]=rootLife(w,a)
+  if(observe && cold && (a.stock[6] || a.stock[8]))w.steward.stats.coldCacheDays++
   for(const [tag,key,smoked] of [[6,'smokedMeat',120],[8,'smokedFish',90]]){
     if(!a.stock[tag])continue
     const share=a[key]??0

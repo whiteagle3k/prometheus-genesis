@@ -27,7 +27,7 @@ import {
   yieldOf,
   migrate,
   ripening,
-  graze as grazePlant,
+  graze as grazePlant, deerUnits,
   growBrowse,
 } from './foodWeb.js'
 import { winterStock, growCrop, cropYear } from './calibration.js'
@@ -533,7 +533,8 @@ export function breed(w) {
   if(w.balance && firstOfMonth(w) && month(w.time,w)===12){
     const food=w.groves.reduce((n,g)=>n+g.browse+(g.dormant??0),0)
     const need=[59/89,1,.35,2,1,1.5,0,0,0,3]
-    const demand=groups.reduce((n,g,k)=>n+g.length*need[k],0)
+    const demand=groups.reduce((n,g,k)=>n+need[k]*(w.trophic?.herd && k===0
+      ?g.reduce((sum,a)=>sum+deerUnits(w,a),0):g.length),0)
     w.balance.winterCoverage=clamp(food/Math.max(1,90*demand))
   }
   const foliage = w.foodWeb ? browseIndex(w) : 0
@@ -547,7 +548,10 @@ export function breed(w) {
       w.calibration?.prey && k < 2
         ? (w.region?.herds??winterStock)[k] * abundance(w) * (1 + 0.8 * foliage)
         : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
-    let pressure = (group.length + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
+    // Potential offspring still reserve a full slot. Current live
+    // browsers contribute their own relative intake to crowding.
+    const load=w.trophic?.herd && k===0?group.reduce((n,a)=>n+deerUnits(w,a),0):group.length
+    let pressure = (load + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
     if (pressure >= 1) continue
     if (k === 7) {
       // The pack's reproduction also depends on the surviving prey base.

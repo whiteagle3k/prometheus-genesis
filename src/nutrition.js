@@ -301,7 +301,7 @@ export function spend(w, c, p, distance, winter, haul = p) {
   }
   return cost / hungerKcal
 }
-export function learnDiet(c) {
+export function learnDiet(c,study) {
   const d = c.diet
   // Compare each task with a reference return for that task. A rare but
   // productive fishing ground can matter even when plants supply most energy.
@@ -312,15 +312,26 @@ export function learnDiet(c) {
     const net=d.workCost?Math.max(0,v-d.workCost[i]):v
     return (net/reference[i]+24)/(d.hours[i]+24)
   })
+  // Compare absolute net returns on the same scale. Treat a short
+  // history as uncertain. Keep a floor so poor options can be revisited.
+  const adaptive=study?.diet && d.workCost && c.size
+  if(adaptive){
+    study.stats.dietUpdates++
+    for(let i=0;i<3;i++){
+      const prior=24*reference[i]
+      rates[i]=Math.max(1,(prior+d.returns[i]-d.workCost[i])/(24+d.hours[i]))
+    }
+  }
   const mean = totalKcal(rates) / 3
   let best = 0
   for (let i = 0; i < 3; i++) {
-    const target = clamp(rates[i] / mean, 0.8, 1.28)
-    d.weights[i] += 0.12 * (target - d.weights[i])
+    const target = adaptive?clamp(rates[i]/mean,.6,1.5):clamp(rates[i]/mean,0.8,1.28)
+    d.weights[i] += (adaptive?.25:.12) * (target - d.weights[i])
     if (d.weights[i] > d.weights[best]) best = i
-    if(d.workCost)d.workCost[i]*=.93
-    d.hours[i] *= 0.93
-    d.returns[i] *= 0.93
+    const retention=adaptive?Math.pow(.5,1/7):.93
+    if(d.workCost)d.workCost[i]*=retention
+    d.hours[i] *= retention
+    d.returns[i] *= retention
   }
   const next = d.weights[best] > 1.09 && d.hours[best] >= 8 ? best : -1
   if (next !== d.focus) d.shifts++

@@ -3,7 +3,8 @@ import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 import { application } from '../web/server.mjs'
 
-const limits=process.argv.includes('--limits')
+const trophic=process.argv.includes('--trophic')
+const limits=trophic||process.argv.includes('--limits')
 const diet=process.argv.includes('--diet')
 const short=process.argv.includes('--shortfalls')
 const recovery=process.argv.includes('--recovery')
@@ -12,7 +13,7 @@ const field=process.argv.includes('--field-trial')
 const balance=process.argv.includes('--winter-balance')
 const returns=process.argv.includes('--foraging-returns')
 const access=returns||process.argv.includes('--food-access')
-const folder=limits?'bottlenecks':recovery?'recovery':passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
+const folder=trophic?'trophic':limits?'bottlenecks':recovery?'recovery':passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
 const arms=recovery?['AB','AD']:passage?['AA','AB']:field?['Z','AA']:balance?['Y','Z']:returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
 const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
@@ -51,11 +52,13 @@ try {
       const label=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3})
       const total=(a,k)=>label(rows.find(row=>row[0]===a && row[1]==='10')[column(k)])
       assert.equal(await page.locator('#islands button').count(),12)
-      for(const arm of ['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']){
+      const control=trophic?'AE':'AD',combined=trophic?'AF':'AE'
+      const treatments=trophic?['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']:['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
+      for(const arm of treatments){
         await page.selectOption('#arm',arm)
         const key=await page.inputValue('#metric')
         assert.deepEqual(await page.locator('#outcome span').allTextContents(),
-          ['AD',arm].map(a=>a+' '+total(a,key)))
+          [control,arm].map(a=>a+' '+total(a,key)))
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
         assert.ok(!/NaN|Infinity|undefined/.test(await page.textContent('main')))
       }
@@ -63,17 +66,17 @@ try {
       await page.keyboard.press('Home')
       assert.equal(await page.textContent('#yearText'),'Start')
       await page.selectOption('#metric','people')
-      assert.deepEqual(await page.locator('#outcome span').allTextContents(),['AD 864','AE 864'])
+      assert.deepEqual(await page.locator('#outcome span').allTextContents(),[control+' 864',combined+' 864'])
       await page.click('[data-id="731"]')
-      assert.deepEqual(await page.locator('#outcome span').allTextContents(),['AD 72','AE 72'])
+      assert.deepEqual(await page.locator('#outcome span').allTextContents(),[control+' 72',combined+' 72'])
       for(const href of await page.locator('a[download]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))){
         const res=await request('/docs/'+folder+'/'+href)
         assert.equal(res.status,200)
         assert.ok(res.body.length>30)
       }
-      const arm=width===1280?'AE':width===375?'AD':'AEfish'
-      if(arm==='AEfish')await page.selectOption('#arm',arm)
-      const id=arm==='AD'?'#startAD':'#startB'
+      const arm=width===1280?combined:width===375?control:trophic?'AFpressure':'AEfish'
+      if(width===320)await page.selectOption('#arm',arm)
+      const id=arm===control?'#start'+control:'#startB'
       const path=await page.getAttribute(id,'href')
       assert.equal(path,(web?'/view/demo':'../../Genesis.html')+'?launch=persistence&study=range&seed=731&arm='+arm)
       await page.click(id)

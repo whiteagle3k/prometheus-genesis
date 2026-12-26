@@ -1,5 +1,5 @@
 // The command-line experiment and the live 3D copy share the same starting rules.
-import { limitArms, configureLimits } from './bottlenecks.js'
+import { allLimitArms, configureLimits } from './bottlenecks.js'
 import { livingState } from './living.js'
 import { create } from './world.js'
 import { suggest } from './placement.js'
@@ -23,7 +23,7 @@ export const mainlandRegions={
 }
 
 export function rangeTrial(seed,arm) {
-  if(limitArms.includes(arm)){
+  if(allLimitArms.includes(arm)){
     const w=rangeTrial(seed,'AD')
     configureLimits(w,arm)
     return w

@@ -1497,7 +1497,7 @@ export function tick(w) {
         Math.floor(c.food * lossRate),
       )
       if (c.diet) {
-        if (!w.nutrition.fixed) learnDiet(c)
+        if (!w.nutrition.fixed) learnDiet(c,w.trophic)
         if(w.fieldwork?.logistics){
           const before=c.food
           storeFood(w,c,alive,lossRate)

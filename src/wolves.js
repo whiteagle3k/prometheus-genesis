@@ -1,3 +1,4 @@
+import { markHunt } from './competition.js'
 import { packStep } from './disturbance.js'
 import { markCarcass, handleCarcass } from './wolfResilience.js'
 import { huntingKey, partyGroups, observeSearch } from './dynamics.js'
@@ -359,6 +360,17 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   }
   if (w.frontier && a!==leader) {
     if (shareWithPup(w,a,group)) return
+    // A depleted follower may leave the formation for a visible carcass.
+    // The usual movement, expiry, camp buffer and stomach limits apply.
+    if(w.trophic?.prey && w.time-a.born>=yearHours(w) && a.condition<.8 && canEat(a)){
+      const meal=near(a,w.carcasses,4,c=>c.origin!=='wolf' && (!w.privateKills || c.origin!=='human') &&
+        c.available && c.expires>w.time && clearPath(a,c))
+      if(meal){
+        w.trophic.stats.scavengeLegs++
+        if(packStep(w,a,meal,wolfStride(w,a)))feedPack(w,[a],meal)
+        return
+      }
+    }
     const hare=chaseHare(w,a,near)
     if (hare!==undefined) {
       if (hare) finishKill(w,hare,[a],Carcass,people,a)
@@ -490,6 +502,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   const site=w.herds && prey.kind<2 ? terrain(w,prey) : null
   const probability=site===null ? chance : clamp(chance*vulnerability(w,prey)*terrainRisk[site])
   const miss = rand(w.packs) >= probability / (prey.kind === 5 && hunters < 2 ? 3 : 1)
+  if(w.trophic?.pressure && site!==null)markHunt(w,prey,!miss)
   if(site!==null) {
     for(const row of [w.herds.age[ageBin(w,prey)],w.herds.sites[site]]){
       row.attacks++

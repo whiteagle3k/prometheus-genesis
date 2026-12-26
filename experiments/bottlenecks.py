@@ -73,14 +73,14 @@ def summarise(rows, y):
     return d
 
 
-def compare(data):
+def compare(data, arms=arms, metrics=metrics):
     rng = random.Random(731)
     n = len(seeds)
     samples = [[rng.randrange(n) for _ in seeds] for _ in range(10000)]
     for y in [1, 5, 10]:
         for arm in arms[1:]:
             for k in metrics:
-                pairs = [(data[arm, s, y][k], data['AD', s, y][k]) for s in seeds]
+                pairs = [(data[arm, s, y][k], data[arms[0], s, y][k]) for s in seeds]
                 if any(None in pair for pair in pairs):
                     continue
                 delta = [a-b for a, b in pairs]
@@ -160,17 +160,23 @@ def read_run(folder, arm, seed, control):
     return rows, events, json.loads(Path(str(path)+'.wolves').read_text())
 
 
-def build(folder, out):
+def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supplement=None):
     out.mkdir(exist_ok=True, parents=True)
-    with (root/'docs/recovery/annual.csv').open() as f:
-        control = {(int(r['seed']), int(r['year'])):r for r in csv.DictReader(f) if r['arm']=='AD'}
-    assert len(control)==132 and sum(bool(r['hash']) for r in control.values())==36
+    baseline=arms[0]
+    prior='bottlenecks' if baseline=='AE' else 'recovery'
+    with (root/'docs'/prior/'annual.csv').open() as f:
+        control = {(int(r['seed']), int(r['year'])):r for r in csv.DictReader(f) if r['arm']==baseline}
+    assert len(control)==132
+    if baseline=='AD':
+        assert sum(bool(r['hash']) for r in control.values())==36
     annual, summary, deaths, windows = [], [], [], []
     data = {}
     for arm in arms:
         runs = {}
         for seed in seeds:
             rows, cases, wolf = read_run(folder, arm, seed, control)
+            if supplement:
+                supplement(folder, rows, cases)
             runs[seed] = rows
             assert wolf[-1]['end'] == (rows[-1]['wolfEndHour'] or 87600)
             for w in wolf:
@@ -185,19 +191,27 @@ def build(folder, out):
                                    empty=sum(d.get('state',{}).get('days')==0 for d in week),
                                    milk=sum(d['milk'] for d in week),
                                    intake=sum(d[k] for d in week for k in ('pantry','field','trail','surplus','milk')),
-                                   cost=sum(d['cost']+d['nursing'] for d in week)))
+                                   cost=sum(d['cost']+d['nursing'] for d in week),
+                                   **e.get('diagnostics',{})))
         for y in range(11):
             group = [runs[s][y] for s in seeds]
-            summary.append(dict(arm=arm,year=y,**summarise(group,y)))
+            summary.append(dict(arm=arm,year=y,**summary_fn(group,y)))
             for r in group:
                 seed=r['seed']
-                view=summarise([r],y)
+                view=summary_fn([r],y)
+                if baseline=='AE' and arm==baseline:
+                    # Historical AE saved all measures but no world hashes.
+                    for k,v in control[seed,y].items():
+                        if k in ('controlHash','arm','seed','year'):
+                            continue
+                        value=r[k] if k=='wolfEndHour' else view[k]
+                        assert ('' if value is None else str(value))==v,(seed,y,k,v,value)
                 data[arm,seed,y]=view
-                annual.append(dict(arm=arm,seed=seed,year=y,controlHash=r['hash'] if arm=='AD' else '',wolfEndHour=r['wolfEndHour'],**view))
-    pairs=list(compare(data))
+                annual.append(dict(arm=arm,seed=seed,year=y,controlHash=r['hash'] if arm==baseline else '',wolfEndHour=r['wolfEndHour'],**view))
+    pairs=list(compare(data,arms,metrics))
     for name,rows in [('annual',annual),('summary',summary),('paired',pairs),('windows',windows),('losses',deaths)]:
         save(out/(name+'.csv'),rows)
-    keys=list(data['AD',seeds[0],0])
+    keys=list(data[baseline,seeds[0],0])
     series={arm:{s:[[data[arm,s,y][k] for k in keys] for y in range(11)] for s in seeds} for arm in arms}
     bundle=dict(arms=arms,seeds=seeds,keys=keys,series=series,summary=summary,paired=pairs)
     (out/'series.js').write_text('const study='+json.dumps(bundle,separators=(',',':'),allow_nan=False)+';\n')

@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+[Island food webs](docs/trophic/index.html) Follow complete birth cohorts, hunting pressure, stores and dietary choices on twelve paired islands. [Methods and findings](docs/trophic/README.md)
+
 [Food and survival](docs/bottlenecks/index.html) Compare six individual changes and their combined effects across twelve islands. [Methods and findings](docs/bottlenecks/README.md)
 
 [Sharing a valley](docs/recovery/index.html) Compare nursing, shared fishing gear, seasonal wolf routes and deer refuges. Test the consequences of ending human deer hunting. [Methods and findings](docs/recovery/README.md)

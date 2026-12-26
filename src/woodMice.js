@@ -80,7 +80,8 @@ export function pounce(w,a){
   const m=w.frontier.mice,age=w.time-a.born
   if(!m || age<90*DAY || a.fedUntil>w.time || a.meal+edible>Math.round(7*a.body))return false
   const hour=w.time%DAY
-  if(hour!==5 && hour!==20)return false
+  const weak=w.trophic?.prey && age>=yearHours(w) && a.condition<.8 && canEat(a)
+  if(hour!==5 && hour!==20 && !(weak && (hour===4 || hour===21)))return false
   const p=m.patches[cell(a)]
   if(!p?.adults)return false
   const pup=age<yearHours(w)
@@ -105,14 +106,22 @@ export function pounce(w,a){
 // strike. Normal carcass accounting handles the portion and any leftovers.
 export function chaseHare(w,a,near){
   const age=w.time-a.born
-  if(age<120*DAY || age>=yearHours(w) || a.fedUntil>w.time || !canEat(a) ||
+  // Hungry adult followers can also break formation for a nearby hare.
+  // Never start a second chase while still processing a meal.
+  const adult=age>=yearHours(w)
+  if(age<120*DAY || (adult && !(w.trophic?.prey && a.condition<.8)) || a.fedUntil>w.time || !canEat(a) ||
       w.time<(a.nextHare??0) || (w.time+a.uid)%4)return
   const hare=near(a,w.animals,2.4,b=>b.kind===2 && !b.dead && !(b.evade>w.time) && clearPath(a,b))
   if(!hare)return
   a.nextHare=w.time+6
+  if(adult){
+    w.trophic.stats.adultHareTries++
+    a.chasingAt=w.time
+  }
   w.frontier.hareAttempts++
   w.packs.attempts++
   if(rand(w.frontier)<0.05+0.12*clamp((age/DAY-120)/245)){
+    if(adult)w.trophic.stats.adultHareKills++
     w.frontier.hareCatches++
     return hare
   }

@@ -58,6 +58,27 @@ export function splitStorage(stock, out) {
   stock[DRY_FISH] -= out[DRY_FISH]
 }
 
+// Preserved lots have no individual date stamps. Prioritize by current
+// proportional decay hazard. Keep nested acorns inside the nut balance.
+export function drawPerishable(stock,amount,lives){
+  const out=classify([0,0,0])
+  let left=Math.max(0,Math.round(amount))
+  for(const tag of [0,1,2,3,4,5,6,7,8].sort((a,b)=>lives[a]-lives[b])){
+    if(!left)break
+    const category=tag<3?tag:tag===DRY_MEAT?1:tag===DRY_FISH?2:0
+    const available=tag===0?stock[0]-stock[3]-stock[4]-stock[5]-stock[7]:
+      tag===1?stock[1]-stock[6]:tag===2?stock[2]-stock[8]:stock[tag]
+    const n=Math.min(left,available)
+    if(!n)continue
+    if(tag===NUT && stock.length>9)out[9]=removeAcorns(stock,n)
+    if(tag>=3){stock[tag]-=n;out[tag]+=n}
+    stock[category]-=n
+    out[category]+=n
+    left-=n
+  }
+  return out
+}
+
 // The camp and the cache pay a processing loss on new material. There is
 // no second drying charge when previously dried food goes back in storage.
 export function packStorage(food, cache, waste, stores) {

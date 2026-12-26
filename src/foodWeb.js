@@ -1,7 +1,7 @@
 import { strikeChance } from './access.js'
 import { boarWeight } from './riverFood.js'
 import { dietWeight, hareReach, huntingKey } from './dynamics.js'
-import { terrain, migrationSeason, rememberPasture, selectivity } from './herds.js'
+import { terrain, screened, migrationSeason, rememberPasture, selectivity } from './herds.js'
 import { edibleKg, fieldMeatKcal, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
 import { DAY, yearHours, season } from './species.js'
@@ -46,11 +46,21 @@ export function growBrowse(w, patch) {
   )
 }
 
+// One summer ration is the intake of a reference 117 kg hind. Use
+// live mass rather than edible yield for both grazing and winter cover.
+export function deerUnits(w,a){
+  return (edibleKg(w,a,true)/117)**.75
+}
+
 export function graze(w, a, patches) {
   // Winter/summer dry matter intake in red deer. Retain the old summer unit.
-  const demand = w.winterDiet && a.kind===0 && season(w)===3 ? 59/89 : [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
+  let demand = w.winterDiet && a.kind===0 && season(w)===3 ? 59/89 : [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
   let best,
     value = 0
+  if(w.trophic?.herd && a.kind===0){
+    demand*=deerUnits(w,a)
+    w.trophic.stats.herdDays++
+  }
   const winter = w.fieldwork?.winter && season(w) === 3
   for (const g of patches) {
     const available = g.browse + (winter ? g.dormant || 0 : 0)
@@ -234,7 +244,7 @@ export function quarry(w, leader, number) {
   for (const a of w.animals) {
     if (a.dead || a.kind >= 6 || a.kind === 3 || a.evade > w.time) continue
     const d = dist(leader, a)
-    if (d >= 13) continue
+    if (d >= 13 || screened(w,a,d,13)) continue
     if(w.recovery && a.kind===0 && d>8 && a.shelter?.until>w.time &&
        dist(a,a.shelter)<1 && terrain(w,a)===0)continue
     // A group cannot cover its daily needs by repeatedly pursuing hares.

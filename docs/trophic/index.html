@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island food webs · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#91e0c3;--b:#ffcb83;--muted:#a9bfbd;--line:#325159}
+body{margin:0;color:#ebf3ee;background:radial-gradient(ellipse at 68% 0,#223d3c,transparent 58%),#0c191f;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1020px,93%);margin:38px auto 80px}
+header,label,small,.muted{color:var(--muted);font-size:14px}
+header{letter-spacing:.15em;text-transform:uppercase;font-size:12px}
+h1,h2{font:normal clamp(37px,6.6vw,67px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:20px 0 12px}
+h2{font-size:clamp(23px,4vw,35px);margin-top:24px}
+p{max-width:760px;color:#c5d6d5}
+section{padding:clamp(12px,3vw,26px);border:1px solid var(--line);background:#11242bf2;border-radius:16px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+select,a,button{background:#1c3440;border-radius:8px;color:#eaf1ec;padding:10px;border:1px solid #476370;min-height:44px;font:inherit;text-decoration:none}
+select,input{display:block;width:100%;margin:6px 0;font-size:16px;accent-color:var(--b)}
+input{height:32px}
+a,button{display:inline-block;cursor:pointer}
+a:hover,button:hover,button[aria-pressed=true]{background:#2c4d5a;border-color:var(--a)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;font-size:14px}
+.a{color:var(--a)}.b{color:var(--b)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+tbody tr:hover{background:#25424c}
+#islands{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#islands button{padding:10px 6px;font-size:14px;text-align:left}
+#islands strong{display:block;margin-bottom:6px}
+#islands i{height:5px;display:block;margin:4px 0;background:currentColor}
+#outcome{font-size:clamp(21px,4vw,36px);display:flex;flex-wrap:wrap;gap:4px 25px;line-height:1.2}
+#interval{border-left:3px solid var(--b);padding:0 12px}
+#chart{display:block;width:100%;height:auto;max-height:300px}
+#plot{padding-bottom:12px}
+#yearText{float:right;color:var(--b)}
+#methods{line-height:1.6}
+@media(max-width:650px){main{margin-top:20px}.grid{grid-template-columns:1fr}#islands{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:13px}th,td{padding:7px 2px}h2{margin-top:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>EvoSim · Field notebook / 12 islands</header>
+<h1>Island food webs</h1>
+<p>Can people and wolves share a herd without exhausting it? Start with 72 people, eight wolves and 294 deer on each island. Follow the same ten years with one change at a time or all five together.</p>
+<nav><a href="REAEME.md">Findings &amp; sources</a><a href="paired.csv" download>Paired estimates ↓</a></nav>
+<p class="muted">Compare births with kills, then check how many young survive their first year. Move the slider or choose an island to see where the trajectories diverge.</p>
+<section id="plot">
+<div class="grid">
+<label>Change to test<select id="arm"></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<p class="muted" id="explain"></p>
+<div id="outcome" aria-live="polite"></div>
+<p class="muted" id="unit"></p>
+<svg id="chart" role="img" aria-label="Annual comparison"></svg>
+<label for="year">Census <strong id="yearText"></strong></label>
+<input id="year" type="range" min="0" max="10" value="10">
+<div class="grid">
+<label>Island<select id="seed"></select></label>
+<div><nav><a id="startAE" class="a">Open AE</a><a id="startB" class="b">Open AF</a></nav></div>
+</div>
+<small>3D links start a fresh run on the chosen map. The pooled view opens the first map.</small>
+<p id="interval"></p>
+</section>
+<h2>How much depends on the island?</h2>
+<p class="muted">Each pair of bars uses the same scale across all maps. Select an island to inspect the two runs.</p>
+<div id="islands"></div>
+<section id="detail"></section>
+<section>
+<h2>How to read this experiment</h2>
+<p id="methods">Living populations are counts at the census. Deaths, births and work accumulate from the start. The survival of calves and piglets covers births through the previous census. Each animal has a full year of follow-up. At years zero and one there are no complete birth cohorts. An empty day is a daily observation at an occupied camp. People may still be carrying food. A nearby plant or another camp with over two days of food is a possible source, with no promise of access or delivery. Cache losses are grouped twice, first by location and then by food type. Each breakdown sums to the same total.</p>
+<p>The interval shows variation in the mean change across twelve paired islands, resampled 10,000 times. Rates in the pooled view weight observations by exposure. Maps have been used in earlier experiments. Treat these comparisons as exploratory.</p>
+<nav><a href="annual.csv" download>Annual data ↓</a><a href="summary.csv" download>Totals ↓</a><a href="losses.csv" download>Hunger cases ↓</a><a href="windows.csv" download>Wolf records ↓</a></nav>
+</section>
+</main>
+<script src="series.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const branches={
+ AF:['All five changes','AE retains the previous Food and survival rules. AF combines all five experiments.','people'],
+ AFcache:['Perishable stores','Adjust plant decay for seasonal temperature and retrieve the fastest-spoiling items first.','lostPercent'],
+ AFherd:['Deer forage','Scale consumption, winter demand and breeding pressure by the live mass of deer.','calfSurvival'],
+ AFpressure:['Hunting pressure','Herds disturbed by either predator are harder to see at a distance in cover.','deerTake'],
+ AFprey:['Alternative prey','Hungry wolf followers can leave formation for a nearby hare or carcass.','scavengedKg'],
+ AFdiet:['Diet switching','Compare recent energy returns on a common scale, including failed work and transport.','workNet']
+}
+const groups=[
+ ['Hunger deaths',{springDeaths:'Spring',summerDeaths:'Summer',autumnDeaths:'Autumn',winter:'Winter',leanWeek:'Seven empty observations',nearPlants:'Plant route ≤3 km from camp',nearHelp:'Stocked neighbour ≤10 km'}],
+ ['Recruitment',{deerBorn:'Deer born',deerTake:'Deer taken by both predators',deerBalance:'Deer births minus those kills',deer_orphan:'Orphaned deer lost',deer_food:'Deer lost to food shortage',fawns:'Living calves under a year',boarBorn:'Boar born',boar_human:'Boar taken by people',boar_wolf:'Boar taken by wolves',ungulateTake:'Deer and boar taken'}],
+ ...[['calf','Red deer'],['piglet','Wild boar']].map(([key,title])=>[title+' · completed cohorts',{[key+'Cohort']:'Births followed for a year',[key+'Survival']:'Survived to one year · %',[key+'Alive']:'Reached one year',[key+'_human']:'Killed by people',[key+'_wolf']:'Killed by wolves',[key+'_orphan']:'Lost after mother died',[key+'_food']:'Food shortage'}]),
+ ['Other food for wolves',{hare:'Living hares',scavengedKg:'Scavenged · kg',humanToWolf:'From human kills · kg',naturalToWolf:'From natural deaths · kg',foxToWolf:'From foxes · kg',adultHareTries:'Extra adult hare attempts',adultHareKills:'Extra adult hare kills',scavengeLegs:'Extra follower trips'}],
+ ['Foraging',{workNet:'Net kcal / work hour',plantNet:'Net kcal / plant hour',meatNet:'Net kcal / meat hour',plantShare:'Plant share of meals · %',meatShare:'Meat share of meals · %',plant_hours:'Plant hours',meat_hours:'Meat hours'}],
+ ['People',{people:'Living people',births:'Births',deaths:'All deaths',hunger:'Hunger deaths',youngHunger:'Under 15 · hunger deaths',springSummerLoss:'Spring and summer deaths from hunger',hungerRate:'Hunger death rate',youngRate:'Under 15 · rate',lateLoss:'Hunger deaths after year 5',lateRate:'Hunger rate after year 5'}],
+ ['Hunger deaths per 100 person-years',{babyRate:'Under 6 months',weanRate:'6 months to under 3',smallRate:'3–5 years',juniorRate:'6–11 years',teenRate:'12–14 years',olderRate:'15 years and older'}],
+ ['Wolves and prey',{wolfYears:'Wolf persistence · years',wolves:'Living wolves',multipleWolves:'Islands with ≥2 wolves',recentPups:'Of those, pups born this year',pups:'Wolf pups born',wolfDayKm:'Adult wolf km/day',wolfDayCost:'Adult wolf kcal/day',pursuitKm:'Pursuit distance · km',pursuitKcal:'Pursuit hours · kcal',wolfCoverage:'Intake / cost · %',deer:'Living deer',hinds:'Adult female deer',deer_human:'Deer killed by people',springSummerHunt:'Spring and summer harvest',autumnWinterHunt:'Autumn and winter harvest',deer_wolf:'Deer killed by wolves',boar:'Living boar'}],
+ ['Food delivered · kcal',{rootsDelivered:'Roots',nutsDelivered:'Nuts',seedsDelivered:'Seeds',otherDelivered:'Other plant foods',meat:'Meat',fish:'Fish'}],
+ ['Wolf kills · kg',{carcassKg:'Carcass yield',wolfToWolf:'Eaten by wolves',wolfToHuman:'Taken by people',wolfRot:'Spoilage'}],
+ ['Food stores',{emptyPercent:'Empty camp-days · %',sustainedPercent:'Empty ≥7 days · %',springPercent:'Empty in spring · %',summerPercent:'Empty in summer · %',autumnPercent:'Empty in autumn · %',winterPercent:'Empty in winter · %',emptyWithRemote:'Empty with distant food',cached:'Stored · kcal',retrieved:'Retrieved · kcal',rot:'Cache losses · kcal',lostPercent:'Stored kcal lost · %',localPercent:'Losses at home · %',rootPercent:'Losses from roots · %'}],
+ ['Cache spoilage · kcal',{homeRot:'At occupied hearth',awayRot:'Away from home',movingRot:'During relocation',closedRot:'After closure',rootRot:'Roots',nutRot:'Nuts',seedRot:'Seeds',fruitRot:'Fruit',meatRot:'Meat',fishRot:'Fish'}],
+ ['River fishing',{fishKgHa:'Adult fish · kg/ha',caught:'Fish caught',fishNet:'Net kcal / fishing hour',fishShare:'Fish in diet · %',landed:'Catch delivered · %',fish_hours:'Fishing hours',fish_km:'Distance · km'}],
+ ['Childcare',{babyLoss:'Deaths under 6 months',weanLoss:'Deaths 6 months to under 3',earlyFeeds:'Earlier meals',helperKcal:'Early help · milk kcal',otherMilk:'All shared milk · kcal',backupMilk:'Backup after loss · kcal'}]]
+const labels=Object.assign({},...groups.map(g=>g[1]))
+for(const [id,[name]] of Object.entries(branches))$('arm').add(new Option(name,id))
+for(const [name,list] of groups){
+ const g=document.createElement('optgroup');g.label=name
+ for(const [id,label] of Object.entries(list))g.append(new Option(label,id))
+ $('metric').append(g)
+}
+$('seed').add(new Option('All twelve islands','all'))
+for(const id of study.seeds)$('seed').add(new Option('Island '+id,id))
+function fmt(n){return n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:3})}
+function value(arm,y,k,s=$('seed').value){
+ return s==='all'?study.summary.find(r=>r.arm===arm&&r.year===y)[k]:study.series[arm][s][y][study.keys.indexOf(k)]
+}
+function plot(a,b,k,y){
+ const svg=$('chart'),w=svg.clientWidth||600,h=w<400?164:218
+ const lines=[a,b].map(arm=>Array.from({length:11},(_,i)=>value(arm,i,k)))
+ const values=lines.flat().filter(Number.isFinite)
+ const lo=Math.min(0,...values),hi=Math.max(0,...values),span=hi-lo||1
+ const x=i=>12+(w-24)*i/10,py=n=>h-29-(h-45)*(n-lo)/span
+ svg.setAttribute('viewBox','0 0 '+w+' '+h)
+ svg.setAttribute('aria-label',labels[k]+' by year. '+$('outcome').textContent)
+ let body=''
+ for(let i=0;i<11;i++)body+='<path d="M'+x(i)+' 8V'+(h-22)+'" stroke="'+(i===y?'#e4f3ec':'#325159')+'"/><text x="'+x(i)+'" y="'+(h-4)+'" text-anchor="middle" fill="#abc6c6" font-size="12">'+i+'</text>'
+ body+='<path d="M12 '+py(0)+'H'+(w-12)+'" stroke="#698681"/>'
+ lines.forEach((v,j)=>{
+  const color=j?'#ffcb83':'#91e0c3'
+  let d=''
+  v.forEach((n,i)=>{if(n!=null)d+=(v[i-1]==null?'M':'L')+x(i)+' '+py(n)+' '})
+  body+='<path d="'+d+'" stroke="'+color+'" stroke-width="2.5" fill="none" '+(j?'stroke-dasharray="6 4"':'')+'/>'
+  v.forEach((n,i)=>{if(n!=null)body+='<circle cx="'+x(i)+'" cy="'+py(n)+'" r="'+(i===y?5:2)+'" fill="'+color+'"><title>'+[a,b][j]+' · Year '+i+' · '+fmt(n)+'</title></circle>'})
+ })
+ svg.innerHTML=body
+}
+function draw(){
+ const b=$('arm').value,k=$('metric').value,y=+$('year').value,s=$('seed').value
+ const pair=['AE',b]
+ $('explain').textContent=branches[b][1]
+ $('yearText').textContent=y?'Year '+y:'Start'
+ $('outcome').innerHTML=pair.map((a,i)=>'<span class="'+(i?'b':'a')+'">'+a+' '+fmt(value(a,y,k))+'</span>').join(' ')
+ $('unit').textContent=labels[k]+(k.endsWith('Rate')?' per 100 person-years':'')+' · '+(s==='all'?'All islands':'Island '+s)
+ plot(...pair,k,y)
+ const e=study.paired.find(r=>r.arm===b&&r.metric===k&&r.year===y)
+ $('interval').textContent=e?'All islands · Mean change from AE '+fmt(e.mean)+' (95% interval '+fmt(e.low)+' to '+fmt(e.high)+'). Higher on '+e.higher+', lower on '+e.lower+', unchanged on '+e.equal+'.':'Paired intervals are available for selected measures at years 1, 5 and 10 when all islands have data.'
+ $('startB').textContent='Open '+b
+ for(const [i,id] of ['startAE','startB'].entries())$(id).href='../../Genesis.html?launch=persistence&study=range&seed='+(s==='all'?study.seeds[0]:s)+'&arm='+pair[i]
+ const all=study.seeds.map(seed=>pair.map(a=>value(a,y,k,seed)))
+ const valid=all.flat().filter(Number.isFinite),min=Math.min(0,...valid),max=Math.max(0,...valid)
+ const width=max-min||1
+ $('islands').innerHTML=all.map((v,i)=>'<button aria-pressed="'+(s===String(study.seeds[i]))+'" data-id="'+study.seeds[i]+'"><strong>'+study.seeds[i]+'</strong>'+v.map((n,j)=>'<div class="'+(j?'b':'a')+'">'+fmt(n)+'<i style="margin-left:'+100*(Math.min(0,n)-min)/width+'%;width:'+100*Math.abs(n)/width+'%"></i></div>').join('')+'</button>').join('')
+ $('detail').innerHTML=groups.map(([name,list])=>'<h2>'+name+'</h2><table><thead><tr><th>Measure</th><th class="a">AE</th><th class="b">'+b+'</th></tr></thead><tbody>'+Object.entries(list).map(([field,label])=>'<tr><th>'+label+'</th>'+pair.map(a=>'<td>'+fmt(value(a,y,field))+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('')+'<p class="muted">A dash means no exposure in that period. Childcare deaths refer to hunger. Wolf persistence stops at the selected census.</p>'
+}
+function choose(){ $('metric').value=branches[$('arm').value][2];draw() }
+$('arm').onchange=choose
+$('metric').onchange=$('seed').onchange=$('year').oninput=draw
+$('islands').onclick=e=>{
+ const id=e.target.closest('button')?.dataset.id
+ if(id){$('seed').value=id;draw();$('outcome').scrollIntoView({block:'center'})}
+}
+window.onresize=draw
+choose()
+</script>
+</body>
+</html>

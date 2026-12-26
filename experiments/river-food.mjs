@@ -17,10 +17,10 @@ const [out,arm,id,mode='settled',duration='10',study]=process.argv.slice(2)
 const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
 import {observeLimits} from './bottlenecks.mjs'
-import {limitArms} from '../src/bottlenecks.js'
+import {allLimitArms} from '../src/bottlenecks.js'
 const limits=study==='limits'
 const access=study==='access'||limits
-const experiment=limits && limitArms.includes(arm)
+const experiment=limits && allLimitArms.includes(arm)
 if(limits)assert.ok((arm==='AD'||experiment) && mode==='settled')
 const diagnostics=['ZhuntOff','ZbufferOff','Zprivate']
 const pressure=experiment||access && (arm==='Z'||arm==='AA'||arm==='AB'||arm==='AC'||arm==='AD'||arm==='ACrest'||arm==='ACmilk'||arm==='AAcare'||diagnostics.includes(arm))
@@ -131,7 +131,7 @@ for(let year=0;year<=years;year++){
     ...stores(),...w.riverFood?.stats,hash:year<=1||year===years?checksum(w):''}
   if(limits){
     const {packedKcal:bufferKcal=0,...stats}=w.limits?.stats??{}
-    Object.assign(row,diagnosticsView.census(),stats,{bufferKcal})
+    Object.assign(row,diagnosticsView.census(),stats,w.trophic?.stats,{bufferKcal})
   }
   if(diet)Object.assign(row,diet.census(row))
   if(history)Object.assign(row,history.census(row,year===years))

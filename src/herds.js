@@ -1,6 +1,15 @@
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
 import { DAY, season, yearHours } from './species.js'
 
+// Shared concealment after either predator has disturbed a herd. Only
+// animals warned by a local encounter can benefit, and only in cover.
+export function screened(w,a,d,radius){
+  if(!w.trophic?.pressure || a.kind>1 || !(a.waryUntil>w.time) ||
+     d<=radius/2 || terrain(w,a)!==0)return false
+  w.trophic.stats.pressurePass++
+  return true
+}
+
 export const herdModes = ['herds', 'solo', 'openLand', 'fixedRange', 'neutral']
 export function herdStudy(seed) {
   return {

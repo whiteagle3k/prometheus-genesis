@@ -194,6 +194,11 @@ export function territories(w, { btn, sub, para }) {
 }
 
 export function islandArmTitle(w, seasonalCopy = false) {
+  if(w.trophic){
+    const labels={AF:'Island food webs',AFcache:'Perishable stores',AFherd:'Deer forage',
+      AFpressure:'Hunting pressure',AFprey:'Alternative prey',AFdiet:'Diet switching'}
+    return w.limits.foodWeb+' · '+tr(labels[w.limits.foodWeb])
+  }
   if(w.limits){
     const labels={travel:'Wolf travel',hunt:'Selective hunting',fish:'River fishing',
       store:'Food stores',child:'Child meals',care:'Nursing help'}

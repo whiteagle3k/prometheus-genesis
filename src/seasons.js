@@ -7,7 +7,7 @@ import { dist, gridFor, returnSteps, clearPath, rand, clamp } from './island.js'
 import { catchment, winterStock } from './calibration.js'
 import { DAY, season, yearHours } from './species.js'
 import { dayFood, totalKcal, withdraw, deposit, draw } from './nutrition.js'
-import { decayStorage, packStorage } from './seasonalStorage.js'
+import { decayStorage, packStorage, drawPerishable } from './seasonalStorage.js'
 import { dailyDemand, riskDays } from './foodOutlook.js'
 import { estimateCache } from './cacheTrips.js'
 
@@ -102,7 +102,13 @@ export function preserve(w, c, alive) {
   const buffer=w.limits?.store && !winter && gap>=1 && !c.relocation
   const refill=buffer?Math.ceil(dailyDemand(c)):w.steward ? Math.max(daily,Math.ceil(1.35*dailyDemand(c))) : daily
   if (stored && stock < refill) {
-    const food = draw(a.stock, Math.min(stored, refill - stock, 180 * dayFood - stock))
+    const requested=Math.min(stored, refill - stock, 180 * dayFood - stock)
+    const priority=w.trophic?.cache && a.stock.length>=9
+    const food=priority?drawPerishable(a.stock,requested,storageLives(w,a,frost(w),false)):draw(a.stock,requested)
+    if(priority){
+      w.trophic.stats.priorityDraws++
+      w.trophic.stats.rootDraw+=food[3]
+    }
     if(w.steward)w.steward.stats.pantryDraw+=totalKcal(food)
     deposit(c, food)
     f.retrieved += stored - totalKcal(a.stock)

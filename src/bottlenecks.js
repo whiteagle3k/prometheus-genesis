@@ -2,8 +2,11 @@ import {DAY,month,yearHours} from './species.js'
 
 // Research variants of AD. The rules use only information at a camp or
 // observed by a forager. No access to the experiment's census.
+export const webArms=['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']
 export const limitArms=['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
+export const allLimitArms=[...limitArms,...webArms]
 export function limitArm(rules){
+  if(webArms.includes(rules.foodWeb))return rules.foodWeb
   const active=limitArms.filter(a=>a!=='AE' && rules[a.slice(2)])
   if(active.length===1)return active[0]
   if(active.length===limitArms.length-1)return 'AE'
@@ -11,7 +14,15 @@ export function limitArm(rules){
 }
 
 export function configureLimits(w,arm){
-  if(!limitArms.includes(arm)||!w.recovery||w.limits)throw Error('Invalid limits study')
+  if(!allLimitArms.includes(arm)||!w.recovery||w.limits)throw Error('Invalid limits study')
+  if(webArms.includes(arm)){
+    configureLimits(w,'AE')
+    w.limits.foodWeb=arm
+    w.trophic={stats:{priorityDraws:0,rootDraw:0,herdDays:0,pressurePass:0,adultHareTries:0,
+      adultHareKills:0,scavengeLegs:0,dietUpdates:0}}
+    for(const key of webArms.slice(0,-1))w.trophic[key.slice(2)]=arm==='AF'||key===arm
+    return
+  }
   if(arm==='AEfish'||arm==='AE'){
     // Same starting adults, eggs and cohorts. Raise only the ceiling
     // for future recruitment. Catchability uses the original area scale.

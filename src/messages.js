@@ -1,5 +1,11 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Island food webs": ["Пищевые сети островов","岛屿食物网","섬의 먹이 그물"],
+  "Perishable stores": ["Скоропортящиеся запасы","易腐储粮","부패하기 쉬운 식량"],
+  "Deer forage": ["Корм для оленей","鹿的食物","사슴 먹이"],
+  "Hunting pressure": ["Охотничья нагрузка","狩猎压力","사냥 압력"],
+  "Alternative prey": ["Альтернативная добыча","替代猎物","대체 먹이"],
+  "Diet switching": ["Смена рациона","饮食调整","식단 전환"],
   "AE · Food and survival": ["AE · Пища и выживание","AE · 食物与生存","AE · 식량과 생존"],
   "Food stores": ["Запасы пищи","食物储备","식량 비축"],
   "Wolf travel": ["Передвижение волков","狼群移动","늑대의 이동"],

@@ -7,7 +7,7 @@ import { api, RequestError } from './api.mjs'
 import { database, scheduler, release } from './store.mjs'
 import { connectJournal } from './journal.mjs'
 import { snapshot } from './engine.mjs'
-import { limitArms } from "../src/bottlenecks.js"
+import { allLimitArms } from "../src/bottlenecks.js"
 import { annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, hourlyVariants, riverVariants } from '../src/annualPersistence.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
@@ -69,6 +69,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    trophic: ['annual','paired','summary','losses','windows'],
     bottlenecks: ['annual','paired','summary','losses','windows'],
     recovery: ['families','annual','paired','endpoints','summary','animals','herds','losses','days','comparison','windows','nursing','pressure'],
     passage: ['annual','paired','endpoints','summary','animals','herds','losses','days','comparison','windows','window','nursing'],
@@ -181,7 +182,7 @@ const guestSlots = {
   seasons: /^genesis-seasons-v1-[0-3]$/,
   annual: /^genesis-annual-v1-[0-3]$/,
   persistence: new RegExp('^genesis-persistence-v1-(?:(' + annualSeeds.join('|') + ')-(' + annualVariants.join('|') +
-    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|L|P|J|K|V|X|Y|Z|AA|AB|AC|AD|combined|' + [...limitArms, ...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
+    ')|(' + studySeeds.join('|') + ')-(A|B|R|C|D|E|F|Q|S|H|T|W|L|P|J|K|V|X|Y|Z|AA|AB|AC|AD|combined|' + [...allLimitArms, ...studyVariants, ...seasonalVariants, ...Object.keys(hourlyVariants), ...Object.keys(riverVariants)].join('|') + '))-[0-3]$'),
   fieldwork: /^genesis-fieldwork-v1-[0-3]$/,
   calories: /^genesis-calories-v1-[0-3]$/,
 }
@@ -300,7 +301,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['bottlenecks', 'recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['trophic', 'bottlenecks', 'recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()
