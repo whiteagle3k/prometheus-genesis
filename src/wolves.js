@@ -287,7 +287,14 @@ export function breedPacks(w, wolves) {
         ? wolfDailyKcal / meatKcal
         : 1
     const feed = food / (food + ((group.length * yearHours(w)) / DAY) * portionsPerDay)
-    if (rand(w.packs) >= dailyChance(w, 0.25 * dam.condition * feed * (1 - pressure ** 2))) continue
+    const baseline=.25*dam.condition*feed*(1-pressure**2)
+    const roll=rand(w.packs)
+    if(roll>=dailyChance(w,baseline))continue
+    const history=w.ranges?.packs[dam.pack]
+    if(w.adaptation?.pack && history?.scarce && roll>=dailyChance(w,baseline*history.recentCondition**2)){
+      w.adaptation.stats.missedLitters++
+      continue
+    }
     reserved.add(sire.uid)
     dam.mate = sire.uid
     sire.approach = dam.uid

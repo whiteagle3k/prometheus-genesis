@@ -194,6 +194,11 @@ export function territories(w, { btn, sub, para }) {
 }
 
 export function islandArmTitle(w, seasonalCopy = false) {
+  if(w.adaptation){
+    const labels={AJ:'Hunting pressure',AJview:'Prey detection',AJmemory:'Herd memory',
+      AJchoice:'Prey selection',AJdiet:'Diet switching',AJpack:'Pack response'}
+    return w.limits.adaptation+' · '+tr(labels[w.limits.adaptation])
+  }
   if(w.habitat){
     const labels={AH:'Herds and habitat',AHherd:'Herd recruitment',AHmove:'Seasonal feeding grounds',
       AHflora:'Wild plant yields',AHstore:'Meat preservation',AHspace:'Competing hunters'}

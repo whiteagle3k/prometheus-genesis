@@ -1,3 +1,4 @@
+import {packPreference} from './foragingRisk.js'
 import {contested} from './habitat.js'
 import { strikeChance } from './access.js'
 import { boarWeight } from './riverFood.js'
@@ -290,6 +291,11 @@ export function quarry(w, leader, number, people=[]) {
         const yieldFactor=preferred ? (season(w)===3?1.15:1.35) : 1
         value*=yieldFactor/Math.sqrt(resistance)
       }
+    }
+    if(w.adaptation?.choice && a.kind<2)value*=packPreference(w,a,number)
+    if(w.adaptation?.pack && a.kind===2 && w.ranges.packs[leader.pack].scarce){
+      value*=number===1?2:1.25
+      w.adaptation.stats.smallSearch++
     }
     if (value > score && (w.herds || clearPath(leader, a))) {
       score = value

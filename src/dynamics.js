@@ -94,6 +94,13 @@ export function packDay(w, pack, byId) {
   for (const [id, group] of families) {
     const r = w.ranges.packs[id]
     if (w.links.mode !== 'fixedTerritory') updateRange(r)
+    if(w.adaptation?.pack){
+      // A poor encounter history alone need not mean a food deficit.
+      // Combine it with a week of observed condition in this family.
+      const mean=group.reduce((v,a)=>v+a.condition,0)/group.length
+      r.recentCondition=((r.recentCondition??mean)*6+mean)/7
+      r.scarce=r.encounters<.35 && r.recentCondition<.85
+    }
     if (w.links.mode === 'stablePacks') continue
     const paired = group.some((a) => a.partner && byId.get(a.partner)?.partner === a.uid)
     if (paired) {
@@ -146,9 +153,11 @@ export function packDay(w, pack, byId) {
     )
     if (!candidates.length) continue
     const hungry = adults.some((a) => a.condition < 0.7)
-    if (rand(d) > (warmMonths(w) ? 0.55 : 0.12) + (hungry ? 0.18 : 0)) continue
+    const scarcity=w.adaptation?.pack && r.scarce
+    if (rand(d) > (warmMonths(w) ? 0.55 : 0.12) + (hungry ? 0.18 : 0) + (scarcity ? .2 : 0)) continue
+    if(scarcity)w.adaptation.stats.splitHunts++
     const a = candidates[Math.floor(rand(d) * candidates.length)]
-    a.scoutUntil = w.time + (warmMonths(w) ? 16 : 8)
+    a.scoutUntil = w.time + (scarcity ? 24 : warmMonths(w) ? 16 : 8)
     a.dest = spot(d, a, 24, 12)
     a.scoutSite = {}
     d.events.scouts++

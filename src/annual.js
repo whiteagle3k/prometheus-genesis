@@ -1,3 +1,4 @@
+import {visibleGame,hunterPreference,recordSearch} from './foragingRisk.js'
 import {contested} from './habitat.js'
 import { passDeer } from './bottlenecks.js'
 import { terrain, screened } from './herds.js'
@@ -48,7 +49,7 @@ export function huntable(w, a) {
 
 // A hunter can follow fresh tracks or a partner in sight. Once contact is
 // lost the target is a fixed point, never a reference to an invisible animal.
-export function quarryFor(w, p, alive, local, visibility) {
+export function quarryFor(w, p, alive, local, visibility, patches) {
   const now = w.time,
     camp = w.tribes[p.tribe]
   if (p.trail?.until < now || (p.trail && dist(p, p.trail) < 0.7)) p.trail = null
@@ -76,7 +77,7 @@ export function quarryFor(w, p, alive, local, visibility) {
   }
   let best,
     score = 0,
-    sign
+    sign, encounter
   for (const a of local) {
     if (!huntable(w,a)) continue
     const gap = dist(p, a)
@@ -96,10 +97,14 @@ export function quarryFor(w, p, alive, local, visibility) {
       continue
     }
     if(screened(w,a,gap,visibility))continue
+    if(w.adaptation?.view && a.kind<2 && !visibleGame(w,p,a,gap,patches))continue
+    if(w.adaptation?.diet && a.kind<2 && !encounter)encounter=a
     if(w.limits?.hunt && a.kind===0 && passDeer(w,camp,a,p))continue
     const team = join.has(a.uid) || (w.subsistence && p.drive?.until>now && p.drive.uid===a.uid && partners+1>=a.profile.party)
     if (a.profile.party > partners + 1 && !team) continue
     if(w.habitat?.space && a.kind<2 && !team && contested(w,p,a,local,false))continue
+    const preference=w.adaptation?.choice && a.kind<2 ? hunterPreference(w,p,a,local) : 1
+    if(!preference)continue
     const value =
       ((team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1) * Math.min(16, a.profile.meat)) /
       ((gap + 3 + dist(a, camp) * 0.4) * (1 + a.profile.risk))
@@ -130,11 +135,12 @@ export function quarryFor(w, p, alive, local, visibility) {
     const rank = w.access?.people
       ? (benefit * reward * (p.trail?.uid === a.uid ? 1.5 : 1)) / (1 + a.profile.risk)
       : value
-    if (rank > score) {
+    if (rank*preference > score) {
       best = a
-      score = rank
+      score = rank*preference
     }
   }
+  if(w.adaptation?.diet && now%24>=6 && now%24<20)recordSearch(w,p,encounter)
   if (best) return best
   if (!p.trail && sign && sign.at !== p.lastPrint && dist(p, sign) > 0.7) {
     p.trail = { ...sign, until: sign.at + 5 }

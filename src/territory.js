@@ -103,7 +103,9 @@ export function rangeMove(w, a, hungry) {
     return false
   a.searching = hungry
   const adaptive=w.dynamics && w.links.mode!=='fixedTerritory'
-  const reach = adaptive ? patrolRadius(w,r,hungry) : hungry ? 48 + 45 * (1 - a.condition) : 34
+  const extend=w.adaptation?.pack && hungry && r.scarce
+  if(extend)w.adaptation.stats.forays++
+  const reach = extend ? Math.sqrt(400/Math.PI)/w.region.km : adaptive ? patrolRadius(w,r,hungry) : hungry ? 48 + 45 * (1 - a.condition) : 34
   const memory = hungry && w.resilience?.searchMemory
   let sighting = false
   let best = -Infinity,

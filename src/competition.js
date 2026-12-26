@@ -1,6 +1,7 @@
 // AA and its derivatives. See docs/field-trial for the distinction between field observations
 // and sensitivity parameters. All durations use the 365-day hourly clock.
 import {clearPath,clamp,dist,spot} from './island.js'
+import {rememberRisk} from './foragingRisk.js'
 import {terrain} from './herds.js'
 import {DAY,month,yearHours} from './species.js'
 
@@ -17,6 +18,7 @@ export function markHunt(w,target,success){
     if(a.dead || a.kind!==target.kind || (a===target && success) ||
        a.dependent(w.time) || dist(a,target)*w.region.km>1.5 || !clearPath(a,target))continue
     a.waryUntil=w.time+(a.kind===0?6*DAY:26)
+    if(w.adaptation?.memory)rememberRisk(w,a,target)
     w.competition.alarmed++
     if(a===target || a.flee>w.time)continue
     const radius=(a.kind===0?2.5:1.8)/w.region.km

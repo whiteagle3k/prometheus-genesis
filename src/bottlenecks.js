@@ -7,8 +7,10 @@ export const webArms=['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']
 export const limitArms=['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
 export const chainArms=['AGyield','AGhaul','AGdiet','AGwolf','AGaid','AG']
 export const habitatArms=['AHherd','AHmove','AHflora','AHstore','AHspace','AH']
-export const allLimitArms=[...limitArms,...webArms,...chainArms,...habitatArms]
+export const adaptationArms=['AJview','AJmemory','AJchoice','AJdiet','AJpack','AJ']
+export const allLimitArms=[...limitArms,...webArms,...chainArms,...habitatArms,...adaptationArms]
 export function limitArm(rules){
+  if(adaptationArms.includes(rules.adaptation))return rules.adaptation
   if(habitatArms.includes(rules.habitat))return rules.habitat
   if(chainArms.includes(rules.chain))return rules.chain
   if(webArms.includes(rules.foodWeb))return rules.foodWeb
@@ -20,6 +22,16 @@ export function limitArm(rules){
 
 export function configureLimits(w,arm){
   if(!allLimitArms.includes(arm)||!w.recovery||w.limits)throw Error('Invalid limits study')
+  if(adaptationArms.includes(arm)){
+    configureLimits(w,'AH')
+    w.limits.adaptation=arm
+    w.adaptation={stats:{sightChecks:0,woodChecks:0,woodSeen:0,openSeen:0,seenKm:0,
+      warnings:0,detours:0,repeatWarnings:0,choiceChecks:0,choicePasses:0,wolfRanks:0,
+      foodChecks:0,leanChecks:0,fishBoost:0,plantBoost:0,smallBoost:0,
+      forays:0,splitHunts:0,smallSearch:0,missedLitters:0}}
+    for(const a of adaptationArms.slice(0,-1))w.adaptation[a.slice(2)]=arm==='AJ'||arm===a
+    return
+  }
   if(habitatArms.includes(arm)){
     configureLimits(w,'AG')
     w.limits.habitat=arm

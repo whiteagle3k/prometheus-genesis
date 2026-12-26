@@ -1,5 +1,9 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Prey detection": ["Обнаружение добычи","发现猎物","사냥감 발견"],
+  "Herd memory": ["Память стада","兽群记忆","무리의 기억"],
+  "Prey selection": ["Выбор добычи","猎物选择","사냥감 선택"],
+  "Pack response": ["Адаптация стай","狼群适应","늑대 무리의 적응"],
   "Herds and habitat": ["Стада и среда обитания","兽群与栖息地","동물 무리와 서식지"],
   "Herd recruitment": ["Пополнение стад","兽群补充","개체군 충원"],
   "Seasonal feeding grounds": ["Сезонные кормовые участки","季节性觅食地","계절별 먹이터"],

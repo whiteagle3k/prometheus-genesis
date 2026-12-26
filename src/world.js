@@ -1,3 +1,4 @@
+import {dietShift} from './foragingRisk.js'
 import {portableKg} from './calibration.js'
 import {arrangeCare,brushTrip} from './recovery.js'
 import {travelStep,travelFamilies,roadMeal,passageStats} from './passage.js'
@@ -1035,7 +1036,7 @@ function act(w, p, alive) {
   let prey =
     child || p.load || p.energy < 26 || p.stamina < 25 || p.wound > w.time || w.resilience?.noHunting
       ? null
-      : w.fieldwork?.hunting ? quarryFor(w,p,alive,local(p,w.animals,14),visibility)
+      : w.fieldwork?.hunting ? quarryFor(w,p,alive,local(p,w.animals,14),visibility,patches)
       : near(
           p,
           local(p, w.animals, 14),
@@ -1248,6 +1249,7 @@ function act(w, p, alive) {
     }else if(w.steward)for(const o of options)
       if(o[0]==='fish' && !o[3]?.marine)o[1]*=Math.sqrt(fishRatio)
   }
+  if(w.adaptation?.diet && !child && !night)dietShift(w,p,options)
   // Avoid starting a second night immediately after a full one, or
   // trading ordinary daytime work for a whole sleep cycle when still fit.
   // Watch opens mid-morning with no record of the preceding night.

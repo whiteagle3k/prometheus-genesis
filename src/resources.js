@@ -1,3 +1,4 @@
+import {avoidRisk} from './foragingRisk.js'
 import {shiftRange} from './habitat.js'
 import {shelter} from './recovery.js'
 import { driveStep } from './fieldCooperation.js'
@@ -825,6 +826,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       if(relocate(w,a,patches))continue
     }
     if (a.range && migrate(w, a, patches, herd)) continue
+    if(w.adaptation?.memory && a.dangerSites && avoidRisk(w,a,patches))continue
     if (w.habitat?.move && a.kind<2 && shiftRange(w,a,patches)) continue
     // Stagger visits to nearby water. Calves follow their mothers above.
     if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
