@@ -21,6 +21,8 @@ import { troutGeometry } from './brook.js'
 import { fauna } from './fauna.js'
 import { mouseStrike, drawMouse } from './mouseScene.js'
 import { boar } from './boar.js'
+import { leafAtlas } from './leafAtlas.js'
+import { forestLayers } from './forest.js'
 import { meadow, shrubGeometry } from './meadow.js'
 import { island } from './terrain.js'
 import { updateSound } from './sound.js'
@@ -62,9 +64,10 @@ export function view(canvas, onSelect, onPan, world) {
   sun.shadow.normalBias = 0.09
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
-  const { ground, uniforms, forest, huts, height, trees, rocks, layout, leanTo } = island(scene, sites, earth, metre)
-  const field = new CollisionField(undefined, metre)
-  for (const tree of trees) field.add(tree, tree.h*0.076, tree.h*0.076, tree.h*0.72, true)
+  const { ground, uniforms, woods, forest, huts, height, rocks, layout, leanTo } =
+    island(scene, sites, earth, metre, world.setup?.zone)
+  const updateWoods = forestLayers(scene, forest, woods, metre)
+  const field = new CollisionField(undefined, metre, woods)
   for (const rock of rocks) field.addRock(rock)
   const fire = hearths(scene, sites.length, uniforms.time, metre)
   let weatherEffects
@@ -80,10 +83,12 @@ export function view(canvas, onSelect, onPan, world) {
   const rim = new T.DirectionalLight(0xffcb76, 0)
   rim.position.set(1, 0.42, -0.8)
   scene.add(fireLight, rim)
-  let near = false,
+  let shadowBand = -1,
     lastShadow = -1
   function sunlight(x, z, clock, range, day, rain, motion) {
     const close = range < 80 * metre
+    const band = close ? 0 : range < 320 * metre ? 1 : 2
+    const localSun = band < 2
     const blend = clamp((160 - range / metre) / 80)
     const morning = 1 - Math.abs(2 * day - 1)
     scene.fog.density = blend * (rain ? 0.001 : 0.00007) / metre
@@ -92,32 +97,33 @@ export function view(canvas, onSelect, onPan, world) {
     bounce.position.y = Math.abs(bounce.position.y) * 0.65 + 1
     bounce.intensity = blend * (0.13 + 0.87 * day)
     rim.intensity = blend * (rain ? 0.45 : 1.62) * day
-    const closest = close && camps.find((c) => c.fire > 0 && Math.hypot(x - c.x, z - c.z) < 9)
+    const closest = close && camps.find((c) => c.fire > 0 && Math.hypot(x - c.x, z - c.z) < 9 * metre)
     if (closest) fireLight.position.set(closest.x, height(closest.x, closest.z) + 1.55 * metre, closest.z)
     fireLight.intensity = closest
       ? metre ** 1.49 * (29 - 26 * day) * (1 + 0.12 * sin(clock * 4.6) + 0.14 * sin(clock * 9))
       : 0
     if (
-      near !== close ||
-      (close && Math.hypot(lightTarget.x - x, lightTarget.z - z) > 6 * metre) ||
+      shadowBand !== band ||
+      (localSun && Math.hypot(lightTarget.x - x, lightTarget.z - z) > (close ? 6 : 32) * metre) ||
       lightTarget.x === 1e4
     ) {
-      near = close
-      const extent = close ? 26 * campSpacing : 145
+      shadowBand = band
+      const extent = close ? 40 * campSpacing : localSun ? 204 * metre : 145
+      const sunScale = close ? metre : localSun ? 4 * metre : 1
       Object.assign(sun.shadow.camera, {
-        near: close ? metre : 1,
-        far: close ? 340 * metre : 340,
+        near: sunScale,
+        far: 340 * sunScale,
         left: -extent,
         right: extent,
         bottom: -extent,
         top: extent,
       })
       sun.shadow.camera.updateProjectionMatrix()
-      sun.shadow.normalBias = close ? 0.026 * metre : 0.09
+      sun.shadow.normalBias = localSun ? 0.026 * sunScale : 0.09
       sun.shadow.bias = close ? -0.000055 : -0.0002
-      lightTarget.set(close ? x : 0, close ? height(x, z) : 0, close ? z : 0)
+      lightTarget.set(localSun ? x : 0, localSun ? height(x, z) : 0, localSun ? z : 0)
       sun.target.position.copy(lightTarget)
-      sun.position.set(-111, 104, -69).multiplyScalar(close ? metre : 1).add(lightTarget)
+      sun.position.set(-111, 104, -69).multiplyScalar(sunScale).add(lightTarget)
       for (const m of meshes) m.castShadow = close && (m.material === material || m === shrubs)
       renderer.shadowMap.needsUpdate = true
     }
@@ -135,25 +141,54 @@ export function view(canvas, onSelect, onPan, world) {
   const tracking = { value: new T.Vector3() },
     cut = { value: 0 }
   const autumn = { value: 0 }
+  const leaves = leafAtlas()
   forest.onBeforeCompile = (shader) => {
+    shader.uniforms.twigs = {value:leaves}
+    shader.uniforms.breeze = uniforms.time
     shader.uniforms.tracked = tracking
     shader.uniforms.grain = uniforms.grain
     shader.uniforms.autumn = autumn
     shader.uniforms.cut = cut
     shader.vertexShader =
-      'varying vec3 surface;\n' +
+      'varying vec3 surface; varying vec2 twigUv; varying float silver;\n#ifdef USE_INSTANCING\nattribute vec3 lodBand; uniform float breeze;\n#endif\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n surface=position;',
+        `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          twigUv=uv;
+          silver=smoothstep(1.23,1.43,instanceColor.r);
+          float rangeMetres=distance(cameraPosition,instanceMatrix[3].xyz)/${metre.toFixed(10)};
+          float detail=1.-smoothstep(lodBand.x,lodBand.y,rangeMetres);
+          transformed=mix(vec3(0.,lodBand.z,0.),position,detail);
+          // Vary the shape above the fork while keeping the foot stationary.
+          float form=instanceColor.r-1.;
+          float upper=smoothstep(.19,.62,position.y);
+          transformed.xz*=1.+upper*vec2(.54,-.27)*form;
+          transformed.x+=upper*.11*form;
+          if(uv.y>0.){
+            float gust=sin(breeze*1.52+instanceMatrix[3].x*31.+position.y*4.);
+            transformed.xz+=detail*uv.y*vec2(.003,.0015)*gust;
+          }
+          surface=(instanceMatrix*vec4(transformed,1.)).xyz;
+        #else
+          twigUv=vec2(0.);
+          silver=0.;
+          surface=position;
+        #endif`,
       )
     shader.fragmentShader =
-      'varying vec3 surface;uniform vec3 tracked;uniform float cut,autumn;uniform sampler2D grain;\n' +
+      'varying vec2 twigUv; varying float silver; uniform sampler2D twigs; varying vec3 surface;uniform vec3 tracked;uniform float cut,autumn;uniform sampler2D grain;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
           `
         #include <color_fragment>
-        vec2 st=surface.xz+surface.y*vec2(.4,.83);
+        if(twigUv.x>0.){
+          float leaflet=texture2D(twigs,twigUv).r;
+          if(leaflet<.25) discard;
+          diffuseColor.rgb*=.71+leaflet*1.13;
+        }
+        vec2 st=(surface.xz+surface.y*vec2(.4,.83))/${metre.toFixed(10)};
         float a=texture2D(grain,st*.028).r;
         float b=texture2D(grain,st*.137).r;
         float f=texture2D(grain,st*.316).r;
@@ -161,7 +196,18 @@ export function view(canvas, onSelect, onPan, world) {
         vec3 russet=vec3(.54,.155,.026)*(.53+.81*a);
         diffuseColor.rgb=mix(diffuseColor.rgb,russet,autumn*leaf*smoothstep(.03,.20,diffuseColor.r));
         diffuseColor.rgb*=.99+.47*(a-.5)+.46*(b-.5)+.31*(f-.5);
+        float bark=texture2D(grain,(surface.xz+surface.y*vec2(.07,.1))*(.107/${metre.toFixed(10)})).r;
+        float cracks=texture2D(grain,(surface.xz+surface.y*vec2(.033,.016))*(.263/${metre.toFixed(10)})).r;
+        diffuseColor.rgb*=1.+(.73*(bark-.5)-.38*smoothstep(.62,.85,cracks))*(1.-leaf);
+        float wood=1.-smoothstep(-.018,.005,diffuseColor.g-diffuseColor.r);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.34,.25)*(.8+bark*.5),silver*wood*.71);
       `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `float mist=smoothstep(38.,365.,length(vViewPosition)/${metre.toFixed(10)});
+          outgoingLight=mix(outgoingLight,fogColor*.33,mist*.29);
+          #include <opaque_fragment>`,
         )
         .replace(
           '#include <clipping_planes_fragment>',
@@ -268,111 +314,7 @@ export function view(canvas, onSelect, onPan, world) {
   }
   const shrubs = mesh(shrubGeometry(), 135, new T.MeshLambertMaterial({ vertexColors: true }))
   shrubs.receiveShadow = true
-  const foliage = mesh(ball, 4800)
-  const needles = mesh(cone, 4400)
   const branch = mesh(new T.CylinderGeometry(0.28, 0.5, 1, 6), 1800)
-  const leaves = mesh(new T.OctahedronGeometry(0.5), 18000)
-  const gold = new T.Color()
-  function canopy() {
-    if (distance > 75 * metre) return
-    for (const tree of trees) {
-      const { x: u, y: h, z: v, h: k, c, pine } = tree
-      const d = Math.hypot(u - x, v - z)
-      if (d > 30 * metre || (cut.value && d < 2.45 * metre + k * 0.49) || obstructs(u, h + k * 0.7, v, k * 0.77))
-        continue
-      const treePart = model(u, h, v, u + v, k)
-      if (pine) {
-        if (d > 22 * metre) continue
-        for (let i = 0; i < 54; i++) {
-          const a = i * 2.39,
-            b = i / 54,
-            rad = 0.326 - 0.22 * b
-          const hue = gold
-            .copy(c)
-            .multiplyScalar(0.77 + 0.67 * b + 0.22 * sin(4 * a))
-            .getHex()
-          treePart(
-            needles,
-            rad * sin(a),
-            0.31 + 0.8 * b,
-            rad * cos(a),
-            0.067,
-            0.294 - 0.087 * b,
-            0.136,
-            hue,
-            -1.05 * cos(a),
-            1.05 * sin(a),
-          )
-        }
-      } else {
-        for (let j = 0; j < 7; j++) {
-          const a = j * 2.39
-          treePart(
-            branch,
-            0.136 * sin(a),
-            0.407 + 0.027 * j,
-            0.136 * cos(a),
-            0.048,
-            0.51,
-            0.048,
-            0x68472c,
-            0.85 * cos(a),
-            -0.85 * sin(a),
-          )
-          treePart(
-            branch,
-            0.12 * sin(a),
-            0.026,
-            0.12 * cos(a),
-            0.047,
-            0.268,
-            0.067,
-            0x57371d,
-            1.8 * cos(a),
-            -1.8 * sin(a),
-          )
-        }
-        for (let j = 0; j < 26; j++) {
-          const a = j * 2.39,
-            rel = j / 26,
-            rad = 0.39 * Math.sqrt(1 - (2 * rel - 1) ** 2)
-          const b = 0.18 + 0.1 * cos(a * 3.1)
-          const light = 0.71 + 0.58 * rel + 0.25 * sin(a * 7)
-          treePart(
-            foliage,
-            rad * sin(a),
-            0.31 + 0.8 * rel,
-            rad * cos(a),
-            b * 1.41,
-            b,
-            b * 1.28,
-            gold.copy(c).multiplyScalar(light).getHex(),
-            0.24 * sin(a),
-          )
-          if (d < 15)
-            for (let f = 0; f < 6; f++) {
-              const angle = a + 0.24 * cos(f * 1.3)
-              const radius = rad + 0.47 * b + 0.03 * sin(f + u)
-              treePart(
-                leaves,
-                radius * sin(angle),
-                0.33 + 0.79 * rel + 0.095 * sin(f * 2.7),
-                radius * cos(angle),
-                0.13,
-                0.185,
-                0.054,
-                gold
-                  .copy(c)
-                  .multiplyScalar(light + 0.37 + 0.28 * cos(f))
-                  .getHex(),
-                1.1 * cos(angle),
-                -1.3 * sin(angle),
-              )
-            }
-        }
-      }
-    }
-  }
   const wildlifeDetail = fauna(scene, uniforms.grain, height)
   const closeups = portraits(scene, wildlife, height)
   const figure = figures(mesh, { round, point })
@@ -517,12 +459,13 @@ export function view(canvas, onSelect, onPan, world) {
     if (existing) return existing
     const obstacles = []
     field.terrain.collect(obstacles, site.x, site.z, 5, 5)
+    woods.collect(obstacles, site.x, site.z, 5 * metre, 5 * metre)
     let best = { x: site.x, z: site.z }, score = Infinity
     for (let i = 0; i < 36; i++) {
-      const r = 0.49 * Math.sqrt(i), x = site.x + Math.cos(i * 2.4) * r,
+      const r = 0.49 * metre * Math.sqrt(i), x = site.x + Math.cos(i * 2.4) * r,
         z = site.z + Math.sin(i * 2.4) * r, h = height(x,z)
       const block = obstacles.some(b =>
-        Math.abs(b.x-x) < 1.48 * metre + b.rx && Math.abs(b.z-z) < 1.52 * metre + b.rz && b.h > 0.1)
+        Math.abs(b.x-x) < 1.48 * metre + b.rx && Math.abs(b.z-z) < 1.52 * metre + b.rz && b.h > 0.1 * metre)
       let penalty = r + (block ? 8 : 0)
       for (const du of [-1.25, 0, 1.25]) for (const dv of [-1.44, 0, 1.18]) {
         const y = height(x + du * metre, z + dv * metre)
@@ -759,6 +702,9 @@ export function view(canvas, onSelect, onPan, world) {
     }
     for (const grid of [field.terrain,field.objects])
       for (const b of grid.entries) show(b,0xf5a559)
+    const localTrees = []
+    if (distance < 150 * metre) woods.collect(localTrees, x, z, 180 * metre, 180 * metre)
+    for (const b of localTrees) show(b,0xf5a559)
     for (const b of field.prior.values()) {
       if (b.blocked) blocked++
       show(b,b.blocked ? 0xff241c : b.owner.type==='animal' ? 0x7cdbff : 0x71ffb4)
@@ -1855,6 +1801,7 @@ export function view(canvas, onSelect, onPan, world) {
     uniforms.time.value = clock
     uniforms.day.value = day
     uniforms.rain.value = rain ? 1 : 0
+    updateWoods(camera, eye.y - height(eye.x, eye.z))
     grass(x, z, distance, shelters)
     sunlight(x, z, clock, distance, day, rain, motion)
     if (closePaws) {
@@ -1929,7 +1876,6 @@ export function view(canvas, onSelect, onPan, world) {
         }
       }
     }
-    canopy()
     if (rain) {
       // A world-aligned volume follows the camera. Wrapping only happens
       // at its edges, keeping drops in place while the player pans.
@@ -2184,6 +2130,8 @@ export function view(canvas, onSelect, onPan, world) {
         obj.material?.dispose()
         if (obj.isInstancedMesh) obj.dispose()
       })
+      updateWoods.dispose()
+      leaves.dispose()
       uniforms.grain.value.dispose()
       uniforms.coast.value.dispose()
       texture.dispose()

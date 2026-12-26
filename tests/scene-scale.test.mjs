@@ -23,8 +23,11 @@ test('Watch maintains local proportions from the forest to the first shelter', (
   const w = watchWorld(78)
   const metre = sceneMetre(w)
   const c = w.tribes[0]
-  const { trees, huts, layout } = island(new Scene(), w.sites, false, metre)
-  assert.ok(trees.length > 0 && trees.every(t => t.h <= 4.65 * metre && t.h > metre))
+  const { woods, huts, layout } = island(new Scene(), w.sites, false, metre)
+  const trees = []
+  woods.collect(trees,c.x,c.z,100*metre,100*metre)
+  assert.ok(trees.length > 0 && trees.every(t => t.owner.h <= 16 * metre && t.owner.h > 2 * metre))
+  assert.ok(trees.every(t => Math.hypot(t.x-c.x,t.z-c.z) >= 16*metre))
   const field = new CollisionField(undefined, metre)
   populate(field, w, layout, new Set())
   const group = huts[w.sites.findIndex(s => s.x === c.x && s.z === c.z)]

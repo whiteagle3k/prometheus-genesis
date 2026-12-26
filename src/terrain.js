@@ -1,4 +1,5 @@
 import { metre as defaultMetre } from './sceneScale.js'
+import { woodland } from './woodland.js'
 import { landscape, pigment, sea, sky } from './landscape.js'
 import { shelters, shelterCount } from './staging.js'
 import * as T from 'three'
@@ -6,7 +7,7 @@ import { clamp, height as elevation, rand, dist, bounds } from './island.js'
 
 const { sin, cos, PI } = Math
 const TAU = 2 * PI
-export function island(scene, camps, earth, metre = defaultMetre) {
+export function island(scene, camps, earth, metre = defaultMetre, zone) {
   const state = { seed: 511 },
     r = () => rand(state),
     color = (c) => new T.Color(c)
@@ -94,8 +95,7 @@ export function island(scene, camps, earth, metre = defaultMetre) {
     }
   }
   const ground = bake('Land')
-  const treeShapes = new T.DodecahedronGeometry(1),
-    stones = new T.IcosahedronGeometry(1)
+  const stones = new T.IcosahedronGeometry(1)
   function rock(x, y, z, w, h, d, c, shape = stones) {
     const attr = shape.attributes.position,
       tint = color(c)
@@ -123,37 +123,8 @@ export function island(scene, camps, earth, metre = defaultMetre) {
       }
     }
   }
-  // Swept tiers with separate drooping tips. The same boughs cast the
-  // silhouette into the shadow map at both travel and portrait scale.
-  function spruce(x, y, z, h, c, phase) {
-    const bud = new T.Color()
-    for (let i = 0; i < 5; i++) {
-      const radius = h * (0.348 - 0.05 * i)
-      const level = y + h * (0.25 + 0.174 * i)
-      const peak = [x + 0.033 * h * sin(phase), level + h * (0.49 - 0.03 * i), z]
-      const tip = (j) => {
-        const angle = phase + (j * TAU) / 18 + i * 2.39
-        const reach = radius * (j % 2 ? 0.54 : 0.91 + 0.18 * sin(7 * angle))
-        return [
-          x + sin(angle) * reach,
-          level + (0.08 * (j % 2) + 0.045 * sin(angle * 5)) * h,
-          z + cos(angle) * reach,
-        ]
-      }
-      const core = [x, level + 0.095 * h, z]
-      for (let j = 0; j < 18; j++) {
-        const a = tip(j),
-          b = tip(j + 1)
-        const tint = c.clone().multiplyScalar(0.6 + 0.21 * i + 0.18 * cos(j * 2.11 + phase))
-        // Pale new growth catches light at the ends of the hanging branches.
-        bud.setRGB(tint.r * 1.64, tint.g * 1.36, tint.b * 1.03)
-        tri(a, b, peak, j % 2 ? tint : bud, j % 2 ? bud : tint, tint)
-        tri(b, a, core, tint.multiplyScalar(0.47))
-      }
-    }
-  }
   // Group static cover spatially so a close camera or a shadow pass
-  // can reject entire stands without visiting individual trees.
+  // can reject an entire group of rocks and low plants.
   const chunks = new Map()
   function stand(x, z) {
     const key = Math.floor(x / 36) + ',' + Math.floor(z / 36)
@@ -162,7 +133,7 @@ export function island(scene, camps, earth, metre = defaultMetre) {
     pos = part.pos
     rgb = part.rgb
   }
-  const trees = [], rocks = []
+  const rocks = []
   for (let i = 0; i < 10700; i++) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
@@ -174,52 +145,6 @@ export function island(scene, camps, earth, metre = defaultMetre) {
       rocks.push({x,z,k})
       rock(x, y - 0.07 * metre, z, k * 1.24 * metre, k * 0.95 * metre, k * metre, [0x948878, 0x776b62, 0xa7a291, 0x716d65][i % 4])
       continue
-    }
-    const cover = sin(x * 0.29 + z * 0.06) * cos(z * 0.37) + 0.33 * cos(x * 0.64 + z * 0.66)
-    if (cover < 0.1 && r() > 0.09) continue
-    tree(x, y, z)
-  }
-  function tree(x, y, z) {
-    const h = metre * (1.52 + 3.12 * r()) * (y > 5 ? 0.72 : 1)
-    trunk(x, y - 0.45 * metre, z, h * 0.076, h * 0.042, h * 0.72, 0x6d4527, 5)
-    if (y > 3.1 || z < -6 || r() < 0.42) {
-      const a = r() * 4,
-        b = color(0x195344).lerp(color(0x52814d), r() * 0.86)
-      trees.push({ x, y, z, h, c: b, pine: true })
-      spruce(x, y, z, h, b, a)
-    } else {
-      const c = color(0x256249).lerp(color(0xa6b646), r())
-      if (r() < 0.1) c.set(0xd99637)
-      trees.push({ x, y, z, h, c, pine: false })
-      for (let j = 0; j < 6; j++) {
-        const a = x + z + j * 2.4
-        const radius = j === 5 ? 0 : h * 0.25
-        const u = x + sin(a) * radius,
-          v = z + cos(a) * radius
-        const level = y + h * (j === 5 ? 0.96 : 0.63 + 0.13 * sin(3 * a))
-        const size = h * (0.26 + 0.062 * sin(a * 7))
-        const tint = c.clone().multiplyScalar(0.42 + ((level - y) / h) * 0.79 + 0.23 * sin(a * 5))
-        rock(u, level, v, size * 1.17, size, size, tint, j === 5 ? treeShapes : stones)
-      }
-    }
-  }
-  // The regional stand sampler is too coarse to resolve a clearing.
-  // Scatter small stands outside the walking lanes at every potential
-  // site, including inactive ones. These trunks use the normal colliders.
-  for (const site of camps) {
-    for (let j = 0; j < 5; j++) {
-      const bearing = 2.4 * j + .7 * r()
-      const radius = 19 + 33 * r()
-      for (let n = 0; n < 4; n++) {
-        const x = site.x + (radius * sin(bearing) + 10 * r() - 5) * metre
-        const z = site.z + (radius * cos(bearing) + 10 * r() - 5) * metre
-        const y = height(x, z)
-        if (y < .38 || y > 6.8 || Math.abs(x) >= bounds.x || Math.abs(z) >= bounds.z) continue
-        if (camps.some(c => dist(c, {x,z}) < 15 * metre)) continue
-        if (trees.some(t => Math.abs(t.x-x) < 2 * metre && Math.abs(t.z-z) < 2 * metre)) continue
-        stand(x, z)
-        tree(x, y, z)
-      }
     }
   }
   for (let i = 0; i < 12000; i++) {
@@ -529,7 +454,8 @@ export function island(scene, camps, earth, metre = defaultMetre) {
     }
     return pitch.finish(bake('Hunting lean-to', forest))
   }
-  landscape(ground, trees, camps, height, grain, huts, rocks, metre)
+  const woods = woodland(height, camps, metre, zone)
+  landscape(ground, camps, height, grain, huts, rocks, metre, woods)
   const water = earth
     ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
     : new T.PlaneGeometry(12000, 12000, 1, 1)
@@ -561,5 +487,5 @@ export function island(scene, camps, earth, metre = defaultMetre) {
   const ocean = new T.Mesh(water, sea(uniforms, span))
   scene.add(ocean)
   if (!earth) sky(scene, uniforms)
-  return { ground, uniforms, forest, huts, height, trees, rocks, layout, leanTo }
+  return { ground, uniforms, woods, forest, huts, height, rocks, layout, leanTo }
 }

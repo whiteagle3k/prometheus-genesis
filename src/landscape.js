@@ -17,7 +17,7 @@ export function pigment() {
 
 // Each sample shares a normal with the adjacent cells. Keep the actual
 // triangles unchanged for pointer picking, feet and the water line.
-export function landscape(ground, trees, sites, height, grain, huts, rocks, metre = defaultMetre) {
+export function landscape(ground, sites, height, grain, huts, rocks, metre = defaultMetre, woods) {
   const campSpacing = spacing(metre)
   const { geometry, material } = ground
   const p = geometry.attributes.position
@@ -34,10 +34,6 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks, metr
         shade[index(x, z)] += amount * Math.max(0, 1 - d) ** 2
       }
   }
-  for (const t of trees) {
-    occlude(t.x, t.z, 0.8 * metre + t.h * 0.69, 0.48)
-    occlude(t.x + t.h * 0.41, t.z + t.h * 0.34, t.h * 0.61, 0.44)
-  }
   for (const rock of rocks) occlude(rock.x, rock.z, metre * (0.48 + rock.k * 1.53), rock.k * 0.72)
   const up = new T.Vector3()
   for (let i = 0; i < p.count; i++) {
@@ -53,7 +49,7 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks, metr
       normal.setXYZ(i, up.x, up.y, up.z)
     }
     const cavity = clamp((l + r + b + f) * 0.25 - h, 0, 0.8)
-    field.setXYZ(i, normal.getY(i), 0, Math.exp(-shade[index(x, z)] - 0.88 * cavity))
+    field.setXYZ(i, normal.getY(i), woods?.density(x,z) ?? 0, Math.exp(-shade[index(x, z)] - 0.88 * cavity))
   }
   // A camp spans only a fraction of a triangle. Measure its worn soil
   // per fragment in metres, never by interpolating vertex distances.
@@ -123,6 +119,17 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks, metr
       float path=distance(uv,clearing)/${campSpacing.toFixed(10)} + turf + .64*blades+.32*earth;
       albedo=mix(albedo,vec3(.26,.29,.092),max(0.,turf+.36*blades)*.7);
       albedo*=1.+.45*turf+.47*blades+.32*earth+.22*dust;
+      // At map scale the same stand density replaces subpixel tree geometry.
+      // Mipmapped grains carry the silhouette of groves across the transition.
+      float rangeMetres=distance(cameraPosition,land)/${metre.toFixed(10)};
+      float remote=smoothstep(220.,405.,rangeMetres);
+      float grove=texture2D(grain,metres/16384.).r-.5;
+      float crown=texture2D(grain,metres/2048.).r-.5;
+      float woodland=smoothstep(.04,.85,biome.y+.54*grove+.25*crown+.14*(moss-.5));
+      woodland*=smoothstep(.42,.91,bank)*(1.-stone)*(1.-snow);
+      vec3 canopy=mix(vec3(.016,.064,.043),vec3(.094,.207,.061),gold+.49*grove);
+      canopy*=1.+.65*crown+.39*grove+.24*(fleck-.5);
+      albedo=mix(albedo,canopy,woodland*(.29+.68*remote));
       vec3 soil=mix(vec3(.171,.078,.034),vec3(.49,.298,.137),clamp(.45+n*1.6+.47*(grit-.5),0.,1.));
       soil*=(.33+.67*smoothstep(.65,1.88,path))*(1.+.6*blades+.54*earth+.43*dust);
       albedo=mix(albedo,soil,(1.-smoothstep(3.92,6.68,path))*smoothstep(.18,.68,bank));

@@ -84,7 +84,8 @@ export class CollisionField {
   moving = new Grid()
   prior = new Map()
   nearby = []
-  constructor(walkable = passable, metre = defaultMetre) {
+  constructor(walkable = passable, metre = defaultMetre, woods) {
+    this.woods = woods
     this.metre = metre
     this.walkable = walkable
   }
@@ -126,6 +127,10 @@ export class CollisionField {
     near.length = 0
     for (const grid of [this.terrain, this.objects, this.moving])
       grid.collect(near, a.x, a.z, a.rx + pad, a.rz + pad)
+    // A strategic tick can cross kilometres. Only ask for a local path
+    // corridor here, and probe the landing footprint separately on jumps.
+    const local = min(pad, 12 * this.metre)
+    this.woods?.collect(near, a.x, a.z, a.rx + local, a.rz + local)
     return near
   }
   open(a) {
@@ -200,6 +205,11 @@ export class CollisionField {
       const x = a.x + sx,
         z = a.z + sz
       for (const b of near) if (!ignore(a, b) && crosses(a, x, z, b)) return false
+      if (this.woods && max(abs(sx),abs(sz)) > 12 * this.metre) {
+        const landing = []
+        this.woods.collect(landing,x,z,a.rx,a.rz)
+        if (landing.length) return false
+      }
       const samples = Math.ceil(hypot(sx, sz) * 4)
       for (let j = 1; j <= samples; j++)
         if (!this.walkable(a.x + (sx * j) / samples, a.z + (sz * j) / samples)) return false

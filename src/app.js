@@ -578,7 +578,7 @@ function track() {
 let v,
   sceneGeo = sceneKey()
 function sceneKey() {
-  return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null) + '|' + sceneMetre(w)
+  return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null) + '|' + sceneMetre(w) + '|' + w.setup?.zone
 }
 function syncScene() {
   fastForward = replayEvent = guideHunt = null
