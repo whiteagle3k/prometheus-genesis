@@ -1,3 +1,4 @@
+import { displayDistance } from './observation.js'
 import { tutorial, schedule } from './fixtures.js'
 import { view } from './view.js'
 import { audioButtons } from './sound.js'
@@ -76,7 +77,7 @@ export function racePanel(done) {
       canvas,
       () => {},
       () => {},
-      w.sites,
+      w,
     )
     scene.before(w)
     progress = clock = 0
@@ -210,7 +211,7 @@ export function racePanel(done) {
         recap +
         `<h2>${say('Who can deliver by ', 'Кто успеет до ', '谁能赶在', '누가 ') + until + say('?', '?', ' 前送到？', '까지 올까요?')}</h2>
      <p>${game.spent[0] ? say('Triple used. Your pick scores double.', 'Бонус ×3 уже использован. Выбранный житель приносит двойные очки.', '三倍已用，所选成员得分翻倍。', '3배는 썼어요. 선택한 사람은 2배예요.') : say('Your pick scores double. Triple once per match.', 'У выбранного жителя очки ×2. Один раз за матч можно ×3.', '所选成员得分翻倍。每场可用一次三倍。', '선택한 사람은 2배, 경기당 한 번은 3배예요.')}</p>
-     <div class="raceRow">${picks.ours.map((p, i) => button('pick' + i, emblem(p, 0) + `<span><b>${troop(p)}</b><small>${job(p)}</small><small>↦ ${tr('{0} cells.', distanceHome(w, p).toFixed(1))} · ${names(0)}</small></span>`, `aria-pressed="${p === chosen}"`)).join('')}</div>
+     <div class="raceRow">${picks.ours.map((p, i) => button('pick' + i, emblem(p, 0) + `<span><b>${troop(p)}</b><small>${job(p)}</small><small>↦ ${displayDistance(w, distanceHome(w, p))} · ${names(0)}</small></span>`, `aria-pressed="${p === chosen}"`)).join('')}</div>
      <div class="raceRow">${game.spent[0] ? '' : button('boost', icon('fire', 18) + '×3', `aria-pressed="${boost}"`)}
      ${button('run', say('Choose ', 'Выбрать · ', '选择 ', '선택 · ') + troop(chosen) + ' ×' + (boost ? 3 : 2) + ' ' + icon('arrow', 18), 'class="racePlay"')}</div>`
     } else if (phase === 'play') {

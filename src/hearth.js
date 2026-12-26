@@ -1,9 +1,9 @@
-import { metre } from './sceneScale.js'
+import { metre as defaultMetre } from './sceneScale.js'
 import * as T from 'three'
 
 // Several tapering sheets curl independently around the log bed. Noise
 // travels upward with the hot gases. The outer edge fades into the air.
-export function hearths(scene, count, time) {
+export function hearths(scene, count, time, metre = defaultMetre) {
   const fire = new T.InstancedMesh(
     new T.PlaneGeometry(1, 1, 6, 12),
     new T.ShaderMaterial({

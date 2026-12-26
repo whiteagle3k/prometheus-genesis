@@ -1,6 +1,6 @@
 import { clamp } from './island.js'
 import { nearestAngle, terrainPitch } from './camera.js'
-import { metre, campSpacing } from './sceneScale.js'
+import { metre as defaultMetre, spacing } from './sceneScale.js'
 import { animalSize } from './collisions.js'
 
 const { sin, cos, atan2, hypot } = Math
@@ -41,12 +41,12 @@ function pinnedPlan(shot, hero, chase) {
 
 // At the start of a scene pick a clear side of the action. Hold that side
 // through the catch even when the hunter and quarry exchange positions.
-function bearing(height, x, y, z, axis, side, spread, pitch, range, last) {
+function bearing(height, x, y, z, axis, side, spread, pitch, range, last, metre) {
   let best, low = Infinity
   for (const sign of [side, -side]) {
     const angle = axis + sign * spread
     const yaw = last == null ? angle : nearestAngle(last, angle)
-    const bank = terrainPitch(height, x, y, z, angle, pitch, Math.min(16, range))
+    const bank = terrainPitch(height, x, y, z, angle, pitch, Math.min(16, range), metre)
     const turn = last == null ? 0 : Math.abs(last - yaw)
     const cost = bank * 4 + turn * .35 + (sign === side ? 0 : .04)
     if (cost < low) {
@@ -59,7 +59,7 @@ function bearing(height, x, y, z, axis, side, spread, pitch, range, last) {
 
 // The pose map belongs to this render frame, after collision resolution.
 // A carcass, campsite or burning cell has only a world-space position.
-function locate(actor, positions, height, time) {
+function locate(actor, positions, height, time, metre) {
   const pose = positions.get(actor)
   const x = pose?.[0] ?? actor.x, z = pose?.[1] ?? actor.z
   const size = actor.type === 'animal' ? animalSize(actor,time) :
@@ -71,16 +71,17 @@ function locate(actor, positions, height, time) {
 
 // A shot is tied to a story, never to the world RNG. The camera dolly runs
 // in seconds. Position and scale continue to respond to the staged action.
-export function movieCamera(height) {
+export function movieCamera(height, metre = defaultMetre) {
+  const campSpacing = spacing(metre)
   let frame, key, stage, start, side, bearing0, pinned = false
   return function compose(shot, positions, aspect, dt, time) {
     const { subject, partner, kind, elapsed, reduced } = shot
-    const hero = locate(subject,positions,height,time)
-    const other = partner && locate(partner,positions,height,time)
+    const hero = locate(subject,positions,height,time,metre)
+    const other = partner && locate(partner,positions,height,time,metre)
     const dx = other ? other.x - hero.x : 0
     const dz = other ? other.z - hero.z : 0
     const separation = hypot(dx,dz)
-    const pair = other ? 1 - smooth((separation-12)/6) : 0
+    const pair = other ? 1 - smooth((separation / metre - 24) / 18) : 0
     const chase = kind === 'hunt' || kind === 'wolf'
     const plan = shot.pinned && pinnedPlan(shot,hero,chase)
     const fire = kind === 'fire'
@@ -107,7 +108,7 @@ export function movieCamera(height) {
       const axis = pair && separation > .45 * metre ? atan2(dx,dz) : hero.facing
       if (plan) side = plan.side
       const spread = plan ? plan.spread : chase || pair ? 1.49 : kind === 'fish' ? 1.19 : kind === 'shelter' ? .46 : .91
-      bearing0 = bearing(height,hero.x,hero.y,hero.z,axis,side,spread,pitch,range,cut ? null : frame.angle)
+      bearing0 = bearing(height,hero.x,hero.y,hero.z,axis,side,spread,pitch,range,cut ? null : frame.angle,metre)
     }
     const age = Math.max(0,elapsed-start)
     const approach = reduced ? 1 : smooth(age / (establishing ? 11 : 7.5))
@@ -122,7 +123,7 @@ export function movieCamera(height) {
     // roughly a third of that for lead room, including on narrow screens.
     const lead = plan ? Math.min(plan.lead * metre,range*aspect*.104) :
       metre * (kind === 'fish' ? .62 : establishing || pair || kind === 'shelter' ? 0 : .32)
-    const weight = plan ? Math.min(.5,lead / Math.max(separation,.01))*pair : .5*pair
+    const weight = plan ? Math.min(.5,lead / Math.max(separation,.01*metre))*pair : .5*pair
     const ahead = plan ? lead * (1-pair) : lead
     const x = hero.x + weight * dx + ahead * sin(hero.facing)
     const z = hero.z + weight * dz + ahead * cos(hero.facing)
@@ -138,10 +139,15 @@ export function movieCamera(height) {
     const distance = Math.max(fit,range*(1+pull*(1-approach)))
     if (cut) frame = { x, y, z, angle, pitch:elevation, distance }
     else {
-      const track = follow(chase ? 11 : fire ? 2 : 8,step)
+      const normal = follow(chase ? 11 : fire ? 2 : 8,step)
+      // A receding subject must stay inside the frame even if it travelled
+      // hundreds of metres in one model hour. Keep small moves damped.
+      const offset = hypot(x-frame.x, y-frame.y, z-frame.z)
+      const track = establishing || !offset ? normal :
+        Math.max(normal, 1 - distance * Math.min(aspect,1) * .075 / offset)
       frame = {
         x: blend(frame.x,x,track),
-        y: blend(frame.y,y,follow(fire ? 2 : 6,step)),
+        y: blend(frame.y,y,track === 1 ? 1 : follow(fire ? 2 : 6,step)),
         z: blend(frame.z,z,track),
         angle,
         pitch: blend(frame.pitch,elevation,follow(2.7,step)),

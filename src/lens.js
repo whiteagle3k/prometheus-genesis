@@ -170,6 +170,7 @@ export function lens(renderer, scene, camera) {
       uniforms.previousWeight.value = blending ? dissolve : 0
       target.setSize(size.x, size.y)
       uniforms.inverseSize.value.set(1 / size.x, 1 / size.y)
+      uniforms.lens.value.set(camera.near, camera.far)
       uniforms.focus.value = distance
       uniforms.amount.value = T.MathUtils.clamp((41 - distance) / 18, 0, 1) * Math.min(1.7, size.y / 740)
       uniforms.bioStrength.value = bioActive ? bio.strength : 0

@@ -97,3 +97,12 @@ test('a nocturnal howl carries beyond the immediate circle of activity',()=>{
   assert.equal(listen(w,positions,lens,2,0,true)[0].key,'howl')
   assert.deepEqual(listen(w,positions,lens,24,0,true),[])
 })
+
+test('the same fire is equally audible at six metres on different regional grids', () => {
+  for (const metre of [1/261, 1/1000]) {
+    const mix = x => landscape({tribes:[{x:x*metre,z:0,size:1,fire:1}]},
+      {...lens,metre}, [], 1, false, false).beds.fire
+    assert.ok(Math.abs(mix(6)[0] - .48*spatial(lens,6,0,11).gain) < 1e-10)
+    assert.equal(mix(20)[0],0)
+  }
+})

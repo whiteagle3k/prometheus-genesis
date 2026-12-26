@@ -1,6 +1,6 @@
 // Resolve shared simulation cells into walkable positions at the scale of
 // the figures. Keep the simulation, its random streams and replay untouched.
-import { metre, campSpacing } from './sceneScale.js'
+import { metre as defaultMetre, spacing } from './sceneScale.js'
 import { pursuits } from './pursuit.js'
 import { atBed, atHuntingBed, sleeping } from './nightRest.js'
 export { atBed, sleeping }
@@ -10,7 +10,8 @@ const TAU = 2 * PI
 export const shelterCount = (size) => Math.max(4, Math.ceil(size / 3))
 // Keep an occupied outer shelter up until the last sleeper in it leaves.
 export const shelterSize = (c, scene) => Math.max(c.size, scene?.occupiedMats?.get(c) ?? 0)
-export function shelters(c, height) {
+export function shelters(c, height, metre = defaultMetre) {
+  const campSpacing = spacing(metre)
   const huts = []
   for (let ring = 0; ring < 4; ring++) {
     const radius = (4.9 + ring * 4.25) * campSpacing,
@@ -36,7 +37,8 @@ export function shelters(c, height) {
   // On a very narrow custom coast keep at least one roof at the campsite.
   return huts.length ? huts : [{ x: c.x + 3 * campSpacing, z: c.z, a: PI / 2 }]
 }
-export function storeSite(c) {
+export function storeSite(c, metre = defaultMetre) {
+  const campSpacing = spacing(metre)
   return { x: c.x - 0.26 * campSpacing, z: c.z + 3.45 * campSpacing }
 }
 export const atWork = (w, p) => p.work?.at === w.time && p.work.action === p.action
@@ -55,7 +57,8 @@ function reserveMats(w, people, layout, previous) {
   }
   return camps
 }
-export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: PI }), previous) {
+export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: PI }), previous, metre = defaultMetre) {
+  const campSpacing = spacing(metre)
   const scene = new Map(),
     people = w.people.filter((p) => !p.died)
   const reservations = w.nightRest && previous ? reserveMats(w, people, layout, previous) : null
@@ -72,7 +75,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
       action: p.action,
       load: p.load,
       cargo: p.cargo,
-      store: c.relocation ? null : storeSite(c),
+      store: c.relocation ? null : storeSite(c, metre),
     }
     scene.set(p.id, pos)
     const huts = layout(c)
@@ -117,7 +120,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
     }
     if (!c.relocation && atBed(p) && ['eat', 'drink', 'fire', 'home'].includes(p.action)) {
       if (p.action === 'home' && !p.load) {
-        const store = storeSite(c)
+        const store = storeSite(c, metre)
         const lane = ((rank % 4) - 1.5) * 0.8 * metre
         Object.assign(pos, { x: store.x + lane, z: store.z - 1.09 * metre, a: 0, delivery: true })
       } else {
@@ -190,20 +193,20 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
           infant: true,
         })
     }
-  pursuits(w, scene, animals, layout)
+  pursuits(w, scene, animals, layout, metre)
   return scene
 }
 
 export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
-export const onMat = (body) => body.door && (dist(body, body.bed) <= 0.24 * metre || body.matWait >= 0.25)
+export const onMat = (body, metre = defaultMetre) => body.door && (dist(body, body.bed) <= 0.24 * metre || body.matWait >= 0.25)
 // Stay on foot if a detour delayed arrival. Ease down only once the
 // resolved footprint is on the mat, even when the hour has changed.
-export function settleAtBed(body, previous, frame, elapsed) {
+export function settleAtBed(body, previous, frame, elapsed, metre = defaultMetre) {
   if (!frame.door) return
   if (!body.bed) {
     // A short rest can end before the walker ever gets to lie down.
     if (elapsed >= 0 && elapsed <= 1.01) frame.sleep = Math.min(frame.sleep, previous?.sleep ?? 1)
-  } else if (!onMat(body)) {
+  } else if (!onMat(body, metre)) {
     frame.door = body.door
     frame.inside = !!body.door
     frame.duck = body.door ? ease((2.5 - dist(body, body.door) / metre) * 2) : 0
@@ -217,10 +220,10 @@ export function settleAtBed(body, previous, frame, elapsed) {
 }
 // Move through the opening, crouch and settle onto a mat. Reverse that
 // path on departure. A person heading home has not gone to sleep yet.
-export function between(a, b, t) {
+export function between(a, b, t, metre = defaultMetre) {
   // The next decision can be sleep. Finish putting the parcel down before
   // starting the walk through the doorway, even on this direct transition.
-  if (a.delivery && b.hut) return between({ ...a, delivery: false }, b, clamp((t - 0.56) / 0.44))
+  if (a.delivery && b.hut) return between({ ...a, delivery: false }, b, clamp((t - 0.56) / 0.44), metre)
   const entering = b.hut && !a.hut,
     leaving = a.hut && !b.hut
   let u = t,

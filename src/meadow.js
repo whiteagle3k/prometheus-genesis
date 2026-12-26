@@ -1,10 +1,11 @@
-import { metre, campSpacing } from './sceneScale.js'
+import { metre as defaultMetre, spacing } from './sceneScale.js'
 import * as T from 'three'
 import { clamp, rand } from './island.js'
 
 // A small, rolling window of hand-shaped grass, seed heads, flowers and scree.
 // A tile owns its seed so panning, replay and switching subjects leave no trace.
-export function meadow(scene, height, time, sites = [], huts = []) {
+export function meadow(scene, height, time, sites = [], huts = [], metre = defaultMetre) {
+  const campSpacing = spacing(metre)
   const size = 6 * metre,
     tiles = new Map()
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
@@ -14,7 +15,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
   const leanTos = new Set()
   // Only tiles touched by a new or vacated camp need to change.
   const touches = (c, i, j) =>
-    Math.abs(c.x - (i + 0.5) * size) <= 9 && Math.abs(c.z - (j + 0.5) * size) <= 9
+    Math.abs(c.x - (i + 0.5) * size) <= 13 * metre && Math.abs(c.z - (j + 0.5) * size) <= 13 * metre
   mat.onBeforeCompile = (s) => {
     s.uniforms.breeze = time
     s.uniforms.originXZ = center
@@ -29,7 +30,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       float farEdge=smoothstep(reach*.67,reach,distance(originXZ,p));
       float gust=sin(dot(p,vec2(1.7,.64))+breeze*1.72)+.37*sin(p.y*3.1+breeze*3.);
       transformed.xz+=flex*vec2(.24*gust,.08*gust);
-      transformed.y-=.82*max(farEdge,1.-smoothstep(0.,${(12 * metre).toFixed(3)},reach));`,
+      transformed.y-=${(.82 * metre).toFixed(8)}*max(farEdge,1.-smoothstep(0.,${(12 * metre).toFixed(8)},reach));`,
       )
   }
   const swatches = [0x658442, 0x899e40, 0x549357, 0x879e52, 0xc0ad57, 0x748f48].map(
@@ -50,7 +51,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     function vertex(x, y, z, c, k, f = 0) {
       // Keep consuming the same seed sequence, even under a shelter.
       if (worn >= 1) return
-      points.push(x, y - 0.7 * worn, z)
+      points.push(x, y - 0.7 * metre * worn, z)
       colors.push(c.r * k, c.g * k, c.b * k)
       flex.push(f)
     }
@@ -142,7 +143,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       if (rocky || r() < 0.095) {
         if (!rocky || r() < 0.4) {
           const k = metre * (0.017 + (y < 0.55 ? 0.18 : 0.085) * r() ** 3)
-          crown(x, y + 0.005, z, k, k * 0.62, pebble[n % 4])
+          crown(x, y + 0.005 * metre, z, k, k * 0.62, pebble[n % 4])
         }
         continue
       }
@@ -184,6 +185,58 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     scene.add(mesh)
     return mesh
   }
+  // Sparse clumps bridge the gap between blades at the feet and the
+  // terrain texture. A rolling grid keeps memory independent of land area.
+  const sprig = new T.BufferGeometry()
+  const leaves = []
+  for (let i = 0; i < 10; i++) {
+    const x = Math.cos(i * 2.4), z = Math.sin(i * 2.4)
+    const lean = .18 + .065 * i
+    leaves.push(.18*x - .14*z, -.12, .18*z + .14*x,
+                .18*x + .14*z, -.12, .18*z - .14*x,
+                lean*x, 1 - .55 * lean, lean*z)
+  }
+  sprig.setAttribute('position', new T.Float32BufferAttribute(leaves, 3))
+  sprig.computeVertexNormals()
+  const tufts = new T.InstancedMesh(sprig, new T.MeshLambertMaterial({side:T.DoubleSide}), 3600)
+  const transform = new T.Object3D()
+  tufts.frustumCulled = false
+  tufts.receiveShadow = true
+  scene.add(tufts)
+  let lastI, lastJ
+  function groundCover(x, z, range, changed) {
+    tufts.visible = range < 185 * metre
+    if (!tufts.visible) { lastI = null; return }
+    const span = 4 * metre
+    const i = Math.floor(x / span), j = Math.floor(z / span)
+    if (!changed && i === lastI && j === lastJ) return
+    lastI = i
+    lastJ = j
+    tufts.count = 0
+    const state = { seed: 0 }
+    for (let a = i - 21; a <= i + 21; a++) {
+      for (let b = j - 21; b <= j + 21; b++) {
+        state.seed = (Math.imul(a, 4787263) ^ Math.imul(b, 3489491)) >>> 0
+        if (rand(state) > .36 + .15 * sin(.58*a + .23*b)) continue
+        const u = (a + rand(state)) * span, v = (b + rand(state)) * span
+        if (sites.some((c, k) => occupied[k] && (u-c.x)**2 + (v-c.z)**2 < (10*metre)**2)) continue
+        const h = (.14 + .56 * rand(state)) * metre
+        for (let n = 0; n < 3; n++) {
+          const px = u + n * h * sin(n*2.4+a), pz = v + n * h * cos(n*2.4+a)
+          const base = height(px, pz)
+          if (base < .18 || base > 6.5) continue
+          transform.position.set(px, base, pz)
+          transform.rotation.set(.16 * n, a+b, -.15 * n)
+          transform.scale.set(h * .88, h * (1.1 - .18*n), h * .72)
+          transform.updateMatrix()
+          tufts.setMatrixAt(tufts.count, transform.matrix)
+          tufts.setColorAt(tufts.count++, swatches[Math.floor(rand(state) * swatches.length)])
+        }
+      }
+    }
+    tufts.instanceMatrix.needsUpdate = true
+    if (tufts.instanceColor) tufts.instanceColor.needsUpdate = true
+  }
   let oldX, oldZ, oldRing
   return (x, z, range, shelters) => {
     center.value.set(x, z)
@@ -194,7 +247,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     const u = Math.floor(x / size),
       v = Math.floor(z / size)
     const near = range < 42 * metre
-    if (!near && !tiles.size) return
+    if (!near && !tiles.size && range >= 185 * metre) { tufts.visible = false; return }
     const changed = []
     for (const old of leanTos) if (!shelters?.has(old.site)) {
       changed.push(old)
@@ -210,6 +263,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       occupied[k] = active
       changed.push(sites[k])
     }
+    groundCover(x, z, range, changed.length)
     if (near && !changed.length && oldX === u && oldZ === v && oldRing === ring) return
     oldRing = ring
     oldX = near ? u : null

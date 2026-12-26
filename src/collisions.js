@@ -5,10 +5,10 @@ import { passable } from './island.js'
 import { onMat, shelterCount, shelterSize, storeSite } from './staging.js'
 import { physique } from './appearance.js'
 import { yearHours } from './species.js'
-import { metre, shelterRadius as hutRadius } from './sceneScale.js'
+import { metre as defaultMetre } from './sceneScale.js'
 
 const { abs, floor, min, max, hypot, cos, sin } = Math
-export const carcassScale = c => metre * (c.kind === 1 ? 1 : min(1.7, .32 + c.capacity * .035))
+export const carcassScale = (c, metre = defaultMetre) => metre * (c.kind === 1 ? 1 : min(1.7, .32 + c.capacity * .035))
 const cell = (x) => floor(x / 4)
 
 class Grid {
@@ -84,7 +84,8 @@ export class CollisionField {
   moving = new Grid()
   prior = new Map()
   nearby = []
-  constructor(walkable = passable) {
+  constructor(walkable = passable, metre = defaultMetre) {
+    this.metre = metre
     this.walkable = walkable
   }
   add(owner, rx, rz, h, permanent = false) {
@@ -94,6 +95,7 @@ export class CollisionField {
   addRock(rock) {
     // The stone mesh is an icosahedron sunk 0.07 into the ground.
     // Only the central solid part needs to block an upright body.
+    const { metre } = this
     const k = rock.k * metre
     this.terrain.add({
       owner: rock,
@@ -134,6 +136,7 @@ export class CollisionField {
   // Resolve a spawn, a new shelter or a changed body size. Search outward
   // in stable rings so crowded arrivals never stack on the same point.
   place(a) {
+    const { metre } = this
     if (this.open(a)) return
     const x = a.x,
       z = a.z
@@ -152,7 +155,8 @@ export class CollisionField {
     const rings = a.owner.kind === 9 ? 96 : 60
     for (let ring = 1; ring <= rings; ring++) {
       const count = min(64, ring * 8)
-      const radius = 0.22 * (ring <= 10 ? ring * metre : ring - 10 * (1 - metre))
+      const radius = ring <= 16 ? 0.22 * ring * metre :
+        0.22 * 16 * metre + 0.22 * (ring - 16) ** 2 / (rings - 16)
       for (let i = 0; i < count; i++) {
         const angle = (2 * Math.PI * i) / count + ring * 0.49
         a.x = x + radius * cos(angle)
@@ -180,7 +184,7 @@ export class CollisionField {
         top: b.z + rz,
       })
     }
-    return detour(a, goal, obstacles, this.walkable)
+    return detour(a, goal, obstacles, this.walkable, this.metre)
   }
   advance(a, budget) {
     const target = a.bypass && a.goal ? a.goal : { x: a.tx, z: a.tz }
@@ -248,7 +252,7 @@ export class CollisionField {
     const site = a.site
     if (last?.site === site && last.stance && this.open({...a, ...last.stance}))
       return last.stance
-    const scale = carcassScale(site)
+    const scale = carcassScale(site, this.metre)
     const reach = max(a.rx,a.rz) + .115 * a.strideScale
     const source = last || a
     let best, low = Infinity
@@ -268,6 +272,8 @@ export class CollisionField {
     return best
   }
   solve(actors, elapsed) {
+    const { metre } = this
+    const hutRadius = 1.65 * metre
     this.moving = new Grid()
     const next = new Map()
     // Reserve room for elephants, then sleeping bodies. A neighbour
@@ -361,7 +367,7 @@ export class CollisionField {
         }
         // The target stops at the mat before the actor necessarily does.
         // Finish the trip at walking speed, then anchor the resting pose.
-        if (!a.budget && !onMat(a)) a.budget = 6 * metre * elapsed
+        if (!a.budget && !onMat(a, metre)) a.budget = 6 * metre * elapsed
       } else if (a.stance && a.budget != null) {
         a.budget = min(elapsed * 4 * metre, hypot(a.x-a.tx,a.z-a.tz) + (a.bypass ? 1 : 0))
       } else if (a.goal && a.bypass && a.budget && !a.route?.length) {
@@ -413,7 +419,7 @@ export function animalSize(a, time) {
   const growth = min(1, max(0, (time - a.born) / a.maturity))
   return (a.kind === 9 ? 0.81 : 1) * a.profile.scale * a.body * (0.46 + 0.54 * Math.sqrt(growth))
 }
-export function bodyBox(w, p, [x, z, , frame]) {
+export function bodyBox(w, p, [x, z, , frame], metre = defaultMetre) {
   if (p.type === 'animal') {
     const size = animalSize(p, w.time) * metre
     // A compact upright collider leaves room for the head, tail and
@@ -455,6 +461,8 @@ export function bodyBox(w, p, [x, z, , frame]) {
 }
 
 export function populate(field, w, layout, covered, scene) {
+  const { metre } = field
+  const hutRadius = 1.65 * metre
   field.objects = new Grid()
   for (const c of w.tribes)
     if (c.size && !c.relocation) {
@@ -462,7 +470,7 @@ export function populate(field, w, layout, covered, scene) {
       for (const side of [-1, 1])
         field.add({ x: c.x + side * 2.7 * metre, z: c.z - 0.8 * metre },
           0.15 * metre, 0.15 * metre, 3.77 * metre)
-      field.add(storeSite(c), 1.69 * metre, 0.62 * metre, 1.15 * metre)
+      field.add(storeSite(c, metre), 1.69 * metre, 0.62 * metre, 1.15 * metre)
       for (const h of layout(c).slice(0, shelterCount(shelterSize(c, scene))))
         field.add(h, hutRadius, hutRadius, 2.38 * metre)
     }
@@ -479,7 +487,7 @@ export function populate(field, w, layout, covered, scene) {
     }
   for (const c of w.carcasses)
     if (c.available) {
-      const k = carcassScale(c)
+      const k = carcassScale(c, metre)
       field.add(c, 0.56 * k, 1.02 * k, 0.85 * k)
     }
   for (const d of w.deposits || []) field.add(d, 0.73 * metre, 0.73 * metre, metre * (d.available ? 1.9 : 0.3))

@@ -1,4 +1,4 @@
-import { metre } from './sceneScale.js'
+import { metre as defaultMetre } from './sceneScale.js'
 
 // Short, disposable A* routes in scene space. The simulation owns the
 // destination. Only search when a direct step is blocked and only as far
@@ -36,12 +36,12 @@ function clear(a, x, z, obstacles, walkable) {
     if (enterX < leaveZ && enterZ < leaveX) return false
   }
   // A long shortcut must also clear the bank at short frame intervals.
-  const n = Math.ceil(Math.max(abs(dx), abs(dz)) / (0.1 * metre))
+  const n = Math.ceil(Math.max(abs(dx), abs(dz)) / 0.035)
   for (let i = 1; i <= n; i++) if (!walkable(a.x + (dx * i) / n, a.z + (dz * i) / n)) return false
   return true
 }
 
-export function detour(actor, goal, obstacles, walkable) {
+export function detour(actor, goal, obstacles, walkable, metre = defaultMetre) {
   // Stop at contact with a moving target. Trying to reach the centre
   // of another body makes a pursuer orbit its prey.
   for (const b of obstacles) {
@@ -53,7 +53,10 @@ export function detour(actor, goal, obstacles, walkable) {
     goal = { x, z }
   }
   // Fit the search grid through the same gaps as the swept footprint.
-  const cell = Math.min(0.42, Math.max(0.5 * metre, actor.rx))
+  // The shore mask is sampled on the regional grid. A human-sized
+  // neighbourhood cannot reach the end of a blocked map cell.
+  const bank = !clear(actor, goal.x, goal.z, [], walkable)
+  const cell = bank ? 0.18 : Math.min(0.42, Math.max(0.5 * metre, actor.rx))
   const distance = (x, z) => hypot(goal.x - x, goal.z - z)
   const start = { x: actor.x, z: actor.z, i: 0, j: 0, cost: 0, rank: 0 }
   const frontier = [start]

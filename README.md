@@ -14,7 +14,7 @@ Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline for a fresh
 
 For a repeatable first hunt, choose **Guided hunt** or open [Hunt.html](Hunt.html). Follow Meiron and see who brings dinner home.
 
-**Read the map.** On a wide screen, zoom out to see the distance scale above the compass controls. It estimates kilometres at the centre of the view in calibrated worlds. The simulation uses regional distances for travel. The 3D view compresses the landscape so people, plants and wildlife stay visible. Zoom in to see individual steps or press `V` while following someone to look through their eyes.
+**Read the map.** People, wildlife, vegetation and shelters share the region’s distance scale. The ruler estimates metres or kilometres at the centre of the view. At island scale, select a camp marker and choose **Explore surroundings**. Click a coloured dot to follow a resident, or turn on activity labels to find workers. Press `V` while following someone to look through their eyes. Terrain and decorative plants are procedural, even in Earth regions.
 
 **Listen to the island.** Click or tap inside the world to start audio. Zoom out for a soft instrumental score or move closer to hear footsteps, rivers, fire and voices. The music note and speaker switch music and world sounds independently. The browser remembers both settings when storage is available. At 25× and above, individual actions go quiet. At 100× and above, the background stays steady as days pass.
 

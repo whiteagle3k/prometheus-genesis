@@ -380,7 +380,7 @@ async function start() {
         if (a) { selected = null; animal=a.uid; camera.focus(a,true) }
       }
       drawHeader()
-    },()=>{ selected=animal=null; drawHeader() },current().sites)
+    },()=>{ selected=animal=null; drawHeader() },current())
   }
   mount()
   root.addEventListener('click',e=>{

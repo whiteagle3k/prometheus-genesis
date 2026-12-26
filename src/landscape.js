@@ -1,4 +1,4 @@
-import { metre, campSpacing } from './sceneScale.js'
+import { metre as defaultMetre, spacing } from './sceneScale.js'
 import * as T from 'three'
 import { bounds, clamp, rand } from './island.js'
 
@@ -17,7 +17,8 @@ export function pigment() {
 
 // Each sample shares a normal with the adjacent cells. Keep the actual
 // triangles unchanged for pointer picking, feet and the water line.
-export function landscape(ground, trees, sites, height, grain, huts, rocks) {
+export function landscape(ground, trees, sites, height, grain, huts, rocks, metre = defaultMetre) {
+  const campSpacing = spacing(metre)
   const { geometry, material } = ground
   const p = geometry.attributes.position
   const normal = geometry.attributes.normal
@@ -52,49 +53,40 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks) {
       normal.setXYZ(i, up.x, up.y, up.z)
     }
     const cavity = clamp((l + r + b + f) * 0.25 - h, 0, 0.8)
-    // Pack the closest clearing and its distance (0..10) into one channel.
-    // Decode at vertices so boundaries between sites interpolate normally.
-    let d = 100,
-      site = 0
-    for (let j = 0; j < sites.length; j++) {
-      const c = sites[j]
-      const r2 = (x - c.x) ** 2 + (z - c.z) ** 2
-      if (r2 < d) {
-        d = r2
-        site = j + 1
+    field.setXYZ(i, normal.getY(i), 0, Math.exp(-shade[index(x, z)] - 0.88 * cavity))
+  }
+  // A camp spans only a fraction of a triangle. Measure its worn soil
+  // per fragment in metres, never by interpolating vertex distances.
+  const clearing = new T.Vector2()
+  ground.onBeforeRender = (_, __, camera) => {
+    clearing.set(1e4, 1e4)
+    let nearest = Infinity
+    for (let i = 0; i < huts.length; i++) {
+      if (!huts[i].visible) continue
+      const {x,z} = sites[i]
+      const d = (x - camera.position.x) ** 2 + (z - camera.position.z) ** 2
+      if (d < nearest) {
+        nearest = d
+        clearing.set(x,z)
       }
     }
-    field.setXYZ(
-      i,
-      normal.getY(i),
-      16 * site + Math.min(10, Math.sqrt(d) / campSpacing),
-      Math.exp(-shade[index(x, z)] - 0.88 * cavity),
-    )
-  }
-  // Empty clearings have no fire scar or paths. The view switches huts when
-  // a group relocates or the player scrubs back to an earlier settlement.
-  const occupied = new Float32Array(sites.length + 1)
-  ground.onBeforeRender = () => {
-    for (let i = 0; i < huts.length; i++) occupied[i + 1] = huts[i].visible ? 1 : 0
   }
   material.flatShading = false
   material.vertexColors = false
-  material.customProgramCacheKey = () => 'landscape:' + occupied.length
+  material.customProgramCacheKey = () => 'landscape:' + metre
   material.onBeforeCompile = (s) => {
     s.uniforms.grain = { value: grain }
-    s.uniforms.occupied = { value: occupied }
+    s.uniforms.clearing = { value: clearing }
     s.vertexShader =
-      'uniform float occupied[' + occupied.length + '];\n' +
       'attribute vec3 color; varying vec3 land,biome;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         land=position;
-        biome=color;
-        biome.y=mix(10.,mod(color.y,16.),occupied[int(color.y/16.)]);`,
+        biome=color;`,
       )
     s.fragmentShader =
-      'varying vec3 land,biome;uniform sampler2D grain;\n' +
+      'varying vec3 land,biome;uniform sampler2D grain;uniform vec2 clearing;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -123,9 +115,16 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks) {
       vec3 rock=mix(vec3(.058,.079,.102),vec3(.45,.36,.269),clamp(.45+1.54*crag+stratum,0.,1.));
       albedo=mix(albedo,rock,stone);
       albedo=mix(albedo,vec3(.81,.87,.94),snow);
-      float path=biome.y+2.6*n+.38*fleck;
+      vec2 metres=uv/${metre.toFixed(10)};
+      float turf=texture2D(grain,metres*.0019).r-.5;
+      float blades=texture2D(grain,metres*.017).r-.5;
+      float earth=texture2D(grain,metres*.104).r-.5;
+      float dust=texture2D(grain,metres*.29).r-.5;
+      float path=distance(uv,clearing)/${campSpacing.toFixed(10)} + turf + .64*blades+.32*earth;
+      albedo=mix(albedo,vec3(.26,.29,.092),max(0.,turf+.36*blades)*.7);
+      albedo*=1.+.45*turf+.47*blades+.32*earth+.22*dust;
       vec3 soil=mix(vec3(.171,.078,.034),vec3(.49,.298,.137),clamp(.45+n*1.6+.47*(grit-.5),0.,1.));
-      soil*=.33+.67*smoothstep(.65,1.88,path);
+      soil*=(.33+.67*smoothstep(.65,1.88,path))*(1.+.6*blades+.54*earth+.43*dust);
       albedo=mix(albedo,soil,(1.-smoothstep(3.92,6.68,path))*smoothstep(.18,.68,bank));
       float detail=mix(.37*(moss-.5)+.28*(fleck-.5),.30*(chip-.5),stone)+.25*(grit-.5);
       diffuseColor.rgb*=albedo*(1.+detail*(1.-.6*snow))*biome.z;

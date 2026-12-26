@@ -1,5 +1,5 @@
 import { clamp, clearPath, dist, land } from './island.js'
-import { metre } from './sceneScale.js'
+import { metre as defaultMetre } from './sceneScale.js'
 import { huntingKey } from './dynamics.js'
 
 const { sin, cos, PI, atan2 } = Math
@@ -10,7 +10,7 @@ export const turn = (a, b, t) => a + atan2(sin(b - a), cos(b - a)) * t
 // occupy one cell. Spread the last few strides along a dry approach, just
 // as the camp renderer separates people sharing one shelter. No kill roll,
 // future decision or change of destination is involved here.
-function approach(w, prey, hunters, layout, bearing) {
+function approach(w, prey, hunters, layout, bearing, metre) {
   const nearby = w.tribes.filter((c) => c.size && !c.relocation && dist(c, prey) < 16)
   const obstacles = nearby.flatMap((c) => [
     c,
@@ -27,9 +27,9 @@ function approach(w, prey, hunters, layout, bearing) {
         z: prey.z - sz * d - sx * lane,
         a,
       })
-      const start = behind(length)
+      const start = behind(length * metre)
       const line = hunters.map((p, i) =>
-        behind(length + metre * (3.1 + 0.21 * (i % 2)), (i - (hunters.length - 1) / 2) * 1.02 * metre),
+        behind(metre * (length + 3.1 + 0.21 * (i % 2)), (i - (hunters.length - 1) / 2) * 1.02 * metre),
       )
       if (
         ![start, ...line].every((point) => {
@@ -50,7 +50,7 @@ function approach(w, prey, hunters, layout, bearing) {
 
 // Per-hour rendering data keyed by stable IDs. Several hunters can share
 // one quarry, which must have exactly one path and one pose on screen.
-export function pursuits(w, scene, animals, layout) {
+export function pursuits(w, scene, animals, layout, metre = defaultMetre) {
   const wild = new Map(),
     groups = new Map()
   scene.wild = wild
@@ -79,7 +79,7 @@ export function pursuits(w, scene, animals, layout) {
     }
   }
   for (const [prey, hunters] of groups) {
-    const path = approach(w, prey, hunters, layout, scene.get(hunters[0].id).a ?? hunters[0].angle)
+    const path = approach(w, prey, hunters, layout, scene.get(hunters[0].id).a ?? hunters[0].angle, metre)
     const animal = flag(prey, 'escape', hunters[0])
     animal.other = hunters[0]
     animal.rush = true
@@ -118,13 +118,13 @@ export function pursuits(w, scene, animals, layout) {
         // Leave the leader in place and stagger close followers on land.
         if (!packs.has(prey)) packs.set(prey, [])
         const placed = packs.get(prey)
-        const free = (q) => placed.every((p) => dist(p, q) >= 1.28)
+        const free = (q) => placed.every((p) => dist(p, q) >= 1.28 * metre)
         if (!free(wolf)) {
           const yaw = atan2(prey.x - a.x, prey.z - a.z)
           const flank = placed.length % 2 ? -1 : 1
           for (const side of [flank, -flank, 2 * flank, -2 * flank]) {
-            const back = 0.93 * Math.abs(side)
-            const lane = 1.52 * side
+            const back = 0.93 * metre * Math.abs(side)
+            const lane = 1.52 * metre * side
             const q = {
               x: a.x + lane * cos(yaw) - back * sin(yaw),
               z: a.z - lane * sin(yaw) - back * cos(yaw),
@@ -144,12 +144,12 @@ export function pursuits(w, scene, animals, layout) {
 // The prey breaks first. The pursuer drives through the closing distance,
 // plants the lead foot and only then delivers the thrust. Varying the rate
 // of playback changes the duration but never the number of strides.
-export function locomotion(from, to, t) {
+export function locomotion(from, to, t, metre = defaultMetre) {
   const distance = dist(from, to)
   const pursuit = from.mode === 'chase',
     fleeing = from.mode === 'escape'
   const rush = !!from.rush
-  const run = pursuit || fleeing ? smooth((distance - 0.18) / 1.04) : 0
+  const run = pursuit || fleeing ? smooth((distance / metre - 0.18) / 1.04) : 0
   const duration = clamp(distance * 0.109, 0.21, 0.76)
   const start = rush ? (fleeing ? 0.303 : 0.405) : (fleeing ? 0.29 : 0.46) * (1 - duration)
   const end = rush ? (fleeing ? 0.709 : 0.837) : start + duration
@@ -159,12 +159,24 @@ export function locomotion(from, to, t) {
   const sustained = !rush && from.mode && (from.mode === to.mode || from.other?.type === 'animal') && !to.rush
   const travel = sustained ? t : run * smooth(u) + (1 - run) * t
   const effort = sustained ? run : run * smooth(u * 5) * smooth((1 - u) * 5)
-  const speed = clamp(distance) * (1 - run + effort)
-  const heading = distance > 0.01 ? atan2(to.x - from.x, to.z - from.z) : (from.a ?? 0)
+  const speed = clamp(distance / metre) * (1 - run + effort)
+  const heading = distance > 0.01 * metre ? atan2(to.x - from.x, to.z - from.z) : (from.a ?? 0)
   const angle = sustained ? heading : turn(from.a ?? heading, heading, smooth((t - start + 0.12) / 0.19))
+  let x = from.x + (to.x - from.x) * travel
+  let z = from.z + (to.z - from.z) * travel
+  // The prey plants first. Round the final flank at spear reach rather
+  // than interpolating through the kill site to reach the far side.
+  if (rush && pursuit && t >= .709 && to.item && to.item.source === from.quarry?.uid) {
+    const dx = x - to.item.x, dz = z - to.item.z
+    const gap = Math.hypot(dx, dz)
+    const reach = dist(to, to.item)
+    if (gap < reach && gap > 0) {
+      x = to.item.x + dx * reach / gap
+      z = to.item.z + dz * reach / gap
+    }
+  }
   return {
-    x: from.x + (to.x - from.x) * travel,
-    z: from.z + (to.z - from.z) * travel,
+    x, z,
     facing: angle,
     run: effort,
     walk: speed,

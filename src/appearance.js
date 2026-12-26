@@ -49,7 +49,8 @@ export function physique(p, years) {
     hips: width * (1 - 0.09 * shape),
     waist: width * (1 + 0.103 * shape),
     arm: 1 + 0.105 * shape,
-    scale: Math.max(0.39, (1.09 * height) / 163),
+    // The standing portrait mesh is 1.80 m tall before applying stature.
+    scale: height / 180,
     width,
     head: 1 + 0.32 * youth,
   }

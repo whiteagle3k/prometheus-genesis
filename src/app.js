@@ -42,7 +42,8 @@ import { yearHours } from './species.js'
 import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
 import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
-import { activate, bounds } from './island.js'
+import { sceneMetre } from './sceneScale.js'
+import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
@@ -577,7 +578,7 @@ function track() {
 let v,
   sceneGeo = sceneKey()
 function sceneKey() {
-  return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null)
+  return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null) + '|' + sceneMetre(w)
 }
 function syncScene() {
   fastForward = replayEvent = guideHunt = null
@@ -590,7 +591,7 @@ function syncScene() {
   activate(layoutFor(w.setup))
   if (sceneGeo === geo) return
   v.dispose()
-  v = view($('#world'), select, panCamera, w.sites, w.setup?.geo === 'earth')
+  v = view($('#world'), select, panCamera, w)
   sceneGeo = geo
   labelBrand()
 }
@@ -601,7 +602,7 @@ function labelBrand() {
       : tr('LATE PLEISTOCENE')
 }
 try {
-  v = view($('#world'), select, panCamera, w.sites)
+  v = view($('#world'), select, panCamera, w)
 } catch (e) {
   hud.innerHTML =
     '<div class="error">Genesis requires WebGL 2. Try Chrome with hardware acceleration enabled.</div>'
@@ -1867,6 +1868,7 @@ function tribeView() {
   return (
     sub(html(c.name) + ' · ' + originName(c)) +
     historyButton('camp',c.id) +
+    btn('nearby:' + c.id, tr('Explore surroundings'), tr('Explore surroundings'), 'wide') +
     bandPanel(c,members) +
     (w.living && c.plan ? line(tr('Camp priority'),tr(({provision:'Secure food',shelter:'Care and firewood',discover:'Explore and learn'})[c.plan.pick]))+
       para(date(c.plan.at)+' · '+hour(c.plan.at)+' · '+tr(({teacher:'Gemini Decision 2',student:'Learned locally',local:'Local choice',outcome:'Learned from outcomes'})[c.plan.source])) : '') +
@@ -2933,6 +2935,10 @@ function action(a, yes = false) {
       panel.scrollTop = 0
       refresh()
       break
+    case 'nearby':
+      v.focusArea(w.tribes[i])
+      openPanel('')
+      break
     case 'vocabulary':
     case 'camp':
       tribe = i
@@ -3310,13 +3316,12 @@ function update(force = false) {
 function markers() {
   $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
   const layer = $('#markers')
-  const hidden = v.distance < 48
+  const hidden = v.metresAway < 80 || v.firstPerson
   const ruler = $('#mapRuler')
-  const km = w.setup?.geo === 'earth' ? w.setup.region.km / (2 * bounds.x) : w.region?.km
-  const scale = !hidden && !mode && !movie.active && !v.firstPerson && v.ruler(km)
+  const scale = !mode && !movie.active && !v.firstPerson && v.ruler()
   if (ruler.hidden !== !scale) ruler.hidden = !scale
   if (scale) {
-    const label = '≈ ' + tr('{0} km', scale.km)
+    const label = '≈ ' + (scale.km >= 1 ? tr('{0} km', scale.km) : tr('{0} m', +(scale.km * 1000).toPrecision(2)))
     if (ruler.textContent !== label) ruler.textContent = label
     ruler.style.width = scale.pixels + 'px'
   }
@@ -3330,7 +3335,7 @@ function markers() {
     if (!c.size) continue
     const el = $('#camp' + c.id)
     if (!el) continue
-    const [x, y, visible] = v.project(c.x, 4, c.z)
+    const [x, y, visible] = v.projectSite(c)
     el.hidden =
       x < 0 || x > innerWidth || !visible || y < 115 || y > innerHeight - 35
     if (el.hidden) continue
@@ -3368,6 +3373,39 @@ function markers() {
     el.style.top = y - 8 + 'px'
   }
 }
+// At neighbourhood scale residents are only a few pixels high. Keep a
+// separate click target without changing the model or its footprint.
+const residentDots = []
+function neighbourhood() {
+  let n = 0
+  if (v.metresAway >= 90 && v.metresAway <= 8000 && !v.inFlight && !v.firstPerson &&
+      !movie.active && !$('#showTasks').checked) {
+    const placed = []
+    for (const p of w.people) {
+      if (p.died) continue
+      const [x,y,visible] = v.locate(p, clamp(acc), 1)
+      if (!visible || x < 20 || x > innerWidth - 20 || y < 100 || y > innerHeight - 120 ||
+          (mode && innerWidth > 760 && x > innerWidth - 410) ||
+          placed.some(q => Math.abs(x-q.x) < 20 && Math.abs(y-q.y) < 20)) continue
+      if (!residentDots[n]) {
+        const node = document.createElement('button')
+        node.className = 'residentDot'
+        $('#tasks').appendChild(node)
+        residentDots.push(node)
+      }
+      const node = residentDots[n++]
+      node.hidden = false
+      node.dataset.a = 'person:' + p.id
+      node.title = p.name + ' · ' + tr(actions[p.action] || p.action)
+      node.setAttribute('aria-label', node.title)
+      node.style.setProperty('--dot', color(p.tribe))
+      node.style.left = x + 'px'
+      node.style.top = y + 'px'
+      placed.push({ x, y })
+    }
+  }
+  for (; n < residentDots.length; n++) residentDots[n].hidden = true
+}
 const taskNodes = []
 const preyTag = document.createElement('button')
 preyTag.hidden = true
@@ -3389,7 +3427,7 @@ function tasks() {
       }
     }
   }
-  const show = $('#showTasks').checked
+  const show = $('#showTasks').checked && !v.inFlight
   const spots = show && !$('#markers').hidden
     ? Array.from(document.querySelectorAll('.marker:not([hidden])'), (el) => {
         const box = el.getBoundingClientRect()
@@ -3700,10 +3738,11 @@ function frame(now) {
   }
   chart(now,w,!!mode || movie.active || !!lab || !!watching)
   const observing = !paused && !mode && !watching && !idea && !lab && !reverse && !timeline.pending &&
-    !fastForward && speed <= 1 && !v.inFlight && v.distance < 38 && !movie.active
+    !fastForward && speed <= 1 && !v.inFlight && v.metresAway < 80 && !movie.active
   journal.observe(timeline, observing && (target === 'person' ? w.people[selected] :
     target === 'animal' && kind === 7 ? w.animals.find(a => a.uid === animalId) : null), dt)
   tasks()
+  neighbourhood()
   ideas.position(w,v)
   if (
     now - lastHUD > 140 ||

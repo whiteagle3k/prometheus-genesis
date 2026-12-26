@@ -32,7 +32,8 @@ test('the camera follows interpolated poses and fits both subjects in a portrait
   const poses = new Map([[hero,[17,23]],[deer,[23,24]]])
   const hunt = {...person,kind:'hunt',partner:deer}
   for (const aspect of [390/844,1,1440/800]) {
-    const film = movieCamera(flat)
+    // The test coordinates and the one-metre framing margin are in metres.
+    const film = movieCamera(flat, 1)
     const f = film(hunt,poses,aspect,.02,8)
     assert.equal(f.x,20)
     assert.equal(f.z,23.5)

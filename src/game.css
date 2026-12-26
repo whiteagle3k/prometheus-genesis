@@ -341,3 +341,23 @@ body.fpv #vignette {opacity:.42}
 @media (max-width: 760px), (max-height: 610px) {
   #mapRuler { display: none }
 }
+#tasks button.residentDot {
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#tasks .residentDot::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #fff4d8;
+  background: var(--dot);
+  box-shadow: 0 0 0 2px #122529aa, 0 2px 6px #0009;
+}
+#tasks .residentDot:is(:hover, :focus-visible)::before { transform: scale(1.4) }

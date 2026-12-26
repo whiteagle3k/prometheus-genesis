@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { displayDistance } from '../src/observation.js'
+import { physique } from '../src/appearance.js'
 import { Scene, Box3 } from 'three'
 import { watchWorld } from '../src/annualPersistence.js'
 import { island } from '../src/terrain.js'
-import { metre, mapRuler } from '../src/sceneScale.js'
+import { metre, mapRuler, sceneMetre } from '../src/sceneScale.js'
 import { bodyBox, CollisionField, populate } from '../src/collisions.js'
 import { shelterCount, storeSite } from '../src/staging.js'
 
@@ -19,10 +21,11 @@ test('Regional scale follows the projection and is unavailable without calibrati
 
 test('Watch maintains local proportions from the forest to the first shelter', () => {
   const w = watchWorld(78)
+  const metre = sceneMetre(w)
   const c = w.tribes[0]
-  const { trees, huts, layout } = island(new Scene(), w.sites)
+  const { trees, huts, layout } = island(new Scene(), w.sites, false, metre)
   assert.ok(trees.length > 0 && trees.every(t => t.h <= 4.65 * metre && t.h > metre))
-  const field = new CollisionField()
+  const field = new CollisionField(undefined, metre)
   populate(field, w, layout, new Set())
   const group = huts[w.sites.findIndex(s => s.x === c.x && s.z === c.z)]
   group.populate(c.size)
@@ -40,11 +43,11 @@ test('Watch maintains local proportions from the forest to the first shelter', (
       assert.ok(radius >= 1.6 * metre)
     }
   }
-  const rack = storeSite(c)
-  assert.ok(!field.open({ ...rack, rx: .01, rz: .01 }))
+  const rack = storeSite(c, metre)
+  assert.ok(!field.open({ ...rack, rx: .01 * metre, rz: .01 * metre }))
   for (const side of [-1, 1]) {
     const pole = { x: c.x + side * 2.7 * metre, z: c.z - .8 * metre }
-    assert.ok(!field.open({ ...pole, rx: .01, rz: .01 }))
+    assert.ok(!field.open({ ...pole, rx: .01 * metre, rz: .01 * metre }))
   }
 })
 
@@ -62,4 +65,23 @@ test('Two adult wolves can pass one another without displacing either route', ()
       assert.equal(b.z, b.owner.side * .4 * metre)
     }
   }
+})
+
+test('Stature, camp geometry and grid distances share one metre in Watch and Earth', () => {
+  const watch = watchWorld(78)
+  const unit = sceneMetre(watch)
+  assert.equal(displayDistance(watch, 12 * unit), '12 m')
+  assert.equal(displayDistance(watch, 1560 * unit), '1.56 km')
+  assert.ok(Math.abs(1000 * watch.region.km * unit - 1) < 1e-10)
+  const person = watch.people[0]
+  const height = physique(person, 27).scale * 1.8 * unit
+  assert.ok(Math.abs(height * watch.region.km * 100000 - person.body.height) < 1e-8)
+  for (const km of [70, 140, 280]) {
+    const earth = sceneMetre({ setup: { geo: 'earth', region: { km } }, region: watch.region })
+    assert.equal(280 / earth, 1000 * km)
+    const rack = storeSite({ x: 0, z: 0 }, earth)
+    assert.ok(Math.abs(rack.z / earth - 3.45 * 1.55) < 1e-8)
+  }
+  assert.equal(sceneMetre({}), 1 / 220)
+  assert.equal(sceneMetre(watch), unit)
 })

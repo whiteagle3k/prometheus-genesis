@@ -1,4 +1,4 @@
-import { metre } from './sceneScale.js'
+import { metre as defaultMetre } from './sceneScale.js'
 
 // The same bearing can be reached after any number of full turns. Keep
 // the representation closest to the camera, including across due south.
@@ -53,17 +53,17 @@ export function easeTurn(current, target, dt, maxRate) {
 // Tilt the orbit over a nearby bank without changing its radius. Solving
 // for eye height instead would send the camera far away when a ridge
 // crosses close to the target. At map scale let hills pass underneath.
-export function terrainPitch(height, x, y, z, angle, pitch, distance) {
+export function terrainPitch(height, x, y, z, angle, pitch, distance, metre = defaultMetre) {
   if (distance >= 35) return 0
   const reach = Math.cos(pitch) * distance
   const dx = Math.sin(angle) * reach
   const dz = Math.cos(angle) * reach
-  const steps = Math.max(12, Math.ceil(reach * 1.5))
+  const steps = Math.max(12, Math.ceil(reach * 4))
   let slope = 0
   for (let j = 1; j <= steps; j++) {
     const f = j / steps
     const surface = Math.max(0, height(x + dx * f, z + dz * f))
-    slope = Math.max(slope, (surface + 0.25 * metre - y) / (reach * f))
+    slope = Math.max(slope, (surface + Math.max(0.25 * metre, reach * 0.01) - y) / (reach * f))
   }
   const weight = Math.min(1, (35 - distance) / 19)
   return Math.max(0, Math.atan(slope) - pitch) * weight * weight * (3 - 2 * weight)

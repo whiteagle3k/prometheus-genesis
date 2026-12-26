@@ -1,4 +1,5 @@
 import { translate as tr } from './i18n.js'
+import { sceneMetre } from './sceneScale.js'
 import { copyHistory } from './living.js'
 import { choreograph } from './staging.js'
 import { tick } from './world.js'
@@ -7,7 +8,7 @@ import { clearPath, dist, returnSteps } from './island.js'
 
 // For slow playback, sample motion between two authoritative hours. The
 // independently advanced copy never supplies decisions or stocks to the UI.
-export function forecast(w, layout, huntingPitch, current) {
+export function forecast(w, layout, huntingPitch, current, metre) {
   const next = hydrate(structuredClone(w))
   copyHistory(w,next)
   tick(next)
@@ -27,7 +28,7 @@ export function forecast(w, layout, huntingPitch, current) {
     add(a, b && !b.dead ? b : ends.get(a.uid))
   }
   if (layout) {
-    tracks.poses = choreograph(next, layout, huntingPitch, current)
+    tracks.poses = choreograph(next, layout, huntingPitch, current, metre)
     // A turn around an obstacle has no straight interpolation.
     for (const p of w.people) {
       const q = next.people[p.id]
@@ -40,6 +41,10 @@ export function forecast(w, layout, huntingPitch, current) {
   }
   return tracks
 }
+export function displayDistance(w, cells) {
+  const metres = cells / sceneMetre(w)
+  return metres >= 1000 ? tr('{0} km', +(metres / 1000).toFixed(2)) : tr('{0} m', Math.round(metres))
+}
 export function activity(w, p) {
   const target = p.decision?.at === w.time ? p.decision.target : null
   const working = p.work?.at === w.time && p.work.action === p.action
@@ -51,12 +56,12 @@ export function activity(w, p) {
   const travel = returnSteps(p, c)
   const rows = [
     ['Carrying', cargo],
-    ['Hearth', c.name + ' · ' + (Number.isFinite(travel) ? tr('{0} steps', travel) : tr('no route'))],
+    ['Hearth', c.name + ' · ' + (Number.isFinite(travel) ? displayDistance(w, dist(p, c)) : tr('no route'))],
   ]
   if (prey)
-    rows.unshift(['Prey', tr(prey.profile.name) + ' · ' + tr('{0} cells', dist(p, prey).toFixed(1))])
+    rows.unshift(['Prey', tr(prey.profile.name) + ' · ' + displayDistance(w, dist(p, prey))])
   else if (target && ['wood', 'fish', 'butcher', 'forage', 'fetch'].includes(p.action))
-    rows.unshift(['Task site', tr('{0} cells away', dist(p, target).toFixed(1))])
+    rows.unshift(['Task site', displayDistance(w, dist(p, target))])
   if (working) rows.unshift(['Work completed', tr('{0} h', p.work.hours)])
   if (p.action === 'wood' || p.cargo === 'wood') rows.push(['Firewood in camp', String(c.wood)])
   return rows.map(([k, v]) => [tr(k), v])

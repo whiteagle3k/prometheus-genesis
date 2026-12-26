@@ -13,14 +13,16 @@ export function perspective(distance) {
 }
 
 export function spatial(camera, x, z, radius) {
-  const dx = x-camera.x, dz = z-camera.z
+  // Source coordinates are in map cells. Listening radii and lens distance are metres.
+  const unit = camera.metre ?? 1
+  const dx = (x-camera.x)/unit, dz = (z-camera.z)/unit
   const gap = Math.hypot(dx,dz)
   const right = dx*Math.cos(camera.angle)-dz*Math.sin(camera.angle)
   return { gain:1-smooth(gap/radius), pan:.88 * right/Math.max(3, gap) }
 }
 
 function closest(camera, sources, radius, enabled) {
-  let nearest, limit = radius*radius
+  let nearest, limit = (radius * (camera.metre ?? 1))**2
   for (const point of sources) {
     if (enabled && !enabled(point)) continue
     const d = (point.x-camera.x)**2 + (point.z-camera.z)**2
@@ -82,6 +84,7 @@ export function activitySounds() {
     if (!moving || camera.distance>=78) return []
     const choices = new Map()
     const children = []
+    const unit = camera.metre ?? 1
     function offer(key, at, level, delay, group=key, pitch=1, parts) {
       if (!at.gain || next.get(group)>now) return
       const gain = at.gain*level
@@ -91,7 +94,7 @@ export function activitySounds() {
     for (const [p,[x,z,walk,pose]] of positions) {
       const animal = p.type==='animal'
       const wolf = animal && p.kind===7
-      if ((x-camera.x)**2+(z-camera.z)**2 > (wolf ? 42**2 : 13**2)) continue
+      if ((x-camera.x)**2+(z-camera.z)**2 > ((wolf ? 42 : 13) * unit)**2) continue
       const at = spatial(camera,x,z,13)
       const id = animal ? p.uid : p.id
       const running = pose?.run>.26 && walk>.15
@@ -138,7 +141,7 @@ export function activitySounds() {
         offer('stone',at,.39,5)
     }
     for (const kid of children)
-      if (children.some(other=>other!==kid && Math.hypot(kid.x-other.x,kid.z-other.z)<2.8))
+      if (children.some(other=>other!==kid && Math.hypot(kid.x-other.x,kid.z-other.z)<2.8*unit))
         offer('laugh',kid.at,.18,29,'voice')
     const audible = [...choices.values()].sort((a,b)=>b.gain-a.gain).slice(0,3)
     for (const cue of audible) next.set(cue.group,now+cue.delay)

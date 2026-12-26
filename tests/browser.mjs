@@ -513,11 +513,10 @@ try {
   await at(8)
   await act('step')
   await at(9)
-  // At real-time zoom a returning carrier may be off duty at the
-  // inspected hour. Frame the camp before looking for active workers.
+  // A work party can be hundreds of metres from the hearth.
   await act('home')
   await act('camp:0')
-  await act('close')
+  await act('nearby:0')
   await page.locator('#tasks button:visible').first().click()
   assert.ok(await page.locator('.profile').isVisible())
   // Sandbox compares isolated copies. In Challenge only the decision is available.

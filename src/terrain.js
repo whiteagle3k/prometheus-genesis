@@ -1,4 +1,4 @@
-import { metre } from './sceneScale.js'
+import { metre as defaultMetre } from './sceneScale.js'
 import { landscape, pigment, sea, sky } from './landscape.js'
 import { shelters, shelterCount } from './staging.js'
 import * as T from 'three'
@@ -6,7 +6,7 @@ import { clamp, height as elevation, rand, dist, bounds } from './island.js'
 
 const { sin, cos, PI } = Math
 const TAU = 2 * PI
-export function island(scene, camps, earth) {
+export function island(scene, camps, earth, metre = defaultMetre) {
   const state = { seed: 511 },
     r = () => rand(state),
     color = (c) => new T.Color(c)
@@ -167,7 +167,7 @@ export function island(scene, camps, earth) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
-    if (y < 0.12 || camps.some((c) => dist(c, { x, z }) < 8)) continue
+    if (y < 0.12 || camps.some((c) => dist(c, { x, z }) < 15 * metre)) continue
     stand(x, z)
     if (y < 1.17 || y > 6.8 || r() < 0.21) {
       const k = (y < 1.17 ? 0.55 : 1.04) * (0.13 + r() ** 3)
@@ -177,6 +177,9 @@ export function island(scene, camps, earth) {
     }
     const cover = sin(x * 0.29 + z * 0.06) * cos(z * 0.37) + 0.33 * cos(x * 0.64 + z * 0.66)
     if (cover < 0.1 && r() > 0.09) continue
+    tree(x, y, z)
+  }
+  function tree(x, y, z) {
     const h = metre * (1.52 + 3.12 * r()) * (y > 5 ? 0.72 : 1)
     trunk(x, y - 0.45 * metre, z, h * 0.076, h * 0.042, h * 0.72, 0x6d4527, 5)
     if (y > 3.1 || z < -6 || r() < 0.42) {
@@ -200,11 +203,30 @@ export function island(scene, camps, earth) {
       }
     }
   }
+  // The regional stand sampler is too coarse to resolve a clearing.
+  // Scatter small stands outside the walking lanes at every potential
+  // site, including inactive ones. These trunks use the normal colliders.
+  for (const site of camps) {
+    for (let j = 0; j < 5; j++) {
+      const bearing = 2.4 * j + .7 * r()
+      const radius = 19 + 33 * r()
+      for (let n = 0; n < 4; n++) {
+        const x = site.x + (radius * sin(bearing) + 10 * r() - 5) * metre
+        const z = site.z + (radius * cos(bearing) + 10 * r() - 5) * metre
+        const y = height(x, z)
+        if (y < .38 || y > 6.8 || Math.abs(x) >= bounds.x || Math.abs(z) >= bounds.z) continue
+        if (camps.some(c => dist(c, {x,z}) < 15 * metre)) continue
+        if (trees.some(t => Math.abs(t.x-x) < 2 * metre && Math.abs(t.z-z) < 2 * metre)) continue
+        stand(x, z)
+        tree(x, y, z)
+      }
+    }
+  }
   for (let i = 0; i < 12000; i++) {
     const x = (2 * r() - 1) * bounds.x,
       z = (2 * r() - 1) * bounds.z,
       y = height(x, z)
-    if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 4)) continue
+    if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 9 * metre)) continue
     stand(x, z)
     const k = metre * (0.095 + r() * 0.205)
     const base = [0x8bad36, 0xcac049, 0x548744, 0x6f9834][i % 4]
@@ -235,7 +257,7 @@ export function island(scene, camps, earth) {
   const plans = new Map()
   function layout(c) {
     const key = c.x + ',' + c.z
-    if (!plans.has(key)) plans.set(key, shelters(c, height))
+    if (!plans.has(key)) plans.set(key, shelters(c, height, metre))
     return plans.get(key)
   }
   // Author in local metres. Sample relief at the final footprint so the
@@ -507,7 +529,7 @@ export function island(scene, camps, earth) {
     }
     return pitch.finish(bake('Hunting lean-to', forest))
   }
-  landscape(ground, trees, camps, height, grain, huts, rocks)
+  landscape(ground, trees, camps, height, grain, huts, rocks, metre)
   const water = earth
     ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
     : new T.PlaneGeometry(12000, 12000, 1, 1)

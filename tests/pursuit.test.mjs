@@ -85,13 +85,13 @@ test('Pack members share a moving deer and do not give chase on a stale target',
   const pack = [1519, 1520, 1521].map((id) => scene.wild.get(id))
   for (const [i, wolf] of pack.entries()) {
     assert.ok(land(wolf.x, wolf.z))
-    for (const mate of pack.slice(i + 1)) assert.ok(dist(wolf, mate) >= 1.28)
+    for (const mate of pack.slice(i + 1)) assert.ok(dist(wolf, mate) >= 1.28 * metre)
   }
   const next = forecast(w, layout).poses.wild
   for (let step = 0; step <= 20; step++) {
     const runners = pack.map((p, i) => locomotion(p, next.get(1519 + i), step / 20))
     for (const [i, wolf] of runners.entries())
-      for (const mate of runners.slice(i + 1)) assert.ok(dist(wolf, mate) > 1)
+      for (const mate of runners.slice(i + 1)) assert.ok(dist(wolf, mate) > metre)
   }
   deer.evade = w.time + 4
   assert.equal(choreograph(w, layout).wild.get(1519)?.other, undefined)
