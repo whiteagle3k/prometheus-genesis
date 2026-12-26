@@ -173,6 +173,10 @@ export function scheduler(db, onCommit = () => {}, storage) {
         setImmediate(wake)
       })
       worker.on('message', (result) => {
+        if(result.advanced===true){
+          if(!stopped && busy)deadline.refresh()
+          return
+        }
         clearTimeout(deadline)
         if (stopped) return
         const current = busy

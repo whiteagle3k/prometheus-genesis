@@ -31,6 +31,16 @@ export function assignLoad(w,a,parents){
   a.loadVariants=inheritLoad(w.origin^(wild?0x24bdfab:0),wild?a.uid:a.id,parents)
 }
 
+// Pregnancies can precede agent setup. A sire snapshot carries a resource
+// UID, never a human identity. Preserve the father's actual variants when
+// known, even if he subsequently dies or the world is saved and reloaded.
+export function retainSireLoad(w,sire,father){
+  if(sire.loadVariants)return
+  const animal=father??w.animals.find(a=>a.uid===sire.uid)
+  if(animal && !animal.loadVariants)assignLoad(w,animal)
+  sire.loadVariants=animal?.loadVariants??inheritLoad(w.origin^0x24bdfab,sire.uid)
+}
+
 export function burden(a){
   return Math.min(.25,(a.loadVariants?.double.length??0)*.05)
 }

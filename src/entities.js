@@ -1,6 +1,6 @@
 // Portable execution of the same integer utility policy as the lightweight
 // Prometheus BaseEntity. No network, global random draws or wall clock here.
-import { assignLoad } from './recessive.js'
+import { assignLoad, retainSireLoad } from './recessive.js'
 import {mixed,dominant} from './ancestry.js'
 import policy from './utility.json' with {type:'json'}
 import {clamp,dist,clearPath,move} from './island.js'
@@ -46,7 +46,15 @@ function groups(w){
 
 export function setupAgents(w){
   w.agency=policy.version
-  for(const a of w.animals)instance(w,a)
+  const byUid=new Map()
+  for(const a of w.animals){
+    instance(w,a)
+    byUid.set(a.uid,a)
+  }
+  for(const a of w.animals){
+    const sire=a.pregnancy?.sire
+    if(sire)retainSireLoad(w,sire,byUid.get(sire.uid))
+  }
   for(const p of w.people)instance(w,p)
   groups(w)
 }

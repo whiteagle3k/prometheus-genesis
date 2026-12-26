@@ -144,6 +144,9 @@ function* season(config, blob, journal, teacher, backend) {
       if(teacher?.remaining && world.living) yield guidedTick(world,teacher)
       else tick(world)
       if (journal) archive(reading, [], batch)
+      // A native quarter can outlast the stall timeout. Report only
+      // completed ticks, never partial checkpoints or synthetic keepalives.
+      if(backend && (i+1)%96===0)parentPort?.postMessage({advanced:true})
     }
     if (journal) entries.push(reports(world, start - 1, batch).filter(e => e.at >= start))
   }

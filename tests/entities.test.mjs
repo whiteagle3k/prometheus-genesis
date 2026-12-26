@@ -201,3 +201,24 @@ test('The mammoth lesson opens on a real group volley with the current utility m
   tick(w)
   assert.ok(w.fieldSites.length)
 })
+
+test('Watch retains paternal variants for existing pregnancies and restores old sire snapshots',()=>{
+  const w=watchWorld(78)
+  const mothers=w.animals.filter(a=>a.pregnancy)
+  assert.ok(mothers.length)
+  for(const mother of mothers){
+    const sire=mother.pregnancy.sire
+    const male=w.animals.find(a=>a.uid===sire.uid)
+    assert.deepEqual(sire.loadVariants,male.loadVariants)
+  }
+  const first=mothers.sort((a,b)=>a.pregnancy.due-b.pregnancy.due)[0]
+  const sire=first.pregnancy.sire
+  const expected=structuredClone(sire)
+  delete sire.loadVariants
+  w.animals=w.animals.filter(a=>a.uid!==sire.uid)
+  w.time=first.pregnancy.due
+  const young=first.deliver(w)
+  assert.ok(young.length)
+  for(const child of young)
+    assert.deepEqual(child.loadVariants,inheritLoad(w.origin^0x24bdfab,child.uid,[first,expected]))
+})

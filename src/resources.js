@@ -1,4 +1,4 @@
-import { assignLoad, burden } from './recessive.js'
+import { assignLoad, burden, retainSireLoad } from './recessive.js'
 import { intercept } from './running.js'
 import {avoidRisk} from './foragingRisk.js'
 import {shiftRange} from './habitat.js'
@@ -359,6 +359,7 @@ export class Animal extends LivingResource {
   deliver(w) {
     const pregnancy = this.pregnancy
     if (!pregnancy || this.dead || pregnancy.due > w.time) return []
+    if(w.agency)retainSireLoad(w,pregnancy.sire)
     this.pregnancy = null
     this.condition = Math.max(0.35, this.condition - 0.14)
     return Array.from(
