@@ -1,3 +1,4 @@
+import {shelter} from './recovery.js'
 import { driveStep } from './fieldCooperation.js'
 import { herdCapacity, herdOpportunity } from './islandHerds.js'
 import { seasonalCrop, dormantCrop } from './islandDiet.js'
@@ -825,6 +826,14 @@ export function wildlifeStep(w, day, patches, near, people, log) {
         bank.take(1)
       }
       a.waterhole = null
+    }
+    if(w.recovery && a.kind===0 && !(a.flee>w.time)){
+      if(w.time%DAY===9 && !a.migrating)
+        shelter(w,a,patches(w,a),g=>disturbed(camps,g,0))
+      if(a.shelter?.until>w.time && a.condition>=.6 && !disturbed(camps,a.shelter,0)){
+        if(dist(a,a.shelter)>.8)move(a,a.shelter,a.pace)
+        continue
+      }
     }
     if(w.herds && a.kind<2 && followBand(w,a,herd)) continue
     // Experimental contrast. Search before the next grazing period rather

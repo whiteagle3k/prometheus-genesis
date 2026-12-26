@@ -12,7 +12,7 @@ LIST = DOCS / "references.md"
 TOPICS = {
     "Childcare": "care",
     "Household nutrition": "households night-rest",
-    "Food and energy": "annual calories field-data seasons work hunting-research field-mobility annual-mobility survival provisioning island-diet seasonal-knowledge seasonal-storage seasonal-trials cache-trips stamina food-outlook resilience-trials range cooperation winter-access lean-years stewardship river-food winter-diet shortfalls food-access foraging-returns winter-balance field-trial passage",
+    "Food and energy": "annual calories field-data seasons work hunting-research field-mobility annual-mobility survival provisioning island-diet seasonal-knowledge seasonal-storage seasonal-trials cache-trips stamina food-outlook resilience-trials range cooperation winter-access lean-years stewardship river-food winter-diet shortfalls food-access foraging-returns winter-balance field-trial passage recovery",
     "Social networks": "networks exchange settlements founders island-visitors camp-support community bands",
     "Island communities": "islands communities",
     "Wildlife": "wolves wildlands herds ecology ecology-controls food-web access annual-wolves island-herds island-hunting wolf-resilience pack-diagnosis",

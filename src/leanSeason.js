@@ -1,9 +1,10 @@
+import {useBrush} from './recovery.js'
 import { running } from './competition.js'
 import { fishRatio } from './stewardship.js'
 // L extends W only on matched research islands. Scenario assumptions and
 // validation targets are documented in docs/lean-years.
 import {clamp,dist,clearPath} from './island.js'
-import {DAY,month,season} from './species.js'
+import {DAY,month,season,yearHours} from './species.js'
 
 export const leanStudy=()=>({stats:{
   fallbackCasts:0, fallbackCatch:0, jointCasts:0, jointCatch:0,
@@ -63,6 +64,7 @@ export function bankWork(w,p,r){
           learner.bankLessons=(learner.bankLessons??0)+1
           learner.lessonAt=w.time
           w.crossing.coached++
+          if(w.recovery && learner.born-mentor.born>=15*yearHours(w))w.recovery.olderLessons++
         }
       }
       p.driveWith={uid:r.uid,at:w.time,id:q.id}
@@ -87,13 +89,23 @@ export function fishingMethod(w,p,r){
   const experience=p.practice.fish+(w.crossing?(p.bankLessons??0):0)
   const trained=w.foodAccess && experience>=12 &&
     ((w.competition?running(w,r):[10,11].includes(month(w.time,w))) || camp.food<2*camp.size)
-  if(!(w.returns && p.load) && (joint || trained) && !trap && experience>=6 && r.available>.4*r.capacity && !w.weather){
+  if(w.recovery && trap && r.barrier.camp===p.tribe && !p.load && experience>=6 &&
+      r.barrier.until-w.time<=DAY && !w.weather && useBrush(w,p,r)){
+    // Repair takes the same two paid hours as construction. No free catch.
+    r.barrier.until=w.time+7*DAY
+    r.barrier.checked=w.time
+    w.recovery.repairs++
+    p.reason='Repairing a brush trap'
+    return 'build'
+  }
+  if(!(w.returns && p.load) && (joint || trained || (w.recovery && p.brush)) && !trap && experience>=6 && r.available>.4*r.capacity && !w.weather){
     // Two paid hours include a short return walk to accessible brush.
     if(w.crossing)w.crossing.trapPlans++
-    const brush=w.wood.find(b=>b.available && dist(b,r)<=(w.crossing?Math.min(4,(p.body?.pace??2)*1.5):2.5) && clearPath(r,b))
-    if(brush?.take(1)){
-      p.energy=Math.max(0,p.energy-2*Math.ceil(dist(brush,r)))
-      r.barrier={camp:p.tribe,until:w.time+3*DAY}
+    const brush=!w.recovery && w.wood.find(b=>b.available && dist(b,r)<=(w.crossing?Math.min(4,(p.body?.pace??2)*1.5):2.5) && clearPath(r,b))
+    if(w.recovery?useBrush(w,p,r):brush?.take(1)){
+      if(!w.recovery)p.energy=Math.max(0,p.energy-2*Math.ceil(dist(brush,r)))
+      r.barrier={camp:p.tribe,until:w.time+(w.recovery?7:3)*DAY}
+      if(w.recovery)r.barrier.builder=p.id
       if(w.foodAccess)r.barrier.checked=w.time
       stats.barriers++
       if(w.crossing && p.bankLessons)w.crossing.assistedBuilds++
@@ -103,6 +115,11 @@ export function fishingMethod(w,p,r){
   }
   if(joint)stats.jointCasts++
   if(trap && r.barrier.camp===p.tribe){
+    if(w.recovery && r.barrier.builder!==p.id){
+      w.recovery.sharedChecks++
+      const builder=w.people[r.barrier.builder]
+      if(builder && p.born-builder.born>=15*yearHours(w))w.recovery.youngerChecks++
+    }
     stats.barrierCasts++
     p.reason='Checking a brush trap'
     return joint?'both':'trap'

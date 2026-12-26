@@ -18,12 +18,14 @@ const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
 const access=study==='access'
 const diagnostics=['ZhuntOff','ZbufferOff','Zprivate']
-const pressure=access && (arm==='Z'||arm==='AA'||arm==='AB'||arm==='AAcare'||diagnostics.includes(arm))
+const pressure=access && (arm==='Z'||arm==='AA'||arm==='AB'||arm==='AC'||arm==='AD'||arm==='ACrest'||arm==='ACmilk'||arm==='AAcare'||diagnostics.includes(arm))
 const audit=study==='shortfall'||access
-assert.ok((access?['V','X','Y','Z','AA','AB','AAcare',...diagnostics,'Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
+assert.ok((access?['V','X','Y','Z','AA','AB','AC','AD','ACrest','ACmilk','AAcare',...diagnostics,'Xroots','Xtime','Xbudget']:audit?['K','V']:study==='diet'?['J','K','Kfixed']:['P','J']).includes(arm) && ['wild','settled','noWolves'].includes(mode))
 assert.ok(Number.isInteger(years) && years>0)
-const w=rangeTrial(seed,arm==='AAcare'?'AA':diagnostics.includes(arm)?'Z':arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
+const w=rangeTrial(seed,arm==='ACrest'?'AC':arm==='ACmilk'?'AB':arm==='AAcare'?'AA':diagnostics.includes(arm)?'Z':arm==='Kfixed'?'K':['Xroots','Xtime','Xbudget'].includes(arm)?'X':arm), start=w.time
 if(diagnostics.includes(arm)||arm==='AAcare')assert.equal(mode,'settled')
+if(arm==='ACrest')w.deerRest=true
+if(arm==='ACmilk')w.milkStress={hours:0}
 if(arm==='AAcare')w.reunion={waiting:[],after:false,milk:0,searches:0}
 if(arm==='ZhuntOff')w.resilience.noHunting=true
 if(arm==='ZbufferOff')w.noWolfBuffer=true
@@ -175,6 +177,7 @@ for(let year=0;year<=years;year++){
       events.length=0
     }
   }
+  if(arm==='ACrest')assert.equal(row.deer_human+hunting.deerAttempts,0)
   if(pressure){
     Object.assign(row,hunting,w.competition,w.reliefFirst,{wolfToHuman:w.packs.meat.wolf.human})
     if(w.crossing || process.env.EVOSIM_COHORT==='1'){
@@ -184,6 +187,13 @@ for(let year=0;year<=years;year++){
         fawns:deer.filter(a=>w.time-a.born<8760).length})
     }
     if(w.crossing)Object.assign(row,w.crossing)
+    if(w.milkStress)Object.assign(row,{strainHours:w.milkStress.hours})
+    if(w.recovery){
+      const {recalls,...counts}=w.recovery
+      Object.assign(row,counts,{wolfRecalls:recalls,brushHeld:w.people.filter(p=>p.brush).length})
+      assert.equal(row.packedBrush,row.brushUsed+row.brushReturned+row.brushLost+row.brushHeld)
+      assert.ok(row.youngerChecks<=row.sharedChecks && row.sharedChecks<=row.checks)
+    }
     if(w.reunion){
       assert.ok(!w.reunion.after && !w.reunion.waiting.length && !w.nursingQueue.length)
       Object.assign(row,{reunionSearches:w.reunion.searches,reunionMilk:w.reunion.milk})

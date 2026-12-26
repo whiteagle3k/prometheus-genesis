@@ -70,8 +70,16 @@ export function nursingBudget(w,m,infant){
   // Optional 42-hour stress test. Same milk capacity, every extra
   // calorie paid immediately from the actual mother's remaining reserve.
   const used=m.reserveMilkAt===w.time?m.reserveMilkCost:0
-  if(w.milkWindow?.mother===m.id && w.time<=w.milkWindow.until)
+  if(w.milkWindow && w.milkWindow.mother===m.id && w.time<=w.milkWindow.until)
     return Math.max(0,Math.min(m.reserve,30/.8-used))
+  if(w.milkStress){
+    // Energy available to a donor is shared across all requests this hour.
+    // 84% at 42 hours for full stores, extrapolate towards chronic support.
+    const h=m.deficitHours??0
+    const base=170*fraction/DAY
+    const acute=30/.8*Math.pow(.84,h/42)*Math.sqrt(fraction)
+    return Math.max(0,Math.min(m.reserve,Math.max(base,acute)-used))
+  }
   return Math.max(0,Math.min(m.reserve,170*fraction/DAY-used))
 }
 export function mobilise(w,m,amount){

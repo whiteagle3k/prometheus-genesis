@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+[Sharing a valley](docs/recovery/index.html) Compare nursing, shared fishing gear, seasonal wolf routes and deer refuges. Test the consequences of ending human deer hunting. [Methods and findings](docs/recovery/README.md)
+
 [Families on the move](docs/passage/index.html) Follow a household between camps, test nursing after reunion and compare deer recruitment, wolf foraging and fishing skills. [Methods and findings](docs/passage/README.md)
 
 [Who gets the next meal?](docs/field-trial/index.html) Compare shared hunting grounds across twelve islands. Separate hunting, wolf avoidance and carcass access, then follow one infant hour by hour. [Methods and findings](docs/field-trial/README.md)

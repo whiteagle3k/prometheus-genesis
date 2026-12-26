@@ -255,6 +255,12 @@ export function expenditure(w, p, distance, winter, haul = p) {
 // and the loaded return journey. Smooth rare catches toward a shared prior.
 export function spend(w, c, p, distance, winter, haul = p) {
   let cost = expenditure(w, p, distance, winter, haul)
+  if(w.recovery && p.brushLeg){
+    const brush=Math.round(distance*w.region.km*30*1.6*2/60)
+    cost+=brush
+    w.recovery.brushCost+=brush
+    delete p.brushLeg
+  }
   if(p.carriedMass){
     cost+=Math.round(distance*w.region.km*30*1.6*p.carriedMass/60)
     delete p.carriedMass

@@ -565,6 +565,7 @@ function sharedNursing(w, p, alive, mother, target) {
     const donated = give(q)
     if (donated > 0) {
       const care = w.households.care
+      if(w.recovery && p.backup===q.id && mother?.died)w.recovery.backupMilk+=donated
       p.lastNurse = q.id
       care.otherMilk += donated
       if (close) care.withMother += donated

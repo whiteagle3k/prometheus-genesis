@@ -5,13 +5,14 @@ import { application } from '../web/server.mjs'
 
 const diet=process.argv.includes('--diet')
 const short=process.argv.includes('--shortfalls')
+const recovery=process.argv.includes('--recovery')
 const passage=process.argv.includes('--passage')
 const field=process.argv.includes('--field-trial')
 const balance=process.argv.includes('--winter-balance')
 const returns=process.argv.includes('--foraging-returns')
 const access=returns||process.argv.includes('--food-access')
-const folder=passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
-const arms=passage?['AA','AB']:field?['Z','AA']:balance?['Y','Z']:returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
+const folder=recovery?'recovery':passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
+const arms=recovery?['AB','AD']:passage?['AA','AB']:field?['Z','AA']:balance?['Y','Z']:returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
 const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
 const browser=await chromium.launch({
@@ -45,9 +46,13 @@ try {
     const rows=readFileSync(new URL('summary.csv',root),'utf8').trim().split('\n').map(l=>l.split(','))
     const column=key=>rows[0].indexOf(key)
     const expected=(key,mode,arm,y)=>Number(rows.find(row=>row[0]===mode && row[1]===arm && row[2]===String(y))[column(key)]).toLocaleString('en-US')
-    if(passage||field||balance){
+    if(recovery||passage||field||balance){
       assert.equal(await page.locator('#islands button').count(),12)
-      for(const [pair,key,mode,list] of passage?[
+      for(const [pair,key,mode,list] of recovery?[
+        ['milk','milkAgeDeaths','settled',['AB','ACmilk']],['rest','deer','settled',['AC','ACrest']],
+        ['memory','wolves','settled',['AC','AD']],
+        ['settled','hunger','settled',arms]
+      ]:passage?[
         ['care','milkAgeDeaths','settled',['AA','AAcare']],['settled','hunger','settled',arms]
       ]:field?[
         ['hunting','deer','settled',['Z','ZhuntOff']],['buffer','wolves','settled',['Z','ZbufferOff']],
@@ -72,7 +77,16 @@ try {
       assert.deepEqual(await page.locator('#ledger tr:nth-child(8) td').allTextContents(),
         arms.map(a=>expected('boar','settled',a,10)))
       assert.equal(await page.locator('#trend polyline').count(),2)
-      if(passage){
+      if(recovery){
+        await page.selectOption('#infant','73')
+        assert.match(await page.textContent('#milkWeek'),/532 kcal.*2,694 kcal/)
+        await page.focus('#relative')
+        await page.keyboard.press('Home')
+        assert.match(await page.textContent('#dayStamp'),/20 days/)
+        await page.selectOption('#feed',{index:1})
+        assert.equal(await page.locator('#diary rect').count(),43)
+      }
+      if(passage||recovery){
         await page.selectOption('#metric','hinds')
         assert.deepEqual(await page.locator('#outcome span').allTextContents(),
           arms.map(a=>a+' '+expected('hinds','settled',a,10)))
@@ -208,7 +222,7 @@ try {
     await page.click('#start'+arm)
     await page.locator('#world').waitFor({state:'visible'})
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0)
-    assert.match(await page.textContent('#notice'),arm==='AB'?/731 · AB · Families on the move/:arm==='AA'?/731 · AA · Shared hunting grounds/:arm==='Z'?/731 · Z · Winter survival/:arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:arm==='Y'?/731 · Y · Foraging returns/:arm==='X'?/731 · X · Food access/:arm==='V'?/731 · V · Food shortfalls/:/731 · K · Winter diets/)
+    assert.match(await page.textContent('#notice'),arm==='AD'?/731 · AD · Sharing a valley/:arm==='AB'?/731 · AB · Families on the move/:arm==='AA'?/731 · AA · Shared hunting grounds/:arm==='Z'?/731 · Z · Winter survival/:arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:arm==='Y'?/731 · Y · Foraging returns/:arm==='X'?/731 · X · Food access/:arm==='V'?/731 · V · Food shortfalls/:/731 · K · Winter diets/)
     console.log('Verified '+arm+' at '+width+'px, '+(web?'web':'offline'))
   }
   assert.deepEqual(errors,[])

@@ -1,3 +1,4 @@
+import {noteKill,recallGround} from './recovery.js'
 import { boarWeight } from './riverFood.js'
 import { dietWeight, patrolRadius } from './dynamics.js'
 import { dist, spot, clearPath, move, rand, clamp } from './island.js'
@@ -63,8 +64,9 @@ function patrolCost(w, a, r, p) {
   return avoid + rivalScent(w, a.pack, p) * 4 + Number(r.trail.some(m => dist(m, p) < 9))
 }
 
-// The centre follows successful hunts, never an unvisited prey location.
+// Centre updates use the position of a hunter, never a remote prey location.
 export function rememberKill(w, a) {
+  if(w.recovery)noteKill(w,a)
   if (w.resilience?.searchMemory) noteSector(w, a, 'kill')
   const r = w.ranges.packs[a.pack],
     c = r.center
@@ -160,11 +162,26 @@ export function rangeMove(w, a, hungry) {
           route = p
         }
       }
+      if(w.recovery){
+        const recall=recallGround(w,a,r,reach,ranging,
+          p=>patrolCost(w,a,r,p)+recentFailure(w,a,p),adjusted)
+        if(recall){
+          route=recall
+          w.recovery.recalls++
+          if(recall.annual)w.recovery.seasonRoutes++
+        }
+      }
       if (dist(a.dest, route) > 0) {
         const stats = w.resilience.stats
         stats.memoryRoutes = (stats.memoryRoutes ?? 0) + 1
         a.dest = { x: route.x, z: route.z }
       }
+    }
+    if(w.recovery && scout && w.time-(r.lastSuccess??0)>=3*DAY &&
+       w.time-(r.shiftAt??0)>=DAY && dist(a,r.center)>reach*.5 && clearPath(r.center,a)){
+      r.center={x:r.center.x*.75+.25*a.x,z:r.center.z*.75+.25*a.z}
+      r.shiftAt=w.time
+      w.recovery.rangeShifts++
     }
     if(scout){
       w.returns.scouts++

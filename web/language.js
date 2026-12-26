@@ -57,6 +57,9 @@ How much food lasts through winter?|Сколько еды хватает на з
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
 Who survives winter?|Кто переживёт зиму?|谁能熬过冬天？|누가 겨울을 이겨낼까요?
 Trace herd losses, food deliveries and wolf families. Test the cost of digging separately over ten years.|Проследите за потерями стад, доставкой пищи и волчьими семьями. Отдельно проверьте затраты на копание за десять лет.|追踪兽群损失、食物运送和狼群家庭，单独检验十年间挖掘的能量消耗。|초식동물의 감소, 식량 운반과 늑대 가족을 살펴보세요. 10년간 땅을 파는 데 드는 에너지도 따로 확인해 보세요.
+Sharing a valley|Одна долина|共享山谷|함께 사는 계곡
+What happens when people stop hunting deer? Compare milk supply, wolf movements and shared fishing traps across twelve islands.|Что будет, если люди перестанут охотиться на оленей? Сравните доступность молока, перемещения волков и общие рыболовные ловушки на двенадцати островах.|如果人们停止猎鹿，会发生什么？比较十二个岛上的母乳供应、狼群移动和共用捕鱼陷阱。|사람들이 사슴 사냥을 멈추면 어떻게 될까요? 열두 섬의 모유 공급, 늑대의 이동, 공동 어살을 비교해 보세요.
+Explore the valley|Изучить долину|探索山谷|계곡 탐색
 Families on the move|Семьи в пути|迁徙中的家庭|이동하는 가족들
 Can a family reach food in time? Follow children, deer herds, wolves and fishing crews on twelve islands.|Успеет ли семья добраться до еды? Проследите за детьми, стадами оленей, волками и рыбаками на двенадцати островах.|一家人能及时找到食物吗？追踪十二座岛屿上的孩子、鹿群、狼和捕鱼队。|가족들은 제때 먹거리를 찾을 수 있을까요? 열두 섬의 아이들과 사슴 무리, 늑대, 어부들을 관찰하세요.
 Compare family journeys|Сравнить переходы семей|比较家庭迁徙|가족의 여정 비교

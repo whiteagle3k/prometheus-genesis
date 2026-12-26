@@ -235,6 +235,7 @@
     "usedIn": [
       "docs/households/README.md",
       "docs/passage/README.md",
+      "docs/recovery/README.md",
       "docs/winter-access/README.md"
     ]
   },
@@ -465,6 +466,16 @@
     ]
   },
   {
+    "title": "a 42-hour fasting experiment",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19654284/",
+    "usedIn": [
+      "docs/recovery/README.md"
+    ]
+  },
+  {
     "title": "A controlled red deer feeding experiment",
     "topics": [
       "Food and energy"
@@ -605,6 +616,16 @@
     "url": "https://idus.us.es/server/api/core/bitstreams/15d7db2d-1061-41b3-b2c1-8479b6c66b78/content#page=167",
     "usedIn": [
       "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "age-structured models of Norwegian harvests",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/full/10.2981/wlb.1999.026",
+    "usedIn": [
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -929,6 +950,16 @@
     "url": "https://www.mdpi.com/2072-6643/14/15/3207",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Congo Basin research on social learning and childcare",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3049106/",
+    "usedIn": [
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -1360,6 +1391,16 @@
     "year": "2020"
   },
   {
+    "title": "Field observations among Aka and Efé families",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/abs/10.1086/675657",
+    "usedIn": [
+      "docs/recovery/README.md"
+    ]
+  },
+  {
     "title": "field tables and focal follows",
     "topics": [
       "Food and energy"
@@ -1367,6 +1408,16 @@
     "url": "https://blackbooksdotpub.wordpress.com/wp-content/uploads/2021/11/crittenden2013.pdf#page=4",
     "usedIn": [
       "docs/cooperation/README.md"
+    ]
+  },
+  {
+    "title": "Fish remains from Jerimalai",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22116883/",
+    "usedIn": [
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -1387,6 +1438,26 @@
     "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/290646/sw2-045-tr-e-e.pdf#page=17",
     "usedIn": [
       "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "Fishing by children on Mer",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26192759/",
+    "usedIn": [
+      "docs/recovery/README.md"
+    ]
+  },
+  {
+    "title": "Fishing return calculations",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://coastfish.spc.int/News/Trad/9/Tradition9.pdf#page=23",
+    "usedIn": [
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -1429,7 +1500,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/6341320/",
     "usedIn": [
-      "docs/passage/README.md"
+      "docs/passage/README.md",
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -1494,6 +1566,16 @@
     "url": "https://www.mdpi.com/2076-2615/12/5/591",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "GPS study of 32 female red deer",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.1002/wlb3.01424",
+    "usedIn": [
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -2216,6 +2298,7 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/24198268/",
     "usedIn": [
       "docs/cache-trips.md",
+      "docs/recovery/README.md",
       "docs/stamina.md"
     ],
     "year": 2014
@@ -2737,6 +2820,16 @@
     "year": 2025
   },
   {
+    "title": "Seasonal movements in Greater Yellowstone",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0960982225008814",
+    "usedIn": [
+      "docs/recovery/README.md"
+    ]
+  },
+  {
     "title": "Seasonal physiology in red deer",
     "topics": [
       "Food and energy"
@@ -2859,7 +2952,8 @@
     "usedIn": [
       "docs/food-access/README.md",
       "docs/foraging-returns/README.md",
-      "docs/pack-diagnosis.md"
+      "docs/pack-diagnosis.md",
+      "docs/recovery/README.md"
     ],
     "year": 2022
   },
@@ -2904,6 +2998,16 @@
     ]
   },
   {
+    "title": "Territory surveillance in Alberta",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5648667/",
+    "usedIn": [
+      "docs/recovery/README.md"
+    ]
+  },
+  {
     "author": "Lieberman et al.",
     "title": "The active grandparent hypothesis: Physical activity and the evolution of extended human healthspans and lifespans",
     "topics": [
@@ -2923,6 +3027,16 @@
     "url": "https://escholarship.org/content/qt8k53r4nn/qt8k53r4nn.pdf#page=10",
     "usedIn": [
       "docs/field-trial/README.md"
+    ]
+  },
+  {
+    "title": "The Bangweulu fishery",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5206554/",
+    "usedIn": [
+      "docs/recovery/README.md"
     ]
   },
   {
@@ -3015,6 +3129,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2014
+  },
+  {
+    "title": "The Isle of Rum project",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://biology.ed.ac.uk/rumdeer/current-research/population-ecology",
+    "usedIn": [
+      "docs/recovery/README.md"
+    ]
   },
   {
     "author": "Clark PU et al.",

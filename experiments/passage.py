@@ -28,6 +28,37 @@ def measures(rows,year):
     return result
 
 
+def family_cases(arm,seed,losses,cases,nursing):
+    for e in losses:
+        week=e['days'][-7:]
+        last=week[-1]['state']
+        if e['at']-e['born']<year_hours/2:
+            mother=e['parents'][0] if e['parents'] else None
+            present=next((p for p in last['family'] if p[0]==mother),None)
+            nursing.append(dict(arm=arm,seed=seed,person=e['person'],elapsed=e['elapsed'],
+                ageHours=e['at']-e['born'],mother=mother,seen=int(present is not None),
+                motherKm=present[2] if present else None,
+                motherHunger=present[3] if present else None,
+                windows=len(week),milk=sum(s['milk'] for s in week),cost=sum(s['cost'] for s in week),
+                pantryKcal=last['pantryKcal'],cacheKcal=e['cache']))
+        if last['pantryKcal']+e['cache']:
+            cases.append(dict(arm=arm,seed=seed,person=e['person'],age=e['age'],
+                year=(e['elapsed']-1)//year_hours+1,
+                week=[[s.get('camp'),s.get('days'),s.get('km'),
+                       sum(day[k] for k in ('pantry','trail','field','milk','surplus'))]
+                      for day in week for s in [day.get('state') or {}]]))
+
+
+def hunger_counts(r,losses,y):
+    seen=[e for e in losses if e['elapsed']<=y*year_hours]
+    assert len(seen)==r['hunger']
+    r['infantDeaths']=sum(e['age']==0 for e in seen)
+    r['milkAgeDeaths']=sum(e['at']-e['born']<year_hours/2 for e in seen)
+    r['stockedDeaths']=sum(e['days'][-1]['state']['pantryKcal']+e['cache']>0 for e in seen)
+    r['changedHome']=sum(len(e['days'])>=2 and e['days'][-1]['state']['camp']!=
+                         e['days'][-2]['state']['camp'] for e in seen)
+
+
 def build(folder,out):
     out.mkdir(parents=True,exist_ok=True)
     data=read(folder,groups)
@@ -54,36 +85,13 @@ def build(folder,out):
                             r[k]=v
                         else:
                             assert r[k]==v,(seed,y,k)
-            for e in losses:
-                week=e['days'][-7:]
-                last=week[-1]['state']
-                if e['at']-e['born']<year_hours/2:
-                    mother=e['parents'][0] if e['parents'] else None
-                    present=next((p for p in last['family'] if p[0]==mother),None)
-                    nursing.append(dict(arm=arm,seed=seed,person=e['person'],elapsed=e['elapsed'],
-                        ageHours=e['at']-e['born'],mother=mother,seen=int(present is not None),
-                        motherKm=present[2] if present else None,
-                        motherHunger=present[3] if present else None,
-                        windows=len(week),milk=sum(s['milk'] for s in week),cost=sum(s['cost'] for s in week),
-                        pantryKcal=last['pantryKcal'],cacheKcal=e['cache']))
-                if last['pantryKcal']+e['cache']:
-                    cases.append(dict(arm=arm,seed=seed,person=e['person'],age=e['age'],
-                        year=(e['elapsed']-1)//year_hours+1,
-                        week=[[s.get('camp'),s.get('days'),s.get('km'),
-                               sum(day[k] for k in ('pantry','trail','field','milk','surplus'))]
-                              for day in week for s in [day.get('state') or {}]]))
+            family_cases(arm,seed,losses,cases,nursing)
             for y in range(years+1):
                 r=data[mode,arm,seed,y]
                 if not y:
                     base=data[mode,'AA',seed,0]
                     assert all(r[k]==base[k] for k in ('people','children','camps','deer','boar','wolves','trout','adultFishKg','fishArea'))
-                seen=[e for e in losses if e['elapsed']<=y*year_hours]
-                assert len(seen)==r['hunger']
-                r['infantDeaths']=sum(e['age']==0 for e in seen)
-                r['milkAgeDeaths']=sum(e['at']-e['born']<year_hours/2 for e in seen)
-                r['stockedDeaths']=sum(e['days'][-1]['state']['pantryKcal']+e['cache']>0 for e in seen)
-                r['changedHome']=sum(len(e['days'])>=2 and e['days'][-1]['state']['camp']!=
-                                     e['days'][-2]['state']['camp'] for e in seen)
+                hunger_counts(r,losses,y)
                 if arm=='AA':
                     for k,v in control[seed,y].items():
                         if v:assert str(r[k])==v,(seed,y,k,v,r[k])

@@ -68,6 +68,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    recovery: ['families','annual','paired','endpoints','summary','animals','herds','losses','days','comparison','windows','nursing','pressure'],
     passage: ['annual','paired','endpoints','summary','animals','herds','losses','days','comparison','windows','window','nursing'],
     'field-trial': ['annual','paired','endpoints','summary','animals','herds','losses','days','comparison','windows','vitals','offers','effort'],
     'winter-balance': ['annual','paired','summary','endpoints','animals','herds','energy','vitals','losses','days','windows','comparison','nursing'],
@@ -297,7 +298,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

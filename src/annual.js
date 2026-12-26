@@ -38,6 +38,8 @@ export function annualStudy(cycle) {
 }
 
 export function huntable(w, a) {
+  // Headless diagnostic for the zero human deer harvest bound.
+  if(w.deerRest && a.kind===0)return false
   return !a.dead && !!a.profile.party && (a.adult(w.time) ||
     (!!w.frontier && a.kind<2 && !a.dependent(w.time)))
 }
@@ -76,6 +78,11 @@ export function quarryFor(w, p, alive, local, visibility) {
   for (const a of local) {
     if (!huntable(w,a)) continue
     const gap = dist(p, a)
+    if(w.recovery && a.kind===0 && gap<visibility && gap>visibility*.5 &&
+       a.shelter?.until>now && dist(a,a.shelter)<1 && terrain(w,a)===0){
+      w.recovery.coverSkips++
+      continue
+    }
     if(w.crossing && a.kind===0 && gap<visibility && gap>visibility*.68 &&
         a.waryUntil>now && terrain(w,a)===0){
       w.crossing.refugeScreens++

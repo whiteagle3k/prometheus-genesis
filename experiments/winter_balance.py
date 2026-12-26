@@ -32,7 +32,7 @@ def read(folder,groups=variants):
                 assert r['youngHunger']<=r['hunger']<=r['deaths']
                 assert r['cached']==r['retrieved']+r['rot']+r['cacheRemaining']
                 assert r['kcal']==sum(r['eaten'+k] for k in ('Plants','Meat','Fish'))
-                assert r['driveFish']<=r['caught']<=(27 if arm in ('AA','AAcare','AB') else 17)*r['casts'] and r['bankHours']>=2*r['casts']
+                assert r['driveFish']<=r['caught']<=(27 if arm in ('AA','AAcare','AB','ACmilk','AC','AD','ACrest') else 17)*r['casts'] and r['bankHours']>=2*r['casts']
                 gray=r.get('grayling',0)
                 run=r['runFish']-r.get('graylingRun',0)
                 resident=r['caught']-gray-run

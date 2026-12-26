@@ -171,6 +171,11 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Sharing a valley</h2>
+ <p>What happens when people stop hunting deer? Compare milk supply, wolf movements and shared fishing traps across twelve islands.</p>
+ <div class="actions"><a class="btn" href="/docs/recovery/index.html">Explore the valley</a>
+ <a href="/docs/recovery/README.md">Methods and findings</a>
+ <a download href="/docs/recovery/paired.csv">paired.csv ↓</a></div>
  <h2>Families on the move</h2>
  <p>Can a family reach food in time? Follow children, deer herds, wolves and fishing crews on twelve islands.</p>
  <div class="actions"><a class="btn" href="/docs/passage/index.html">Compare family journeys</a>

@@ -1,7 +1,7 @@
 import { strikeChance } from './access.js'
 import { boarWeight } from './riverFood.js'
 import { dietWeight, hareReach, huntingKey } from './dynamics.js'
-import { migrationSeason, rememberPasture, selectivity } from './herds.js'
+import { terrain, migrationSeason, rememberPasture, selectivity } from './herds.js'
 import { edibleKg, fieldMeatKcal, preyWeight } from './calibration.js'
 import { clamp, clearPath, dist, height, land, move, rand, spot } from './island.js'
 import { DAY, yearHours, season } from './species.js'
@@ -63,6 +63,7 @@ export function graze(w, a, patches) {
     best = g
   }
   if (!best) return 0
+  if(w.recovery && a.kind===0 && terrain(w,a)===0)w.recovery.coverMeals++
   if(w.herds && a.kind===0) rememberPasture(w,a,best,best.browse+(winter?best.dormant||0:0))
   let n = Math.min(best.browse, demand)
   best.browse -= n
@@ -234,6 +235,8 @@ export function quarry(w, leader, number) {
     if (a.dead || a.kind >= 6 || a.kind === 3 || a.evade > w.time) continue
     const d = dist(leader, a)
     if (d >= 13) continue
+    if(w.recovery && a.kind===0 && d>8 && a.shelter?.until>w.time &&
+       dist(a,a.shelter)<1 && terrain(w,a)===0)continue
     // A group cannot cover its daily needs by repeatedly pursuing hares.
     // Take small prey opportunistically rather than abandoning a search route.
     if (w.links?.wolves && a.kind===2 && d>hareReach(w,leader)) continue

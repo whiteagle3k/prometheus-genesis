@@ -1,5 +1,8 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "AC · Patrol control": ["AC · Контроль патрулирования","AC · 巡逻对照","AC · 순찰 대조군"],
+  "AD · Sharing a valley": ["AD · Одна долина","AD · 共享山谷","AD · 함께 사는 계곡"],
+  "Repairing a brush trap": ["Чинит ловушку из хвороста","修理树枝鱼陷阱","나뭇가지 어살 수리 중"],
   "AB · Families on the move": ["AB · Семьи в пути","AB · 迁徙中的家庭","AB · 이동하는 가족들"],
   "AA · Shared hunting grounds": ["AA · Общие охотничьи угодья","AA · 共享猎场","AA · 공동 사냥터"],
   "Z · Winter survival": ["Z · Зимовка","Z · 越冬生存","Z · 겨울 생존"],

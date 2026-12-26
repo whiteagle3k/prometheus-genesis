@@ -1,3 +1,4 @@
+import {arrangeCare,brushTrip} from './recovery.js'
 import {travelStep,travelFamilies,roadMeal,passageStats} from './passage.js'
 import { competitionStudy, chooseReach } from './competition.js'
 import { newDietMemory, variedDiet } from './winterDiet.js'
@@ -339,7 +340,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -438,8 +439,10 @@ export function create(
     w.region.herds = [4.5, (4.5 * 37.8) / 35.4].map(n=>Math.round(km2*n))
     w.region.browseTrips = 0
   }
+  const valleyStudy=range==='AC'||range==='AD'
+  const familyTravel=range==='AB'||valleyStudy
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||familyTravel)w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -607,20 +610,28 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.steward=stewardship()
-  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.riverFood=riverStudy()
-  if(range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
-  if(range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
+  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||familyTravel)w.steward=stewardship()
+  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||familyTravel)w.riverFood=riverStudy()
+  if(range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||familyTravel)w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
+  if(range==='X'||range==='Y'||range==='Z'||range==='AA'||familyTravel)w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
     runFish:0,fishGrams:0,driveGrams:0,checks:0,earlyTrips:0,nursingMatches:0,
     milkVisits:0,dugHours:0,digExpense:0,rootPrep:0,largeStrikes:0,largeKills:0,largeKg:0}
-  if(range==='Y'||range==='Z'||range==='AA'||range==='AB')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
+  if(range==='Y'||range==='Z'||range==='AA'||familyTravel)w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
     missedMilk:0,careChanges:0,careFeeds:0,recalls:0,proteinHunts:0,repeatCasts:0,returnGrams:0}
-  if(range==='Z'||range==='AA'||range==='AB'){
-    if(range==='AA'||range==='AB'){
-      if(range==='AB'){
+  if(range==='Z'||range==='AA'||familyTravel){
+    if(range==='AA'||familyTravel){
+      if(familyTravel){
         w.reunion={waiting:[],after:false,milk:0,searches:0}
         w.passages=[]
         w.crossing=passageStats()
+        if(valleyStudy){
+          if(range==='AD')w.resilience.searchMemory=true
+          w.milkStress={hours:0}
+          w.recovery={matches:0,escortHours:0,backupMilk:0,seasonRoutes:0,recalls:0,
+            rangeShifts:0,coverMeals:0,coverSkips:0,avoidSites:0,packedBrush:0,
+            brushUsed:0,brushReturned:0,brushLost:0,noBrush:0,repairs:0,
+            sharedChecks:0,youngerChecks:0,olderLessons:0,brushCost:0}
+        }
       }
       w.competition=competitionStudy()
       w.reliefFirst={retries:0,retryMilk:0,multiHours:0}
@@ -894,6 +905,10 @@ function act(w, p, alive) {
         trailMeal(w,p,carer)
         if(p.hunger>35 && dist(p,c)>6 && carer.tribe===p.tribe)
           carer.bringChild=w.time+12
+      }
+      if(w.recovery && carer.id===p.backup && mother?.died && years<.5){
+        w.recovery.escortHours++
+        carer.carriedMass=(carer.carriedMass??0)+p.body.mass
       }
       p.action = 'infant'
       p.reason = 'Caregiver · ' + carer.name
@@ -1237,6 +1252,7 @@ function act(w, p, alive) {
       ((p.energy>=16 && !p.ill && (!night || p.lastRest>w.time-6)) || p.thirst>=90 || p.hunger>95))
     options.splice(0,1) // the first option is sleep
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
+  if(w.recovery)brushTrip(w,p,c,target)
   if(w.onFishingChoice)w.onFishingChoice(p,target)
   if (w.provisioning && !w.access?.people) {
     if (p.action === 'forage' && target.uid != null) {
@@ -1543,6 +1559,7 @@ export function tick(w) {
       else if (p.errand) lostShipment(w, p)
       if (c.diet) abandonFood(c, p)
       if (p.expedition) delete p.expedition
+      if(w.recovery && p.brush){delete p.brush;w.recovery.brushLost++}
       p.died = w.time
       p.reason =
         p.fatal ||
@@ -1612,6 +1629,11 @@ export function tick(w) {
       : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
     const debt = p.hunger + demand
     p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
+    if(w.milkStress && p.lactatingUntil>w.time){
+      const strain=Math.min(1,Math.max(0,(p.hunger-60)/25))
+      p.deficitHours=Math.max(0,(p.deficitHours??0)+strain-2*(1-strain))
+      if(strain>0)w.milkStress.hours++
+    }
     if (slept) {
       const rested=slept.has(p)
       endurance(w,p,distance,haul,rested)
@@ -1627,6 +1649,7 @@ export function tick(w) {
     if(p.passage)roadMeal(w,p,c)
     const waiting=deferred?w.nursingQueue.length:0
     if (w.households && w.time-p.born<18*yearHours(w)) {
+      if(w.recovery && w.time-p.born<yearHours(w)/2)arrangeCare(w,p,alive)
       if(w.returns && w.time-p.born<12*yearHours(w))checkCare(w,p,alive)
       if(w.time-p.born<3*yearHours(w))nurse(w,p,alive)
       if(w.households.packed && w.time-p.born<12*yearHours(w))packMeal(w,p,c)
