@@ -15,6 +15,7 @@ import { zoneFor } from './scenarios.js'
 import { hearths } from './hearth.js'
 import { natureVisual } from './natureVisual.js'
 import { lens } from './lens.js'
+import { visionProfile, HUMAN_VISION } from './vision.js'
 import { troutGeometry } from './brook.js'
 import { fauna } from './fauna.js'
 import { mouseStrike, drawMouse } from './mouseScene.js'
@@ -38,6 +39,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.08
   const hemi = new T.HemisphereLight(0xfff9ee, 0x93a39f, 1.7)
   const sun = new T.DirectionalLight(0xffebce, 2.1)
   sun.position.set(-92, 138, 68)
@@ -168,13 +171,13 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
    }`,
         )
   }
-  const material = new T.MeshLambertMaterial({ flatShading: true })
+  const material = new T.MeshLambertMaterial({ flatShading: false })
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
-      float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-      outgoingLight+=vec3(.17,.115,.057)*edge*max(0.,normal.y+.2);
+      float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
+      outgoingLight+=vec3(.20,.14,.075)*edge*max(0.,normal.y+.25);
       #include <opaque_fragment>`,
     )
   }
@@ -913,7 +916,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     const [sx, sy, visible] = project(x, y + k, z)
     if (visible) clickable.push([sx, sy, p.id])
-    if (select && !movie) {
+    if (select && !movie && !(fpvBlend > 0.35 && typeof following === 'number' && p.id === following)) {
       mark(x, z, Math.min(1, k + 0.24))
     }
     if (
@@ -925,9 +928,15 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         sy > innerHeight * 1.6)
     )
       return
+    if (
+      fpvBlend > 0.55 &&
+      typeof following === 'number' &&
+      p.id === following
+    )
+      return
     part(shadow, 0, 0.03, 0, 1.04, 1, 0.73, 0x251915)
     const range = Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z)
-    if (range > 62 && !select) {
+    if (range > 84 && !select) {
       const { tunic, hair, fur } = appearance(p, years)
       part(body, 0, 0.38, 0, 0.34, 0.74, 0.28, 0x523726)
       part(round, 0, 0.93, 0, 0.72 * metrics.hips, 0.91, 0.58, tunic)
@@ -937,8 +946,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return
     }
     if (
-      range < 20 &&
-      distance < 25 &&
+      ((select && range < 58) || (range < 36 && distance < 48)) &&
       closeups.render(
         part,
         p,
@@ -986,9 +994,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     ][k]
     const [sx, sy, visible] = project(x, height(x, z) + size, z)
     if (visible) clickable.push([sx, sy, 'wild:' + a.uid])
-    if (!movie && following === 'wild:' + a.uid && !(a.mouseHunt===time && tracks)) {
+    if (!movie && following === 'wild:' + a.uid && !(a.mouseHunt===time && tracks) && fpvBlend <= 0.35) {
       mark(x, z, Math.max(0.68, size * 1.35))
     }
+    if (
+      fpvBlend > 0.55 &&
+      following === 'wild:' + a.uid
+    )
+      return
     part(shadow, 0, 0.04, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
     let strike
     if (k===7 && a.mouseHunt===time && tracks && distance<25 && t<0.56 &&
@@ -998,8 +1011,8 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       drawMouse(strike,x,z,path.facing,size,side,height,model,round,shadow)
     }
     if (
-      distance < 58 &&
-      (following === 'wild:' + a.uid || Math.hypot(x - tx, z - tz) < 25) &&
+      distance < 96 &&
+      (following === 'wild:' + a.uid || Math.hypot(x - tx, z - tz) < 52) &&
       wildlifeDetail.draw(
         a,
         x,
@@ -1134,7 +1147,26 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     zoom = 148,
     distance = 148,
     following = null,
-    autoAngle = false
+    autoAngle = false,
+    firstPerson = false,
+    bioVision = true,
+    fpvBlend = 0,
+    fpvYaw = 0,
+    fpvPitch = 0,
+    fpvFov = HUMAN_VISION.fov,
+    fpvManualFov = false,
+    fpvProfile = HUMAN_VISION,
+    fpvHeading = 0,
+    fpvSubject = null
+  const fpvEye = new T.Vector3(),
+    fpvLook = new T.Vector3(),
+    orbitEye = new T.Vector3(),
+    orbitLook = new T.Vector3()
+  function resetFpv() {
+    firstPerson = false
+    fpvYaw = 0
+    fpvPitch = 0
+  }
   const overview = () => (terrainScale / 1.42) * Math.max(235, (375 * innerHeight) / innerWidth)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let flight = null, tilt = 0, lift = 0, lastPan = -Infinity
@@ -1154,6 +1186,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     autoAngle = false
     if (following != null) {
       following = null
+      resetFpv()
       onPan()
     }
   }
@@ -1171,6 +1204,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   function home() {
     depart()
     following = null
+    resetFpv()
     autoAngle = false
     tx = 0
     tz = 15
@@ -1203,6 +1237,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     manualZoom = false
     aimAngle = angle
     if (p.type === 'mineral') {
+      resetFpv()
       autoAngle = false
       tx = p.x
       tz = p.z
@@ -1237,6 +1272,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     }
     if (follow && p.type !== 'animal' && camera.aspect < 0.93) zoom *= 1.67
     following = follow ? (p.type === 'animal' ? 'wild:' + p.uid : p.id) : null
+    if (!follow) resetFpv()
+    else if (following !== fpvSubject) {
+      fpvYaw = 0
+      fpvPitch = 0
+      fpvManualFov = false
+    }
     if (p.type === 'animal') {
       zoom = Math.max(6.8, (p.kind === 9 ? 10 : 9) * p.profile.scale) * (innerWidth < 700 ? 1.7 : 1)
       const pouncing=p.mouseHunt!=null && p.mouseHunt===posesAt
@@ -1281,6 +1322,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     zoom = (19+0.83*Math.hypot(x1-x0,z1-z0)) * (camera.aspect<0.93 ? 1.83 : 1)
   }
   function scale(f) {
+    if (firstPerson && following != null) {
+      const prof = bioVision ? fpvProfile : HUMAN_VISION
+      fpvManualFov = true
+      fpvFov = clamp(fpvFov * f, prof.minFov, prof.maxFov)
+      return
+    }
     manualZoom = true
     zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
     if (zoom > closeRange() && (autoAngle || flight)) {
@@ -1302,6 +1349,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       canvas.onpointercancel()
       flight = null
       following = null
+      resetFpv()
     } else if (movie && !shot) {
       ;({ tx, tz, zoom, aimAngle, aimPitch, following, autoAngle, manualZoom } = saved)
       if (zoom > 110 && saved.aspect !== camera.aspect) zoom = overview()
@@ -1335,6 +1383,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
     if (!drag.moved && Math.hypot(dx, dy) < 3) return
+    if (firstPerson && following != null) {
+      drag.moved = true
+      drag.x = e.clientX
+      drag.y = e.clientY
+      fpvYaw = clamp(fpvYaw - dx * 0.0065, -2.25, 2.25)
+      fpvPitch = clamp(fpvPitch - dy * 0.0055, -0.82, 0.72)
+      return
+    }
     if (!drag.panning && !drag.rotate) {
       takeControl()
       drag.panning = true
@@ -1390,6 +1446,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     scale(Math.exp(clamp(e.deltaY * 0.00155, -0.32, 0.32)))
   }
   canvas.ondblclick = (e) => {
+    if (firstPerson && following != null) {
+      fpvYaw = 0
+      fpvPitch = 0
+      return
+    }
     if (movie || following != null) return
     const ray = new T.Raycaster()
     ray.setFromCamera(
@@ -1629,8 +1690,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         pitch += (aimPitch - pitch) * a
       }
     }
+    const canFpv = !sceneFrame && !!follow && follow.type !== 'mineral'
+    if (firstPerson && !canFpv) resetFpv()
+    const fpvTarget = firstPerson && canFpv ? 1 : 0
+    if (instant) fpvBlend = fpvTarget
+    else fpvBlend += (fpvTarget - fpvBlend) * (1 - Math.exp(-dt * 9.5))
+    if (Math.abs(fpvBlend - fpvTarget) < 0.002) fpvBlend = fpvTarget
     cut.value =
-      follow && (distance < 38 || chaseWidth > 0)
+      fpvBlend > 0.35
+        ? 0
+        : follow && (distance < 38 || chaseWidth > 0)
         ? follow.type !== 'animal' && poses.get(follow.id)?.asleep
           ? 0.785
           : Math.max(
@@ -1654,15 +1723,91 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const decay = instant ? 0 : Math.exp(-dt * 8)
     tilt = Math.max(terrainPitch(height, x, y, z, angle, pitch, distance), tilt * decay)
     const elevation = Math.min(1.53, pitch + tilt)
-    camera.position.set(
+    orbitEye.set(
       x + sin(angle) * cos(elevation) * distance,
       y + sin(elevation) * distance,
       z + cos(angle) * cos(elevation) * distance,
     )
+    lift = Math.max(0, height(orbitEye.x, orbitEye.z) + 0.4 - orbitEye.y, lift * decay)
+    orbitEye.y += lift
+    orbitLook.set(x, y, z)
+    if (fpvBlend > 0 && canFpv) {
+      fpvProfile = visionProfile(follow)
+      const activeProf = bioVision ? fpvProfile : HUMAN_VISION
+      if (!fpvManualFov) {
+        if (instant) fpvFov = activeProf.fov
+        else fpvFov += (activeProf.fov - fpvFov) * (1 - Math.exp(-dt * 8))
+      }
+      const [fx, fz, fv, fpath] = position(follow, t)
+      const fy = height(fx, fz) + field.rise(field.prior.get(follow))
+      let desiredHeading = fpath.facing ?? follow.angle ?? 0
+      if (quarry && !fpvYaw && Math.hypot((quarry.x ?? fx) - fx, (quarry.z ?? fz) - fz) < 28) {
+        const [qx, qz] = position(quarry, t)
+        const toQ = Math.atan2(qx - fx, qz - fz)
+        const diff = Math.atan2(Math.sin(toQ - desiredHeading), Math.cos(toQ - desiredHeading))
+        if (Math.abs(diff) < 1.1) desiredHeading += diff * 0.45
+      }
+      if (fpvSubject !== following) {
+        fpvSubject = following
+        fpvHeading = desiredHeading
+      } else {
+        const hDelta = Math.atan2(Math.sin(desiredHeading - fpvHeading), Math.cos(desiredHeading - fpvHeading))
+        fpvHeading += hDelta * (instant ? 1 : 1 - Math.exp(-dt * 7.5))
+      }
+      const gazeYaw = fpvHeading + fpvYaw
+      const stepPhase = fpath.stridePhase ?? 0
+      const bobScale = instant ? 0 : fv * (1 + 0.7 * (fpath.run || 0))
+      let eyeHeight, forwardOff, basePitch = -0.05
+      if (follow.type === 'animal') {
+        const sz = animalSize(follow, w.time)
+        const k = follow.kind
+        const tall = k === 0 || k === 5 ? 1.55 : k === 9 ? 1.48 : k === 3 || k === 8 ? 1.05 : 0.88
+        eyeHeight = sz * tall + bobScale * 0.042 * sz * Math.abs(sin(stepPhase))
+        forwardOff = sz * (k === 9 ? 1.15 : 0.78)
+        basePitch = -0.04
+      } else {
+        const m = physique(follow, age(w, follow))
+        const sleeping = !!(follow.frame?.sleep > 0.5 || poses.get(follow.id)?.asleep)
+        const bend = follow.frame?.bend ?? 0
+        eyeHeight = sleeping
+          ? 0.36 * m.scale
+          : (1.56 - bend * 0.42) * m.scale + bobScale * 0.036 * Math.abs(sin(stepPhase))
+        forwardOff = (sleeping ? 0.2 : 0.14) * m.scale
+        basePitch = sleeping ? 0.12 : -0.06 - bend * 0.35
+      }
+      const sideBob = bobScale * 0.016 * cos(stepPhase)
+      fpvEye.set(
+        fx + sin(gazeYaw) * forwardOff + cos(gazeYaw) * sideBob,
+        Math.max(height(fx + sin(gazeYaw) * forwardOff, fz + cos(gazeYaw) * forwardOff) + 0.22, fy + eyeHeight),
+        fz + cos(gazeYaw) * forwardOff - sin(gazeYaw) * sideBob,
+      )
+      const lookPitch = clamp(basePitch + fpvPitch, -1.05, 0.92)
+      const lookDist = 14
+      fpvLook.set(
+        fpvEye.x + sin(gazeYaw) * cos(lookPitch) * lookDist,
+        fpvEye.y + sin(lookPitch) * lookDist,
+        fpvEye.z + cos(gazeYaw) * cos(lookPitch) * lookDist,
+      )
+      const u = fpvBlend * fpvBlend * (3 - 2 * fpvBlend)
+      camera.position.lerpVectors(orbitEye, fpvEye, u)
+      const lx = orbitLook.x + (fpvLook.x - orbitLook.x) * u
+      const ly = orbitLook.y + (fpvLook.y - orbitLook.y) * u
+      const lz = orbitLook.z + (fpvLook.z - orbitLook.z) * u
+      camera.lookAt(lx, ly, lz)
+      const nextFov = 36 + (fpvFov - 36) * u
+      if (Math.abs(camera.fov - nextFov) > 0.02) {
+        camera.fov = nextFov
+        camera.updateProjectionMatrix()
+      }
+    } else {
+      camera.position.copy(orbitEye)
+      camera.lookAt(orbitLook)
+      if (Math.abs(camera.fov - 36) > 0.02) {
+        camera.fov = 36
+        camera.updateProjectionMatrix()
+      }
+    }
     const eye = camera.position
-    lift = Math.max(0, height(eye.x, eye.z) + 0.4 - eye.y, lift * decay)
-    eye.y += lift
-    camera.lookAt(x, y, z)
     if (follow) sight.copy(camera.position).sub(tracking.value).normalize()
     // Slide the composition with the panel without changing the lens or
     // rotating the camera. On small screens keep the subject above the sheet.
@@ -1996,7 +2141,19 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     }
     updateSound(w,positions,{x,z,angle,distance},freshBanks,day,rain,quiet,moving)
-    portraitLens.render(lift > 0.01 ? Math.hypot(eye.x - x, eye.y - y, eye.z - z) : distance, movie?.dissolve)
+    const bio =
+      fpvBlend > 0.001 && canFpv
+        ? {
+            strength: fpvBlend * fpvBlend * (3 - 2 * fpvBlend),
+            dichromat: bioVision ? fpvProfile.dichromat : 0,
+            blueGain: bioVision ? fpvProfile.blueGain : 0,
+            nightBoost: bioVision ? fpvProfile.nightBoost : 0,
+            softness: bioVision ? fpvProfile.softness : 0,
+            panorama: bioVision ? fpvProfile.panorama : 0,
+            day,
+          }
+        : null
+    portraitLens.render(lift > 0.01 ? Math.hypot(eye.x - x, eye.y - y, eye.z - z) : distance, movie?.dissolve, bio)
   }
   return {
     dispose() {
@@ -2053,16 +2210,47 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     get angle() {
       return angle
     },
+    get firstPerson() {
+      return firstPerson
+    },
+    get bioVision() {
+      return bioVision
+    },
+    setBioVision(on) {
+      bioVision = Boolean(on)
+      fpvManualFov = false
+      return bioVision
+    },
+    setFirstPerson(on) {
+      const next = Boolean(on) && following != null &&
+        !(typeof following === 'string' && (following.startsWith('camp:') || following.startsWith('mineral:')))
+      if (next === firstPerson) return firstPerson
+      firstPerson = next
+      fpvYaw = 0
+      fpvPitch = 0
+      if (firstPerson) {
+        flight = null
+        fpvManualFov = false
+      }
+      return firstPerson
+    },
     north() {
+      if (firstPerson) {
+        fpvYaw = 0
+        fpvPitch = 0
+        return
+      }
       autoAngle = false
       if (flight) flight.orbit = false
       aimAngle = nearestAngle(angle, 0)
     },
     track(id) {
       following = id
+      if (id == null) resetFpv()
     },
     release() {
       following = null
+      resetFpv()
       if (autoAngle && !flight) {
         aimAngle = angle
         aimPitch = pitch

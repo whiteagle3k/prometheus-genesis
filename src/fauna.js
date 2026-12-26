@@ -56,7 +56,7 @@ export function animalSurface(kind, rack) {
   const p = new T.Color(),
     q = new T.Color()
   // Each row gives the centre, two radii, base pigment and optional ventral pigment.
-  function loft(axis, rows, joint = 0, n = 12) {
+  function loft(axis, rows, joint = 0, n = 16) {
     const first = pos.length / 3
     for (const [j, [x, y, z, rx, ry, c, belly, mix = 1]] of rows.entries()) {
       for (let i = 0; i < n; i++) {
@@ -86,7 +86,7 @@ export function animalSurface(kind, rack) {
       }
     }
   }
-  function oval(x, y, z, w, h, d, c, joint = 0, n = 10) {
+  function oval(x, y, z, w, h, d, c, joint = 0, n = 14) {
     const rows = []
     for (let i = 0; i <= 6; i++) {
       const a = (i * Math.PI) / 6,
@@ -120,7 +120,7 @@ export function animalSurface(kind, rack) {
       dog || ungulate || hare ? pale : hide,
     ]),
     0,
-    18,
+    24,
   )
   for (const s of [-1, 1]) {
     for (const f of [-1, 1]) {
@@ -185,7 +185,7 @@ export function animalSurface(kind, rack) {
           band(1.21, z - 0.024, 0.002, 0.003, hide),
         ],
         joint,
-        10,
+        14,
       )
       if (hoof) {
         oval(x, 0.062, footZ + 0.028, 0.075 * width, 0.061, 0.109 * width, shin, joint)
@@ -539,15 +539,21 @@ void animateField(inout vec3 v) {
   float lean=clamp(slope.x*v.x+slope.y*v.z,-.57,.57);
   v.y+=lean;
   float moving=smoothstep(.0,.32,speed);
-  float rise=.019*mix(sin(attention.z),sin(phase),moving)+.032*speed+gallop*(.081+.087*cos(phase*2.)+.105*position.z*sin(phase));
+  float breath=(1.-moving)*.011*sin(attention.z*.82);
+  float rise=.019*mix(sin(attention.z),sin(phase),moving)+.032*speed+gallop*(.085+.092*cos(phase*2.)+.125*position.z*sin(phase));
   if(limb>0. && limb<2.5){
     int i=(limb==1.?0:2)+(joint.x>0.?0:1);
     float k=1.-smoothstep(.0,h,position.y);
-    float bend=sin(k*3.14159)*(.45*abs(reach[i])+lift[i]);
-    v.z+=reach[i]*k+bend*(limb==1.?.36:-.43);
+    float bend=sin(k*3.14159)*(.48*abs(reach[i])+lift[i]*1.15);
+    v.z+=reach[i]*k+bend*(limb==1.?.38:-.45);
     v.y+=(footing[i]-lean+lift[i])*k+(1.-k)*rise;
   }else{
-    v.y+=rise;
+    v.y+=rise+breath*smoothstep(h*.35,h*1.3,position.y);
+    v.x+=breath*.55*sign(position.x)*smoothstep(.05,.32,abs(position.x));
+    if(joint.x==0. && gallop>.05){
+      float flex=gallop*.075*sin(phase)*position.z*position.z;
+      v.y+=flex;
+    }
     if(joint.x==3.){
       float a=joint.y*(attention.x+.078*speed*sin(phase)+.14*gallop);
       float b=joint.y*attention.y;
@@ -567,7 +573,7 @@ export function fauna(scene, grain, height) {
   const batches = new Map(),
     obj = new T.Object3D(),
     tint = new T.Color()
-  const mat = new T.MeshLambertMaterial({ vertexColors: true })
+  const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.0 })
   const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
   function animate(s) {
     s.vertexShader =
@@ -584,20 +590,29 @@ export function fauna(scene, grain, height) {
     s.uniforms.grain = grain
     s.fragmentShader =
       'varying vec3 coat; uniform sampler2D grain;\n' +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
+      s.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
       #include <color_fragment>
       vec2 uv=coat.zy+coat.x*vec2(.6,.58);
       float hair=texture2D(grain,uv*vec2(.14,.66)).r;
       float guard=texture2D(grain,uv*.043).r;
       diffuseColor.rgb*=.71+.28*guard+.30*hair;
     `,
-      )
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+      float furRim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.7);
+      outgoingLight += vec3(.16, .12, .07) * furRim * max(0., normal.y + .35);
+      #include <opaque_fragment>
+    `,
+        )
   }
   function batch(kind, rack) {
     const geometry = animalSurface(kind, rack)
-    const capacity = 64
+    const capacity = 128
     const motion = new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4)
     geometry.setAttribute('motion', motion)
     geometry.setAttribute(
@@ -663,9 +678,21 @@ export function fauna(scene, grain, height) {
         const bound = (f === 1 ? 0 : Math.PI - 0.42) + side * (k === 2 ? 0.045 : 0.385)
         const angle =
           phase + trot + gallop * Math.atan2(Math.sin(bound - trot), Math.cos(bound - trot))
-        const arc = Math.max(0, Math.cos(angle))
-        reach[index] = speed * Math.sin(angle) * (0.297 + gallop * 0.215) * L
-        lift[index] = speed * arc * (0.157 + 0.135 * gallop) * Math.min(1, hip / 0.8)
+        // Asymmetric grounded stance sweep vs brisk lifted swing to prevent paw sliding.
+        const cycle = ((angle / (Math.PI * 2)) % 1 + 1) % 1
+        const stance = 0.56 - 0.16 * gallop
+        let sweep, arc
+        if (cycle < stance) {
+          sweep = 1 - 2 * (cycle / stance)
+          arc = 0
+        } else {
+          const sw = (cycle - stance) / (1 - stance)
+          const eased = sw * sw * (3 - 2 * sw)
+          sweep = -1 + 2 * eased
+          arc = Math.pow(Math.sin(sw * Math.PI), 1.35)
+        }
+        reach[index] = speed * sweep * (0.31 + gallop * 0.225) * L
+        lift[index] = speed * arc * (0.172 + 0.145 * gallop) * Math.min(1, hip / 0.8)
         if (strike && f===1) {
           reach[index]+=0.22*strike.reach
           lift[index]+=strike.lift

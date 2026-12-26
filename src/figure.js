@@ -5,10 +5,11 @@ import * as T from 'three'
 import { appearance } from './appearance.js'
 const { cos, sin, PI } = Math
 
-// Sculpt a faceted surface from stacked oval sections. Each section can have
+// Sculpt a smooth indexed surface from stacked oval sections. Each section can have
 // its own center, rake and uneven edge, e.g. the hem of a hide.
-function surface(rings, n = 10) {
+function surface(rings, n = 16) {
   const positions = []
+  const indices = []
   const point = ([y, width, depth, z = 0, slope = 0, rough = 0, pleat = 0], i) => {
     const a = (i * 2 * PI) / n
     return [
@@ -17,17 +18,22 @@ function surface(rings, n = 10) {
       z + depth * cos(a) + pleat * (i === 1 || i === n - 1 ? 1 : 0),
     ]
   }
-  for (let r = 1; r < rings.length; r++) {
+  for (let r = 0; r < rings.length; r++) {
     for (let i = 0; i < n; i++) {
-      const a = point(rings[r - 1], i),
-        b = point(rings[r - 1], i + 1),
-        c = point(rings[r], i),
-        d = point(rings[r], i + 1)
-      positions.push(...a, ...b, ...c, ...c, ...b, ...d)
+      positions.push(...point(rings[r], i))
+    }
+    if (r > 0) {
+      const prev = (r - 1) * n
+      const curr = r * n
+      for (let i = 0; i < n; i++) {
+        const next = (i + 1) % n
+        indices.push(prev + i, prev + next, curr + i, curr + i, prev + next, curr + next)
+      }
     }
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setIndex(indices)
   g.computeVertexNormals()
   return g
 }
@@ -43,7 +49,7 @@ export function figures(mesh, { round, point }) {
         [0.235, 0.12, 0.14],
         [0.25, 0, 0],
       ],
-      12,
+      18,
     ),
     700,
   )
@@ -79,7 +85,7 @@ export function figures(mesh, { round, point }) {
         [0.662, 0.113, 0.1],
         [0.674, 0, 0],
       ],
-      12,
+      16,
     ),
     700,
   )
@@ -103,7 +109,7 @@ export function figures(mesh, { round, point }) {
         [0.45, 0.42, 0.42],
         [0.5, 0, 0],
       ],
-      7,
+      12,
     ),
     11000,
   )
@@ -116,11 +122,11 @@ export function figures(mesh, { round, point }) {
         [0.5, 0.4, 0.39],
         [0.5, 0, 0],
       ],
-      9,
+      12,
     ),
     7500,
   )
-  const shaft = mesh(new T.CylinderGeometry(0.43, 0.5, 1, 7), 5000)
+  const shaft = mesh(new T.CylinderGeometry(0.43, 0.5, 1, 10), 5000)
   const lock = mesh(
     surface(
       [
@@ -130,7 +136,7 @@ export function figures(mesh, { round, point }) {
         [0.42, 0.34, 0.33],
         [0.5, 0, 0],
       ],
-      7,
+      10,
     ),
     6700,
   )

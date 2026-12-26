@@ -1,7 +1,7 @@
 const TAU = Math.PI * 2
 const smooth = value => {
   const x = Math.max(0, Math.min(1, value))
-  return x*x*(3-2*x)
+  return x*x*x*(x*(6*x-15)+10)
 }
 const envelope = (x, start, peak, hold, end) =>
   smooth((x-start)/(peak-start)) * (1-smooth((x-hold)/(end-hold)))
@@ -15,12 +15,12 @@ export function rhythm(id, seconds) {
 
 // This cache belongs to the view's avatar, never to the model. Only ease
 // across changes of posture. A continuous thrust or step keeps its timing.
-const channels = ['bend','bob','left','right','spear','focus','strain','friendly','chew']
+const channels = ['bend','bob','left','right','spear','focus','strain','friendly','chew','run','weight','transfer']
 export function blendPosture(cache, current, action, hour, seconds) {
   const key = current.rest > .5 ? 'rest' : current.weight ? 'laden' :
     current.task ? 'work:' + current.task : current.walk ? 'walk' : action
   current.reset = !cache.last || hour < cache.hour || hour > cache.hour+1 ||
-    seconds < cache.seconds || seconds-cache.seconds > .42
+    seconds < cache.seconds || seconds-cache.seconds > .55
   if (current.reset) {
     cache.from = null
   } else if (cache.key !== key) {
@@ -28,7 +28,7 @@ export function blendPosture(cache, current, action, hour, seconds) {
     cache.start = seconds
   }
   if (cache.from) {
-    const t = smooth((seconds-cache.start)/.24)
+    const t = smooth((seconds-cache.start)/.34)
     if (t >= 1) cache.from = null
     else for (const k of channels) {
       // A stowed tool has no prior angle to sweep through.
@@ -194,8 +194,8 @@ export function pose(p, hour, seconds, step, resting) {
 // person or animal. The clock here is fractional model hours, not frames.
 export function faceTowards(from, to, elapsed) {
   const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from))
-  const limit = 18 * elapsed
-  return from + Math.max(-limit, Math.min(limit, delta * (1 - Math.exp(-32 * elapsed))))
+  const limit = 12.5 * elapsed
+  return from + Math.max(-limit, Math.min(limit, delta * (1 - Math.exp(-18 * elapsed))))
 }
 
 export function settleStride(box, old, frame, elapsed, size) {
@@ -209,7 +209,8 @@ export function settleStride(box, old, frame, elapsed, size) {
     // Measuring a fixed minimum distance per frame toggled the gait at
     // real time whenever the frame rate changed. Use ground speed instead.
     const desired = Math.min(walk, distance / elapsed)
-    walk = old.walk + (desired - old.walk) * (1 - Math.exp(-32 * elapsed))
+    const rate = desired >= old.walk ? 18 : 13
+    walk = old.walk + (desired - old.walk) * (1 - Math.exp(-rate * elapsed))
     if (walk < 0.001 && !desired) walk = 0
     if (desired && (box.side || box.bypass) && !frame.thrust && !frame.inside)
       facing = Math.atan2(dx, dz)

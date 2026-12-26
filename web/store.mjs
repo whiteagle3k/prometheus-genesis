@@ -72,6 +72,7 @@ function upgradeCompatibleWorlds(db) {
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census, food web and resilience trials require opt-in rules.
   const compatible = [
+    'd1c43c1d43bf4f7c', // Only opt-in island studies use the new food and hunting rules
     '6576e5f67f042e7c', // Only study W enables winter food access
     '7d3ea33697cc5fc4', // The five new rules apply only to study arm T
     '1bace04f53e166f2', // Research-only geography and sharing rules

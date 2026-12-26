@@ -618,7 +618,8 @@ function sculpt(p, years, portrait) {
 function hideMaterial() {
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.84,
+    roughness: 0.78,
+    metalness: 0.0,
     side: T.DoubleSide,
   })
   material.onBeforeCompile = (shader) => {
@@ -630,9 +631,10 @@ function hideMaterial() {
       )
     shader.fragmentShader =
       'varying vec3 rest;\n' +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
      #include <color_fragment>
      vec3 grain = fract(floor(rest*575.)*.1031);
      grain += dot(grain,grain.yzx+33.33);
@@ -644,7 +646,15 @@ function hideMaterial() {
      float cheek=1.-smoothstep(.0,.045,length(vec2(abs(rest.x)-.048,rest.y-1.654)));
      diffuseColor.rgb *= 1.+n*(.13+cloth*.18)-.15*smoothstep(.87,.99,freckles)*cheek;
    `,
-      )
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+     float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.8);
+     outgoingLight += vec3(.14, .10, .06) * rim * max(0., normal.y + .3);
+     #include <opaque_fragment>
+   `,
+        )
   }
   return material
 }
@@ -949,7 +959,7 @@ export function portraits(scene, { shaft, round, point }, height) {
     for (const { mesh } of cache.values()) mesh.visible = false
   }
   function render(part, p, w, years, metrics, step, seconds, x, y, z, facing, resting) {
-    if (seen >= 8) return false
+    if (seen >= 22) return false
     seen++
     const look = appearance(p, years)
     let model = cache.get(p.id)
@@ -962,7 +972,7 @@ export function portraits(scene, { shaft, round, point }, height) {
     }
     cache.delete(p.id)
     cache.set(p.id, model)
-    if (cache.size > 14) {
+    if (cache.size > 32) {
       const key = cache.keys().next().value
       cache.get(key).dispose()
       cache.delete(key)

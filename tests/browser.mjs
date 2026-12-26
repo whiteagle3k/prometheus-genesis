@@ -95,7 +95,9 @@ try {
   assert.match(await text('aside'), /Attacks by predators/)
   await page.keyboard.press('Escape')
   await act('camp:0')
-  assert.equal(await page.locator('.person').count(), 12)
+  // The camp leader has a separate card above the roster.
+  const cards = await page.locator('aside .person').evaluateAll(nodes => nodes.map(n => n.dataset.a))
+  assert.deepEqual(new Set(cards), new Set(snapshot.people.filter(p => p.tribe === 0).map(p => 'person:' + p.id)))
   await act('culture:1')
   assert.ok((await text('aside')).includes('Subsistence skills'.toUpperCase()))
   await act('culture:0')

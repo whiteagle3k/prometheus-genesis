@@ -19,6 +19,13 @@ export function lens(renderer, scene, camera) {
     focus: { value: 10 },
     lens: { value: new T.Vector2(camera.near, camera.far) },
     amount: { value: 1 },
+    bioStrength: { value: 0 },
+    bioDichromat: { value: 0 },
+    bioBlue: { value: 0 },
+    bioNight: { value: 0 },
+    bioSoft: { value: 0 },
+    bioPanorama: { value: 0 },
+    bioDay: { value: 1 },
   }
   const screen = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -33,6 +40,14 @@ export function lens(renderer, scene, camera) {
     uniform sampler2D colorMap,depthMap,previousMap;
     uniform vec2 inverseSize,lens;
     uniform float focus,amount,previousWeight;
+    uniform float bioStrength,bioDichromat,bioBlue,bioNight,bioSoft,bioPanorama,bioDay;
+    // Approximate mammalian S+M dichromatic projection (protan/deutan-like collapse of
+    // long-wavelength red onto green-yellow while preserving blue/short-wavelength contrast).
+    vec3 dichromatic(vec3 c, float blueGain) {
+      float m = dot(c, vec3(0.36, 0.64, 0.0));
+      float s = dot(c, vec3(0.02, 0.14, 0.84)) * (1.0 + blueGain);
+      return max(vec3(0.0), vec3(m * 0.96, m * 0.99, s));
+    }
     float depthAt(vec2 uv) {
       float d=texture2D(depthMap,uv).r;
       return lens.x*lens.y/(lens.y-d*(lens.y-lens.x));
@@ -46,7 +61,11 @@ export function lens(renderer, scene, camera) {
     }
     void main(){
       float z=depthAt(p);
-      float coc=smoothstep(.17,.8,abs(z-focus)/focus)*amount;
+      float coc=smoothstep(.17,.8,abs(z-focus)/focus)*amount*(1.-bioStrength);
+      vec2 radial=p-.5;
+      float edgeDist=dot(radial,radial);
+      float acuityBlur=bioStrength*(bioSoft*.45+bioPanorama*edgeDist*.95);
+      coc=max(coc,acuityBlur);
       vec3 source=texture2D(colorMap,p).rgb;
       vec3 col=source;
       vec3 light=col;
@@ -81,7 +100,27 @@ export function lens(renderer, scene, camera) {
       col*=1.-.26*dot(p-.5,p-.5);
       // Fade the whole grade (including the vignette) to the direct pass
       // at a fixed camera distance, independent of screen density.
-      gl_FragColor=vec4(mix(col,source,smoothstep(32.,41.,focus)),1.);
+      vec3 graded=mix(col,source,smoothstep(32.,41.,focus)*(1.-bioStrength));
+      if(bioStrength>0.001){
+        vec3 bio=graded;
+        if(bioDichromat>0.001){
+          bio=mix(bio,dichromatic(bio,bioBlue),bioDichromat);
+        }
+        // Tapetum lucidum low-light sensitivity: lift shadow luminance at dusk/night
+        // with cool rod-dominated desaturation.
+        float dark=clamp(1.-bioDay,0.,1.);
+        float nightLift=bioNight*dark;
+        if(nightLift>0.001){
+          float lum=dot(bio,vec3(0.21,0.72,0.07));
+          vec3 rod=vec3(lum*.84,lum*.97,lum*1.16);
+          bio=mix(bio,rod,nightLift*.55);
+          bio=bio*(1.+nightLift*1.35)+vec3(.018,.028,.042)*nightLift*(1.-bio);
+        }
+        // Subtle wide-field peripheral optical falloff for lateral-eyed prey.
+        bio*=1.-bioPanorama*.42*edgeDist;
+        graded=mix(graded,bio,bioStrength);
+      }
+      gl_FragColor=vec4(graded,1.);
       if(previousWeight>0.)
         gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(previousMap,p).rgb,previousWeight);
       #include <colorspace_fragment>
@@ -97,9 +136,10 @@ export function lens(renderer, scene, camera) {
     uniforms.previousWeight.value = 0
   }
   return {
-    render(distance, dissolve) {
+    render(distance, dissolve, bio = null) {
+      const bioActive = !!(bio && bio.strength > 0.001)
       if (dissolve == null && still) release()
-      if (distance >= 41 && dissolve == null) {
+      if (distance >= 41 && dissolve == null && !bioActive) {
         valid = false
         renderer.render(scene, camera)
         return
@@ -132,6 +172,13 @@ export function lens(renderer, scene, camera) {
       uniforms.inverseSize.value.set(1 / size.x, 1 / size.y)
       uniforms.focus.value = distance
       uniforms.amount.value = T.MathUtils.clamp((41 - distance) / 18, 0, 1) * Math.min(1.7, size.y / 740)
+      uniforms.bioStrength.value = bioActive ? bio.strength : 0
+      uniforms.bioDichromat.value = bioActive ? bio.dichromat : 0
+      uniforms.bioBlue.value = bioActive ? bio.blueGain : 0
+      uniforms.bioNight.value = bioActive ? bio.nightBoost : 0
+      uniforms.bioSoft.value = bioActive ? bio.softness : 0
+      uniforms.bioPanorama.value = bioActive ? bio.panorama : 0
+      uniforms.bioDay.value = bioActive ? bio.day : 1
       renderer.setRenderTarget(target)
       // Three blends fog in output space. Over dark trees the linear target
       // looks hazier than the sRGB canvas at the same density. Match that
