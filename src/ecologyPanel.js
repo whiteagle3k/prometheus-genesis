@@ -1,3 +1,4 @@
+import { gait, strain } from './running.js'
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
 import { species, month, monthNames, windowOf, yearHours } from './species.js'
@@ -340,6 +341,9 @@ export function ecologyPanels(w, ui) {
             : '') +
           (a.pursuit ? line(tr('Pursuing'), w.people[a.pursuit.id].name) : '') +
           gauge(tr('Condition'), a.condition * 100, '#85ceac') +
+          (w.metricWildlife ? line(tr('Travel / burst'),tr('{0} / {1} km/h',
+            (gait(w,a).walk*3.6).toFixed(1),(gait(w,a).run*3.6).toFixed(1))) +
+            gauge(tr('Exertion'),strain(w,a)*100,'#d7a159') : '') +
           (expecting.length && !a.pregnancy
             ? btn(
                 'animal:' + expecting[0].uid,

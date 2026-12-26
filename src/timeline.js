@@ -48,6 +48,7 @@ export class Timeline {
           ...(world.avoidCamps ? {avoidCamps:true} : {}),
           ...(world.riverside ? {riverside:true} : {}),
           ...(world.metricWalking ? {metricWalking:true} : {}),
+          ...(world.metricWildlife ? {metricWildlife:true} : {}),
           ...(world.wildlifeResponse ? {wildlifeResponse:true} : {}),
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
           ...(world.links ? {connections:world.links.mode} : {}),

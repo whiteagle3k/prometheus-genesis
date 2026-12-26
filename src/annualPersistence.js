@@ -64,7 +64,7 @@ export function annualIsland(seed, variant, {nightRest=false,deepRest=false,rive
   return create(seed,12,{
     openCulture, adaptiveCulture, community, socialBands, setup, range, avoidCamps:true, cooperation:true, exchange:true,
     riverside:watch,
-    metricWalking:watch, wildlifeResponse:watch, living:watch, magic:watch, crystalCulture:watch,
+    metricWalking:watch, metricWildlife:watch, wildlifeResponse:watch, living:watch, magic:watch, crystalCulture:watch,
     alliances:true, climate:true, demography:true, nutrition:true, specialize:true,
     households:'generations', innovation:true, trace:true, audit:true,
     yearDays:365,cycle:'full',connections:'wildlands',adaptation:'regional',

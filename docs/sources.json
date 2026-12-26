@@ -4940,6 +4940,26 @@
     ]
   },
   {
+    "title": "Are fast-moving elephants really running?",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.nature.com/articles/422493a",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
+    "title": "Behavioral responses of wolves to roads",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4235582/",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
     "author": "C. Wikenros et al.",
     "doi": "10.1371/journal.pone.0077373",
     "title": "Biomass Flow and Scavengers Use of Carcasses after Re-Colonization of an Apex Predator",
@@ -4951,6 +4971,16 @@
       "docs/island-hunting.md"
     ],
     "year": 2013
+  },
+  {
+    "title": "Body size and maximum speed",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.nature.com/articles/s41559-017-0241-4",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
   },
   {
     "title": "Brown bear",
@@ -5277,6 +5307,16 @@
     ]
   },
   {
+    "title": "Morin and Winterhalder's ethnographic survey",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38740986/",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
     "title": "Mountain hare",
     "topics": [
       "Wildlife"
@@ -5339,6 +5379,16 @@
     "year": 2014
   },
   {
+    "title": "Oxygen cost and energy expenditure of running in trained runners",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://bjsm.bmj.com/content/11/3/116",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
     "author": "Mysterud",
     "doi": "10.1111/j.1600-0706.2011.19439.x",
     "title": "Partial migration in expanding red deer populations at northern latitudes – a role for density dependence?",
@@ -5365,6 +5415,16 @@
     "year": "2022"
   },
   {
+    "title": "Persistence Hunting by Modern Hunter-Gatherers",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://cybertracker.org/wp-content/uploads/2022/06/Liebenberg-2006-Persistence-Hunting-Modern-Hunter-Gatherers.pdf",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
     "author": "Peterson RO et al.",
     "doi": "10.2307/1383091",
     "title": "Population limitation and the wolves of Isle Royale",
@@ -5376,6 +5436,16 @@
       "docs/annual-wolves.md"
     ],
     "year": "1998"
+  },
+  {
+    "title": "Predator and prey biomechanics",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.nature.com/articles/nature25479",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
   },
   {
     "author": "Zimmermann B",
@@ -5427,6 +5497,16 @@
     ]
   },
   {
+    "title": "Red deer locomotion on gradients",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/243923/",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
     "title": "Red fox",
     "topics": [
       "Wildlife"
@@ -5434,6 +5514,16 @@
     "url": "https://animaldiversity.org/accounts/Vulpes_vulpes/",
     "usedIn": [
       "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Regular and homeward travel speeds of arctic wolves",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.usgs.gov/publications/regular-and-homeward-travel-speeds-arctic-wolves",
+    "usedIn": [
+      "docs/wolves.md"
     ]
   },
   {
@@ -5599,6 +5689,16 @@
     ]
   },
   {
+    "title": "Wikenros's snow-tracking results",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://www.de5stora.com/media/1492707/wikenros-2011-the-return-of-the-wolf-effects-on-prey-competitors-and-scavengers.pdf#page=28",
+    "usedIn": [
+      "docs/wolves.md"
+    ]
+  },
+  {
     "title": "Wild boar",
     "topics": [
       "Wildlife"
@@ -5606,6 +5706,16 @@
     "url": "https://animaldiversity.org/accounts/Sus_scrofa/",
     "usedIn": [
       "docs/ecology.md"
+    ]
+  },
+  {
+    "title": "Wild boar running stress",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/921480/",
+    "usedIn": [
+      "docs/wolves.md"
     ]
   },
   {
@@ -5654,6 +5764,16 @@
     "url": "https://wolf.org/wolf-info/basic-wolf-info/wolf-faqs/",
     "usedIn": [
       "docs/island-hunting.md"
+    ]
+  },
+  {
+    "title": "Wolf predation on moose and roe deer",
+    "topics": [
+      "Wildlife"
+    ],
+    "url": "https://research.slu.se/en/publications/wolf-predation-on-moose-and-roe-deer-chase-distances-and-outcome-/",
+    "usedIn": [
+      "docs/wolves.md"
     ]
   },
   {

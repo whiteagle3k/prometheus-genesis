@@ -1,3 +1,4 @@
+import { intercept, breakAway } from './running.js'
 import { markHunt } from './competition.js'
 import { packStep } from './disturbance.js'
 import { markCarcass, handleCarcass } from './wolfResilience.js'
@@ -497,7 +498,16 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     packStep(w,a,prey,stride)
     return
   }
-  if (!packStep(w,a, prey || a.dest, spatial ? stride : prey ? 2.45 : a.pace * 0.56) || !prey) return
+  const budget=spatial ? stride : prey ? 2.45 : a.pace * .56
+  if(prey && w.metricWildlife){
+    if(!intercept(w,a,prey,budget)){
+      if(a.ranAt===w.time){
+        delete w.packs.targets[key]
+        if(w.foodWeb)(w.foodWeb.outcomes??={})[key]={at:w.time,kind:prey.kind,caught:false}
+      }
+      return
+    }
+  }else if(!packStep(w,a,prey || a.dest,budget) || !prey)return
   const present = group.filter(
     (b) => !b.dead && b.pack === a.pack && b.flee <= w.time && dist(b, a) < 8 && clearPath(a, b),
   )
@@ -521,6 +531,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     w.foodWeb.outcomes[key] = { at: w.time, kind: prey.kind, caught: !miss }
   }
   if (miss) {
+    if(w.metricWildlife)breakAway(w,prey)
     if(w.foodAccess){
       const r=w.ranges.packs[a.pack]
       r.disturbed={x:a.x,z:a.z,at:w.time}

@@ -10,7 +10,7 @@ export const expeditions = [
     clue: 'Follow the traveler, then look for his child.',
   },
   {
-    key: 'wolves', launch: 'chase', title: 'Two hours to escape',
+    key: 'wolves', launch: 'chase', title: 'The last hundred metres',
     question: 'The pack closes in on an Alpine ibex. Who wins this chase?',
     options: ['The ibex', 'The wolves'], answer: 0,
     explanation: 'The ibex escapes. Even a failed hunt costs energy. Choose “Next chase” to follow another hunt.',

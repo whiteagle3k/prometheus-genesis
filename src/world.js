@@ -1,3 +1,4 @@
+import { beginPursuits, followTrail } from './running.js'
 import {dietShift} from './foragingRisk.js'
 import {portableKg} from './calibration.js'
 import {arrangeCare,brushTrip} from './recovery.js'
@@ -264,6 +265,7 @@ export function create(
     wildlifeResponse = false,
     riverside = false,
     metricWalking = false,
+    metricWildlife = false,
     fieldcraft = false,
     persistence = false,
     frontier = false,
@@ -676,6 +678,7 @@ export function create(
   }
   // Keep the seeded opening tableau common to the two travel rules.
   // From the first playable second, plan and walk in map-calibrated units.
+  if (metricWildlife) w.metricWildlife = true
   if (metricWalking) {
     w.metricWalking = true
     for (const p of w.people) if (p.bed) p.bed = bedSite(w,w.tribes[p.tribe])
@@ -984,6 +987,14 @@ function act(w, p, alive) {
     p.mood.arousal = 1
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
+  }
+  if(w.metricWildlife && p.tracking?.outcome==='tracking' && p.tracking.at===w.time-1){
+    const deer=w.animals.find(a=>a.uid===p.tracking.uid)
+    const result=followTrail(w,p,deer)
+    if(result){
+      if(result==='reach')hunt(w,p,deer,alive,log)
+      return
+    }
   }
   if (p.expedition && expeditionStep(w,p,c,log)) return
   if(w.households?.family && p.bringChild>w.time && !p.errand){
@@ -1308,6 +1319,13 @@ function act(w, p, alive) {
       if(move(p,target,pace))p.trail=null
       return
     }
+    if(w.metricWildlife && !night && !(p.drive?.until>w.time) && p.work?.at!==w.time-1){
+      const result=followTrail(w,p,target)
+      if(result){
+        if(result==='reach')hunt(w,p,target,alive,log)
+        return
+      }
+    }
     if(w.subsistence && !night)callDrive(w,p,target,alive)
     const goal=(w.subsistence && driveGoal(w,p,target,alive)) || approach(w,p,target,alive)
     const gap=dist(p,target)
@@ -1475,6 +1493,7 @@ export function tick(w) {
   hydrate(w)
   const zone = zoneFor(w)
   w.time++
+  if(w.metricWildlife)beginPursuits(w)
   if (w.conditions && w.time > w.conditions.until) delete w.conditions
   const day = w.time % 24 === 0,
     initialCount = w.people.length,
@@ -1642,7 +1661,8 @@ export function tick(w) {
     if (day && p.body) develop(w, p)
     // Measure the preceding hour. Only the legacy travel surcharge is adult-only.
     const positioned = p.lastX != null && p.lastZ != null
-    const distance = positioned ? Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ)) : 0
+    const distance = p.tracking?.at===w.time ? p.tracking.metres*sceneMetre(w) :
+      positioned ? Math.min(w.access?.people ? Infinity : 3, hypot(p.x - p.lastX, p.z - p.lastZ)) : 0
     // A pickup or drop happens at the end of a walk. Null means the
     // previous leg was empty. Older checkpoints have no departure record.
     const haul = trackHauls && positioned && p.lastHaul !== undefined ? p.lastHaul : p

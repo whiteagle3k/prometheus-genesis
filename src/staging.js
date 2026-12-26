@@ -163,7 +163,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
       continue
     }
     let item
-    if (p.action === 'hunt' && p.hunting != null) item = animals.get(p.hunting)
+    if (p.action === 'hunt' && p.hunting != null && (!w.metricWildlife || working)) item = animals.get(p.hunting)
     if (p.action === 'butcher' || (p.action === 'hunt' && p.hunting == null))
       item = w.carcasses.find((a) => (working ? a.uid === p.work.uid : dist(a, p) < 0.7))
     if (item && dist(item, p) < (item.type === 'animal' ? 2.45 : 1.75)) {

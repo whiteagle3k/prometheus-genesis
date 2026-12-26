@@ -247,7 +247,9 @@ export function expenditure(w, p, distance, winter, haul = p) {
       ? adultReference(p, w.calibration, w.access?.people) * (p.body?.demand ?? 1) * winter
       : 2050 * (p.body?.demand ?? 1) * growth * (p.sex ? 0.96 : 1.04) * winter
   const pregnancy = p.due ? 450 * clamp(1 - (p.due - w.time) / (0.75 * yearHours(w))) : 0
-  const walk =
+  // During a persistence hunt, price the route actually run instead of
+  // charging both the displacement allowance and a separate run.
+  const walk = p.tracking?.at===w.time ? .97*(p.body?.mass??60)*p.tracking.metres/1000 :
     age < 3
       ? 0
       : distance *

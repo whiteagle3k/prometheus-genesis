@@ -11,6 +11,7 @@ import { portraits } from './portrait.js'
 import { figures } from './figure.js'
 import { choreograph, between, ease, storeSite, shelterCount, shelterSize, settleAtBed } from './staging.js'
 import { supplyRack, bundle } from './props.js'
+import { sampleMotion } from './animalMotion.js'
 import { sampleWalk } from './walking.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
@@ -545,6 +546,8 @@ export function view(canvas, onSelect, onPan, world) {
     for (const p of w.animals) prev.set(p, { x: p.x, z: p.z, a: p.angle })
   }
   function wildPosition(p, t) {
+    const route=tracks?.runs?.get(p)
+    if(route)return sampleMotion(route,t)
     // Let the pup plant its paws before interpolating to its next position.
     if (tracks && p.mouseHunt===posesAt) t=clamp((t-0.54)/0.46)
     const current = poses?.wild.get(p.uid)
@@ -621,8 +624,21 @@ export function view(canvas, onSelect, onPan, world) {
       frame.phase = t
       frame.thrust = 0
       const rush = from.mode || (to.mode === 'escape' && !from.asleep && !from.item)
-      if (rush && !from.hut && !to.hut && !from.delivery && !to.delivery) {
-        const path = locomotion(from.mode ? from : { ...from, mode: to.mode }, to, t, metre)
+      const route=tracks?.runs?.get(p)
+      if(route){
+        const path=sampleMotion(route,t)
+        x=path.x
+        z=path.z
+        Object.assign(frame,path)
+      }else if (rush && !from.hut && !to.hut && !from.delivery && !to.delivery) {
+        // The last spear thrust spans a few steps, even on a one-hour tick.
+        const closing=tracks && posesWorld.metricWildlife && from.rush
+        const phase=closing ? Math.min(1,t*3600/3) : t
+        const path = locomotion(from.mode ? from : { ...from, mode: to.mode }, to, phase, metre)
+        if(closing){
+          path.waypoint=to
+          path.pace=6*metre*3600
+        }
         x = path.x
         z = path.z
         Object.assign(frame, path)
@@ -631,7 +647,7 @@ export function view(canvas, onSelect, onPan, world) {
           const gap = Math.hypot(prey.x - x, prey.z - z)
           const aim = Math.atan2(prey.x - x, prey.z - z)
           if (gap < 3 || from.quarry.uid === to.quarry?.uid)
-            frame.facing = turn(path.facing, aim, ease((t - 0.67) * 5.5))
+            frame.facing = turn(path.facing, aim, ease((phase - 0.67) * 5.5))
           frame.thrust *= 1 - ease((gap / metre - 2.1) / 0.67)
           frame.aimDown = clamp(0.94 - 0.45 * from.quarry.profile.scale, 0.25, 0.87)
         }
@@ -699,7 +715,7 @@ export function view(canvas, onSelect, onPan, world) {
         frame.facing = Math.atan2(b.site.x-b.x,b.site.z-b.z)
       }
       settleAtBed(b, previous.get(p), frame, elapsed, metre)
-      settleStride(b, previous.get(p), frame, elapsed, b.strideScale, w.metricWalking ? metre : 0)
+      settleStride(b, previous.get(p), frame, elapsed, b.strideScale, w.metricWalking || (w.metricWildlife && p.type==='animal') ? metre : 0)
       if (b.site && Math.cos(frame.facing - Math.atan2(b.site.x-b.x,b.site.z-b.z)) < .93)
         frame.atSite = false
       pose[2] = frame.walk
@@ -2176,6 +2192,10 @@ export function view(canvas, onSelect, onPan, world) {
     },
     ruler() {
       return mapRuler(0.001 / metre, distance, camera.fov, innerHeight)
+    },
+    separation(a,b,t){
+      const [x,z]=position(a,t), [u,v]=position(b,t)
+      return Math.hypot(u-x,v-z)
     },
     locate(p, t, offset = 2.35) {
       const [x, z] = position(p, t)

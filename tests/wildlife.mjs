@@ -48,8 +48,13 @@ try {
   await page.locator('#preyTag:visible').waitFor()
   await page.waitForTimeout(1000)
   await capture('chase')
-  for (let i = 0; i < 4; i++) await act('step')
-  await follow.getByText(/Pack caught Mountain hare/).waitFor()
+  // A fast browser may advance beyond the hare before Pause lands.
+  // Check the outcome of the encounter that was actually selected.
+  const quarry=(await follow.innerText()).match(/Pack chasing ([^\n]+)/)[1]
+  const outcome=new RegExp('Pack caught '+quarry+'|'+quarry+' escaped')
+  for (let i = 0; i < 8 && !outcome.test(await follow.innerText()); i++) await act('step')
+  await follow.getByText(outcome).waitFor()
+  const result=(await follow.innerText()).match(outcome)[0]
   console.log(await follow.innerText())
   await act('eco:1')
   await page.getByText('Delivered to all camps').waitFor()
@@ -61,7 +66,7 @@ try {
   await page.reload()
   await page.waitForFunction((time) => document.querySelector('#seek')?.value === time, time)
   assert.equal(await page.evaluate(() => localStorage.getItem('genesis-en-v7-0')), null)
-  await follow.getByText(/Pack caught Mountain hare/).waitFor()
+  await follow.getByText(result).waitFor()
   await act('ecology')
   await page.getByText('Arrivals / departures').waitFor()
   assert.deepEqual(errors, [])

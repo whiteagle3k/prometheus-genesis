@@ -45,11 +45,11 @@ export function endurance(w,p,distance,haul,rested=p.action==='sleep' && distanc
   } else {
     const run=distance>0.5 && (p.action==='flee'||p.action==='hunt'||p.action==='withdraw')
     const labour=p.action==='wood'||p.action==='butcher'||p.action==='forage'
-    const km=distance*(w.region?.km??0.22)
+    const km=p.tracking?.at===w.time ? p.tracking.metres/1000 : distance*(w.region?.km??0.22)
     // The energy meter already creates pressure to sleep every evening.
     // Pace and loads affect stamina per kilometre, plus hourly exertion.
     const effort=pilot ? 1.35+distance*(run?2.5:0.65)+(haul?.load?1:0)+(labour?0.8:0) :
-      0.65+km*((run?4.5:1)+(haul?.load?0.7:0))+(labour?0.8:0)+0.08*missed
+      0.65+km*((run?(p.tracking?.at===w.time?2.65:4.5):1)+(haul?.load?0.7:0))+(labour?0.8:0)+0.08*missed
     const rest=!pilot && !labour && !haul?.load && km<0.05 && !run && missed<need ? 2 : 0
     const cost=effort*(p.body?.fatigue??1)*(1+0.035*missed+0.28*hungry+0.2*depleted)
     p.stamina=clamp(p.stamina+rest-cost,0,ceiling)

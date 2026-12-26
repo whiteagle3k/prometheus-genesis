@@ -4,17 +4,24 @@ import { copyHistory } from './living.js'
 import { choreograph } from './staging.js'
 import { tick } from './world.js'
 import { hydrate } from './resources.js'
+import { traceRun } from './running.js'
+import { motionTrack } from './animalMotion.js'
 import { walkingTrack } from './walking.js'
 import { clearPath, dist, returnSteps, traceWalk } from './island.js'
 
 // For slow playback, sample motion between two authoritative hours. The
 // independently advanced copy never supplies decisions or stocks to the UI.
-export function forecast(w, layout, huntingPitch, current, metre) {
+export function forecast(w, layout, huntingPitch, current, metre=sceneMetre(w)) {
   const next = hydrate(structuredClone(w))
   const paths = w.metricWalking && layout ? next.people.map(traceWalk) : null
+  const runs=w.metricWildlife && layout ? new Map(next.animals.map(a=>[a.uid,{
+    corners:traceWalk(a),frames:traceRun(a),actor:a
+  }])) : null
+  const pursuits=runs && next.people.map(traceRun)
   copyHistory(w,next)
   tick(next)
   const tracks = new WeakMap()
+  tracks.chases=next.chases
   function add(p, q) {
     if (!p || !q || p.died || p.dead || q.dead || q.died || !clearPath(p, q)) return
     const d = dist(p, q)
@@ -31,6 +38,18 @@ export function forecast(w, layout, huntingPitch, current, metre) {
   }
   if (layout) {
     tracks.poses = choreograph(next, layout, huntingPitch, current, metre)
+    if(runs){
+      tracks.runs=new WeakMap()
+      for(const a of w.animals){
+        const path=runs.get(a.uid)
+        const from=current?.wild.get(a.uid) || {...a,a:a.angle}
+        const to=tracks.poses.wild.get(a.uid) || path.actor
+        const alert=path.actor.flee>next.time && a.flee<=w.time ||
+          path.actor.pursuit && !a.pursuit || from.rush
+        const leg=motionTrack(w,a,from,to,path.frames,path.corners,metre,alert)
+        if(leg)tracks.runs.set(a,leg)
+      }
+    }
     if (paths) tracks.walks = new WeakMap()
     // Preserve bends around obstacles instead of cutting through water.
     for (const p of w.people) {
@@ -41,6 +60,14 @@ export function forecast(w, layout, huntingPitch, current, metre) {
       if (resting?.restUntil > w.time) tracks.poses.set(p.id, resting)
       else if (!p.died && q) {
         const to = tracks.poses.get(p.id)
+        if(pursuits && resting && to && !resting.hut && !to.hut && !resting.delivery && !to.delivery){
+          const running=pursuits[p.id]?.length
+          const charge=resting.mode || to.mode==='escape'
+          if(running || (charge && !resting.rush)){
+            const route=motionTrack(w,p,resting,to,pursuits[p.id],paths?.[p.id]??[],metre,true)
+            if(route)tracks.runs.set(p,route)
+          }
+        }
         const leg = paths && walkingTrack(w,p,resting,to,paths[p.id],metre)
         if (leg && (tracks.has(p) || paths[p.id]?.length || dist(p,q)<=.001))
           tracks.walks.set(p,leg)

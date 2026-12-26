@@ -77,6 +77,7 @@ function validate(data) {
       ...(data.living === true ? {living:true} : {}),
       riverside: true,
       metricWalking: true,
+      metricWildlife: true,
       avoidCamps: true,
       nightRest: true,
       deepRest: true,

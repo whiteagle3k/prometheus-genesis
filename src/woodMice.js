@@ -1,3 +1,4 @@
+import { intercept, breakAway } from './running.js'
 // Wood mice are counted in local colonies. Hares remain individual animals.
 // See docs/island-hunting.md for the evidence and the modelling choices.
 import {rand, clamp, clearPath, dist} from './island.js'
@@ -114,6 +115,7 @@ export function chaseHare(w,a,near){
   const hare=near(a,w.animals,2.4,b=>b.kind===2 && !b.dead && !(b.evade>w.time) && clearPath(a,b))
   if(!hare)return
   a.nextHare=w.time+6
+  if(w.metricWildlife && !intercept(w,a,hare,2.4))return null
   if(adult){
     w.trophic.stats.adultHareTries++
     a.chasingAt=w.time
@@ -125,6 +127,7 @@ export function chaseHare(w,a,near){
     w.frontier.hareCatches++
     return hare
   }
+  if(w.metricWildlife)breakAway(w,hare)
   hare.evade=w.time+DAY
   hare.flee=w.time+8
   return null

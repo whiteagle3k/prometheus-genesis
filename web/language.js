@@ -215,7 +215,7 @@ His ancestors|Его предки|他的祖先|조상
 His home|Место жительства|他的住处|사는 곳
 His home changes. Follow him until a child is born and compare the two parents’ origins.|Меняется место жительства. Дождитесь рождения ребёнка и сравните происхождение родителей.|变的是住处。跟随他直到孩子出生，再比较双亲的出身。|사는 곳이 바뀝니다. 아이가 태어날 때까지 지켜보고 부모의 뿌리를 비교해 보세요.
 Follow the traveler, then look for his child.|Проследите за путником, затем найдите его ребёнка.|跟随旅人，再寻找他的孩子。|여행자를 따라간 뒤 그의 아이를 찾아보세요.
-Two hours to escape|Два часа на побег|两小时逃生|탈출까지 두 시간
+The last hundred metres|Последние сто метров|最后一百米|마지막 100미터
 The pack closes in on an Alpine ibex. Who wins this chase?|Стая настигает горного козла. Кто победит в этой погоне?|狼群逼近一只阿尔卑斯北山羊。谁会赢？|늑대 무리가 알프스산양을 뒤쫓습니다. 누가 이길까요?
 The ibex|Горный козёл|北山羊|산양
 The wolves|Волки|狼群|늑대 무리

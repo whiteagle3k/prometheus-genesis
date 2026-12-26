@@ -24,6 +24,7 @@ function launch(config, rival) {
     // Legacy queued worlds have no flag and keep their original physics.
     riverside: config.riverside === true,
     metricWalking: config.metricWalking === true,
+    metricWildlife: config.metricWildlife === true,
     avoidCamps: config.avoidCamps === true,
     nightRest: config.nightRest === true,
     deepRest: config.deepRest === true,

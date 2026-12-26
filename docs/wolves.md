@@ -93,3 +93,19 @@ do
   cat "$WORK/packs.ndjson" "$WORK/inhabited.ndjson" "$WORK/prey-capacity.ndjson" > "docs/$script.ndjson"
 done
 ```
+
+## Motion and pursuit in new live worlds
+
+The older island experiments above keep their original rules. New Watch worlds and new living simulations use metric pursuit. Explore the [wolf and ibex scene](../Chase.html) at 1×. The guide cuts past idle time after the encounter. Ordinary observation keeps the full hour.
+
+The hourly search budget includes stops. Actual travel uses metres per second. The wolf reference of 8.7 km/h comes from direct observation of moving Arctic wolves on barren ground in [Regular and homeward travel speeds of arctic wolves](https://www.usgs.gov/publications/regular-and-homeward-travel-speeds-arctic-wolves). Thirty-minute GPS displacement can be much lower, as in [Behavioral responses of wolves to roads](https://pmc.ncbi.nlm.nih.gov/articles/PMC4235582/). Search, pursuit and contact are distinct. A quarter-second chase step accounts for initial separation, reaction, acceleration, fatigue, escape routes and a short burst budget. A bite requires contact within a nominal 1.1 m between centres. The existing strike probability still applies at contact.
+
+[Wolf predation on moose and roe deer](https://research.slu.se/en/publications/wolf-predation-on-moose-and-roe-deer-chase-distances-and-outcome-/) and [Wikenros's snow-tracking results](https://www.de5stora.com/media/1492707/wikenros-2011-the-return-of-the-wolf-effects-on-prey-competitors-and-scavengers.pdf#page=28) give mean chases of 76 m for moose and 237 m for roe deer. Roe deer differ from the simulated red deer. The short encounter model omits the multi-kilometre tail. Successful contact and kills are separate outcomes.
+
+The ten [gait profiles](../src/running.js) are scenario values. [Red deer locomotion on gradients](https://pubmed.ncbi.nlm.nih.gov/243923/) and [Wild boar running stress](https://pubmed.ncbi.nlm.nih.gov/921480/) give treadmill context for ordinary travel. [Are fast-moving elephants really running?](https://www.nature.com/articles/422493a) provides a modern analogue for the extinct elephant. [Predator and prey biomechanics](https://www.nature.com/articles/nature25479) and [Body size and maximum speed](https://www.nature.com/articles/s41559-017-0241-4) motivate separate acceleration and speed parameters. Species-specific burst speeds, fatigue, stopping distances and contact thresholds need field validation.
+
+### Persistence hunting
+
+[Persistence Hunting by Modern Hunter-Gatherers](https://cybertracker.org/wp-content/uploads/2022/06/Liebenberg-2006-Persistence-Hunting-Modern-Hunter-Gatherers.pdf) describes repeated tracking and running, including GPS journeys of 25.1 and 33 km. [Morin and Winterhalder's ethnographic survey](https://pubmed.ncbi.nlm.nih.gov/38740986/) supports treating this as one possible tactic. Frequency among Pleistocene island groups is unknown. The extension to red deer and ibex is experimental.
+
+A rested adult may opt in when hunting a nearby adult ungulate of those two species. Each leg includes tracking time, a chance of losing the trail, rapid flight and partial recovery. A continuing hunter may be interrupted by thirst, danger, rest or darkness. Routes avoid water and occupied camps. A five-hour limit bounds the experiment. Pursuit consumes stamina and replaces the normal walking allowance with a distance-based estimate of 0.97 kcal/kg/km from [Oxygen cost and energy expenditure of running in trained runners](https://bjsm.bmj.com/content/11/3/116). This treadmill estimate is a proxy for mixed terrain. Fatigue is a simplified recoverable load, without a body temperature model. Exhausting prey gives a chance to strike within spear reach. Hunters can still miss.

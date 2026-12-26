@@ -13,7 +13,7 @@ import { gatheringLimit } from './islandDiet.js'
 import { gatherHour } from './gathering.js'
 import { rememberHarvest } from './seasonalKnowledge.js'
 import { deliver } from './nutrition.js'
-import { clamp, dist, rand, spot, returnSteps } from './island.js'
+import { clamp, dist, rand, spot, returnSteps, move, clearPath } from './island.js'
 import { practice, use, performanceOf } from './innovation.js'
 import { thrust } from './subsistence.js'
 import { remember } from './mind.js'
@@ -257,7 +257,14 @@ export function hunt(w, p, target, alive, log) {
     return
   }
   if (target.attempt === w.time || target.flee > w.time) return
-  if (!effort(w, p, target, s.party >= 3 ? 3 : 2)) {
+  const exhausted=p.tracking?.at===w.time && p.tracking.uid===target.uid && p.tracking.outcome==='reach'
+  if(w.metricWildlife){
+    const m=sceneMetre(w), gap=dist(p,target)
+    if(!clearPath(p,target) || (target.ranAt===w.time && !exhausted))return
+    if(gap>2.1*m)move(p,target,Math.min(gap-1.9*m,1200*m),2.1*m)
+    if(dist(p,target)>2.1*m)return
+  }
+  if (!exhausted && !effort(w, p, target, s.party >= 3 ? 3 : 2)) {
     p.reason = 'Stalking · ' + s.name
     return
   }
@@ -287,7 +294,7 @@ export function hunt(w, p, target, alive, log) {
     0.05 +
       skill +
       0.045 * Math.min(4, party.length - 1) +
-      (ambush ? 0.09 : 0) +
+      (ambush ? 0.09 : 0) + (exhausted ? .15 : 0) +
       (shared ? 0.09 : 0) -
       0.44 * s.risk -
       0.19 * target.genes.agility -

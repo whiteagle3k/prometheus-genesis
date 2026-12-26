@@ -50,7 +50,7 @@ try {
       assert.equal(await viewer.locator('#seek').inputValue(), '13')
       assert.match(await detail.innerText(), /Alpine ibex escaped/)
       await viewer.locator('#wildActions [data-a="watchWild:wolf"]').filter({hasText:/Next chase/}).click()
-      await detail.filter({hasText:/Pack chasing Red deer/}).waitFor()
+      await detail.filter({hasText:/Pack chasing Alpine ibex/}).waitFor()
     }
     if (key === 'voice') {
       await detail.locator('[data-a=nextIdea]').click()

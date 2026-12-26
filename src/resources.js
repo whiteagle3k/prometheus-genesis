@@ -1,3 +1,4 @@
+import { intercept } from './running.js'
 import {avoidRisk} from './foragingRisk.js'
 import {shiftRange} from './habitat.js'
 import {shelter} from './recovery.js'
@@ -768,6 +769,8 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       births.push(...litter)
       w.wildlife[a.kind].born += litter.length
     }
+    if(w.metricWildlife && (a.ranAt===w.time || (a.tracker?.at===w.time-1 &&
+        !w.people[a.tracker.id]?.died && w.people[a.tracker.id]?.hunting===a.uid))) continue
     if (young && mother && !mother.dead) {
       if (mother.range && a.rangeName !== mother.rangeName && mother.rangeName) {
         a.rangeName = mother.rangeName
@@ -899,7 +902,8 @@ export function wildlifeStep(w, day, patches, near, people, log) {
           )
         : null
     if (
-      move(a, prey || a.dest, prey ? 2.45 : a.pace * (a.flee > w.time ? 1.55 : 0.56)) &&
+      (prey && w.metricWildlife ? intercept(w,a,prey,2.45) :
+        move(a, prey || a.dest, prey ? 2.45 : a.pace * (a.flee > w.time ? 1.55 : 0.56))) &&
       prey &&
       rand(w) < (a.kind === 7 ? 0.07 : 0.025)
     ) {

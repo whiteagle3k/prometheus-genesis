@@ -1,5 +1,6 @@
 import { clamp, clearPath, dist, move, rand, spot } from './island.js'
 import { injure } from './harvest.js'
+import { sceneMetre } from './sceneScale.js'
 import { yearHours } from './species.js'
 
 // One decision per adult animal, not a damage roll by every nearby person.
@@ -70,9 +71,12 @@ export function predatorStep(w, a, people, log) {
     log(w, target, a.profile.name + ' · ' + (wolf ? 'pursuing ' : 'charging ') + target.name, 'pursuit')
   }
   target.fear = 1
-  if (gap > 1.5) {
-    move(a, target, a.pace * (wolf ? 2.1 : 2.6))
-    if (dist(a, target) > 1.5) return true
+  const reach=w.metricWildlife ? (wolf?1.1:1.9)*sceneMetre(w) : 1.5
+  if (gap > reach) {
+    const budget=a.pace * (wolf ? 2.1 : 2.6)
+    if(w.metricWildlife)move(a,target,Math.min(budget,gap-.92*reach),reach)
+    else move(a,target,budget)
+    if (dist(a, target) > reach || (w.metricWildlife && !clearPath(a,target))) return true
   }
   ledger.attacks++
   const defense = guards
