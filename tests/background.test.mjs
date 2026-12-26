@@ -85,3 +85,20 @@ test('10,000 years of seasonal data preserve extinction and the true peak betwee
   assert.equal((await owner(path+'/census')).length,500)
   assert.deepEqual(await owner(path+'/census',undefined,39999),[[40000,result.after]])
 })
+
+test('Legacy hourly worker signals real progress without emitting partial checkpoints',async t=>{
+  const {Worker}=await import('node:worker_threads')
+  const worker=new Worker(new URL('../web/engine.mjs',import.meta.url),{
+    env:{EVOSIM_ENTITIES:'portable'}
+  })
+  t.after(()=>worker.terminate())
+  const config={...settings,agency:false,yearDays:48,resolution:'hourly'}
+  const progress=[]
+  const result=await new Promise((resolve,reject)=>{
+    worker.once('error',reject)
+    worker.on('message',message=>message.advanced?progress.push(message):resolve(message))
+    worker.postMessage({id:randomUUID(),config,quarters:1})
+  })
+  assert.deepEqual(progress,[{advanced:true},{advanced:true},{advanced:true}])
+  assert.equal(JSON.parse(gunzipSync(result.blob))[0].time,8+48*24/4)
+})

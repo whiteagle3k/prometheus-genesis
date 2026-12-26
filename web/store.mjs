@@ -118,6 +118,7 @@ function upgradeCompatibleWorlds(db) {
     'c90dada263403d42',
     '0c1f3d96e118b6d1',
     '8791420bb3a9199f',
+    '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
   ]
   db.prepare(
