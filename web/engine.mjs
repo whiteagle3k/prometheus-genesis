@@ -22,6 +22,7 @@ function launch(config, rival) {
     community: config.community === true,
     socialBands: config.socialBands === 'reports' ? 'reports' : config.socialBands === true,
     // Legacy queued worlds have no flag and keep their original physics.
+    riverside: config.riverside === true,
     avoidCamps: config.avoidCamps === true,
     nightRest: config.nightRest === true,
     deepRest: config.deepRest === true,

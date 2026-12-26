@@ -64,10 +64,16 @@ export function settlement(id, place, parent, ancestry, time) {
 
 // A level, dry footprint with a walkable route to a finite water stock.
 // Candidate clearings are terrain, not pre-existing villages.
-export function clearings(springs, founders = initialSites) {
+export function clearings(springs, founders = initialSites, riverside = false) {
   const sites = founders.slice()
   for (const s of springs) {
     if (sites.some((c) => c.spring && dist(c.spring, s) < 1)) continue
+    if (riverside) {
+      const x = Math.round(s.x), z = Math.round(s.z)
+      if (land(x,z) && !sites.some(c => dist(c,{x,z})<16))
+        sites.push({x,z,spring:{x:s.x,z:s.z}})
+      continue
+    }
     let best,
       score = Infinity
     for (let i = 0; i < 32; i++) {

@@ -3,11 +3,13 @@ import { woodland } from './woodland.js'
 import { landscape, pigment, sea, sky } from './landscape.js'
 import { shelters, shelterCount } from './staging.js'
 import * as T from 'three'
-import { clamp, height as elevation, rand, dist, bounds } from './island.js'
+import { riverbank } from './riverbank.js'
+import { clamp, rand, dist, bounds } from './island.js'
 
 const { sin, cos, PI } = Math
 const TAU = 2 * PI
-export function island(scene, camps, earth, metre = defaultMetre, zone) {
+export function island(scene, camps, earth, metre = defaultMetre, zone, layoutKey = 'rivers') {
+  const {elevation} = riverbank(layoutKey, metre)
   const state = { seed: 511 },
     r = () => rand(state),
     color = (c) => new T.Color(c)
@@ -456,9 +458,19 @@ export function island(scene, camps, earth, metre = defaultMetre, zone) {
   }
   const woods = woodland(height, camps, metre, zone)
   landscape(ground, camps, height, grain, huts, rocks, metre, woods)
-  const water = earth
-    ? new T.PlaneGeometry(bounds.x * 2, bounds.z * 2)
-    : new T.PlaneGeometry(12000, 12000, 1, 1)
+  // Clipping a single horizon-sized triangle at eye level can shift the
+  // apparent shoreline by metres on mobile GPUs. Tile the playable area
+  // and stretch only the outermost strip out to the horizon.
+  const pad = earth ? 0 : 16
+  const water = new T.PlaneGeometry(2*(bounds.x+pad), 2*(bounds.z+pad),
+    Math.ceil((bounds.x+pad)/4), Math.ceil((bounds.z+pad)/4))
+  if (!earth) {
+    const p = water.attributes.position
+    for (let i=0; i<p.count; i++) {
+      if (Math.abs(p.getX(i)) === bounds.x+pad) p.setX(i,Math.sign(p.getX(i))*6000)
+      if (Math.abs(p.getY(i)) === bounds.z+pad) p.setY(i,Math.sign(p.getY(i))*6000)
+    }
+  }
   if (earth) scene.background = new T.Color(0x102430)
   water.rotateX(-PI / 2)
   const size = 1024,

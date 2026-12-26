@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 
@@ -157,7 +158,7 @@ try {
   for(let n=0;n<5;n++)await tap('minus')
   const bearing=()=>page.locator('#compass').evaluate(e=>e.style.transform)
   const yaw=await bearing()
-  await tap('speed:1000')
+  await tap('speed:1200000')
   await page.waitForFunction(()=>Number(document.querySelector('#seek').value)>32)
   await tap('pause')
   assert.equal(await bearing(),yaw)
@@ -170,7 +171,9 @@ try {
   assert.ok(await page.locator('#follow').isHidden())
   const panned=await camera()
   assert.equal(await bearing(),yaw)
-  assert.ok(Math.hypot(...panned.slice(12,15).map((v,i)=>v-wide[i+12]))>1)
+  // At portrait scale a drag moves a few metres, well under one map cell.
+  const panMetres=Math.hypot(...panned.slice(12,15).map((v,i)=>v-wide[i+12]))/metre
+  assert.ok(panMetres>1, 'Expected visible pan, got '+panMetres+' m')
   await tap('home')
   await tap('camp:1')
   const camp = await camera()

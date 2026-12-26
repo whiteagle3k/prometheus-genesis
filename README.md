@@ -26,7 +26,7 @@ In [Play as Nature](https://evosim.ai/#nature) or **Nature.html**, decide when t
 
 This separate story lasts up to 100 game years of 48 days each. Its [weather and fire rules](docs/nature-dynamics.md) are experimental. The browser remembers the choices and reconstructs the story on return, which can take time after many years.
 
-For a different start, choose **Quick start** in **Genesis.html** and look for Kina fishing by the river. Open the **Field journal** with `J` and choose **Watch now**. Follow a scene for two seconds at 1× or slower to collect a sketch. Each sketch takes you back to the moment you first saw it.
+For a different start, choose **Quick start** in **Genesis.html** and follow Tar gathering plants. New Watch worlds and Quick start open at **1×**. A second on your clock is a second in the world. Select **60×** for one simulated minute per second. New automatic camps favor freshwater banks. Existing saves retain their original placements and simulation rules. Open the **Field journal** with `J` and choose **Watch now**. Follow a scene for two seconds at 1× or slower to collect a sketch. Each sketch takes you back to the moment you first saw it.
 
 | Kina aims for a trout | A wolf closes in on a deer |
 | --- | --- |

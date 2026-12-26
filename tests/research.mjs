@@ -129,7 +129,7 @@ try {
   await q('#intervention').selectOption('water')
   assert.match(await q('#effects').innerText(), /No springs/)
   await q('[data-fork=cancel]').click()
-  await act('speed:1000')
+  await act('speed:1200000')
   await q('[data-a=continueWild]').waitFor()
   assert.match(await q('#panel .fateBox').innerText(), /Thirst/)
 

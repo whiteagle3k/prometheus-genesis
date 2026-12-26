@@ -28,9 +28,9 @@ export function woodland(height, sites, metre, zone) {
   for (let z = -bounds.z; z <= bounds.z; z++) {
     for (let x = -bounds.x; x <= bounds.x; x++) {
       const h = height(x,z)
-      if (h < .24 || h > 7.6) continue
+      if (h < 2*metre || h > 7.6) continue
       const shade = .54*noise(x/10,z/10,193) + .29*noise(x/4,z/4,381) + .17*hash(x,z,761)
-      const ridge = clamp((7.6-h)/2) * clamp((h-.24)/.76)
+      const ridge = clamp((7.6-h)/2) * clamp((h/metre-2)/6)
       cover[index(x,z)] = ridge * (cold ? .68 : 1) * ease(clamp((shade - (tropical ? .25 : .355)) / .34))
     }
   }
@@ -56,7 +56,7 @@ export function woodland(height, sites, metre, zone) {
     const x = step*(i+.14+.72*hash(i,j,301)), z = step*(j+.14+.72*hash(i,j,709))
     if (abs(x) >= bounds.x || abs(z) >= bounds.z) return
     const y = height(x,z)
-    if (y < .38 || y > 7.6) return
+    if (y < 1.8*metre || y > 7.6) return
     const d = density(x,z)
     const patch = noise(i/8,j/8,1567)
     let chance = .75*d + .76*(patch-.5) + .02

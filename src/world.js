@@ -48,8 +48,9 @@ import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } f
 import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
+import { sceneMetre } from './sceneScale.js'
 import { layoutFor } from './earth.js'
-import { nearest } from './placement.js'
+import { defaults, nearest } from './placement.js'
 import {
   activate,
   clamp,
@@ -260,6 +261,7 @@ export function create(
     // Published research controls retain the original geography unless requested.
     avoidCamps = false,
     wildlifeResponse = false,
+    riverside = false,
     fieldcraft = false,
     persistence = false,
     frontier = false,
@@ -348,8 +350,10 @@ export function create(
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
   activate(layout)
-  const sites = setup?.sites
-    ? setup.sites.map((p) => ({ ...p, spring: nearest(layout, p) }))
+  const placements = setup?.sites ?? (riverside && network
+    ? defaults(setup ?? {bands:origins}) : null)
+  const sites = placements
+    ? placements.map((p) => ({ ...p, spring: nearest(layout, p) }))
     : network
       ? initialSites.slice(0, setup?.bands.length ?? 6)
       : camps
@@ -361,6 +365,7 @@ export function create(
   if (alliances && !(exchange && cooperation && nutrition && network)) throw Error('Alliances require food exchange')
   const w = {
     ...(avoidCamps ? { avoidCamps: true } : {}),
+    ...(riverside ? {riverside:true} : {}),
     ...(wildlifeResponse ? { wildlifeResponse: true } : {}),
     ...(alliances ? { alliances: newAlliances() } : {}),
     ...(exchange && cooperation && nutrition && network ? { exchange: exchangeState(seed, reciprocity) } : {}),
@@ -539,7 +544,8 @@ export function create(
     if(w.dynamics)w.fieldwork.nextPack=Math.max(2,...Object.keys(w.ranges.packs).map(id=>Number(id)+1))
   }
   if (network)
-    w.sites = clearings(w.springs, setup?.sites ? sites : undefined).map((s, index) => ({
+    w.sites = clearings(w.springs, placements
+      ? sites.map((s,i)=>({...s,spring:w.tribes[i].spring})) : undefined, riverside).map((s, index) => ({
       ...s,
       index,
     }))
@@ -1009,7 +1015,7 @@ function act(w, p, alive) {
   if(w.returns && p.fishingAgain){
     const r=w.fish.find(t=>t.uid===p.fishingAgain.uid)
     if(r && p.fishingAgain.until>=w.time && !night && p.load && p.cargo==='fish' &&
-       dist(p,r)<=.7 && p.thirst<65 && p.energy>=25 && p.stamina>=25 && p.hunger<70 &&
+       dist(p,r)<=(w.riverside ? .06*sceneMetre(w) : .7) && p.thirst<65 && p.energy>=25 && p.stamina>=25 && p.hunger<70 &&
        !(p.wound>w.time) && r.available>.4*r.capacity){
       p.action='fish'
       return fish(w,p,r,log)
@@ -1296,7 +1302,8 @@ function act(w, p, alive) {
     if(goal!==target || gap>1.45)move(p,goal,goal===target?Math.min(pace,gap-.85):pace)
     if(dist(p,target)>1.45||!clearPath(p,target))return
   }else if (!(w.winter && p.action==='home' && target===c && dist(p,c)<3 && clearPath(p,c)) &&
-      !move(p, target === c ? p.bed : target, pace)) return
+      !move(p, target === c ? p.bed : target, pace,
+        w.riverside && (target.type==='trout' || target.type==='spring') ? .06*sceneMetre(w) : .65)) return
   if(p.action==='forage' && target.seen)return
   if(p.action==='butcher' && target.kind==null){
     p.killSite=null

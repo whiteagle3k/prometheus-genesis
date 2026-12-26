@@ -34,7 +34,7 @@ try {
   await click('pause')
   await click('home')
   const sky = () => page.evaluate(() => ({ ...window.sky }))
-  for (const speed of [100, 1000]) {
+  for (const speed of [120000, 1200000]) {
     await click('speed:' + speed)
     await page.waitForFunction(() => window.sky.day === 1 && window.sky.rain === 0)
     const start = await sky()

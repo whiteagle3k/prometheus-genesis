@@ -1,3 +1,4 @@
+import { realTime, playbackFor, shortRate } from './timeZoom.js'
 import { documentary, filmIcon } from './cinema.js'
 import { NatureRun, forecastKind, firstHour, horizon, stops, nextDecision, readBookmark } from './natureRun.js'
 import { storage } from './natureStorage.js'
@@ -25,7 +26,7 @@ let sheet, panel, slider, toggle, savedInput
 const store = storage(available => { wasSaved = available })
 const current = () => run.current
 const controls = (name,label) => '<button data-n="'+name+'" aria-label="'+label+'" title="'+label+'">'
-const speeds = [1/1200,1,25,100,1000]
+const speeds = [realTime,playbackFor(5),1,100,1000]
 // A film can run up to a weather decision, but never silently chooses one.
 const movie = documentary({
   hud:root,
@@ -90,7 +91,7 @@ function mount() {
     '<input aria-label="'+t('clock')+'" type="range" min="'+firstHour+'" id="nSeek" step="1">'+
     controls('latest',t('latest'))+icon('step',17)+'</button>'+audioButtons()+'</div>'+
     '<div id="nSpeed">'+button('play',t('playing'))+
-    speeds.map((x,i)=> i ? button('speed:'+i,x+'×') :
+    speeds.map((x,i)=> i ? button('speed:'+i,shortRate(Math.round(x/realTime))) :
       controls('speed:0',t('real'))+carving('clock',18)+'</button>').join('')+
     controls('home',tr('Island view'))+icon('home',16)+'</button></div></div>'+
     '<div id="nReturn"></div><div id="nWait" role="status" hidden></div>'
@@ -358,10 +359,10 @@ function frame(now) {
   const bottom = $('#nDock').getBoundingClientRect()
   const y = innerHeight - (portrait.matches && !sheet.hidden ? area.top : bottom.top)
   const x = portrait.matches || sheet.hidden ? 0 : innerWidth-area.left
-  const quiet = playing && speed>=100
+  const quiet = playing && !movie.directing && speed>=playbackFor(100)
   motion += reduced.matches || quiet ? 0 : Math.min(.12,(now-lastDraw)/1000)
   camera.draw(current(),(playing || fraction) ? Math.min(fraction,1) : 1, Math.min(.12,(now-lastDraw)/1000),
-    motion,selected,x/2,(y-55)/2,false,undefined,quiet,playing && speed<=5)
+    motion,selected,x/2,(y-55)/2,false,undefined,quiet,playing && (movie.directing || speed<playbackFor(25)))
   lastDraw = now
   force = false
 }

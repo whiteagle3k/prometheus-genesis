@@ -1,3 +1,4 @@
+import { sceneMetre } from './sceneScale.js'
 import { markHunt } from './competition.js'
 import { takeSession, spawningRun, troutPortion } from './riverFood.js'
 import { edibleKg, portableKg } from './calibration.js'
@@ -174,7 +175,8 @@ export function fish(w, p, reach, log) {
   }
   const repeat=w.returns && p.cargo==='fish' && p.load && p.fishingAgain?.uid===reach.uid &&
     p.fishingAgain.until>=w.time
-  if ((p.load && !repeat) || !reach.available || dist(p, reach) > 0.7) return
+  if ((p.load && !repeat) || !reach.available ||
+      dist(p, reach) > (w.riverside ? .06*sceneMetre(w) : .7)) return
   w.onBankHour?.()
   if(w.lean)bankWork(w,p,reach)
   if(!effort(w,p,reach,2))return

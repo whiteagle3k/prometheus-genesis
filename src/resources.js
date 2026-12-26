@@ -42,6 +42,8 @@ import { initialSites } from './settlements.js'
 import { layoutFor } from './earth.js'
 import { activate } from './island.js'
 import { predatorStep } from './predators.js'
+import { riverbank } from './riverbank.js'
+import { sceneMetre } from './sceneScale.js'
 import { clamp, dist, rand, spot, water, move, land, poolAt, clearPath, basin } from './island.js'
 import {
   species,
@@ -377,13 +379,23 @@ export function hydrate(w) {
     w.ecologyVersion = 2
     w.lastResource = 0
     w.groves = w.groves.map((g) => new Grove(w, g, g.kind, g.amount))
-    const banks = (w.network && !w.setup?.sites ? initialSites : w.tribes).map((c) => c.spring)
+    const banks = (w.network && !w.riverside && !w.setup?.sites ? initialSites : w.tribes).map((c) => c.spring)
     w.springs = banks
       .filter((p, i) => p && banks.findIndex((b) => b && b.x === p.x && b.z === p.z) === i)
       .map((p) => new Spring(w, p))
     for (const pos of water)
       if (w.springs.every((s) => dist(s, pos) > 12)) w.springs.push(new Spring(w, pos))
     w.fish = w.springs.map((s) => new TroutReach(w, s))
+    if (w.riverside) {
+      const edge = riverbank(layoutFor(w.setup), sceneMetre(w))
+      for (const [i,s] of w.springs.entries()) {
+        const {x,z,pool} = edge.at(s)
+        for (const c of w.tribes)
+          if (c.spring && c.spring.x === s.x && c.spring.z === s.z) c.spring={x,z}
+        Object.assign(s,{x,z})
+        Object.assign(w.fish[i],{x,z,pool})
+      }
+    }
     w.wood = w.groves.filter((g, i) => i % 5 === 0).map((g) => new Deadwood(w, g))
     w.carcasses = []
     const sex = species.map(() => 0)

@@ -6,6 +6,12 @@ import { clamp } from './island.js'
 // Internal speed 1 advances a model hour in three seconds.
 const rates = (w) => [1 / 3600, 1 / 60, 1, DAY, yearHours(w), 5 * yearHours(w)]
 export const realTime = 3 * rates()[0]
+// Keep saved playback rates in model hours. UI multipliers always refer
+// to one simulated second per second on the wall clock.
+export const quickRates = [1,5,60,1200,120000,1200000]
+export const playbackFor = multiplier => multiplier * realTime
+export const shortRate = multiplier => (multiplier >= 1e6 ? multiplier/1e6 + 'M' :
+  multiplier >= 10000 ? multiplier/1000 + 'k' : multiplier) + '×'
 export function speedAt(value, w) {
   const stops = rates(w)
   const pos = clamp(value, 0, 500) / 100,

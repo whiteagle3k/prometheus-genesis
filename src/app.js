@@ -39,7 +39,7 @@ import { balance, beginGame, reconnect } from './experiments.js'
 import { populations, mixed, shares, average, dominant } from './ancestry.js'
 import { labSetup, labSeed, notebook, evidence, lesson, originsCard } from './fieldLab.js'
 import { yearHours } from './species.js'
-import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
+import { timeZoom, realTime, findActivity, rate, quickRates, playbackFor, shortRate } from './timeZoom.js'
 import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
 import { sceneMetre } from './sceneScale.js'
@@ -90,7 +90,7 @@ const $ = (s) => document.querySelector(s),
   hud = $('#hud'),
   panel = $('#panel')
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const speeds = [0.25, 1, 5, 25, 100, 1000]
+const stillSky = playbackFor(100)
 let movementLimit = 12,
   bookTab = 0,
   campTab = 0
@@ -107,6 +107,7 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
       adaptiveCulture:openCulture,
       community:openCulture,
       socialBands:openCulture?'reports':false,
+      riverside: openCulture,
       avoidCamps: true,
       nightRest,
       deepRest: nightRest,
@@ -191,7 +192,7 @@ let timeline = liveWatch ? Timeline.fresh(watchWorld(watchSeed)) : newWorld(watc
   jumpPerson = null,
   fastForward = null,
   replayEvent = null,
-  speed = 1,
+  speed = liveWatch ? realTime : 1,
   paused = false,
   mode = '',
   selected = null,
@@ -249,7 +250,7 @@ ${btn('month:1', 'Forward one month · ]', '+1mo')}
 ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 </div>
 <output id="replay" hidden></output>
-<div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
+<div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${quickRates.map(s => btn('speed:' + s, 'Speed ×' + s, shortRate(s))).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
 <span id="mapRuler" hidden></span>
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
@@ -403,7 +404,7 @@ const welcome = introduction((person, film) => {
   openPanel('')
   job = followJob(w, person)
   guidedHunt = job?.stage === 'hunt' ? job : null
-  changeSpeed(0.5)
+  changeSpeed(w.riverside ? realTime : 0.5)
   if (film) cinema(true)
 })
 function welcomeWorld(manual = false) {
@@ -434,7 +435,7 @@ function watchPerson(start = false) {
   followActor(p)
   job = followJob(w, p)
   openPanel('')
-  if (start && paused) changeSpeed(0.5)
+  if (start && paused) changeSpeed(w.riverside ? realTime : 0.5)
 }
 function caption() {
   const actor = target === 'person' ? w.people[selected] : null
@@ -515,6 +516,8 @@ function panCamera() {
   caption()
 }
 function travelLabel(p) {
+  if(p.action==='fish' && p.work?.at!==w.time)
+    return p.load && p.cargo==='fish' ? tr('Carrying fish') : tr('Heading to water')
   if(p.action==='drink')return p.thirst>0?tr('Heading to water'):tr(actions.drink)
   if(p.action==='sleep' && p.recoveryLeft>0 && sleeping(p))return tr('Recovery sleep')
   if (p.expedition && (p.action === 'explore' || p.action === 'sleep')) return tr(p.reason)
@@ -578,7 +581,7 @@ function track() {
 let v,
   sceneGeo = sceneKey()
 function sceneKey() {
-  return layoutFor(w.setup) + '|' + JSON.stringify(w.setup?.sites ?? null) + '|' + sceneMetre(w) + '|' + w.setup?.zone
+  return layoutFor(w.setup) + '|' + JSON.stringify(w.sites?.map(({x,z})=>[x,z]) ?? w.setup?.sites ?? null) + '|' + sceneMetre(w) + '|' + w.setup?.zone
 }
 function syncScene() {
   fastForward = replayEvent = guideHunt = null
@@ -682,7 +685,7 @@ const wizard = builder(
     syncScene()
     reverse = paused = false
     jumpPerson = null
-    speed = 1
+    speed = w.riverside ? realTime : 1
     acc = clock = 0
     last = performance.now()
     v.home()
@@ -690,10 +693,7 @@ const wizard = builder(
     openPanel('')
     update(true)
     save(0)
-    if (quick) {
-      watchPerson()
-      changeSpeed(0.5)
-    }
+    if (quick) watchPerson()
     if (random) note(tr('Random world · Open setup to edit or return'))
     // Finish closing the setup dialog before handing focus to the welcome.
     if (launch !== 'fate') queueMicrotask(() => welcomeWorld())
@@ -1099,8 +1099,7 @@ function updateTimeline() {
   const target = timeline.target,
     end = timeline.latest.time,
     start = timeline.start
-  zoomButton.textContent =
-    speed === realTime ? tr('Real time') : speeds.includes(speed) ? tr('Time') : rate(speed / 3,w)
+  zoomButton.textContent = speed === realTime && innerWidth >= 600 ? tr('Real time') : rate(speed / 3,w)
   slider.min = start
   slider.max = end
   slider.value = target
@@ -1295,7 +1294,7 @@ slider.addEventListener('input', () => {
   seek(Number(slider.value))
 })
 function controls() {
-  document.body.classList.toggle('accelerated', speed >= 100 || !!fastForward)
+  document.body.classList.toggle('accelerated', speed >= stillSky || !!fastForward)
   updateTimeline()
   zoom.sync()
   const progress = $('#progressButton')
@@ -1327,7 +1326,7 @@ function controls() {
       b.classList.toggle(
         'active',
         (b.dataset.a === 'reverse' && reverse) ||
-          b.dataset.a === 'speed:' + speed ||
+          (b.dataset.a?.startsWith('speed:') && playbackFor(Number(b.dataset.a.slice(6))) === speed) ||
           b.dataset.a === mode,
       ),
     )
@@ -1520,7 +1519,7 @@ function person() {
       html(w.tribes[p.lastMove.to].name)+' · '+date(p.lastMove.at)) : '') +
     (!lab ? heroActions(timeline, p, (at) => date(at) + ' · ' + hour(at)) : '') +
     '<div class="focus">' +
-    (p.action==='drink'?travelLabel(p):tr(actions[p.action])) +
+    (travelLabel(p) || tr(actions[p.action])) +
     (p.died ? '' : ' · ' + mood) +
     '<small>' +
     html(p.action==='settle' && w.tribes[p.tribe].relocation?.support ? travelLabel(p) :
@@ -2326,7 +2325,7 @@ function help() {
     ) +
     para(
       tr(
-        w.yearDays ? 'A year has 365 days of 24 hours. Speed depends on your device.' : 'At 1×, an hour lasts three seconds. A year has 48 simulated days. Maximum speed depends on your device.',
+        w.yearDays ? 'A year has 365 days of 24 hours. Speed depends on your device.' : 'At 1×, one second passes per second. A year has 48 simulated days. Maximum speed depends on your device.',
       ),
     ) +
     sub(tr('Wildlife')) +
@@ -2983,7 +2982,7 @@ function action(a, yes = false) {
       v.scale(1.45)
       break
     case 'speed':
-      changeSpeed(i)
+      changeSpeed(playbackFor(i))
       return
     case 'pause':
       if (mode==='journal') openPanel('')
@@ -3222,7 +3221,7 @@ function supplyPanel() {
 function updateStocks() {
   const data = resources(w)
   const bar=$('#stocks')
-  // Keep the same buttons under the pointer while counts change at 1000×.
+  // Keep the same buttons under the pointer during accelerated playback.
   function metric(key,symbol,label,value,tone) {
     let node=bar.querySelector('[data-a="stock:'+key+'"]')
     if(!node) {
@@ -3254,7 +3253,7 @@ function update(force = false) {
   if (force || stamp !== lastMinute) {
     lastMinute = stamp
     const calendar = $('#calendar')
-    const symbol = speed >= 100 || fastForward ? 'clock' : w.weather ? 'rain' :
+    const symbol = speed >= stillSky || fastForward ? 'clock' : w.weather ? 'rain' :
       w.time % 24 < 6 || w.time % 24 >= 21 ? 'moon' : 'sun'
     if (symbol !== calendar.dataset.symbol) {
       calendar.dataset.symbol = symbol
@@ -3281,7 +3280,7 @@ function update(force = false) {
     const rows = events(w.events.slice(0,3))
     if (lastRecent !== rows) {
       recent.innerHTML = lastRecent = rows
-      if (recent.firstChild && !reduceMotion.matches && speed < 100 && !fastForward && !reverse)
+      if (recent.firstChild && !reduceMotion.matches && speed < stillSky && !fastForward && !reverse)
         recent.firstChild.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],240)
     }
   }
@@ -3396,7 +3395,7 @@ function neighbourhood() {
       const node = residentDots[n++]
       node.hidden = false
       node.dataset.a = 'person:' + p.id
-      node.title = p.name + ' · ' + tr(actions[p.action] || p.action)
+      node.title = p.name + ' · ' + (travelLabel(p) || tr(actions[p.action] || p.action))
       node.setAttribute('aria-label', node.title)
       node.style.setProperty('--dot', color(p.tribe))
       node.style.left = x + 'px'
@@ -3477,7 +3476,7 @@ function tasks() {
       }
       node.hidden = false
       node.dataset.a = 'person:' + p.id
-      node.title = p.name + ' · ' + tr(actions[p.action])
+      node.title = p.name + ' · ' + (travelLabel(p) || tr(actions[p.action]))
       node.style.left = x + 'px'
       node.style.top = y + 'px'
       node.style.borderColor = color(p.tribe)
@@ -3488,7 +3487,7 @@ function tasks() {
         butcher: tr('Butchery'),
         forage: tr('Foraging'),
         fetch: tr('Water'),
-        fish: tr('Fishing'),
+        fish: travelLabel(p) || tr('Fishing'),
         care: tr('Care'),
         fire: tr('Fire'),
         invent: tr(actions.invent),
@@ -3524,8 +3523,8 @@ function drawWorld(dt) {
     ...details.offset(),
     speed <= 1 && !reverse && !fastForward,
     target === 'animal' && kind === 7 ? escapingPrey(w.animals.find(a => a.uid === animalId)) : undefined,
-    speed >= 100 || !!fastForward,
-    !paused && !reverse && !fastForward && speed <= 5 && !welcome.open,
+    (!movie.directing && speed >= stillSky) || !!fastForward,
+    !paused && !reverse && !fastForward && (movie.directing || speed < playbackFor(25)) && !welcome.open,
   )
 }
 let welcomeFrame = 0
@@ -3867,7 +3866,7 @@ else if (guide === 'chase') {
 } else if (launch === 'race') enterRace()
 else if (launch === 'watch') {
   watchPerson()
-  changeSpeed(0.5)
+  changeSpeed(w.riverside ? realTime : 0.5)
   if (new URLSearchParams(location.search).get('cinema')==='1') cinema(true)
   else if (!previous) welcomeWorld()
 } else if (!previous) {

@@ -87,8 +87,9 @@ function paint(canvas, setup, selected) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.font = 'bold 22px system-ui'
+  const positions = setup.sites ?? defaults(setup)
   for (const [i, b] of setup.bands.entries()) {
-    const pos = (setup.sites ?? initialSites)[i]
+    const pos = positions[i]
     if (!pos) continue
     const { x, z } = pos
     if (i === selected) {
@@ -135,7 +136,7 @@ export function builder(start, undo, lab, race) {
     setup.geo = 'earth'
     setup.region = r
     setup.zone = zoneAt(r.lat)
-    setup.sites = suggest(setup)
+    setup.sites = suggest(setup, [], undefined, true)
     message = ''
     render()
   }
@@ -452,7 +453,7 @@ export function builder(start, undo, lab, race) {
       setup.bands = defaultSetup()
         .bands.slice(0, +t.value)
         .map((b, i) => setup.bands[i] ?? b)
-      if (setup.sites) setup.sites = suggest(setup, setup.sites)
+      if (setup.sites) setup.sites = suggest(setup, setup.sites, undefined, true)
       active = Math.min(active, setup.bands.length - 1)
     } else if (t.dataset.kind != null) setup.bands[+t.dataset.kind].kind = +t.value
     else if (t.id === 'playMode') challenge = t.value === 'challenge'

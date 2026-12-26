@@ -1,6 +1,8 @@
 // Resolve shared simulation cells into walkable positions at the scale of
 // the figures. Keep the simulation, its random streams and replay untouched.
 import { metre as defaultMetre, spacing } from './sceneScale.js'
+import { layoutFor } from './earth.js'
+import { riverbank } from './riverbank.js'
 import { pursuits } from './pursuit.js'
 import { atBed, atHuntingBed, sleeping } from './nightRest.js'
 export { atBed, sleeping }
@@ -65,6 +67,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
   const ranks = new Map(),
     animals = new Map(w.animals.map((a) => [a.uid, a]))
   const groups = new Map()
+  const anglers = new Map()
   for (const p of people) {
     const c = w.tribes[p.tribe],
       rank = ranks.get(c) || 0
@@ -150,8 +153,13 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
     }
     const working = atWork(w, p)
     if (working && p.action === 'fish') {
-      const pool = w.fish.find((a) => a.uid === p.work.uid)?.pool
-      if (pool) pos.a = Math.atan2(pool.x - p.x, pool.z - p.z)
+      const bank = w.fish.find(a => a.uid === p.work.uid)
+      if (bank) {
+        const slot = anglers.get(bank) ?? 0
+        const stance = riverbank(layoutFor(w.setup),metre).stance(bank,slot)
+        if (stance) Object.assign(pos,stance,{fishing:true})
+        anglers.set(bank,slot+1)
+      }
       continue
     }
     let item

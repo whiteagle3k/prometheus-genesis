@@ -798,10 +798,10 @@ aside time {
   padding: 0 3px;
   margin: 0;
 }
-#transport [data-a='speed:1000'] {
+#transport [data-a='speed:1200000'] {
   flex: 1.55;
 }
-#transport [data-a='speed:100'] {
+#transport [data-a='speed:120000'] {
   flex: 1.25;
 }
 #playback [data-a='reverse'].active {
@@ -952,7 +952,7 @@ aside time {
   }
 }
 @media (max-width: 410px) {
-  #transport [data-a='speed:1000'] {
+  #transport [data-a='speed:1200000'] {
     flex: 1.7;
   }
   #transport button,
@@ -2349,8 +2349,8 @@ nav [data-language] { margin: 0 4px; max-width: 100px }
   #playback #transport #pause.stopped span { font-size: 10px }
 }
 @media (max-width: 430px) {
-  #transport:has(#pause.stopped) [data-a='speed:25'],
-  #transport:has(#pause.stopped) [data-a='speed:100'] {
+  #transport:has(#pause.stopped) [data-a='speed:1200'],
+  #transport:has(#pause.stopped) [data-a='speed:120000'] {
     display: none;
   }
 }

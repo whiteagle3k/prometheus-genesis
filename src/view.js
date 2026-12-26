@@ -22,6 +22,7 @@ import { fauna } from './fauna.js'
 import { mouseStrike, drawMouse } from './mouseScene.js'
 import { boar } from './boar.js'
 import { leafAtlas } from './leafAtlas.js'
+import { layoutFor } from './earth.js'
 import { forestLayers } from './forest.js'
 import { meadow, shrubGeometry } from './meadow.js'
 import { island } from './terrain.js'
@@ -65,7 +66,7 @@ export function view(canvas, onSelect, onPan, world) {
   sun.shadow.bias = -0.0002
   scene.add(hemi, sun)
   const { ground, uniforms, woods, forest, huts, height, rocks, layout, leanTo } =
-    island(scene, sites, earth, metre, world.setup?.zone)
+    island(scene, sites, earth, metre, world.setup?.zone, layoutFor(world.setup))
   const updateWoods = forestLayers(scene, forest, woods, metre)
   const field = new CollisionField(undefined, metre, woods)
   for (const rock of rocks) field.addRock(rock)
@@ -669,6 +670,11 @@ export function view(canvas, onSelect, onPan, world) {
       if (!frame) continue
       frame.x=b.x
       frame.z=b.z
+      if (p.action==='fish' && p.work?.at===w.time) {
+        const bank=poses.get(p.id)
+        frame.atSite=!!bank?.fishing && Math.hypot(b.x-bank.x,b.z-bank.z)<.33*metre
+        if (frame.atSite) frame.facing=bank.a
+      }
       if (b.site) {
         frame.atSite = !!b.stance && Math.hypot(b.x-b.tx,b.z-b.tz) < .065 * metre
         frame.walk = frame.atSite ? 0 : 1
@@ -856,16 +862,16 @@ export function view(canvas, onSelect, onPan, world) {
       base(round, 0, 0.383, 0.18, 0.695, 0.443, 1.37, p.id % 2 ? 0x98603c : 0x694331)
       base(round, 0, 0.392, -0.256, 0.687, 0.41, 0.243, 0xcfab81)
     }
-    if (distance < 29 && p.action === 'fish' && p.work?.at === w.time && !v) {
+    if (distance < 29 * metre && p.action === 'fish' && frame?.atSite && !v) {
       const phase = (rhythm(p.id,gesture) + .024) % 1
       const u = x + (sin(facing) * 1.38 + cos(facing) * 0.115) * k,
         r = z + (cos(facing) * 1.38 - sin(facing) * 0.115) * k
       if (phase < 0.56 && height(u, r) < 0) {
         const diameter = metre * (0.13 + phase * 2.9)
-        put(wave, u, 0.023, r, diameter, 1, diameter, 0xacebda)
-        put(wave, u, 0.021, r, diameter * 0.66, 1, diameter * 0.66, 0xe3f6eb)
+        put(wave, u, 0.023 * metre, r, diameter, 1, diameter, 0xacebda)
+        put(wave, u, 0.021 * metre, r, diameter * 0.66, 1, diameter * 0.66, 0xe3f6eb)
       }
-      if (phase < 0.33 && height(u, r) < 0.26)
+      if (phase < 0.33 && height(u, r) < 0)
         for (let i = 0; i < 13; i++) {
           const a = i * 2.4,
             d = metre * (0.045 + phase * 1.76)
@@ -1916,16 +1922,16 @@ export function view(canvas, onSelect, onPan, world) {
       for (const reach of w.fish) {
         for (let j = 0; j < Math.ceil(reach.available / 10); j++) {
           const beat = clock * (0.82 + 0.14 * cos(j)) + reach.uid + j * 2.4
-          const radius = 0.43 + 0.18 * j
+          const radius = metre * (0.43 + 0.18 * j)
           const u = reach.pool.x + radius * cos(beat)
           const v = reach.pool.z + radius * 0.82 * sin(beat)
-          if (height(u, v) > -0.045) continue
+          if (height(u, v) > -0.045 * metre) continue
           const l = metre * (0.47 + 0.12 * sin(j * 9 + reach.uid))
           const yaw = Math.atan2(-sin(beat), 0.82 * cos(beat)) + 0.13 * sin(clock * 11 + j)
           put(
             trout,
             u,
-            0.008,
+            0.008 * metre,
             v,
             l,
             l * 0.81,
@@ -1941,7 +1947,7 @@ export function view(canvas, onSelect, onPan, world) {
             put(
               wave,
               u - sin(yaw) * l * 0.43,
-              0.016,
+              0.016 * metre,
               v - cos(yaw) * l * 0.43,
               r,
               1,
@@ -2105,7 +2111,7 @@ export function view(canvas, onSelect, onPan, world) {
         attr.needsUpdate = true
       }
     }
-    updateSound(w,positions,{x,z,angle,distance:distance / metre,metre},freshBanks,day,rain,quiet,moving)
+    updateSound(w,positions,{x,z,angle,distance:distance / metre,metre},w.riverside ? w.springs : freshBanks,day,rain,quiet,moving)
     const bio =
       fpvBlend > 0.001 && canFpv
         ? {

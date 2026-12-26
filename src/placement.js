@@ -2,10 +2,15 @@ import { layoutFor, riverRegion, zoneAt, validRegion } from './earth.js'
 import { bankPath, gridFor, validCamp, dist, rand } from './island.js'
 import { initialSites } from './settlements.js'
 
-export const defaults = (setup) =>
-  initialSites.slice(0, setup.bands.length).map(({ x, z }) => ({ x, z }))
+export function defaults(setup) {
+  const key = layoutFor(setup)
+  return initialSites.slice(0, setup.bands.length).map(site => {
+    const {x,z} = nearest(key,site) ?? site
+    return {x,z}
+  })
+}
 export function issue(key, sites, i, p) {
-  if (!p || !validCamp(key, p.x, p.z)) return 'Choose dry, passable ground with room for shelters.'
+  if (!p || !validCamp(key, p.x, p.z, true)) return 'Choose dry, passable ground with room for shelters.'
   if (sites.some((other, j) => other && i !== j && dist(other, p) < 16))
     return 'Leave at least 16 cells between camps.'
   return ''
@@ -22,7 +27,8 @@ export function nearest(key, p) {
   }
   return bank ?? null
 }
-export function suggest(setup, keep = [], random = () => 0) {
+// The archived mainland trial used the original inland search.
+export function suggest(setup, keep = [], random = () => 0, riverside = false) {
   const key = layoutFor(setup)
   const { water } = gridFor(key)
   const sites = keep.slice(0, setup.bands.length)
@@ -58,6 +64,7 @@ export function suggest(setup, keep = [], random = () => 0) {
       sites.push(best)
     }
   }
+  if (riverside) fill(water.filter(p => validCamp(key,p.x,p.z,true)))
   fill(candidates)
   if (sites.length < setup.bands.length) {
     const ground = []
@@ -82,7 +89,7 @@ export function randomSetup(seed) {
     const region = riverRegion(random)
     if (!validRegion(region)) continue
     const setup = { geo: 'earth', zone: zoneAt(region.lat), region, supply, bands }
-    const sites = suggest(setup, [], random),
+    const sites = suggest(setup, [], random, true),
       key = layoutFor(setup)
     if (
       sites.length === n &&
@@ -100,5 +107,5 @@ export function randomSetup(seed) {
     supply,
     bands,
   }
-  return { ...fallback, sites: suggest(fallback) }
+  return { ...fallback, sites: suggest(fallback,[],random,true) }
 }

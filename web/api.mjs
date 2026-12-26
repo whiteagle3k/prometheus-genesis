@@ -75,6 +75,7 @@ function validate(data) {
       community: true,
       socialBands: 'reports',
       ...(data.living === true ? {living:true} : {}),
+      riverside: true,
       avoidCamps: true,
       nightRest: true,
       deepRest: true,

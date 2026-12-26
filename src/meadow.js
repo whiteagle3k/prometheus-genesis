@@ -122,7 +122,7 @@ export function meadow(scene, height, time, sites = [], huts = [], metre = defau
       const x = (i + r()) * size,
         z = (j + r()) * size,
         y = height(x, z)
-      if (y < -0.11 || y > 6.5) continue
+      if (y < -.11*metre || y > 6.5) continue
       const field =
         sin(x * 1.46 + cos(3 * z)) + cos(z * 2.9 + x * 0.9) + 0.65 * sin(z * 0.7 - x * 0.87)
       worn = 0
@@ -135,11 +135,11 @@ export function meadow(scene, height, time, sites = [], huts = [], metre = defau
         worn = Math.max(worn, clamp((5.5 - d2 / (metre ** 2)) / 2))
       }
       const tint = Math.floor(r() * 6)
-      if (y < 0.47 && field > 0.48 && r() < 0.59) {
+      if (y < .58*metre && field > 0.48 && r() < 0.59) {
         rushes(x, y, z, swatches[tint])
         continue
       }
-      const rocky = y < 0.86 || y > 5 || Math.abs(height(x + 0.2, z) - y) > 0.12
+      const rocky = y < 1.1*metre || y > 5 || Math.abs(height(x + 0.2, z) - y) > 0.12
       if (rocky || r() < 0.095) {
         if (!rocky || r() < 0.4) {
           const k = metre * (0.017 + (y < 0.55 ? 0.18 : 0.085) * r() ** 3)
@@ -224,7 +224,7 @@ export function meadow(scene, height, time, sites = [], huts = [], metre = defau
         for (let n = 0; n < 3; n++) {
           const px = u + n * h * sin(n*2.4+a), pz = v + n * h * cos(n*2.4+a)
           const base = height(px, pz)
-          if (base < .18 || base > 6.5) continue
+          if (base < .55*metre || base > 6.5) continue
           transform.position.set(px, base, pz)
           transform.rotation.set(.16 * n, a+b, -.15 * n)
           transform.scale.set(h * .88, h * (1.1 - .18*n), h * .72)

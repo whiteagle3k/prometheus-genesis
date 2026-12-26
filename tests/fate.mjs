@@ -63,7 +63,7 @@ try {
   await tap('latest')
   await advance(2)
   await balance(11)
-  await tap('speed:1000')
+  await tap('speed:1200000')
   await advance(45)
   assert.match(await profile(), /Nara/)
   assert.match(await page.locator('#panel .hurt').innerText(), /Wild boar strike/)

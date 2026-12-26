@@ -50,7 +50,8 @@ try {
       assert.ok(usable,selector+' '+JSON.stringify(page.viewportSize()))
     }
   }
-  await page.goto(new URL('../Genesis.html?launch=watch',import.meta.url).href)
+  // At real time a fisher can stay silent for the entire check. Tar is gathering brush.
+  await page.goto(new URL('../Genesis.html?launch=watch&seed=6648',import.meta.url).href)
   await page.waitForSelector('#welcome[open]')
   assert.deepEqual(await page.evaluate(()=>levels().buses),[])
   await page.click('[data-welcome=start]')

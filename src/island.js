@@ -180,10 +180,14 @@ export function bankPath(layout, p, s) {
     if (!grid.walk[index(p.x + ((s.x - p.x) * i) / n, p.z + ((s.z - p.z) * i) / n)]) return false
   return true
 }
-export function validCamp(layout, x, z) {
+export function validCamp(layout, x, z, terrace = false) {
   if (!Number.isInteger(x) || !Number.isInteger(z) || abs(x) > bounds.x - 6 || abs(z) > bounds.z - 6)
     return false
-  const { dry } = gridFor(layout)
+  const { dry, fresh } = gridFor(layout)
+  // A low river terrace has metres of space for shelters on its dry side.
+  // The old five-cell setback remains for unsurveyed, inland terrain.
+  const key = index(x,z)
+  if (terrace && dry[key] && sides.some(d => fresh[key+d])) return true
   for (let a = -5; a <= 5; a++)
     for (let b = -5; b <= 5; b++) if (a * a + b * b <= 27 && !dry[index(x + a, z + b)]) return false
   return true
@@ -283,12 +287,12 @@ export function clearPath(a, b) {
   return true
 }
 export const staminaPace = p => p.stamina==null?1:0.72+0.28*clamp(p.stamina/50)
-export function move(a, b, speed) {
+export function move(a, b, speed, arrival = .65) {
   if(a.stamina!=null) speed*=staminaPace(a)
   const dx = b.x - a.x,
     dz = b.z - a.z,
     d = hypot(dx, dz)
-  if (d < 0.02) return true
+  if (d < min(.02,arrival)) return true
   const goal = index(b.x, b.z)
   const k = min(1, speed / d)
   const next = { x: a.x + dx * k, z: a.z + dz * k }
@@ -316,7 +320,7 @@ export function move(a, b, speed) {
     }
     if (!path.length) a.path = null
   }
-  return dist(a, b) < 0.65
+  return dist(a, b) < arrival
 }
 function pointAt(i) {
   return { x: (i % W) - bounds.x, z: Math.floor(i / W) - bounds.z }
