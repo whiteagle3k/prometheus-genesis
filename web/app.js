@@ -171,6 +171,11 @@ function bindSources(rows) {
 async function datasets() {
   const { reports } = await (await fetch('/docs/paired.json')).json()
   return `<article><div class="kicker">Research archive / Downloads</div><h1>Paired trials</h1>
+ <h2>Hunting pressure</h2>
+ <p>What happens when hunters lose sight of their prey? Track herd memory, changing diets, wolf packs and human survival on twelve islands.</p>
+ <div class="actions"><a class="btn" href="/docs/pressure/index.html">Compare hunting grounds</a>
+ <a href="/docs/pressure/README.md">Methods and findings</a>
+ <a download href="/docs/pressure/paired.csv">paired.csv ↓</a></div>
  <h2>Herds and habitat</h2>
  <p>Can a herd replace what hunters take? Compare births, migration, plant harvests, drying and competition with wolves.</p>
  <div class="actions"><a class="btn" href="/docs/habitat/index.html">Follow the herds</a>

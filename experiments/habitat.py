@@ -68,12 +68,12 @@ def summary(rows,y):
     return d
 
 
-def compare_sites(folder,out,windows,annual):
+def compare_sites(folder,out,windows,annual,*,variants=arms,site_arms=('AG','AHspace')):
     """Match kills of the same species by different predators in year one."""
-    result=chain.diagnostics(windows,annual,variants=arms)
+    result=chain.diagnostics(windows,annual,variants=variants)
     maps=json.loads((folder/'terrain.json').read_text())
     records=[]
-    for arm in ['AG','AHspace']:
+    for arm in site_arms:
         for seed in base.seeds:
             obs=json.loads((folder/f'{arm}-{seed}.sites').read_text())
             row=next(r for r in annual if (r['arm'],r['seed'],r['year'])==(arm,seed,1))

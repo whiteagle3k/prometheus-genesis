@@ -665,6 +665,16 @@
     ]
   },
   {
+    "title": "Age and sex profiles from five Swedish Mesolithic sites",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S2352409X19302949",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "title": "age-structured models of Norwegian harvests",
     "topics": [
       "Food and energy"
@@ -1189,9 +1199,20 @@
     "url": "https://www.nature.com/articles/s42003-023-05419-4",
     "usedIn": [
       "docs/networks/README.md",
+      "docs/pressure/README.md",
       "docs/winter-balance/README.md"
     ],
     "year": 2023
+  },
+  {
+    "title": "Distance sampling of white-tailed deer in Minnesota",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.researchgate.net/publication/265316073_Using_Distance_Sampling_to_Estimate_Densities_of_White-Tailed_Deer_in_South-Central_Minnesota",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
   },
   {
     "title": "Disturbance and habitat use",
@@ -1675,6 +1696,16 @@
     ]
   },
   {
+    "title": "Foraging efficiency and dietary breadth",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/journals/american-antiquity/article/declining-foraging-efficiency-in-the-middle-tennessee-river-valley-prior-to-initial-domestication/210E270B2043DAEDFF477EEA8023CE3A",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "title": "Freshwater and anadromous fishing in Ice Age Beringia",
     "topics": [
       "Food and energy"
@@ -1798,6 +1829,16 @@
     "url": "https://pubs.usgs.gov/publication/70032262",
     "usedIn": [
       "docs/passage/README.md"
+    ]
+  },
+  {
+    "title": "group size, competition and prey",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://wildlife.onlinelibrary.wiley.com/doi/10.1002/jwmg.22193",
+    "usedIn": [
+      "docs/pressure/README.md"
     ]
   },
   {
@@ -2196,6 +2237,16 @@
     ]
   },
   {
+    "title": "Iberian wolf prey-age preferences",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/full/10.2981/07-096",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "author": "Borg BL",
     "doi": "10.1111/1365-2656.12256",
     "title": "Impacts of breeder loss on social structure, reproduction and population growth in a social canid.",
@@ -2377,7 +2428,8 @@
     "usedIn": [
       "docs/hunting-research.md",
       "docs/island-diet.md",
-      "docs/islands.md"
+      "docs/islands.md",
+      "docs/pressure/README.md"
     ],
     "year": "2020"
   },
@@ -2405,6 +2457,16 @@
       "docs/seasons/README.md"
     ],
     "year": "2013"
+  },
+  {
+    "title": "LiDAR work on visibility and ungulate habitat selection",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2656.13847",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
   },
   {
     "title": "life history diversity across small-scale societies",
@@ -2590,6 +2652,16 @@
       "docs/stamina.md"
     ],
     "year": 2011
+  },
+  {
+    "title": "Middle Palaeolithic prey profiles",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/full/10.1086/673285",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
   },
   {
     "title": "Miina et al.",
@@ -3003,6 +3075,16 @@
     "year": "2018"
   },
   {
+    "title": "pup survival in the Greater Voyageurs Ecosystem",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/wlb3.01562",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "title": "Qesem Cave marrow storage",
     "topics": [
       "Food and energy"
@@ -3088,7 +3170,8 @@
     ],
     "url": "https://wildlife.onlinelibrary.wiley.com/doi/10.1002/jwmg.22583",
     "usedIn": [
-      "docs/passage/README.md"
+      "docs/passage/README.md",
+      "docs/pressure/README.md"
     ]
   },
   {
@@ -3134,6 +3217,16 @@
     "year": 2020
   },
   {
+    "title": "review of Middle Palaeolithic freshwater fish remains",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0277379120306934",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "title": "Riverine harvesting experiments",
     "topics": [
       "Food and energy"
@@ -3141,6 +3234,16 @@
     "url": "https://www.cambridge.org/core/journals/american-antiquity/article/abs/an-economic-evaluation-of-the-potential-of-fish-utilization-in-riverine-environments/847DAB02D07C4FC128C610CA06E2930F",
     "usedIn": [
       "docs/foraging-returns/README.md"
+    ]
+  },
+  {
+    "title": "Roe deer survey methods",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.mdpi.com/1424-2818/16/8/500",
+    "usedIn": [
+      "docs/pressure/README.md"
     ]
   },
   {
@@ -3287,6 +3390,16 @@
     ]
   },
   {
+    "title": "Small prey use at Bilzingsleben",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41598-023-46956-6",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "title": "Social learning in Fijian villages",
     "topics": [
       "Food and energy"
@@ -3378,8 +3491,24 @@
     ],
     "url": "https://research.slu.se/en/publications/movement-pattern-of-red-deer-during-drive-hunts-in-sweden/",
     "usedIn": [
-      "docs/field-trial/README.md"
+      "docs/field-trial/README.md",
+      "docs/pressure/README.md"
     ]
+  },
+  {
+    "author": "J ędrzejewski",
+    "doi": "10.1111/j.0906-7590.2007.04826.x",
+    "title": "Territory size of wolves\n                    Canis lupus\n                    : linking local (Białowieża Primeval Forest, Poland) and Holarctic‐scale patterns",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/abs/10.1111/j.0906-7590.2007.04826.x",
+    "usedIn": [
+      "docs/pressure/README.md",
+      "docs/wildlands/README.md"
+    ],
+    "year": 2007
   },
   {
     "title": "Territory surveillance",
@@ -3836,6 +3965,16 @@
     ]
   },
   {
+    "title": "Wild boar tracking in Sweden and the Czech Republic",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39198665/",
+    "usedIn": [
+      "docs/pressure/README.md"
+    ]
+  },
+  {
     "title": "Wild tuber composition",
     "topics": [
       "Food and energy"
@@ -3929,6 +4068,22 @@
     "usedIn": [
       "docs/chain/README.md"
     ]
+  },
+  {
+    "author": "Jędrzejewski W",
+    "doi": "10.1007/bf00317805",
+    "title": "Wolf predation and snow cover as mortality factors in the ungulate community of the Bialowieża National Park, Poland.",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28312267/",
+    "usedIn": [
+      "docs/herds/README.md",
+      "docs/pressure/README.md",
+      "docs/wildlands/README.md"
+    ],
+    "year": "1992"
   },
   {
     "author": "Lacy",
@@ -5296,19 +5451,6 @@
     "year": 2019
   },
   {
-    "author": "J ędrzejewski",
-    "doi": "10.1111/j.0906-7590.2007.04826.x",
-    "title": "Territory size of wolves\n                    Canis lupus\n                    : linking local (Białowieża Primeval Forest, Poland) and Holarctic‐scale patterns",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/abs/10.1111/j.0906-7590.2007.04826.x",
-    "usedIn": [
-      "docs/wildlands/README.md"
-    ],
-    "year": 2007
-  },
-  {
     "author": "Schlägel et al.",
     "doi": "10.1002/ece3.3176",
     "title": "Territory surveillance and prey management: Wolves keep track of space and time",
@@ -5487,20 +5629,6 @@
     "usedIn": [
       "docs/island-hunting.md"
     ]
-  },
-  {
-    "author": "Jędrzejewski W",
-    "doi": "10.1007/bf00317805",
-    "title": "Wolf predation and snow cover as mortality factors in the ungulate community of the Bialowieża National Park, Poland.",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/28312267/",
-    "usedIn": [
-      "docs/herds/README.md",
-      "docs/wildlands/README.md"
-    ],
-    "year": "1992"
   },
   {
     "author": "S. Halle",

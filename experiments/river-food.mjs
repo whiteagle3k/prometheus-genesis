@@ -88,10 +88,13 @@ const causes=['human','wolf','food','age','orphan']
 const herd=['deer','boar']
 const events=[]
 const losses={}
+const femaleTake={humanHinds:0,wolfHinds:0,humanSows:0,wolfSows:0}
 if(census){
   for(const name of herd)for(const cause of causes)losses[name+'_'+cause]=0
   w.onUngulateLoss=(a,cause)=>{
     if(a.kind>1)return
+    if(chain && a.sex && w.time-a.born>=2*8760 && (cause==='human'||cause==='wolf'))
+      femaleTake[cause+(a.kind?'Sows':'Hinds')]++
     losses[herd[a.kind]+'_'+cause]++
     events.push([w.time-start,a.uid,herd[a.kind],w.time-a.born,season(w),cause].join(','))
   }
@@ -135,7 +138,12 @@ for(let year=0;year<=years;year++){
     const {packedKcal:bufferKcal=0,...stats}=w.limits?.stats??{}
     Object.assign(row,diagnosticsView.census(),stats,w.trophic?.stats,{bufferKcal})
   }
-  if(chain)Object.assign(row,chain.census())
+  if(chain){
+    const reasons={}
+    for(const p of w.people)if(p.died)reasons[p.reason]=(reasons[p.reason]??0)+1
+    Object.assign(row,chain.census(),femaleTake,{reasons},w.adaptation?.stats)
+    assert.equal(Object.values(reasons).reduce((a,b)=>a+b,0),row.deaths)
+  }
   if(diet)Object.assign(row,diet.census(row))
   if(history)Object.assign(row,history.census(row,year===years))
   assert.equal(row.people,(wild?0:72)+row.births-row.deaths)

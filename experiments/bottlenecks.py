@@ -163,7 +163,7 @@ def read_run(folder, arm, seed, control):
 def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supplement=None, diagnostics=None):
     out.mkdir(exist_ok=True, parents=True)
     baseline=arms[0]
-    prior={'AG':'chain','AF':'trophic','AE':'bottlenecks','AD':'recovery'}[baseline]
+    prior={'AH':'habitat','AG':'chain','AF':'trophic','AE':'bottlenecks','AD':'recovery'}[baseline]
     with (root/'docs'/prior/'annual.csv').open() as f:
         control = {(int(r['seed']), int(r['year'])):r for r in csv.DictReader(f) if r['arm']==baseline}
     assert len(control)==132
@@ -199,7 +199,7 @@ def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supp
             for r in group:
                 seed=r['seed']
                 view=summary_fn([r],y)
-                if baseline in ('AE','AF','AG') and arm==baseline:
+                if baseline in ('AE','AF','AG','AH') and arm==baseline:
                     # Only the previous control arm had stored world hashes.
                     for k,v in control[seed,y].items():
                         if k in ('controlHash','arm','seed','year'):

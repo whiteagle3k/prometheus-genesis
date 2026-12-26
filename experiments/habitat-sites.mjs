@@ -10,7 +10,7 @@ import {checksum} from './living-census.mjs'
 
 const [out,arm,id]=process.argv.slice(2)
 const seed=Number(id)
-assert.ok(studySeeds.includes(seed) && ['AG','AHspace'].includes(arm))
+assert.ok(studySeeds.includes(seed) && ['AG','AHspace','AH','AJview'].includes(arm))
 const w=rangeTrial(seed,arm),start=w.time,events=[]
 w.onUngulateLoss=(a,cause)=>{
   if(a.kind>1 || !['human','wolf'].includes(cause))return

@@ -57,6 +57,9 @@ How much food lasts through winter?|Сколько еды хватает на з
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
 Who survives winter?|Кто переживёт зиму?|谁能熬过冬天？|누가 겨울을 이겨낼까요?
 Trace herd losses, food deliveries and wolf families. Test the cost of digging separately over ten years.|Проследите за потерями стад, доставкой пищи и волчьими семьями. Отдельно проверьте затраты на копание за десять лет.|追踪兽群损失、食物运送和狼群家庭，单独检验十年间挖掘的能量消耗。|초식동물의 감소, 식량 운반과 늑대 가족을 살펴보세요. 10년간 땅을 파는 데 드는 에너지도 따로 확인해 보세요.
+Hunting pressure|Охотничья нагрузка|狩猎压力|사냥 압력
+What happens when hunters lose sight of their prey? Track herd memory, changing diets, wolf packs and human survival on twelve islands.|Что происходит, когда охотники теряют добычу из виду? Сравните память стад, смену рациона, судьбу волчьих стай и выживаемость людей на двенадцати островах.|当猎人看不到猎物时会发生什么？在十二座岛上观察兽群记忆、饮食变化、狼群和人类的生存情况。|사냥꾼이 사냥감을 놓치면 어떻게 될까요? 열두 섬에서 무리의 기억, 식단 변화, 늑대 무리와 사람들의 생존을 살펴보세요.
+Compare hunting grounds|Сравнить охотничьи угодья|比较猎场|사냥터 비교
 Herds and habitat|Стада и среда обитания|兽群与栖息地|동물 무리와 서식지
 Follow the herds|Проследить за стадами|追踪兽群|무리 따라가기
 Can a herd replace what hunters take? Compare births, migration, plant harvests, drying and competition with wolves.|Успевают ли стада восстановиться после охоты? Сравните рождаемость, миграции, сбор растений, сушку мяса и конкуренцию с волками.|兽群能弥补狩猎造成的损失吗？比较出生、迁徙、植物采集、肉类风干以及与狼群的竞争。|사냥으로 줄어든 개체 수가 회복될까요? 출생, 이동, 식물 채집, 고기 건조와 늑대와의 경쟁을 비교해 보세요.
