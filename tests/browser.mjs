@@ -558,6 +558,7 @@ try {
   assert.equal(await text('#forkButton'), '◆ 9')
   await act('save')
   assert.equal(await page.locator('[data-a="branch:0"]').count(), 0)
+  await page.keyboard.press('Escape')
   await act('wizard')
   await next()
   await next()
