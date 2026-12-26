@@ -16,6 +16,8 @@ For a repeatable first hunt, choose **Guided hunt** or open [Hunt.html](Hunt.htm
 
 **Read the map.** People, wildlife, vegetation and shelters share the region’s distance scale. The ruler estimates metres or kilometres at the centre of the view. At island scale, select a camp marker and choose **Explore surroundings**. Click a coloured dot to follow a resident, or turn on activity labels to find workers. Press `V` while following someone to look through their eyes. Terrain and decorative plants are procedural, even in Earth regions.
 
+**Move the camera on a phone.** Drag with one finger to pan. While following a subject, use two fingers to keep them in frame. Twist or slide sideways to orbit, slide up or down to tilt, and pinch to zoom. You can combine these gestures. In first person, drag to look around and pinch to adjust the field of view.
+
 **Walk through a forest.** Zoom in on the dark patches of woodland to see individual conifers and broadleaf trees. The map and the 3D view share a [procedural density field](src/woodland.js). Camera distance controls the detail of branches and foliage. Trunk positions stay fixed when you rewind or switch observers. The simulation tracks available wood separately from the decorative trees.
 
 **Listen to the island.** Click or tap inside the world to start audio. Zoom out for a soft instrumental score or move closer to hear footsteps, rivers, fire and voices. The music note and speaker switch music and world sounds independently. The browser remembers both settings when storage is available. At 25× and above, individual actions go quiet. At 100× and above, the background stays steady as days pass.

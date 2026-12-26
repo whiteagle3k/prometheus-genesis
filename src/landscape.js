@@ -170,7 +170,27 @@ export function sea(uniforms, span, metre=defaultMetre) {
     vertexShader: `varying vec2 p;
     void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: groundSample+`varying vec2 p;uniform float time,day,rain;uniform sampler2D coast,grain;
+    uniform vec3 impact;
     float noise(vec2 q){return texture2D(grain,q/256.).r;}
+    // Edge distance between adjacent cells makes curved bands of refracted
+    // light. The same field at a finer scale gives stationary river gravel.
+    vec3 cells(vec2 p,float phase){
+      vec2 base=floor(p), st=fract(p);
+      vec2 nearest=vec2(8.);
+      float tint=0.;
+      for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        vec2 shift=vec2(x,y);
+        vec2 id=base+shift;
+        vec3 h=fract(id.xyx*vec3(.1031,.103,.0973));
+        h+=dot(h,h.yzx+33.33);
+        vec3 seed=fract((h.xxy+h.yzz)*h.zyx);
+        vec2 delta=shift+.5+.39*sin(phase+seed.xy*6.283)-st;
+        float d=dot(delta,delta);
+        if(d<nearest.x)tint=seed.z;
+        nearest=vec2(min(nearest.x,d),min(nearest.y,max(nearest.x,d)));
+      }
+      return vec3(sqrt(nearest),tint);
+    }
     void main(){
       vec2 uv=p/${span}.+.5;
       vec3 look=cameraPosition-vec3(p.x,0.,p.y);
@@ -231,6 +251,15 @@ export function sea(uniforms, span, metre=defaultMetre) {
         float r1=noise(q*vec2(4.,12.)+drift*2.+fold*2.);
         float r2=noise(q*vec2(16.,6.)-drift*3.2+r1);
         vec2 tilt=vec2(r2-.5,r1-.5)*(.24+.09*rain)+.08*(fold-.5);
+        float ripple=0.;
+        if(impact.z>=0.){
+          vec2 offset=(p-impact.xy)/unit;
+          float d=length(offset);
+          float delta=d-1.82*impact.z;
+          float envelope=exp(-delta*delta*37.)*(1.-smoothstep(.1,.66,impact.z));
+          ripple=sin(delta*51.+fold)*envelope;
+          tilt+=.27*ripple*offset/max(.01,d);
+        }
         vec3 n=normalize(vec3(tilt.x,1.,tilt.y));
         vec3 skyRay=reflect(-eye,n);
         float glare=pow(1.-clamp(dot(n,eye),0.,1.),4.);
@@ -243,17 +272,35 @@ export function sea(uniforms, span, metre=defaultMetre) {
         }
         vec3 mirror=mix(vec3(.50,.68,.78),vec3(.94,.82,.65),1.-max(0.,skyRay.y));
         mirror=mix(mirror,vec3(.135,.205,.157),bankShade*.85);
-        vec2 bedUv=q+tilt*min(.78,deepM*1.3);
+        vec2 bedUv=q+tilt*min(.24,deepM*.44);
         float silt=noise(bedUv*10.)*.65+noise(bedUv*32.)*.35;
         vec3 bedColor=mix(vec3(.16,.131,.079),vec3(.64,.548,.384),silt);
         vec3 poolColor=mix(vec3(.105,.382,.364),vec3(.038,.172,.209),smoothstep(.2,3.8,deepM));
         poolColor*=.84+.19*fold+.13*r1;
-        vec3 clear=mix(poolColor,bedColor,exp(-deepM*2.7)*.91);
+        float detail=1.-smoothstep(6.,19.,range);
+        float sunBands=0.;
+        if(detail>.001 && deepM<2.){
+          vec2 bars=bedUv*vec2(15.,20.)+.39*fold+.16*r1;
+          vec3 stones=cells(bars,0.);
+          float rim=stones.y-stones.x;
+          vec3 pebble=mix(vec3(.155,.131,.104),vec3(.57,.53,.42),stones.z);
+          float radius=.24+.37*stones.z;
+          pebble*=1.18-.68*smoothstep(.025,radius,stones.x);
+          float gravel=(1.-smoothstep(.72*radius,radius,stones.x))*smoothstep(.19,.62,fold);
+          bedColor=mix(bedColor,pebble,detail*.82*gravel*smoothstep(.035,.18,rim));
+          vec3 caustic=cells(bedUv*vec2(2.74,3.8)+.48*fold+.14*r1+.21*drift,t*1.37);
+          float line=caustic.y-caustic.x;
+          sunBands=detail*exp(-line*line*123.)*(1.-rain)*day*
+            smoothstep(.02,.23,deepM)*(1.-smoothstep(.85,2.,deepM));
+        }
+        vec3 clear=mix(poolColor,bedColor,exp(-deepM*2.1)*.92);
+        clear+=sunBands*vec3(.086,.119,.09);
         vec3 closeCol=mix(clear,mirror,.13+.78*glare);
         float sparkle=pow(max(0.,dot(skyRay,normalize(vec3(-.72,.66,-.46)))),305.);
         closeCol+=vec3(.97,.84,.58)*sparkle*.8;
         closeCol=mix(vec3(.39,.406,.329)*(.74+.52*silt),closeCol,smoothstep(.0,.088,deepM));
-        closeCol+=vec3(.19,.21,.18)*(1.-smoothstep(0.,.066,deepM))*smoothstep(.54,.89,r1);
+        closeCol+=vec3(.15,.16,.13)*(1.-smoothstep(0.,.066,deepM))*smoothstep(.54,.89,r1);
+        closeCol+=vec3(.19,.28,.25)*max(0.,ripple);
         col=mix(col,closeCol,nearWater);
       }
       col=mix(col,vec3(.31,.43,.48),rain*.46);

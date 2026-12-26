@@ -28,6 +28,8 @@ body {
   width: 100vw;
   height: 100dvh;
   touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
   cursor: grab;
 }
 #world:active {
@@ -1607,6 +1609,7 @@ aside,
 #trace + .zoomHead {
   margin: 6px 0 10px;
 }
+#tasks button, #markers button { touch-action: none; -webkit-touch-callout: none }
 #tasks button {
   position: absolute;
   transform: translate(-50%, -100%);

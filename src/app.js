@@ -486,11 +486,13 @@ function caption() {
   )
 }
 let target = ''
+let fieldOfView
 function syncFpvHint() {
   const hint = $('#fpvHint')
   if (!hint) return
   const on = Boolean(v?.firstPerson)
   hint.hidden = !on
+  fieldOfView = null
   if (on) {
     const isAnimal = target === 'animal'
     const subject = isAnimal ? { type: 'animal', kind } : null
@@ -502,9 +504,12 @@ function syncFpvHint() {
       : ''
     hint.innerHTML =
       icon('eye', 16) +
-      '<span><b>' + tr(prof.label) + ' · ' + prof.fov + '°</b> · ' + tr('Drag to look') + '</span>' +
+      '<span><b><i class="vision">' + tr(prof.label) + '</i><i class="shortVision">' +
+      tr(prof.label).split(' · ').at(-1) + '</i> <span class="degrees">' + prof.fov + '°</span></b>' +
+      '<span class="lookHint"> · ' + tr('Drag to look') + '</span></span>' +
       bioToggle +
       '<button data-a="fpv" title="' + tr('Exit first-person · V') + '">' + tr('Exit') + ' <kbd>V</kbd></button>'
+    fieldOfView = hint.querySelector('.degrees')
   }
 }
 function release() {
@@ -2333,7 +2338,8 @@ function help() {
     line(tr('Zoom'), tr('Scroll or pinch')) +
     line(tr('Pan'), tr('Drag')) +
     line(tr('Orbit'), tr('Right drag or Shift + drag')) +
-    line(tr('While following'), tr('Left drag to pan and stop following')) +
+    para(tr('With two fingers, twist or slide sideways to orbit. Slide up or down to tilt. Pinch to zoom.')) +
+    line(tr('While following'), tr('Drag with one finger or the left mouse button to stop following')) +
     line(tr('Jump one month'), '[ / ]') +
     para(tr('Select an event to watch the lead-up. Select the replay caption to see related people and camps.')) +
     line(tr('Island view'), 'Esc') +
@@ -3155,6 +3161,19 @@ function action(a, yes = false) {
   controls()
   update(true)
 }
+// Floating labels belong to the map. A gesture can start with one
+// finger on a name and the other on bare terrain.
+for (const layer of [$('#tasks'), $('#markers')]) {
+  // The camera dispatches a single tap on release. Suppress the browser's
+  // extra compatibility click, which can land on a different moving label.
+  layer.addEventListener('touchstart', e => {
+    if (!movie.directing && e.target.closest('button[data-a]')) e.preventDefault()
+  }, { passive: false })
+  layer.addEventListener('pointerdown', e => {
+    if (!movie.directing && e.pointerType === 'touch' && e.target.closest('button[data-a]'))
+      $('#world').onpointerdown?.(e)
+  })
+}
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-a]')
   if (b) action(b.dataset.a)
@@ -3552,6 +3571,10 @@ function drawWorld(dt) {
     (!movie.directing && speed >= stillSky) || !!fastForward,
     !paused && !reverse && !fastForward && (movie.directing || speed < playbackFor(25)) && !welcome.open,
   )
+  if (fieldOfView && v.firstPerson) {
+    const value = Math.round(v.fieldOfView) + '°'
+    if (fieldOfView.textContent !== value) fieldOfView.textContent = value
+  }
 }
 let welcomeFrame = 0
 addEventListener('resize', () => { welcomeFrame = 0 })

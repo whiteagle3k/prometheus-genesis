@@ -21,10 +21,14 @@ float floorAt(vec2 xz){
 export function grassland(scene,unit,uniforms,compact){
   const count=compact?128:212
   const grid=new T.InstancedBufferGeometry()
+  // The main blade and two shorter, splayed leaves share one root.
+  // Position.z is the leaf index, not a world-space depth.
   grid.setAttribute('position',new T.Float32BufferAttribute([
-    -1,0,0, 1,0,0, -.62,.56,0, .62,.56,0, 0,1,0
+    -1,0,0, 1,0,0, -.62,.56,0, .62,.56,0, 0,1,0,
+    -1,0,1, 1,0,1, 0,1,1,
+    -1,0,2, 1,0,2, 0,1,2
   ],3))
-  grid.setIndex([0,1,2,2,1,3,2,3,4])
+  grid.setIndex([0,1,2,2,1,3,2,3,4,5,6,7,8,9,10])
   // A second, sparser belt bridges the metre-scale ribbons and the
   // distant terrain pigment. Both belts share one material and draw.
   const outer=compact?84:148
@@ -62,26 +66,30 @@ export function grassland(scene,unit,uniforms,compact){
       float field=smoothstep(.18,.84,patchiness*.62+tuft*.38);
       float wind=sin(dot(uv,vec2(.59,-.34))+breeze*1.63)+.32*sin(dot(uv,vec2(1.47,.65))+breeze*3.1);
       float l=length(root-origin)/m;
-      float edge=1.-smoothstep(.22,.48,l/(pitch*float(cells)));
+      float edge=1.-smoothstep(.29,.48,l/(pitch*float(cells)));
       if(farField)edge*=smoothstep(3.,7.,l);
       float clearPath=smoothstep(7.,10.8,length(root-hearth)/m+tuft);
       float trample=smoothstep(.18,.61,min(distance(root,actors.xy),distance(root,actors.zw))/m);
       float h=(.031+.24*field+.062*r.z)*(.34+.81*r.x);
       h*=.66+.56*smoothstep(.15,.83,tuft);
       h*=growth*edge*clearPath*smoothstep(.30,1.08,ground/m)*(1.-smoothstep(4.4,6.2,ground));
-      float a=6.283*r.y+.7*tuft;
+      float leaf=position.z;
+      float spread=step(.5,leaf);
+      h*=mix(1.,.51+.44*fract(r.z+leaf*.47),spread);
+      float a=6.283*r.y+.7*tuft+leaf*2.39;
       vec2 side=vec2(sin(a),cos(a));
-      vec2 lean=vec2(side.y,-side.x)*(.18+.7*r.z)+vec2(.22+.22*wind,.11*wind);
+      vec2 lean=vec2(side.y,-side.x)*(.18+.7*r.z+.46*spread)+vec2(.22+.22*wind,.11*wind);
       float f=position.y;
-      float width=(farField?.018+.016*r.x:.003+.005*r.x+.001*l)*position.x*min(1.,h*48.);
+      float width=(farField?.014+.014*r.x:.003+.004*r.x+.00085*l)*position.x*min(1.,h*48.);
       float straw=smoothstep(.52,.9,1.-patchiness*.75+r.z*.26);
       vec3 hue=mix(vec3(.054,.121,.037),vec3(.28,.335,.072),r.x);
       hue=mix(hue,vec3(.49,.31,.104),straw*.74);
-      fieldColor=hue*(.24+f*1.12)*(.76+.4*tuft);
+      fieldColor=hue*(.37+f*.95)*(.73+.38*tuft);
+      fieldColor*=1.-.17*spread;
       vec3 objectNormal=normalize(vec3(side.y,.92+f,-side.x));
     `).replace('#include <begin_vertex>',`
       vec2 bend=lean*(f*f*.54+.46*f)*h;
-      vec2 base=root+m*(side*width+bend);
+      vec2 base=root+m*(side*width+bend+spread*.014*side);
       vec3 transformed=vec3(base.x,ground+m*(h*f*(.32+.68*trample)-.014),base.y);
     `)
     s.fragmentShader='varying vec3 fieldColor;\n'+s.fragmentShader.replace(
@@ -97,7 +105,7 @@ export function grassland(scene,unit,uniforms,compact){
   mesh.name='Windblown ground cover'
   scene.add(mesh)
   return (x,z,range,camps,subject,other)=>{
-    growth.value=1-T.MathUtils.smoothstep(range/unit,16,36)
+    growth.value=1-T.MathUtils.smoothstep(range/unit,22,44)
     mesh.visible=growth.value>0
     if(!mesh.visible)return
     origin.value.set(x,z)

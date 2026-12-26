@@ -1,3 +1,4 @@
+import { twoFingerCamera } from './touchCamera.js'
 import { sceneMetre, spacing, mapRuler } from './sceneScale.js'
 import { movieCamera } from './movieCamera.js'
 import { eyeMotion, landing } from './strideView.js'
@@ -20,7 +21,7 @@ import { hearths } from './hearth.js'
 import { natureVisual } from './natureVisual.js'
 import { lens } from './lens.js'
 import { visionProfile, HUMAN_VISION } from './vision.js'
-import { troutGeometry } from './brook.js'
+import { troutGeometry, troutMaterial, wakeMaterial } from './brook.js'
 import { fauna } from './fauna.js'
 import { mouseStrike, drawMouse } from './mouseScene.js'
 import { boar } from './boar.js'
@@ -133,7 +134,10 @@ export function view(canvas, onSelect, onPan, world) {
       for (const m of meshes) m.castShadow = close && (m.material === material || m.material === wood || m === shrubs)
       renderer.shadowMap.needsUpdate = true
     }
-    if (close && (motion - lastShadow > 0.095 || motion < lastShadow)) {
+    // A tenth of a second leaves a sprinting animal well ahead of its
+    // shadow. Match close movement while keeping the slower midrange rate.
+    const interval = range < 32*metre ? 0 : .095
+    if (close && (motion - lastShadow > interval || motion < lastShadow)) {
       lastShadow = motion
       renderer.shadowMap.needsUpdate = true
     }
@@ -299,21 +303,9 @@ export function view(canvas, onSelect, onPan, world) {
       depthWrite: false,
     }),
   )
-  const wave = mesh(
-    new T.RingGeometry(0.473, 0.5, 42).rotateX(-PI / 2),
-    240,
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthWrite: false }),
-  )
-  const trout = mesh(
-    troutGeometry(),
-    400,
-    new T.MeshLambertMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.81,
-      side: T.DoubleSide,
-    }),
-  )
+  const wave = mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),240,wakeMaterial(uniforms))
+  const trout = mesh(troutGeometry(),400,troutMaterial(uniforms))
+  wave.renderOrder = 1
   const shadow = mesh(
     new T.CircleGeometry(0.5, 10).rotateX(-PI / 2),
     1200,
@@ -883,6 +875,7 @@ export function view(canvas, onSelect, onPan, world) {
     ring.scale.setScalar(scale)
     ring.visible = true
   }
+  let stillWater = false, detailRange = Infinity
   function human(p, w, t, select) {
     const [x, z, v, frame] = position(p, t),
       y = height(x, z) + 0.035 * metre + (frame?.clearance || 0)
@@ -941,22 +934,29 @@ export function view(canvas, onSelect, onPan, world) {
       base(round, 0, 0.383, 0.18, 0.695, 0.443, 1.37, p.id % 2 ? 0x98603c : 0x694331)
       base(round, 0, 0.392, -0.256, 0.687, 0.41, 0.243, 0xcfab81)
     }
-    if (distance < 29 * metre && p.action === 'fish' && frame?.atSite && !v) {
+    if (!stillWater && detailRange < 29 * metre && p.action === 'fish' && frame?.atSite && !v) {
       const phase = (rhythm(p.id,gesture) + .024) % 1
       const u = x + (sin(facing) * 1.38 + cos(facing) * 0.115) * k,
         r = z + (cos(facing) * 1.38 - sin(facing) * 0.115) * k
-      if (phase < 0.56 && height(u, r) < 0) {
-        const diameter = metre * (0.13 + phase * 2.9)
-        put(wave, u, 0.023 * metre, r, diameter, 1, diameter, 0xacebda)
-        put(wave, u, 0.021 * metre, r, diameter * 0.66, 1, diameter * 0.66, 0xe3f6eb)
-      }
-      if (phase < 0.33 && height(u, r) < 0)
-        for (let i = 0; i < 13; i++) {
-          const a = i * 2.4,
-            d = metre * (0.045 + phase * 1.76)
-          const rise = 0.025 + (i % 3 === 0 ? 0.34 : 0.045) * sin(phase * PI * 3)
-          put(round, u + cos(a) * d, rise * metre, r + sin(a) * d, 0.032 * metre, 0.064 * metre, 0.034 * metre, 0xcefbff)
+      if (phase < .67 && height(u,r)<0) {
+        const impact=uniforms.impact.value
+        if(impact.z<0 || select || Math.hypot(u-tx,r-tz)<Math.hypot(impact.x-tx,impact.y-tz))
+          impact.set(u,r,phase)
+        else {
+          const diameter=metre*(.14+phase*2.9)
+          put(wave,u,.008*metre,r,diameter,1,diameter,0xacebda)
         }
+        // Each droplet has a short ballistic arc and lands back at water level.
+        const seconds=phase*2
+        if(seconds<.55)for(let i=0;i<24;i++){
+          const a=i*2.4, velocity=1.48+1.12*cos(i*3.63)
+          const rise=seconds*(velocity-4.905*seconds)
+          if (rise<=0) continue
+          const d=metre*(.028+seconds*(.73+.42*sin(i*7.12)))
+          const size=metre*(.009+.008*(.5+.5*cos(i*2.1)))
+          put(wildlife.round,u+cos(a)*d,rise*metre,r+sin(a)*d,size,size*(1+Math.abs(velocity-9.81*seconds)),size,0xc0e2e5)
+        }
+      }
     }
     const [sx, sy, visible] = project(x, y + k, z)
     if (visible) clickable.push([sx, sy, p.id])
@@ -986,7 +986,7 @@ export function view(canvas, onSelect, onPan, world) {
       return
     }
     if (
-      ((select && range < 58 * metre) || (range < 36 * metre && distance < 48 * metre)) &&
+      ((select && range < 58 * metre) || (range < 36 * metre && detailRange < 48 * metre)) &&
       closeups.render(
         part,
         p,
@@ -1051,7 +1051,7 @@ export function view(canvas, onSelect, onPan, world) {
       drawMouse(strike,x,z,path.facing,size,side,height,model,round,shadow)
     }
     if (
-      distance < 96 * metre &&
+      detailRange < 96 * metre &&
       (following === 'wild:' + a.uid || Math.hypot(x - tx, z - tz) < 52) &&
       wildlifeDetail.draw(
         a,
@@ -1071,7 +1071,7 @@ export function view(canvas, onSelect, onPan, world) {
       )
     )
       return
-    const detailed = distance < 100 * metre || k === 9
+    const detailed = detailRange < 100 * metre || k === 9
     if (k === 1 && distance < 42 && Math.hypot(x - tx, z - tz) < 20) {
       boar(part, wildlife, step, gesture, a.uid, growth)
       return
@@ -1269,7 +1269,11 @@ export function view(canvas, onSelect, onPan, world) {
     if (wasPortrait !== portrait && typeof following === 'number' && zoom < 100)
       zoom *= portrait ? 1.67 : 1 / 1.67
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(1.7, devicePixelRatio))
+    // Spend a little more on edges of hair, grass and foliage on small
+    // buffers. Never inflate an already large desktop or tablet target.
+    const native = Math.min(1.7, devicePixelRatio)
+    const budget = Math.sqrt(1_550_000/Math.max(1,innerWidth*innerHeight))
+    renderer.setPixelRatio(Math.max(native,Math.min(2,native*1.18,budget)))
     renderer.setSize(innerWidth, innerHeight, false)
     if (zoom > 110) zoom = overview()
   }
@@ -1378,17 +1382,40 @@ export function view(canvas, onSelect, onPan, world) {
       fpvFov = clamp(fpvFov * f, prof.minFov, prof.maxFov)
       return
     }
+    // A chase can be framed much wider than the default orbit. Start
+    // pinching at the current distance, not the original follow preset.
+    if (!manualZoom && !flight && following != null) zoom = distance
     manualZoom = true
     zoom = clamp(zoom * f, metre * (following != null ? 4.25 : 5.3), overview() * 1.34)
-    if (zoom > closeRange() && (autoAngle || flight)) {
+    if (zoom > closeRange() && (autoAngle || flight?.orbit)) {
       if (flight) flight.orbit = false
       aimAngle = angle
       aimPitch = pitch
     }
   }
-  let drag,
-    pointers = new Map(),
-    pinch
+  const pointers = new Map()
+  let drag, pair, multi = false, suppressDoubleTap = -Infinity
+  function orbitBy(yaw, elevation) {
+    if (flight?.orbit || autoAngle) {
+      if (flight) flight.orbit = false
+      aimAngle = angle
+      aimPitch = pitch
+    }
+    autoAngle = false
+    aimAngle += yaw
+    aimPitch = clamp(aimPitch + elevation, 0.26, 1.47)
+  }
+  function applyPair() {
+    if (!pair || pointers.size !== 2) return
+    const { yaw, pitch, factor } = pair(...pointers.values())
+    if (yaw || pitch) {
+      if (firstPerson && following != null) {
+        fpvYaw = clamp(fpvYaw + yaw, -2.25, 2.25)
+        fpvPitch = clamp(fpvPitch - pitch, -0.82, 0.72)
+      } else orbitBy(yaw, pitch)
+    }
+    if (factor !== 1) scale(factor)
+  }
   let movie = null, compose = null, saved = null
   function film(shot) {
     if (shot && !movie) {
@@ -1415,24 +1442,25 @@ export function view(canvas, onSelect, onPan, world) {
     if (movie) return
     canvas.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, e)
-    drag = { x: e.clientX, y: e.clientY, moved: false, rotate: e.button === 2 || e.shiftKey }
+    if (pointers.size > 1) {
+      multi = true
+      drag = null
+      pair = pointers.size === 2 ? twoFingerCamera(...pointers.values()) : null
+      return
+    }
+    // Pointer capture sends the release to the canvas. Preserve a label
+    // tap, but never activate it after a drag or a multi-touch gesture.
+    const label = e.target === canvas ? null : e.target.closest('button[data-a]')
+    drag = { label, x: e.clientX, y: e.clientY, moved: false, rotate: e.button === 2 || e.shiftKey }
   }
   canvas.oncontextmenu = (e) => e.preventDefault()
   canvas.onpointermove = (e) => {
     if (!pointers.has(e.pointerId)) return
     pointers.set(e.pointerId, e)
-    if (pointers.size === 2) {
-      const [a, b] = pointers.values(),
-        d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
-      if (pinch && d) scale(pinch / d)
-      pinch = d
-      if (drag) drag.moved = true
-      return
-    }
-    if (!drag) return
+    if (!drag || multi) return
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
-    if (!drag.moved && Math.hypot(dx, dy) < 3) return
+    if (!drag.moved && Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 8 : 3)) return
     if (firstPerson && following != null) {
       drag.moved = true
       drag.x = e.clientX
@@ -1449,14 +1477,7 @@ export function view(canvas, onSelect, onPan, world) {
     drag.x = e.clientX
     drag.y = e.clientY
     if (drag.rotate) {
-      if (flight?.orbit || autoAngle) {
-        if (flight) flight.orbit = false
-        aimAngle = angle
-        aimPitch = pitch
-      }
-      autoAngle = false
-      aimAngle -= dx * 0.006
-      aimPitch = clamp(aimPitch + dy * 0.005, 0.26, 1.47)
+      orbitBy(-dx * 0.006, dy * 0.005)
     } else {
       const f = (0.64 * distance) / innerHeight
       tx = clamp(tx - f * (dx * cos(angle) + (dy * sin(angle)) / sin(pitch)), -bounds.x, bounds.x)
@@ -1464,14 +1485,26 @@ export function view(canvas, onSelect, onPan, world) {
     }
   }
   canvas.onpointerup = (e) => {
+    if (!pointers.has(e.pointerId)) return
+    applyPair()
     pointers.delete(e.pointerId)
-    pinch = null
-    if (pointers.size) {
-      const remaining = pointers.values().next().value
-      drag = { x:remaining.clientX, y:remaining.clientY, moved:true, rotate:false }
+    if (multi) {
+      // Ignore the trailing finger until it lifts. Even a small release
+      // movement would otherwise detach the camera from the subject.
+      pair = pointers.size === 2 ? twoFingerCamera(...pointers.values()) : null
+      if (!pointers.size) {
+        multi = false
+        suppressDoubleTap = performance.now() + 350
+      }
       return
     }
     if (drag && !drag.moved && !drag.rotate) {
+      if (drag.label) {
+        const { label } = drag
+        drag = null
+        label.click()
+        return
+      }
       let best = Math.max(10, (innerHeight / distance) * 0.93 * metre),
         pick
       for (const [a, b, id] of clickable) {
@@ -1488,7 +1521,11 @@ export function view(canvas, onSelect, onPan, world) {
   canvas.onpointercancel = () => {
     drag = null
     pointers.clear()
-    pinch = null
+    pair = null
+    multi = false
+  }
+  canvas.onlostpointercapture = e => {
+    if (pointers.has(e.pointerId)) canvas.onpointercancel()
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
@@ -1497,6 +1534,7 @@ export function view(canvas, onSelect, onPan, world) {
     scale(Math.exp(clamp(e.deltaY * step, -0.65, 0.65)))
   }
   canvas.ondblclick = (e) => {
+    if (multi || performance.now() < suppressDoubleTap) return
     if (firstPerson && following != null) {
       fpvYaw = 0
       fpvPitch = 0
@@ -1519,6 +1557,7 @@ export function view(canvas, onSelect, onPan, world) {
   // Only actor motion follows the simulation rate during time compression.
   let ambientTime = 0, lastMotion = 0
   function draw(w, t, dt, motion, selected, offset, offsetY, slow = false, escaping, quiet = false, moving = true) {
+    applyPair()
     if (!quiet) ambientTime += Math.max(0, motion - lastMotion)
     lastMotion = motion
     const clock = ambientTime
@@ -1609,7 +1648,7 @@ export function view(canvas, onSelect, onPan, world) {
           return along > -r && along < 7 + r && Math.abs(u * c - v * s) < 1.02 + r
         }
       }
-      if (quarry && !manualZoom) {
+      if (quarry) {
         const [px, pz] = position(other, t)
         // At metre scale a short horizontal gap can hide a steep drop.
         // Frame the actual separation and keep the focal point on the
@@ -1617,7 +1656,8 @@ export function view(canvas, onSelect, onPan, world) {
         const rise=height(px,pz)-height(tx,tz)
         const gap = Math.hypot(px - tx, pz - tz, rise)
         const weight = 1 - ease((gap / metre - 24) / 18)
-        framing = Math.max(zoom, weight * (gap + 2.35 * metre) * Math.max(1.34, 1.75 / camera.aspect))
+        const pairRange = (gap + 2.35 * metre) * Math.max(1.34, 1.75 / camera.aspect)
+        if (!manualZoom) framing = Math.max(zoom, weight * pairRange)
         if (follow.type === 'animal' && weight > 0) {
           chaseWidth = Math.min(5.2 * metre, 1.26 * metre + gap * 0.38) * weight
           // Keep the entire stretch between the animals clear of foreground occlusion.
@@ -1632,7 +1672,10 @@ export function view(canvas, onSelect, onPan, world) {
             )
           }
         }
-        const middle = (chaseLane ? 0.5 : 0.46)*weight
+        // Shift from the pair to the selected runner gradually as the
+        // user zooms in. Keep both in frame while zooming out.
+        const pairWeight = manualZoom ? ease((zoom / pairRange - .48) / .52) : 1
+        const middle = (chaseLane ? 0.5 : 0.46)*weight*pairWeight
         const base=height(tx,tz)
         const mx=tx+(px-tx)*middle, mz=tz+(pz-tz)*middle
         if(Math.abs(height(mx,mz)-base-rise*middle)<metre){
@@ -1915,9 +1958,14 @@ export function view(canvas, onSelect, onPan, world) {
     uniforms.day.value = day
     uniforms.rain.value = rain ? 1 : 0
     updateWoods(camera, eye.y - height(eye.x, eye.z))
-    grass(x, z, distance, shelters)
-    sward(x,z,distance,camps,positions.get(follow),positions.get(quarry))
-    sunlight(x, z, clock, distance, day, rain, motion)
+    // A wide chase frame can keep its orbit tens of metres from the
+    // action. During the transition, move the detail window to the eye.
+    const blend = canFpv ? fpvBlend*fpvBlend*(3-2*fpvBlend) : 0
+    const focusX = x + (eye.x-x)*blend, focusZ = z + (eye.z-z)*blend
+    detailRange = distance*(1-blend)+3*metre*blend
+    grass(focusX,focusZ,detailRange,shelters)
+    sward(focusX,focusZ,detailRange,camps,positions.get(follow),positions.get(quarry))
+    sunlight(focusX,focusZ,clock,detailRange,day,rain,motion)
     if (closePaws) {
       const fill=closePaws*(1-day)
       hemi.intensity+=0.7*fill
@@ -2199,6 +2247,8 @@ export function view(canvas, onSelect, onPan, world) {
           }
         }
     }
+    stillWater = quiet
+    uniforms.impact.value.z = -1
     closeups.begin()
     const subject = w.people[selected]
     if (subject && !subject.died) human(subject, w, t, true)
@@ -2223,7 +2273,7 @@ export function view(canvas, onSelect, onPan, world) {
     const bio =
       fpvBlend > 0.001 && canFpv
         ? {
-            strength: fpvBlend * fpvBlend * (3 - 2 * fpvBlend),
+            strength: blend,
             dichromat: bioVision ? fpvProfile.dichromat : 0,
             blueGain: bioVision ? fpvProfile.blueGain : 0,
             nightBoost: bioVision ? fpvProfile.nightBoost : 0,
@@ -2312,6 +2362,9 @@ export function view(canvas, onSelect, onPan, world) {
     },
     get firstPerson() {
       return firstPerson
+    },
+    get fieldOfView() {
+      return camera.fov
     },
     get bioVision() {
       return bioVision

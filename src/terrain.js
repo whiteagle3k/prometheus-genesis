@@ -493,6 +493,7 @@ export function island(scene, camps, earth, metre = defaultMetre, zone, layoutKe
   relief.needsUpdate=true
   const uniforms = {
     relief:{value:relief},
+    impact:{value:new T.Vector3(0,0,-1)},
     time: { value: 0 },
     day: { value: 1 },
     rain: { value: 0 },
