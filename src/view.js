@@ -1565,7 +1565,11 @@ export function view(canvas, onSelect, onPan, world) {
       }
       if (quarry && !manualZoom) {
         const [px, pz] = position(other, t)
-        const gap = Math.hypot(px - tx, pz - tz)
+        // At metre scale a short horizontal gap can hide a steep drop.
+        // Frame the actual separation and keep the focal point on the
+        // followed animal when the other runner crosses a ridge.
+        const rise=height(px,pz)-height(tx,tz)
+        const gap = Math.hypot(px - tx, pz - tz, rise)
         const weight = 1 - ease((gap / metre - 24) / 18)
         framing = Math.max(zoom, weight * (gap + 2.35 * metre) * Math.max(1.34, 1.75 / camera.aspect))
         if (follow.type === 'animal' && weight > 0) {
@@ -1582,9 +1586,13 @@ export function view(canvas, onSelect, onPan, world) {
             )
           }
         }
-        const middle = chaseLane ? 0.555 : 0.46
-        tx += (px - tx) * middle * weight
-        tz += (pz - tz) * middle * weight
+        const middle = (chaseLane ? 0.5 : 0.46)*weight
+        const base=height(tx,tz)
+        const mx=tx+(px-tx)*middle, mz=tz+(pz-tz)*middle
+        if(Math.abs(height(mx,mz)-base-rise*middle)<metre){
+          tx=mx
+          tz=mz
+        }
       }
       const composing = flight ? flight.orbit && !flight.path && autoAngle : closeFollow()
       if (closePaws) {

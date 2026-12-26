@@ -3789,9 +3789,9 @@ function escapingPrey(wolf) {
 }
 if (guide === 'chase' || guide === 'tree') {
   timeline = guide === 'chase'
-    ? newWorld(13, 'annual')
+    ? newWorld(145, 'annual')
     : newWorld(6648, 'generations', defaultSetup())
-  if (guide === 'chase') while (timeline.latest.time < 12) timeline.advance()
+  if (guide === 'chase') while (timeline.latest.time < 9) timeline.advance()
   w = timeline.current
   paused = true
   syncScene()

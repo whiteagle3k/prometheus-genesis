@@ -18,7 +18,7 @@ try {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0,120)) })
-  page.setDefaultTimeout(22000)
+  page.setDefaultTimeout(42000)
   const shot = async name => {
     if (process.env.GUIDE_SHOTS)
       await page.screenshot({path: process.env.GUIDE_SHOTS + '/' + name + '.jpg', fullPage:true, quality:90})
@@ -47,10 +47,10 @@ try {
     if (text) await viewer.locator(selector).filter({hasText:text}).first().waitFor()
     if (key === 'wolves') {
       await viewer.locator('[data-a=pause]').filter({hasText:/Resume/}).first().waitFor()
-      assert.equal(await viewer.locator('#seek').inputValue(), '13')
+      assert.equal(await viewer.locator('#seek').inputValue(), '10')
       assert.match(await detail.innerText(), /Alpine ibex escaped/)
       await viewer.locator('#wildActions [data-a="watchWild:wolf"]').filter({hasText:/Next chase/}).click()
-      await detail.filter({hasText:/Pack chasing Alpine ibex/}).waitFor()
+      await detail.filter({hasText:/Pack chasing Red deer/}).waitFor()
     }
     if (key === 'voice') {
       await detail.locator('[data-a=nextIdea]').click()

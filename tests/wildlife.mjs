@@ -84,7 +84,7 @@ try {
   await act('pause')
   await page.locator('#pause').filter({ hasText: /Resume/ }).waitFor()
   assert.match(await follow.innerText(), /Alpine ibex escaped/)
-  assert.equal(await page.locator('#seek').inputValue(), '13')
+  assert.equal(await page.locator('#seek').inputValue(), '10')
   await page.reload()
   await follow.getByText(/Alpine ibex escaped/).waitFor()
   assert.equal(await page.evaluate(() => localStorage.getItem('genesis-en-v7-0')), null)
