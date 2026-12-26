@@ -1,6 +1,9 @@
+import { evadeSpear } from './running.js'
+import { openFieldCamp } from './fieldCamp.js'
+import { approachRange, castAt, clearThrow } from './handSpear.js'
 import { sceneMetre } from './sceneScale.js'
 import { markHunt } from './competition.js'
-import { takeSession, spawningRun, troutPortion } from './riverFood.js'
+import { takeSession, spawningRun, troutPortion, spearAccuracy, spearPasses } from './riverFood.js'
 import { edibleKg, portableKg } from './calibration.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
@@ -203,15 +206,31 @@ export function fish(w, p, reach, log) {
     0.35 * p.skills.spear +
     0.28 * p.genes.dexterity +
     (p.body ? 0.16 * (p.genes.aim - 0.525) : 0)
+  const technique=w.openCulture ? performanceOf(w,p,'fish') : use(w,p,'line') ? 1 : 0
   const chance =
-    (skill + bonus + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
+    (skill + bonus + 0.1*technique) *
     Math.sqrt(reach.available / (reach.referenceCapacity??reach.capacity)) *
     (w.weather ? 0.7 : 1)
   const familiarity=w.crossing?clamp(((p.practice?.fish??0)+(p.bankLessons??0))/24):0
   if(w.crossing && p.bankLessons)w.crossing.learnedCasts++
-  const room=w.competition?Math.max(0,Math.floor((carryingLimit(p)-(p.load||0))*1000/troutPortion(w,reach).grams)):Infinity
-  const caught=w.riverFood ? takeSession(w,reach,method,chance*(1+.1*familiarity),room) :
+  const room=w.competition || w.timedFishing?Math.max(0,Math.floor((carryingLimit(p)-(p.load||0))*1000/troutPortion(w,reach).grams)):Infinity
+  const spear=method==='solo'||method==='drive'
+  const timed=w.timedFishing && spear
+  const shots=spear && (timed || w.onSpearBout) ? [] : null
+  const accuracy=timed ? spearAccuracy(w,p,technique) : chance*(1+.1*familiarity)
+  const caught=w.riverFood || timed ? takeSession(w,reach,method,accuracy,room,shots) :
     (rand(w)<chance ? reach.take(1) : 0)
+  if(shots){
+    if(!w.riverFood && !timed)shots.push(!!caught)
+    const passes=spearPasses(w,p,reach,shots)
+    w.onSpearBout?.(p,reach,passes)
+    if(timed){
+      p.lastFishing={at:w.time,uid:reach.uid,passes,caught,grayling:!!reach.grayling}
+      // A fisher who stays put need not spend another hour arriving.
+      if(!caught && !p.load && reach.available)
+        p.work={uid:reach.uid,action:'fish',at:w.time,hours:1}
+    }
+  }
   if(!caught)return
   if(poor)w.lean.stats.fallbackCatch++
   if(method==='drive'||method==='both')w.lean.stats.jointCatch++
@@ -219,7 +238,7 @@ export function fish(w, p, reach, log) {
   l.caught+=caught
   // The headless sensitivity run changes the catch alone, retaining L decisions.
   const {grams,kcal}=troutPortion(w,reach)
-  if(w.steward || w.troutOnly)p.catchKcal=(repeat?p.catchKcal:0)+caught*kcal
+  if(w.steward || w.troutOnly || timed)p.catchKcal=(repeat?p.catchKcal:0)+caught*kcal
   if(w.steward)w.steward.stats.troutKcal+=caught*kcal
   if(w.foodAccess){
     w.foodAccess.fishGrams+=grams*caught
@@ -227,7 +246,7 @@ export function fish(w, p, reach, log) {
     if(method==='drive'||method==='both')w.foodAccess.driveGrams+=grams*caught
   }
   p.cargo = 'fish'
-  p.load = w.riverFood ? (repeat?p.load:0)+caught*(grams/1000) : 2
+  p.load = w.riverFood || timed ? (repeat?p.load:0)+caught*(grams/1000) : 2
   // At a productive shoal, share the return walk across two paid bouts.
   // Reserve daylight for the loaded walk. No extra fish per attempt.
   if(w.returns && repeat)w.returns.returnGrams+=grams*caught
@@ -235,12 +254,20 @@ export function fish(w, p, reach, log) {
      p.load+(w.competition?1:17)*grams/1000<=carryingLimit(p) &&
      w.time%24+2+Math.ceil(returnSteps(p,w.tribes[p.tribe])/((p.body?.pace??2)*(p.body?.loaded??.86)))<21)
     p.fishingAgain={uid:reach.uid,until:w.time+2}
+  if(timed && p.fishingAgain && !repeat)
+    p.work={uid:reach.uid,action:'fish',at:w.time,hours:1}
   remember(w, p, reach.grayling?'Caught '+caught+' grayling':caught>1?'Caught '+caught+' brown trout':'Caught a brown trout', 0.22)
   if (l.caught === caught) log(w, p, p.name + (reach.grayling?' · caught the first grayling':' · caught the first trout'), 'fishing')
 }
 export function hunt(w, p, target, alive, log) {
   const s = target.profile
   if (!huntable(w,target) || dist(p, target) > 1.5) return
+  const unit=sceneMetre(w)
+  if(w.handSpears && target.kind!==9 && dist(p,target)>18*unit){
+    if(!clearPath(p,target) || target.flee>w.time || target.ranAt===w.time)return
+    move(p,target,Math.min(dist(p,target)-12*unit,1200*unit),unit)
+    if(dist(p,target)>18*unit)return
+  }
   const party = alive.filter(
     (q) =>
       !q.died &&
@@ -249,22 +276,49 @@ export function hunt(w, p, target, alive, log) {
       q.hunting === target.uid &&
       partners(w,q.tribe,p.tribe) &&
       !q.load &&
-      dist(q, target) <= 3,
+      dist(q, target) <= (w.handSpears ? 18*unit : 3),
   )
-  if (party.length < s.party) {
+  const giant=w.handSpears && target.kind===9
+  if(giant){
+    if(!p.driveHunt || p.driveHunt.uid!==target.uid)return
+    for(let i=party.length-1;i>=0;i--){
+      const q=party[i]
+      if(q.driveHunt?.uid!==target.uid || q.driveHunt.until<=w.time || q.wound>w.time ||
+        q.stamina<25 || q.energy<25 || dist(q,target)>18*unit || dist(q,target)<5*unit ||
+        !clearThrow(q,target,alive,unit))party.splice(i,1)
+    }
+  }
+  if (party.length < s.party || (giant && !party.includes(p))) {
     if (w.fieldcraft) w.fieldwork.waiting++
     p.reason = 'Waiting for others · ' + s.name + ' · ' + party.length + '/' + s.party
     return
   }
   if (target.attempt === w.time || target.flee > w.time) return
   const exhausted=p.tracking?.at===w.time && p.tracking.uid===target.uid && p.tracking.outcome==='reach'
+  const range=giant ? dist(p,target)/unit : exhausted ? 0 : approachRange(w,p,target)
+  const ranged=range>=5 && clearThrow(p,target,alive,unit)
   if(w.metricWildlife){
-    const m=sceneMetre(w), gap=dist(p,target)
+    const m=unit, gap=dist(p,target)
     if(!clearPath(p,target) || (target.ranAt===w.time && !exhausted))return
-    if(gap>2.1*m)move(p,target,Math.min(gap-1.9*m,1200*m),2.1*m)
-    if(dist(p,target)>2.1*m)return
+    const stop=ranged ? range : 1.9
+    if(gap>(stop+.2)*m)move(p,target,Math.min(gap-stop*m,1200*m),.2*m)
+    if(dist(p,target)>(stop+.2)*m)return
   }
-  if (!exhausted && !effort(w, p, target, s.party >= 3 ? 3 : 2)) {
+  if(giant){
+    if(target.aimedAt!==w.time-1){
+      for(const q of party){
+        q.work={at:w.time,action:'hunt',hours:1,uid:target.uid,throwRange:dist(q,target)/unit}
+        q.energy-=2
+      }
+      target.aimedAt=w.time
+      return
+    }
+    for(const q of party)q.work=null
+  }else if (!exhausted && !effort(w, p, target, s.party >= 3 ? 3 : 2)) {
+    if(ranged){
+      p.work.throwRange=dist(p,target)/unit
+      target.aimedAt=w.time
+    }
     p.reason = 'Stalking · ' + s.name
     return
   }
@@ -302,12 +356,20 @@ export function hunt(w, p, target, alive, log) {
     0.04,
     0.84,
   )
+  const throwers=ranged ? giant ? party : [p] : []
+  const hits=throwers.filter((q,i)=>castAt(w,q,target,i)).length
   for (const q of party) {
     practice(w, q, 'hunt')
     q.energy = Math.max(0, q.energy - 8)
     q.skills.spear = clamp(q.skills.spear + 0.018)
   }
-  const success=rand(w)<chance
+  const success=giant ? hits>=2 && rand(w)<clamp(chance+.12*(hits-2),.08,.75) :
+    ranged ? hits>0 && rand(w)<clamp(chance+.2,.1,.9) : rand(w)<chance
+  for(const q of throwers){
+    q.lastThrow.kill=success
+    q.lastThrow.name=s.name
+    if(giant)delete q.driveHunt
+  }
   if(w.competition)markHunt(w,target,success)
   w.onStrike?.(target,success)
   if(w.foodAccess){
@@ -327,7 +389,8 @@ export function hunt(w, p, target, alive, log) {
     claim(w, 'human', target)
     const kg=w.chain?.yield && target.kind<2?Math.max(1,Math.round(portableKg(w,target))):edible(w,target)
     w.carcasses.push(new Carcass(w, target, kg))
-    if (w.fieldwork?.logistics || w.fieldwork?.reports) reportKill(w, p, w.carcasses.at(-1), alive)
+    if(giant)openFieldCamp(w,w.carcasses.at(-1),p,party)
+    else if (w.fieldwork?.logistics || w.fieldwork?.reports) reportKill(w, p, w.carcasses.at(-1), alive)
     ledger.kills++
     if(drive)w.subsistence.stats.driveKills++
     if (joint) w.alliances.stats.jointKills++
@@ -353,8 +416,9 @@ export function hunt(w, p, target, alive, log) {
     target.dest = spot(w, target, 13, 7)
     target.home = { ...target.dest }
     target.flee = w.time + 36
+    if(ranged)evadeSpear(w,target,p)
     remember(w, p, s.name + ' escaped', -0.12)
-    if (rand(w) < (s.risk * target.body) / (1 + 0.21 * (party.length - 1))) {
+    if ((!ranged || giant) && rand(w) < (s.risk * target.body) / (1 + 0.21 * (party.length - 1))) {
       const q = party[Math.floor(rand(w) * party.length)]
       injure(w, q, Math.round(6 + s.risk * (25 + rand(w) * 80)), s.name + ' strike', log)
     }

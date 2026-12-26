@@ -63,6 +63,15 @@ export function trapEffort(w,r){
   return Math.floor(Math.min(scale,r.available*.15)*(1-Math.exp(-h/8)))
 }
 
+// Only live, timed spear bouts use this encounter budget. The historical
+// arms and passive trap checks retain their original effort and yields.
+// These are scenario parameters, not measured Pleistocene catch rates.
+export function spearOpenings(w,r,drive=false) {
+  const density=clamp(r.available/(r.referenceCapacity??r.capacity))
+  const passing=(6+(drive?2:0)+(running(w,r)?2:0))*density
+  return Math.min(r.available,passing*(w.weather?.7:1))
+}
+
 // Rank visible reaches by obtainable kcal per return trip. Keep the same
 // line of sight, work, weather, skill, load, and shared stock at capture.
 export function chooseReach(w,p,c,visible,allowed){
@@ -76,7 +85,8 @@ export function chooseReach(w,p,c,visible,allowed){
     const run=running(w,r)
     const n=Math.min(r.available,(run?4:2)+trap+(paired?2:0))
     const kcal=r.grayling?223:run?172:119
-    const rate=kcal*n*Math.sqrt(clamp(r.available/r.capacity))/(2+(d+dist(c,r))/(p.body?.pace??2))
+    const visibleFish=w.timedFishing && !trap ? spearOpenings(w,r,paired) : n*Math.sqrt(clamp(r.available/r.capacity))
+    const rate=kcal*visibleFish/(2+(d+dist(c,r))/(p.body?.pace??2))
     if(rate>score){score=rate;best=r}
   }
   return best

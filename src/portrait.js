@@ -1,3 +1,4 @@
+import { riverGrip } from './spearfishing.js'
 import * as T from 'three'
 import data from './hm08.js'
 import { appearance } from './appearance.js'
@@ -846,12 +847,17 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
       if (spear) {
         // The guiding palm slides along the exact shaft through the strike.
         const fish = task === 'fish'
-        if (s === 1) {
-          target.set(
-            0.115 + 0.016 * (1 - strain),
-            joint.y + (fish ? 0.014 - 0.27 * strain : -0.117) + 0.008 * breath,
-            shoulder.z +
-              (fish ? 0.232 + 0.167 * strain : 0.156 + 0.281 * strain - 0.082 * run * step),
+        const shot=p.frame?.throwing
+        if(shot){
+          if(s===1)target.set(.26/width,shot.y,shot.z/width)
+          else target.set(-.31,1.18+.16*shot.draw-.26*shot.extend,.27+.21*shot.draw-.61*shot.extend)
+        }else if (s === 1) {
+          if (fish) {
+            const hand=riverGrip(strain,p.frame?.cast?.lift)
+            target.set(hand.x/width,hand.y,hand.z/width)
+          } else target.set(
+            .115 + .016 * (1 - strain), joint.y - .117 + .008 * breath,
+            shoulder.z + .156 + .281 * strain - .082 * run * step,
           )
         } else {
           const guide = 0.238 - 0.119 * strain
@@ -864,6 +870,10 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
         flex = 0.24 - 0.12 * strain
         roll = -s * (0.26 + 0.17 * strain)
         close = 0.86 + 0.13 * strain
+      } else if (p.fieldTrip?.role==='pull'){
+        target.set(s*.23,.85,-.16)
+        close=.95
+        down=-1
       } else if (carry) {
         const cargo = p.cargo || p.frame?.drop?.cargo || 'wood'
         const span = cargo === 'wood' ? 0.254 : cargo === 'water' ? 0.185 : 0.207
@@ -1065,7 +1075,7 @@ export function portraits(scene, { shaft, round, point, flint = point }, height)
       const l = model.otherHand
       craft(part, { shaft, round, point }, p, seconds, [l.x * b, l.y, l.z * b], [u, h, f])
     }
-    if (armed) {
+    if (armed && !p.frame?.throwing?.released && !p.retrieve) {
       const tilt = g.spear || (['hunt', 'fish', 'attack'].includes(p.action) ? 0.91 : 0.14)
       const weapon = (m, l, r, size, color) =>
         part(m, u, h + l * cos(tilt), f + l * sin(tilt), r, size, r, color, tilt)

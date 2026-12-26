@@ -82,7 +82,8 @@ let ecoTab = 0,
 import { create, familyStats, DAY, age, actions, season, beasts } from './world.js'
 import { view } from './view.js'
 import { observer } from './observer.js'
-import { species } from './species.js'
+import { weight as loadWeight } from './fieldCamp.js'
+import { localSpecies } from './species.js'
 import { clamp, dist, staminaPace } from './island.js'
 import { sleepReference } from './stamina.js'
 import { traits, midparent, copies } from './traits.js'
@@ -109,6 +110,8 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
       community:openCulture,
       socialBands:openCulture?'reports':false,
       riverside: openCulture,
+      handSpears: openCulture,
+      timedFishing: openCulture && ['calories','calibrated','annual','regional'].includes(kind),
       metricWalking: openCulture,
       metricWildlife: openCulture || preset==='annual',
       avoidCamps: true,
@@ -142,11 +145,12 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
 }
 const studyParams = new URLSearchParams(location.search)
 const huntLesson = studyParams.get('launch') === 'hunt'
-const launch = huntLesson ? 'watch' : studyParams.get('launch')
+const mammothLesson=studyParams.get('launch')==='mammoths'
+const launch = huntLesson || mammothLesson ? 'watch' : studyParams.get('launch')
 const liveWatch = launch==='watch' && !huntLesson &&
   (location.pathname==='/view/demo' || location.protocol==='file:' || location.pathname.endsWith('/Genesis.html'))
 const requestedSeed = studyParams.get('seed')
-const watchSeed = !liveWatch ? 6648 :
+const watchSeed = !liveWatch ? 6648 : mammothLesson ? 106 :
   /^\d{1,10}$/.test(requestedSeed) && +requestedSeed<=4294967295 ? +requestedSeed :
   crypto.getRandomValues(new Uint32Array(1))[0]
 const localGame = location.protocol === 'file:' || location.pathname.endsWith('/Genesis.html')
@@ -188,7 +192,7 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = liveWatch ? Timeline.fresh(watchWorld(watchSeed)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
+let timeline = liveWatch ? Timeline.fresh(watchWorld(watchSeed,mammothLesson)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
   null, launch === 'watch', launch === 'watch'),
   w = timeline.current,
   reverse = false,
@@ -565,7 +569,7 @@ function track() {
       v.track('wild:' + animalId)
       const state = w.foodWeb && wildState(animal)
       if (animal.mouseHunt===w.time && speed<=1 && acc<0.31) strikeDue=w.time
-      details.describe(tr(species[kind].name) + (state ? ' #' + animalId : ''), state || '#' + animalId, carving('animals',25), '', true, v.firstPerson)
+      details.describe(tr(animal.profile.name) + (state ? ' #' + animalId : ''), state || '#' + animalId, carving('animals',25), '', true, v.firstPerson)
       syncFpvHint()
       return
     }
@@ -830,12 +834,12 @@ function wildState(a) {
     return tr(a.mouseCatch === w.time ? 'Caught a wood mouse' : 'Missed a wood mouse')
   }
   const prey = chased(w, a)
-  if (prey) return tr('Pack chasing {0}', tr(species[prey.kind].name))
+  if (prey) return tr('Pack chasing {0}', tr(localSpecies(w,prey.kind).name))
   const escaping = wolfEncounter(w,a)
-  if (escaping) return tr('{0} escaped', tr(species[escaping.kind].name))
+  if (escaping) return tr('{0} escaped', tr(localSpecies(w,escaping.kind).name))
   const last = w.foodWeb.outcomes?.[huntingKey(a)]
   if (last && w.time - last.at < 4)
-    return tr(last.caught ? 'Pack caught {0}' : '{0} escaped', tr(species[last.kind].name))
+    return tr(last.caught ? 'Pack caught {0}' : '{0} escaped', tr(localSpecies(w,last.kind).name))
   if (a.scoutUntil) return tr(w.time<a.scoutUntil?'Hunting alone':'Returning to the pack')
   if (w.ranges) {
     const range = w.ranges.packs[a.pack]
@@ -1933,6 +1937,16 @@ function tribeView() {
     line(tr('Members born elsewhere'), members.filter((p) => p.birthCamp !== tribe).length) +
     line(tr('Hearth'), c.fire > 0 ? tr('Burning') : tr('Out')) +
     line(tr('Firewood'), c.wood) +
+    (w.fieldSites??[]).filter(s=>s.tribe===c.id).map(s=>
+      line(tr('Field camp'),tr(s.reported?'Help requested':'Calling for help')+' · '+s.cut+' kg')+
+      (s.sled?line(tr('Travois'),(s.sled.active?.length??0)+' · '+loadWeight(s.sled.cargo)+' kg'+(s.sled.waiting?' · '+tr('Waiting for help'):'')):'')).join('') +
+    (c.fieldReturns?
+      line(tr('Game delivered'),c.fieldReturns.kg+' kg')+
+      line(tr('Including fat'),c.fieldReturns.fat.toFixed(1)+' kg')+
+      line(tr('Cured meat'),c.fieldReturns.cured+' kg')+
+      line(tr('Hide'),c.fieldReturns.hide+' kg')+
+      line(tr('Ivory'),c.fieldReturns.ivory+' kg')+
+      line(tr('Travois'),c.fieldReturns.teamKg+' kg'):'') +
     mineralLink(c) +
     line(tr('Living generations'), new Set(members.map((p) => p.generation)).size) +
     line(tr('Potential pairs in camp'), family.pairs) +
@@ -2096,7 +2110,7 @@ const wildlifeLaunch = launch === 'wildlife' && localGame
 const chaseLaunch = launch === 'chase' && localGame
 // Keep the offline Watch now shortcut separate from the player's sandbox.
 // Embedded snapshots must keep their server-injected slot prefix.
-const storageName = fieldReplay ? 'genesis-scout-v1-'+studySeed : localGame && liveWatch ? 'genesis-living-v1' : studyLaunch ? 'genesis-persistence-v1-'+studySeed+'-'+studyArm : localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
+const storageName = mammothLesson ? 'genesis-mammoths-v1' : fieldReplay ? 'genesis-scout-v1-'+studySeed : localGame && liveWatch ? 'genesis-living-v1' : studyLaunch ? 'genesis-persistence-v1-'+studySeed+'-'+studyArm : localGame && launch === 'watch' ? 'genesis-watch-v1' : chaseLaunch ? 'genesis-chase-v1' : seasonLaunch ? 'genesis-seasons-v1' : annualLaunch ? 'genesis-annual-v1' : fieldLaunch ? 'genesis-fieldwork-v1' : calorieLaunch ? 'genesis-calories-v1' : wildlifeLaunch ? 'genesis-wildlife-v1' : ideaLaunch ? 'genesis-ideas-v1' : research ? 'genesis-research-v1' : launch === 'fate' ? 'genesis-fate-v1' : 'genesis-observer-en-v7'
 const prefix = storageName === 'genesis-observer-en-v7' ? 'genesis-en-v7-' : storageName + '-'
 // Larger manual snapshots go into IndexedDB. Slot 0 remains synchronous on pagehide.
 const manual = new Map()
@@ -3465,7 +3479,7 @@ function tasks() {
       const inFrame=visible && y>=105 && y<innerHeight-125 && x>=0 && x<=innerWidth
       preyTag.hidden = false
       preyTag.dataset.a = 'animal:' + prey.uid
-      preyTag.textContent = tr(species[prey.kind].name) +
+      preyTag.textContent = tr(localSpecies(w,prey.kind).name) +
         (inFrame ? '' : ' · '+displayDistance(w,v.separation(wolf,prey,clamp(acc))))
       preyTag.style.left = (inFrame ? clamp(x,65,innerWidth-65) : innerWidth/2)+'px'
       preyTag.style.top = (inFrame ? y : 114)+'px'
@@ -3525,7 +3539,7 @@ function tasks() {
       node.style.left = x + 'px'
       node.style.top = y + 'px'
       node.style.borderColor = color(p.tribe)
-      node.textContent = {
+      node.textContent = p.fieldTrip || p.retrieve ? tr(p.reason) : {
         wood: tr('Firewood'),
         hunt: tr('Hunting'),
         home: tr('Carrying') + ' ' + tr(p.cargo || 'stores'),
@@ -3571,6 +3585,13 @@ function drawWorld(dt) {
     (!movie.directing && speed >= stillSky) || !!fastForward,
     !paused && !reverse && !fastForward && (movie.directing || speed < playbackFor(25)) && !welcome.open,
   )
+  if (target==='person' && w.people[selected]?.action==='fish') {
+    const p=w.people[selected]
+    story.fishing(p,v.catchProgress(p))
+  }else if(target==='person' && w.people[selected]?.work?.throwRange){
+    const p=w.people[selected]
+    story.thrown(p,v.huntOutcome(p))
+  }
   if (fieldOfView && v.firstPerson) {
     const value = Math.round(v.fieldOfView) + '°'
     if (fieldOfView.textContent !== value) fieldOfView.textContent = value
@@ -3907,7 +3928,15 @@ else if (guide === 'chase') {
   experiments.show(timeline,w.origin===1131 && w.time===128)
 } else if (launch === 'race') enterRace()
 else if (launch === 'watch') {
-  watchPerson()
+  if(mammothLesson && liveWatch){
+    while(timeline.latest.time<32)timeline.advance()
+    w=timeline.current
+    syncScene()
+    v.before(w)
+    const hunter=w.people.find(p=>p.work?.throwRange && p.driveHunt && p.work.at===w.time)
+    if(hunter){followActor(hunter);openPanel('')}
+    else watchPerson()
+  } else watchPerson()
   changeSpeed(w.riverside ? realTime : 0.5)
   if (new URLSearchParams(location.search).get('cinema')==='1') cinema(true)
   else if (!previous) welcomeWorld()

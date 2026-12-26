@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -106,6 +106,7 @@ function upgradeCompatibleWorlds(db) {
     '3e742d6ed882f758',
     'c90dada263403d42',
     '0c1f3d96e118b6d1',
+    '8791420bb3a9199f',
   ]
   db.prepare(
     `UPDATE games SET release=? WHERE release IN (${compatible.map(() => '?').join(',')})

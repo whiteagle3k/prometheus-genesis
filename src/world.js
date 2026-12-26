@@ -50,6 +50,8 @@ import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
 import { travelPace } from './walking.js'
+import { advanceSites, fieldStep, spoilFieldLoads } from './fieldCamp.js'
+import { muster, closeParty } from './handSpear.js'
 import { sceneMetre } from './sceneScale.js'
 import { layoutFor } from './earth.js'
 import { defaults, nearest } from './placement.js'
@@ -264,6 +266,8 @@ export function create(
     avoidCamps = false,
     wildlifeResponse = false,
     riverside = false,
+    timedFishing = false,
+    handSpears = false,
     metricWalking = false,
     metricWildlife = false,
     fieldcraft = false,
@@ -349,7 +353,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(range) || (foraging!=='resilient' && !(handSpears && range==='AD' && foraging==='resilientCold')) ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -370,6 +374,8 @@ export function create(
   const w = {
     ...(avoidCamps ? { avoidCamps: true } : {}),
     ...(riverside ? {riverside:true} : {}),
+    ...(handSpears ? {handSpears:true,fieldSites:[],mammoths:foraging==="resilientCold" || setup?.zone==="subarctic"} : {}),
+    ...(timedFishing ? {timedFishing:true} : {}),
     ...(wildlifeResponse ? { wildlifeResponse: true } : {}),
     ...(alliances ? { alliances: newAlliances() } : {}),
     ...(exchange && cooperation && nutrition && network ? { exchange: exchangeState(seed, reciprocity) } : {}),
@@ -988,6 +994,15 @@ function act(w, p, alive) {
     move(p, atHome ? spot(w, c, 9, 6) : c, 3)
     return
   }
+  if(p.lastThrow?.at===w.time)return
+  if(p.fieldTrip && !night && fieldStep(w,p,c,alive,log))return
+  if(p.retrieve && !p.load && p.thirst<75 && p.energy>=22 && !night){
+    p.action='fetch'
+    p.reason='Recovering a spear'
+    if(move(p,p.retrieve,travelPace(w,p),sceneMetre(w)))delete p.retrieve
+    return
+  }
+  if(p.driveHunt && !night && closeParty(w,p,alive,hunt,log))return
   if(w.metricWildlife && p.tracking?.outcome==='tracking' && p.tracking.at===w.time-1){
     const deer=w.animals.find(a=>a.uid===p.tracking.uid)
     const result=followTrail(w,p,deer)
@@ -1070,6 +1085,7 @@ function act(w, p, alive) {
           visibility,
           (a) => !a.dead && a.profile.party && a.adult(w.time) && !(a.flee > w.time) && clearPath(p, a),
         )
+  if(w.handSpears && (prey?.kind===9 || p.retrieve))prey=null
   if (prey) w.onQuarry?.(p,prey)
   if (w.expeditions && !child && !night) reportGround(w,p,c,prey)
   if (w.community && w.living && years>=18 && !night && !p.load && !p.expedition && !p.raiding &&
@@ -1209,7 +1225,7 @@ function act(w, p, alive) {
     if(!night && w.fieldwork?.hunting && !prey && p.trail?.until>w.time && p.skills.spear>.08 && p.energy>26 && !(p.stamina<25) && need>.34 && !w.resilience?.noHunting)
       options.push(['hunt',need*1.1,'Following tracks',p.trail])
     const recalled=(w.fieldwork?.logistics || w.fieldwork?.reports) && recallKill(w,p,c,visibility)
-    const meat = recalled || near(p, w.carcasses, visibility, (t) => (!w.privateKills || t.origin!=='wolf') && t.available && (!w.foodWeb || clearPath(p, t)))
+    const meat = recalled || near(p, w.carcasses, visibility, (t) => !t.fieldSite && (!w.privateKills || t.origin!=='wolf') && t.available && (!w.foodWeb || clearPath(p, t)))
     // A report is an opportunity, never a guaranteed delivery. Keep hunger,
     // thirst and fatigue decisions ahead of an optional return to the field.
     const haul=w.chain?.haul && recalled && !night && !p.ill && p.hunger<75 &&
@@ -1585,6 +1601,8 @@ export function tick(w) {
   if (w.magic && w.time % 24 >= 7 && w.time % 24 < 18)
     for (const d of w.deposits) d.absorb(w.weather)
   wildlifeStep(w, day, patches, near, alive, log)
+  if(w.fieldSites?.length)spoilFieldLoads(w,alive)
+  if(w.handSpears)muster(w,alive,log)
   w.predators = w.animals.filter((a) => a.kind === 7 || a.kind === 8)
   const trackHauls = (w.avoidCamps === true || !!w.persistence?.mobility) && !!w.nutrition
   const sharedSeed = w.seed
@@ -1639,7 +1657,7 @@ export function tick(w) {
     if (day || p.due === w.time || (w.dailyWindow && p.windowUntil > w.time)) family(w, p, alive)
     mood(p)
     feelings(p)
-    if (trackHauls) p.lastHaul = p.load ? { cargo:p.cargo, load:p.load } :
+    if (trackHauls) p.lastHaul = p.fieldTrip?.cargo ? {cargo:'provisions',load:1} : p.load ? { cargo:p.cargo, load:p.load } :
       w.persistence?.mobility && w.tribes[p.tribe].relocation && (p.rations || p.flask || p.bundleWood)
         ? {cargo:'provisions',load:1} : null
     const drinking=w.riverCare && seekWater(w,p,c,thirstRate)
@@ -1724,6 +1742,7 @@ export function tick(w) {
     w.seed=item.seed
     finishHour(item.p,item.c,item.thirstRate)
   }
+  if(w.fieldSites?.length)advanceSites(w,alive,log)
   if(w.reunion?.waiting.length){
     // A surviving orphan with no first-pass donor can now be beside a carer.
     // Use the ordinary quota and shared cost ledger. No second movement.

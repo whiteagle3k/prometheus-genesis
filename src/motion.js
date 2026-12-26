@@ -65,7 +65,7 @@ export function pose(p, hour, seconds, step, resting) {
       : ''
   const breath = Math.sin(seconds * (1.45 + .072 * (p.id % 7)) + p.id * 2.4)
   const cycle = rhythm(p.id,seconds)
-  const contact = 1 - envelope(cycle, .035, .31, .825, .99)
+  const cast = p.frame?.cast
   const chopping = task === 'wood' || task === 'butcher'
   // Drive the tool down faster than the return. The bracing hand shifts
   // earlier and stays put through impact. Alternate arms on a gathering reach.
@@ -75,7 +75,7 @@ export function pose(p, hour, seconds, step, resting) {
     .5 - .5 * Math.cos(cycle * TAU)
   const support = envelope((cycle+.13)%1,.06,.46,.56,.81)
   const reach = 1 - swing
-  const strike = task === 'fish' ? contact : reach ** 4
+  const strike = task === 'fish' ? (cast?.thrust ?? 0) : reach ** 4
   const phase = (cycle - .25) * TAU
   let bend = 0,
     right = 0,
@@ -91,11 +91,21 @@ export function pose(p, hour, seconds, step, resting) {
     handsFree = true
     right = 0.28
     left = 0.22
+  } else if (p.fieldTrip?.role==='pull') {
+    handsFree=true
+    bend=.28+.035*step
+    left=right=.48
   } else if (carrying) {
     handsFree = true
     bend = .035 + .046 * weight + .37 * transfer
     right = .85 + .014 * breath - .28 * transfer + .025 * step
     left = .86 + .012 * breath - .28 * transfer - .025 * step
+  } else if (task==='hunt' && frame?.throwing) {
+    const shot=frame.throwing
+    bend=.08-.14*shot.draw+.31*shot.extend-.14*shot.follow
+    spear=shot.angle
+    right=1.1+shot.draw-.85*shot.follow
+    left=.55+.65*shot.draw-.95*shot.extend
   } else if (task === 'hunt') {
     const thrust = frame?.thrust ?? strike
     bend = 0.09 + 0.145 * thrust - 0.06 * run + 0.096 * (frame?.brace ?? 0)
@@ -107,10 +117,11 @@ export function pose(p, hour, seconds, step, resting) {
     bend = 0.28 * (1 - (frame?.phase || 0))
     right = left = 0.55
   } else if (task === 'fish') {
-    bend = 0.142 + 0.218 * strike + 0.027 * swing
-    right = 1.39 + 0.093 * swing - 0.85 * strike
-    left = 0.81 + 0.32 * swing
-    spear = 2.05 + 0.53 * strike - 0.111 * swing
+    const aim = cast?.aim ?? 0, lift = cast?.lift ?? 0
+    bend = .121 + .036*aim + .104*strike - .057*lift + .007*breath
+    right = 1.36 + .018*breath - .66*strike
+    left = .96 + .034*breath + .12*aim
+    spear = 2.43 - .39*lift - (.063+.008*breath)*(1-aim)*(1-lift)
   } else if (task === 'wood' || task === 'butcher' || task === 'forage') {
     handsFree = true
     const gathering = task === 'forage'

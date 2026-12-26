@@ -67,6 +67,7 @@ export function pursuits(w, scene, animals, layout, metre = defaultMetre) {
     const prey = animals.get(p.hunting)
     if (!prey || prey.dead || dist(p, prey) > 16 || !clearPath(p, prey)) continue
     spot.quarry = prey
+    if(p.work?.throwRange && p.work.at===w.time)continue
     if (prey.flee > w.time) continue
     const working = p.work?.at === w.time && p.work.action === 'hunt' && p.work.uid === prey.uid
     const final = working && spot.item === prey && p.work.hours >= (prey.profile.party >= 3 ? 2 : 1)

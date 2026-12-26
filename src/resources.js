@@ -47,7 +47,7 @@ import { riverbank } from './riverbank.js'
 import { sceneMetre } from './sceneScale.js'
 import { clamp, dist, rand, spot, water, move, land, poolAt, clearPath, basin } from './island.js'
 import {
-  species,
+  species, mammoth, localSpecies,
   dailyChance,
   firstOfMonth,
   season,
@@ -150,6 +150,7 @@ export class Carcass extends Resource {
       w.packs.meat[origin].created += amount
     }
     this.kind = animal.kind
+    if(animal.woolly)this.woolly=true
     this.source = animal.uid
     if (w.frontier && (origin==='human' || origin==='wolf')) {
       if (animal.kind<2 && !animal.adult(w.time)) {
@@ -236,6 +237,7 @@ export class Animal extends LivingResource {
     if (w.fieldwork?.kinship && kind === WOLF)
       this.grandparents = parents.flatMap((p) => p.parents ?? [])
     this.kind = kind
+    if(kind===9 && localSpecies(w,kind)===mammoth)this.woolly=true
     // A spring-born wolf can first compete for a mate in its second
     // winter. The breeding season, kinship and pack vacancies still apply.
     if (kind === WOLF && parents.length && w.persistence?.wolves) this.breedingMonths = 22
@@ -254,7 +256,7 @@ export class Animal extends LivingResource {
     this.end = this.born + Math.round(this.profile.life * yearHours(w) * (0.73 + 0.33 * rand(w)))
   }
   get profile() {
-    return species[this.kind]
+    return this.woolly ? mammoth : species[this.kind]
   }
   get maturity() {
     return Math.round(((this.breedingMonths ?? (this.sex ? this.profile.female : this.profile.male)) * yearHours(this)) / 12)
@@ -769,6 +771,9 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       births.push(...litter)
       w.wildlife[a.kind].born += litter.length
     }
+    // Resolve a prepared shot before allowing the quarry a second full
+    // hour of roaming. A dropped approach holds no subsequent hours.
+    if(a.aimedAt===w.time-1 && !(a.flee>w.time))continue
     if(w.metricWildlife && (a.ranAt===w.time || (a.tracker?.at===w.time-1 &&
         !w.people[a.tracker.id]?.died && w.people[a.tracker.id]?.hunting===a.uid))) continue
     if (young && mother && !mother.dead) {

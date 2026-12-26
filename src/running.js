@@ -130,6 +130,19 @@ export function intercept(w,hunter,prey,budget) {
   return contact
 }
 
+// A missed volley starts a short escape immediately. The observer offsets
+// this recorded leg by the last impact time of the group.
+export function evadeSpear(w,prey,hunter){
+  const g=gait(w,prey), m=sceneMetre(w)
+  const d=Math.min(65,g.burst*.5)
+  const exit=lane(prey,bearing(hunter,prey),d*m,occupiedCamps(w))
+  if(!exit)return
+  arrive(prey,exit)
+  prey.ranAt=w.time
+  prey.exertion={at:w.time,load:clamp(strain(w,prey)+.32*d/g.burst)}
+  mark(prey,d/g.run,true)
+}
+
 // A missed bite must not leave the quarry standing beside the wolf
 // for the rest of the decision interval. Bound the exit by unused stamina.
 export function breakAway(w,prey){

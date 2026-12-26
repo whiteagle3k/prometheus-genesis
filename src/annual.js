@@ -79,7 +79,7 @@ export function quarryFor(w, p, alive, local, visibility, patches) {
     score = 0,
     sign, encounter
   for (const a of local) {
-    if (!huntable(w,a)) continue
+    if (!huntable(w,a) || (w.handSpears && a.kind===9)) continue
     const gap = dist(p, a)
     if(w.recovery && a.kind===0 && gap<visibility && gap>visibility*.5 &&
        a.shelter?.until>now && dist(a,a.shelter)<1 && terrain(w,a)===0){

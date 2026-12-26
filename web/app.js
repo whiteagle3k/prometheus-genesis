@@ -83,7 +83,7 @@ function landing() {
  <p>Explore how food, family ties and shared skills shape survival over generations. Each run stays in the Stone Age. The opening scenario uses 48-day years and includes fictional minerals.</p>
  ${action('#sources', 'Explore the research →', 'link')}</div>
  <div><div class="kicker">Try a different starting point</div>
- <div class="scenarios">${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#hunt','Guided hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
+ <div class="scenarios">${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#hunt','Guided hunt','link')}${action('#mammoths','Mammoth hunt','link')}${action('#seasons', 'Seasonal camps', 'link')}${action('#annual', 'Food and wolf packs', 'link')}${action('#ideas', 'First words and inventions', 'link')}${action('#play', 'Set up a world', 'link')}</div></div>
  </section>
  <section class="tiles">
  <a href="#guide"><img src="/docs/hunting.jpg" alt="A hunting party"><b>01 &nbsp; Observe</b><h3>Field guide</h3><p>Follow a wolf pack, trace a family or see how a greeting spreads.</p></a>
@@ -772,7 +772,7 @@ async function render(poll = false) {
       const seed=provided<=4294967295 ? provided : crypto.getRandomValues(new Uint32Array(1))[0]
       html=play('demo','watch',null,null,seed)
     }
-    else if (!dev && ['hunt', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual', 'seasons'].includes(path)) html = play('demo', path)
+    else if (!dev && ['hunt', 'mammoths', 'race', 'fate', 'ideas', 'calories', 'fieldwork', 'annual', 'seasons'].includes(path)) html = play('demo', path)
     else if (!user) html = auth(path.startsWith('register'))
     else if (path === 'account') html = account()
     else if (path === 'new' || path === 'match') html = editor(path === 'match')

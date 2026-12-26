@@ -146,7 +146,19 @@ const facts = {
     museum + 'evidence/behavior/hearths-shelters',
   ],
 }
+function fishingScore(attempts,caught,grayling){
+  const fish=grayling ? say('Grayling','Хариус','茴鱼','사루기') : say('Trout','Форель','鳟鱼','송어')
+  return fish+' × '+caught+' · '+say('Strikes','Удары','出矛','시도')+' × '+attempts
+}
+
 export function moment(w, p) {
+  if(p.action==='fish' && p.lastFishing?.at===w.time){
+    const {caught,passes,grayling}=p.lastFishing
+    return ['fish',fishingScore(passes.length,caught,grayling)]
+  }
+  if(p.fieldTrip && ['home','fetch','butcher'].includes(p.action))
+    return ['camp',tr(p.reason)]
+  if(p.retrieve && p.action==='fetch')return ['hunt',tr('Recovering a spear')]
   if (p.errand && ['request', 'return', 'home'].includes(p.action)) {
     const m = p.errand
     if(m.cache && !m.back) return ['camp',tr('Walking to a food cache')]
@@ -387,6 +399,20 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     start = null
   })
   box.addEventListener('pointercancel', () => (start = null))
+  const headline=box.querySelector('strong')
+  let baseTitle=''
+  function thrown(p,stage){
+    if(box.hidden || p!==actor || !stage)return
+    quiz.hidden=yes.hidden=no.hidden=true
+    const text=stage==='caught'?tr('Game down. Time to bring it home.') : tr('The prey escaped.')
+    if(prediction)box.dataset.result=prediction.guess===stage?'hit':'miss'
+    if(headline.textContent!==text)headline.textContent=text
+  }
+  function fishing(p,cast){
+    if(box.hidden || p!==actor || topic!=='fish')return
+    const text=cast?.attempts ? fishingScore(cast.attempts,cast.caught,cast.grayling) : baseTitle
+    if(headline.textContent!==text)headline.textContent=text
+  }
   function show(w, p, hidden, overview, job) {
     portrait.hidden = box.hidden = another.hidden = hidden || !p || !!p.died
     watch.hidden = hidden || !overview || !w.tribes.some((t) => t.size)
@@ -442,8 +468,8 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     }
     const result = prediction && stage !== 'guess' ? (prediction.guess === stage ? 'hit' : 'miss') : ''
     if (box.dataset.result !== result) box.dataset.result = result
-    const headline = box.querySelector('strong')
     const text = response + (job?.stage === 'done' ? deliveryLabel(w, p, job.load, job.cargo) : title)
+    baseTitle=text
     if (headline.textContent !== text) {
       headline.textContent = text
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('accelerated'))
@@ -476,7 +502,7 @@ export function spotlight(hud, handle, next, displayBust, pin) {
     another.setAttribute('aria-label', another.title)
   }
   return {
-    show,
+    show, fishing, thrown,
     get reading() {
       return fact.open
     },

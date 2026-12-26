@@ -19,8 +19,34 @@ export function forecast(w, layout, huntingPitch, current, metre=sceneMetre(w)) 
   }])) : null
   const pursuits=runs && next.people.map(traceRun)
   copyHistory(w,next)
-  tick(next)
   const tracks = new WeakMap()
+  // Keep the actual outcomes from the same cloned tick that supplies motion.
+  // Never run a second accuracy check in the renderer.
+  tracks.fishing=new Map()
+  next.onSpearBout=(p,reach,passes)=>{
+    const work=w.people[p.id]?.work
+    if(work?.action==='fish' && work.at===w.time && work.uid===reach.uid)
+      tracks.fishing.set(p.id,{passes,uid:reach.uid,grayling:!!reach.grayling})
+  }
+  tracks.sleds=new Map()
+  next.onSledMove=(uid,sled,pulling)=>tracks.sleds.set(uid,{
+    x:sled.x,z:sled.z,angle:sled.angle,crew:pulling.map(p=>p.id)
+  })
+  tick(next)
+  delete next.onSledMove
+  delete next.onSpearBout
+  tracks.throws=new Map()
+  tracks.impacts=new Map()
+  for(const p of next.people){
+    const shot=p.lastThrow
+    if(shot?.at!==next.time || !w.people[p.id]?.work?.throwRange)continue
+    const target=w.animals.find(a=>a.uid===shot.uid)
+    if(!target)continue
+    tracks.throws.set(p.id,{...shot,target,side:p.id%2?1:-1})
+    const second=shot.second+(shot.distance-1.74)/shot.speed
+    if(!(tracks.impacts.get(target)?.second>second))
+      tracks.impacts.set(target,{second,kill:shot.kill})
+  }
   tracks.chases=next.chases
   function add(p, q) {
     if (!p || !q || p.died || p.dead || q.dead || q.died || !clearPath(p, q)) return

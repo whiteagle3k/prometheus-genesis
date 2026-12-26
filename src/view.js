@@ -1,8 +1,11 @@
+import { weight as loadWeight } from './fieldCamp.js'
+import { throwFrame, projectile } from './handSpear.js'
 import { twoFingerCamera } from './touchCamera.js'
 import { sceneMetre, spacing, mapRuler } from './sceneScale.js'
 import { movieCamera } from './movieCamera.js'
 import { eyeMotion, landing } from './strideView.js'
-import { settleStride, rhythm, pose as bodyPose } from './motion.js'
+import { fishingFrame, shoalTarget } from './spearfishing.js'
+import { settleStride, pose as bodyPose } from './motion.js'
 import { cameraFlight, easeTurn, nearestAngle, terrainPitch } from './camera.js'
 import { CollisionField, populate, bodyBox, animalSize, carcassScale } from './collisions.js'
 import { colors } from './magic.js'
@@ -509,8 +512,7 @@ export function view(canvas, onSelect, onPan, world) {
   }
   function huntingShelters(w) {
     for (const current of shelters.values()) current.present = false
-    for (const c of w.tribes) {
-      const site = c.outpost
+    for (const c of w.tribes) for(const site of [c.outpost,...(w.fieldSites??[]).filter(s=>s.tribe===c.id)]) {
       if (!c.size || !site?.established) continue
       const at = huntingPitch(site)
       at.present = true
@@ -573,6 +575,9 @@ export function view(canvas, onSelect, onPan, world) {
     for (const p of w.animals) prev.set(p, { x: p.x, z: p.z, a: p.angle })
   }
   function wildPosition(p, t) {
+    const impact=tracks?.impacts?.get(p)
+    if(impact && impact.kill)return {x:p.x,z:p.z,walk:0,run:0,facing:p.angle,travelled:0,stride:1.32}
+    if(impact)t=clamp((t-impact.second/3600)/(1-impact.second/3600))
     const route=tracks?.runs?.get(p)
     if(route)return sampleMotion(route,t)
     // Let the pup plant its paws before interpolating to its next position.
@@ -731,10 +736,35 @@ export function view(canvas, onSelect, onPan, world) {
       if (!frame) continue
       frame.x=b.x
       frame.z=b.z
+      if(p.fieldTrip?.role==='pull'){
+        const s=w.fieldSites.find(a=>a.uid===p.fieldTrip.uid)
+        const to=tracks?.sleds.get(s?.uid)
+        const i=to?.crew.indexOf(p.id)??-1
+        if(s?.sled && i>=0){
+          const sled=s.sled, yaw=to.angle
+          const side=(i%2?.56:-.56)*metre,f=(1+Math.floor(i/2)*1.25)*metre
+          frame.facing=yaw
+          frame.x=pose[0]=sled.x+(to.x-sled.x)*t+sin(yaw)*f+cos(yaw)*side
+          frame.z=pose[1]=sled.z+(to.z-sled.z)*t+cos(yaw)*f-sin(yaw)*side
+        }
+      }
+      const shot=tracks?.throws?.get(p.id)
+      if(shot && p.type!=='animal'){
+        frame.throwing=throwFrame(shot,t*3600)
+        const impact=tracks.impacts.get(shot.target)
+        if(impact && impact.second+.25<=t*3600)frame.outcome=impact.kill?'caught':'escaped'
+        if(frame.throwing.t<1.6){
+          frame.facing=Math.atan2(shot.target.x-b.x,shot.target.z-b.z)
+          frame.atSite=true
+        }
+      }
       if (p.action==='fish' && (p.work?.at===w.time || frame.bank)) {
         const bank=frame.bank ?? poses.get(p.id)
         frame.atSite=!!bank?.fishing && Math.hypot(b.x-bank.x,b.z-bank.z)<.33*metre
-        if (frame.atSite) frame.facing=bank.a
+        if (frame.atSite) {
+          frame.facing=bank.a
+          frame.cast=fishingFrame(tracks?.fishing.get(p.id),t*3600)
+        }
       }
       if (b.site) {
         frame.atSite = !!b.stance && Math.hypot(b.x-b.tx,b.z-b.tz) < .065 * metre
@@ -912,8 +942,17 @@ export function view(canvas, onSelect, onPan, world) {
     // The animation must never debit a resource or edit the live worker.
     if (frame?.bank && frame.atSite && p.action === 'fish') p.work = {action:'fish',at:w.time}
     else if (Object.hasOwn(p,'work')) delete p.work
-    p.strideSpeed = v
+    // During a second bout the first catch is set down on the bank.
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
+    if(frame?.cast && p.cargo==='fish' && p.load){
+      bundle(base,wildlife,'fish',.14,-.38,p.load)
+      p.load=0
+    } else if(Object.hasOwn(p,'load'))delete p.load
+    if(p.fieldTrip?.cargo && !p.load && p.action==='home'){
+      p.load=loadWeight(p.fieldTrip.cargo)
+      p.cargo='meat'
+    }else if(Object.hasOwn(p,'cargo'))delete p.cargo
+    p.strideSpeed = v
     const resting = frame?.sleep > 0.52
     const part = resting
       ? (m, u, h, f, w, l, d, c, tilt = 0, roll = 0) => {
@@ -934,11 +973,31 @@ export function view(canvas, onSelect, onPan, world) {
       base(round, 0, 0.383, 0.18, 0.695, 0.443, 1.37, p.id % 2 ? 0x98603c : 0x694331)
       base(round, 0, 0.392, -0.256, 0.687, 0.41, 0.243, 0xcfab81)
     }
-    if (!stillWater && detailRange < 29 * metre && p.action === 'fish' && frame?.atSite && !v) {
-      const phase = (rhythm(p.id,gesture) + .024) % 1
-      const u = x + (sin(facing) * 1.38 + cos(facing) * 0.115) * k,
-        r = z + (cos(facing) * 1.38 - sin(facing) * 0.115) * k
-      if (phase < .67 && height(u,r)<0) {
+    if(frame?.throwing && frame.throwing.t>=0 && frame.throwing.t<2){
+      const shot=tracks.throws.get(p.id), a=shot.target
+      const end={x:a.x,z:a.z,y:height(a.x,a.z)+(shot.hit?.93*animalSize(a,w.time):.06)*metre}
+      const tip=projectile(shot,frame.throwing.t,{x,y,z},end,metre)
+      if(tip){
+        const shaft=model(tip.x,tip.y,tip.z,tip.yaw,metre)
+        const draw=(m,d,r,h,col)=>shaft(m,0,-d*cos(tip.tilt),-d*sin(tip.tilt),r,h,r,col,tip.tilt)
+        draw(wildlife.shaft,1.21,.035,2.1,0x865535)
+        draw(wildlife.flint,.115,.084,.236,0x7d817c)
+      }
+    }
+    if (!stillWater && detailRange < 29 * metre && frame?.cast?.t!=null && !v) {
+      const cast=frame.cast, phase=cast.t
+      const aim=(side,forward)=>[x+(sin(facing)*forward+cos(facing)*side)*k,
+        z+(cos(facing)*forward-sin(facing)*side)*k]
+      const [u,r]=aim(.115,1.35)
+      const fish=shoalTarget(cast)
+      if(fish){
+        const [fx,fz]=aim(fish.u,fish.f)
+        const size=metre*(cast.grayling?.38:.31)*fish.size
+        const rise=fish.y ? Math.max(.008*metre,y+fish.y*k) : .008*metre
+        if(fish.y || height(fx,fz)<0)
+          put(trout,fx,rise,fz,size,.93*size,size,0xffefd2,facing+fish.yaw,0,fish.roll)
+      }
+      if (phase >= 0 && phase < 1.25 && height(u,r)<0) {
         const impact=uniforms.impact.value
         if(impact.z<0 || select || Math.hypot(u-tx,r-tz)<Math.hypot(impact.x-tx,impact.y-tz))
           impact.set(u,r,phase)
@@ -947,7 +1006,7 @@ export function view(canvas, onSelect, onPan, world) {
           put(wave,u,.008*metre,r,diameter,1,diameter,0xacebda)
         }
         // Each droplet has a short ballistic arc and lands back at water level.
-        const seconds=phase*2
+        const seconds=phase
         if(seconds<.55)for(let i=0;i<24;i++){
           const a=i*2.4, velocity=1.48+1.12*cos(i*3.63)
           const rise=seconds*(velocity-4.905*seconds)
@@ -1025,12 +1084,14 @@ export function view(canvas, onSelect, onPan, world) {
           Math.hypot(x - tracking.value.x, z - tracking.value.z) < size * 1.65))
     )
       return
+    const impact=tracks?.impacts?.get(a)
+    const fall=impact?.kill?ease(clamp((t*3600-impact.second-.24)/(k===9?2.45:.82))):0
     footfalls(path, x, z, size, a.uid)
     const y = height(x, z) + (path.clearance || 0)
     const part = model(x, y, z, path.facing, size)
     const fur = [
       0xb56837, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938, 0xd87028, 0x72787a, 0x65402d,
-      0x867b73,
+      a.woolly?0x70442d:0x867b73,
     ][k]
     const [sx, sy, visible] = project(x, height(x, z) + size, z)
     if (visible) clickable.push([sx, sy, 'wild:' + a.uid])
@@ -1067,7 +1128,7 @@ export function view(canvas, onSelect, onPan, world) {
         path.facing,
         poses.wild.has(a.uid),
         strike,
-        path.clearance,
+        path.clearance,fall,
       )
     )
       return
@@ -1317,6 +1378,11 @@ export function view(canvas, onSelect, onPan, world) {
     if (follow && p.action === 'fish' && p.work) {
       zoom = 7.94
       aimPitch = 0.54
+    }
+    if (follow && p.fieldTrip?.role==='pull') {
+      zoom=10.4
+      aimPitch=.43
+      aimAngle=nearestAngle(angle,p.angle+1.24)
     }
     if (follow && p.action === 'hunt' && p.work) {
       zoom = 9.55
@@ -1635,7 +1701,7 @@ export function view(canvas, onSelect, onPan, world) {
     } else if (follow) {
       ;[tx, tz] = position(follow, t)
       const spot = follow.type === 'animal' ? poses.wild.get(follow.uid) : poses.get(follow.id)
-      const other = pouncing ? null : spot?.quarry || spot?.threat || spot?.other || escaping
+      const other = pouncing ? null : tracks?.throws?.get(follow.id)?.target || spot?.quarry || spot?.threat || spot?.other || escaping
       if (other && !other.dead && !other.died) quarry = other
       if (spot?.rush && closeFollow() && !manualZoom) {
         // Keep the side-on action legible if another herd crosses the rush.
@@ -1656,7 +1722,7 @@ export function view(canvas, onSelect, onPan, world) {
         const rise=height(px,pz)-height(tx,tz)
         const gap = Math.hypot(px - tx, pz - tz, rise)
         const weight = 1 - ease((gap / metre - 24) / 18)
-        const pairRange = (gap + 2.35 * metre) * Math.max(1.34, 1.75 / camera.aspect)
+        const pairRange = (gap + (other.kind===9?5.3:2.35) * metre) * Math.max(1.34, 1.75 / camera.aspect)
         if (!manualZoom) framing = Math.max(zoom, weight * pairRange)
         if (follow.type === 'animal' && weight > 0) {
           chaseWidth = Math.min(5.2 * metre, 1.26 * metre + gap * 0.38) * weight
@@ -1683,6 +1749,17 @@ export function view(canvas, onSelect, onPan, world) {
           tz=mz
         }
       }
+      if(follow.fieldTrip?.role==='pull' && !manualZoom){
+        framing=Math.max(framing,10.4*metre)
+        const leg=tracks?.sleds.get(follow.fieldTrip.uid)
+        const yaw=leg?.angle??follow.angle
+        const slot=leg?.crew.indexOf(follow.id)??-1
+        if(slot>=0){
+          const offset=(.2-Math.floor(slot/2)*1.25)*metre
+          tx+=sin(yaw)*offset
+          tz+=cos(yaw)*offset
+        }
+      }
       const composing = flight ? flight.orbit && !flight.path && autoAngle : closeFollow()
       if (closePaws) {
         const facing=position(follow,t)[3].facing, ahead=0.46*animalSize(follow,w.time)*metre*closePaws
@@ -1695,6 +1772,9 @@ export function view(canvas, onSelect, onPan, world) {
         if (follow.action === 'study' && spot.a != null) {
           aimPitch = 0.39
           dir = spot.a + 1.24
+        } else if(follow.fieldTrip?.role==='pull'){
+          dir=follow.angle+1.24
+          aimPitch=.43
         } else if (spot.delivery) {
           dir = 1.3
           aimPitch = 0.55
@@ -1883,6 +1963,7 @@ export function view(canvas, onSelect, onPan, world) {
         const sleeping = fpath.sleep > .52
         const actor = Object.assign(Object.create(follow), {frame:fpath,strideSpeed:fv})
         if (follow.action==='fish' && fpath.atSite && fpath.bank) actor.work={action:'fish',at:w.time}
+        if(fpath.cast && actor.cargo==='fish')actor.load=0
         const g = bodyPose(actor,w.time,gesture,sin(fpath.stridePhase??0)*fv,sleeping)
         // Avoid repeated head dips from striking or picking when time
         // is compressed or the viewer has requested reduced motion.
@@ -2212,8 +2293,39 @@ export function view(canvas, onSelect, onPan, world) {
             PI / 2,
           )
       }
+      for(const s of w.fieldSites??[]){
+        const sled=s.sled
+        if(!sled)continue
+        const to=tracks?.sleds.get(s.uid)??sled
+        const yaw=to.angle??0
+        const u=sled.x+(to.x-sled.x)*t,r=sled.z+(to.z-sled.z)*t
+        const rack=model(u,height(u,r),r,yaw,metre)
+        for(const id of to.active??to.crew){
+          const p=w.people[id]
+          if(!p || p.died || p.fieldTrip?.role!=='pull')continue
+          const [px,pz]=position(p,t)
+          const dx=px-sin(yaw)*.16*metre,dz=pz-cos(yaw)*.16*metre
+          const gap=Math.hypot(dx-u,dz-r)
+          if(gap>5*metre)continue
+          const start=height(u,r)+.44*metre,end=height(px,pz)+.87*metre
+          put(wildlife.shaft,dx,end,dz,.04*metre,.62*metre,.04*metre,0x956744,yaw,0,PI/2)
+          put(wildlife.shaft,(dx+u)/2,(start+end)/2,(dz+r)/2,
+            .03*metre,Math.hypot(gap,end-start),.03*metre,0xb19862,Math.atan2(dx-u,dz-r),Math.atan2(gap,end-start))
+        }
+        for(const j of [-1,1])rack(wildlife.shaft,.49*j,.44,0,.088,3.8,.088,0x835d39,1.33)
+        for(let i=0;i<6;i++)rack(wildlife.shaft,0,.12+i*.055,-1.34+.23*i,.06,1.16,.06,0x735031,0,PI/2)
+        const bulk=Math.cbrt(loadWeight(sled.cargo)/200)
+        for(const j of [-1,1]){
+          rack(wildlife.round,j*.24,.44,-.82,.66,.48*bulk,1.55,0x794731,-.18)
+          rack(wildlife.round,j*.21,.48+.25*bulk,-.84,.5,.34*bulk,1.35,0x94634b,-.18)
+        }
+        for(const z of [-1.22,-.49]){
+          rack(wildlife.shaft,0,.48+.41*bulk+(z+.82)*.18,z,.035,1.01,.035,0xd0ae79,0,PI/2)
+          for(const j of [-1,1])rack(wildlife.shaft,j*.51,.39+.15*bulk+(z+.82)*.18,z,.035,.25+.54*bulk,.035,0xd0ae79)
+        }
+      }
       for (const c of w.carcasses)
-        if (c.available) {
+        if (c.available && c.kind!==9) {
           const ground = height(c.x, c.z)
           const close = distance < 45 * metre && Math.hypot(c.x - tx, c.z - tz) < 22
           const k = carcassScale(c, metre)
@@ -2256,6 +2368,10 @@ export function view(canvas, onSelect, onPan, world) {
     if (partner && partner !== subject) human(partner, w, t, false)
     for (const p of w.people) if (!p.died && p !== subject && p !== partner) human(p, w, t, false)
     wildlifeDetail.begin()
+    for(const c of w.carcasses)if(c.kind===9 && c.available){
+      const size=metre*(c.woolly?2.24:2.55)
+      wildlifeDetail.draw(c,c.x,height(c.x,c.z),c.z,size,0,0,0,1,0,-.21,false,null,0,1)
+    }
     if (follow?.type === 'animal') animal(follow, t, w.time)
     if (quarry?.type === 'animal') animal(quarry, t, w.time)
     for (const b of w.animals) if (b !== follow && b !== quarry) animal(b, t, w.time)
@@ -2317,6 +2433,10 @@ export function view(canvas, onSelect, onPan, world) {
     separation(a,b,t){
       const [x,z]=position(a,t), [u,v]=position(b,t)
       return Math.hypot(u-x,v-z)
+    },
+    huntOutcome(p){return positions.get(p)?.[3]?.outcome},
+    catchProgress(p) {
+      return positions.get(p)?.[3]?.cast
     },
     locate(p, t, offset = 2.35) {
       const [x, z] = position(p, t)

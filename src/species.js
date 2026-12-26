@@ -102,6 +102,10 @@ export const species = [
     scale,
   }),
 )
+// The two proboscideans occupy the same regional guild. They never
+// interbreed. Demographic rates for both use the same elephant proxy.
+export const mammoth = {...species[9],name:'Woolly mammoth',scale:2.24}
+export const localSpecies = (w,k) => k===9 && w.mammoths ? mammoth : species[k]
 export const beasts = species.map((s) => s.name)
 export function season(w) {
   if (!w.yearDays) return Math.floor(w.time / (YEAR / 4)) % 4

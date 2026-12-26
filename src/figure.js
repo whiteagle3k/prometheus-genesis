@@ -1,3 +1,4 @@
+import { riverGrip } from './spearfishing.js'
 import { bundle, craft } from './props.js'
 import { pose } from './motion.js'
 import { gait } from './gait.js'
@@ -438,8 +439,9 @@ export function figures(mesh, { round, point }) {
     }
     const hands = rich && p.action === 'invent' && handsFree ? [] : null
     for (const j of [-1, 1]) {
-      const x = j * (woman ? .341 : .318) * shoulders
-      const holds = armed && j === 1
+      const x = thrusting && task==='fish' ? riverGrip(motion.strain,p.frame?.cast?.lift).x :
+        j * (woman ? .341 : .318) * shoulders
+      const holds = armed && j === 1 && !p.frame?.throwing?.released && !p.retrieve
       const lift = j === 1 ? right : left
       const swing = j * (.93 * step - .16 * pass) * (1 - .31 * motion.tired)
       const sy = top - .015 + j * cycle.roll * .25
@@ -448,10 +450,15 @@ export function figures(mesh, { round, point }) {
       if (carry) {
         hy = top - .23 - .28 * motion.transfer + .013 * pass
         hz = forward + .47
+      } else if (thrusting && p.frame?.throwing) {
+        const shot=p.frame.throwing
+        hy=j>0?shot.y:1.18+.16*shot.draw-.26*shot.extend
+        hz=j>0?shot.z:.27+.21*shot.draw-.61*shot.extend
       } else if (thrusting) {
         const guide = j < 0 ? .238 - .119 * motion.strain : 0
-        hy = top + (task === 'fish' ? .014 - .27 * motion.strain : -.117) + guide * cos(spear)
-        hz = forward + .19 + .24 * motion.strain + guide * sin(spear)
+        const grip=task==='fish' && riverGrip(motion.strain,p.frame?.cast?.lift)
+        hy = (grip ? grip.y : top-.117) + guide * cos(spear)
+        hz = (grip ? grip.z : forward+.19+.24*motion.strain) + guide * sin(spear)
       } else if (lift) {
         hy = top - .54 * cos(lift)
         hz = forward + .093 + .49 * sin(lift)

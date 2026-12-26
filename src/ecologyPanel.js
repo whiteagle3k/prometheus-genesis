@@ -1,7 +1,7 @@
 import { gait, strain } from './running.js'
 import { translate as tr } from './i18n.js'
 import { html } from './names.js'
-import { species, month, monthNames, windowOf, yearHours } from './species.js'
+import { localSpecies, month, monthNames, windowOf, yearHours } from './species.js'
 import { icon } from './icons.js'
 import { browseIndex } from './foodWeb.js'
 import { foodPanel, kcal, territories } from './nutritionPanel.js'
@@ -34,7 +34,7 @@ export function ecologyPanels(w, ui) {
         .map((k) => {
           const group = herd(k),
             expecting = group.filter((a) => a.pregnancy)
-          const s = species[k]
+          const s = localSpecies(w,k)
           const note = group.length
             ? expecting.length
               ? tr('{0} expecting', expecting.length)
@@ -162,6 +162,7 @@ export function ecologyPanels(w, ui) {
       ) +
       para(
         tr(
+          w.timedFishing && !w.balance ? 'Fish abundance affects opportunities. Skill affects accuracy.' :
           w.balance ? 'Grayling spawn in spring and trout in autumn. Each catch removes an adult.' :
           w.nutrition
             ? 'A trout catch brings 3,100 kcal before storage losses.'
@@ -286,7 +287,7 @@ export function ecologyPanels(w, ui) {
     )
   }
   function detail(k, id) {
-    const s = species[k],
+    const s = localSpecies(w,k),
       group = herd(k),
       record = w.wildlife[k],
       a = group.find((b) => b.uid === id)

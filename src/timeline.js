@@ -46,6 +46,8 @@ export class Timeline {
           ...(world.foraging ? {foraging:world.foraging.variant} : {}),
           ...(world.fieldcraft ? {fieldcraft:{...world.fieldcraft}} : {}),
           ...(world.avoidCamps ? {avoidCamps:true} : {}),
+          ...(world.handSpears ? {handSpears:true} : {}),
+          ...(world.timedFishing ? {timedFishing:true} : {}),
           ...(world.riverside ? {riverside:true} : {}),
           ...(world.metricWalking ? {metricWalking:true} : {}),
           ...(world.metricWildlife ? {metricWildlife:true} : {}),

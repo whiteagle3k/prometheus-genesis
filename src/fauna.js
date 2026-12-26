@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Elliptical sections run along the spine or up the limbs. Sections carry
 // pigment and a joint weight so neighbouring rings move together.
-export function animalSurface(kind, rack) {
+export function animalSurface(kind, rack, woolly=false) {
   const pos = [],
     rgb = [],
     joints = [],
@@ -21,12 +21,12 @@ export function animalSurface(kind, rack) {
   const ungulate = deer || moose || goat
   const hide = [
     0xac6032, 0x684433, 0x937961, 0x68432e, 0x9b7850, 0x68412a, 0xc35723, 0x837c70, 0x603e29,
-    0x847970,
+    woolly ? 0x70442d : 0x847970,
   ][kind]
   const dark = boar
     ? 0x392727
     : elephant
-      ? 0x584f4a
+      ? woolly ? 0x37221c : 0x584f4a
       : fox
         ? 0x4b261f
         : dog
@@ -112,7 +112,7 @@ export function animalSurface(kind, rack) {
     'z',
     body.map(([z, y, w, h, c]) => [
       0,
-      H + y + (bison ? 0.16 * Math.max(0, z + 0.55) : 0),
+      H + y + (woolly ? .21*Math.exp(-14*(z-.31)**2) : bison ? 0.16 * Math.max(0, z + 0.55) : 0),
       z * L,
       w * W,
       h * (elephant ? 1.55 : stocky ? 1.24 : dog ? 0.88 : 1),
@@ -281,7 +281,7 @@ export function animalSurface(kind, rack) {
       7,
     )
   } else if (elephant) {
-    const c = 0x93867a,
+    const c = woolly ? 0x855338 : 0x93867a,
       ivory = 0xf2ddba
     oval(0, 1.255, 1.016, 0.466, 0.55, 0.473, c, 3, 18)
     oval(0, 1.117, 1.249, 0.339, 0.366, 0.301, hide, 3, 14)
@@ -309,7 +309,7 @@ export function animalSurface(kind, rack) {
           [s * 0.582, 1.486, 0.824, 0.126, 0.305, hide],
           [s * 0.413, 1.635, 0.856, 0.11, 0.214, c],
           [s * 0.371, 1.681, 0.881, 0.037, 0.024, c],
-        ],
+        ].map(([x,y,z,u,v,t])=>woolly?[x*.78,1.3+(y-1.3)*.51,z,u*.72,v*.7,t]:[x,y,z,u,v,t]),
         3,
         14,
       )
@@ -322,8 +322,15 @@ export function animalSurface(kind, rack) {
             [s * 0.18, 1, 1.157, 0.101, 0.085, ivory],
             [s * 0.241, 0.827, 1.48, 0.073, 0.064, ivory],
             [s * 0.297, 0.698, 1.932, 0.058, 0.054, ivory],
-            [s * 0.329, 0.656, 2.214, 0.042, 0.041, ivory],
-            [s * 0.364, 0.72, 2.549, 0.003, 0.003, ivory],
+            ...(woolly ? [
+              [s*.38,.72,2.18,.06,.053,ivory],
+              [s*.34,.84,2.4,.046,.054,ivory],
+              [s*.22,1.06,2.54,.034,.051,ivory],
+              [s*.06,1.38,2.62,.003,.003,ivory],
+            ] : [
+              [s * 0.329, 0.656, 2.214, 0.042, 0.041, ivory],
+              [s * 0.364, 0.72, 2.549, 0.003, 0.003, ivory],
+            ]),
           ],
           3,
           10,
@@ -514,13 +521,13 @@ export function animalSurface(kind, rack) {
   // Tapered locks grow from the actual shoulder and flank triangles.
   // Interpolate both pigment and neck weighting at their roots so they
   // follow the animated surface even when the head is lowered.
-  if (!elephant) {
+  if (!elephant || woolly) {
     let seed = 197 + kind
     const random = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296)
     const at = i => new T.Vector3().fromArray(pos,3*i)
     for (const [start,end] of pelt) {
       const collar = start>0
-      const length = collar && (dog || bison || moose) ? .126 : bear || boar || dog ? .077 : .041
+      const length = woolly ? .20 : collar && (dog || bison || moose) ? .126 : bear || boar || dog ? .077 : .041
       for(let j=start;j<end;j+=3) {
         const [i,k,l] = indices.slice(j,j+3)
         const a=at(i), b=at(k).sub(a), c=at(l).sub(a)
@@ -533,7 +540,7 @@ export function animalSurface(kind, rack) {
           const root=a.clone().addScaledVector(b,u-v).addScaledVector(c,v)
           const interpolate = (data,n,offset) => (1-u)*data[i*n+offset]+(u-v)*data[k*n+offset]+v*data[l*n+offset]
           const scale=length*(.45+.84*random())
-          const direction=new T.Vector3(.26*random()-.13,collar ? -.83 : -.32,collar ? -.42 : -.89)
+          const direction=new T.Vector3(.26*random()-.13,woolly ? -1 : collar ? -.83 : -.32,woolly ? -.14 : collar ? -.42 : -.89)
           direction.addScaledVector(normal,.47-direction.dot(normal)).normalize()
           const width=new T.Vector3().crossVectors(direction,normal).normalize().multiplyScalar(.008+random()*.01)
           const first=pos.length/3, shade=.59+.71*random()
@@ -664,8 +671,8 @@ export function fauna(scene, grain, height) {
     `,
         )
   }
-  function batch(kind, rack) {
-    const geometry = animalSurface(kind, rack)
+  function batch(kind, rack, woolly) {
+    const geometry = animalSurface(kind, rack, woolly)
     const capacity = 128
     const motion = new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4)
     geometry.setAttribute('motion', motion)
@@ -695,7 +702,7 @@ export function fauna(scene, grain, height) {
     begin() {
       for (const m of batches.values()) m.count = 0
     },
-    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike, clearance = 0) {
+    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike, clearance = 0, fall=0) {
       const k = a.kind
       const rack =
         k === 1
@@ -703,13 +710,14 @@ export function fauna(scene, grain, height) {
           : k === 9
             ? growth > 0.24
             : (k === 0 || k === 4 || k === 5) && !a.sex && growth >= 0.7
-      const key = k + (rack ? 10 : 0)
-      if (!batches.has(key)) batches.set(key, batch(k, rack))
+      const key = k + (rack ? 10 : 0) + (a.woolly?20:0)
+      if (!batches.has(key)) batches.set(key, batch(k, rack, a.woolly))
       const m = batches.get(key)
       if (m.count >= m.instanceMatrix.count) return false
       const i = m.count++
       obj.position.set(x, y, z)
-      obj.rotation.y = facing
+      obj.rotation.set(0,facing,fall*Math.PI/2,"YXZ")
+      if(fall)obj.position.y+=size*.44*fall
       if (strike) obj.translateZ(strike.advance * size)
       obj.scale.setScalar(size)
       obj.updateMatrix()

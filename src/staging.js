@@ -152,14 +152,20 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
       continue
     }
     const working = atWork(w, p)
-    if (working && p.action === 'fish') {
-      const bank = w.fish.find(a => a.uid === p.work.uid)
+    const landed = p.lastFishing?.at === w.time
+    if ((working || landed) && p.action === 'fish') {
+      const bank = w.fish.find(a => a.uid === (working ? p.work.uid : p.lastFishing.uid))
       if (bank) {
         const slot = anglers.get(bank) ?? 0
         const stance = riverbank(layoutFor(w.setup),metre).stance(bank,slot)
         if (stance) Object.assign(pos,stance,{fishing:true})
         anglers.set(bank,slot+1)
       }
+      continue
+    }
+    if (working && p.action==='hunt' && p.work.throwRange) {
+      const prey=animals.get(p.work.uid)
+      if(prey)pos.a=Math.atan2(prey.x-p.x,prey.z-p.z)
       continue
     }
     let item

@@ -1,4 +1,4 @@
-import { trapEffort, running } from './competition.js'
+import { trapEffort, running, spearOpenings } from './competition.js'
 import { tripRate } from './access.js'
 import { driveAttempts } from './winterDiet.js'
 // J is a matched counterfactual to P. See docs/river-food for sources and limits.
@@ -30,6 +30,7 @@ export function attempts(w,reach,method){
   const run=spawningRun(w,reach)
   const trap=method==='trap'||method==='both'
   const drive=method==='drive'||method==='both'
+  if(w.timedFishing && !trap)return spearOpenings(w,reach,drive)
   // An undisturbed fence concentrates fish over time but holds no food
   // outside the population ledger. Checking it resets the shared clock.
   const soak=w.foodAccess && trap ? Math.min(3,Math.floor(Math.max(0,
@@ -38,8 +39,20 @@ export function attempts(w,reach,method){
   return Math.min(reach.available,2+(run?2:0)+extra+(drive ? (w.winterDiet?driveAttempts(w,reach,run):2) : 0))
 }
 
-export function takeSession(w,r,method,chance,room=Infinity){
-  const limit=Math.min(room,attempts(w,r,method))
+// Conditional accuracy once a fish is in reach. Stock controls the supply
+// of targets, not a second penalty on the accuracy of the same thrust.
+export function spearAccuracy(w,p,technique=0){
+  const practice=clamp(((p.practice?.fish??0)+(p.bankLessons??0))/24)
+  const aim=p.body ? .16*(p.genes.aim-.525) : 0
+  return clamp((.10+.32*p.skills.spear+.20*p.genes.dexterity+aim+
+    .08*practice+.06*technique)*(w.weather?.82:1),.05,.8)
+}
+
+export function takeSession(w,r,method,chance,room=Infinity,shots){
+  const spear=w.timedFishing && (method==='solo'||method==='drive')
+  const openings=attempts(w,r,method)
+  // Stochastic rounding allows sparse water to offer no target at all.
+  const limit=spear ? Math.floor(openings+rand(w)) : Math.min(room,openings)
   if(w.foodAccess && (method==='trap'||method==='both') && r.barrier){
     if(w.competition){
       w.competition.trapHours+=w.time-r.barrier.checked
@@ -50,14 +63,17 @@ export function takeSession(w,r,method,chance,room=Infinity){
   }
   const initial=r.available
   let caught=0
-  for(let i=0;i<limit;i++){
-    if(rand(w)<chance*Math.sqrt(r.available/initial))caught+=r.take(1)
+  for(let i=0;i<limit && caught<room && r.available>0;i++){
+    const hit=rand(w)<(spear?chance:chance*Math.sqrt(r.available/initial)) && !!r.take(1)
+    if(hit)caught++
+    if(shots)shots.push(hit)
   }
   if(w.competition){
     if(method==='trap'||method==='both')w.competition.trapFish+=caught
     if(spawningRun(w,r))w.competition.runChecks++
   }
   w.onCatchSession?.(method,caught)
+  if(!w.riverFood)return caught
   const stats=w.riverFood.stats
   if(caught>1)stats.multiple++
   if(spawningRun(w,r))stats.runCatch+=caught
@@ -101,7 +117,7 @@ export function mealChoices(w,p,c,options){
         const paired=t.fisher && t.fisher.id!==p.id && t.fisher.camp===p.tribe &&
           w.time-t.fisher.at<=1 && dist(p,t)<=4 && t.available>.25*t.capacity
         const n=paired?attempts(w,t,trap?'both':'drive'):sessions
-        const chance=clamp(.18+.35*p.skills.spear+.28*p.genes.dexterity+(trap?.15:paired?.10:0))*
+        const chance=w.timedFishing && !trap ? spearAccuracy(w,p) : clamp(.18+.35*p.skills.spear+.28*p.genes.dexterity+(trap?.15:paired?.10:0))*
           Math.sqrt(t.available/(t.referenceCapacity??t.capacity))*(w.weather?.7:1)
         const load=n*chance*troutPortion(w,t).grams/1000
         const rate=tripRate(w,p,c,t,n*chance*kcal,2,1+1.6*load/(p.body?.mass??60))
@@ -177,4 +193,20 @@ export function boarWeight(w,leader,prey,baseline){
   const hungry=clamp((.9-leader.condition)/.45)
   const winter=season(w)===3
   return Math.max(baseline,1+hungry*.5+(winter?.25:0))
+}
+
+// Sub-hour timing is interpolated within the paid working hour. Fish pass
+// in small groups with gaps in between. An occupied, rich shoal already
+// has fish in view. This clock consumes no additional world random draws.
+export function spearPasses(w,p,reach,hits){
+  const clock={seed:(w.origin ^ Math.imul(w.time,0x85ebca6b) ^ Math.imul(p.id,0xc2b2ae35) ^ reach.uid)>>>0}
+  const groups=Math.ceil(hits.length/2)
+  const density=clamp(reach.available/(reach.referenceCapacity??reach.capacity))
+  let second=0
+  return hits.map((hit,i)=>{
+    if(!i)second=5+rand(clock)*9+Math.max(0,.45-density)*rand(clock)*1800
+    else if(i%2)second+=12+rand(clock)*37
+    else second=3600*(i/2-.28+.56*rand(clock))/groups
+    return {second:Math.round(second),hit}
+  })
 }
