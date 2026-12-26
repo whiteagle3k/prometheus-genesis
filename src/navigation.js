@@ -1,3 +1,5 @@
+import { metre } from './sceneScale.js'
+
 // Short, disposable A* routes in scene space. The simulation owns the
 // destination. Only search when a direct step is blocked and only as far
 // as the next few obstacles. A long journey still follows the island map.
@@ -33,7 +35,8 @@ function clear(a, x, z, obstacles, walkable) {
     const leaveZ = ((dz > 0 ? b.top : b.bottom) - a.z) / dz
     if (enterX < leaveZ && enterZ < leaveX) return false
   }
-  const n = Math.ceil(Math.max(abs(dx), abs(dz)) * 4)
+  // A long shortcut must also clear the bank at short frame intervals.
+  const n = Math.ceil(Math.max(abs(dx), abs(dz)) / (0.1 * metre))
   for (let i = 1; i <= n; i++) if (!walkable(a.x + (dx * i) / n, a.z + (dz * i) / n)) return false
   return true
 }
@@ -46,10 +49,11 @@ export function detour(actor, goal, obstacles, walkable) {
       continue
     const x = Math.max(b.left, Math.min(b.right, actor.x))
     const z = Math.max(b.bottom, Math.min(b.top, actor.z))
-    if (hypot(x - actor.x, z - actor.z) < 0.08) return []
+    if (hypot(x - actor.x, z - actor.z) < 0.08 * metre) return []
     goal = { x, z }
   }
-  const cell = actor.sprinting && actor.rx < 0.5 ? 0.28 : 0.42
+  // Fit the search grid through the same gaps as the swept footprint.
+  const cell = Math.min(0.42, Math.max(0.5 * metre, actor.rx))
   const distance = (x, z) => hypot(goal.x - x, goal.z - z)
   const start = { x: actor.x, z: actor.z, i: 0, j: 0, cost: 0, rank: 0 }
   const frontier = [start]
@@ -58,7 +62,7 @@ export function detour(actor, goal, obstacles, walkable) {
     gap = distance(start.x, start.z)
   // A leg longer than the local search radius can require retreating
   // around a wall. Keep the more expensive search off short approaches.
-  const limit = gap > 4.5 ? 220 : 80
+  const limit = gap > 4.5 * metre ? 220 : 80
   for (let tries = 0; frontier.length && tries < limit; tries++) {
     let pick = 0
     for (let k = 1; k < frontier.length; k++) if (frontier[k].rank < frontier[pick].rank) pick = k

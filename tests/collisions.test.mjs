@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CollisionField, crosses, bodyBox, populate } from '../src/collisions.js'
@@ -6,6 +7,8 @@ import { shelters, choreograph, between, settleAtBed } from '../src/staging.js'
 import { height } from '../src/island.js'
 
 const box = (owner, x, z, rx = 0.3, rz = rx) => ({ owner, x, z, rx, rz })
+const metricBox = (owner, x, z, rx = 0.3, rz = rx) =>
+  box(owner, x * metre, z * metre, rx * metre, rz * metre)
 const open = () => new CollisionField(() => true)
 const overlap = (a, b) =>
   Math.abs(a.x - b.x) < a.rx + b.rx - 1e-7 && Math.abs(a.z - b.z) < a.rz + b.rz - 1e-7
@@ -115,36 +118,36 @@ test('A turning herd member waits for room instead of respawning a neighbour', (
 
 test('A walker delayed in a doorway can finish exiting without a position jump', () => {
   const field = open(), hut = { x: 0, z: 0 }
-  field.add(hut, 1.65, 1.65, 2)
-  field.solve([{ ...box('walker', 1.6, 0), door: hut }], -1)
-  const next = field.solve([box('walker', 1.61, 0)], .005).get('walker')
-  assert.equal(next.x, 1.61)
-  field.solve([box('walker', 2, 0)], .1)
-  assert.ok(field.solve([box('walker', 1, 0)], .1).get('walker').x >= 1.95)
+  field.add(hut, 1.65 * metre, 1.65 * metre, 2 * metre)
+  field.solve([{ ...metricBox('walker', 1.6, 0), door: hut }], -1)
+  const next = field.solve([metricBox('walker', 1.61, 0)], .005).get('walker')
+  assert.equal(next.x, 1.61 * metre)
+  field.solve([metricBox('walker', 2, 0)], .1)
+  assert.ok(field.solve([metricBox('walker', 1, 0)], .1).get('walker').x >= 1.95 * metre - 1e-8)
 })
 
 test('A delayed sleeper rounds the shelter, enters at the front and settles on the mat', () => {
   const field = open(), hut = { x: 0, z: 0, a: 0 }
   const bed = { x: 0, z: 0, asleep: true, hut }
-  field.add(hut, 1.65, 1.65, 2)
-  let prev = field.solve([box('walker', 0, 5)], -1).get('walker')
+  field.add(hut, 1.65 * metre, 1.65 * metre, 2 * metre)
+  let prev = field.solve([metricBox('walker', 0, 5)], -1).get('walker')
   let entered = false, crouched = false, reclined = false
   for (let i = 0; i < 100; i++) {
     // The animation's requested position has already stopped moving.
     const frame = { ...between(bed, bed, 0), door: hut }
-    const actor = { ...box('walker', frame.x, frame.z), door: hut, goal: bed }
+    const actor = { ...metricBox('walker', frame.x, frame.z), door: hut, goal: bed }
     const now = field.solve([actor], 1 / 30).get('walker')
     settleAtBed(now, prev, frame, 1 / 30)
     const step = Math.hypot(now.x - prev.x, now.z - prev.z)
-    assert.ok(step <= (i ? 6 : 22) / 30 + 1e-8)
+    assert.ok(step <= (i ? 6 * metre : 22) / 30 + 1e-8)
     if (!now.door) {
       assert.ok(!crosses(prev, now.x, now.z, field.objects.entries[0]))
       assert.equal(frame.door, null)
     } else if (!entered) {
-      assert.ok(prev.z <= -1.95 && Math.abs(prev.x) < 0.9)
+      assert.ok(prev.z <= -1.95 * metre + 1e-8 && Math.abs(prev.x) < 0.9 * metre)
       entered = true
     }
-    if (Math.hypot(now.x, now.z) > 0.24) {
+    if (Math.hypot(now.x, now.z) > 0.24 * metre) {
       assert.equal(frame.sleep, 0)
       assert.equal(frame.walk, 1)
       if (frame.duck > 0.5) crouched = true
@@ -155,7 +158,7 @@ test('A delayed sleeper rounds the shelter, enters at the front and settles on t
   }
   assert.ok(entered && crouched && reclined)
   assert.equal(prev.sleep, 1)
-  assert.ok(Math.hypot(prev.x, prev.z) <= 0.24)
+  assert.ok(Math.hypot(prev.x, prev.z) <= 0.24 * metre)
 })
 
 test('Waking before reaching a mat never triggers a sleeping pose on the trail', () => {
@@ -169,12 +172,12 @@ test('Waking before reaching a mat never triggers a sleeping pose on the trail',
 
 test('A woodpile hidden under a shelter does not block the mat or change stocks', () => {
   const field = open(), hut = { x: 0, z: 0, a: 0 }
-  const wood = [{ x: -0.83, z: 0, available: 2 }, { x: 4, z: 0, available: 2 }]
+  const wood = [{ x: -0.83 * metre, z: 0, available: 2 }, { x: 4, z: 0, available: 2 }]
   const world = { tribes: [{ x: 8, z: 0, size: 2 }], groves: [], wood, carcasses: [] }
   const before = structuredClone(world)
   populate(field, world, () => [hut], new Set([wood[0]]))
   assert.ok(field.open({ ...box('walker', 0, 0), door: hut }))
-  assert.ok(!field.open(box('walker', 4.83, 0)))
+  assert.ok(!field.open(box('walker', 4 + 0.83 * metre, 0)))
   assert.deepEqual(world, before)
 })
 
@@ -215,20 +218,20 @@ test('Displaced idle people and animals keep their footing when the crowd shifts
 test('A delayed butcher approaches an open edge and holds it between model ticks', () => {
   const field = open()
   const site = {x:0,z:0,kind:1}
-  field.add(site,.56,1.02,.85)
-  const tree = {x:1,z:-.5}
-  field.add(tree,.45,1.3,1)
+  field.add(site,.56*metre,1.02*metre,.85*metre)
+  const tree = {x:metre,z:-.5*metre}
+  field.add(tree,.45*metre,1.3*metre,metre)
   const actor = {}
-  let prev = field.solve([box(actor,-.44,-2.47)],-1).get(actor)
+  let prev = field.solve([metricBox(actor,-.44,-2.47)],-1).get(actor)
   for (let i=0;i<100;i++) {
-    const work = {...box(actor,1.01,-.59), site, strideScale:1}
+    const work = {...metricBox(actor,1.01,-.59), site, strideScale:metre}
     const now = field.solve([work],1/30).get(actor)
-    assert.ok(Math.hypot(now.x-prev.x,now.z-prev.z) <= 4/30 + 1e-8)
-    assert.ok(!overlap(now,box(site,0,0,.56,1.02)))
-    assert.ok(!overlap(now,box(tree,1,-.5,.45,1.3)))
+    assert.ok(Math.hypot(now.x-prev.x,now.z-prev.z) <= 4*metre/30 + 1e-8)
+    assert.ok(!overlap(now,metricBox(site,0,0,.56,1.02)))
+    assert.ok(!overlap(now,metricBox(tree,1,-.5,.45,1.3)))
     if (i>25) assert.deepEqual([now.x,now.z],[prev.x,prev.z])
     prev = now
   }
-  assert.ok(Math.hypot(prev.x,prev.z)<1.5)
+  assert.ok(Math.hypot(prev.x,prev.z)<1.5*metre)
   assert.deepEqual([prev.x,prev.z],[prev.stance.x,prev.stance.z])
 })

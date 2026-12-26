@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { create, tick } from '../src/world.js'
@@ -39,7 +40,7 @@ test('Opening boar hunt has a head start, pursuit, planted thrust and exact carc
   for (let i = 0; i <= 100; i++) {
     const t = i / 100,
       person = runner(t)
-    assert.ok(dist(person, animal(t)) > 1.8)
+    assert.ok(dist(person, animal(t)) > 1.8 * metre)
     if (person.thrust > 0.7) assert.equal(person.run, 0)
   }
   assert.ok(runner(0.94).thrust > 0.99)

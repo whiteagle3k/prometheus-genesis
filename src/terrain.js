@@ -1,3 +1,4 @@
+import { metre } from './sceneScale.js'
 import { landscape, pigment, sea, sky } from './landscape.js'
 import { shelters, shelterCount } from './staging.js'
 import * as T from 'three'
@@ -171,13 +172,13 @@ export function island(scene, camps, earth) {
     if (y < 1.17 || y > 6.8 || r() < 0.21) {
       const k = (y < 1.17 ? 0.55 : 1.04) * (0.13 + r() ** 3)
       rocks.push({x,z,k})
-      rock(x, y - 0.07, z, k * 1.24, k * 0.95, k, [0x948878, 0x776b62, 0xa7a291, 0x716d65][i % 4])
+      rock(x, y - 0.07 * metre, z, k * 1.24 * metre, k * 0.95 * metre, k * metre, [0x948878, 0x776b62, 0xa7a291, 0x716d65][i % 4])
       continue
     }
     const cover = sin(x * 0.29 + z * 0.06) * cos(z * 0.37) + 0.33 * cos(x * 0.64 + z * 0.66)
     if (cover < 0.1 && r() > 0.09) continue
-    const h = (1.52 + 3.12 * r()) * (y > 5 ? 0.72 : 1)
-    trunk(x, y - 0.45, z, h * 0.076, h * 0.042, h * 0.72, 0x6d4527, 5)
+    const h = metre * (1.52 + 3.12 * r()) * (y > 5 ? 0.72 : 1)
+    trunk(x, y - 0.45 * metre, z, h * 0.076, h * 0.042, h * 0.72, 0x6d4527, 5)
     if (y > 3.1 || z < -6 || r() < 0.42) {
       const a = r() * 4,
         b = color(0x195344).lerp(color(0x52814d), r() * 0.86)
@@ -205,7 +206,7 @@ export function island(scene, camps, earth) {
       y = height(x, z)
     if (y < 0.92 || y > 5 || camps.some((c) => dist(c, { x, z }) < 4)) continue
     stand(x, z)
-    const k = 0.095 + r() * 0.205
+    const k = metre * (0.095 + r() * 0.205)
     const base = [0x8bad36, 0xcac049, 0x548744, 0x6f9834][i % 4]
     for (let j = 0; j < 5; j++) {
       const a = i * 2.399 + j * 1.24,
@@ -214,8 +215,8 @@ export function island(scene, camps, earth) {
       const u = x + dx * 0.53,
         v = z + dz * 0.53,
         h = y + k * (1.09 + 0.55 * sin(a * 3.1))
-      const A = [u + 0.26 * dz, y - 0.095, v - 0.26 * dx],
-        B = [u - 0.26 * dz, y - 0.095, v + 0.26 * dx],
+      const A = [u + 0.26 * dz, y - 0.095 * metre, v - 0.26 * dx],
+        B = [u - 0.26 * dz, y - 0.095 * metre, v + 0.26 * dx],
         C = [u + 0.73 * dx, h, v + 0.73 * dz]
       tri(A, B, C, color(base).multiplyScalar(0.7 + 0.07 * j))
       tri(C, B, A, color(base))
@@ -237,6 +238,19 @@ export function island(scene, camps, earth) {
     if (!plans.has(key)) plans.set(key, shelters(c, height))
     return plans.get(key)
   }
+  // Author in local metres. Sample relief at the final footprint so the
+  // stakes, skins and stone weights still sit on the ground on a slope.
+  function localSite(x, y, z) {
+    return {
+      floor(u, v) {
+        return y + (height(x + (u - x) * metre, z + (v - z) * metre) - y) / metre
+      },
+      finish(mesh) {
+        mesh.geometry.translate(-x, -y, -z).scale(metre, metre, metre).translate(x, y, z)
+        return mesh
+      },
+    }
+  }
   const huts = camps.map((c) => {
     const hue = [0x9d5033, 0x743c2e, 0x4e5752, 0x905637][Math.abs(Math.round(c.x + c.z)) % 4],
       base = height(c.x, c.z)
@@ -246,6 +260,7 @@ export function island(scene, camps, earth) {
     const addRoof = (i) => {
       const { x, z, a } = plan[i],
         y = height(x, z)
+      const tent = localSite(x, y, z)
       const size = 1.09 + r() * 0.08
       const cover = color(
         [0xc89359, 0x9c6139, 0xc79969, 0xb87943][(i + Math.abs(Math.round(c.x))) % 4],
@@ -258,7 +273,7 @@ export function island(scene, camps, earth) {
         const angle = a + PI + (j * TAU) / 12
         const u = x + sin(angle) * 1.62 * size,
           v = z + cos(angle) * 1.62 * size
-        return [u, Math.min(y + 0.18, height(u, v)) - 0.08, v]
+        return [u, Math.min(y + 0.18, tent.floor(u, v)) - 0.08, v]
       }
       const seam = (j, t, extra = 0) => {
         const b = hem(j)
@@ -293,7 +308,7 @@ export function island(scene, camps, earth) {
         for (let l = -4; l <= 4; l++) {
           const X = u + l * 0.206 * sin(a),
             Z = v + l * 0.206 * cos(a)
-          rock(X, height(X, Z) + 0.047, Z, 0.325, 0.075, 0.32, j === 0 ? 0x936341 : 0x68422b)
+          rock(X, tent.floor(X, Z) + 0.047, Z, 0.325, 0.075, 0.32, j === 0 ? 0x936341 : 0x68422b)
         }
       }
       for (let j = 0; j < 12; j++) {
@@ -363,9 +378,10 @@ export function island(scene, camps, earth) {
       trunk(top[0], top[1] - 0.084, top[2], 0.145, 0.139, 0.17, 0x6c4122)
       for (let j = 0; j < 3; j++)
         trunk(top[0], top[1] - 0.065 + j * 0.053, top[2], 0.157, 0.157, 0.025, 0xe5bd88)
-      const roof = bake('Hide shelter', forest)
+      const roof = tent.finish(bake('Hide shelter', forest))
       group.add(roof)
     }
+    const pit = localSite(c.x, base, c.z)
     for (let i = 0; i < 11; i++)
       rock(
         c.x + 0.93 * sin(i * 0.57),
@@ -400,7 +416,7 @@ export function island(scene, camps, earth) {
         u = c.x + sin(a) * d,
         v = c.z + cos(a) * d
       const size = 0.041 + r() * 0.081
-      rock(u, height(u, v) + 0.008, v, size * 1.33, size * 0.48, size, i % 2 ? 0xb67e50 : 0xd9ae79)
+      rock(u, pit.floor(u, v) + 0.008, v, size * 1.33, size * 0.48, size, i % 2 ? 0xb67e50 : 0xd9ae79)
     }
     for (const off of [-2.7, 2.7]) {
       trunk(c.x + off, base - 0.25, c.z - 0.8, 0.12, 0.08, 3.75, 0x633520, 6)
@@ -417,7 +433,7 @@ export function island(scene, camps, earth) {
           6,
         )
     }
-    const hearth = bake('Hearth', forest)
+    const hearth = pit.finish(bake('Hearth', forest))
     group.add(hearth)
     group.visible = false
     group.populate = (size) => {
@@ -432,6 +448,7 @@ export function island(scene, camps, earth) {
   // consumes none of the island's random stream or hearth geometry.
   function leanTo({ x, z }, paint) {
     const base = height(x, z)
+    const pitch = localSite(x, base, z)
     const ridge = base + 1.65
     const trim = color(0x9b4424).lerp(color(paint), 0.32)
     const cord = color(0xe6bf81), dark = color(0x51311e)
@@ -441,18 +458,18 @@ export function island(scene, camps, earth) {
       const u = x + sign * 0.48
       for (let j = -5; j <= 5; j++) {
         const v = z + j * 0.19
-        rock(u, height(u, v) + 0.03, v, 0.43 - 0.004 * j * j, 0.079, 0.27,
+        rock(u, pitch.floor(u, v) + 0.03, v, 0.43 - 0.004 * j * j, 0.079, 0.27,
           j === -4 ? 0xb9905e : sign > 0 ? 0x68422b : 0x855937)
       }
       const side = sign * 1.22
       // The angled stay and the front upright cross at the rawhide binding.
-      pole(side, 1.13, height(x + side, z + 1.13) - 0.1, -sign * 0.11, -0.31, 0.07, 0x644025)
-      pole(side, -1.42, height(x + side, z - 1.42) - 0.1, -sign * 0.12, 2.64, 0.063, 0x503320)
+      pole(side, 1.13, pitch.floor(x + side, z + 1.13) - 0.1, -sign * 0.11, -0.31, 0.07, 0x644025)
+      pole(side, -1.42, pitch.floor(x + side, z - 1.42) - 0.1, -sign * 0.12, 2.64, 0.063, 0x503320)
       for (let k = 0; k < 3; k++)
         trunk(x + sign * 1.13, ridge - 0.06 + k * 0.045, z + 0.88, 0.113, 0.113, 0.031, 0xd9a76b)
       // Two spare flint-tipped spears rest against one fork.
       const foot = 1.46 + sign * 0.14
-      const ground = height(x + foot, z + 1.26)
+      const ground = pitch.floor(x + foot, z + 1.26)
       const rise = ridge + 0.61 + sign * 0.13 - ground
       trunk(x + foot, ground - 0.03, z + 1.26, 0.034, 0.028, rise, 0x815331, 6, 0, -0.19, -0.43)
       rock(x + foot - 0.19, ground + rise + 0.045, z + 0.83, 0.062, 0.17, 0.037, 0xb3aea2)
@@ -461,7 +478,7 @@ export function island(scene, camps, earth) {
     // all follow the ground at their own positions.
     const cloth = (j, t) => {
       const u = x + j * (1.38 - 0.12 * t) / 8
-      const back = height(u, z - 1.51) + 0.12
+      const back = pitch.floor(u, z - 1.51) + 0.12
       // Low back rail leaves room for feet under the pitched roof.
       const lift = t + 0.39 * (1 - t) * Math.min(1, t / 0.18)
       return [
@@ -488,7 +505,7 @@ export function island(scene, camps, earth) {
         if (k === 1 && j % 3 === 0) rock(...a, 0.17, 0.15, 0.19, 0x76604a)
       }
     }
-    return bake('Hunting lean-to', forest)
+    return pitch.finish(bake('Hunting lean-to', forest))
   }
   landscape(ground, trees, camps, height, grain, huts, rocks)
   const water = earth

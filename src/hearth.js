@@ -1,3 +1,4 @@
+import { metre } from './sceneScale.js'
 import * as T from 'three'
 
 // Several tapering sheets curl independently around the log bed. Noise
@@ -61,8 +62,8 @@ export function hearths(scene, count, time) {
         const a = j * 2.4,
           r = Math.sqrt(j / 9) * 0.54,
           h = 1.48 - 0.92 * r + 0.09 * Math.sin(j)
-        at.position.set(c.x + Math.sin(a) * r, y + h * 0.5 + 0.07, c.z + Math.cos(a) * r)
-        at.scale.set(0.74, h, 0.56)
+        at.position.set(c.x + Math.sin(a) * r * metre, y + (h * 0.5 + 0.07) * metre, c.z + Math.cos(a) * r * metre)
+        at.scale.set(0.74, h, 0.56).multiplyScalar(metre)
         at.rotation.set(0.18 * Math.sin(a), a, 0.16 * Math.cos(a))
         at.updateMatrix()
         fire.setMatrixAt(fire.count++, at.matrix)

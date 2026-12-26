@@ -1,5 +1,6 @@
 // Resolve shared simulation cells into walkable positions at the scale of
 // the figures. Keep the simulation, its random streams and replay untouched.
+import { metre, campSpacing } from './sceneScale.js'
 import { pursuits } from './pursuit.js'
 import { atBed, atHuntingBed, sleeping } from './nightRest.js'
 export { atBed, sleeping }
@@ -12,7 +13,7 @@ export const shelterSize = (c, scene) => Math.max(c.size, scene?.occupiedMats?.g
 export function shelters(c, height) {
   const huts = []
   for (let ring = 0; ring < 4; ring++) {
-    const radius = 4.9 + ring * 4.25,
+    const radius = (4.9 + ring * 4.25) * campSpacing,
       n = 5 + ring * 5
     for (let j = 0; j < n - 1; j++) {
       const a = 1.18 + (TAU * j) / n
@@ -25,18 +26,18 @@ export function shelters(c, height) {
           [-1.5, 0],
           [0, 1.5],
           [0, -1.5],
-        ].some(([u, v]) => height(x + u, z + v) < 0.12)
+        ].some(([u, v]) => height(x + u * metre, z + v * metre) < 0.12)
       )
         continue
-      if (Math.abs(height(x, z) - height(x - 1, z)) > 0.85) continue
+      if (Math.abs(height(x, z) - height(x - metre, z)) > 0.85 * metre) continue
       huts.push({ x, z, a })
     }
   }
   // On a very narrow custom coast keep at least one roof at the campsite.
-  return huts.length ? huts : [{ x: c.x + 3, z: c.z, a: PI / 2 }]
+  return huts.length ? huts : [{ x: c.x + 3 * campSpacing, z: c.z, a: PI / 2 }]
 }
 export function storeSite(c) {
-  return { x: c.x - 0.26, z: c.z + 3.45 }
+  return { x: c.x - 0.26 * campSpacing, z: c.z + 3.45 * campSpacing }
 }
 export const atWork = (w, p) => p.work?.at === w.time && p.work.action === p.action
 // Reserve occupied mats before placing newcomers. A death or departure
@@ -82,8 +83,8 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
         // The open edge doubles as the entrance for both sleeping skins.
         const site = huntingPitch(c.outpost)
         pos.hut = site
-        pos.x = site.x + p.expedition.bed.x - c.outpost.x
-        pos.z = site.z + p.expedition.bed.z - c.outpost.z
+        pos.x = site.x + metre * (p.expedition.bed.x - c.outpost.x)
+        pos.z = site.z + metre * (p.expedition.bed.z - c.outpost.z)
         pos.a = PI
       } else if (atBed(p) && !c.relocation) {
         let mat = rank
@@ -104,7 +105,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
         }
         const hut = huts[Math.floor(mat / 3) % huts.length]
         // Even diagonally oriented mats must fit three resting footprints.
-        const lane = ((mat % 3) - 1) * (pos.restUntil ? 0.72 : 0.605)
+        const lane = ((mat % 3) - 1) * (pos.restUntil ? 0.72 : 0.605) * metre
         Object.assign(pos, {
           hut,
           x: hut.x + lane * cos(hut.a),
@@ -117,22 +118,22 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
     if (!c.relocation && atBed(p) && ['eat', 'drink', 'fire', 'home'].includes(p.action)) {
       if (p.action === 'home' && !p.load) {
         const store = storeSite(c)
-        const lane = ((rank % 4) - 1.5) * 0.8
-        Object.assign(pos, { x: store.x + lane, z: store.z - 1.09, a: 0, delivery: true })
+        const lane = ((rank % 4) - 1.5) * 0.8 * metre
+        Object.assign(pos, { x: store.x + lane, z: store.z - 1.09 * metre, a: 0, delivery: true })
       } else {
         const a = rank * 2.399
-        Object.assign(pos, { x: c.x + 1.84 * sin(a), z: c.z + 1.84 * cos(a), a: a + PI })
+        Object.assign(pos, { x: c.x + 1.84 * campSpacing * sin(a), z: c.z + 1.84 * campSpacing * cos(a), a: a + PI })
       }
       continue
     }
-    if (!c.relocation && p.load && p.action === 'home' && dist(c, p) < 5.9) {
+    if (!c.relocation && p.load && p.action === 'home' && dist(c, p) < 5.9 * campSpacing) {
       // Queue along the outside edge of the rack before turning in to unload.
       const depot = pos.store,
         side = p.x < depot.x ? -1 : 1
-      const slot = ((rank % 4) - 1.5) * 0.8
-      if (p.z > depot.z - 1) pos.x = depot.x + side * 2.17
+      const slot = ((rank % 4) - 1.5) * 0.8 * metre
+      if (p.z > depot.z - metre) pos.x = depot.x + side * 2.17 * metre
       else pos.x = depot.x + slot
-      pos.z = depot.z + (p.z > depot.z - 1 ? 0.35 : -1.55)
+      pos.z = depot.z + (p.z > depot.z - metre ? 0.35 : -1.55) * metre
       continue
     }
     if (p.action === 'infant') continue
@@ -140,7 +141,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
       const d = w.deposits.find(item => item.uid === p.mineral)
       if (d && dist(p, d) < 0.1) {
         const a = p.angle ?? 0
-        Object.assign(pos, { x: d.x - 1.12 * sin(a), z: d.z - 1.12 * cos(a), a })
+        Object.assign(pos, { x: d.x - 1.12 * metre * sin(a), z: d.z - 1.12 * metre * cos(a), a })
       }
       continue
     }
@@ -159,7 +160,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
       groups.get(item).push(p)
     } else if (working && ['wood', 'forage'].includes(p.action)) {
       const a = p.action === 'wood' ? PI / 2 : p.angle
-      Object.assign(pos, { x: p.x - 0.75 * sin(a), z: p.z - 0.75 * cos(a), a })
+      Object.assign(pos, { x: p.x - 0.75 * metre * sin(a), z: p.z - 0.75 * metre * cos(a), a })
     }
   }
   for (const [item, group] of groups) {
@@ -168,7 +169,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
     const alive = item.type === 'animal'
     const used = []
     for (const p of group) {
-      const radius = Math.max(group.length * 0.165, alive || p.action === 'hunt' ? 1.98 : 1.17)
+      const radius = metre * Math.max(group.length * 0.165, alive || p.action === 'hunt' ? 1.98 : 1.17)
       let a = 1.48 + (((p.id * 3) % 7) - 3) * 0.84
       for (let j = 0; j < 20 && used.some((b) => Math.cos(a - b) > 0.87); j++) a += 0.57
       used.push(a)
@@ -185,7 +186,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
       const carer = scene.get(p.parents[0])
       if (carer?.asleep)
         Object.assign(scene.get(p.id), carer, {
-          x: carer.x + 0.2 * cos(carer.a || 0),
+          x: carer.x + 0.2 * metre * cos(carer.a || 0),
           infant: true,
         })
     }
@@ -194,7 +195,7 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
 }
 
 export const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
-export const onMat = (body) => body.door && (dist(body, body.bed) <= 0.24 || body.matWait >= 0.25)
+export const onMat = (body) => body.door && (dist(body, body.bed) <= 0.24 * metre || body.matWait >= 0.25)
 // Stay on foot if a detour delayed arrival. Ease down only once the
 // resolved footprint is on the mat, even when the hour has changed.
 export function settleAtBed(body, previous, frame, elapsed) {
@@ -205,7 +206,7 @@ export function settleAtBed(body, previous, frame, elapsed) {
   } else if (!onMat(body)) {
     frame.door = body.door
     frame.inside = !!body.door
-    frame.duck = body.door ? ease((2.5 - dist(body, body.door)) * 2) : 0
+    frame.duck = body.door ? ease((2.5 - dist(body, body.door) / metre) * 2) : 0
     frame.sleep = 0
     frame.walk = 1
   } else {
@@ -230,7 +231,7 @@ export function between(a, b, t) {
     const bed = entering ? b : a,
       h = bed.hut,
       q = entering ? t : 1 - t
-    const door = { x: h.x - 1.84 * sin(h.a), z: h.z - 1.84 * cos(h.a) }
+    const door = { x: h.x - 1.84 * metre * sin(h.a), z: h.z - 1.84 * metre * cos(h.a) }
     start = q < 0.53 ? (entering ? a : b) : door
     end = q < 0.53 ? door : bed
     u = q < 0.53 ? q / 0.53 : ease((q - 0.53) / 0.29)
@@ -242,14 +243,14 @@ export function between(a, b, t) {
     z = start.z + (end.z - start.z) * u
   if (!a.hut && !b.hut && a.store) {
     const store = a.store
-    if (Math.abs(x - store.x) < 2.06 && Math.abs(z - store.z) < 1.02) {
+    if (Math.abs(x - store.x) < 2.06 * metre && Math.abs(z - store.z) < 1.02 * metre) {
       // Ease around the rack instead of cutting through the horizontal rail.
       const side = (a.x + b.x) * 0.5 < store.x ? -1 : 1
-      const skirt = 1 - ease(Math.abs(z - store.z) / 1.02)
-      x += side * Math.max(0, 2.06 - side * (x - store.x)) * skirt
+      const skirt = 1 - ease(Math.abs(z - store.z) / (1.02 * metre))
+      x += side * Math.max(0, 2.06 * metre - side * (x - store.x)) * skirt
     }
   }
-  const walk = Math.min(1, dist(start, end)) * (1 - sleep) * (u >= 1 || u <= 0 ? 0 : 1)
+  const walk = Math.min(1, dist(start, end) / metre) * (1 - sleep) * (u >= 1 || u <= 0 ? 0 : 1)
   const angle = Math.atan2(end.x - start.x, end.z - start.z) + (leaving ? PI : 0)
   const turn = (from, to, p) => from + Math.atan2(sin(to - from), cos(to - from)) * p
   let facing = a.a ?? angle

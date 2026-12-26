@@ -5,10 +5,10 @@ import { passable } from './island.js'
 import { onMat, shelterCount, shelterSize, storeSite } from './staging.js'
 import { physique } from './appearance.js'
 import { yearHours } from './species.js'
+import { metre, shelterRadius as hutRadius } from './sceneScale.js'
 
 const { abs, floor, min, max, hypot, cos, sin } = Math
-const hutRadius = 1.65
-const carcassScale = c => c.kind === 1 ? 1 : min(1.7, .32 + c.capacity * .035)
+export const carcassScale = c => metre * (c.kind === 1 ? 1 : min(1.7, .32 + c.capacity * .035))
 const cell = (x) => floor(x / 4)
 
 class Grid {
@@ -94,14 +94,14 @@ export class CollisionField {
   addRock(rock) {
     // The stone mesh is an icosahedron sunk 0.07 into the ground.
     // Only the central solid part needs to block an upright body.
-    const k = rock.k
+    const k = rock.k * metre
     this.terrain.add({
       owner: rock,
       x: rock.x,
       z: rock.z,
       rx: k * 1.02,
       rz: k * 0.82,
-      h: max(0, k * 0.95 * 0.851 - 0.07),
+      h: max(0, k * 0.95 * 0.851 - 0.07 * metre),
       step: true,
     })
   }
@@ -152,10 +152,11 @@ export class CollisionField {
     const rings = a.owner.kind === 9 ? 96 : 60
     for (let ring = 1; ring <= rings; ring++) {
       const count = min(64, ring * 8)
+      const radius = 0.22 * (ring <= 10 ? ring * metre : ring - 10 * (1 - metre))
       for (let i = 0; i < count; i++) {
         const angle = (2 * Math.PI * i) / count + ring * 0.49
-        a.x = x + 0.22 * ring * cos(angle)
-        a.z = z + 0.22 * ring * sin(angle)
+        a.x = x + radius * cos(angle)
+        a.z = z + radius * sin(angle)
         if (this.open(a)) return
       }
     }
@@ -296,9 +297,9 @@ export class CollisionField {
         if (hut && a.door === hut) a.bed = a.goal
         if (hut && last.door !== hut) {
           const dx = sin(hut.a), dz = cos(hut.a)
-          const r = (hutRadius + max(a.rx, a.rz) + 0.05) / max(abs(dx), abs(dz))
+          const r = (hutRadius + max(a.rx, a.rz) + 0.05 * metre) / max(abs(dx), abs(dz))
           const x = hut.x - r * dx, z = hut.z - r * dz
-          if (!a.door || hypot(x - a.x, z - a.z) > 0.9) {
+          if (!a.door || hypot(x - a.x, z - a.z) > 0.9 * metre) {
             a.goal = { x, z }
             a.door = null
           }
@@ -354,15 +355,15 @@ export class CollisionField {
         // quarter hour without progress, accept the free patch under this
         // roof. The doorway and the walk to the shelter remain off limits.
         else if (a.bed.restUntil && !a.budget && last.door === a.door &&
-          last.bed?.restUntil === a.bed.restUntil && hypot(a.x-a.door.x, a.z-a.door.z) < 0.95 &&
+          last.bed?.restUntil === a.bed.restUntil && hypot(a.x-a.door.x, a.z-a.door.z) < 0.95 * metre &&
           (last.matWait >= 0.25 || (last.x === last.fromX && last.z === last.fromZ))) {
           a.matWait = (last.matWait ?? 0) + elapsed
         }
         // The target stops at the mat before the actor necessarily does.
         // Finish the trip at walking speed, then anchor the resting pose.
-        if (!a.budget && !onMat(a)) a.budget = 6 * elapsed
+        if (!a.budget && !onMat(a)) a.budget = 6 * metre * elapsed
       } else if (a.stance && a.budget != null) {
-        a.budget = min(elapsed * 4, hypot(a.x-a.tx,a.z-a.tz) + (a.bypass ? 1 : 0))
+        a.budget = min(elapsed * 4 * metre, hypot(a.x-a.tx,a.z-a.tz) + (a.bypass ? 1 : 0))
       } else if (a.goal && a.bypass && a.budget && !a.route?.length) {
         // After rounding the corner, spread the remaining distance over
         // the rest of the leg instead of racing ahead and stopping.
@@ -414,7 +415,7 @@ export function animalSize(a, time) {
 }
 export function bodyBox(w, p, [x, z, , frame]) {
   if (p.type === 'animal') {
-    const size = animalSize(p, w.time)
+    const size = animalSize(p, w.time) * metre
     // A compact upright collider leaves room for the head, tail and
     // paws to swing. Turning in cover no longer widens a solid rectangle.
     const radius = size * (p.kind === 9 ? 0.54 : p.kind === 3 || p.kind === 8 ? 0.41 : 0.32)
@@ -427,13 +428,13 @@ export function bodyBox(w, p, [x, z, , frame]) {
       rz: radius,
       stepHeight: size * clearance,
       sprinting: frame.run > 0,
-      strideScale: max(0.47, size),
+      strideScale: max(0.47 * metre, size),
       h: size * 1.52,
       angle: frame.facing ?? p.angle,
     }
   }
   const metrics = physique(p, floor((w.time - p.born) / yearHours(w)))
-  const scale = metrics.scale
+  const scale = metrics.scale * metre
   const rest = frame?.sleep > 0.52
   // Hands and carried items can overhang the footprint.
   const radius = rest && frame.door ? 0.21 * scale : scale * (0.225 * metrics.width + 0.025)
@@ -457,25 +458,29 @@ export function populate(field, w, layout, covered, scene) {
   field.objects = new Grid()
   for (const c of w.tribes)
     if (c.size && !c.relocation) {
-      field.add(c, 1.11, 1.11, 0.65)
-      field.add(storeSite(c), 1.69, 0.62, 1.15)
+      field.add(c, 1.11 * metre, 1.11 * metre, 0.65 * metre)
+      for (const side of [-1, 1])
+        field.add({ x: c.x + side * 2.7 * metre, z: c.z - 0.8 * metre },
+          0.15 * metre, 0.15 * metre, 3.77 * metre)
+      field.add(storeSite(c), 1.69 * metre, 0.62 * metre, 1.15 * metre)
       for (const h of layout(c).slice(0, shelterCount(shelterSize(c, scene))))
-        field.add(h, hutRadius, hutRadius, 2.38)
+        field.add(h, hutRadius, hutRadius, 2.38 * metre)
     }
   for (const g of w.groves)
     if (!covered.has(g)) {
-      const k = g.mature > w.time ? 0.42 : 1
+      const k = metre * (g.mature > w.time ? 0.42 : 1)
       field.add(g, 0.14 * k, 0.14 * k, 0.86 * k)
     }
   for (const b of w.wood)
     if (b.available && !covered.has(b)) {
       const n = Math.ceil(b.available / 2)
-      field.add({ x: b.x + 0.83, z: b.z + 0.105 * (n - 1) }, 0.58, 0.11 + 0.105 * n, 0.15 * n)
+      field.add({ x: b.x + 0.83 * metre, z: b.z + 0.105 * metre * (n - 1) },
+        0.58 * metre, (0.11 + 0.105 * n) * metre, 0.15 * n * metre)
     }
   for (const c of w.carcasses)
     if (c.available) {
       const k = carcassScale(c)
       field.add(c, 0.56 * k, 1.02 * k, 0.85 * k)
     }
-  for (const d of w.deposits || []) field.add(d, 0.73, 0.73, d.available ? 1.9 : 0.3)
+  for (const d of w.deposits || []) field.add(d, 0.73 * metre, 0.73 * metre, metre * (d.available ? 1.9 : 0.3))
 }

@@ -1,7 +1,8 @@
+import { metre, campSpacing, mapRuler } from './sceneScale.js'
 import { movieCamera } from './movieCamera.js'
 import { settleStride, rhythm } from './motion.js'
 import { cameraFlight, easeTurn, nearestAngle, terrainPitch } from './camera.js'
-import { CollisionField, populate, bodyBox, animalSize } from './collisions.js'
+import { CollisionField, populate, bodyBox, animalSize, carcassScale } from './collisions.js'
 import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
 import * as T from 'three'
@@ -28,7 +29,7 @@ import { age, season } from './world.js'
 const { cos, sin, PI } = Math
 export function view(canvas, onSelect, onPan, sites, earth = false) {
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(36, 1, 0.15, 3600)
+    camera = new T.PerspectiveCamera(36, 1, 0.15 * metre, 3600)
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -69,7 +70,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   scene.fog = new T.FogExp2(0xffe6be, 0)
   scene.add(sun.target)
   const lightTarget = new T.Vector3(1e4, 0, 1e4)
-  const fireLight = new T.PointLight(0xff8738, 0, 12, 1.49)
+  const fireLight = new T.PointLight(0xff8738, 0, 12 * metre, 1.49)
   const bounce = new T.DirectionalLight(0xffe6c6, 0)
   scene.add(bounce)
   const rim = new T.DirectionalLight(0xffcb76, 0)
@@ -88,9 +89,9 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     bounce.intensity = blend * (0.13 + 0.87 * day)
     rim.intensity = blend * (rain ? 0.45 : 1.62) * day
     const closest = close && camps.find((c) => c.fire > 0 && Math.hypot(x - c.x, z - c.z) < 9)
-    if (closest) fireLight.position.set(closest.x, height(closest.x, closest.z) + 1.55, closest.z)
+    if (closest) fireLight.position.set(closest.x, height(closest.x, closest.z) + 1.55 * metre, closest.z)
     fireLight.intensity = closest
-      ? (29 - 26 * day) * (1 + 0.12 * sin(clock * 4.6) + 0.14 * sin(clock * 9))
+      ? metre ** 1.49 * (29 - 26 * day) * (1 + 0.12 * sin(clock * 4.6) + 0.14 * sin(clock * 9))
       : 0
     if (
       near !== close ||
@@ -98,7 +99,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       lightTarget.x === 1e4
     ) {
       near = close
-      const extent = close ? 26 : 145
+      const extent = close ? 26 * campSpacing : 145
       Object.assign(sun.shadow.camera, {
         left: -extent,
         right: extent,
@@ -106,7 +107,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         top: extent,
       })
       sun.shadow.camera.updateProjectionMatrix()
-      sun.shadow.normalBias = close ? 0.026 : 0.09
+      sun.shadow.normalBias = close ? 0.026 * metre : 0.09
       sun.shadow.bias = close ? -0.000055 : -0.0002
       lightTarget.set(close ? x : 0, 0, close ? z : 0)
       sun.target.position.copy(lightTarget)
@@ -164,9 +165,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     vec3 dir=normalize(cameraPosition-tracked);
     float t=dot(surface-tracked,dir);
     float radius=length(surface-tracked-t*dir);
-    if(t>-.25*cut && radius<1.68*cut && surface.y>tracked.y-.73){
+    const float metre=${metre.toFixed(3)};
+    if(t>-.25*metre*cut && radius<1.68*metre*cut && surface.y>tracked.y-.73*metre){
       // A thin dithered outline keeps the shape of the sleeping shelter.
-      if(cut>.9||t>2.65||radius<.79||mod(gl_FragCoord.x+3.*gl_FragCoord.y,7.)>1.) discard;
+      if(cut>.9||t>2.65*metre||radius<.79*metre||mod(gl_FragCoord.x+3.*gl_FragCoord.y,7.)>1.) discard;
     }
    }`,
         )
@@ -270,7 +272,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     for (const tree of trees) {
       const { x: u, y: h, z: v, h: k, c, pine } = tree
       const d = Math.hypot(u - x, v - z)
-      if (d > 30 || (cut.value && d < 2.45 + k * 0.49) || obstructs(u, h + k * 0.7, v, k * 0.77))
+      if (d > 30 || (cut.value && d < 2.45 * metre + k * 0.49) || obstructs(u, h + k * 0.7, v, k * 0.77))
         continue
       const treePart = model(u, h, v, u + v, k)
       if (pine) {
@@ -420,21 +422,21 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const h = height(u, v)
     const active =
       following === 'mineral:' + d.uid || (follow?.action === 'study' && follow.mineral === d.uid)
-    if (!active && obstructs(u, h + 0.6, v, 0.75)) return
-    const [sx, sy, visible] = project(u, h + 0.86, v)
+    if (!active && obstructs(u, h + 0.6 * metre, v, 0.75 * metre)) return
+    const [sx, sy, visible] = project(u, h + 0.86 * metre, v)
     if (!visible) return
     clickable.push([sx, sy, 'mineral:' + d.uid])
     const charge = d.charge / 1000
     const color = colors[d.kind]
     const pulse = d.pulse === hour ? 1 : 0
-    const size = d.available ? 0.64 + (0.36 * d.available) / d.capacity : 0.2
+    const size = metre * (d.available ? 0.64 + (0.36 * d.available) / d.capacity : 0.2)
     for (let j = 0; j < 7; j++) {
       const a = j * 2.4 + d.uid
-      const r = j ? 0.27 + 0.062 * j : 0
+      const r = j ? metre * (0.27 + 0.062 * j) : 0
       const x = u + r * cos(a),
         z = v + r * sin(a)
       const y = height(x, z)
-      put(round, x, y + 0.04, z, 0.64, 0.43, 0.58, j % 2 ? 0x48495b : 0x353c4e, a)
+      put(round, x, y + 0.04 * metre, z, 0.64 * metre, 0.43 * metre, 0.58 * metre, j % 2 ? 0x48495b : 0x353c4e, a)
       const length = size * (j ? 0.72 + (j % 3) * 0.27 : 2.16)
       put(
         crystal,
@@ -449,21 +451,21 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         0,
         j ? -0.44 : 0.09,
       )
-      if (charge && j < 4) put(light, x, y + length * 0.54, z, 0.11, 0.25, 0.11, color)
+      if (charge && j < 4) put(light, x, y + length * 0.54, z, 0.11 * metre, 0.25 * metre, 0.11 * metre, color)
     }
     if (!charge && !pulse) return
     const radius = 1.1 + 1.8 * charge + 0.24 * sin(clock * 2 + d.uid) + pulse
-    put(glint, u, h + 0.96, v, radius, radius, 1, color, angle, -pitch)
+    put(glint, u, h + 0.96 * metre, v, radius * metre, radius * metre, 1, color, angle, -pitch)
     if (distance > 68) return
     for (let i = 0; i < 8 + pulse * 12; i++) {
       const t = (clock * 0.31 + i * 0.393 + (d.uid % 7)) % 1
       const a = i * 2.39 + clock * 0.72
-      const r = 0.38 + t * (0.66 + pulse)
-      const k = (0.036 + 0.052 * charge) * sin(t * PI)
+      const r = metre * (0.38 + t * (0.66 + pulse))
+      const k = metre * (0.036 + 0.052 * charge) * sin(t * PI)
       put(
         light,
         u + cos(a) * r,
-        h + 0.43 + t * (1.9 + pulse),
+        h + metre * (0.43 + t * (1.9 + pulse)),
         v + sin(a) * r,
         k,
         k * 1.5,
@@ -514,10 +516,10 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const r = 0.49 * Math.sqrt(i), x = site.x + Math.cos(i * 2.4) * r,
         z = site.z + Math.sin(i * 2.4) * r, h = height(x,z)
       const block = obstacles.some(b =>
-        Math.abs(b.x-x) < 1.48 + b.rx && Math.abs(b.z-z) < 1.52 + b.rz && b.h > 0.1)
+        Math.abs(b.x-x) < 1.48 * metre + b.rx && Math.abs(b.z-z) < 1.52 * metre + b.rz && b.h > 0.1)
       let penalty = r + (block ? 8 : 0)
       for (const du of [-1.25, 0, 1.25]) for (const dv of [-1.44, 0, 1.18]) {
-        const y = height(x + du, z + dv)
+        const y = height(x + du * metre, z + dv * metre)
         penalty += y < 0.05 ? 15 : Math.abs(h - y) * 0.58
       }
       if (penalty < score) { score = penalty; best = { x, z } }
@@ -563,23 +565,27 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       for (const c of w.tribes) {
         if (!c.size || c.relocation) continue
         const plan = layout(c).slice(0, shelterCount(shelterSize(c, poses)))
+        const rack = storeSite(c)
         for (const g of w.groves) {
           if (Math.abs(g.x - c.x) > 20 || Math.abs(g.z - c.z) > 20) continue
-          if (plan.some((h) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2 < 2.1 ** 2)) covered.add(g)
+          if ((Math.abs(g.x - rack.x) < 1.94 * metre && Math.abs(g.z - rack.z) < 0.96 * metre) ||
+            plan.some((h) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2 < (2.1 * metre) ** 2)) covered.add(g)
         }
         for (const b of w.wood) {
           if (!b.available || Math.abs(b.x - c.x) > 20 || Math.abs(b.z - c.z) > 20) continue
-          if (plan.some((h) => (b.x + 0.83 - h.x) ** 2 + (b.z - h.z) ** 2 < 2.1 ** 2)) covered.add(b)
+          const bx = b.x + 0.83 * metre
+          if ((Math.abs(bx - rack.x) < 2.13 * metre && Math.abs(b.z - rack.z) < 1.16 * metre) ||
+            plan.some((h) => (bx - h.x) ** 2 + (b.z - h.z) ** 2 < (2.1 * metre) ** 2)) covered.add(b)
         }
       }
       for (const {x,z} of shelters.values()) {
         for (const g of w.groves)
-          if (Math.abs(g.x-x) < 1.7 && Math.abs(g.z-z) < 1.85) covered.add(g)
+          if (Math.abs(g.x-x) < 1.7*metre && Math.abs(g.z-z) < 1.85*metre) covered.add(g)
         for (const b of w.wood)
-          if (Math.abs(b.x+0.83-x) < 2 && Math.abs(b.z-z) < 1.85) covered.add(b)
+          if (Math.abs(b.x+0.83*metre-x) < 2*metre && Math.abs(b.z-z) < 1.85*metre) covered.add(b)
       }
       populate(field,w,layout,covered,poses)
-      for (const site of shelters.values()) field.add(site, 1.36, 1.39, 1.7)
+      for (const site of shelters.values()) field.add(site, 1.36 * metre, 1.39 * metre, 1.7 * metre)
     }
     return poses
   }
@@ -662,7 +668,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           const aim = Math.atan2(prey.x - x, prey.z - z)
           if (gap < 3 || from.quarry.uid === to.quarry?.uid)
             frame.facing = turn(path.facing, aim, ease((t - 0.67) * 5.5))
-          frame.thrust *= 1 - ease((gap - 2.1) / 0.67)
+          frame.thrust *= 1 - ease((gap / metre - 2.1) / 0.67)
           frame.aimDown = clamp(0.94 - 0.45 * from.quarry.profile.scale, 0.25, 0.87)
         }
       }
@@ -675,7 +681,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       if (!from.mode && from.item && to.item && from.item.uid === to.item.uid) frame.walk *= 0.42
     }
     if (frame?.inside) frame.door = from.hut || to.hut
-    x += (duels.get(p.id) || 0) * 0.93
+    x += (duels.get(p.id) || 0) * 0.93 * metre
     return [x, z, frame?.walk ?? 0, frame]
   }
   const positions = new Map()
@@ -715,7 +721,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       frame.x=b.x
       frame.z=b.z
       if (b.site) {
-        frame.atSite = !!b.stance && Math.hypot(b.x-b.tx,b.z-b.tz) < .065
+        frame.atSite = !!b.stance && Math.hypot(b.x-b.tx,b.z-b.tz) < .065 * metre
         frame.walk = frame.atSite ? 0 : 1
         frame.facing = Math.atan2(b.site.x-b.x,b.site.z-b.z)
       }
@@ -802,7 +808,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       if (h <= 0.04) continue
       const k = size * path.run * (1 - age * 0.5)
       const radius = k * (0.34 + age * 0.56)
-      if (!wet) put(dust, u, h + 0.085 + age * 0.21, v, radius, radius * 0.76, 1, 0xdbb57d, angle)
+      if (!wet) put(dust, u, h + metre * (0.085 + age * 0.21), v, radius, radius * 0.76, 1, 0xdbb57d, angle)
       for (let j = 0; j < 4; j++) {
         const d = (age + 0.12) * size * 0.32
         const rise = d * (1.6 - age)
@@ -812,7 +818,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         put(
           round,
           u + cos(q) * d,
-          h + 0.032 + rise * (0.42 + 0.2 * sin(q)),
+          h + 0.032 * metre + rise * (0.42 + 0.2 * sin(q)),
           v + sin(q) * d,
           r,
           r * 0.65,
@@ -829,14 +835,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     if (chaseLane && chaseLane(x, z, radius)) return true
     relative.set(x, y, z).sub(tracking.value)
     const depth = relative.dot(sight)
-    return depth > 0.06 && relative.lengthSq() - depth * depth < (radius + 0.34) ** 2
+    return depth > 0.06 * metre && relative.lengthSq() - depth * depth < (radius + 0.34 * metre) ** 2
   }
   function mark(x, z, scale = 1) {
     const vertices = ring.geometry.attributes.position
     for (let i = 0; i < vertices.count; i++)
       vertices.setY(
         i,
-        (height(x + vertices.getX(i) * scale, z + vertices.getZ(i) * scale) + 0.048) / scale,
+        (height(x + vertices.getX(i) * scale, z + vertices.getZ(i) * scale) + 0.048 * metre) / scale,
       )
     vertices.needsUpdate = true
     ring.frustumCulled = false
@@ -846,10 +852,11 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   }
   function human(p, w, t, select) {
     const [x, z, v, frame] = position(p, t),
-      y = height(x, z) + 0.035 + field.rise(field.prior.get(p))
+      y = height(x, z) + 0.035 * metre + field.rise(field.prior.get(p))
     const years = age(w, p),
-      metrics = physique(p, years),
-      k = metrics.scale
+      metrics = physique(p, years)
+    metrics.scale *= metre
+    const k = metrics.scale
     if (
       !select &&
       p !== quarry &&
@@ -861,7 +868,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const facing = frame?.facing ?? p.angle
     if (frame?.parcel && t >= 0.38 && t < 0.9) {
       const bag = frame.parcel
-      const part = model(x, height(x, z + 0.69), z + 0.69, 0, 1)
+      const part = model(x, height(x, z + 0.69 * metre), z + 0.69 * metre, 0, metre)
       bundle(
         part,
         wildlife,
@@ -888,7 +895,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const power = p.ember > w.time ? 0 : p.lit > w.time ? 1 : p.warm > w.time ? 2 : -1
       if (power >= 0) {
         const color = colors[power]
-        const glowSize = (power === 1 ? 2.15 : 0.87) + 0.09 * sin(gesture * 4)
+        const glowSize = metre * ((power === 1 ? 2.15 : 0.87) + 0.09 * sin(gesture * 4))
         put(glint, x, y + k, z, glowSize, glowSize, 1, color, angle, -pitch)
         base(light, 0.32, 1, 0.3, 0.1, 0.13, 0.1, color)
       }
@@ -902,22 +909,22 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const u = x + (sin(facing) * 1.38 + cos(facing) * 0.115) * k,
         r = z + (cos(facing) * 1.38 - sin(facing) * 0.115) * k
       if (phase < 0.56 && height(u, r) < 0) {
-        const diameter = 0.13 + phase * 2.9
+        const diameter = metre * (0.13 + phase * 2.9)
         put(wave, u, 0.023, r, diameter, 1, diameter, 0xacebda)
         put(wave, u, 0.021, r, diameter * 0.66, 1, diameter * 0.66, 0xe3f6eb)
       }
       if (phase < 0.33 && height(u, r) < 0.26)
         for (let i = 0; i < 13; i++) {
           const a = i * 2.4,
-            d = 0.045 + phase * 1.76
+            d = metre * (0.045 + phase * 1.76)
           const rise = 0.025 + (i % 3 === 0 ? 0.34 : 0.045) * sin(phase * PI * 3)
-          put(round, u + cos(a) * d, rise, r + sin(a) * d, 0.032, 0.064, 0.034, 0xcefbff)
+          put(round, u + cos(a) * d, rise * metre, r + sin(a) * d, 0.032 * metre, 0.064 * metre, 0.034 * metre, 0xcefbff)
         }
     }
     const [sx, sy, visible] = project(x, y + k, z)
     if (visible) clickable.push([sx, sy, p.id])
     if (select && !movie && !(fpvBlend > 0.35 && typeof following === 'number' && p.id === following)) {
-      mark(x, z, Math.min(1, k + 0.24))
+      mark(x, z, Math.min(metre, k + 0.24 * metre))
     }
     if (
       !select &&
@@ -936,7 +943,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return
     part(shadow, 0, 0.03, 0, 1.04, 1, 0.73, 0x251915)
     const range = Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z)
-    if (range > 84 && !select) {
+    if (range > 84 * metre && !select) {
       const { tunic, hair, fur } = appearance(p, years)
       part(body, 0, 0.38, 0, 0.34, 0.74, 0.28, 0x523726)
       part(round, 0, 0.93, 0, 0.72 * metrics.hips, 0.91, 0.58, tunic)
@@ -946,7 +953,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return
     }
     if (
-      ((select && range < 58) || (range < 36 && distance < 48)) &&
+      ((select && range < 58 * metre) || (range < 36 * metre && distance < 48 * metre)) &&
       closeups.render(
         part,
         p,
@@ -970,7 +977,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const [x, z, v, path] = position(a, t),
       k = a.kind
     const growth = clamp((time - a.born) / a.maturity)
-    const size = animalSize(a,time)
+    const size = animalSize(a,time) * metre
     const phase = path.stridePhase
     const step = sin(phase) * v * (1 + 0.46 * path.run)
     if (
@@ -995,7 +1002,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const [sx, sy, visible] = project(x, height(x, z) + size, z)
     if (visible) clickable.push([sx, sy, 'wild:' + a.uid])
     if (!movie && following === 'wild:' + a.uid && !(a.mouseHunt===time && tracks) && fpvBlend <= 0.35) {
-      mark(x, z, Math.max(0.68, size * 1.35))
+      mark(x, z, Math.max(0.68 * metre, size * 1.35))
     }
     if (
       fpvBlend > 0.55 &&
@@ -1011,7 +1018,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       drawMouse(strike,x,z,path.facing,size,side,height,model,round,shadow)
     }
     if (
-      distance < 96 &&
+      distance < 96 * metre &&
       (following === 'wild:' + a.uid || Math.hypot(x - tx, z - tz) < 52) &&
       wildlifeDetail.draw(
         a,
@@ -1030,7 +1037,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       )
     )
       return
-    const detailed = distance < 100 || k === 9
+    const detailed = distance < 100 * metre || k === 9
     if (k === 1 && distance < 42 && Math.hypot(x - tx, z - tz) < 20) {
       boar(part, wildlife, step, gesture, a.uid, growth)
       return
@@ -1230,7 +1237,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
   flight = null
   addEventListener('resize', resize)
   let manualZoom = false
-  const closeRange = () => camera.aspect < 0.93 ? 21 : 13
+  const closeRange = () => metre * (camera.aspect < 0.93 ? 21 : 13)
   const closeFollow = () => autoAngle && zoom <= closeRange() && distance <= closeRange()
   function focus(p, follow = false) {
     depart()
@@ -1242,14 +1249,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       tx = p.x
       tz = p.z
       following = 'mineral:' + p.uid
-      zoom = camera.aspect < 0.93 ? 11 : 7
+      zoom = metre * (camera.aspect < 0.93 ? 11 : 7)
       aimPitch = 0.39
       return
     }
     autoAngle = follow && p.type !== 'animal'
     tx = p.x
     tz = p.z
-    zoom = follow ? 12 : 32
+    zoom = follow ? 12 : 32 * campSpacing
     aimPitch = follow ? 0.47 : 0.74
     if (follow && p.type !== 'animal') {
       zoom = p.load ? 8.21 : 7.45
@@ -1270,7 +1277,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       aimAngle = nearestAngle(angle, 0.08)
       aimPitch = 0.41
     }
-    if (follow && p.type !== 'animal' && camera.aspect < 0.93) zoom *= 1.67
+    if (follow && p.type !== 'animal') zoom *= metre * (camera.aspect < 0.93 ? 1.67 : 1)
     following = follow ? (p.type === 'animal' ? 'wild:' + p.uid : p.id) : null
     if (!follow) resetFpv()
     else if (following !== fpvSubject) {
@@ -1282,6 +1289,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       zoom = Math.max(6.8, (p.kind === 9 ? 10 : 9) * p.profile.scale) * (innerWidth < 700 ? 1.7 : 1)
       const pouncing=p.mouseHunt!=null && p.mouseHunt===posesAt
       if (pouncing) zoom=innerWidth<700 ? 5.8 : 4.1
+      zoom *= metre
       // Look across the animal's path from the clearer side of a ridge.
       // Choose once on selection so turning prey can't spin the camera.
       aimPitch = p.kind === 9 ? 0.435 : 0.31
@@ -1329,7 +1337,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return
     }
     manualZoom = true
-    zoom = clamp(zoom * f, following != null ? 4.25 : 5.3, overview() * 1.34)
+    zoom = clamp(zoom * f, metre * (following != null ? 4.25 : 5.3), overview() * 1.34)
     if (zoom > closeRange() && (autoAngle || flight)) {
       if (flight) flight.orbit = false
       aimAngle = angle
@@ -1422,7 +1430,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       return
     }
     if (drag && !drag.moved && !drag.rotate) {
-      let best = Math.max(10, (innerHeight / distance) * 0.93),
+      let best = Math.max(10, (innerHeight / distance) * 0.93 * metre),
         pick
       for (const [a, b, id] of clickable) {
         const d = Math.hypot(a - e.clientX, b - e.clientY)
@@ -1562,7 +1570,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         const [px, pz] = position(other, t)
         const gap = Math.hypot(px - tx, pz - tz)
         const weight = 1 - ease((gap - 11) / 6)
-        framing = Math.max(zoom, weight * (gap + 2.35) * Math.max(1.34, 1.75 / camera.aspect))
+        framing = Math.max(zoom, weight * (gap + 2.35 * metre) * Math.max(1.34, 1.75 / camera.aspect))
         if (follow.type === 'animal' && weight > 0) {
           chaseWidth = Math.min(5.2, 1.26 + gap * 0.38) * weight
           // Keep the entire stretch between the animals clear of foreground occlusion.
@@ -1583,7 +1591,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
       const composing = flight ? flight.orbit && !flight.path && autoAngle : closeFollow()
       if (closePaws) {
-        const facing=position(follow,t)[3].facing, ahead=0.46*animalSize(follow,w.time)*closePaws
+        const facing=position(follow,t)[3].facing, ahead=0.46*animalSize(follow,w.time)*metre*closePaws
         tx+=sin(facing)*ahead
         tz+=cos(facing)*ahead
         chaseLane=(px,pz,r)=>Math.hypot(px-tx,pz-tz)<(1.05+r)*closePaws
@@ -1617,14 +1625,14 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         if (dir != null) aimAngle = nearestAngle(angle, dir)
       }
       if (follow.action === 'study' && spot?.a != null) {
-        tx += 0.55 * sin(spot.a)
-        tz += 0.55 * cos(spot.a)
+        tx += 0.55 * metre * sin(spot.a)
+        tz += 0.55 * metre * cos(spot.a)
       }
       if (follow.action === 'fish' && spot?.a != null) {
-        tx += 0.75 * sin(spot.a)
-        tz += 0.75 * cos(spot.a)
+        tx += 0.75 * metre * sin(spot.a)
+        tz += 0.75 * metre * cos(spot.a)
       }
-      if (!spot?.quarry && spot?.item && distance > 6) {
+      if (!spot?.quarry && spot?.item && distance > 6 * metre) {
         tx += (spot.item.x - tx) * 0.41
         tz += (spot.item.z - tz) * 0.41
       }
@@ -1632,7 +1640,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       const camp = w.tribes[following.slice(5)]
       if (camp) [tx, tz] = [camp.x, camp.z]
     }
-    const focalHeight =
+    const focalHeight = metre * (
       follow?.type === 'animal'
         ? follow.body *
           follow.profile.scale * (1-0.52*closePaws) *
@@ -1641,7 +1649,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           ? 0.35
           : follow?.body
             ? Math.max(0.43, (0.98 * follow.body.height) / 163)
-            : 0.89
+            : 0.89)
     const pan = chaseLane && !instant ? 1 - Math.exp(-dt * 22) : a
     if (instant) flight = null
     const orbit = flight?.orbit
@@ -1717,7 +1725,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     const local = clamp((115 - distance) / 74)
     if (sceneFrame) y = sceneFrame.y
     else y += ((groundY + focalHeight) * local - y) * a
-    y = Math.max(y, (groundY + 0.22) * local)
+    y = Math.max(y, (groundY + 0.22 * metre) * local)
     // Clear the crest immediately, then settle gently instead of dropping
     // the camera as soon as the last obstructing triangle goes out of view.
     const decay = instant ? 0 : Math.exp(-dt * 8)
@@ -1728,7 +1736,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       y + sin(elevation) * distance,
       z + cos(angle) * cos(elevation) * distance,
     )
-    lift = Math.max(0, height(orbitEye.x, orbitEye.z) + 0.4 - orbitEye.y, lift * decay)
+    lift = Math.max(0, height(orbitEye.x, orbitEye.z) + 0.4 * metre - orbitEye.y, lift * decay)
     orbitEye.y += lift
     orbitLook.set(x, y, z)
     if (fpvBlend > 0 && canFpv) {
@@ -1775,10 +1783,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         forwardOff = (sleeping ? 0.2 : 0.14) * m.scale
         basePitch = sleeping ? 0.12 : -0.06 - bend * 0.35
       }
-      const sideBob = bobScale * 0.016 * cos(stepPhase)
+      eyeHeight *= metre
+      forwardOff *= metre
+      const sideBob = bobScale * 0.016 * metre * cos(stepPhase)
       fpvEye.set(
         fx + sin(gazeYaw) * forwardOff + cos(gazeYaw) * sideBob,
-        Math.max(height(fx + sin(gazeYaw) * forwardOff, fz + cos(gazeYaw) * forwardOff) + 0.22, fy + eyeHeight),
+        Math.max(height(fx + sin(gazeYaw) * forwardOff, fz + cos(gazeYaw) * forwardOff) + 0.22 * metre, fy + eyeHeight),
         fz + cos(gazeYaw) * forwardOff - sin(gazeYaw) * sideBob,
       )
       const lookPitch = clamp(basePitch + fpvPitch, -1.05, 0.92)
@@ -1853,7 +1863,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     for (const [i, p] of camps.entries()) {
       if (distance < 64 && Math.hypot(p.x - tx, p.z - tz) < 38) {
         const store = storeSite(p)
-        supplyRack(model(store.x, height(store.x, store.z), store.z, 0, 1), wildlife, p)
+        supplyRack(model(store.x, height(store.x, store.z), store.z, 0, metre), wildlife, p)
       }
       if (p.ashAt && w.time - p.ashAt < 12 && distance < 125) {
         const strength = 1 - (w.time - p.ashAt) / 12
@@ -1867,33 +1877,33 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
       const halo = halos[i]
       const h = height(p.x, p.z)
-      halo.position.set(p.x, h + 0.85, p.z)
-      halo.scale.setScalar((follow && distance < 20 ? 2.45 : 4.3) + 0.28 * sin(clock * 2))
+      halo.position.set(p.x, h + 0.85 * metre, p.z)
+      halo.scale.setScalar((follow && distance < 20 ? 2.45 : 4.3) + 0.28 * sin(clock * 2)).multiplyScalar(metre)
       halo.visible = p.fire > 0
       if (halo.visible) {
-        if (!obstructs(p.x, h + 0.74, p.z, 0.76)) fire.draw(p, h)
+        if (!obstructs(p.x, h + 0.74 * metre, p.z, 0.76 * metre)) fire.draw(p, h)
         for (let j = 0; j < 10; j++) {
           const drift = (clock * 0.55 + j * 0.43) % 1
           put(
             light,
-            p.x + 0.32 * cos(j * 2.4) + drift * 0.25,
-            h + 0.6 + drift * 1.76,
-            p.z + 0.22 * sin(j * 2.4),
-            0.026,
-            0.061,
-            0.024,
+            p.x + metre * (0.32 * cos(j * 2.4) + drift * 0.25),
+            h + metre * (0.6 + drift * 1.76),
+            p.z + 0.22 * metre * sin(j * 2.4),
+            0.026 * metre,
+            0.061 * metre,
+            0.024 * metre,
             0xffb640,
           )
         }
         for (let j = 0; j < 12; j++) {
           const v = (j + clock * 1.6) % 12,
-            d = 1.67 + 0.219 * v
-          if (obstructs(p.x + v * v * 0.024, h + 1.26 + v * 0.49, p.z, d + 0.64)) continue
+            d = metre * (1.67 + 0.219 * v)
+          if (obstructs(p.x + v * v * 0.024 * metre, h + metre * (1.26 + v * 0.49), p.z, d + 0.64 * metre)) continue
           put(
             smoke,
-            p.x + v * v * 0.024 + sin(v) * 0.2,
-            h + 1.26 + v * 0.49,
-            p.z + 0.22 * cos(v),
+            p.x + v * v * 0.024 * metre + sin(v) * 0.2 * metre,
+            h + metre * (1.26 + v * 0.49),
+            p.z + 0.22 * metre * cos(v),
             d,
             d,
             d,
@@ -1949,7 +1959,7 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
           const u = reach.pool.x + radius * cos(beat)
           const v = reach.pool.z + radius * 0.82 * sin(beat)
           if (height(u, v) > -0.045) continue
-          const l = 0.47 + 0.12 * sin(j * 9 + reach.uid)
+          const l = metre * (0.47 + 0.12 * sin(j * 9 + reach.uid))
           const yaw = Math.atan2(-sin(beat), 0.82 * cos(beat)) + 0.13 * sin(clock * 11 + j)
           put(
             trout,
@@ -1983,19 +1993,17 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       }
     for (const g of w.groves) {
       if (covered.has(g)) continue
-      if (camps.some((c) => Math.abs(g.x - c.x) < 1.94 && Math.abs(g.z - c.z - 3.45) < 0.96))
-        continue
       if (
         follow &&
         distance < 38 &&
         (follow.action !== 'forage' || follow.load) &&
-        Math.hypot(tx - g.x, tz - g.z) < 1.23
+        Math.hypot(tx - g.x, tz - g.z) < 1.23 * metre
       )
         continue
       const h = height(g.x, g.z)
-      if (obstructs(g.x, h + 0.39, g.z, 0.52) && (follow?.action !== 'forage' || follow.load))
+      if (obstructs(g.x, h + 0.39 * metre, g.z, 0.52 * metre) && (follow?.action !== 'forage' || follow.load))
         continue
-      const growth = g.mature > w.time ? 0.42 : 1
+      const growth = metre * (g.mature > w.time ? 0.42 : 1)
       const rich =
         distance < 38 &&
         Math.hypot(g.x - tx, g.z - tz) < 16 &&
@@ -2048,12 +2056,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         for (let i = 0; i < 3; i++)
           put(
             round,
-            g.x + 0.37 * cos(i * 2),
-            h + 0.51,
-            g.z + 0.37 * sin(i * 2),
-            0.23,
-            0.26,
-            0.23,
+            g.x + 0.37 * growth * cos(i * 2),
+            h + 0.51 * growth,
+            g.z + 0.37 * growth * sin(i * 2),
+            0.23 * growth,
+            0.26 * growth,
+            0.23 * growth,
             [0xb63126, 0xffb643, 0x793655][g.kind % 3],
           )
     }
@@ -2061,25 +2069,21 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
       for (const b of w.wood) {
         if (covered.has(b)) continue
         if (
-          camps.some((c) => Math.abs(b.x + 0.83 - c.x) < 2.13 && Math.abs(b.z - c.z - 3.45) < 1.16)
-        )
-          continue
-        if (
           follow &&
           distance < 38 &&
           (follow.action === 'hunt' || follow.action === 'butcher') &&
-          Math.hypot(tx - b.x - 0.83, tz - b.z) < 2.4
+          Math.hypot(tx - b.x - 0.83 * metre, tz - b.z) < 2.4 * metre
         )
           continue
         for (let i = 0; i < Math.ceil(b.available / 2); i++)
           put(
             branch,
-            b.x + 0.83,
-            height(b.x, b.z) + 0.135 + i * 0.112,
-            b.z + 0.21 * i,
-            0.14,
-            1.16,
-            0.16,
+            b.x + 0.83 * metre,
+            height(b.x, b.z) + (0.135 + i * 0.112) * metre,
+            b.z + 0.21 * i * metre,
+            0.14 * metre,
+            1.16 * metre,
+            0.16 * metre,
             0x704326,
             i * 0.32,
             PI / 2,
@@ -2089,16 +2093,16 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
         if (c.available) {
           const ground = height(c.x, c.z)
           const close = distance < 45 && Math.hypot(c.x - tx, c.z - tz) < 22
-          const k = Math.min(1.7, 0.32 + c.capacity * 0.035)
+          const k = carcassScale(c)
           if (!close) {
-            put(round, c.x, ground + 0.23, c.z, k, 0.49, k * 1.52, 0x684632)
+            put(round, c.x, ground + 0.23 * k, c.z, k, 0.49 * k, k * 1.52, 0x684632)
             continue
           }
           // Keep the species silhouette after the kill. Roll it onto its
           // side over the first part of the confirmed outcome hour.
           const fresh = lastPos && [...lastPos.values()].some((p) => p.item?.uid === c.source)
           const roll = fresh ? (ease(t * 3.25) * PI) / 2 : PI / 2
-          const size = (0.78 + (0.22 * c.available) / c.capacity) * (c.kind === 1 ? 1 : k)
+          const size = (0.78 + (0.22 * c.available) / c.capacity) * k
           const draw = model(c.x, ground, c.z, -0.21, size)
           const fallen = (m, x, y, z, w, h, d, col, tilt = 0, r = 0) => {
             const u = x * cos(roll) - (y - 0.75) * sin(roll)
@@ -2176,9 +2180,12 @@ export function view(canvas, onSelect, onPan, sites, earth = false) {
     film,
     toggleBoxes,
     project,
+    ruler(kmPerUnit) {
+      return mapRuler(kmPerUnit, distance, camera.fov, innerHeight)
+    },
     locate(p, t, offset = 2.35) {
       const [x, z] = position(p, t)
-      return project(x, height(x, z) + offset, z)
+      return project(x, height(x, z) + offset * metre, z)
     },
     invalidate() {
       avatars = new WeakMap()

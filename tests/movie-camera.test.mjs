@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { movieCamera } from '../src/movieCamera.js'
@@ -128,7 +129,7 @@ test('a reduced-motion pin frames the sleeper through the door and holds steady 
     const shot = {...person,kind:'shelter',key:'sleep'+plan,pinned:true,plan,reduced:true}
     const f = film(shot,poses,.5,.1,8)
     assert.ok(f.cut && Math.cos(f.angle-door.a-Math.PI)>.67)
-    assert.deepEqual([f.x,f.z,f.y],[2,7,.36])
+    assert.deepEqual([f.x,f.z,f.y],[2,7,.36 * metre])
     assert.deepEqual(film({...shot,elapsed:9},poses,.5,.1,9),{...f,cut:false})
   }
 })

@@ -1,3 +1,5 @@
+import { metre } from './sceneScale.js'
+
 // The same bearing can be reached after any number of full turns. Keep
 // the representation closest to the camera, including across due south.
 export function nearestAngle(from, to) {
@@ -61,7 +63,7 @@ export function terrainPitch(height, x, y, z, angle, pitch, distance) {
   for (let j = 1; j <= steps; j++) {
     const f = j / steps
     const surface = Math.max(0, height(x + dx * f, z + dz * f))
-    slope = Math.max(slope, (surface + 0.25 - y) / (reach * f))
+    slope = Math.max(slope, (surface + 0.25 * metre - y) / (reach * f))
   }
   const weight = Math.min(1, (35 - distance) / 19)
   return Math.max(0, Math.atan(slope) - pitch) * weight * weight * (3 - 2 * weight)

@@ -1,10 +1,11 @@
+import { metre, campSpacing } from './sceneScale.js'
 import * as T from 'three'
 import { clamp, rand } from './island.js'
 
 // A small, rolling window of hand-shaped grass, seed heads, flowers and scree.
 // A tile owns its seed so panning, replay and switching subjects leave no trace.
 export function meadow(scene, height, time, sites = [], huts = []) {
-  const size = 6,
+  const size = 6 * metre,
     tiles = new Map()
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const center = { value: new T.Vector2() }
@@ -28,7 +29,7 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       float farEdge=smoothstep(reach*.67,reach,distance(originXZ,p));
       float gust=sin(dot(p,vec2(1.7,.64))+breeze*1.72)+.37*sin(p.y*3.1+breeze*3.);
       transformed.xz+=flex*vec2(.24*gust,.08*gust);
-      transformed.y-=.82*max(farEdge,1.-smoothstep(0.,12.,reach));`,
+      transformed.y-=.82*max(farEdge,1.-smoothstep(0.,${(12 * metre).toFixed(3)},reach));`,
       )
   }
   const swatches = [0x658442, 0x899e40, 0x549357, 0x879e52, 0xc0ad57, 0x748f48].map(
@@ -65,14 +66,14 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     // Rushes, dark seed spikes and gravel grow in pockets along the
     // waterline. Anchor blades individually on the sloping bank.
     function rushes(x, y, z, c) {
-      const h = 0.24 + 0.29 * r()
+      const h = metre * (0.24 + 0.29 * r())
       for (let j = 0; j < 11; j++) {
         const a = j * 2.39,
-          dx = 0.12 * sin(a),
-          dz = 0.12 * cos(a)
+          dx = 0.12 * metre * sin(a),
+          dz = 0.12 * metre * cos(a)
         const u = x + dx * 0.49,
           v = z + dz * 0.49
-        const base = height(u, v) - 0.036
+        const base = height(u, v) - 0.036 * metre
         const len = h * (0.55 + 0.67 * r())
         const wide = 0.13 + r() * 0.09
         const mid = (side) =>
@@ -103,8 +104,8 @@ export function meadow(scene, height, time, sites = [], huts = []) {
           const point = (angle, t, w, col) =>
             vertex(x + w * sin(angle), t, z + w * cos(angle), col, 1, h * 0.31 * (t - y))
           for (const [low, high, w, col] of [
-            [y - 0.05, top, 0.009, c],
-            [top - 0.12, top + 0.018, 0.025, pebble[1]],
+            [y - 0.05 * metre, top, 0.009 * metre, c],
+            [top - 0.12 * metre, top + 0.018 * metre, 0.025 * metre, pebble[1]],
           ]) {
             point(a, low, w, col)
             point(b, low, w, col)
@@ -126,11 +127,11 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       worn = 0
       for (const c of camps) {
         const d2 = (x - c.x) ** 2 + (z - c.z) ** 2
-        worn = Math.max(worn, clamp((33 + field - d2) / 9))
+        worn = Math.max(worn, clamp((38 + field - d2 / (campSpacing ** 2)) / 9))
       }
       for (const c of pitches) {
         const d2 = (x - c.x) ** 2 + (z - c.z) ** 2
-        worn = Math.max(worn, clamp((5.5 - d2) / 2))
+        worn = Math.max(worn, clamp((5.5 - d2 / (metre ** 2)) / 2))
       }
       const tint = Math.floor(r() * 6)
       if (y < 0.47 && field > 0.48 && r() < 0.59) {
@@ -140,25 +141,25 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       const rocky = y < 0.86 || y > 5 || Math.abs(height(x + 0.2, z) - y) > 0.12
       if (rocky || r() < 0.095) {
         if (!rocky || r() < 0.4) {
-          const k = 0.017 + (y < 0.55 ? 0.18 : 0.085) * r() ** 3
+          const k = metre * (0.017 + (y < 0.55 ? 0.18 : 0.085) * r() ** 3)
           crown(x, y + 0.005, z, k, k * 0.62, pebble[n % 4])
         }
         continue
       }
       if (r() > 0.63 + 0.29 * field) continue
       const c = swatches[tint]
-      const h = (0.084 + 0.22 * r()) * (1 + 0.18 * field)
+      const h = metre * (0.084 + 0.22 * r()) * (1 + 0.18 * field)
       const flower = field > 1.3 && r() < 0.14
       for (let k = 0; k < 7; k++) {
         const a = k * 2.399 + n,
           dx = sin(a),
           dz = cos(a),
-          width = 0.015 + 0.014 * r()
+          width = metre * (0.015 + 0.014 * r())
         const len = h * (0.39 + r() * 0.77),
           d = h * (0.17 + 0.59 * r())
         const u = x + d * 0.49 * dx,
           v = z + d * 0.49 * dz,
-          base = height(u, v) - 0.012
+          base = height(u, v) - 0.012 * metre
         vertex(u + dz * width, base, v - dx * width, c, 0.36)
         vertex(u - dz * width, base, v + dx * width, c, 0.44)
         vertex(u + d * dx, base + len, v + d * dz, c, 1.85, len)
@@ -166,10 +167,10 @@ export function meadow(scene, height, time, sites = [], huts = []) {
       if (flower || r() < 0.034) {
         const len = h * 1.28
         const hue = flower ? petals[(Math.floor(x / 4) + Math.floor(z / 6)) & 3] : petals[0]
-        vertex(x - 0.012, y - 0.03, z, c, 0.52)
-        vertex(x + 0.012, y - 0.03, z, c, 0.6)
-        vertex(x, y + len + 0.01, z, c, 1, len)
-        crown(x, y + len, z, flower ? 0.051 : 0.018, flower ? 0.034 : 0.092, hue, len)
+        vertex(x - 0.012 * metre, y - 0.03 * metre, z, c, 0.52)
+        vertex(x + 0.012 * metre, y - 0.03 * metre, z, c, 0.6)
+        vertex(x, y + len + 0.01 * metre, z, c, 1, len)
+        crown(x, y + len, z, metre * (flower ? 0.051 : 0.018), metre * (flower ? 0.034 : 0.092), hue, len)
       }
     }
     const g = new T.BufferGeometry()
@@ -188,11 +189,11 @@ export function meadow(scene, height, time, sites = [], huts = []) {
     center.value.set(x, z)
     // Reveal the inner nine tiles first. Avoid generating all 25 patches
     // on the frame that also switches to the close-up lens.
-    reach.value = 12 * clamp((42 - range) / 10)
+    reach.value = 12 * metre * clamp((42 - range / metre) / 10)
     const ring = Math.ceil(reach.value / size)
     const u = Math.floor(x / size),
       v = Math.floor(z / size)
-    const near = range < 42
+    const near = range < 42 * metre
     if (!near && !tiles.size) return
     const changed = []
     for (const old of leanTos) if (!shelters?.has(old.site)) {

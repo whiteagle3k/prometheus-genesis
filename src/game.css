@@ -317,3 +317,27 @@ body.fpv #vignette {opacity:.42}
 .decisionRow span {flex:1;display:grid;gap:4px;line-height:1.35}
 .decisionRow small {color:var(--jade)}
 .decisionRow svg {color:var(--gold);flex:none}
+
+/* Map distance is approximate and applies at the focus of the camera. */
+#mapRuler {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 4px;
+  color: #fff3d3;
+  font: 600 12px/1.5 system-ui, sans-serif;
+  text-shadow: 0 1px 3px #071512, 0 0 4px #071512;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#mapRuler::after {
+  content: '';
+  display: block;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px;
+  filter: drop-shadow(0 1px 2px #071512);
+}
+@media (max-width: 760px), (max-height: 610px) {
+  #mapRuler { display: none }
+}

@@ -1,3 +1,4 @@
+import { metre, campSpacing } from './sceneScale.js'
 import * as T from 'three'
 import { bounds, clamp, rand } from './island.js'
 
@@ -33,10 +34,10 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks) {
       }
   }
   for (const t of trees) {
-    occlude(t.x, t.z, 0.8 + t.h * 0.69, 0.48)
+    occlude(t.x, t.z, 0.8 * metre + t.h * 0.69, 0.48)
     occlude(t.x + t.h * 0.41, t.z + t.h * 0.34, t.h * 0.61, 0.44)
   }
-  for (const rock of rocks) occlude(rock.x, rock.z, 0.48 + rock.k * 1.53, rock.k * 0.72)
+  for (const rock of rocks) occlude(rock.x, rock.z, metre * (0.48 + rock.k * 1.53), rock.k * 0.72)
   const up = new T.Vector3()
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -66,7 +67,7 @@ export function landscape(ground, trees, sites, height, grain, huts, rocks) {
     field.setXYZ(
       i,
       normal.getY(i),
-      16 * site + Math.sqrt(d),
+      16 * site + Math.min(10, Math.sqrt(d) / campSpacing),
       Math.exp(-shade[index(x, z)] - 0.88 * cavity),
     )
   }

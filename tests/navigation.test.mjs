@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CollisionField, bodyBox, crosses, populate } from '../src/collisions.js'
@@ -48,11 +49,11 @@ test('Step height depends on species and size. Larger rocks remain solid', () =>
   for (const kind of [7, 4]) {
     const small = rock(0.58, kind)
     assert.equal(small.offset, 0)
-    assert.ok(small.rise > 0.39 && small.rise < 0.41)
-    assert.ok(rock(1.1, kind).offset > 1)
+    assert.ok(small.rise > 0.39 * metre && small.rise < 0.41 * metre)
+    assert.ok(rock(1.1, kind).offset > metre)
   }
-  assert.ok(rock(0.58, 7, 0.5).offset > 0.5)
-  assert.ok(rock(0.82, 7).offset > 0.9)
+  assert.ok(rock(0.58, 7, 0.5).offset > 0.5 * metre)
+  assert.ok(rock(0.82, 7).offset > 0.9 * metre)
   assert.equal(rock(0.82, 4).offset, 0)
 })
 

@@ -1,4 +1,5 @@
 import { clamp, clearPath, dist, land } from './island.js'
+import { metre } from './sceneScale.js'
 import { huntingKey } from './dynamics.js'
 
 const { sin, cos, PI, atan2 } = Math
@@ -15,7 +16,7 @@ function approach(w, prey, hunters, layout, bearing) {
     c,
     ...layout(c).slice(0, Math.max(4, Math.ceil(c.size / 3))),
   ])
-  const open = (x, z) => land(x, z) && !obstacles.some((o) => Math.hypot(x - o.x, z - o.z) < 2.05)
+  const open = (x, z) => land(x, z) && !obstacles.some((o) => Math.hypot(x - o.x, z - o.z) < 2.05 * metre)
   for (const length of [3.25, 1.65]) {
     for (const offset of [0, 0.44, -0.44, 0.92, -0.92]) {
       const a = bearing + offset,
@@ -28,7 +29,7 @@ function approach(w, prey, hunters, layout, bearing) {
       })
       const start = behind(length)
       const line = hunters.map((p, i) =>
-        behind(length + 3.1 + 0.21 * (i % 2), (i - (hunters.length - 1) / 2) * 1.02),
+        behind(length + metre * (3.1 + 0.21 * (i % 2)), (i - (hunters.length - 1) / 2) * 1.02 * metre),
       )
       if (
         ![start, ...line].every((point) => {

@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { create, tick } from '../src/world.js'
@@ -22,7 +23,7 @@ test('Expedition beds use the pitched hide and travelling camps leave no sleepin
   for (const p of hunters) {
     const spot = poses.get(p.id)
     assert.ok(spot.asleep && spot.hut === pitch)
-    assert.ok(Math.abs(spot.x - p.x) < 1e-6)
+    assert.ok(Math.abs((spot.x - pitch.x) / metre - (p.x - c.outpost.x)) < 1e-6)
     assert.equal(spot.z, pitch.z)
     assert.equal(p.bed, c)
   }

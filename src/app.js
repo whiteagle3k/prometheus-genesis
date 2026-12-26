@@ -42,7 +42,7 @@ import { yearHours } from './species.js'
 import { timeZoom, realTime, findActivity, rate } from './timeZoom.js'
 import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
-import { activate } from './island.js'
+import { activate, bounds } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
@@ -250,6 +250,7 @@ ${btn('latest', 'Return to the latest hour · End', 'Latest')}
 <output id="replay" hidden></output>
 <div id="transport">${tool('previous', 'Back one hour · ←')}${tool('reverse', 'Play backwards · R')}<button data-a="pause" id="pause"></button>${speeds.map((s) => btn('speed:' + s, 'Speed ×' + s, (s === 0.25 ? '¼' : s) + '×')).join('')}${tool('step', 'Advance one hour · →')}</div></div>
 <div id="tools">
+<span id="mapRuler" hidden></span>
 <button id="compass" data-a="north" title="Face north"><svg width="60" height="60" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#101b25a6" stroke="#fff1c574" stroke-dasharray="1 3"/><path fill="#f3d9a1" d="M32 12l6 23-6-4-6 4Z"/><path fill="#c6d1d1" d="M32 52l6-17-6 4-6-4Z"/><text x="32" y="9" font-size="10" text-anchor="middle" fill="#fff1c5">N</text></svg></button>
 <div class="glass">${tool('wizard', 'World setup · Edit or randomize')}${tool('region', 'Regional history · 5,000 years', 'layer')}${tool('home', 'Island view · Esc')}${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${btn('cinema','Cinema · H',filmIcon+'<span>Cinema</span>','tool filmLaunch')}${audioButtons()}</div></div>
 <div id="liveJobs" class="glass" hidden></div><div id="tasks"></div><div id="fpvHint" class="glass" role="status" hidden></div><div id="follow" class="glass" hidden></div>`
@@ -3310,6 +3311,15 @@ function markers() {
   $('#compass').style.transform = 'rotate(' + v.angle + 'rad)'
   const layer = $('#markers')
   const hidden = v.distance < 48
+  const ruler = $('#mapRuler')
+  const km = w.setup?.geo === 'earth' ? w.setup.region.km / (2 * bounds.x) : w.region?.km
+  const scale = !hidden && !mode && !movie.active && !v.firstPerson && v.ruler(km)
+  if (ruler.hidden !== !scale) ruler.hidden = !scale
+  if (scale) {
+    const label = '≈ ' + tr('{0} km', scale.km)
+    if (ruler.textContent !== label) ruler.textContent = label
+    ruler.style.width = scale.pixels + 'px'
+  }
   if (layer.hidden !== hidden) layer.hidden = hidden
   if (hidden) return
   const bar = $('#worldBar').getBoundingClientRect()

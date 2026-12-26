@@ -1,3 +1,4 @@
+import { metre } from '../src/sceneScale.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { create, tick } from '../src/world.js'
@@ -108,7 +109,7 @@ test('A neighbour getting up cannot push a sleeper off the mat', () => {
   const field = new CollisionField(() => true)
   const hut = { x:0, z:0, a:0 }
   const bed = { ...hut, hut, restUntil:29 }
-  const box = (owner, x, rx, goal) => ({ owner, x, z:0, rx, rz:rx, door:hut, goal })
+  const box = (owner, x, rx, goal) => ({ owner, x:x*metre, z:0, rx:rx*metre, rz:rx*metre, door:hut, goal })
   const init = field.solve([box('leaving', -.2, .2, bed), box('staying', .22, .2, bed)], -1)
   const previous = init.get('staying')
   previous.sleep = 1
@@ -118,15 +119,16 @@ test('A neighbour getting up cannot push a sleeper off the mat', () => {
   settleAtBed(now, previous, frame, .05)
   assert.equal(now.x, previous.x)
   assert.equal(frame.sleep, 1)
-  assert.ok(now.x - next.get('leaving').x >= .48 - 1e-7)
+  assert.ok(now.x - next.get('leaving').x >= .48*metre - 1e-7)
 })
 
 test('A blocked last step can use a free patch inside the hut, never the entrance', () => {
   function blocked(x, restUntil) {
+    x *= metre
     const field = new CollisionField((u,v) => u === x && v === 0)
     const hut = { x:0, z:0, a:0 }
     const goal = { ...hut, hut, restUntil }
-    const actor = () => ({ owner:'sleeper', x, z:0, rx:.2, rz:.2, door:hut, goal })
+    const actor = () => ({ owner:'sleeper', x, z:0, rx:.2*metre, rz:.2*metre, door:hut, goal })
     let previous = field.solve([actor()], -1).get('sleeper')
     for (let i=0; i<20; i++) {
       const frame = { sleep:1, walk:0, door:hut }

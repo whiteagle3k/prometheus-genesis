@@ -14,6 +14,8 @@ Open [Watch now](https://evosim.ai/#watch) or **Watch.html** offline for a fresh
 
 For a repeatable first hunt, choose **Guided hunt** or open [Hunt.html](Hunt.html). Follow Meiron and see who brings dinner home.
 
+**Read the map.** On a wide screen, zoom out to see the distance scale above the compass controls. It estimates kilometres at the centre of the view in calibrated worlds. The simulation uses regional distances for travel. The 3D view compresses the landscape so people, plants and wildlife stay visible. Zoom in to see individual steps or press `V` while following someone to look through their eyes.
+
 **Listen to the island.** Click or tap inside the world to start audio. Zoom out for a soft instrumental score or move closer to hear footsteps, rivers, fire and voices. The music note and speaker switch music and world sounds independently. The browser remembers both settings when storage is available. At 25× and above, individual actions go quiet. At 100× and above, the background stays steady as days pass.
 
 **Watch a live documentary.** Choose **Cinema** in the opening dialog or press `H` in the world. Offline, open **Cinema.html** to start straight away. The camera follows real events, including the handoff from hunter to carrier. To watch one person's day, choose **Follow in cinema** on their profile or press `P` to pin whoever is in frame. Use `Space` to pause, `→` to change the angle (or switch scenes when unpinned) and **CC** to hide the captions. In **Play as Nature** the film waits for your weather decisions. **Exit**, `Esc` or `H` returns to your view at the current time. Use `Shift+H` in the regular world to hide the interface and keep manual camera control.
