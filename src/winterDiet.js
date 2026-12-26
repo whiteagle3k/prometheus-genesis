@@ -18,9 +18,19 @@ export function countMeal(n,meal,detailed=n.detailed){
   n.fat+=.02*roots+nutFat+.24*seeds+.04*fruit+.45*meat+.26*fish
 }
 
+// The logged meal is gross energy taken from stores. A protein-heavy
+// menu can increase the rolling excess. Only a new increment of excess
+// is discounted, never a previous meal or the same kcal twice.
 export function recordMeal(d,meal){
-  if(d.mix)countMeal(d.mix,meal)
+  const n=d.mix
+  const excess=()=>Math.max(0,n.protein-.35*n.kcal)
+  const before=d.proteinLimit?excess():0
+  if(n)countMeal(n,meal)
   d.onRation?.(meal)
+  if(!d.proteinLimit)return 0
+  const unused=Math.max(0,Math.floor(excess())-Math.floor(before))
+  d.unusedProtein=(d.unusedProtein??0)+unused
+  return unused
 }
 
 // A week of prior meals, with one day at a time entering the estimate.
@@ -41,8 +51,15 @@ export function variedDiet(p,c,options){
   for(const o of options){
     if(o[1]<=0 || !o[3])continue
     const action=o[0], k=o[3].kind
-    if(action==='hunt'||action==='butcher'||action==='fish')
-      o[1]*=1+.32*n.proteinGap+.12*n.fatGap
+    if(action==='hunt'||action==='butcher'||action==='fish'){
+      // Prefer an existing kill over another pursuit. Substitute only
+      // among feasible actions and retain the urgent hunger override.
+      if(c.diet.proteinLimit){
+        const lean=action==='fish'
+        const surplus=n.kcal?clamp((n.protein/n.kcal-.25)/.10):0
+        o[1]*=(1+(action==='butcher'?1.5:.85)*n.proteinGap+(lean?.2:.5)*n.fatGap)*(1-.65*surplus)
+      }else o[1]*=1+.32*n.proteinGap+.12*n.fatGap
+    }
     else if(action==='forage' && [5,8,13,14].includes(k))
       o[1]*=n.detailed && k===8 ? 1+.04*n.proteinGap+.10*n.fatGap : 1+.10*n.proteinGap+.36*n.fatGap
   }

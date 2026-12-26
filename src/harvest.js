@@ -1,6 +1,6 @@
 import { markHunt } from './competition.js'
 import { takeSession, spawningRun, troutPortion } from './riverFood.js'
-import { edibleKg } from './calibration.js'
+import { edibleKg, portableKg } from './calibration.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
 import { extraPlants } from './craft.js'
@@ -125,6 +125,10 @@ export function collect(w, p, target, log) {
   if (w.nutrition && p.cargo === 'fruit') p.plant = target.kind
   if (w.foraging?.memory && p.cargo === 'fruit' && p.load) rememberHarvest(w, p, target, p.load)
   if (meat && (w.fieldwork?.logistics || w.fieldwork?.reports)) {
+    if (w.chain?.haul && p.load) {
+      p.haulSite=target.uid
+      p.assisted=p.killSite?.uid===target.uid && !!p.killSite.porter
+    }
     p.freshUntil = target.expires
     p.killSite = target.available
       ? {
@@ -312,7 +316,8 @@ export function hunt(w, p, target, alive, log) {
     w.onUngulateLoss?.(target,'human')
     target.take(1)
     claim(w, 'human', target)
-    w.carcasses.push(new Carcass(w, target, edible(w, target)))
+    const kg=w.chain?.yield && target.kind<2?Math.max(1,Math.round(portableKg(w,target))):edible(w,target)
+    w.carcasses.push(new Carcass(w, target, kg))
     if (w.fieldwork?.logistics || w.fieldwork?.reports) reportKill(w, p, w.carcasses.at(-1), alive)
     ledger.kills++
     if(drive)w.subsistence.stats.driveKills++

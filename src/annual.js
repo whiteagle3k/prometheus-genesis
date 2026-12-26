@@ -2,7 +2,7 @@ import { passDeer } from './bottlenecks.js'
 import { terrain, screened } from './herds.js'
 import { partners as allied } from './alliances.js'
 import { tripRate } from './access.js'
-import { edibleKg, fieldMeatKcal } from './calibration.js'
+import { portableKg, fieldMeatKcal } from './calibration.js'
 import { dist, clearPath, clamp, returnSteps, passable } from './island.js'
 import { yearHours } from './species.js'
 
@@ -103,7 +103,7 @@ export function quarryFor(w, p, alive, local, visibility) {
       ((gap + 3 + dist(a, camp) * 0.4) * (1 + a.profile.risk))
     // Rank by a feasible first load, including the walk home. Later loads
     // require another actual trip. A sighting is not a guaranteed kill.
-    const yieldKg = w.access?.people ? edibleKg(w,a) : 0
+    const yieldKg = w.access?.people ? portableKg(w,a) : 0
     const load = w.access?.people ? Math.min(carryingLimit(p), yieldKg) : 0
     const dressing = w.frontier && yieldKg>20 ? (yieldKg>65 ? 2 : 1) : 0
     const benefit = w.access?.people
@@ -212,7 +212,11 @@ export function reportKill(w, p, site, alive) {
       !clearPath(p, q)
     )
       continue
+    if (w.chain?.haul && (w.time-q.born < 16*yearHours(w) || q.ill || q.due ||
+        q.errand || q.trek || q.returning || q.wound>w.time || q.stamina<35 ||
+        q.energy<30 || q.hunger>75 || q.thirst>70 || q.killSite?.expires>w.time)) continue
     q.killSite = { ...note }
+    if (w.chain?.haul) q.killSite.porter=true
     remaining -= carryingLimit(q)
     w.fieldwork.porters++
   }

@@ -1,11 +1,14 @@
+import {expeditionStats} from './huntingCamp.js'
 import {DAY,month,yearHours} from './species.js'
 
 // Research variants of AD. The rules use only information at a camp or
 // observed by a forager. No access to the experiment's census.
 export const webArms=['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']
 export const limitArms=['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
-export const allLimitArms=[...limitArms,...webArms]
+export const chainArms=['AGyield','AGhaul','AGdiet','AGwolf','AGaid','AG']
+export const allLimitArms=[...limitArms,...webArms,...chainArms]
 export function limitArm(rules){
+  if(chainArms.includes(rules.chain))return rules.chain
   if(webArms.includes(rules.foodWeb))return rules.foodWeb
   const active=limitArms.filter(a=>a!=='AE' && rules[a.slice(2)])
   if(active.length===1)return active[0]
@@ -15,6 +18,15 @@ export function limitArm(rules){
 
 export function configureLimits(w,arm){
   if(!allLimitArms.includes(arm)||!w.recovery||w.limits)throw Error('Invalid limits study')
+  if(chainArms.includes(arm)){
+    configureLimits(w,'AF')
+    w.limits.chain=arm
+    w.chain={}
+    for(const key of chainArms.slice(0,-1))w.chain[key.slice(2)]=arm==='AG'||key===arm
+    if(w.chain.haul)w.expeditions=expeditionStats()
+    if(w.chain.diet)for(const c of w.tribes)c.diet.proteinLimit=true
+    return
+  }
   if(webArms.includes(arm)){
     configureLimits(w,'AE')
     w.limits.foodWeb=arm

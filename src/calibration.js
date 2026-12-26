@@ -96,6 +96,12 @@ export function edibleKg(w, a, live=false) {
   return kg * (kg > 65 ? 0.65 : kg >= 20 ? 0.75 : 0.9)
 }
 
+// Human recovery potential after field dressing. A whole carcass available
+// to carnivores and the portable human yield are different quantities.
+export function portableKg(w,a){
+  return w.chain?.yield && a.kind<2 ? .5*edibleKg(w,a,true) : edibleKg(w,a)
+}
+
 // Loads are edible kg. Oak production is measured under a crown in kg/m².
 // Bilberry production is measured over a stand in kg/ha.
 export const berryLoad = 2.5,

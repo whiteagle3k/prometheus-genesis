@@ -552,6 +552,16 @@
     ]
   },
   {
+    "title": "A study of protein leverage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22634200/",
+    "usedIn": [
+      "docs/chain/README.md"
+    ]
+  },
+  {
     "title": "Aché food transfers on a reservation",
     "topics": [
       "Food and energy"
@@ -764,6 +774,7 @@
     ],
     "url": "https://ibs.bialowieza.pl/g2/pdf/1356.pdf#page=1",
     "usedIn": [
+      "docs/chain/README.md",
       "docs/ecology-controls.md",
       "docs/trophic/README.md",
       "docs/wolves.md"
@@ -883,6 +894,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4968462/",
     "usedIn": [
+      "docs/chain/README.md",
       "docs/field-trial/README.md",
       "docs/food-access/README.md",
       "docs/winter-access/README.md"
@@ -1172,6 +1184,26 @@
     "url": "https://discovery.ucl.ac.uk/id/eprint/10060002/7/French_2019%20HGR.pdf#page=16",
     "usedIn": [
       "docs/work.md"
+    ]
+  },
+  {
+    "title": "Dressed and undressed wild boar in Italy",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.pngp.it/sites/default/files/documenti/Pubblicazioni/ibex_journal_mountain_ecology/67-242-1-PB.pdf#page=1",
+    "usedIn": [
+      "docs/chain/README.md"
+    ]
+  },
+  {
+    "title": "Dressing and cutting yield",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.agrireseau.net/documents/Document_112897.pdf#page=61",
+    "usedIn": [
+      "docs/chain/README.md"
     ]
   },
   {
@@ -1568,6 +1600,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/10702160/",
     "usedIn": [
+      "docs/chain/README.md",
       "docs/stewardship/README.md"
     ]
   },
@@ -1717,13 +1750,24 @@
     ]
   },
   {
+    "title": "Hadza butchery and transport",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://in-africa.org/wp-content/uploads/2012/12/OConnell-JF-et-al-1988-JAR-Hadza-hunting-butchering-and-bone-transport.pdf#page=18",
+    "usedIn": [
+      "docs/chain/README.md"
+    ]
+  },
+  {
     "title": "Hadza butchery and transport revisited",
     "topics": [
       "Food and energy"
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/030544039090025Z",
     "usedIn": [
-      "docs/annual/README.md"
+      "docs/annual/README.md",
+      "docs/chain/README.md"
     ]
   },
   {
@@ -1782,6 +1826,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/1685582/",
     "usedIn": [
+      "docs/chain/README.md",
       "docs/river-food/README.md"
     ]
   },
@@ -1930,6 +1975,16 @@
     "url": "https://www.fao.org/4/Y5686E/y5686e04.htm",
     "usedIn": [
       "docs/calories/README.md"
+    ]
+  },
+  {
+    "title": "Hungarian red deer carcass measurements",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37531899/",
+    "usedIn": [
+      "docs/chain/README.md"
     ]
   },
   {
@@ -2114,6 +2169,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4006167/",
     "usedIn": [
       "docs/trophic/README.md"
+    ]
+  },
+  {
+    "title": "Ju/’hoansi partnerships and risk sharing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nationalacademies.org/read/18822/chapter/9",
+    "usedIn": [
+      "docs/chain/README.md"
     ]
   },
   {
@@ -2496,6 +2561,16 @@
     "year": 2004
   },
   {
+    "title": "modelled upper protein share",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.direct-ms.org/wp-content/uploads/2018/01/E10965-Cordain.pdf#page=8",
+    "usedIn": [
+      "docs/chain/README.md"
+    ]
+  },
+  {
     "author": "Lev E, Kislev ME and Bar-Yosef O",
     "doi": "10.1016/j.jas.2004.11.006",
     "title": "Mousterian vegetal food in Kebara Cave, Mt. Carmel",
@@ -2839,6 +2914,16 @@
       "docs/stamina.md"
     ],
     "year": 2011
+  },
+  {
+    "title": "Québec farmed wild boar yields",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.agrireseau.net/documents/Document_112890.pdf#page=110",
+    "usedIn": [
+      "docs/chain/README.md"
+    ]
   },
   {
     "author": "Kievman HT, Burns GR and Greenwald AM",
@@ -3668,6 +3753,7 @@
     ],
     "url": "https://www.docgordillopetnutrition.com.ar/wp-content/uploads/bibliografia/Mech_2003_Wolves_Behavior_Ecology_and_Conservation_Cap_4.pdf#page=151",
     "usedIn": [
+      "docs/chain/README.md",
       "docs/winter-diet/README.md"
     ]
   },
@@ -3679,6 +3765,16 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S1616504711001625",
     "usedIn": [
       "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Wolf movement and territory use",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://cdm17556.contentdm.oclc.org/digital/api/collection/uwspcoll151/id/124/download#page=1",
+    "usedIn": [
+      "docs/chain/README.md"
     ]
   },
   {

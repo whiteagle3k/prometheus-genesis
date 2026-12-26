@@ -18,7 +18,8 @@ const seed=Number(id),years=Number(duration)
 import {watchSearch} from './search-windows.mjs'
 import {observeLimits} from './bottlenecks.mjs'
 import {allLimitArms} from '../src/bottlenecks.js'
-const limits=study==='limits'
+import {observeChain} from './provision-chain.mjs'
+const limits=study==='limits'||study==='chain'
 const access=study==='access'||limits
 const experiment=limits && allLimitArms.includes(arm)
 if(limits)assert.ok((arm==='AD'||experiment) && mode==='settled')
@@ -74,6 +75,7 @@ if(wild){
   }
   w.nutrition.initial=0
 }
+const chain=study==='chain'?observeChain(w):null
 const diagnosticsView=limits?observeLimits(w,start):null
 const stores=storeObserver(w)
 const diet=study==='diet'||audit?dietObserver(w):null
@@ -99,7 +101,7 @@ for(let year=0;year<=years;year++){
   while(w.time<start+year*8760){
     if(!endHour)windows?.before()
     tick(w)
-    if(w.time%24===0){diet?.day();diagnosticsView?.day()}
+    if(w.time%24===0){diet?.day();diagnosticsView?.day();chain?.day()}
     const n=w.people.length-w.counts.deaths
     hours+=n
     if(season(w)===3){
@@ -133,6 +135,7 @@ for(let year=0;year<=years;year++){
     const {packedKcal:bufferKcal=0,...stats}=w.limits?.stats??{}
     Object.assign(row,diagnosticsView.census(),stats,w.trophic?.stats,{bufferKcal})
   }
+  if(chain)Object.assign(row,chain.census())
   if(diet)Object.assign(row,diet.census(row))
   if(history)Object.assign(row,history.census(row,year===years))
   assert.equal(row.people,(wild?0:72)+row.births-row.deaths)

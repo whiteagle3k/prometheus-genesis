@@ -93,7 +93,8 @@ export function seekHelp(w, c, members, log, outlook) {
   const early = w.resilience?.support && Number.isFinite(outlook)
   const prepare=early && precaution(w,c) && outlook>0 && outlook<7
   const advance=w.foodAccess && early && c.outlook?.recent<.9 && outlook<5
-  const urgent=w.winter && early && outlook<1 && members.some(p=>p.hunger>=70)
+  const distress=w.chain?.aid && early && outlook<1 && c.outlook?.recent<.9
+  const urgent=w.winter && early && outlook<1 && (distress || members.some(p=>p.hunger>=70))
   if (c.water < 3 || (!early && foodSecurity(w, c) >= 0.75) || !c.contacts ||
       w.time - c.lastRequest < (urgent?1:2) * DAY || members.some(p => p.errand)) return
   const adults = members.filter(p => w.time - p.born >= 16 * yearHours(w))
@@ -112,14 +113,20 @@ export function seekHelp(w, c, members, log, outlook) {
   const memory = (w.region?.mobile ? 1 : 5) * yearHours(w)
   let best, cost = Infinity
   for (const [id, site] of Object.entries(c.contacts)) {
-    if (+id === c.id || w.time - site.at > memory || w.time - site.asked < (urgent?2:5) * DAY) continue
+    if (+id === c.id || w.time - site.at > memory)continue
+    // A trusted nearby camp may be revisited after one day. A lead
+    // is never a guarantee of surplus, acceptance or a safe return.
+    const trusted=distress && (partners(w,c.id,+id)||historyEffect(w,c.id,+id)>0) &&
+      w.time-site.at<=30*DAY && returnSteps(site,c)*w.region.km<=10
+    if(w.time-site.asked<(trusted?1:urgent?2:5)*DAY)continue
     const report = c.provisionNews?.[id]
     const known = report && w.time - report.at <= 7 * DAY && (!w.range?.adaptive || site.at-report.at<=DAY)
-    if (w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
+    const checkAgain=trusted && known && !report.surplus && w.time-report.at>=2*DAY
+    if (!checkAgain && w.exchange.informed && (known ? !report.surplus : !early && c.ledger.leanStreak < 2)) continue
     const steps = returnSteps(site, c)
     const informed=w.subsistence && known && report.surplus && c.food>0
-    const rescue=urgent && known && report.surplus && partners(w,c.id,+id)
-    if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(rescue?36:24))) continue
+    const rescue=trusted || urgent && known && report.surplus && partners(w,c.id,+id)
+    if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(trusted?10/w.region.km:rescue?36:24))) continue
     // Do not wait for an empty pantry if a recent report makes a longer
     // journey worth trying. The traveller still has to find a willing host.
     const allied=prepare && partners(w,c.id,+id) && (informed || historyEffect(w,c.id,+id)>0)
@@ -128,15 +135,17 @@ export function seekHelp(w, c, members, log, outlook) {
     // Budget one round trip, rest and a half-day margin. A known location
     // may now be empty. A hostile encounter suppresses anticipatory trips.
     if (early && (outlook > lead + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
-    const score = steps - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
+    const score = steps - (trusted?8:0) - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
     if (score < cost) {
       cost = score
       best = { host: +id, x: site.x, z: site.z }
+      if(trusted)best.relief=true
       if(allied && outlook>3.5+steps/DAY)best.preventive=true
       if(w.range?.adaptive && known && report.surplus)best.informed=true
     }
   }
   if (!best) return
+  if(best.relief)w.onChain?.('helpDepartures')
   if(best.preventive)w.competition.earlyAsks++
   if(w.range?.adaptive && best.informed)
     w.range.stats.informedTrips++
@@ -281,6 +290,10 @@ export function courier(w, p, c, alive, log) {
           const r = w.resilience.stats
           r.supportDelivered = (r.supportDelivered || 0) + accepted
           r.supportArrivals = (r.supportArrivals || 0) + 1
+        }
+        if(m.relief){
+          w.onChain?.('helpReceived')
+          w.onChain?.('helpKcal',accepted)
         }
         if(m.urgent){
           w.winter.stats.urgentArrivals++

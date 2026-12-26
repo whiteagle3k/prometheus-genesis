@@ -1,5 +1,11 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "From hunt to hearth": ["От охоты до очага","从狩猎到炉火","사냥에서 화덕까지"],
+  "Field dressing": ["Разделка туши","野外分割","현장 해체"],
+  "Shared transport": ["Совместная переноска","协作搬运","공동 운반"],
+  "Diet balance": ["Баланс рациона","膳食平衡","식단 균형"],
+  "Wolf meal capacity": ["Объём пищи у волков","狼的进食量","늑대 섭취량"],
+  "Emergency food aid": ["Срочная помощь едой","紧急食物援助","긴급 식량 지원"],
   "Island food webs": ["Пищевые сети островов","岛屿食物网","섬의 먹이 그물"],
   "Perishable stores": ["Скоропортящиеся запасы","易腐储粮","부패하기 쉬운 식량"],
   "Deer forage": ["Корм для оленей","鹿的食物","사슴 먹이"],

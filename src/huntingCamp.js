@@ -2,7 +2,7 @@
 // returning witness can propose a site. Never hold a reference to live prey.
 import {clearPath, dist, move, passable, returnSteps} from './island.js'
 import {depart} from './encounters.js'
-import {DAY, YEAR} from './species.js'
+import {DAY, yearHours} from './species.js'
 
 export const expeditionStats = () => ({
   departures:0, opened:0, nights:0, delivered:0, returned:0, abandoned:0,
@@ -40,13 +40,13 @@ function launch(w,c,alive,log) {
       c.ground.at < w.time-3*DAY || w.time-c.lastExpedition < 4*DAY ||
       c.food < c.size+4 || c.water < 8 || c.wood < 1) return
   const residents = alive.filter(p=>p.tribe===c.id && !p.died)
-  const adults = residents.filter(p=>w.time-p.born>=18*YEAR && !p.ill && p.hp>60 &&
+  const adults = residents.filter(p=>w.time-p.born>=18*yearHours(w) && !p.ill && p.hp>60 &&
     !p.load && !p.trek && !p.errand && !p.stay && !p.expedition && !p.settling &&
     !p.returning && !p.raiding && !p.provisions && !p.flask && !p.rations && dist(p,c)<5)
   if (adults.length<4) return
   const hunters = adults.filter(p=>!(p.restUntil>w.time) && !p.due && !(p.wound>w.time) && p.energy>=48 &&
     p.hunger<50 && p.thirst<50 && p.skills.spear>0.08 &&
-    !residents.some(q=>q.parents[0]===p.id && w.time-q.born<3*YEAR))
+    !residents.some(q=>q.parents[0]===p.id && w.time-q.born<3*yearHours(w)))
   if (hunters.length<2) return
   const site = pitch(w,c,c.ground)
   if (!site) return

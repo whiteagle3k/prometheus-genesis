@@ -1,3 +1,4 @@
+import {portableKg} from './calibration.js'
 import {arrangeCare,brushTrip} from './recovery.js'
 import {travelStep,travelFamilies,roadMeal,passageStats} from './passage.js'
 import { competitionStudy, chooseReach } from './competition.js'
@@ -1181,7 +1182,11 @@ function act(w, p, alive) {
       options.push(['hunt',need*1.1,'Following tracks',p.trail])
     const recalled=(w.fieldwork?.logistics || w.fieldwork?.reports) && recallKill(w,p,c,visibility)
     const meat = recalled || near(p, w.carcasses, visibility, (t) => (!w.privateKills || t.origin!=='wolf') && t.available && (!w.foodWeb || clearPath(p, t)))
-    if (meat) options.push(['butcher', 0.45 + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
+    // A report is an opportunity, never a guaranteed delivery. Keep hunger,
+    // thirst and fatigue decisions ahead of an optional return to the field.
+    const haul=w.chain?.haul && recalled && !night && !p.ill && p.hunger<75 &&
+      p.thirst<70 && p.energy>=30 && p.stamina>=35 && !(p.wound>w.time)
+    if (meat) options.push(['butcher', (haul ? 1.35 : 0.45) + need * 1.04 + (recalled?.uid ? .22 : 0), meat.kind==null?'Returning for meat':'Fresh kill · ' + beasts[meat.kind], meat])
     // A caloric surplus can coexist with a week of low protein intake.
     const balance=w.returns && !night && !meat && !p.ill && p.hunger<70 &&
       p.energy>=35 && p.stamina>=35 && c.food>=c.size && c.diet.mix.proteinGap>.2
@@ -1193,7 +1198,7 @@ function act(w, p, alive) {
       const value =
         motive *
         (0.54 +
-          Math.min(0.38, (w.foodWeb ? yieldOf(w, prey) : s.meat) / 50) +
+          Math.min(0.38, (w.chain?.yield ? portableKg(w,prey) : w.foodWeb ? yieldOf(w, prey) : s.meat) / 50) +
           thrust(w, p) * 0.64 +
           p.skills.spear * 0.42 -
           s.risk * (p.body ? 0.1 + 0.3 * p.genes.caution : 0.25))
@@ -1344,6 +1349,12 @@ function act(w, p, alive) {
       if(w.adaptiveCulture) returned(w,c,p)
       if (w.fieldwork && p.cargo === 'meat') {
         if((w.fieldwork.logistics || w.fieldwork.reports) && p.killSite?.expires>w.time && p.killSite.remaining>0)reportKill(w,p,p.killSite,alive)
+        if (w.chain?.haul && p.haulSite!=null) {
+          if (p.assisted) w.onChain?.('extraPorters')
+          if (p.lastHauled===p.haulSite) w.onChain?.('returnTrips')
+          p.lastHauled=p.haulSite
+          p.haulSite=null
+        }
         w.fieldwork.trips++
         if (p.expedition) w.expeditions.delivered++
         if (c.diet?.kg) w.fieldwork.deliveredKg += p.load

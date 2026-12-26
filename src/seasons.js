@@ -151,7 +151,11 @@ export function preserve(w, c, alive) {
   if(buffer)w.limits.stats.packedKcal+=totalKcal(food)
   if(w.riverFood)linePit(w,c,a,food,keeper)
   if(w.steward)smokeBatch(w,c,a,food,keeper)
-  if (food.length > 3) packStorage(food, a.stock, c.diet.waste, f)
+  if (food.length > 3) {
+    const before=c.diet.waste[1]
+    packStorage(food, a.stock, c.diet.waste, f)
+    w.onChain?.('meatPrep',c.diet.waste[1]-before)
+  }
   else for (let i = 0; i < 3; i++) {
     const loss = Math.ceil(food[i] * 0.1)
     a.stock[i] += food[i] - loss

@@ -160,10 +160,10 @@ def read_run(folder, arm, seed, control):
     return rows, events, json.loads(Path(str(path)+'.wolves').read_text())
 
 
-def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supplement=None):
+def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supplement=None, diagnostics=None):
     out.mkdir(exist_ok=True, parents=True)
     baseline=arms[0]
-    prior='bottlenecks' if baseline=='AE' else 'recovery'
+    prior='trophic' if baseline=='AF' else 'bottlenecks' if baseline=='AE' else 'recovery'
     with (root/'docs'/prior/'annual.csv').open() as f:
         control = {(int(r['seed']), int(r['year'])):r for r in csv.DictReader(f) if r['arm']==baseline}
     assert len(control)==132
@@ -199,8 +199,8 @@ def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supp
             for r in group:
                 seed=r['seed']
                 view=summary_fn([r],y)
-                if baseline=='AE' and arm==baseline:
-                    # Historical AE saved all measures but no world hashes.
+                if baseline in ('AE','AF') and arm==baseline:
+                    # Only the previous control arm had stored world hashes.
                     for k,v in control[seed,y].items():
                         if k in ('controlHash','arm','seed','year'):
                             continue
@@ -214,6 +214,8 @@ def build(folder, out, *, arms=arms, metrics=metrics, summary_fn=summarise, supp
     keys=list(data[baseline,seeds[0],0])
     series={arm:{s:[[data[arm,s,y][k] for k in keys] for y in range(11)] for s in seeds} for arm in arms}
     bundle=dict(arms=arms,seeds=seeds,keys=keys,series=series,summary=summary,paired=pairs)
+    if diagnostics:
+        bundle['diagnostics']=diagnostics(windows,annual)
     (out/'series.js').write_text('const study='+json.dumps(bundle,separators=(',',':'),allow_nan=False)+';\n')
     print(len(annual),'censuses,',len(deaths),'hunger cases,',len(pairs),'paired estimates')
 

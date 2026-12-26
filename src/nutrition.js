@@ -29,6 +29,7 @@ export function pantry(parent) {
     ...(parent?.onRation ? {onRation:parent.onRation} : {}),
     ...(parent?.forest ? { forest: true } : {}),
     ...(parent?.kg ? { kg: true } : {}),
+    ...(parent?.proteinLimit ? {proteinLimit:true} : {}),
     ...(parent?.learnedRates ? { learnedRates: true } : {}),
     // Optional sensitivity study. Affects net plant yield on arrival only.
     ...(parent?.plantYield == null ? {} : { plantYield: parent.plantYield }),
@@ -121,6 +122,7 @@ export function storeFood(w, c, alive, rate) {
       const waste = Math.round(0.1 * batch)
       d.stock[1] -= waste
       d.waste[1] += waste
+      w.onChain?.('meatPrep',waste)
       w.fieldwork.campMeatWaste += waste
       dry += batch - waste
       w.fieldwork.driedKcal += batch - waste
@@ -132,6 +134,7 @@ export function storeFood(w, c, alive, rate) {
     if(frozen)w.winter.stats.coldKcalDays+=d.stock[1]+d.stock[2]
     const lost = decayStorage(d.stock, rate / 0.1, false, frozen)
     add(d.waste, lost)
+    w.onChain?.('pantryRot',lost[1])
     w.fieldwork.campMeatWaste += lost[1]
     sync(c)
     return
@@ -210,10 +213,10 @@ export function eat(c, p, onTrail = false, limit = dayFood) {
   const need = Math.min(limit, dayFood, Math.round(p.hunger * hungerKcal))
   const meal = onTrail ? draw(p.provisions, need) : withdraw(c, need)
   if (onTrail) p.rations = totalKcal(p.provisions) / dayFood
-  recordMeal(c.diet,meal)
+  const usable=totalKcal(meal)-recordMeal(c.diet,meal)
   add(c.diet.eaten, meal)
-  c.onMeal?.(p.recipient ?? p, totalKcal(meal), onTrail ? "trail" : "pantry")
-  p.hunger = Math.max(0, p.hunger - totalKcal(meal) / hungerKcal)
+  c.onMeal?.(p.recipient ?? p, usable, onTrail ? "trail" : "pantry")
+  p.hunger = Math.max(0, p.hunger - usable / hungerKcal)
 }
 export function expenditure(w, p, distance, winter, haul = p) {
   const age = (w.time - p.born) / yearHours(w)

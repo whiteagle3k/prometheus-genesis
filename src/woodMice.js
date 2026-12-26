@@ -3,7 +3,7 @@
 import {rand, clamp, clearPath, dist} from './island.js'
 import {DAY, yearHours, month} from './species.js'
 import {fieldMeatKcal} from './calibration.js'
-import {canEat, consume, transferMeal} from './reserves.js'
+import {canEat, consume, transferMeal, mealCapacity} from './reserves.js'
 
 const cell=p=>Math.floor(p.x/12)+':'+Math.floor(p.z/12)
 const mass=0.020, edible=mass*0.9
@@ -65,7 +65,7 @@ export function shareWithPup(w,a,group){
     b.meal>=1 && (b.given??0)<Math.floor(b.meal) && b.kcal>b.normal+fieldMeatKcal &&
     dist(a,b)<2 && clearPath(a,b))
   if(!giver)return false
-  const portion=Math.min(fieldMeatKcal,a.normal-a.kcal,(Math.round(7*a.body)-a.meal)*fieldMeatKcal)
+  const portion=Math.min(fieldMeatKcal,a.normal-a.kcal,(mealCapacity(a)-a.meal)*fieldMeatKcal)
   if(portion<=0)return false
   transferMeal(w,giver,a,portion)
   giver.given=(giver.given??0)+1
@@ -78,7 +78,7 @@ export function shareWithPup(w,a,group){
 // from a fresh kill or let dependent young forage by themselves.
 export function pounce(w,a){
   const m=w.frontier.mice,age=w.time-a.born
-  if(!m || age<90*DAY || a.fedUntil>w.time || a.meal+edible>Math.round(7*a.body))return false
+  if(!m || age<90*DAY || a.fedUntil>w.time || a.meal+edible>mealCapacity(a))return false
   const hour=w.time%DAY
   const weak=w.trophic?.prey && age>=yearHours(w) && a.condition<.8 && canEat(a)
   if(hour!==5 && hour!==20 && !(weak && (hour===4 || hour===21)))return false

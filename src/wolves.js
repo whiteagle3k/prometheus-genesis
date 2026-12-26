@@ -535,6 +535,7 @@ function finishKill(w,prey,present,Carcass,people,leader) {
     if(kg>=10 && kg<=35)w.shortfall.boarKills++
   }
   if(w.riverFood && prey.kind<2)w.riverFood.stats[prey.kind?'wolfBoar':'wolfDeer']++
+  w.onPredation?.(prey)
   w.onUngulateLoss?.(prey,'wolf')
   prey.take(1)
   w.wildlife[prey.kind].lost++

@@ -57,6 +57,9 @@ How much food lasts through winter?|Сколько еды хватает на з
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
 Who survives winter?|Кто переживёт зиму?|谁能熬过冬天？|누가 겨울을 이겨낼까요?
 Trace herd losses, food deliveries and wolf families. Test the cost of digging separately over ten years.|Проследите за потерями стад, доставкой пищи и волчьими семьями. Отдельно проверьте затраты на копание за десять лет.|追踪兽群损失、食物运送和狼群家庭，单独检验十年间挖掘的能量消耗。|초식동물의 감소, 식량 운반과 늑대 가족을 살펴보세요. 10년간 땅을 파는 데 드는 에너지도 따로 확인해 보세요.
+From hunt to hearth|От охоты до очага|从狩猎到炉火|사냥에서 화덕까지
+Trace the food|Проследить путь еды|追踪食物|식량 경로 보기
+How much of a kill reaches a meal? Follow the meat, compare wolf hunts and see when help arrives from another camp.|Сколько мяса удаётся съесть после охоты? Проследите путь добычи, сравните охоту волков и узнайте, когда придёт помощь от соседей.|猎物有多少能成为食物？追踪肉的去向，比较狼群的捕猎情况，看看邻近营地的援助何时到达。|사냥한 고기를 얼마나 먹을 수 있을까요? 고기의 이동 경로를 추적하고 늑대의 사냥을 비교하며 이웃 야영지의 도움이 언제 도착하는지 살펴보세요.
 Island food webs|Пищевые сети островов|岛屿食物网|섬의 먹이 그물
 Can people and wolves share a herd without exhausting it? Compare food storage, calf survival and hunting on twelve islands.|Могут ли люди и волки охотиться на одно стадо, сохраняя его численность? Сравните хранение пищи, выживаемость оленят и охоту на двенадцати островах.|人类和狼能否捕猎同一鹿群而不使其枯竭？比较十二个岛屿上的食物储存、幼鹿存活率和狩猎情况。|사람과 늑대가 같은 사슴 무리를 사냥하면서도 개체 수를 유지할 수 있을까요? 열두 섬의 식량 저장, 새끼 사슴 생존율과 사냥을 비교해 보세요.
 Explore food webs|Изучить пищевые сети|探索食物网|먹이 그물 살펴보기
