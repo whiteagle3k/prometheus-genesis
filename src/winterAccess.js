@@ -67,7 +67,11 @@ export function nextCut(w,p,night){
 export function nursingBudget(w,m,infant){
   if(!w.winter || w.time-infant.born>=yearHours(w)/2 || !(m.reserve>0))return 0
   const fraction=Math.min(1,m.reserve/Math.max(1,m.fatLimit??24000))
+  // Optional 42-hour stress test. Same milk capacity, every extra
+  // calorie paid immediately from the actual mother's remaining reserve.
   const used=m.reserveMilkAt===w.time?m.reserveMilkCost:0
+  if(w.milkWindow?.mother===m.id && w.time<=w.milkWindow.until)
+    return Math.max(0,Math.min(m.reserve,30/.8-used))
   return Math.max(0,Math.min(m.reserve,170*fraction/DAY-used))
 }
 export function mobilise(w,m,amount){

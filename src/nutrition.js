@@ -255,6 +255,10 @@ export function expenditure(w, p, distance, winter, haul = p) {
 // and the loaded return journey. Smooth rare catches toward a shared prior.
 export function spend(w, c, p, distance, winter, haul = p) {
   let cost = expenditure(w, p, distance, winter, haul)
+  if(p.carriedMass){
+    cost+=Math.round(distance*w.region.km*30*1.6*p.carriedMass/60)
+    delete p.carriedMass
+  }
   if(w.foodAccess && p.dugAt===w.time-1 && w.time-p.born>=18*yearHours(w)){
     // Gross cost replaces, rather than adds to, the stationary hourly rate.
     const stationary=expenditure(w,p,0,winter,haul)

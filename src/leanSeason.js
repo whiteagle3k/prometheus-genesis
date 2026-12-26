@@ -56,6 +56,15 @@ export function bankWork(w,p,r){
     if(q && !q.died && q.hp>0 && q.tribe===p.tribe && q.action==='fish' && !q.load &&
        dist(q,r)<=.7 && (q.work?.uid===r.uid || first.at===w.time) &&
        !p.driveWith && !(q.driveWith?.at>=w.time-1)){
+      if(w.crossing){
+        const [mentor,learner]=(q.practice?.fish??0)>(p.practice?.fish??0)?[q,p]:[p,q]
+        if(mentor.practice?.fish>=12 && (learner.practice?.fish??0)<12 &&
+           learner.lessonAt!==w.time && (learner.bankLessons??0)<4){
+          learner.bankLessons=(learner.bankLessons??0)+1
+          learner.lessonAt=w.time
+          w.crossing.coached++
+        }
+      }
       p.driveWith={uid:r.uid,at:w.time,id:q.id}
       q.driveWith={uid:r.uid,at:w.time,id:p.id}
     }
@@ -75,16 +84,19 @@ export function fishingMethod(w,p,r){
     partner.action==='fish' && r.available/r.capacity>.25
   const trap=r.barrier?.until>w.time
   const camp=w.foodAccess && w.tribes[p.tribe]
-  const trained=w.foodAccess && p.practice.fish>=12 &&
+  const experience=p.practice.fish+(w.crossing?(p.bankLessons??0):0)
+  const trained=w.foodAccess && experience>=12 &&
     ((w.competition?running(w,r):[10,11].includes(month(w.time,w))) || camp.food<2*camp.size)
-  if(!(w.returns && p.load) && (joint || trained) && !trap && p.practice.fish>=6 && r.available>.4*r.capacity && !w.weather){
+  if(!(w.returns && p.load) && (joint || trained) && !trap && experience>=6 && r.available>.4*r.capacity && !w.weather){
     // Two paid hours include a short return walk to accessible brush.
-    const brush=w.wood.find(b=>b.available && dist(b,r)<=2.5 && clearPath(r,b))
+    if(w.crossing)w.crossing.trapPlans++
+    const brush=w.wood.find(b=>b.available && dist(b,r)<=(w.crossing?Math.min(4,(p.body?.pace??2)*1.5):2.5) && clearPath(r,b))
     if(brush?.take(1)){
       p.energy=Math.max(0,p.energy-2*Math.ceil(dist(brush,r)))
       r.barrier={camp:p.tribe,until:w.time+3*DAY}
       if(w.foodAccess)r.barrier.checked=w.time
       stats.barriers++
+      if(w.crossing && p.bankLessons)w.crossing.assistedBuilds++
       p.reason='Building a brush trap in the shallows'
       return 'build'
     }

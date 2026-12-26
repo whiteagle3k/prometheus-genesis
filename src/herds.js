@@ -232,7 +232,8 @@ export function alarm(w, a, hunter, byId) {
     const p = spot(h, a, 12, 5)
     const gain = dist(p, hunter) - gap
     if (gain <= 0 || !clearPath(a, p)) continue
-    const score = gain - 10 * terrainRisk[terrain(w, p)]
+    const family=w.crossing && a.kind===0 && (a.dependent(w.time) || a.sex)
+    const score = gain - (family?15:10) * terrainRisk[terrain(w, p)]
     if (score > best) {
       best = score
       escape = p

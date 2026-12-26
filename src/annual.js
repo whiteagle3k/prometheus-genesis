@@ -1,3 +1,4 @@
+import { terrain } from './herds.js'
 import { partners as allied } from './alliances.js'
 import { tripRate } from './access.js'
 import { edibleKg, fieldMeatKcal } from './calibration.js'
@@ -75,6 +76,11 @@ export function quarryFor(w, p, alive, local, visibility) {
   for (const a of local) {
     if (!huntable(w,a)) continue
     const gap = dist(p, a)
+    if(w.crossing && a.kind===0 && gap<visibility && gap>visibility*.68 &&
+        a.waryUntil>now && terrain(w,a)===0){
+      w.crossing.refugeScreens++
+      continue
+    }
     if (gap >= visibility || a.flee > now || !clearPath(p, a)) {
       if (a.print && a.print.at > now - 5 && dist(p, a.print) < 3 && clearPath(p, a.print))
         sign = a.print

@@ -106,6 +106,11 @@ export function mealChoices(w,p,c,options){
         const load=n*chance*troutPortion(w,t).grams/1000
         const rate=tripRate(w,p,c,t,n*chance*kcal,2,1+1.6*load/(p.body?.mass??60))
         o[1]*=clamp(rate/100,.35+.35*gap,1.5)
+        if(w.crossing && rate>=75){
+          const practice=(p.practice?.fish??0)+(p.bankLessons??0)
+          o[1]*=1+.25*clamp(practice/12)
+          if(trap && trapEffort(w,t)>=4)o[1]+=.45
+        }
       }
     }else if(o[0]==='hunt' && t.profile){
       const joint=p.drive?.uid===t.uid && p.drive.until>w.time

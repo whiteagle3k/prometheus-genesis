@@ -331,6 +331,7 @@ export function trailMeal(w, child, carer) {
 // caregiver changes. Unused portions return to the pantry at weaning.
 export function packMeal(w, p, c) {
   const age = (w.time - p.born) / yearHours(w)
+  if(p.passage)return
   if (age >= 3) {
     if (p.provisions && dist(p, c) <= 6) returnRations(c, p)
     else if (p.rations && p.hunger > 12) eat(c, p, true)
@@ -555,6 +556,8 @@ function sharedNursing(w, p, alive, mother, target) {
       !q.raiding &&
       dist(q, p) <= 3 && (!w.reliefFirst || clearPath(p,q)),
   )
+  if(w.reunion && !helpers.length && !Number.isFinite(target) && mother?.died && !w.reunion.after)
+    w.reunion.waiting.push(p.id)
   w.onNursingSearch?.(p,helpers.length,need)
   const rank=q=>priority(w,p,q)+(w.foodAccess && q.id===(p.relief??p.guardian) ? 20 : 0)
   helpers.sort((a, b) => rank(b)-rank(a))

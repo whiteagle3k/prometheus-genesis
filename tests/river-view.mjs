@@ -5,12 +5,13 @@ import { application } from '../web/server.mjs'
 
 const diet=process.argv.includes('--diet')
 const short=process.argv.includes('--shortfalls')
+const passage=process.argv.includes('--passage')
 const field=process.argv.includes('--field-trial')
 const balance=process.argv.includes('--winter-balance')
 const returns=process.argv.includes('--foraging-returns')
 const access=returns||process.argv.includes('--food-access')
-const folder=field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
-const arms=field?['Z','AA']:balance?['Y','Z']:returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
+const folder=passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
+const arms=passage?['AA','AB']:field?['Z','AA']:balance?['Y','Z']:returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
 const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
 const browser=await chromium.launch({
@@ -44,9 +45,11 @@ try {
     const rows=readFileSync(new URL('summary.csv',root),'utf8').trim().split('\n').map(l=>l.split(','))
     const column=key=>rows[0].indexOf(key)
     const expected=(key,mode,arm,y)=>Number(rows.find(row=>row[0]===mode && row[1]===arm && row[2]===String(y))[column(key)]).toLocaleString('en-US')
-    if(field||balance){
+    if(passage||field||balance){
       assert.equal(await page.locator('#islands button').count(),12)
-      for(const [pair,key,mode,list] of field?[
+      for(const [pair,key,mode,list] of passage?[
+        ['care','milkAgeDeaths','settled',['AA','AAcare']],['settled','hunger','settled',arms]
+      ]:field?[
         ['hunting','deer','settled',['Z','ZhuntOff']],['buffer','wolves','settled',['Z','ZbufferOff']],
         ['carcasses','wolfKills','settled',['Z','Zprivate']],['settled','hunger','settled',arms]
       ]:[
@@ -69,6 +72,13 @@ try {
       assert.deepEqual(await page.locator('#ledger tr:nth-child(8) td').allTextContents(),
         arms.map(a=>expected('boar','settled',a,10)))
       assert.equal(await page.locator('#trend polyline').count(),2)
+      if(passage){
+        await page.selectOption('#metric','hinds')
+        assert.deepEqual(await page.locator('#outcome span').allTextContents(),
+          arms.map(a=>a+' '+expected('hinds','settled',a,10)))
+        await page.click('#locate')
+        assert.ok(!/NaN|Infinity|undefined/.test(await page.textContent('main')))
+      }
       if(field){
         assert.equal(await page.locator('#case option').count(),9)
         assert.deepEqual(await page.locator('#week tbody tr:last-child td').allTextContents(),['5','3.06','10.51','44'])
@@ -198,7 +208,7 @@ try {
     await page.click('#start'+arm)
     await page.locator('#world').waitFor({state:'visible'})
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0)
-    assert.match(await page.textContent('#notice'),arm==='AA'?/731 · AA · Shared hunting grounds/:arm==='Z'?/731 · Z · Winter survival/:arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:arm==='Y'?/731 · Y · Foraging returns/:arm==='X'?/731 · X · Food access/:arm==='V'?/731 · V · Food shortfalls/:/731 · K · Winter diets/)
+    assert.match(await page.textContent('#notice'),arm==='AB'?/731 · AB · Families on the move/:arm==='AA'?/731 · AA · Shared hunting grounds/:arm==='Z'?/731 · Z · Winter survival/:arm==='P'?/731 · P · Food stores and resource use/:arm==='J'?/731 · J · Rivers and hunting/:arm==='Y'?/731 · Y · Foraging returns/:arm==='X'?/731 · X · Food access/:arm==='V'?/731 · V · Food shortfalls/:/731 · K · Winter diets/)
     console.log('Verified '+arm+' at '+width+'px, '+(web?'web':'offline'))
   }
   assert.deepEqual(errors,[])

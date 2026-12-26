@@ -118,7 +118,7 @@ export function hospitality(w, living, relocate) {
     year = yearHours(w)
   const visits = new Map()
   for (const p of living)
-    if (p.stay) {
+    if (p.stay && !p.passage) {
       const key = p.stay.party
       if (!visits.has(key)) visits.set(key, [])
       visits.get(key).push(p)
@@ -151,6 +151,7 @@ export function hospitality(w, living, relocate) {
       if(first.stay.seasonal)w.winter.stats.guestReturns+=group.length
       relocate(group, host, base)
       s.returns++
+      if(first.passage)continue
     } else s.absorbed++
     for (const p of group) {
       delete p.stay
@@ -175,7 +176,7 @@ export function hospitality(w, living, relocate) {
       .sort((a, b) => b.at - a.at)
     if (!reports.length) continue
     const members = living.filter((p) => p.tribe === c.id)
-    if (members.some((p) => p.stay)) continue
+    if (members.some((p) => p.stay || p.passage)) continue
     const adults = members.filter((p) => w.time - p.born >= 18 * year)
     if (adults.length < 3) continue
     const children = (p) =>
@@ -194,6 +195,7 @@ export function hospitality(w, living, relocate) {
           children(p).length + 1 <= Math.min(18 - host.size, c.size - 3, seasonal?r.seats:18),
       )
       if (!parent) continue
+      if(w.crossing && children(parent).filter(p=>w.time-p.born<3*year).length>1)continue
       const group = [parent, ...children(parent)]
       const stay = {
         home: c.id,

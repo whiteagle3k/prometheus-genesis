@@ -57,6 +57,9 @@ How much food lasts through winter?|Сколько еды хватает на з
 Follow twelve islands for ten years. Compare diets, food stores and the fate of wolf packs.|Десять лет на двенадцати островах. Сравните рацион, запасы еды и судьбы волчьих стай.|观察十二座岛屿的十年变化，比较饮食、食物储备和狼群的命运。|열두 섬의 10년을 따라가며 식단과 식량 비축량, 늑대 무리의 운명을 비교하세요.
 Who survives winter?|Кто переживёт зиму?|谁能熬过冬天？|누가 겨울을 이겨낼까요?
 Trace herd losses, food deliveries and wolf families. Test the cost of digging separately over ten years.|Проследите за потерями стад, доставкой пищи и волчьими семьями. Отдельно проверьте затраты на копание за десять лет.|追踪兽群损失、食物运送和狼群家庭，单独检验十年间挖掘的能量消耗。|초식동물의 감소, 식량 운반과 늑대 가족을 살펴보세요. 10년간 땅을 파는 데 드는 에너지도 따로 확인해 보세요.
+Families on the move|Семьи в пути|迁徙中的家庭|이동하는 가족들
+Can a family reach food in time? Follow children, deer herds, wolves and fishing crews on twelve islands.|Успеет ли семья добраться до еды? Проследите за детьми, стадами оленей, волками и рыбаками на двенадцати островах.|一家人能及时找到食物吗？追踪十二座岛屿上的孩子、鹿群、狼和捕鱼队。|가족들은 제때 먹거리를 찾을 수 있을까요? 열두 섬의 아이들과 사슴 무리, 늑대, 어부들을 관찰하세요.
+Compare family journeys|Сравнить переходы семей|比较家庭迁徙|가족의 여정 비교
 Who gets the next meal?|Кому достанется еда?|谁能吃到下一餐？|다음 끼니는 누구에게 돌아갈까요?
 Follow deer, wolves and families for ten years. Compare hunting, camp avoidance and access to carcasses one at a time.|Проследите за оленями, волками и семьями за десять лет. По отдельности оцените влияние охоты, обхода стоянок и доступа к тушам.|追踪鹿群、狼群和家庭十年的变化。分别比较狩猎、避开营地和获取猎物尸体的影响。|10년간 사슴과 늑대, 가족들을 관찰하세요. 사냥, 야영지 회피, 사체 접근의 영향을 하나씩 비교하세요.
 Explore shared hunting grounds|Изучить общие угодья|探索共享猎场|공동 사냥터 살펴보기

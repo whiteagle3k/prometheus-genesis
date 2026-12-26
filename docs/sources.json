@@ -234,6 +234,7 @@
     "url": "https://www.fao.org/4/y5686e/y5686e0b.htm",
     "usedIn": [
       "docs/households/README.md",
+      "docs/passage/README.md",
       "docs/winter-access/README.md"
     ]
   },
@@ -444,6 +445,16 @@
     ]
   },
   {
+    "title": "42-hour fasting study",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2763788/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "title": "51 kcal per 100 g",
     "topics": [
       "Food and energy"
@@ -629,7 +640,8 @@
     "usedIn": [
       "docs/field-trial/README.md",
       "docs/food-access/README.md",
-      "docs/foraging-returns/README.md"
+      "docs/foraging-returns/README.md",
+      "docs/passage/README.md"
     ]
   },
   {
@@ -851,6 +863,16 @@
     ]
   },
   {
+    "title": "Children fishing on Mer",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pure.psu.edu/en/publications/constraints-of-knowing-or-constraints-of-growing-fishing-and-coll/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "author": "Hanley ME",
     "doi": "10.1093/jpe/rty046",
     "title": "Climate variation, reproductive frequency and acorn yield in English Oaks.",
@@ -967,6 +989,16 @@
       "docs/hunting-research.md"
     ],
     "year": 2024
+  },
+  {
+    "title": "Cover selection and survival",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0003347215000214",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
   },
   {
     "title": "cultivar differences in keeping quality",
@@ -1189,6 +1221,7 @@
       "docs/annual-wolves.md",
       "docs/field-data/README.md",
       "docs/networks/README.md",
+      "docs/passage/README.md",
       "docs/winter-diet/README.md",
       "docs/wolf-resilience.md"
     ],
@@ -1390,6 +1423,16 @@
     ]
   },
   {
+    "title": "Gambian supplementation study",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/6341320/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "title": "Game carcass accounting in Sweden",
     "topics": [
       "Food and energy"
@@ -1471,6 +1514,16 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S0278416516000209",
     "usedIn": [
       "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "Group size and elk hunting",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubs.usgs.gov/publication/70032262",
+    "usedIn": [
+      "docs/passage/README.md"
     ]
   },
   {
@@ -1628,6 +1681,16 @@
       "docs/range/README.md"
     ],
     "year": 1989
+  },
+  {
+    "title": "Harvesting and population structure in Norway",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/wlb.1999.026",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
   },
   {
     "author": "Holst D",
@@ -1806,6 +1869,16 @@
     ]
   },
   {
+    "title": "Hunting bison",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25389760/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "author": "Borg BL",
     "doi": "10.1111/1365-2656.12256",
     "title": "Impacts of breeder loss on social structure, reproduction and population growth in a social canid.",
@@ -1830,6 +1903,16 @@
     "url": "https://www.sciencedirect.com/science/article/abs/pii/S0277379116300658",
     "usedIn": [
       "docs/cooperation/README.md"
+    ]
+  },
+  {
+    "title": "Italian wolf diet",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://caiscuola.cai.it/wp-content/uploads/2022/08/mattioli.pdf#page=9",
+    "usedIn": [
+      "docs/passage/README.md"
     ]
   },
   {
@@ -1891,6 +1974,16 @@
       "docs/wolf-resilience.md"
     ],
     "year": "2002"
+  },
+  {
+    "title": "Konner and Worthman on !Kung feeding intervals",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/7352291/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
   },
   {
     "title": "Kraft et al. on subsistence energetics",
@@ -1990,6 +2083,16 @@
     "year": "2023"
   },
   {
+    "title": "Load carriage experiments",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/18023469/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "title": "Longevity among hunter-gatherers, table 5 and discussion",
     "topics": [
       "Food and energy"
@@ -2083,6 +2186,16 @@
     ]
   },
   {
+    "title": "measurements of carrying costs",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37588931/",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "title": "Measurements of lean deer muscle",
     "topics": [
       "Food and energy"
@@ -2139,6 +2252,16 @@
     "usedIn": [
       "docs/field-data/README.md",
       "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "Milk volume and nutrition",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.ncbi.nlm.nih.gov/books/NBK235589/",
+    "usedIn": [
+      "docs/passage/README.md"
     ]
   },
   {
@@ -2495,6 +2618,16 @@
     ]
   },
   {
+    "title": "Red deer responses to drive hunts",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://wildlife.onlinelibrary.wiley.com/doi/10.1002/jwmg.22583",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "title": "rehabilitated wolves in northern Italy",
     "topics": [
       "Food and energy"
@@ -2614,6 +2747,16 @@
     ]
   },
   {
+    "title": "seasonal prey selection",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://iris.uniss.it/retrieve/e1dc1a2c-e42f-1507-e053-3a05fe0ac7a3/Bassi_E_Trophic_ecology_spatial_behaviour.pdf#page=25",
+    "usedIn": [
+      "docs/passage/README.md"
+    ]
+  },
+  {
     "title": "separate study of wild trout",
     "topics": [
       "Food and energy"
@@ -2654,6 +2797,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9236239/",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Social learning in Fijian villages",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3049092/",
+    "usedIn": [
+      "docs/passage/README.md"
     ]
   },
   {
@@ -2821,6 +2974,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/",
     "usedIn": [
+      "docs/passage/README.md",
       "docs/seasons/README.md"
     ],
     "year": "2016"

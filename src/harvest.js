@@ -201,8 +201,10 @@ export function fish(w, p, reach, log) {
     (skill + bonus + (w.openCulture ? 0.1 * performanceOf(w,p,'fish') : use(w, p, 'line') ? 0.1 : 0)) *
     Math.sqrt(reach.available / reach.capacity) *
     (w.weather ? 0.7 : 1)
+  const familiarity=w.crossing?clamp(((p.practice?.fish??0)+(p.bankLessons??0))/24):0
+  if(w.crossing && p.bankLessons)w.crossing.learnedCasts++
   const room=w.competition?Math.max(0,Math.floor((carryingLimit(p)-(p.load||0))*1000/troutPortion(w,reach).grams)):Infinity
-  const caught=w.riverFood ? takeSession(w,reach,method,chance,room) :
+  const caught=w.riverFood ? takeSession(w,reach,method,chance*(1+.1*familiarity),room) :
     (rand(w)<chance ? reach.take(1) : 0)
   if(!caught)return
   if(poor)w.lean.stats.fallbackCatch++

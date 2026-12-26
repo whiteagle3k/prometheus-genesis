@@ -98,7 +98,7 @@ export function findHomes(w,alive,log){
   const adults=alive.filter(q=>!q.died && q.hp>0 && w.time-q.born>=18*year)
   for(const p of alive){
     const c=w.tribes[p.tribe]
-    if(p.died || p.hp<=0 || w.time-p.born>=12*year || c.relocation || c.assembly ||
+    if(p.passage || p.died || p.hp<=0 || w.time-p.born>=12*year || c.relocation || c.assembly ||
        p.load || p.parents.some(i=>w.people[i] && !w.people[i].died))continue
     const orphan=p.parents.length>0 && p.parents.every(i=>w.people[i]?.died)
     const unsupported=!adults.some(q=>q.tribe===p.tribe)

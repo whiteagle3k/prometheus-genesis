@@ -1,3 +1,4 @@
+import { strikeChance } from './access.js'
 import { boarWeight } from './riverFood.js'
 import { dietWeight, hareReach, huntingKey } from './dynamics.js'
 import { migrationSeason, rememberPasture, selectivity } from './herds.js'
@@ -254,8 +255,19 @@ export function quarry(w, leader, number) {
       // Discount distant chases by marginal travel cost, relative to a
       // conservative one-hunter expected share. Actual costs still use GPS.
       const walkKcal=d*w.region.km*(15800-9900)/(17.8*4.184)
-      const expected=food*fieldMeatKcal*.13/(number*risk)
+      const chance=w.crossing?strikeChance(number):.13
+      const expected=food*fieldMeatKcal*chance/(number*risk)
       value*=expected/(expected+walkKcal)
+      if(w.crossing && a.kind<2){
+        // Estimate a share of a kill, not the live weight of the animal.
+        // Large quarry is costly for a solitary wolf. A visible juvenile
+        // boar can be attractive even when deer supply more gross energy.
+        const mass=edibleKg(w,a,true)
+        const resistance=Math.max(1,mass/(35*Math.min(4,number)))
+        const preferred=a.kind===1 && mass>=10 && mass<=35
+        const yieldFactor=preferred ? (season(w)===3?1.15:1.35) : 1
+        value*=yieldFactor/Math.sqrt(resistance)
+      }
     }
     if (value > score && (w.herds || clearPath(leader, a))) {
       score = value

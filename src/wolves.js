@@ -438,10 +438,12 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
     else if (hungry) a.home = spot(w.packs, a, 60, 30)
     a.dest = spot(w.packs, a.home, trail ? 8 : 25)
   }
+  const team=w.crossing?Math.max(1,nearby.filter(q=>w.time-q.born>=yearHours(w)).length):nearby.length
+  if(w.crossing && hungry)w.crossing[team>1?'teamSearches':'soloSearches']++
   let prey =
     hungry &&
     (w.foodWeb
-      ? quarry(w, a, nearby.length)
+      ? quarry(w, a, team)
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
   if(w.foodAccess && hungry){
     // Changing leaders should not erase a visible, ongoing pursuit.

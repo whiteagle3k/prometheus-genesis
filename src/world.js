@@ -1,3 +1,4 @@
+import {travelStep,travelFamilies,roadMeal,passageStats} from './passage.js'
 import { competitionStudy, chooseReach } from './competition.js'
 import { newDietMemory, variedDiet } from './winterDiet.js'
 import { riverStudy, mealChoices } from './riverFood.js'
@@ -60,6 +61,7 @@ import {
   returnSteps,
 } from './island.js'
 import {
+  changeHome,
   initialSites,
   origins,
   settlement,
@@ -337,7 +339,7 @@ export function create(
     throw Error('Invalid founder census')
   if (shoreRate !== 0 && (!census || ![1, 2, 4, 8].includes(shoreRate)))
     throw Error('Invalid shore scenario')
-  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA'].includes(range) || foraging!=='resilient' ||
+  if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB'].includes(range) || foraging!=='resilient' ||
     (range!=='C' ? setup?.geo!=='rivers' : setup?.geo!=='earth'||setup.region.km!==70)))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
@@ -437,7 +439,7 @@ export function create(
     w.region.browseTrips = 0
   }
   if(range)w.range={mode:range,adaptive:range!=='R',stats:{foodReports:0,informedTrips:0,rootDeferrals:0,autumnEffort:0}}
-  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.lean=leanStudy()
+  if(range==='L'||range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.lean=leanStudy()
   if(range==='W' || w.lean)w.winter=winterAccess()
   if(range==='T' || w.winter)w.subsistence=cooperationStudy()
   if(range==='D' || range==='F' || w.subsistence){
@@ -605,16 +607,21 @@ export function create(
     if(socialBands==='reports')w.bands.reports=true
     for(const c of w.tribes)selectGuide(w,c,w.people.filter(p=>p.tribe===c.id),log)
   }
-  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.steward=stewardship()
-  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.riverFood=riverStudy()
-  if(range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
-  if(range==='X'||range==='Y'||range==='Z'||range==='AA')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
+  if(range==='P'||range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.steward=stewardship()
+  if(range==='J'||range==='K'||range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.riverFood=riverStudy()
+  if(range==='V'||range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.shortfall={rutSearches:0,boarTargets:0,boarKills:0}
+  if(range==='X'||range==='Y'||range==='Z'||range==='AA'||range==='AB')w.foodAccess={trailTurns:0,packSignals:0,heldTargets:0,
     runFish:0,fishGrams:0,driveGrams:0,checks:0,earlyTrips:0,nursingMatches:0,
     milkVisits:0,dugHours:0,digExpense:0,rootPrep:0,largeStrikes:0,largeKills:0,largeKg:0}
-  if(range==='Y'||range==='Z'||range==='AA')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
+  if(range==='Y'||range==='Z'||range==='AA'||range==='AB')w.returns={springBirths:0,scouts:0,reroutes:0,digTicks:0,adultTicks:0,
     missedMilk:0,careChanges:0,careFeeds:0,recalls:0,proteinHunts:0,repeatCasts:0,returnGrams:0}
-  if(range==='Z'||range==='AA'){
-    if(range==='AA'){
+  if(range==='Z'||range==='AA'||range==='AB'){
+    if(range==='AA'||range==='AB'){
+      if(range==='AB'){
+        w.reunion={waiting:[],after:false,milk:0,searches:0}
+        w.passages=[]
+        w.crossing=passageStats()
+      }
       w.competition=competitionStudy()
       w.reliefFirst={retries:0,retryMilk:0,multiHours:0}
     }
@@ -1442,6 +1449,7 @@ export function tick(w) {
     observeCaches(w)
     if(w.resilience.planning) updateOutlook(w)
   }
+  if(w.passages?.length)travelFamilies(w,changeHome,log)
   if(w.subsistence && [6,12,18].includes(w.time%DAY))findHomes(w,alive,log)
   if (w.seasonalMoves) seasonalMoves(w,alive,log)
   if (w.resilience?.retrieval && (w.time%DAY===6 || (w.range?.logistics && w.time%DAY===9)))
@@ -1566,7 +1574,8 @@ export function tick(w) {
         ? {cargo:'provisions',load:1} : null
     const drinking=w.riverCare && seekWater(w,p,c,thirstRate)
     if(!drinking && (!w.nightRest || (!continueRest(w,p,c) && !(w.deepRest && recover(w,p,c))))) {
-      const interacted = (w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)
+      if(p.passage)travelStep(w,p)
+      const interacted = p.passage || (w.time + p.id) % 5 === 0 && !(p.peace > w.time) && social(w, p, alive)
       if (!interacted) act(w, p, alive)
       if (w.nightRest && (w.resilience || w.time>=18) && !interacted) startRest(w,p,c)
     }
@@ -1615,6 +1624,7 @@ export function tick(w) {
       p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1) : 3.2),
     )
     const c = w.tribes[p.tribe]
+    if(p.passage)roadMeal(w,p,c)
     const waiting=deferred?w.nursingQueue.length:0
     if (w.households && w.time-p.born<18*yearHours(w)) {
       if(w.returns && w.time-p.born<12*yearHours(w))checkCare(w,p,alive)
@@ -1636,6 +1646,23 @@ export function tick(w) {
   if(deferred)for(const item of deferred){
     w.seed=item.seed
     finishHour(item.p,item.c,item.thirstRate)
+  }
+  if(w.reunion?.waiting.length){
+    // A surviving orphan with no first-pass donor can now be beside a carer.
+    // Use the ordinary quota and shared cost ledger. No second movement.
+    const r=w.reunion
+    r.after=true
+    const before=w.households.stats.milk
+    for(const id of r.waiting){
+      const p=w.people[id]
+      if(p.died || p.hp<=0)continue
+      r.searches++
+      nurse(w,p,alive)
+    }
+    for(const retry of w.nursingQueue.splice(0))retry()
+    r.milk+=w.households.stats.milk-before
+    r.waiting.length=0
+    r.after=false
   }
   w.onResidents?.(alive)
   if (w.living) w.seed=sharedSeed

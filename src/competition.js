@@ -1,7 +1,8 @@
-// AA only. See docs/field-trial for the distinction between field observations
+// AA and its derivatives. See docs/field-trial for the distinction between field observations
 // and sensitivity parameters. All durations use the 365-day hourly clock.
 import {clearPath,clamp,dist,spot} from './island.js'
-import {DAY,month} from './species.js'
+import {terrain} from './herds.js'
+import {DAY,month,yearHours} from './species.js'
 
 export const competitionStudy=()=>({
   alarmed:0, waryChecks:0, earlyAsks:0, earlyLoads:0, earlyKcal:0,
@@ -19,7 +20,18 @@ export function markHunt(w,target,success){
     w.competition.alarmed++
     if(a===target || a.flee>w.time)continue
     const radius=(a.kind===0?2.5:1.8)/w.region.km
-    const exit=spot(w.herds,a,radius*1.25,radius*.75)
+    let exit=spot(w.herds,a,radius*1.25,radius*.75)
+    // An alarmed adult hind can compare two additional nearby escape
+    // routes for cover. Her calf still follows under ordinary herd rules.
+    if(w.crossing && a.kind===0 && a.sex && w.time-a.born>=2*yearHours(w)){
+      for(let i=0;i<2;i++){
+        const cover=spot(w.herds,a,radius*1.25,radius*.75)
+        if(dist(target,cover)<=dist(target,a) || !clearPath(a,cover) || terrain(w,cover)!==0)continue
+        exit=cover
+        w.crossing.refugeFlights++
+        break
+      }
+    }
     if(dist(target,exit)<=dist(target,a) || !clearPath(a,exit))continue
     a.dest=exit
     a.waterhole=null

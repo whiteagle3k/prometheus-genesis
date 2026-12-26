@@ -1,3 +1,4 @@
+import { departFamily } from './passage.js'
 import { viableSplit } from './riverFood.js'
 import { reserveProvider, hostile } from './bands.js'
 import { hospitality, partners } from './alliances.js'
@@ -337,12 +338,17 @@ export function reunite(w, c, members, log) {
   return true
 }
 
+
 export function settlements(w, living, log) {
   if (w.alliances) {
     // Include births before checking invitation capacities.
     for (const c of w.tribes) c.size=0
     for (const p of living) if (!p.died) w.tribes[p.tribe].size++
     hospitality(w,living,(group,from,to)=>{
+      if(w.crossing){
+        departFamily(w,group,from,to)
+        return
+      }
       for (const p of group) changeHome(w,p,to)
       announce(w,log,group[0],'migration',group[0].name+' joined '+to.name+' from '+from.name,
         from.id,to.id,group.map(p=>p.id))
