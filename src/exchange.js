@@ -1,3 +1,4 @@
+import { travelPace } from './walking.js'
 import { precaution } from './competition.js'
 import { partners } from './alliances.js'
 import { leanSeason } from './winterAccess.js'
@@ -326,7 +327,7 @@ export function courier(w, p, c, alive, log) {
   p.reason = m.back ? (m.kcal ? 'Carrying food from neighbors' : 'Returning to camp') : 'Seeking help from another camp'
   const pace = (p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1) *
     (p.load || m.wood ? p.body?.loaded ?? 0.86 : 1)
-  move(p, m.back ? c : m, pace)
+  move(p, m.back ? c : m, w.metricWalking ? travelPace(w,p)*(m.wood && !p.load ? .86 : 1) : pace)
   if (m.back || dist(p,m) > 4) return
   const host = w.tribes[m.host]
   if (!host?.size || dist(p,host) > 5 || (w.resilience?.support && host.relocation)) return

@@ -30,7 +30,7 @@ import { displayBust } from './bust.js'
 import { spotlight, nextSubject } from './spotlight.js'
 import { recordText } from './recordText.js'
 import { audioButtons, refreshAudio, pauseSound } from './sound.js'
-import { translate as tr, languagePicker, setLanguage, bindLabels } from './i18n.js'
+import { translate as tr, language, languagePicker, setLanguage, bindLabels } from './i18n.js'
 import { evolution, knowHow } from './evolutionPanel.js'
 let evolutionTab = 0,
   focusScore = null
@@ -42,6 +42,7 @@ import { yearHours } from './species.js'
 import { timeZoom, realTime, findActivity, rate, quickRates, playbackFor, shortRate } from './timeZoom.js'
 import { activity } from './observation.js'
 import { html, nameLimit, campName } from './names.js'
+import { activePace } from './walking.js'
 import { sceneMetre } from './sceneScale.js'
 import { activate } from './island.js'
 import { layoutFor, formatPoint, coordinates } from './earth.js'
@@ -108,6 +109,7 @@ const newWorld = (seed, preset, setup = null, magic = false, nightRest = false, 
       community:openCulture,
       socialBands:openCulture?'reports':false,
       riverside: openCulture,
+      metricWalking: openCulture,
       avoidCamps: true,
       nightRest,
       deepRest: nightRest,
@@ -1686,6 +1688,7 @@ function person() {
       line(tr('Sleep debt'),tr('{0} h',Math.max(0,p.sleepDebt-sleepReference(age(w,p))).toFixed(1))) +
       line(tr('Pace from stamina'),Math.round(100*staminaPace(p))+'%') +
       (p.stamina<25 ? para(tr('Low stamina limits travel and hunting. Sleep helps recovery.')) : '') : '') +
+    paceLine(p) +
     (p.due ? para(tr('Expecting a child')) : '') +
     (w.specialize && !p.died && careLoad(w, p) === 1 ? para(tr('Caring for a child under three')) : '') +
     (p.body
@@ -1711,6 +1714,13 @@ function person() {
       'wide',
     )
   )
+}
+function paceLine(p) {
+  if (!w.metricWalking || p.died || age(w,p)<12) return ''
+  const metres = activePace(w,p) / sceneMetre(w)
+  return line(tr('Walking pace'), tr('{0} km/h · {1} m/min',
+    (metres / 1000).toLocaleString(language,{minimumFractionDigits:1,maximumFractionDigits:1}),
+    Math.round(metres/60)))
 }
 function mineralStatus(p, k) {
   const count = uses(p, k)

@@ -11,6 +11,7 @@ import { portraits } from './portrait.js'
 import { figures } from './figure.js'
 import { choreograph, between, ease, storeSite, shelterCount, shelterSize, settleAtBed } from './staging.js'
 import { supplyRack, bundle } from './props.js'
+import { sampleWalk } from './walking.js'
 import { forecast } from './observation.js'
 import { zoneFor } from './scenarios.js'
 import { hearths } from './hearth.js'
@@ -580,12 +581,25 @@ export function view(canvas, onSelect, onPan, world) {
     const waking = previous?.restUntil && !current?.asleep
     const from = current ? (tracks && !waking ? current : previous || current) : null
     const to = current ? (tracks ? tracks.poses.get(p.id) || current : current) : null
-    const frame = current ? between(from, to, t, metre) : null
+    const leg = !waking && tracks?.walks?.get(p)
+    const walk = leg && sampleWalk(leg,t)
+    const progress = walk ? walk.fraction : t
+    const frame = current ? between(from, to, progress, metre) : null
     let x = frame?.x ?? p.x
     let z = frame?.z ?? p.z
     if (frame) {
       if (!frame.walk && from.a == null && to.a == null) frame.facing = p.angle
-      if (
+      if (walk) {
+        x = walk.x
+        z = walk.z
+        frame.travelled = walk.travelled
+        frame.waypoint = walk.goal
+        frame.pace = leg.speed
+        frame.walk = progress > 0 && progress < 1 ? 1 : 0
+        frame.facing = progress === 0 ? from.a ?? p.angle :
+          progress === 1 ? to.a ?? walk.heading : walk.heading
+        if (progress === 1 && to.fishing) frame.bank = to
+      } else if (
         !from.hut &&
         !to.hut &&
         !from.delivery &&
@@ -623,11 +637,11 @@ export function view(canvas, onSelect, onPan, world) {
         }
       }
       frame.travelled ??= Math.hypot(x - from.x, z - from.z)
-      if (current.delivery && previous?.load) {
+      if (current.delivery && previous?.load && (!leg || t < leg.start)) {
         if (t < 0.38) frame.drop = previous
         frame.parcel = previous
         frame.lower = 1
-      } else if (p.load && to.delivery) frame.lower = ease((t - 0.76) * 4.5)
+      } else if (p.load && to.delivery) frame.lower = ease((progress - 0.76) * 4.5)
       if (!from.mode && from.item && to.item && from.item.uid === to.item.uid) frame.walk *= 0.42
     }
     if (frame?.inside) frame.door = from.hut || to.hut
@@ -654,7 +668,11 @@ export function view(canvas, onSelect, onPan, world) {
       const box = bodyBox(w,p,pose,metre)
       const plan = tracks ? tracks.poses : poses
       box.goal = p.type === 'animal' ? plan.wild.get(p.uid) || tracks?.get(p) || p : plan.get(p.id) || p
-      if (p.action === 'butcher' && p.work?.at === w.time && !p.load) {
+      if (pose[3]?.waypoint) {
+        box.goal = pose[3].waypoint
+        box.pace = pose[3].pace
+      }
+      if (p.action === 'butcher' && p.work?.at === w.time && !p.load && !pose[3]?.travelled) {
         const site = poses.get(p.id)?.item
         if (site?.available && p.work.uid === site.uid) box.site = site
       }
@@ -670,8 +688,8 @@ export function view(canvas, onSelect, onPan, world) {
       if (!frame) continue
       frame.x=b.x
       frame.z=b.z
-      if (p.action==='fish' && p.work?.at===w.time) {
-        const bank=poses.get(p.id)
+      if (p.action==='fish' && (p.work?.at===w.time || frame.bank)) {
+        const bank=frame.bank ?? poses.get(p.id)
         frame.atSite=!!bank?.fishing && Math.hypot(b.x-bank.x,b.z-bank.z)<.33*metre
         if (frame.atSite) frame.facing=bank.a
       }
@@ -681,7 +699,7 @@ export function view(canvas, onSelect, onPan, world) {
         frame.facing = Math.atan2(b.site.x-b.x,b.site.z-b.z)
       }
       settleAtBed(b, previous.get(p), frame, elapsed, metre)
-      settleStride(b, previous.get(p), frame, elapsed, b.strideScale)
+      settleStride(b, previous.get(p), frame, elapsed, b.strideScale, w.metricWalking ? metre : 0)
       if (b.site && Math.cos(frame.facing - Math.atan2(b.site.x-b.x,b.site.z-b.z)) < .93)
         frame.atSite = false
       pose[2] = frame.walk
@@ -840,6 +858,10 @@ export function view(canvas, onSelect, onPan, world) {
     if (!avatars.has(p)) avatars.set(p, Object.assign(Object.create(p), {posture:{}}))
     p = avatars.get(p)
     p.frame = frame
+    // A visible stance can start before the next hourly harvest result.
+    // The animation must never debit a resource or edit the live worker.
+    if (frame?.bank && frame.atSite && p.action === 'fish') p.work = {action:'fish',at:w.time}
+    else if (Object.hasOwn(p,'work')) delete p.work
     p.strideSpeed = v
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
     const resting = frame?.sleep > 0.52

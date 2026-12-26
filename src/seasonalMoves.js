@@ -1,3 +1,4 @@
+import { travelPace } from './walking.js'
 // Residential mobility. Timing, range, carrying limits and
 // choice weights are scenario assumptions, separate from the regional model.
 import { dist, move, returnSteps } from './island.js'
@@ -186,7 +187,8 @@ export function seasonalStep(w,p,c) {
     p.reason = 'Moving to ' + c.name
     const loaded = p.load || p.flask || p.rations || p.bundleWood
     const pace = w.time-p.born < 12*yearHours(w) ? 1.65 : (p.body?.pace ?? 2.5)
-    move(p,destination,pace * (loaded ? 0.8 : 1))
+    const transit = w.metricWalking && w.time-p.born >= 12*yearHours(w)
+    move(p,destination,transit ? travelPace(w,p) * (loaded && !p.load ? .8 : 1) : pace * (loaded ? 0.8 : 1))
     if (loaded) p.energy = Math.max(0,p.energy-1)
   }
   return true

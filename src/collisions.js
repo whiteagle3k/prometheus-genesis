@@ -362,8 +362,13 @@ export class CollisionField {
         const correction = a.sprinting
           ? min(7 * elapsed, delta + elapsed * (1 + 4 * hypot(last.tx - last.x, last.tz - last.z)))
           : 4 * elapsed
-        a.budget =
-          delta > 1e-10 ? min(delta + correction, elapsed * (a.sprinting ? 40 : 22)) : 0
+        a.budget = delta > 1e-10 ? min(delta + correction, elapsed * (a.sprinting ? 40 : 22)) : 0
+        // Travel at the assigned walking pace even when a short leg ends
+        // mid-hour. A detour can still have ground left to cover.
+        if (a.pace && (delta > 1e-10 || last.finishing)) {
+          a.budget = elapsed * a.pace
+          a.finishing = true
+        }
       }
       if (a.bed) {
         if (!a.door) a.bypass = true
@@ -380,7 +385,7 @@ export class CollisionField {
         if (!a.budget && !onMat(a, metre)) a.budget = 6 * metre * elapsed
       } else if (a.stance && a.budget != null) {
         a.budget = min(elapsed * 4 * metre, hypot(a.x-a.tx,a.z-a.tz) + (a.bypass ? 1 : 0))
-      } else if (a.goal && a.bypass && a.budget && !a.route?.length) {
+      } else if (!a.pace && a.goal && a.bypass && a.budget && !a.route?.length) {
         // After rounding the corner, spread the remaining distance over
         // the rest of the leg instead of racing ahead and stopping.
         const remaining = hypot(a.tx - a.goal.x, a.tz - a.goal.z)
@@ -411,6 +416,9 @@ export class CollisionField {
         a.fromX = a.x
         a.fromZ = a.z
         this.advance(a, a.budget)
+        if (a.finishing && (hypot(a.x-a.tx,a.z-a.tz) < .02*metre ||
+            (a.x === a.fromX && a.z === a.fromZ && a.tx === a.goal.x && a.tz === a.goal.z)))
+          a.finishing = false
         if (a.x !== a.fromX || a.z !== a.fromZ) {
           // Keep the old grid entry inactive and index the entire sweep.
           a.removed = true

@@ -1,3 +1,4 @@
+import { travelPace } from './walking.js'
 // Emergency drinking shares the river reach's finite water with ordinary
 // carriers. A bank is a place to stand, not an extra source of water.
 import { clearPath, dist, move, water } from './island.js'
@@ -65,7 +66,7 @@ export function seekWater(w,p,c,rate) {
   if(target.bank) {
     const pace=(w.time-p.born<12*yearHours(w)?1.65:p.body?.pace??2.55)*
       (p.wound>w.time?0.65:1)*(p.load?p.body?.loaded??0.86:1)
-    if(!move(p,target.bank,pace))return true
+    if(!move(p,target.bank,w.metricWalking && w.time-p.born>=12*yearHours(w) ? travelPace(w,p) : pace))return true
   }
   if(target.kind==='bank') {
     if(!target.source.take(1))return true

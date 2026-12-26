@@ -198,7 +198,7 @@ export function faceTowards(from, to, elapsed) {
   return from + Math.max(-limit, Math.min(limit, delta * (1 - Math.exp(-18 * elapsed))))
 }
 
-export function settleStride(box, old, frame, elapsed, size) {
+export function settleStride(box, old, frame, elapsed, size, metre = 0) {
   const wild = box.angle != null
   let facing = wild ? box.angle : frame.facing
   let walk = frame.walk
@@ -208,17 +208,18 @@ export function settleStride(box, old, frame, elapsed, size) {
     const distance = Math.hypot(dx, dz)
     // Measuring a fixed minimum distance per frame toggled the gait at
     // real time whenever the frame rate changed. Use ground speed instead.
-    const desired = Math.min(walk, distance / elapsed)
+    const dt = metre ? 3600 * elapsed : elapsed
+    const desired = metre ? Math.min(1, distance / (dt * metre * .72)) : Math.min(walk, distance / elapsed)
     const rate = desired >= old.walk ? 18 : 13
-    walk = old.walk + (desired - old.walk) * (1 - Math.exp(-rate * elapsed))
+    walk = old.walk + (desired - old.walk) * (1 - Math.exp(-rate * dt))
     if (walk < 0.001 && !desired) walk = 0
     if (desired && (box.side || box.bypass) && !frame.thrust && !frame.inside)
       facing = Math.atan2(dx, dz)
-    facing = faceTowards(old.heading, facing, elapsed)
+    facing = faceTowards(old.heading, facing, dt)
     if (frame.run) frame.run *= Math.min(1, walk * 1.5)
     // Preserve the planted foot across hours and when a detour is longer
     // than the planned route. A correction at a spawn is not a stride.
-    cycles = old.cycles + Math.min(distance / ((frame.stride || 1.32) * size), elapsed * (7 + 7 * (frame.run || 0)))
+    cycles = old.cycles + Math.min(distance / ((frame.stride || 1.32) * size), dt * (7 + 7 * (frame.run || 0)))
   }
   box.heading = frame.facing = facing
   box.walk = frame.walk = walk

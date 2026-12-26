@@ -20,3 +20,30 @@ Stanislav Drobyshevsky describes temporary gatherings, local seasonal rounds and
 Compare day trips, temporary hunting camps and residential moves on matched starts with the same wildlife avoidance rules. Record the time from the first sighting to the first meal at home, unsuccessful trips, food lost, and hunger among people who stayed behind. Count work by every carrier. A rise in kills can coexist with longer waits for food.
 
 Repeat with mobile and resident prey. Vary trip duration, carrying capacity and the threshold for moving. These are simulation assumptions. None of the sites supplies universal values or a conversion from archaeological seasons to a 48-day game year.
+
+## Walking speed and distance covered in an hour
+
+New Watch, wizard and background worlds use metric walking. The reference
+walker moves at 0.98 m/s (3.53 km/h). In
+[Gaze and the Control of Foot Placement When Walking in Natural Terrain](https://pmc.ncbi.nlm.nih.gov/articles/PMC5937949/),
+modern participants chose 0.98 m/s on moderately uneven ground and
+0.88 m/s on rough ground. These observations inform a starting pace.
+Pleistocene walking speed remains uncertain. The simulation uses one
+uneven-ground baseline across the map. The 3–4 km/h unburdened range and
+the mapping of stride and strength to that range are modelling choices.
+
+[Reproductive Costs for Everyone: How Female Loads Impact Human Mobility Strategies](https://pmc.ncbi.nlm.nih.gov/articles/PMC3771649/)
+discusses load carriage and observed foraging speeds. EvoSim retains its
+existing load, stamina and injury penalties. Their magnitudes are assumptions.
+The profile reports potential walking pace under the current conditions,
+including those penalties. It also applies to adolescents from age 12
+under the existing activity rules. Younger children have separate rules.
+
+Directed journeys can use the full hour. Searching a patch, looking for
+prey and exploring locally keep their previous activity budgets. The
+observer follows the walking part at the individual's pace and leaves
+the remaining time for work or waiting. Positions follow the route bends
+computed by the travel grid. The display resolves local obstacles and
+steps separately. Resource transfers, rest and decisions still update on
+the hourly tick. Pursuits and animals have separate movement rules.
+Older saves and archived trials retain their original travel budgets.

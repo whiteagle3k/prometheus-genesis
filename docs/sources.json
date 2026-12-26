@@ -1737,6 +1737,19 @@
     ]
   },
   {
+    "author": "Matthis JS, Yates JL and Hayhoe MM",
+    "doi": "10.1016/j.cub.2018.03.008",
+    "title": "Gaze and the Control of Foot Placement When Walking in Natural Terrain",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5937949/",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2018"
+  },
+  {
     "author": "Wood",
     "doi": "10.1038/s41562-020-01002-7",
     "title": "Gendered movement ecology and landscape use in Hadza hunter-gatherers",
@@ -3183,6 +3196,19 @@
     "usedIn": [
       "docs/field-trial/README.md"
     ]
+  },
+  {
+    "author": "Wall-Scheffler CM and Myers MJ",
+    "doi": "10.1016/j.jhevol.2013.01.014",
+    "title": "Reproductive Costs for Everyone: How Female Loads Impact Human Mobility Strategies",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3771649/",
+    "usedIn": [
+      "docs/field-mobility.md"
+    ],
+    "year": "2013"
   },
   {
     "title": "resident brown trout in a spawning sample",

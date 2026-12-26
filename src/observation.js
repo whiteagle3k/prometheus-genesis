@@ -4,12 +4,14 @@ import { copyHistory } from './living.js'
 import { choreograph } from './staging.js'
 import { tick } from './world.js'
 import { hydrate } from './resources.js'
-import { clearPath, dist, returnSteps } from './island.js'
+import { walkingTrack } from './walking.js'
+import { clearPath, dist, returnSteps, traceWalk } from './island.js'
 
 // For slow playback, sample motion between two authoritative hours. The
 // independently advanced copy never supplies decisions or stocks to the UI.
 export function forecast(w, layout, huntingPitch, current, metre) {
   const next = hydrate(structuredClone(w))
+  const paths = w.metricWalking && layout ? next.people.map(traceWalk) : null
   copyHistory(w,next)
   tick(next)
   const tracks = new WeakMap()
@@ -29,14 +31,21 @@ export function forecast(w, layout, huntingPitch, current, metre) {
   }
   if (layout) {
     tracks.poses = choreograph(next, layout, huntingPitch, current, metre)
-    // A turn around an obstacle has no straight interpolation.
+    if (paths) tracks.walks = new WeakMap()
+    // Preserve bends around obstacles instead of cutting through water.
     for (const p of w.people) {
       const q = next.people[p.id]
       const resting = current?.get(p.id)
       // Interpolation and the collision solver must agree on the same mat
       // for the whole protected hour, even if the next decision is to leave.
       if (resting?.restUntil > w.time) tracks.poses.set(p.id, resting)
-      else if (!p.died && q && !tracks.has(p) && dist(p, q) > 0.001) tracks.poses.delete(p.id)
+      else if (!p.died && q) {
+        const to = tracks.poses.get(p.id)
+        const leg = paths && walkingTrack(w,p,resting,to,paths[p.id],metre)
+        if (leg && (tracks.has(p) || paths[p.id]?.length || dist(p,q)<=.001))
+          tracks.walks.set(p,leg)
+        else if (!tracks.has(p) && dist(p,q)>.001) tracks.poses.delete(p.id)
+      }
     }
   }
   return tracks

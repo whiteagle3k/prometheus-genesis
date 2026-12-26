@@ -23,7 +23,7 @@ import { teachSeasons } from './seasonalKnowledge.js'
 import { applyEpoch } from './epochs.js'
 import { startCondition, endurance, hungerDamage } from './stamina.js'
 import { seekWater } from './drinking.js'
-import { bedtime, committed, continueRest, startRest, recordWake, recover, startWake, sleeping } from './nightRest.js'
+import { bedSite, bedtime, committed, continueRest, startRest, recordWake, recover, startWake, sleeping } from './nightRest.js'
 import { updateOutlook } from './foodOutlook.js'
 import { startWolfResilience } from './wolfResilience.js'
 import { campSupport } from './campSupport.js'
@@ -48,6 +48,7 @@ import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } f
 import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
+import { travelPace } from './walking.js'
 import { sceneMetre } from './sceneScale.js'
 import { layoutFor } from './earth.js'
 import { defaults, nearest } from './placement.js'
@@ -262,6 +263,7 @@ export function create(
     avoidCamps = false,
     wildlifeResponse = false,
     riverside = false,
+    metricWalking = false,
     fieldcraft = false,
     persistence = false,
     frontier = false,
@@ -672,6 +674,12 @@ export function create(
       }
     }
   }
+  // Keep the seeded opening tableau common to the two travel rules.
+  // From the first playable second, plan and walk in map-calibrated units.
+  if (metricWalking) {
+    w.metricWalking = true
+    for (const p of w.people) if (p.bed) p.bed = bedSite(w,w.tribes[p.tribe])
+  }
   return w
 }
 const fields = new WeakMap()
@@ -939,7 +947,7 @@ function act(w, p, alive) {
     if (!atHome) {
       p.action = 'settle'
       p.reason = 'Moving to ' + c.name
-      move(p, c, child ? 1.65 : 2.5)
+      move(p, c, child ? 1.65 : w.metricWalking ? travelPace(w,p) : 2.5)
       return
     }
     p.settling = false
@@ -986,7 +994,7 @@ function act(w, p, alive) {
       p.returning=true
       p.action='return'
       p.reason='Returning for a child’s meal'
-      move(p,c,p.body?.pace??2.5)
+      move(p,c,w.metricWalking ? travelPace(w,p) : p.body?.pace??2.5)
       return
     }
   }
@@ -1113,7 +1121,7 @@ function act(w, p, alive) {
       'sleep',
       Math.max((50 - p.energy) / 30, night ? 0.95 : 0, (30-(p.stamina??100))/20) + (p.ill ? 0.32 : 0),
       'Recovering energy',
-      (p.bed ??= spot(w, c, 4, 1)),
+      (p.bed ??= bedSite(w,c)),
     ],
     [child ? 'play' : 'explore', child ? 0.4 : 0.18 + 0.35 * p.genes.curious, 'Curiosity', p.dest],
   ]
@@ -1287,10 +1295,14 @@ function act(w, p, alive) {
     return
   }
   p.hunting = p.action === 'hunt' && target!==p.trail ? target.uid : null
-  const pace =
+  const transit = w.metricWalking && !child && (target===c || target===p.bed ||
+    target===p.trek || p.action==='drink' || p.action==='home' || p.action==='return')
+  const activityPace =
     (child ? 1.65 : (p.body?.pace ?? 2.55 + p.genes.strength * 0.65)) *
     (p.wound > w.time ? 0.65 : 1) *
     (p.load ? (p.body?.loaded ?? 0.86) : 1)
+  const pace = !w.metricWalking || child ? activityPace :
+    transit ? travelPace(w,p) : Math.min(activityPace, travelPace(w,p))
   if(w.fieldwork?.hunting && p.action==='hunt'){
     if(target===p.trail){
       if(move(p,target,pace))p.trail=null
@@ -1301,7 +1313,7 @@ function act(w, p, alive) {
     const gap=dist(p,target)
     if(goal!==target || gap>1.45)move(p,goal,goal===target?Math.min(pace,gap-.85):pace)
     if(dist(p,target)>1.45||!clearPath(p,target))return
-  }else if (!(w.winter && p.action==='home' && target===c && dist(p,c)<3 && clearPath(p,c)) &&
+  }else if (!(!w.metricWalking && w.winter && p.action==='home' && target===c && dist(p,c)<3 && clearPath(p,c)) &&
       !move(p, target === c ? p.bed : target, pace,
         w.riverside && (target.type==='trout' || target.type==='spring') ? .06*sceneMetre(w) : .65)) return
   if(p.action==='forage' && target.seen)return

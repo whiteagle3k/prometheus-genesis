@@ -47,6 +47,7 @@ export class Timeline {
           ...(world.fieldcraft ? {fieldcraft:{...world.fieldcraft}} : {}),
           ...(world.avoidCamps ? {avoidCamps:true} : {}),
           ...(world.riverside ? {riverside:true} : {}),
+          ...(world.metricWalking ? {metricWalking:true} : {}),
           ...(world.wildlifeResponse ? {wildlifeResponse:true} : {}),
           ...(world.yearDays ? {yearDays:world.yearDays} : {}),
           ...(world.links ? {connections:world.links.mode} : {}),

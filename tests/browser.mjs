@@ -621,7 +621,13 @@ try {
   const guest = await browser.newPage({ viewport: { width: 1240, height: 800 } })
   guest.on('pageerror', (e) => errors.push(e.message))
   await guest.goto(new URL('../Genesis.html?intro=off', import.meta.url).href)
-  await guest.locator('#wizard [data-step="quick"]').click()
+  // Faster journeys change which mineral a resident reaches. Seed 78
+  // has an observed pulse at hour 16, inside the seven-day search window.
+  const guestNext = () => guest.locator('#wizard [data-step="next"]').click()
+  await guestNext()
+  await guestNext()
+  await guest.locator('#worldSeed').fill('78')
+  await guestNext()
   await guest.locator('#pause').click()
   await guest.locator('nav [data-a="ecology"]').click()
   await guest.locator('.mineralLink').click()

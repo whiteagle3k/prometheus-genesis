@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|riverbank|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|winterAccess|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|harvest|herds|households|huntingCamp|innovation|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|nightRest|nutrition|placement|predators|provisioning|reserves|resources|riverbank|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -72,6 +72,7 @@ function upgradeCompatibleWorlds(db) {
   db.prepare("UPDATE games SET release=? WHERE release='d687582fa1ebe6b7'").run(release)
   // The research census, food web and resilience trials require opt-in rules.
   const compatible = [
+    'c9e4d0f390cd9c98', // Metric walking only applies to newly created worlds
     'a7b819cb430bd7e9', // Existing games retain their original camps and fishing rules
     'e55bfaed4c542bc0', // Passing people trigger avoidance only in new Watch worlds
     'd1c43c1d43bf4f7c', // Only opt-in island studies use the new food and hunting rules

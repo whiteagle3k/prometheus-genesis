@@ -287,6 +287,14 @@ export function clearPath(a, b) {
   return true
 }
 export const staminaPace = p => p.stamina==null?1:0.72+0.28*clamp(p.stamina/50)
+// Trace only the throwaway copy used by the viewer. Keep route corners out
+// of live people, checkpoints and the decision stream.
+const previews = new WeakMap()
+export function traceWalk(person) {
+  const waypoints = []
+  previews.set(person, waypoints)
+  return waypoints
+}
 export function move(a, b, speed, arrival = .65) {
   if(a.stamina!=null) speed*=staminaPace(a)
   const dx = b.x - a.x,
@@ -315,6 +323,7 @@ export function move(a, b, speed, arrival = .65) {
       }
       a.x = p.x
       a.z = p.z
+      previews.get(a)?.push(p)
       speed -= gap
       path.pop()
     }

@@ -1,8 +1,12 @@
+import { travelPace } from './walking.js'
 // A sleeping interval belongs to the individual, not to the camera or
 // global clock. Persist the end hour so a late arrival can sleep past dawn.
 import { DAY, yearHours } from './species.js'
 import { dist, clearPath, move, spot } from './island.js'
 
+// The strategic cell contains the huts. Individual mats are resolved
+// in metres in staging.js, not one to four entire map cells from camp.
+export const bedSite = (w,c) => w.metricWalking ? {x:c.x,z:c.z} : spot(w,c,4,1)
 export const sleepTarget = (w,p) => w.time-p.born < 18*yearHours(w) ? 8 : 6
 export const committed = (w,p) => w.nightRest && p.restUntil>w.time
 const danger = (w,p) => p.retreat>w.time || w.predators?.some(a=>!a.dead &&
@@ -58,9 +62,9 @@ export function recover(w,p,c) {
   p.hunting=null
   p.action='sleep'
   if(atHome && !stop) {
-    p.bed??=spot(w,c,4,1)
+    p.bed??=bedSite(w,c)
     p.reason='Recovering energy'
-    if(!move(p,p.bed,(p.body?.pace??2.55)*(p.wound>w.time ? 0.65 : 1)) && !atMat(p))return true
+    if(!move(p,p.bed,w.metricWalking ? travelPace(w,p) : (p.body?.pace??2.55)*(p.wound>w.time ? 0.65 : 1)) && !atMat(p))return true
   }
   p.fieldRecovery=(!atHome || stop) && !atMat(p)
   p.reason=p.fieldRecovery?'Resting on the trail':'Recovery sleep'
@@ -117,11 +121,11 @@ export function bedtime(w,p,c,years) {
   // Leave time to drink or eat before lying down. The ordinary decision
   // path actually withdraws these resources and preserves food priority.
   if((p.thirst>58 && c.water>=1) || (p.hunger>65 && c.food>0.45))return false
-  p.bed??=spot(w,c,4,1)
+  p.bed??=bedSite(w,c)
   p.hunting=null
   p.action='sleep'
   p.reason='Recovering energy'
-  if(move(p,p.bed,(years<12 ? 1.65 : p.body?.pace??2.55)*(p.wound>w.time ? 0.65 : 1)))
+  if(move(p,p.bed,w.metricWalking && years>=12 ? travelPace(w,p) : (years<12 ? 1.65 : p.body?.pace??2.55)*(p.wound>w.time ? 0.65 : 1)))
     p.energy=Math.min(100,p.energy+(p.body?.recovery??19))
   return true
 }
