@@ -73,7 +73,7 @@ export function lens(renderer, scene, camera) {
       vec2 dir=vec2(1.,0.);
       if(coc>.02) for(int i=1;i<=12;i++){
         dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
-        vec2 q=p+dir*sqrt(float(i))*inverseSize*(.255+1.62*coc);
+        vec2 q=p+dir*sqrt(float(i))*inverseSize*(.255+1.13*coc);
         float depth=depthAt(q);
         vec3 c=texture2D(colorMap,q).rgb;
         float k=1.-.94*smoothstep(.0,.11,(z-depth)/focus);
@@ -83,6 +83,15 @@ export function lens(renderer, scene, camera) {
       // Fade the first subpixel taps in as the subject leaves focus.
       float blur=smoothstep(.02,.15,coc);
       col=mix(source,col/wt,blur);
+      // Resolve high contrast edges in the in-focus band. Use the
+      // existing lens target and avoid a second full-resolution pass.
+      float edge=dot(fwidth(source),vec3(.21,.72,.07));
+      if(edge>.048 && coc<.15){
+        vec2 tap=inverseSize*.62;
+        vec3 around=texture2D(colorMap,p+tap).rgb+texture2D(colorMap,p-tap).rgb
+          +texture2D(colorMap,p+vec2(-tap.x,tap.y)).rgb+texture2D(colorMap,p+vec2(tap.x,-tap.y)).rgb;
+        col=mix(col,around*.25,.41*smoothstep(.048,.22,edge)*(1.-blur));
+      }
       if(coc<.73){
         float r=min(.36,z*.029);
         vec2 delta=inverseSize*(r*1.14/(z*inverseSize.y));
@@ -90,13 +99,14 @@ export function lens(renderer, scene, camera) {
                 +crease(delta*vec2(-.14,.41),z,r)
                 +crease(delta*vec2(.61,-.77),z,r)
                 +crease(delta*vec2(.77,.61),z,r);
-        col*=1.-vec3(.143,.132,.108)*ao*min(1.,amount)*(1.-smoothstep(.52,.73,coc));
+        col*=1.-vec3(.104,.097,.083)*ao*min(1.,amount)*(1.-smoothstep(.52,.73,coc));
       }
       // Soft film shoulder and cool skylight in the shadows.
       col+=max(light/13.-.64,0.)*.095*blur;
-      col=max(vec3(.0),col*1.06-.009);
-      col=mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.09);
-      col+=vec3(.004,.009,.017)*(1.-col);
+      col=max(vec3(.0),col*1.054-.006);
+      col=mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.015);
+      col+=vec3(.003,.008,.015)*(1.-col);
+      col-=.21*pow(max(vec3(0.),col-.57),vec3(2.));
       col*=1.-.26*dot(p-.5,p-.5);
       // Fade the whole grade (including the vignette) to the direct pass
       // at a fixed camera distance, independent of screen density.

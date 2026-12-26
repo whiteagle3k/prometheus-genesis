@@ -122,6 +122,7 @@ export function animalSurface(kind, rack) {
     0,
     24,
   )
+  const pelt = [[0, indices.length]]
   for (const s of [-1, 1]) {
     for (const f of [-1, 1]) {
       const front = f === 1
@@ -345,6 +346,7 @@ export function animalSurface(kind, rack) {
     const Z = ungulate ? 0.762 : hare ? 0.59 : stocky ? 0.942 : 0.811
     const head = 3
     const R = stocky ? 1.32 : hare ? 0.87 : 1
+    const collar = indices.length
     const mane = bison || moose || (dog && !fox) || (deer && rack)
     loft(
       'y',
@@ -359,6 +361,7 @@ export function animalSurface(kind, rack) {
       head,
       16,
     )
+    pelt.push([collar,indices.length])
     const muzzle = hare ? 0.22 : dog ? 0.495 : moose ? 0.65 : 0.47
     const dip = ungulate ? 0.18 : hare ? 0.055 : 0.097
     const face = dog || hare ? hide : stocky ? dark : hide
@@ -508,6 +511,44 @@ export function animalSurface(kind, rack) {
       )
     } else oval(0, H + 0.031, -0.762 * L, 0.116, 0.176, 0.129, stocky ? dark : pale, 4)
   }
+  // Tapered locks grow from the actual shoulder and flank triangles.
+  // Interpolate both pigment and neck weighting at their roots so they
+  // follow the animated surface even when the head is lowered.
+  if (!elephant) {
+    let seed = 197 + kind
+    const random = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296)
+    const at = i => new T.Vector3().fromArray(pos,3*i)
+    for (const [start,end] of pelt) {
+      const collar = start>0
+      const length = collar && (dog || bison || moose) ? .126 : bear || boar || dog ? .077 : .041
+      for(let j=start;j<end;j+=3) {
+        const [i,k,l] = indices.slice(j,j+3)
+        const a=at(i), b=at(k).sub(a), c=at(l).sub(a)
+        const normal=new T.Vector3().crossVectors(b,c)
+        const count=Math.floor(normal.length()*(collar?970:390)+random())
+        if (!count) continue
+        normal.normalize()
+        for(let q=0;q<count;q++) {
+          const u=Math.sqrt(random()), v=random()*u
+          const root=a.clone().addScaledVector(b,u-v).addScaledVector(c,v)
+          const interpolate = (data,n,offset) => (1-u)*data[i*n+offset]+(u-v)*data[k*n+offset]+v*data[l*n+offset]
+          const scale=length*(.45+.84*random())
+          const direction=new T.Vector3(.26*random()-.13,collar ? -.83 : -.32,collar ? -.42 : -.89)
+          direction.addScaledVector(normal,.47-direction.dot(normal)).normalize()
+          const width=new T.Vector3().crossVectors(direction,normal).normalize().multiplyScalar(.008+random()*.01)
+          const first=pos.length/3, shade=.59+.71*random()
+          for (const side of [-1,1,0]) {
+            const pt=root.clone().addScaledVector(width,side).addScaledVector(normal,-.004)
+            if(!side) pt.addScaledVector(direction,scale)
+            pos.push(pt.x,pt.y,pt.z)
+            for(let channel=0;channel<3;channel++)rgb.push(interpolate(rgb,3,channel)*shade*(side ? .83 : 1.15))
+            joints.push(joints[2*i],interpolate(joints,2,1))
+          }
+          indices.push(first,first+1,first+2)
+        }
+      }
+    }
+  }
   const g = new T.BufferGeometry()
   g.userData.stance = { hip: H, W, L }
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
@@ -553,6 +594,8 @@ void animateField(inout vec3 v) {
     if(joint.x==0. && gallop>.05){
       float flex=gallop*.075*sin(phase)*position.z*position.z;
       v.y+=flex;
+      v.z+=.078*gallop*cos(phase-.4)*position.z;
+      v.x*=1.-.048*gallop*cos(phase-.4);
     }
     if(joint.x==3.){
       float a=joint.y*(attention.x+.078*speed*sin(phase)+.14*gallop);
@@ -565,7 +608,8 @@ void animateField(inout vec3 v) {
     if(joint.x==4.){
       float tail=max(0.,-v.z-.752);
       v.x+=(.216-.148*gallop)*tail*mix(sin(attention.z*1.86),sin(phase*1.86),moving);
-      v.y+=tail*gallop*.24;
+      v.y+=tail*gallop*(.27+.11*sin(phase-.63));
+      v.z-=tail*tail*gallop*.17;
     }
   }
 }`
@@ -596,9 +640,19 @@ export function fauna(scene, grain, height) {
           `
       #include <color_fragment>
       vec2 uv=coat.zy+coat.x*vec2(.6,.58);
-      float hair=texture2D(grain,uv*vec2(.14,.66)).r;
       float guard=texture2D(grain,uv*.043).r;
-      diffuseColor.rgb*=.71+.28*guard+.30*hair;
+      uv.y-=.28*coat.z+.018*sin(19.*coat.z+guard*2.7);
+      float hair=texture2D(grain,uv*vec2(.10,.74)).r;
+      float fiber=texture2D(grain,uv*vec2(.23,1.61)).r;
+      diffuseColor.rgb*=.33+.36*guard+.57*hair+.41*fiber;
+      diffuseColor.rgb*=.73+.27*smoothstep(.03,.46,coat.y);
+      diffuseColor.rgb+=vec3(.024,.017,.012)*smoothstep(.59,.84,hair)*guard;
+    `,
+        )
+        .replace(
+          '#include <normal_fragment_begin>',
+          `#include <normal_fragment_begin>
+      normal=normalize(normal+vec3(hair-.5,fiber-.5,guard-.5)*.24);
     `,
         )
         .replace(
@@ -641,7 +695,7 @@ export function fauna(scene, grain, height) {
     begin() {
       for (const m of batches.values()) m.count = 0
     },
-    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike) {
+    draw(a, x, y, z, size, phase, speed, time, growth, run = 0, facing = a.angle, alert = false, strike, clearance = 0) {
       const k = a.kind
       const rack =
         k === 1
@@ -693,13 +747,16 @@ export function fauna(scene, grain, height) {
         }
         reach[index] = speed * sweep * (0.31 + gallop * 0.225) * L
         lift[index] = speed * arc * (0.172 + 0.145 * gallop) * Math.min(1, hip / 0.8)
+        const tuck = Math.min(.23,clearance/size)*gallop
+        lift[index] += tuck
+        reach[index] -= tuck*f*.82
         if (strike && f===1) {
           reach[index]+=0.22*strike.reach
           lift[index]+=strike.lift
         } else if (strike) reach[index]-=strike.advance
         const u = 0.182 * W * side,
           v = (f === 1 ? 0.406 : -0.518) * L + reach[index]
-        const rise = (height(obj.position.x + size * (c * u + s * v), obj.position.z + size * (c * v - s * u)) - y) / size
+        const rise = (height(obj.position.x + size * (c * u + s * v), obj.position.z + size * (c * v - s * u)) - y + clearance) / size
         return T.MathUtils.clamp(rise, -0.74 * hip, 0.72 * hip)
       }
       const [fr, fl, br, bl] = [offset(1, 1), offset(-1, 1), offset(1, -1), offset(-1, -1)]

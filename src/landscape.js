@@ -1,3 +1,4 @@
+import { groundSample } from './grassland.js'
 import { metre as defaultMetre, spacing } from './sceneScale.js'
 import * as T from 'three'
 import { bounds, clamp, rand } from './island.js'
@@ -103,8 +104,8 @@ export function landscape(ground, sites, height, grain, huts, rocks, metre = def
       float stone=smoothstep(.04,.31,1.-biome.x-.22*crag+.028*max(land.y-4.,0.));
       float snow=smoothstep(8.7,12.,land.y+7.*crag+land.x*.048+2.*(broad-.5))*smoothstep(.32,.77,biome.x+crag*.65);
       float gold=smoothstep(.18,.83,.76*broad+.24*patchy+.41*n);
-      vec3 grass=mix(vec3(.042,.178,.098),vec3(.39,.49,.108),gold);
-      grass=mix(grass,vec3(.56,.412,.12),.52*smoothstep(.5,.82,.59*patchy+.41*moss+.28*n));
+      vec3 grass=mix(vec3(.075,.118,.049),vec3(.235,.236,.065),gold);
+      grass=mix(grass,vec3(.355,.236,.087),.52*smoothstep(.5,.82,.59*patchy+.41*moss+.28*n));
       vec3 sand=mix(vec3(.25,.201,.128),vec3(.72,.544,.312),smoothstep(-.072,.36,bank));
       vec3 albedo=mix(sand,grass,smoothstep(.43,1.12,bank));
       float stratum=sin(ledge.y*3.+uv.x*.31+4.*crag)*.087;
@@ -134,18 +135,41 @@ export function landscape(ground, sites, height, grain, huts, rocks, metre = def
       soil*=(.33+.67*smoothstep(.65,1.88,path))*(1.+.6*blades+.54*earth+.43*dust);
       albedo=mix(albedo,soil,(1.-smoothstep(3.92,6.68,path))*smoothstep(.18,.68,bank));
       float detail=mix(.37*(moss-.5)+.28*(fleck-.5),.30*(chip-.5),stone)+.25*(grit-.5);
+      float gritMask=1.-smoothstep(27.,80.,rangeMetres);
+      float clod=texture2D(grain,metres*.043).r;
+      float pores=texture2D(grain,metres*.31).r;
+      float litter=texture2D(grain,metres*vec2(.17,.61)+clod*.004).r;
+      float surface=clod*.46+pores*.28+litter*.26;
+      float dry=smoothstep(.35,.76,surface+.28*earth-.23*blades);
+      vec3 humus=mix(vec3(.062,.035,.019),vec3(.235,.144,.077),dry);
+      albedo=mix(albedo,humus,gritMask*(1.-snow)*(1.-stone)*.41*smoothstep(.1,.42,bank));
+      albedo*=1.+gritMask*(.56*(surface-.5)+.28*(pores-.5));
+      float wet=1.-smoothstep(.0,.27,land.y/${metre.toFixed(10)}+.06*earth);
+      albedo*=mix(vec3(1.),vec3(.34,.41,.42),wet);
+      float edgeM=land.y/${metre.toFixed(10)}+.074*blades+.043*earth;
+      float wash=1.-smoothstep(-.05,.076,edgeM);
+      albedo=mix(albedo,vec3(.14,.154,.117)*(.73+.52*clod),wash*gritMask);
       diffuseColor.rgb*=albedo*(1.+detail*(1.-.6*snow))*biome.z;
     `,
-      )
+      ).replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        // Use the surface gradient in view space, without requiring UV tangents.
+        vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+        vec3 r1=cross(dy,normal),r2=cross(normal,dx);
+        float det=dot(dx,r1);
+        float reliefHeight=(clod*.018+pores*.003+litter*.002)*${metre.toFixed(10)}*gritMask;
+        vec3 grad=dFdx(reliefHeight)*r1+dFdy(reliefHeight)*r2;
+        normal=normalize(normal-grad*sign(det)/max(1.e-19,abs(det)));
+      `)
   }
 }
 
-export function sea(uniforms, span) {
+export function sea(uniforms, span, metre=defaultMetre) {
   return new T.ShaderMaterial({
     uniforms,
     vertexShader: `varying vec2 p;
     void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec2 p;uniform float time,day,rain;uniform sampler2D coast,grain;
+    fragmentShader: groundSample+`varying vec2 p;uniform float time,day,rain;uniform sampler2D coast,grain;
     float noise(vec2 q){return texture2D(grain,q/256.).r;}
     void main(){
       vec2 uv=p/${span}.+.5;
@@ -187,6 +211,51 @@ export function sea(uniforms, span) {
       col=mix(col,vec3(.84,.966,.896),clamp(foam*(1.-shelter*shelter),0.,1.));
       float shine=smoothstep(.72,.975,rip+.15*(wave-.5));
       col+=vec3(1.,.9,.68)*(.115*pow(gleam,166.)+.052*pow(gleam,14.)+.25*shine);
+      const float unit=${metre.toFixed(10)};
+      float range=length(look)/unit;
+      float nearWater=1.-smoothstep(52.,220.,range);
+      float lake=(1.-smoothstep(1000.,5100.,range))*(1.-smoothstep(4000.,10500.,look.y/unit));
+      // Break up ocean-scale highlights into wind lanes on inland water.
+      vec2 lanes=p/unit*vec2(.085,.29);
+      float chop=noise(lanes+vec2(.33,-.18)*t+2.*noise(lanes*.21));
+      vec3 lakeSky=mix(vec3(.33,.51,.56),vec3(.85,.78,.62),fresnel);
+      vec3 lakeBody=mix(vec3(.19,.42,.421),vec3(.047,.214,.257),smoothstep(.015,.38,under));
+      vec3 mid=mix(lakeBody,lakeSky,.16+.49*fresnel+.33*(chop-.5));
+      mid+=vec3(.46,.51,.47)*smoothstep(.78,.97,chop)*.34;
+      col=mix(col,mid,lake*.92);
+      if(nearWater>.001){
+        vec2 q=p/unit;
+        float deepM=max(.0,-floorAt(p)/unit+.058*(noise(q*5.+t*.42)-.5));
+        vec2 drift=vec2(t*.48,-t*.32);
+        float fold=noise(q*vec2(1.7,3.8)+drift);
+        float r1=noise(q*vec2(4.,12.)+drift*2.+fold*2.);
+        float r2=noise(q*vec2(16.,6.)-drift*3.2+r1);
+        vec2 tilt=vec2(r2-.5,r1-.5)*(.24+.09*rain)+.08*(fold-.5);
+        vec3 n=normalize(vec3(tilt.x,1.,tilt.y));
+        vec3 skyRay=reflect(-eye,n);
+        float glare=pow(1.-clamp(dot(n,eye),0.,1.),4.);
+        float bankShade=0.;
+        for(int i=1;i<=6;i++){
+          float stepM=.56*float(i*i);
+          vec3 ray=skyRay*stepM;
+          float y=floorAt(p+ray.xz*unit)/unit;
+          bankShade=max(bankShade,smoothstep(.0,.75,y-ray.y));
+        }
+        vec3 mirror=mix(vec3(.50,.68,.78),vec3(.94,.82,.65),1.-max(0.,skyRay.y));
+        mirror=mix(mirror,vec3(.135,.205,.157),bankShade*.85);
+        vec2 bedUv=q+tilt*min(.78,deepM*1.3);
+        float silt=noise(bedUv*10.)*.65+noise(bedUv*32.)*.35;
+        vec3 bedColor=mix(vec3(.16,.131,.079),vec3(.64,.548,.384),silt);
+        vec3 poolColor=mix(vec3(.105,.382,.364),vec3(.038,.172,.209),smoothstep(.2,3.8,deepM));
+        poolColor*=.84+.19*fold+.13*r1;
+        vec3 clear=mix(poolColor,bedColor,exp(-deepM*2.7)*.91);
+        vec3 closeCol=mix(clear,mirror,.13+.78*glare);
+        float sparkle=pow(max(0.,dot(skyRay,normalize(vec3(-.72,.66,-.46)))),305.);
+        closeCol+=vec3(.97,.84,.58)*sparkle*.8;
+        closeCol=mix(vec3(.39,.406,.329)*(.74+.52*silt),closeCol,smoothstep(.0,.088,deepM));
+        closeCol+=vec3(.19,.21,.18)*(1.-smoothstep(0.,.066,deepM))*smoothstep(.54,.89,r1);
+        col=mix(col,closeCol,nearWater);
+      }
       col=mix(col,vec3(.31,.43,.48),rain*.46);
       col*=mix(vec3(.23,.36,.53),vec3(1.),day);
       vec3 horizon=mix(vec3(.146,.22,.33),mix(vec3(.99,.88,.71),vec3(.62,.72,.72),rain),day);
@@ -221,8 +290,14 @@ export function sky(scene, uniforms) {
         vec3 highSky=mix(vec3(.021,.048,.111),mix(vec3(.235,.563,.79),vec3(.36,.443,.49),rain),day);
         vec3 col=mix(nearSky,highSky,sqrt(skyHeight));
         vec2 st=n.xz/(max(.0,n.y)+.08)*.012+vec2(time*.00038,0.);
-        float cloud=texture2D(grain,st).r*.52+texture2D(grain,st*2.7).r*.31+texture2D(grain,st*7.7).r*.17;
-        col=mix(col,nearSky,smoothstep(.45,.75,cloud)*.68);
+        float mass=texture2D(grain,st).r;
+        vec2 puff=st+.0027*texture2D(grain,st*3.).rg;
+        float cloud=mass*.49+texture2D(grain,puff*2.7).r*.3+
+          texture2D(grain,puff*7.7).r*.14+texture2D(grain,puff*18.6).r*.07;
+        float light=texture2D(grain,st-vec2(.0016,.0012)).r;
+        float sunlit=clamp(.65+(mass-light)*1.75-(cloud-.5),0.,1.);
+        vec3 billow=mix(highSky*.81,nearSky*1.14,sunlit);
+        col=mix(col,billow,smoothstep(.45-.16*rain,.68,cloud)*.87*skyHeight);
         float shine=max(0.,dot(n,normalize(vec3(-.72,.34,-.53))));
         col+=vec3(1.,.79,.44)*day*(1.-rain)*(.32*pow(shine,32.)+pow(shine,775.));
         gl_FragColor=sRGBTransferEOTF(vec4(col,1.));

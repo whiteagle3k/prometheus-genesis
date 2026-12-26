@@ -184,11 +184,11 @@ export function treeModel(pine, level, start, end) {
       if(level===1) {
         limb(origin,bend,.014,.01,4)
         limb(bend,head,.01,.004,4)
-        lobe(head,.118+.053*r(),.124+.026*r(),6,.78+i*.057)
-        for (let j=0;j<7;j++) {
+        lobe(head,.092+.043*r(),.102+.022*r(),7,.72+i*.053)
+        for (let j=0;j<13;j++) {
           const dir=a+j*2.4
-          twig(offset(head,dir,.014,j*.026-.099),dir,.097,.171+.069*r(),.118*r()-.032,
-            j*1.15,.88+.48*r())
+          twig(offset(head,dir,.027,j*.016-.099),dir,.072,.135+.081*r(),.154*r()-.047,
+            j*1.15,.72+.45*r())
         }
       }
       for(let k=0;k<4 && level>=2;k++) {

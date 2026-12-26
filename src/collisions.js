@@ -5,6 +5,7 @@ import { passable } from './island.js'
 import { onMat, shelterCount, shelterSize, storeSite } from './staging.js'
 import { physique } from './appearance.js'
 import { yearHours } from './species.js'
+import { flightAcross } from './strideView.js'
 import { metre as defaultMetre } from './sceneScale.js'
 
 const { abs, floor, min, max, hypot, cos, sin } = Math
@@ -108,14 +109,21 @@ export class CollisionField {
       step: true,
     })
   }
-  rise(a) {
+  rise(a, speed = 0, heading = 0) {
     if (!a?.stepHeight) return 0
     const near = this.nearby
     near.length = 0
-    this.terrain.collect(near, a.x, a.z, a.rx, a.rz)
+    const pad = speed >= 1.6 ? (speed * .4 + .25) * this.metre : 0
+    this.terrain.collect(near, a.x, a.z, a.rx + pad, a.rz + pad)
     let up = 0
     for (const b of near) {
       if (!b.step || b.h > a.stepHeight) continue
+      if (pad) {
+        const dx = (b.x-a.x)/this.metre, dz = (b.z-a.z)/this.metre
+        const s = sin(heading), c = cos(heading)
+        up = max(up, this.metre * flightAcross(dx*s+dz*c, dx*c-dz*s,
+          (max(b.rx,b.rz)+.5*a.rx)/this.metre, b.h/this.metre, speed))
+      }
       const x = (a.x - b.x) / (b.rx + a.rx),
         z = (a.z - b.z) / (b.rz + a.rz)
       const t = max(0, 1 - x * x - z * z)

@@ -47,7 +47,7 @@ export function motionTrack(w,a,from,to,frames,corners,m,alert=false) {
       }
     }
   }
-  return {keys,m,pace:g.run*m*3600}
+  return {keys,m,wild,pace:g.run*m*3600}
 }
 
 export function sampleMotion(track,t) {
@@ -65,6 +65,6 @@ export function sampleMotion(track,t) {
     Math.atan2(keys[j].x-keys[j-1].x,keys[j].z-keys[j-1].z) : (keys[0].a??0)
   const run=moving && b.run?clamp(speed/2):0
   return {x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,walk:clamp(speed),run,
-    stride:1.32+run*1.72,travelled:a.total+d*u,facing,waypoint:b,
+    stride:1.32+run*(track.wild ? 1.72 : .34+1.06*clamp((speed-2)/3.2)),travelled:a.total+d*u,facing,waypoint:b,
     pace:Math.max(track.pace,speed*m*3600),thrust:0}
 }

@@ -56,12 +56,19 @@ export function meadow(scene, height, time, sites = [], huts = [], metre = defau
       flex.push(f)
     }
     function crown(x, y, z, rad, h, c, lean = 0) {
-      for (let k = 0; k < 5; k++) {
-        const a = k * 1.256637,
-          b = a + 1.256637
-        vertex(x + rad * sin(a), y, z + rad * cos(a), c, 0.82, lean)
-        vertex(x + rad * sin(b), y, z + rad * cos(b), c, 0.92, lean)
-        vertex(x + 0.19 * rad, y + h, z - 0.13 * rad, c, 1.3, lean)
+      // Broken, rounded edges on scree instead of a single cone apex.
+      const seed=x*73+z*37
+      const rim = (i,f) => {
+        const a=i*Math.PI/3
+        const k=rad*(1+.19*sin(seed+5*a))*(1-.38*f)
+        vertex(x+k*sin(a)+rad*.12*f,y+h*(f*(.57+.14*cos(seed+a))-.09),
+          z+k*cos(a),c,(.66+.23*f)*(1+.17*sin(a)),lean)
+      }
+      for(let j=0;j<6;j++){
+        rim(j,0); rim(j+1,0); rim(j,1)
+        rim(j,1); rim(j+1,0); rim(j+1,1)
+        rim(j,1); rim(j+1,1)
+        vertex(x+.19*rad,y+h*.86,z-.13*rad,c,1.12,lean)
       }
     }
     // Rushes, dark seed spikes and gravel grow in pockets along the
@@ -142,7 +149,7 @@ export function meadow(scene, height, time, sites = [], huts = [], metre = defau
       const rocky = y < 1.1*metre || y > 5 || Math.abs(height(x + 0.2, z) - y) > 0.12
       if (rocky || r() < 0.095) {
         if (!rocky || r() < 0.4) {
-          const k = metre * (0.017 + (y < 0.55 ? 0.18 : 0.085) * r() ** 3)
+          const k = metre * (0.017 + (y < 0.55*metre ? 0.125 : 0.065) * r() ** 3)
           crown(x, y + 0.005 * metre, z, k, k * 0.62, pebble[n % 4])
         }
         continue
@@ -155,7 +162,7 @@ export function meadow(scene, height, time, sites = [], huts = [], metre = defau
         const a = k * 2.399 + n,
           dx = sin(a),
           dz = cos(a),
-          width = metre * (0.015 + 0.014 * r())
+          width = metre * (0.005 + 0.008 * r())
         const len = h * (0.39 + r() * 0.77),
           d = h * (0.17 + 0.59 * r())
         const u = x + d * 0.49 * dx,

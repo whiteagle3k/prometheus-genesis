@@ -104,11 +104,13 @@ export function bundle(part, { shaft, round, point }, kind, y, z, n = 1, detail 
       0.221 * sin(a),
       y + 0.118 + 0.05 * cos(a * 3),
       z + 0.138 * cos(a),
-      0.141,
-      0.163,
-      0.158,
-      [0xd33e2c, 0xf5af3e, 0x903d52][j % 3],
+      .092+.024*sin(a),
+      .107+.02*cos(a),
+      .109,
+      [0xa93320, 0xcf9037, 0x683040, 0x999332][j % 4],
     )
+    if(detail && j%2===0)
+      part(shaft,.221*sin(a),y+.176+.05*cos(a*3),z+.138*cos(a),.007,.031,.007,0x56391b,.4*sin(j))
   }
 }
 export function supplyRack(part, shapes, c) {

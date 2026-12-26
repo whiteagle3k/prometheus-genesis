@@ -1,13 +1,14 @@
 import { sceneMetre, spacing, mapRuler } from './sceneScale.js'
 import { movieCamera } from './movieCamera.js'
-import { settleStride, rhythm } from './motion.js'
+import { eyeMotion, landing } from './strideView.js'
+import { settleStride, rhythm, pose as bodyPose } from './motion.js'
 import { cameraFlight, easeTurn, nearestAngle, terrainPitch } from './camera.js'
 import { CollisionField, populate, bodyBox, animalSize, carcassScale } from './collisions.js'
 import { colors } from './magic.js'
 import { locomotion, turn } from './pursuit.js'
 import * as T from 'three'
 import { appearance, physique } from './appearance.js'
-import { portraits } from './portrait.js'
+import { flintPoint, portraits } from './portrait.js'
 import { figures } from './figure.js'
 import { choreograph, between, ease, storeSite, shelterCount, shelterSize, settleAtBed } from './staging.js'
 import { supplyRack, bundle } from './props.js'
@@ -26,6 +27,7 @@ import { boar } from './boar.js'
 import { leafAtlas } from './leafAtlas.js'
 import { layoutFor } from './earth.js'
 import { forestLayers } from './forest.js'
+import { grassland } from './grassland.js'
 import { meadow, shrubGeometry } from './meadow.js'
 import { island } from './terrain.js'
 import { updateSound } from './sound.js'
@@ -75,6 +77,7 @@ export function view(canvas, onSelect, onPan, world) {
   const fire = hearths(scene, sites.length, uniforms.time, metre)
   let weatherEffects
   const portraitLens = lens(renderer, scene, camera)
+  const sward=grassland(scene,metre,uniforms,innerWidth<=760)
   const grass = meadow(scene, height, uniforms.time, sites, huts, metre)
   ground.castShadow = false
   scene.fog = new T.FogExp2(0xffe6be, 0)
@@ -94,12 +97,12 @@ export function view(canvas, onSelect, onPan, world) {
     const localSun = band < 2
     const blend = clamp((160 - range / metre) / 80)
     const morning = 1 - Math.abs(2 * day - 1)
-    scene.fog.density = blend * (rain ? 0.001 : 0.00007) / metre
+    scene.fog.density = blend * (rain ? 0.0016 : 0.00032) / metre
     scene.fog.color.set(0x465b76).lerp(tint.set(rain ? 0x99b3ae : 0xebe2ce), day)
     bounce.position.copy(camera.position).sub(sun.target.position)
-    bounce.position.y = Math.abs(bounce.position.y) * 0.65 + 1
-    bounce.intensity = blend * (0.13 + 0.87 * day)
-    rim.intensity = blend * (rain ? 0.45 : 1.62) * day
+    bounce.position.y = Math.abs(bounce.position.y) * 0.65 + metre
+    bounce.intensity = blend * (0.13 + 0.56 * day)
+    rim.intensity = blend * (rain ? 0.33 : .78) * day
     const closest = close && camps.find((c) => c.fire > 0 && Math.hypot(x - c.x, z - c.z) < 9 * metre)
     if (closest) fireLight.position.set(closest.x, height(closest.x, closest.z) + 1.55 * metre, closest.z)
     fireLight.intensity = closest
@@ -111,7 +114,7 @@ export function view(canvas, onSelect, onPan, world) {
       lightTarget.x === 1e4
     ) {
       shadowBand = band
-      const extent = close ? 40 * campSpacing : localSun ? 204 * metre : 145
+      const extent = close ? 23 * metre : localSun ? 204 * metre : 145
       const sunScale = close ? metre : localSun ? 4 * metre : 1
       Object.assign(sun.shadow.camera, {
         near: sunScale,
@@ -122,21 +125,21 @@ export function view(canvas, onSelect, onPan, world) {
         top: extent,
       })
       sun.shadow.camera.updateProjectionMatrix()
-      sun.shadow.normalBias = localSun ? 0.026 * sunScale : 0.09
+      sun.shadow.normalBias = localSun ? 0.014 * sunScale : 0.09
       sun.shadow.bias = close ? -0.000055 : -0.0002
       lightTarget.set(localSun ? x : 0, localSun ? height(x, z) : 0, localSun ? z : 0)
       sun.target.position.copy(lightTarget)
       sun.position.set(-111, 104, -69).multiplyScalar(sunScale).add(lightTarget)
-      for (const m of meshes) m.castShadow = close && (m.material === material || m === shrubs)
+      for (const m of meshes) m.castShadow = close && (m.material === material || m.material === wood || m === shrubs)
       renderer.shadowMap.needsUpdate = true
     }
     if (close && (motion - lastShadow > 0.095 || motion < lastShadow)) {
       lastShadow = motion
       renderer.shadowMap.needsUpdate = true
     }
-    sun.color.set(0x90adff).lerp(tint.set(0xffe6bc), day)
-    sun.intensity = 0.28 + day * (rain ? 1.05 : 3.12 + morning * 0.52)
-    hemi.intensity = 1.04 + day * 0.42
+    sun.color.set(0x90adff).lerp(tint.set(0xffe4bf), day)
+    sun.intensity = 0.28 + day * (rain ? 1.05 : 2.64 + morning * 0.52)
+    hemi.intensity = 1.04 + day * 0.24
     hemi.color.set(0x7291df).lerp(tint.set(rain ? 0xbed0dd : 0xc9e3ff), day)
   }
   let camps = []
@@ -196,6 +199,12 @@ export function view(canvas, onSelect, onPan, world) {
         float b=texture2D(grain,st*.137).r;
         float f=texture2D(grain,st*.316).r;
         float leaf=smoothstep(.0,.04,diffuseColor.g-diffuseColor.r);
+        if(leaf>.45 && twigUv.x<=0.){
+          float envelope=1.-smoothstep(85.,270.,length(vViewPosition)/${metre.toFixed(10)});
+          float gaps=.53*a+.34*b+.13*f;
+          if(gaps<.426*envelope)discard;
+          diffuseColor.rgb*=.72+.48*gaps;
+        }
         vec3 russet=vec3(.54,.155,.026)*(.53+.81*a);
         diffuseColor.rgb=mix(diffuseColor.rgb,russet,autumn*leaf*smoothstep(.03,.20,diffuseColor.r));
         diffuseColor.rgb*=.99+.47*(a-.5)+.46*(b-.5)+.31*(f-.5);
@@ -209,6 +218,7 @@ export function view(canvas, onSelect, onPan, world) {
         .replace(
           '#include <opaque_fragment>',
           `float mist=smoothstep(38.,365.,length(vViewPosition)/${metre.toFixed(10)});
+          outgoingLight+=diffuseColor.rgb*leaf*vec3(.16,.19,.075)*(.42+.58*a);
           outgoingLight=mix(outgoingLight,fogColor*.33,mist*.29);
           #include <opaque_fragment>`,
         )
@@ -307,14 +317,39 @@ export function view(canvas, onSelect, onPan, world) {
   const shadow = mesh(
     new T.CircleGeometry(0.5, 10).rotateX(-PI / 2),
     1200,
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.27, depthWrite: false }),
+    new T.MeshBasicMaterial({ transparent:true,opacity:.58,depthWrite:false,
+      onBeforeCompile(s){
+        s.vertexShader='varying vec2 disc;\n'+s.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n disc=position.xz*2.;')
+        s.fragmentShader='varying vec2 disc;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
+          'diffuseColor.a*=pow(max(0.,1.-dot(disc,disc)),2.);\n #include <opaque_fragment>')
+      }
+    }),
   )
+  // Use object-space grain, so the shaft can turn in the guiding
+  // hand without swimming through a world-space texture.
+  const wood = new T.MeshStandardMaterial({roughness:.71})
+  wood.onBeforeCompile = shader => {
+    shader.uniforms.grain = uniforms.grain
+    shader.vertexShader = 'varying vec2 stave;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nstave=uv;')
+    shader.fragmentShader = 'varying vec2 stave; uniform sampler2D grain;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        vec2 st=stave+vec2(.014*sin(stave.y*17.),0.);
+        float bark=texture2D(grain,st*vec2(.41,.19)).r;
+        float fiber=texture2D(grain,st*vec2(.76,.33)).r;
+        diffuseColor.rgb*=.57+.56*bark+.42*fiber;
+        diffuseColor.rgb+=vec3(.045,.024,.01)*smoothstep(.59,.91,fiber);
+      `)
+  }
   const wildlife = {
-    round: mesh(new T.IcosahedronGeometry(0.5, 1), 700),
+    round: mesh(new T.IcosahedronGeometry(0.5, 2), 700),
     limb: mesh(new T.CylinderGeometry(0.42, 0.49, 1, 7), 1100),
-    shaft: mesh(new T.CylinderGeometry(0.47, 0.5, 1, 8), 330),
+    shaft: mesh(new T.CylinderGeometry(0.47, 0.5, 1, 12), 330, wood),
+    flint: mesh(flintPoint(), 48),
     point,
   }
+  wildlife.shaft.receiveShadow=true
   const shrubs = mesh(shrubGeometry(), 135, new T.MeshLambertMaterial({ vertexColors: true }))
   shrubs.receiveShadow = true
   const branch = mesh(new T.CylinderGeometry(0.28, 0.5, 1, 6), 1800)
@@ -718,6 +753,11 @@ export function view(canvas, onSelect, onPan, world) {
       settleStride(b, previous.get(p), frame, elapsed, b.strideScale, w.metricWalking || (w.metricWildlife && p.type==='animal') ? metre : 0)
       if (b.site && Math.cos(frame.facing - Math.atan2(b.site.x-b.x,b.site.z-b.z)) < .93)
         frame.atSite = false
+      const old = previous.get(p)
+      const speed = old && frame.run && elapsed > 0 && elapsed < .001
+        ? Math.min(24, Math.hypot(b.x-old.x, b.z-old.z)/(elapsed*3600*metre)) : 0
+      frame.clearance = field.rise(b, speed, frame.facing)
+      frame.hop = speed >= 1.6 ? frame.clearance / metre : 0
       pose[2] = frame.walk
     }
   }
@@ -783,7 +823,7 @@ export function view(canvas, onSelect, onPan, world) {
   // Leave short puffs at the last two contacts, anchored to their world
   // positions. They scrub with the action rather than accumulating on pause.
   function footfalls(path, x, z, size, id) {
-    if (!path?.run || distance > 27 || Math.hypot(x - tx, z - tz) > 12) return
+    if (!path?.run || distance > 27*metre || Math.hypot(x - tx, z - tz) > 16*metre) return
     const a = path.facing,
       s = sin(a),
       c = cos(a)
@@ -797,10 +837,11 @@ export function view(canvas, onSelect, onPan, world) {
       const u = x - age * length * s + lateral * c * size,
         v = z - age * length * c - lateral * s * size
       const h = height(u, v)
-      if (h <= 0.04) continue
+      if (h < -.16 * metre || path.clearance > .09*metre) continue
+      const splashing = h < .06 * metre
       const k = size * path.run * (1 - age * 0.5)
       const radius = k * (0.34 + age * 0.56)
-      if (!wet) put(dust, u, h + metre * (0.085 + age * 0.21), v, radius, radius * 0.76, 1, 0xdbb57d, angle)
+      if (!wet && !splashing) put(dust, u, h + metre * (0.085 + age * 0.21), v, radius, radius * 0.76, 1, 0xdbb57d, angle)
       for (let j = 0; j < 4; j++) {
         const d = (age + 0.12) * size * 0.32
         const rise = d * (1.6 - age)
@@ -815,7 +856,7 @@ export function view(canvas, onSelect, onPan, world) {
           r,
           r * 0.65,
           r,
-          wet ? 0x523c29 : 0x987348,
+          splashing ? 0xb7e5df : wet ? 0x523c29 : 0x987348,
         )
       }
     }
@@ -844,7 +885,7 @@ export function view(canvas, onSelect, onPan, world) {
   }
   function human(p, w, t, select) {
     const [x, z, v, frame] = position(p, t),
-      y = height(x, z) + 0.035 * metre + field.rise(field.prior.get(p))
+      y = height(x, z) + 0.035 * metre + (frame?.clearance || 0)
     const years = age(w, p),
       metrics = physique(p, years)
     metrics.scale *= metre
@@ -931,13 +972,9 @@ export function view(canvas, onSelect, onPan, world) {
         sy > innerHeight * 1.6)
     )
       return
-    if (
-      fpvBlend > 0.55 &&
-      typeof following === 'number' &&
-      p.id === following
-    )
-      return
-    part(shadow, 0, 0.03, 0, 1.04, 1, 0.73, 0x251915)
+    p.firstPerson = fpvBlend > .75 && p.id === following
+    if (p.firstPerson && resting) return
+    part(shadow, 0, 0.03 - (frame?.clearance || 0)/k, 0, 1.04, 1, 0.73, 0x251915)
     const range = Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z)
     if (range > 84 * metre && !select) {
       const { tunic, hair, fur } = appearance(p, years)
@@ -989,7 +1026,7 @@ export function view(canvas, onSelect, onPan, world) {
     )
       return
     footfalls(path, x, z, size, a.uid)
-    const y = height(x, z) + field.rise(field.prior.get(a))
+    const y = height(x, z) + (path.clearance || 0)
     const part = model(x, y, z, path.facing, size)
     const fur = [
       0xb56837, 0x684437, 0xdbbc91, 0x593224, 0xd1bb93, 0x865938, 0xd87028, 0x72787a, 0x65402d,
@@ -1005,7 +1042,7 @@ export function view(canvas, onSelect, onPan, world) {
       following === 'wild:' + a.uid
     )
       return
-    part(shadow, 0, 0.04, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
+    part(shadow, 0, 0.04 - (path.clearance || 0)/size, 0, 1.14, 1, k === 9 ? 2.45 : 1.9, 0x251915)
     let strike
     if (k===7 && a.mouseHunt===time && tracks && distance<25 && t<0.56 &&
         (following==='wild:'+a.uid || Math.hypot(x-tx,z-tz)<15)) {
@@ -1030,6 +1067,7 @@ export function view(canvas, onSelect, onPan, world) {
         path.facing,
         poses.wild.has(a.uid),
         strike,
+        path.clearance,
       )
     )
       return
@@ -1160,13 +1198,21 @@ export function view(canvas, onSelect, onPan, world) {
     fpvManualFov = false,
     fpvProfile = HUMAN_VISION,
     fpvHeading = 0,
-    fpvSubject = null
+    fpvSubject = null,
+    fpvTime = -1,
+    eyeLevel = 0,
+    gaze = 0,
+    lean = 0,
+    vertical = 0,
+    gaitStrength = 0
+  const cameraBasis = new T.Matrix4(), eyeRotation = new T.Quaternion()
   const fpvEye = new T.Vector3(),
     fpvLook = new T.Vector3(),
     orbitEye = new T.Vector3(),
     orbitLook = new T.Vector3()
   function resetFpv() {
     firstPerson = false
+    fpvTime = -1
     fpvYaw = 0
     fpvPitch = 0
   }
@@ -1255,9 +1301,9 @@ export function view(canvas, onSelect, onPan, world) {
     zoom = follow ? 12 : 32 * campSpacing
     aimPitch = follow ? 0.47 : 0.74
     if (follow && p.type !== 'animal') {
-      zoom = p.load ? 8.21 : 7.45
+      zoom = p.load ? 7.25 : 5.85
       aimPitch = 0.32
-      aimAngle = nearestAngle(angle, p.angle + 0.43)
+      aimAngle = nearestAngle(angle, p.angle - 0.64)
     }
     if (follow && ['wood', 'forage', 'butcher'].includes(p.action) && p.work) {
       zoom = 9.6
@@ -1753,53 +1799,68 @@ export function view(canvas, onSelect, onPan, world) {
         if (instant) fpvFov = activeProf.fov
         else fpvFov += (activeProf.fov - fpvFov) * (1 - Math.exp(-dt * 8))
       }
-      const [fx, fz, fv, fpath] = position(follow, t)
-      const fy = height(fx, fz) + field.rise(field.prior.get(follow))
+      const [fx, fz, fv, path] = position(follow, t)
+      const fpath = path ?? {walk:0,run:0,facing:follow.angle}
+      const elapsed = (w.time+t-fpvTime)*3600
+      const reset = following!==fpvSubject || elapsed<0 || elapsed>1 || instant
+      fpvTime = w.time+t
+      const up = fpath.clearance || 0
+      vertical = reset ? up : landing(vertical,up,elapsed)
+      if (reset || quiet) gaitStrength = 0
+      else if (elapsed>0) gaitStrength = clamp((8 - elapsed/Math.max(.001,dt))/7)
+      const fy = height(fx, fz) + vertical
       let desiredHeading = fpath.facing ?? follow.angle ?? 0
-      if (quarry && !fpvYaw && Math.hypot((quarry.x ?? fx) - fx, (quarry.z ?? fz) - fz) < 28) {
+      if (quarry && !fpvYaw) {
         const [qx, qz] = position(quarry, t)
         const toQ = Math.atan2(qx - fx, qz - fz)
         const diff = Math.atan2(Math.sin(toQ - desiredHeading), Math.cos(toQ - desiredHeading))
-        if (Math.abs(diff) < 1.1) desiredHeading += diff * 0.45
+        if (Math.abs(diff) < 1.1 && Math.hypot(qx-fx,qz-fz)<28*metre) desiredHeading += diff * 0.45
       }
-      if (fpvSubject !== following) {
+      if (reset) {
         fpvSubject = following
         fpvHeading = desiredHeading
       } else {
         const hDelta = Math.atan2(Math.sin(desiredHeading - fpvHeading), Math.cos(desiredHeading - fpvHeading))
-        fpvHeading += hDelta * (instant ? 1 : 1 - Math.exp(-dt * 7.5))
+        if (elapsed>0) fpvHeading += hDelta * (1 - Math.exp(-dt * 7.5))
       }
       const gazeYaw = fpvHeading + fpvYaw
-      const stepPhase = fpath.stridePhase ?? 0
-      const bobScale = instant ? 0 : fv * (1 + 0.7 * (fpath.run || 0))
-      let eyeHeight, forwardOff, basePitch = -0.05
-      if (follow.type === 'animal') {
-        const sz = animalSize(follow, w.time)
+      const wild = follow.type === 'animal'
+      const scale = wild ? animalSize(follow,w.time) : physique(follow,age(w,follow)).scale
+      const gait = eyeMotion(fpath, wild ? follow.kind : null, scale, sin(gesture*1.41), gaitStrength)
+      const bodyYaw = fpath.facing ?? fpvHeading
+      const ahead = 3.5 * metre
+      const grade = (height(fx+sin(gazeYaw)*ahead,fz+cos(gazeYaw)*ahead)-height(fx,fz))/ahead
+      let eyeHeight, forward, basePitch
+      if (wild) {
         const k = follow.kind
-        const tall = k === 0 || k === 5 ? 1.55 : k === 9 ? 1.48 : k === 3 || k === 8 ? 1.05 : 0.88
-        eyeHeight = sz * tall + bobScale * 0.042 * sz * Math.abs(sin(stepPhase))
-        forwardOff = sz * (k === 9 ? 1.15 : 0.78)
-        basePitch = -0.04
+        eyeHeight = [1.69,1.09,.95,1.18,1.69,1.69,1.07,1.07,1.18,1.36][k]
+        forward = k === 9 ? 1.15 : k === 2 ? .59 : .78
+        basePitch = -.085
       } else {
-        const m = physique(follow, age(w, follow))
-        const sleeping = !!(follow.frame?.sleep > 0.5 || poses.get(follow.id)?.asleep)
-        const bend = follow.frame?.bend ?? 0
-        eyeHeight = sleeping
-          ? 0.36 * m.scale
-          : (1.56 - bend * 0.42) * m.scale + bobScale * 0.036 * Math.abs(sin(stepPhase))
-        forwardOff = (sleeping ? 0.2 : 0.14) * m.scale
-        basePitch = sleeping ? 0.12 : -0.06 - bend * 0.35
+        const sleeping = fpath.sleep > .52
+        const actor = Object.assign(Object.create(follow), {frame:fpath,strideSpeed:fv})
+        if (follow.action==='fish' && fpath.atSite && fpath.bank) actor.work={action:'fish',at:w.time}
+        const g = bodyPose(actor,w.time,gesture,sin(fpath.stridePhase??0)*fv,sleeping)
+        // Avoid repeated head dips from striking or picking when time
+        // is compressed or the viewer has requested reduced motion.
+        const bend = instant || quiet ? (g.task==='fish' ? .16 : 0) : g.bend
+        eyeHeight = sleeping ? .36 : 1.66 - bend * .77 - .085*g.run
+        forward = sleeping ? .2 : (g.task==='fish' ? .113 : .075) + bend*.35 + .116*g.run
+        const fishing = g.task==='fish' && !fv
+        basePitch = sleeping ? .12 : fishing ? -.615-.10*g.strain*gaitStrength : -.17-.86*bend
       }
-      eyeHeight *= metre
-      forwardOff *= metre
-      const sideBob = bobScale * 0.016 * metre * cos(stepPhase)
-      fpvEye.set(
-        fx + sin(gazeYaw) * forwardOff + cos(gazeYaw) * sideBob,
-        Math.max(height(fx + sin(gazeYaw) * forwardOff, fz + cos(gazeYaw) * forwardOff) + 0.22 * metre, fy + eyeHeight),
-        fz + cos(gazeYaw) * forwardOff - sin(gazeYaw) * sideBob,
-      )
-      const lookPitch = clamp(basePitch + fpvPitch, -1.05, 0.92)
-      const lookDist = 14
+      // Settle working posture independently of the footfalls. A new task
+      // changes the gaze gradually, while manual look remains responsive.
+      const easePose = reset ? 1 : elapsed>0 ? 1-Math.exp(-dt*12) : 0
+      eyeLevel += (eyeHeight-eyeLevel)*easePose
+      lean += (forward-lean)*easePose
+      gaze += (basePitch-gaze)*easePose
+      const offset = (lean*scale + gait.surge)*metre
+      const ex = fx + sin(bodyYaw)*offset + cos(bodyYaw)*gait.side*metre
+      const ez = fz + cos(bodyYaw)*offset - sin(bodyYaw)*gait.side*metre
+      fpvEye.set(ex,Math.max(height(ex,ez)+.12*metre,fy+(eyeLevel*scale+gait.height)*metre),ez)
+      const lookPitch = clamp(gaze+fpvPitch+gait.pitch+clamp(grade,-.34,.34)*.6, -1.32, 1.09)
+      const lookDist = 3*metre
       fpvLook.set(
         fpvEye.x + sin(gazeYaw) * cos(lookPitch) * lookDist,
         fpvEye.y + sin(lookPitch) * lookDist,
@@ -1807,11 +1868,11 @@ export function view(canvas, onSelect, onPan, world) {
       )
       const u = fpvBlend * fpvBlend * (3 - 2 * fpvBlend)
       camera.position.lerpVectors(orbitEye, fpvEye, u)
-      const lx = orbitLook.x + (fpvLook.x - orbitLook.x) * u
-      const ly = orbitLook.y + (fpvLook.y - orbitLook.y) * u
-      const lz = orbitLook.z + (fpvLook.z - orbitLook.z) * u
-      camera.lookAt(lx, ly, lz)
-      const nextFov = 36 + (fpvFov - 36) * u
+      camera.quaternion.setFromRotationMatrix(cameraBasis.lookAt(orbitEye,orbitLook,camera.up))
+      eyeRotation.setFromRotationMatrix(cameraBasis.lookAt(fpvEye,fpvLook,camera.up))
+      camera.quaternion.slerp(eyeRotation,u)
+      camera.rotateZ(gait.roll*u)
+      const nextFov = 36 + (fpvFov + (fpvManualFov ? 0 : gait.fov) - 36) * u
       if (Math.abs(camera.fov - nextFov) > 0.02) {
         camera.fov = nextFov
         camera.updateProjectionMatrix()
@@ -1855,6 +1916,7 @@ export function view(canvas, onSelect, onPan, world) {
     uniforms.rain.value = rain ? 1 : 0
     updateWoods(camera, eye.y - height(eye.x, eye.z))
     grass(x, z, distance, shelters)
+    sward(x,z,distance,camps,positions.get(follow),positions.get(quarry))
     sunlight(x, z, clock, distance, day, rain, motion)
     if (closePaws) {
       const fill=closePaws*(1-day)
@@ -2184,6 +2246,7 @@ export function view(canvas, onSelect, onPan, world) {
       })
       updateWoods.dispose()
       leaves.dispose()
+      uniforms.relief.value.dispose()
       uniforms.grain.value.dispose()
       uniforms.coast.value.dispose()
       texture.dispose()

@@ -489,14 +489,17 @@ export function island(scene, camps, earth, metre = defaultMetre, zone, layoutKe
   map.minFilter = T.LinearMipmapLinearFilter
   map.generateMipmaps = true
   map.needsUpdate = true
+  const relief = new T.DataTexture(meshHeights,stride,rows,T.RedFormat,T.FloatType)
+  relief.needsUpdate=true
   const uniforms = {
+    relief:{value:relief},
     time: { value: 0 },
     day: { value: 1 },
     rain: { value: 0 },
     coast: { value: map },
     grain: { value: grain },
   }
-  const ocean = new T.Mesh(water, sea(uniforms, span))
+  const ocean = new T.Mesh(water, sea(uniforms, span, metre))
   scene.add(ocean)
   if (!earth) sky(scene, uniforms)
   return { ground, uniforms, woods, forest, huts, height, rocks, layout, leanTo }

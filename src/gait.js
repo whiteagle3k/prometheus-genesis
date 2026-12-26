@@ -45,7 +45,7 @@ export function gait(p, g, step, spear, loaded, width = 1, ground) {
       (1 - .2*tired) * (loaded ? .83 : 1)
     return {
       x, z, yaw, pitch,
-      y: height + clearance + rest * (side > 0 ? .093 : .038),
+      y: height + clearance + pace*Math.min(.135,(p.frame?.hop || 0)*.62) + rest * (side > 0 ? .093 : .038),
     }
   }
 

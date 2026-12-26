@@ -272,14 +272,16 @@ function sculpt(p, years, portrait) {
   const hem = 0.746 - 0.069 * (p.id % 3)
   const width = male ? 0.191 : 0.169
   const waist = width * lower
-  const garment = (rings, sides = 40) => {
+  const garment = (rings, sides = 72) => {
     for (let i = 0; i < rings.length; i++) {
       const [y, rx, rz, offset, tone, hue, rough = 0] = rings[i]
       const start = positions.length / 3
       for (let j = 0; j < sides; j++) {
         const a = (j * TAU) / sides
         const wave = rough * (0.35 * sin(7 * a) + 0.5 * sin(3 * a + style) + 0.2 * noise(j))
-        const w = 1 + (y < 1 ? 0.051 : 0.029) * cos(11 * a + 0.38 * i) + 0.036 * wave
+        const pleat = 11*a + .6*sin(a*3+style) + 1.8*(y-1)
+        const crease = cos(pleat) + .42*cos(2*pleat+.76) + .27*sin(a*29+6*y)
+        const w = 1 + (y < 1 ? 0.067 : 0.032) * crease + 0.036 * wave
         const x = sin(a) * rx * w
         const rise = y < 0.85 ? 0.045 * sin(a) + wave : wave
         const leg =
@@ -291,7 +293,7 @@ function sculpt(p, years, portrait) {
           cos(a) * rz * w + offset,
           hue,
           0,
-          tone * (0.89 + 0.1 * cos(11 * a + i * 0.35) + 0.14 * noise(j + i * 10)),
+          tone * (0.83 + 0.16 * crease + 0.21 * noise(j + i * 10)),
           y < 0.98 ? (x > 0 ? 4 : 11) : 1,
           y < 0.98 ? leg : spine,
         )
@@ -303,6 +305,7 @@ function sculpt(p, years, portrait) {
     [hem, 0.277, 0.224, 0.036, 0.69, seam, 0.083],
     [hem + 0.026, 0.277, 0.224, 0.036, 0.97, trim, 0.083],
     [hem + 0.046, 0.274, 0.221, 0.036, 0.97, coat, 0.083],
+    [hem*.45+.478, .264, .214, .035, .96, coat, .04],
     [0.876, 0.25, 0.2, 0.035, 0.94, coat, 0.018],
     [0.988, 0.206, 0.164, 0.035, 0.84, coat],
     [1.084, waist, 0.148, 0.037, 0.77, coat],
@@ -363,16 +366,16 @@ function sculpt(p, years, portrait) {
     [1.538, 0.092, 0.102, 0.018, 1.02, shoulder],
     [1.54, 0.053, 0.058, 0.02, 0.84, shoulder],
   ])
-  const locks = portrait ? 760 : 219
+  const locks = portrait ? 760 : 402
   for (let j = 0; j < locks; j++) {
     const a = j * 2.399
     const x = sin(a) * 0.222 * broad,
       z = cos(a) * 0.157
     const offset = 0.012 * sin(a * 3 + style) + 0.014 * (noise(j) - 0.5)
     const length = (wrap === 0 ? 0.025 : 0.063) + 0.045 * noise(j)
-    const hue = shoulder.clone().multiplyScalar(0.43 + 0.84 * noise(j + 2))
+    const hue = shoulder.clone().multiplyScalar(0.24 + 0.76 * noise(j + 2))
     const root = 0.39 + 0.51 * noise(j + 4),
-      radius = portrait ? 0.0035 : 0.01
+      radius = portrait ? 0.0035 : 0.0065
     const turn = 0.029 * sin(a * 5 + style) + 0.01 * noise(j)
     const nodes = []
     for (let i = 0; i < 6; i++) {
@@ -383,7 +386,7 @@ function sculpt(p, years, portrait) {
         1.594 - 0.096 * k - 0.95 * dy * dy + offset - 0.037 * t * t - 0.024 * Math.max(0, cos(a))
       nodes.push([
         x * k + cos(a) * t * turn,
-        y - 0.4 * length * t * t,
+        y - 0.95 * length * t * t,
         0.022 + z * k - sin(a) * t * turn,
         radius * (1 - t * t),
       ])
@@ -417,6 +420,30 @@ function sculpt(p, years, portrait) {
   oval(-0.127, 1.021, 0.17, 0.061, 0.084, 0.043, seam, 0)
   oval(-0.129, 1.062, 0.194, 0.065, 0.03, 0.035, coat, 0)
   oval(-0.127, 1.05, 0.222, 0.011, 0.011, 0.01, trim, 0)
+
+  // A shoulder sling runs from the hip pouch across the chest. Each
+  // station follows both spine and pelvis as the torso twists.
+  if (!child) {
+    const leather = pigment([0x714523,0x96643c,0x593320][p.id%3])
+    for (let j=0;j<=32;j++) {
+      const t=j/32, x=-.13+.297*t, y=1.062+.396*t
+      const f=clamp((y-.99)/.21)
+      const z=.037+(.173+.037*clamp((t-.53)*3))*Math.sqrt(1-(x/.25)**2)
+      const start=positions.length/3
+      for(let i=0;i<10;i++){
+        const a=i*TAU/10
+        point(x+.023*cos(a), y-.016*cos(a), z+.009*sin(a)-.014*cos(a)*x/.16,
+          i===0 || i===5 ? seam : leather,0,.84+.23*noise(j+i),1,f)
+      }
+      if(j)join(start-10,10)
+      if(j%2 && t>.35) oval(x,y,z+.01,.004,.006,.003,trim,1,5,3)
+    }
+    for (let i=0;i<3;i++){
+      const x=.082+i*.012
+      cord([[x,1.12,.198,.006],[x-.021,1.073,.216,.007],
+        [x+.009,.991,.206,.006],[x+.026,.93-.04*noise(i),.23,.002]],i===1?trim:leather,0,5)
+    }
+  }
 
   // The eye position follows the same deformation as the sockets.
   const ex = eye.x * P.head,
@@ -615,13 +642,14 @@ function sculpt(p, years, portrait) {
   }
 }
 
-function hideMaterial() {
+function hideMaterial(firstPerson = false) {
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.78,
     metalness: 0.0,
     side: T.DoubleSide,
   })
+  material.customProgramCacheKey = () => firstPerson ? 'hide-eye' : 'hide-body'
   material.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec3 rest;\n' +
@@ -636,6 +664,7 @@ function hideMaterial() {
           '#include <color_fragment>',
           `
      #include <color_fragment>
+     ${firstPerson ? 'if (rest.y > 1.36 && abs(rest.x)<.275) discard;' : ''}
      vec3 grain = fract(floor(rest*575.)*.1031);
      grain += dot(grain,grain.yzx+33.33);
      float n = fract((grain.x+grain.y)*grain.z)-.5;
@@ -644,14 +673,27 @@ function hideMaterial() {
      tone += dot(tone,tone.yzx+23.31);
      float freckles=fract((tone.x+tone.y)*tone.z);
      float cheek=1.-smoothstep(.0,.045,length(vec2(abs(rest.x)-.048,rest.y-1.654)));
-     diffuseColor.rgb *= 1.+n*(.13+cloth*.18)-.15*smoothstep(.87,.99,freckles)*cheek;
+     vec3 leather=fract(floor(rest*vec3(73.,38.,83.))*.1031);
+     leather+=dot(leather,leather.zxy+27.98);
+     float nap=fract((leather.x+leather.y)*leather.z);
+     float grainFade=1.-smoothstep(.002,.012,length(fwidth(rest)));
+     float fiber=(.46*n+.36*(freckles-.5)+.22*(nap-.5))*grainFade;
+     diffuseColor.rgb*=1.+fiber*(.36+cloth)-.15*smoothstep(.87,.99,freckles)*cheek;
+     diffuseColor.rgb*=1.-.23*exp(-abs(rest.y-1.304)*28.)*cloth;
+   `,
+        )
+        .replace(
+          '#include <normal_fragment_begin>',
+          `#include <normal_fragment_begin>
+     normal=normalize(normal+vec3(n,nap-.5,freckles-.5)*(.045+.106*cloth)*grainFade);
    `,
         )
         .replace(
           '#include <opaque_fragment>',
           `
      float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.8);
-     outgoingLight += vec3(.14, .10, .06) * rim * max(0., normal.y + .3);
+     outgoingLight += vec3(.116,.069,.039)*rim*max(.0,normal.y+.24);
+     outgoingLight += diffuseColor.rgb*vec3(.12,.061,.038)*(1.-cloth);
      #include <opaque_fragment>
    `,
         )
@@ -950,8 +992,25 @@ export function actorModel(p, years, material = hideMaterial(), portrait = false
   }
 }
 
-export function portraits(scene, { shaft, round, point }, height) {
-  const material = hideMaterial(),
+// Leaf-shaped knapped point with alternating flake scars and a central ridge.
+export function flintPoint() {
+  const pos=[], rings = [[-.5,.17],[-.39,.38],[-.24,.49],[-.09,.46],[.08,.38],[.22,.27],[.37,.14],[.5,.003]]
+  const vertex=(row,side)=>{
+    const [y,r]=rings[row], a=side*TAU/8
+    return [sin(a)*r*(1+.07*sin(8*row+side)), y+.022*sin(side*3+row*2), cos(a)*r*(side%2?.25:.52)]
+  }
+  for(let i=1;i<rings.length;i++)for(let j=0;j<8;j++){
+    const a=vertex(i-1,j), b=vertex(i-1,(j+1)%8), c=vertex(i,j), d=vertex(i,(j+1)%8)
+    pos.push(...a,...b,...c,...b,...d,...c)
+  }
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+export function portraits(scene, { shaft, round, point, flint = point }, height) {
+  const material = hideMaterial(), eyes = hideMaterial(true),
     cache = new Map()
   let seen = 0
   function begin() {
@@ -981,6 +1040,7 @@ export function portraits(scene, { shaft, round, point }, height) {
     const k = metrics.scale,
       b = metrics.width
     mesh.visible = true
+    mesh.material = p.firstPerson ? eyes : material
     mesh.position.set(x, y, z)
     const rest = p.frame?.sleep ?? (resting ? 1 : 0)
     const lie = (-rest * PI) / 2
@@ -996,7 +1056,7 @@ export function portraits(scene, { shaft, round, point }, height) {
     const c = cos(facing) * k * b,
       s = sin(facing) * k * b
     const ground = (u, f) =>
-      clamp((height(x + c * u + s * f, z + c * f - s * u) - y) / k, -0.12, 0.18)
+      clamp((height(x + c * u + s * f, z + c * f - s * u) - y + (p.frame?.clearance || 0)) / k, -0.12, 0.18)
     const hand = model.animate(p, seconds, step, g, armed, ground, b)
     const u = hand.x * b,
       h = hand.y,
@@ -1009,10 +1069,10 @@ export function portraits(scene, { shaft, round, point }, height) {
       const tilt = g.spear || (['hunt', 'fish', 'attack'].includes(p.action) ? 0.91 : 0.14)
       const weapon = (m, l, r, size, color) =>
         part(m, u, h + l * cos(tilt), f + l * sin(tilt), r, size, r, color, tilt)
-      weapon(shaft, 0.126, 0.038, 2.1, 0x69402a)
-      weapon(shaft, 1.107, 0.051, 0.142, 0x33211b)
-      weapon(point, 1.29, 0.087, 0.311, 0xb8bdba)
-      for (let i = 0; i < 3; i++) weapon(shaft, 1.067 + 0.036 * i, 0.056, 0.016, 0xe3c28b)
+      weapon(shaft, 0.126, 0.031, 2.1, 0x865535)
+      weapon(shaft, 1.107, 0.046, 0.142, 0x33211b)
+      weapon(flint, 1.252, 0.084, 0.236, 0x7d817c)
+      for (let i = 0; i < 8; i++) weapon(shaft, 1.05 + .015*i, .049+.002*sin(i), .012, i%3 ? 0xb39767 : 0x805b36)
     }
     if (g.task === 'butcher' || g.task === 'wood')
       part(point, u, h - 0.074, f + 0.046, 0.098, 0.208, 0.052, 0xaaa79a, PI - 0.52)
@@ -1063,6 +1123,7 @@ export function portraits(scene, { shaft, round, point }, height) {
     dispose() {
       for (const model of cache.values()) model.dispose()
       cache.clear()
+      eyes.dispose()
       material.dispose()
     },
   }
