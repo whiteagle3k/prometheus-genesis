@@ -194,6 +194,11 @@ export function territories(w, { btn, sub, para }) {
 }
 
 export function islandArmTitle(w, seasonalCopy = false) {
+  if(w.habitat){
+    const labels={AH:'Herds and habitat',AHherd:'Herd recruitment',AHmove:'Seasonal feeding grounds',
+      AHflora:'Wild plant yields',AHstore:'Meat preservation',AHspace:'Competing hunters'}
+    return w.limits.habitat+' · '+tr(labels[w.limits.habitat])
+  }
   if(w.chain){
     const labels={AG:'From hunt to hearth',AGyield:'Field dressing',AGhaul:'Shared transport',
       AGdiet:'Diet balance',AGwolf:'Wolf meal capacity',AGaid:'Emergency food aid'}

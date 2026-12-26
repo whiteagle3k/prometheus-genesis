@@ -3,9 +3,10 @@ import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 import { application } from '../web/server.mjs'
 
+const habitat=process.argv.includes('--habitat')
 const chain=process.argv.includes('--chain')
 const trophic=process.argv.includes('--trophic')
-const limits=chain||trophic||process.argv.includes('--limits')
+const limits=habitat||chain||trophic||process.argv.includes('--limits')
 const diet=process.argv.includes('--diet')
 const short=process.argv.includes('--shortfalls')
 const recovery=process.argv.includes('--recovery')
@@ -14,7 +15,7 @@ const field=process.argv.includes('--field-trial')
 const balance=process.argv.includes('--winter-balance')
 const returns=process.argv.includes('--foraging-returns')
 const access=returns||process.argv.includes('--food-access')
-const folder=chain?'chain':trophic?'trophic':limits?'bottlenecks':recovery?'recovery':passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
+const folder=habitat?'habitat':chain?'chain':trophic?'trophic':limits?'bottlenecks':recovery?'recovery':passage?'passage':field?'field-trial':balance?'winter-balance':returns?'foraging-returns':access?'food-access':short?'shortfalls':diet?'winter-diet':'river-food'
 const arms=recovery?['AB','AD']:passage?['AA','AB']:field?['Z','AA']:balance?['Y','Z']:returns?['X','Y']:access?['V','X']:short?['K','V']:diet?['J','K']:['P','J']
 const root=new URL('../docs/'+folder+'/',import.meta.url)
 const app=application()
@@ -53,6 +54,24 @@ try {
       const label=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3})
       const total=(a,k)=>label(rows.find(row=>row[0]===a && row[1]==='10')[column(k)])
       assert.equal(await page.locator('#islands button').count(),12)
+      if(habitat){
+        await page.selectOption('#arm','AHherd')
+        await page.selectOption('#prey','1')
+        await page.selectOption('#season','0')
+        assert.equal(await page.locator('#maps canvas').count(),2)
+        assert.match(await page.textContent('#maps'),/expected with dates shuffled/)
+        await page.selectOption('#mapSeed','2089')
+        assert.match(await page.textContent('#maps'),/Island 2089/)
+        assert.equal(await page.inputValue('#seed'),'2089')
+        await page.selectOption('#seed','all')
+        assert.equal(await page.inputValue('#mapSeed'),'all')
+        await page.selectOption('#prey','all')
+        await page.selectOption('#season','all')
+        await page.click('[data-game="boar"]')
+        assert.equal(await page.inputValue('#metric'),'boarChange')
+        assert.equal(await page.locator('#ledger tbody tr').count(),8)
+        assert.equal((await request('/docs/habitat/README.md')).status,200)
+      }
       if(chain){
         await page.selectOption('#arm','AGwolf')
         assert.match(await page.textContent('#last'),/12 paired/)
@@ -61,8 +80,8 @@ try {
         assert.ok(!/NaN|Infinity|undefined/.test(await page.textContent('#flow')))
         assert.equal((await request('/docs/chain/README.md')).status,200)
       }
-      const control=chain?'AF':trophic?'AE':'AD',combined=chain?'AG':trophic?'AF':'AE'
-      const treatments=chain?['AGyield','AGhaul','AGdiet','AGwolf','AGaid','AG']:trophic?['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']:['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
+      const control=habitat?'AG':chain?'AF':trophic?'AE':'AD',combined=habitat?'AH':chain?'AG':trophic?'AF':'AE'
+      const treatments=habitat?['AHherd','AHmove','AHflora','AHstore','AHspace','AH']:chain?['AGyield','AGhaul','AGdiet','AGwolf','AGaid','AG']:trophic?['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']:['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
       for(const arm of treatments){
         await page.selectOption('#arm',arm)
         const key=await page.inputValue('#metric')
@@ -83,7 +102,7 @@ try {
         assert.equal(res.status,200)
         assert.ok(res.body.length>30)
       }
-      const arm=width===1280?combined:width===375?control:chain?'AGhaul':trophic?'AFpressure':'AEfish'
+      const arm=width===1280?combined:width===375?control:habitat?'AHmove':chain?'AGhaul':trophic?'AFpressure':'AEfish'
       if(width===320)await page.selectOption('#arm',arm)
       const id=arm===control?'#start'+control:'#startB'
       const path=await page.getAttribute(id,'href')

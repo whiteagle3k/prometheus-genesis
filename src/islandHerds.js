@@ -1,5 +1,6 @@
 // Low-density European forest sensitivity. See docs/island-herds.md for
 // field sites, uncertainty and the distinction between targets and counts.
+import { edibleKg } from './calibration.js'
 import { browseIndex } from './foodWeb.js'
 import { clamp, dist, rand } from './island.js'
 import { abundance } from './scenarios.js'
@@ -25,6 +26,12 @@ function potential(time, dam) {
 // off-season matings. The ordinary mate search and encounter still follow.
 export function herdOpportunity(w, dam, pressure) {
   if (pressure >= 1 || !dam.canMate(w.time)) return 0
+  // Midpoint of the observed 27–33 kg first-reproduction range.
+  // An existing litter is never cancelled as a result of this test.
+  if(w.habitat?.herd && dam.kind===1 && !dam.litters && edibleKg(w,dam,true)<30){
+    w.habitat.stats.lightSows++
+    return 0
+  }
   const m = month(w.time,w)
   // Concentrate 60% of the seasonal hazard in the first 19 rut days.
   // Leave the cumulative opportunity unchanged at constant condition.

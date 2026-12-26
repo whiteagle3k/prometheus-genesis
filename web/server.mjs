@@ -69,6 +69,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ...Object.entries({
+    habitat: ['annual','paired','summary','losses','windows','sites'],
     chain: ['annual','paired','summary','losses','windows'],
     trophic: ['annual','paired','summary','losses','windows'],
     bottlenecks: ['annual','paired','summary','losses','windows'],
@@ -302,7 +303,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['chain', 'trophic', 'bottlenecks', 'recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['habitat', 'chain', 'trophic', 'bottlenecks', 'recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()

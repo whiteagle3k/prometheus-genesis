@@ -471,6 +471,16 @@
     ]
   },
   {
+    "title": "A 27-year record of English oak yields",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/33414843/",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "a 42-hour fasting experiment",
     "topics": [
       "Food and energy"
@@ -509,6 +519,16 @@
     "url": "https://assets.publishing.service.gov.uk/media/57a08c14e5274a27b2000f7d/R6317a.pdf#page=3",
     "usedIn": [
       "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "A growth and intake model for pigs",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19665033/",
+    "usedIn": [
+      "docs/habitat/README.md"
     ]
   },
   {
@@ -609,6 +629,16 @@
     "url": "https://www.mdpi.com/2304-8158/15/15/2747",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Activity and avoidance of humans by wolves in Denmark",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/full/10.1002/wlb3.01251",
+    "usedIn": [
+      "docs/habitat/README.md"
     ]
   },
   {
@@ -1016,6 +1046,16 @@
     ]
   },
   {
+    "title": "contrasting human and predator risk",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34689337/",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "Cooked starch at Klasies River Cave",
     "topics": [
       "Food and energy"
@@ -1207,6 +1247,16 @@
     ]
   },
   {
+    "title": "Early Palaeolithic acorn gathering",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0278416516300174",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "economic study of hunting and travel",
     "topics": [
       "Food and energy"
@@ -1378,6 +1428,16 @@
     "year": 2018
   },
   {
+    "title": "European deer density and fertility",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S1616504717300927",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "European red deer fertility",
     "topics": [
       "Food and energy"
@@ -1430,6 +1490,16 @@
       "docs/food-access/README.md",
       "docs/foraging-returns/README.md",
       "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "experimental approaches to wolves",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2022.792916/full",
+    "usedIn": [
+      "docs/habitat/README.md"
     ]
   },
   {
@@ -1660,6 +1730,7 @@
     ],
     "url": "https://link.springer.com/article/10.1007/s00334-022-00882-1",
     "usedIn": [
+      "docs/habitat/README.md",
       "docs/island-diet.md",
       "docs/range/README.md"
     ],
@@ -1897,6 +1968,16 @@
       "docs/range/README.md"
     ],
     "year": 1989
+  },
+  {
+    "title": "Harvest experiments on edible corms",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1046/j.1526-100X.1999.72016.x/full",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
   },
   {
     "title": "Harvesting and population structure in Norway",
@@ -2700,6 +2781,16 @@
     ]
   },
   {
+    "title": "Northern wild boar field data",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/wlb.00421",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "Norwegian red deer survival",
     "topics": [
       "Food and energy"
@@ -2716,7 +2807,8 @@
     ],
     "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0245213",
     "usedIn": [
-      "docs/bottlenecks/README.md"
+      "docs/bottlenecks/README.md",
+      "docs/habitat/README.md"
     ]
   },
   {
@@ -2747,6 +2839,16 @@
     "url": "https://www.cambridge.org/core/journals/american-antiquity/article/abs/huntergatherer-storage-settlement-and-the-opportunity-costs-of-womens-foraging/8621F1D71396D8E1346D03C6E93FEEDB",
     "usedIn": [
       "docs/bottlenecks/README.md"
+    ]
+  },
+  {
+    "title": "Partial migration in red deer",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://esajournals.onlinelibrary.wiley.com/doi/10.1002/ecs2.2050",
+    "usedIn": [
+      "docs/habitat/README.md"
     ]
   },
   {
@@ -2803,6 +2905,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5187744/",
     "usedIn": [
       "docs/winter-access/README.md"
+    ]
+  },
+  {
+    "title": "Polish data on red deer and calf survival",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://academic.oup.com/jmammal/article-abstract/97/6/1671/2628947",
+    "usedIn": [
+      "docs/habitat/README.md"
     ]
   },
   {
@@ -2889,6 +3001,16 @@
       "docs/seasons/README.md"
     ],
     "year": "2018"
+  },
+  {
+    "title": "Qesem Cave marrow storage",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31633015/",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
   },
   {
     "author": "Danilčenko H et al.",
@@ -3322,6 +3444,16 @@
     ]
   },
   {
+    "title": "the changing value of seasonal ranges",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1002/ece3.3006/full",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "The complex structure of hunter–gatherer social networks",
     "topics": [
       "Food and energy"
@@ -3673,12 +3805,33 @@
     ]
   },
   {
+    "title": "Wild boar feeding experiments",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0377840107004208",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
+    "title": "Wild boar ranging data",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.2981/wlb.00609",
+    "usedIn": [
+      "docs/habitat/README.md"
+    ]
+  },
+  {
     "title": "wild boar reproductive variation over 22 years",
     "topics": [
       "Food and energy"
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/19549145/",
     "usedIn": [
+      "docs/habitat/README.md",
       "docs/winter-diet/README.md"
     ]
   },

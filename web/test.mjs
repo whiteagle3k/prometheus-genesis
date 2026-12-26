@@ -41,6 +41,8 @@ test('Locale allowlist and parametrized labels', () => {
       'Parents and children',
       'Will food reach the camp in time?',
       'Compare 200 years on 12 islands in two climates. Can stored food and help from neighbours keep a camp alive through a shortage? Follow the wolf packs, too.',
+      'Follow the herds',
+      'Herds and habitat',
       'Trace the food',
       'From hunt to hearth',
       'Explore food webs',
@@ -539,7 +541,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
     const annualCopy = await http('/view/demo?launch=persistence&seed=731&arm=combined')
     assert.equal(annualCopy.status,200)
     const slot = new RegExp(annualCopy.data.match(/!\/(\^genesis-persistence-v1-[^/]+)\//)[1])
-    for(const arm of ['AG','AGyield','AGhaul','AGdiet','AGwolf','AGaid','AF','AFdiet','AFcache','AFpressure','AFherd','AFprey','AD','AE','AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare'])
+    for(const arm of ['AH','AHherd','AHmove','AHflora','AHstore','AHspace','AG','AGyield','AGhaul','AGdiet','AGwolf','AGaid','AF','AFdiet','AFcache','AFpressure','AFherd','AFprey','AD','AE','AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare'])
       assert.ok(slot.test('genesis-persistence-v1-731-'+arm+'-3'))
     assert.ok(!slot.test('genesis-persistence-v1-731-AEany-0'))
     assert.ok(slot.test('genesis-persistence-v1-731-wolves-3'))

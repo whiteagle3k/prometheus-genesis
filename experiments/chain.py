@@ -71,10 +71,10 @@ def summary(rows,y):
     return d
 
 
-def diagnostics(windows,annual):
+def diagnostics(windows,annual,variants=arms):
     """Match the final 30 days to a full window near the same season a year earlier."""
     result={}
-    for arm in arms:
+    for arm in variants:
         subset={}
         for seed in base.seeds:
             end=next(r['wolfEndHour'] for r in annual

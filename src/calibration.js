@@ -118,6 +118,15 @@ export function cropUnits(f, g) {
   if (g.kind === 8) return f.mast ? (0.196 * 200 * 0.62 * 0.75 * f.habitat) / nutLoad : 0
   return ((g.uid % 2 === 0 ? 25 : 10) * 4 * 0.5 * f.habitat) / berryLoad
 }
+// Conditional on a mast year. The two illustrative yields have the
+// former 0.196 kg/m² mean. The observed low is 0.053 kg/m².
+export function mastYield(w){
+  const f=w.calibration
+  if(!f.mast)return 0
+  if(!w.habitat?.flora)return .196
+  const stream={seed:w.origin^Math.imul(f.years,0x9e3779b9)}
+  return rand(stream)<.5 ? .053 : .339
+}
 export function growCrop(w, g) {
   const f = w.calibration,
     index = Number(g.kind === 8)
@@ -126,12 +135,14 @@ export function growCrop(w, g) {
   // Integrate to the entire annual crop before losses. Missed or full
   // patches do not accumulate a hidden right to future production.
   const fraction = (index ? [0, 0, 1, 0] : [0, 0.9, 0.1, 0])[part]
-  const offered = ((cropUnits(f, g) * fraction) / seasonDays(w)) * (w.conditions?.growth ?? 1) * (w.foraging?.climate?.growth ?? 1)
+  const annual=index && w.habitat?.flora ? mastYield(w)*200*.62*.75*f.habitat/nutLoad : cropUnits(f,g)
+  const offered = ((annual * fraction) / seasonDays(w)) * (w.conditions?.growth ?? 1) * (w.foraging?.climate?.growth ?? 1)
   f.offered[index] += offered
   if (w.time < g.mature || w.time < g.rest) return
   const before = g.amount
   g.replenish(offered)
   f.grown[index] += g.amount - before
+  if(index && w.habitat?.flora)w.habitat.stats.oakUnits+=g.amount-before
 }
 
 // The activity term replaces an allowance already in measured daily TEE.

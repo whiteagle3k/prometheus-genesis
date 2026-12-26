@@ -1,5 +1,11 @@
 // English source messages with Russian, Simplified Chinese and Korean translations.
 export const messages = {
+  "Herds and habitat": ["Стада и среда обитания","兽群与栖息地","동물 무리와 서식지"],
+  "Herd recruitment": ["Пополнение стад","兽群补充","개체군 충원"],
+  "Seasonal feeding grounds": ["Сезонные кормовые участки","季节性觅食地","계절별 먹이터"],
+  "Wild plant yields": ["Урожайность дикоросов","野生植物产量","야생 식물 수확량"],
+  "Meat preservation": ["Заготовка мяса","肉类保存","고기 보존"],
+  "Competing hunters": ["Конкуренция охотников","狩猎竞争","사냥 경쟁"],
   "From hunt to hearth": ["От охоты до очага","从狩猎到炉火","사냥에서 화덕까지"],
   "Field dressing": ["Разделка туши","野外分割","현장 해체"],
   "Shared transport": ["Совместная переноска","协作搬运","공동 운반"],

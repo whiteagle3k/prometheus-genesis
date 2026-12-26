@@ -111,6 +111,8 @@ Open the [interactive island comparison](docs/annual-persistence/index.html) loc
 
 Browser decisions run locally. In a designated private experiment, the simulation worker can consult the Prometheus Decisions client in batches. The world records accepted choices for replay and learns from recurring cases. [Run the paired experiment](docs/living.md#compare-decisions) with no API key.
 
+[Herds and habitat](docs/habitat/index.html) Compare annual births with hunting and natural losses, then trace the consequences for people and wolves. [Methods and findings](docs/habitat/README.md)
+
 [From hunt to hearth](docs/chain/index.html) Trace losses from a kill to a meal and compare five changes in hunting, diet and food sharing on twelve islands. [Methods and findings](docs/chain/README.md)
 
 [Island food webs](docs/trophic/index.html) Follow complete birth cohorts, hunting pressure, stores and dietary choices on twelve paired islands. [Methods and findings](docs/trophic/README.md)

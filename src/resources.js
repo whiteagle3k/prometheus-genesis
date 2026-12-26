@@ -1,3 +1,4 @@
+import {shiftRange} from './habitat.js'
 import {shelter} from './recovery.js'
 import { driveStep } from './fieldCooperation.js'
 import { herdCapacity, herdOpportunity } from './islandHerds.js'
@@ -27,7 +28,7 @@ import {
   yieldOf,
   migrate,
   ripening,
-  graze as grazePlant, deerUnits,
+  graze as grazePlant, feedingUnits,
   growBrowse,
 } from './foodWeb.js'
 import { winterStock, growCrop, cropYear } from './calibration.js'
@@ -509,6 +510,12 @@ export function grow(w) {
       w.range.stats.rootDeferrals++
       continue
     }
+    // A depleted perennial can survive below ground. Protect the rest
+    // period and first 30 days of regrowth, without adding any biomass.
+    if(w.habitat?.flora && old.pieces && old.rest && w.time<old.rest+30*DAY){
+      w.habitat.stats.protectedRoots++
+      continue
+    }
     if (w.frontier?.diet && dormantCrop(w,old.kind)) continue
     if (w.calibration?.forest && (old.kind === 8 || old.kind === 11)) continue
     const donor = w.groves.find((g) => g.available >= 6 && dist(g, old) < 9)
@@ -533,8 +540,8 @@ export function breed(w) {
   if(w.balance && firstOfMonth(w) && month(w.time,w)===12){
     const food=w.groves.reduce((n,g)=>n+g.browse+(g.dormant??0),0)
     const need=[59/89,1,.35,2,1,1.5,0,0,0,3]
-    const demand=groups.reduce((n,g,k)=>n+need[k]*(w.trophic?.herd && k===0
-      ?g.reduce((sum,a)=>sum+deerUnits(w,a),0):g.length),0)
+    const demand=groups.reduce((n,g,k)=>n+need[k]*(k<2
+      ?g.reduce((sum,a)=>sum+feedingUnits(w,a),0):g.length),0)
     w.balance.winterCoverage=clamp(food/Math.max(1,90*demand))
   }
   const foliage = w.foodWeb ? browseIndex(w) : 0
@@ -550,7 +557,7 @@ export function breed(w) {
         : profile.capacity * (1 + foliage * (k === 2 ? 0.3 : k < 6 && k !== 3 ? 0.8 : 0))
     // Potential offspring still reserve a full slot. Current live
     // browsers contribute their own relative intake to crowding.
-    const load=w.trophic?.herd && k===0?group.reduce((n,a)=>n+deerUnits(w,a),0):group.length
+    const load=k<2?group.reduce((n,a)=>n+feedingUnits(w,a),0):group.length
     let pressure = (load + group.reduce((n, a) => n + (a.pregnancy?.count || 0), 0)) / capacity
     if (pressure >= 1) continue
     if (k === 7) {
@@ -818,6 +825,7 @@ export function wildlifeStep(w, day, patches, near, people, log) {
       if(relocate(w,a,patches))continue
     }
     if (a.range && migrate(w, a, patches, herd)) continue
+    if (w.habitat?.move && a.kind<2 && shiftRange(w,a,patches)) continue
     // Stagger visits to nearby water. Calves follow their mothers above.
     if (a.profile.scale >= 1 && !(a.flee > w.time) && (w.time + a.uid) % DAY === 0) {
       const bank = near(a, w.springs, 12, (s) => s.available && !disturbed(camps,s,a.kind,2) && clearPath(a, s))

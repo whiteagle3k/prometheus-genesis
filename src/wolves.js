@@ -455,7 +455,7 @@ export function huntTogether(w, a, party, near, Carcass, people, herd) {
   let prey =
     hungry &&
     (w.foodWeb
-      ? quarry(w, a, team)
+      ? quarry(w, a, team, people)
       : near(a, w.animals, 13, (b) => game(b) && !(b.evade > w.time) && clearPath(a, b)))
   if(w.foodAccess && hungry){
     // Changing leaders should not erase a visible, ongoing pursuit.

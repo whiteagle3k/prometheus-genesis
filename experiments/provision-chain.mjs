@@ -36,7 +36,9 @@ export function observeChain(w){
       const stored=w.tribes.reduce((t,c)=>t+c.diet.stock[1],0)+
         w.region.caches.reduce((t,c)=>t+c.stock[1],0)+
         w.people.reduce((t,p)=>t+(p.provisions?.[1]??0)+(p.loot?.[1]??0),0)
-      return {...n,expeditionDepartures:w.expeditions?.departures??0,shelters:w.expeditions?.opened??0,
+      const {departures=0,arrivals=0,...stats}=w.habitat?.stats??{}
+      return {...n,...stats,shiftStarts:departures,shiftEnds:arrivals,
+        expeditionDepartures:w.expeditions?.departures??0,shelters:w.expeditions?.opened??0,
         fieldNights:w.expeditions?.nights??0,expeditionLoads:w.expeditions?.delivered??0,
         unusedProtein:w.tribes.reduce((t,c)=>t+(c.diet.unusedProtein??0),0),humanYield:m.created,cutOwn:m.human,humanSpoiled:m.spoiled,humanFox:m.fox,humanField,
         collected,carried,deliveredKg:f.deliveredKg,transit:f.transitLoss,stranded:f.stranded,

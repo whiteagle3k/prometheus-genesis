@@ -6,8 +6,10 @@ import {DAY,month,yearHours} from './species.js'
 export const webArms=['AFcache','AFherd','AFpressure','AFprey','AFdiet','AF']
 export const limitArms=['AEtravel','AEhunt','AEfish','AEstore','AEchild','AEcare','AE']
 export const chainArms=['AGyield','AGhaul','AGdiet','AGwolf','AGaid','AG']
-export const allLimitArms=[...limitArms,...webArms,...chainArms]
+export const habitatArms=['AHherd','AHmove','AHflora','AHstore','AHspace','AH']
+export const allLimitArms=[...limitArms,...webArms,...chainArms,...habitatArms]
 export function limitArm(rules){
+  if(habitatArms.includes(rules.habitat))return rules.habitat
   if(chainArms.includes(rules.chain))return rules.chain
   if(webArms.includes(rules.foodWeb))return rules.foodWeb
   const active=limitArms.filter(a=>a!=='AE' && rules[a.slice(2)])
@@ -18,6 +20,15 @@ export function limitArm(rules){
 
 export function configureLimits(w,arm){
   if(!allLimitArms.includes(arm)||!w.recovery||w.limits)throw Error('Invalid limits study')
+  if(habitatArms.includes(arm)){
+    configureLimits(w,'AG')
+    w.limits.habitat=arm
+    w.habitat={stats:{lightSows:0,boarDays:0,extraBatches:0,extraDry:0,
+      departures:0,arrivals:0,seasonKm:0,oakUnits:0,protectedRoots:0,
+      wolfChecks:0,wolfTurns:0,humanChecks:0,humanTurns:0}}
+    for(const a of habitatArms.slice(0,-1))w.habitat[a.slice(2)]=arm==='AH'||arm===a
+    return
+  }
   if(chainArms.includes(arm)){
     configureLimits(w,'AF')
     w.limits.chain=arm

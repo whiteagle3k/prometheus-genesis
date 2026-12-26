@@ -1,3 +1,4 @@
+import {contested} from './habitat.js'
 import { strikeChance } from './access.js'
 import { boarWeight } from './riverFood.js'
 import { dietWeight, hareReach, huntingKey } from './dynamics.js'
@@ -52,15 +53,22 @@ export function deerUnits(w,a){
   return (edibleKg(w,a,true)/117)**.75
 }
 
+// Normalize each species to its own reference adult. The standing
+// browse budget, daily grazing and breeding pressure use the same units.
+export function feedingUnits(w,a){
+  if(w.trophic?.herd && a.kind===0)return deerUnits(w,a)
+  if(w.habitat?.herd && a.kind===1)return (edibleKg(w,a,true)/80)**.75
+  return 1
+}
+
 export function graze(w, a, patches) {
   // Winter/summer dry matter intake in red deer. Retain the old summer unit.
   let demand = w.winterDiet && a.kind===0 && season(w)===3 ? 59/89 : [1, 1, 0.35, 2, 1, 1.5, 0, 0, 0, 3][a.kind]
   let best,
     value = 0
-  if(w.trophic?.herd && a.kind===0){
-    demand*=deerUnits(w,a)
-    w.trophic.stats.herdDays++
-  }
+  demand*=feedingUnits(w,a)
+  if(w.trophic?.herd && a.kind===0)w.trophic.stats.herdDays++
+  if(w.habitat?.herd && a.kind===1)w.habitat.stats.boarDays++
   const winter = w.fieldwork?.winter && season(w) === 3
   for (const g of patches) {
     const available = g.browse + (winter ? g.dormant || 0 : 0)
@@ -236,7 +244,7 @@ export function preyReturn(boarShare,kg,number){
   if(kg>35)return number<3?.65:.9
   return 1+.8*boarShare
 }
-export function quarry(w, leader, number) {
+export function quarry(w, leader, number, people=[]) {
   let deer=0,boar=0
   const share=leader.localBoarShare??.5
   let best,
@@ -253,6 +261,7 @@ export function quarry(w, leader, number) {
     const food = Math.min(yieldOf(w, a), (w.links?.wolves ? 12 : 6) * number)
     const risk = a.kind === 5 && number < 2 ? 3 : 1
     if(w.herds&&!clearPath(leader,a))continue
+    if(w.habitat?.space && a.kind<2 && contested(w,leader,a,people,true))continue
     // Diminishing benefit of a large carcass when a pack may lose the surplus.
     const reward = w.herds && w.links.mode!=='neutral' && a.kind<2 ? Math.sqrt(food*12*number) : food
     const baseline=dietWeight(w,a.kind)

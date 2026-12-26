@@ -105,27 +105,38 @@ export function spoil(c, units) {
 export function storeFood(w, c, alive, rate) {
   const d = c.diet
   let dry = d.dried || 0
-  const fresh = d.stock[1] - dry
-  const spare = Math.min(fresh, totalKcal(d.stock) - c.size * dayFood)
-  if (c.fire > 0 && c.wood >= 2 && spare >= fieldMeatKcal) {
+  // Only process a real surplus. Each additional rack uses another worker,
+  // another fuel unit and the same preparation loss as the first batch.
+  const capacity=w.habitat?.store ? 3 : 1
+  const workers=capacity>1 ? new Set() : null
+  for(let i=0;i<capacity;i++){
+    const fresh=d.stock[1]-dry
+    const spare=Math.min(fresh,totalKcal(d.stock)-c.size*dayFood)
+    if(!(c.fire>0 && c.wood>=2 && spare>=fieldMeatKcal))break
     const keeper = alive.find(
       (p) =>
         p.tribe === c.id &&
         p.energy >= 15 &&
+        (!i || (!workers.has(p) && !p.ill && !p.errand && !p.trek && !p.load &&
+          !(p.wound>w.time) && p.energy>=30 && p.stamina>=35)) &&
         w.time - p.born >= 14 * yearHours(w) &&
         (p.x - c.x) ** 2 + (p.z - c.z) ** 2 <= 25,
     )
-    if (keeper) {
-      const batch = Math.min(spare, (keeper.know?.rack ? 12 : 4) * fieldMeatKcal)
-      c.wood--
-      keeper.energy -= 4
-      const waste = Math.round(0.1 * batch)
-      d.stock[1] -= waste
-      d.waste[1] += waste
-      w.onChain?.('meatPrep',waste)
-      w.fieldwork.campMeatWaste += waste
-      dry += batch - waste
-      w.fieldwork.driedKcal += batch - waste
+    if(!keeper)break
+    workers?.add(keeper)
+    const batch = Math.min(spare, (keeper.know?.rack ? 12 : 4) * fieldMeatKcal)
+    c.wood--
+    keeper.energy -= 4
+    const waste = Math.round(0.1 * batch)
+    d.stock[1] -= waste
+    d.waste[1] += waste
+    w.onChain?.('meatPrep',waste)
+    w.fieldwork.campMeatWaste += waste
+    dry += batch - waste
+    w.fieldwork.driedKcal += batch - waste
+    if(i){
+      w.habitat.stats.extraBatches++
+      w.habitat.stats.extraDry+=batch-waste
     }
   }
   if (d.stock.length > 3) {

@@ -1,3 +1,4 @@
+import {contested} from './habitat.js'
 import { passDeer } from './bottlenecks.js'
 import { terrain, screened } from './herds.js'
 import { partners as allied } from './alliances.js'
@@ -98,6 +99,7 @@ export function quarryFor(w, p, alive, local, visibility) {
     if(w.limits?.hunt && a.kind===0 && passDeer(w,camp,a,p))continue
     const team = join.has(a.uid) || (w.subsistence && p.drive?.until>now && p.drive.uid===a.uid && partners+1>=a.profile.party)
     if (a.profile.party > partners + 1 && !team) continue
+    if(w.habitat?.space && a.kind<2 && !team && contested(w,p,a,local,false))continue
     const value =
       ((team ? 2 : 1) * (p.trail?.uid === a.uid ? 1.5 : 1) * Math.min(16, a.profile.meat)) /
       ((gap + 3 + dist(a, camp) * 0.4) * (1 + a.profile.risk))
