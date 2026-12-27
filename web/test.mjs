@@ -581,6 +581,11 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
         assert.equal(csv.data.trim().split('\n').length, {exchange:55, refuge:19, founders:73}[study])
       }
     }
+    const measurements = await http('/docs/river-food/shore-fishing.jsonl')
+    assert.equal(measurements.status, 200)
+    assert.match(measurements.headers['Content-Type'], /^text\/plain/)
+    assert.equal(measurements.data, readFileSync(new URL('../docs/river-food/shore-fishing.jsonl', import.meta.url), 'utf8'))
+    assert.equal((await http('/docs/river-food/other.jsonl')).status, 404)
     for (const resource of ['README.md','census.csv','comparisons.csv'])
       assert.equal((await http('/docs/bands/'+resource)).status,200)
     const community = await http('/docs/community/index.html')

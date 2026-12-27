@@ -72,6 +72,7 @@ const whitelist = new Map([
   ['docs/bands/census.csv', 'text/csv'],
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
+  ['docs/river-food/shore-fishing.jsonl', 'text/plain'],
   ...Object.entries({
     pressure: ['annual','paired','summary','losses','windows','sites'],
     habitat: ['annual','paired','summary','losses','windows','sites'],
