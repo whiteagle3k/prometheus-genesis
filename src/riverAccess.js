@@ -1,7 +1,7 @@
 // Access experiment. Distances are route proxies in km, not grid radii.
 // Movement and food parameters are documented in docs/river-food.
 import {clearPath,dist,rand,returnSteps} from './island.js'
-import {DAY,month} from './species.js'
+import {DAY,month,season,yearHours} from './species.js'
 
 export const riverAccess=()=>({moved:0,returned:0,searches:0,switches:0,dried:0,smoked:0})
 export const walkKm=(w,r,c)=>Math.max(dist(r,c),returnSteps(r,c))*w.region.km
@@ -88,10 +88,15 @@ export function bankChoice(w,p,c,options,visible){
       const memory=seen[r.uid]
       const fresh=memory && w.time-memory.at<14*DAY
       if(fresh && memory.density<.12)continue
-      const score=(fresh?memory.density:.32)/(1+2*km/3.5)
+      const story=w.campNetwork && !fresh && memory && w.time-memory.at<2*yearHours(w) &&
+        season({time:memory.at,yearDays:w.yearDays})===season(w)
+      const score=(fresh ? memory.density : story ? .16+.5*memory.density : .32)/(1+2*km/3.5)
       if(score>value){best=r;value=score}
     }
     if(!best)return
+    if(w.campNetwork && seen[best.uid] && w.time-seen[best.uid].at>=14*DAY &&
+       w.time-seen[best.uid].at<2*yearHours(w) &&
+       season({time:seen[best.uid].at,yearDays:w.yearDays})===season(w))w.campNetwork.recalls++
     p.bankTrail={uid:best.uid,camp:p.tribe,until:w.time+6}
     w.riverAccess.searches++
   }

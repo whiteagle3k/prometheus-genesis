@@ -1,3 +1,6 @@
+import {corridorKm,falling} from './campNetwork.js'
+import {walkKm} from './riverAccess.js'
+import {relatives} from './networks.js'
 import { travelPace } from './walking.js'
 import { precaution } from './competition.js'
 import { partners } from './alliances.js'
@@ -68,6 +71,10 @@ export function grantChance(r, previous, need, empathy, kin, hostility, barter) 
 export function hearReport(w, p, host) {
   p.provisionNews = { at: w.time, home: p.tribe, donor: host.id,
     surplus: w.community ? localSurplus(w,host) : host.food >= 1.5 * host.size + 0.5 }
+  if(w.campNetwork && p.provisionNews.surplus && host.food>=host.size){
+    const space=Math.floor(Math.min(18,host.water)-host.size)
+    if(space>0)Object.assign(p.provisionNews,{x:host.x,z:host.z,invited:true,seats:space})
+  }
   if(w.winter && (leanSeason(w) || w.foodAccess) && p.provisionNews.surplus && partners(w,p.tribe,host.id) &&
       host.food>=host.size && host.water>host.size){
     const seats=Math.floor(Math.min(18,host.water)-host.size)
@@ -84,6 +91,13 @@ export function bringReport(w, p, c) {
   const reports = (c.provisionNews ??= {})
   if (!reports[news.donor] || reports[news.donor].at < news.at) {
     reports[news.donor] = news
+    if(w.campNetwork && news.invited){
+      const sites=c.contacts??={}
+      if(!(sites[news.donor]?.at>news.at)){
+        sites[news.donor]={...sites[news.donor],at:news.at,x:news.x,z:news.z,space:news.seats,reported:news.at}
+        w.campNetwork.invitations++
+      }
+    }
     if (w.alliances) w.alliances.stats.reports++
   }
 }
@@ -127,15 +141,19 @@ export function seekHelp(w, c, members, log, outlook) {
     const steps = returnSteps(site, c)
     const informed=w.subsistence && known && report.surplus && c.food>0
     const rescue=trusted || urgent && known && report.surplus && partners(w,c.id,+id)
-    if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(trusted?10/w.region.km:rescue?36:24))) continue
+    if(w.campNetwork && early){
+      const km=walkKm(w,c,site)
+      if(km>corridorKm || (c.food<=0 && km>10))continue
+    }else if (steps > (informed?60:52) || (w.community && c.food<=0 && steps>(trusted?10/w.region.km:rescue?36:24))) continue
     // Do not wait for an empty pantry if a recent report makes a longer
     // journey worth trying. The traveller still has to find a willing host.
     const allied=prepare && partners(w,c.id,+id) && (informed || historyEffect(w,c.id,+id)>0)
-    const lead=allied ? 6 : advance && (informed || partners(w,c.id,+id)) ? 3.5 :
+    const ahead=w.campNetwork && early && falling(c)
+    const lead=ahead ? 4 : allied ? 6 : advance && (informed || partners(w,c.id,+id)) ? 3.5 :
       logistics && known && report.surplus ? 2.5 : w.community ? 1.5 : 0.5
     // Budget one round trip, rest and a half-day margin. A known location
     // may now be empty. A hostile encounter suppresses anticipatory trips.
-    if (early && (outlook > lead + steps / DAY || historyEffect(w,c.id,+id) < 0)) continue
+    if (early && (outlook > lead + (w.campNetwork?walkKm(w,c,site)/24:steps/DAY) || historyEffect(w,c.id,+id) < 0)) continue
     const score = steps - (trusted?8:0) - (known && report.surplus ? 15 : 0) - historyEffect(w, c.id, +id) * 12
     if (score < cost) {
       cost = score
@@ -146,6 +164,7 @@ export function seekHelp(w, c, members, log, outlook) {
     }
   }
   if (!best) return
+  if(w.campNetwork && early && outlook>=1)w.campNetwork.early++
   if(best.relief)w.onChain?.('helpDepartures')
   if(best.preventive)w.competition.earlyAsks++
   if(w.range?.adaptive && best.informed)
@@ -193,7 +212,7 @@ function ask(w, p, host, q, log) {
     const r = w.resilience.stats
     r.supportAsks = (r.supportAsks || 0) + 1
   }
-  const kin = p.parents.includes(q.id) || q.parents.includes(p.id) || p.parents.some(i => q.parents.includes(i))
+  const kin = w.campNetwork ? relatives(w.people,p,q) : p.parents.includes(q.id) || q.parents.includes(p.id) || p.parents.some(i => q.parents.includes(i))
   if (kin) s.kinRequests++
   // A research arm also permits the host to open its own on-site cache.
   // Never count a distant cache or another camp's stock.
@@ -202,7 +221,8 @@ function ask(w, p, host, q, log) {
     a.owner === host.id && a.x === host.x && a.z === host.z)
   // Protect 1.5 days at the host's recently observed burn rate. Never
   // pledge a remote cache. The donor still decides whether to give.
-  const reserve=donorReserve(w,host)
+  const reserve=w.campNetwork ? Math.max(donorReserve(w,host),
+    Math.ceil(host.size*(host.outlook?.perPerson??dayFood)*(2+Math.min(2,host.outlook?.gap??0)))) : donorReserve(w,host)
   const spare = totalKcal(host.diet.stock) + (cache ? totalKcal(cache.stock) : 0) -
     reserve
   if (spare < dayFood / 2) {
@@ -214,7 +234,8 @@ function ask(w, p, host, q, log) {
   const prior = w.community ? clamp(obligation(w,from,to)/(2*dayFood)) : recent(w, donor.help)
   if (prior) s.earlierHelp++
   const hostility = Math.max(recent(w, donor.attack), recent(w, donor.raid))
-  const chance = grantChance(w.exchange.reciprocity, prior, m.need, q.genes.empathy, +kin, hostility, +trade)
+  const trust=w.campNetwork ? Math.max(prior,clamp((q.bonds[p.id]||0)/60)) : prior
+  const chance = grantChance(w.exchange.reciprocity, trust, m.need, q.genes.empathy, +kin, hostility, +trade)
   if (rand(w.exchange) >= chance) {
     recipient.refusal = w.time
     s.refused++
@@ -245,6 +266,10 @@ function ask(w, p, host, q, log) {
   }
   m.kcal = totalKcal(p.loot)
   s.sent += m.kcal
+  if(w.campNetwork && m.kcal){
+    w.campNetwork.donations++
+    ;(host.aidWindows??=[]).push(w.time+7*DAY)
+  }
   p.load = m.kcal / dayFood
   p.cargo = 'aid'
   p.bonds[q.id] = Math.min(100, (p.bonds[q.id] || 0) + 15)
@@ -275,7 +300,9 @@ export function courier(w, p, c, alive, log) {
     c.water = Math.min(110, c.water + p.flask)
     c.wood = Math.min(30, c.wood + m.wood)
     if (m.kcal) {
+      const empty=w.campNetwork && !totalKcal(c.diet.stock)
       const accepted = totalKcal(deposit(c, p.loot))
+      if(w.campNetwork && accepted && !empty)w.campNetwork.relief++
       if(m.gift)deliveredGift(w,c.id,m.host,accepted)
       if(w.competition && accepted){
         if(m.preventive){w.competition.earlyLoads++;w.competition.earlyKcal+=accepted}

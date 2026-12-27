@@ -262,7 +262,7 @@ export function regionalDestination(w,c,urgent) {
       other !== c && other.relocation && !other.relocation.returning &&
       dist(w.sites[other.relocation.site],s) < 17)) continue
     const path = returnSteps(s, c)
-    if (path > 44) continue
+    if (w.campNetwork ? Math.max(dist(c,s),path)*f.km>15 : path>44) continue
     const cache = plan?cacheScore(s):w.persistence?.mobility ? (r.cache ?? 0) : cacheAt(s)
     const value =
       (recent ? worth(r) * (1 - (w.time - r.at) / (360 * DAY)) : 0) + cache - path * f.km * 2

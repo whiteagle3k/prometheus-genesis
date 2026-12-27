@@ -8,11 +8,13 @@ import {totalKcal,energyBalance} from '../src/nutrition.js'
 import {hydrate} from '../src/resources.js'
 import {writeFileSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const [index,arm,file,previous]=process.argv.slice(2)
+const network=process.argv.at(-1)==='--camps'
+const [index,arm,file,previous]=process.argv.slice(2,network?-1:undefined)
 const seed=studySeeds[index]
 assert.ok(arm==='A'||arm==='B')
-const w=previous?hydrate(JSON.parse(readFileSync(previous))):watchWorld(seed,false,true,true,true,arm==='B')
-assert.equal(!!w.riverAccess,arm==='B')
+const w=previous?hydrate(JSON.parse(readFileSync(previous))):watchWorld(seed,false,true,true,true,network||arm==='B',network && arm==='B')
+assert.equal(!!w.riverAccess,network||arm==='B')
+assert.equal(!!w.campNetwork,network && arm==='B')
 assert.equal(w.origin,seed)
 assert.equal(w.time,previous?8768:8)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})

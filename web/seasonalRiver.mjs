@@ -1,7 +1,7 @@
 // Fishing in a demographic projection. Retain the Watch stock ledger, but
 // approximate the work day by at most one round trip from a fixed camp.
 import {clamp,dist,rand,returnSteps} from '../src/island.js'
-import {DAY,firstOfMonth} from '../src/species.js'
+import {DAY,firstOfMonth,season} from '../src/species.js'
 import {growRiver,TroutReach} from '../src/resources.js'
 import {carryingLimit} from '../src/annual.js'
 import {attempts,spearTargets,spearAccuracy,takeSession,troutPortion} from '../src/riverFood.js'
@@ -45,8 +45,11 @@ export function riverQuarter(w){
         let best,score=0
         for(const site of pool){
           const memo=c.book?.[site.r.uid]
+          const lesson=w.social && p.banks?.[site.r.uid]
+          const recalled=lesson && day*DAY-lesson.at<2*8760 &&
+            season({time:lesson.at,yearDays:365})===q
           const expected=!c.book || site.near ? attempts(b,site.r,'solo') :
-            memo && day-memo.day<14 ? memo.targets : 9
+            memo && day-memo.day<14 ? memo.targets : recalled ? 4.5+9*lesson.density : 9
           const value=expected*accuracy*site.kcal/site.hours
           if(value>score){best=site;score=value}
         }
@@ -54,6 +57,11 @@ export function riverQuarter(w){
         if(!best || rand(b)>=effort/best.hours**1.55*clamp(score/200)**2)continue
         const {r,hours,kcal,grams}=best
         let room=Math.floor(carryingLimit(p)*1000/grams)
+        if(w.social){
+          const notes=p.banks??={}
+          if(notes[r.uid]?.taught && day*DAY-notes[r.uid].at<2*8760)w.social.stats.reused++
+          notes[r.uid]={at:b.time,density:r.available/(r.referenceCapacity??r.capacity)}
+        }
         if(c.book && !r.available){
           c.book[r.uid]={day,targets:0}
           c.hours+=hours

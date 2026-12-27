@@ -112,6 +112,7 @@
     "title": "Co-residence patterns in hunter-gatherer societies show unique human social structure.",
     "topics": [
       "Household nutrition",
+      "Food and energy",
       "Social networks"
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/21393537/",
@@ -121,7 +122,8 @@
       "docs/founders/README.md",
       "docs/households/README.md",
       "docs/island-visitors.md",
-      "docs/networks/README.md"
+      "docs/networks/README.md",
+      "docs/river-food/README.md"
     ],
     "year": "2011"
   },
@@ -1764,6 +1766,16 @@
     ]
   },
   {
+    "title": "Food-sharing clusters in two forager societies",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27451900/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Forager subsistence comparisons",
     "topics": [
       "Food and energy"
@@ -1945,6 +1957,16 @@
     ]
   },
   {
+    "title": "group-size variation in the Pleistocene record",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0047248418302197",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Gurven and Kaplan on cross-cultural mortality",
     "topics": [
       "Food and energy"
@@ -2068,7 +2090,8 @@
     ],
     "url": "https://www.nature.com/articles/nature10736",
     "usedIn": [
-      "docs/food-access/README.md"
+      "docs/food-access/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -2273,6 +2296,7 @@
     "usedIn": [
       "docs/annual-mobility.md",
       "docs/island-diet.md",
+      "docs/river-food/README.md",
       "docs/seasonal-knowledge.md",
       "docs/seasons/README.md"
     ],
@@ -3348,6 +3372,22 @@
     ]
   },
   {
+    "author": "Jaeggi AV",
+    "doi": "10.1098/rspb.2013.1615",
+    "title": "Reciprocity explains food sharing in humans and other primates independent of kin selection and tolerated scrounging: a phylogenetic meta-analysis.",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3757985/",
+    "usedIn": [
+      "docs/community/README.md",
+      "docs/exchange/README.md",
+      "docs/river-food/README.md"
+    ],
+    "year": "2013"
+  },
+  {
     "title": "Red deer mass and pregnancy",
     "topics": [
       "Food and energy"
@@ -3390,6 +3430,16 @@
       "docs/field-mobility.md"
     ],
     "year": "2013"
+  },
+  {
+    "title": "Research on how children acquire subsistence skills",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5662667/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "resident brown trout in a spawning sample",
@@ -4093,6 +4143,16 @@
     ]
   },
   {
+    "title": "Victoria Island evidence on seasonal dispersal and aggregation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubs.aina.ucalgary.ca/arctic/Arctic65-2-167.pdf#page=4",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Smith EA et al.",
     "doi": "10.1086/648530",
     "title": "Wealth Transmission and Inequality among Hunter-Gatherers",
@@ -4679,20 +4739,6 @@
     "usedIn": [
       "docs/community/README.md"
     ]
-  },
-  {
-    "author": "Jaeggi AV",
-    "doi": "10.1098/rspb.2013.1615",
-    "title": "Reciprocity explains food sharing in humans and other primates independent of kin selection and tolerated scrounging: a phylogenetic meta-analysis.",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3757985/",
-    "usedIn": [
-      "docs/community/README.md",
-      "docs/exchange/README.md"
-    ],
-    "year": "2013"
   },
   {
     "title": "Reinforcement learning with replacing eligibility traces",

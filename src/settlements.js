@@ -229,11 +229,11 @@ function chooseSite(w, c) {
 
 export function splitBand(w, c, members, log) {
   const strained=w.steward && c.outlook?.strain>=7
-  const pressure = w.riverFood ? c.size-(strained ? 17 : 20) :
+  const pressure = w.campNetwork ? c.size-(strained ? 14 : 18) : w.riverFood ? c.size-(strained ? 17 : 20) :
     c.size - 15 + (c.ledger.leanStreak >= 2 || strained ? 3 : 0)
   if (
     pressure <= 0 || members.some(p=>p.stay || p.expedition) ||
-    w.time - c.founded < yearHours(w) ||
+    w.time - c.founded < (w.campNetwork?yearHours(w)/4:yearHours(w)) ||
     (c.lastSplit != null && w.time - c.lastSplit < yearHours(w)) ||
     c.food < (w.provisioning ? c.size * 1.5 : 8) ||
     c.water < 10
@@ -296,6 +296,11 @@ export function splitBand(w, c, members, log) {
     // When a group separates, each party remembers the other hearth.
     dest.contacts = { [c.id]: { at: w.time, x: c.x, z: c.z } }
     ;(c.contacts ??= {})[dest.id] = { at: w.time, x: dest.x, z: dest.z }
+  }
+  if(w.campNetwork){
+    w.campNetwork.splits++
+    dest.contacts={[c.id]:{at:w.time,x:c.x,z:c.z}}
+    ;(c.contacts??={})[dest.id]={at:w.time,x:dest.x,z:dest.z}
   }
   c.lastSplit = w.time
   if(strained)w.steward.stats.pressureFoundings++

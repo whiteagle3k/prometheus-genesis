@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[Latest study · Food access and fishing over 200 years](#food-access-and-fishing-over-200-years)
+[Latest study · Can camps keep each other alive?](#can-camps-keep-each-other-alive)
+
+[Food access and fishing over 200 years](#food-access-and-fishing-over-200-years)
 
 [200 years of fishing pressure and recovery](#can-a-river-be-fished-out-over-200-years)
 
@@ -321,3 +323,79 @@ Run from the Genesis checkout with native Prometheus available, Node 22 and Pyth
 ```sh
 bash tools/river-study.sh "$scratch"
 ```
+
+## Can camps keep each other alive?
+
+[Annual census](camps.csv) · [First two years](camps-hourly.csv) · [Seasonal activity](camps-activity.csv) · [Year 200 families](camps-families.csv) · [Hourly losses](camps-losses.csv) · [Quarterly losses](camps-risks.csv) · [Swapped projection rules](camps-cross.csv) · [Earlier handoff](camps-timing.csv)
+
+### Paired design
+
+A repeats the previous river access B at `658c4dd`. B adds a small starting network, earlier requests, altered movement and group decisions, and teaching about river sites. All five mechanisms change together. The same 12 seeds, six founding camps of 12, 365-day year and normal temperate setting are used. The seeds share a map layout. They give 12 paired realizations of one scenario, with limited evidence for other geographies.
+
+The local native Prometheus worker ran years 1–2 hourly in both arms (420,480 world hours) with no live model calls or cached advice. A full checkpoint was restored between years. The next 198 years use the prior daily river and quarterly human projection. The census includes islands after human extinction. Independent checks require exact agreement between all 2,400 annual control rows and the previous study, zero hourly energy ledger discrepancy at every year boundary, and reconciliation of births, deaths and every projected hunger loss.
+
+### Results and uncertainty
+
+| Year | Residents A / B | Islands inhabited A / B | Cumulative hunger deaths A / B |
+|---:|---:|---:|---:|
+| 0 | 864 / 864 | 12 / 12 | 0 / 0 |
+| 1 | 616 / 645 | 12 / 12 | 261 / 238 |
+| 2 | 406 / 470 | 12 / 12 | 498 / 441 |
+| 10 | 322 / 326 | 12 / 11 | 594 / 616 |
+| 25 | 265 / 272 | 12 / 11 | 636 / 644 |
+| 50 | 191 / 228 | 11 / 10 | 669 / 653 |
+| 100 | 109 / 176 | 11 / 10 | 700 / 712 |
+| 150 | 60 / 151 | 5 / 8 | 727 / 739 |
+| 200 | 31 / 113 | 3 / 6 | 746 / 751 |
+
+B began the second winter with 500 residents and finished it with 470. A went from 416 to 406. There were 40 versus 17 deaths attributed to hunger in that winter. Earlier in the year the pattern ran the other way. Across both hourly years B had 57 fewer hunger deaths and 11 more births. In B, 440 of 441 people dying of hunger had empty local stores. In 388 of those 441 cases another occupied camp exceeded three reference days of stock at both daily censuses bracketing the death. Equivalent A counts were 497 and 339 out of 498. A single donor can appear in many observations. These observations cannot establish whether a traveller could have arrived in time.
+
+| First two years combined | A | B |
+|---|---:|---:|
+| Requests made in person | 1,574 | 2,992 |
+| Insufficient surplus | 341 | 1,153 |
+| Completed deliveries | 655 | 993 |
+| Delivered kcal | 8,732,101 | 12,822,945 |
+| Seasonal moves | 241 | 329 |
+| Mergers | 14 | 26 |
+| New camps from splits | 0 | 12 |
+| Camps occupied at year two | 35 | 41 |
+
+B households made more deliveries, but the ratio of deliveries to requests fell from 41.6% to 33.2%. Of 993 B shipments, four windows were still open. In 68 of the 989 completed windows the donor fell below one day of food within seven days. The risk measure is observational and includes overlapping windows. There were 34 recorded fishing lessons in the hourly B run, compared with 2,886 seasonal recall proposals. A participant can remember an observation without being taught.
+
+By year 200 the B projection had 38 residents on 4943, 33 on 2089, 21 on 5869, 12 on 3701, seven on 8563 and two on 731. The latter two had no potential pair of reproductive age under the model's immediate kinship filter. A had three islands with such pairs. At the final census B exceeded A on six islands, trailed on one and tied at zero on five. The mean paired difference was +6.83 people per island, with a descriptive 95% bootstrap interval of −0.33 to +14.75 (10,000 resamples of the 12 pairs, seed 78). A long-term advantage is uncertain. Births totalled 828 in A and 1,248 in B. Cumulative death counts reflect different numbers and lifetimes of residents.
+
+A yielded 49.3 tonnes of fish over 200 years and B yielded 65.4 tonnes. B ended with 50,727 adult trout and 13,576 adult grayling, compared with 55,360 and 15,343 in A. Both arms lost grayling from one whole basin. The first loss occurred on 10949 in year 68 in A and on 3701 in year 94 in B. Neither arm lost a whole trout basin.
+
+### What changes when the projection is swapped?
+
+| First two years | Remaining 198 years | Residents in year 200 | Islands inhabited |
+|---|---|---:|---:|
+| A | A | 31 | 3 |
+| A | B | 13 | 2 |
+| B | A | 23 | 3 |
+| B | B | 113 | 6 |
+
+The gain appeared only when both phases used B. Exchanging the rule set at the same checkpoints shows dependence on the state at handoff. This experiment cannot attribute the gain to a single intervention. Starting the projection one year earlier yielded 49 versus 79 residents in year 200. It predicted 525 versus 569 at year two, exceeding actual hourly counts by 119 and 99 respectively. Mean absolute year-two population errors were 12.75 and 8.75 per island. Early projection overestimates survival in both arms. In the main B continuation the quarterly model counted only 148 shipments over 198 years, after 993 individual deliveries in the first two years. Different time aggregation, shrinking groups, and the requirement for a quarterly deficit severely limit comparison of these flows. The next validation target is the timing of requests and food arrivals within a season.
+
+### Evidence and parameter choices
+
+Contemporary foragers and historical Arctic populations provide analogues for behaviour. None supplies a universal rate for the Pleistocene. The following numerical choices are testable scenarios.
+
+1. **Help between camps.** [Jaeggi and Gurven on food sharing](https://pmc.ncbi.nlm.nih.gov/articles/PMC3757985/) support separate influences of reciprocity and kinship. [Hadza social networks](https://www.nature.com/articles/nature10736) show geographic decay. [Food-sharing clusters in two forager societies](https://pubmed.ncbi.nlm.nih.gov/27451900/) include smaller groups within camps. B lets founders recall up to two nearby addresses within 20 km, without seeing the other group's food or population. A visitor still has to meet a host and return. Members of the host group may refuse. The previous reciprocity parameter, 0.24, weights log odds. It does not specify a 24% chance of receiving aid. The donor considers kin through grandparents, past gifts, personal bonds, hostility and an on-site reserve of two to four days based on its shortfall forecast. A shipment triggers seven days of observation. Overlapping windows can count the same shortage more than once.
+2. **Leaving before exhaustion.** [Batek residential movements](https://pmc.ncbi.nlm.nih.gov/articles/PMC5373393/) occurred as acquisition rates fell and resources remained. B can review a move after ten days of residence once returns fall below 90% of estimated expenditure and the local strain score reaches three. Scouts can carry reports from spring sites up to 15 km away. Surveying uses the existing trek, provisions and return path. The 1.7 km/h nominal group pace for walking children draws on an observed party speed near 1.69 km/h. Injury, rest and detours remain possible. The old 52-cell request limit represented about 13.6 km here. One camp's closest neighbour was about 15.7 km away.
+3. **Joining a host.** [Hill et al. on residence across 32 societies](https://pubmed.ncbi.nlm.nih.gov/21393537/) describe groups with many unrelated adults. [Longitudinal Hadza data](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277280/) show substantial turnover. B lets couriers bring back dated reports of available space. Groups of eight or fewer under sustained pressure may gather and walk together even when some pairs remain. The host can have moved, become hostile or run out of room by arrival. The limit of 18 people after joining is a scenario choice. Individuals keep their original pedigree.
+4. **Teaching.** [Research on how children acquire subsistence skills](https://pmc.ncbi.nlm.nih.gov/articles/PMC5662667/) distinguishes early observation and later teaching. In addition to existing plant knowledge, residents aged 8–17 may learn a fishing observation from an adult at the same hearth. An observation retains its original date and season. After 14 days it can only inform a weak seasonal expectation, expiring at two years. A recall counts a proposed destination. A lesson does not guarantee a visit or catch.
+5. **Seasonal changes in group size.** [Victoria Island evidence on seasonal dispersal and aggregation](https://pubs.aina.ucalgary.ca/arctic/Arctic65-2-167.pdf#page=4) and [group-size variation in the Pleistocene record](https://www.sciencedirect.com/science/article/pii/S0047248418302197) inform the direction of change. B can consider splitting after a quarter of residence above 18 members or above 14 under strain. The detailed model retains the site survey, provisioning, caregiver, unrelated partner and minimum worker checks. A threshold starts a review and does not automatically create a settlement.
+
+### How the long run differs
+
+The seasonal approximation aggregates visits and labour. It charges travel and handling against production. The first eight A islands delivered 256 loads averaging 5.636 adult rations (2,400 kcal each) in year one. The projected parcel cap is 5.64 rations, with up to six attempts per recipient and donor in a quarter. Both contemporaneous surplus and new food delivered constrain a transfer. The host retains two days above current needs. Only a paid visit refreshes an existing route. Quarterly teaching includes survey destinations and fishing memories. The survey costs time and its estimate can be wrong. Movers surrender stores above carrying capacity. A vacant location uses the grove-based habitat prior from the preceding study. A newly occupied location may differ considerably from the local productivity implied by previous deliveries.
+
+Seasonal groups use a coarser caregiver rule, hospitality based on recent food balance and site capacity, and recorded contacts. They do not model an individual walking to the donor, waiting for permission or going hungry on the way. Birth and mortality parameters and existing partner search are unchanged. The paired schedules share the same initial random streams. Subsequent choices and random draws can diverge. Results are sensitive to when the approximation starts.
+
+### Reproduce
+
+From the Genesis checkout, use Node 22, Python 3.10+ and a local native Prometheus runtime. Run `bash tools/camp-study.sh "$scratch"` with a private empty scratch directory. The network flag is experimental. Use `watchWorld(seed,false,true,true,true,true,true)` for the B opening. The default opening, old replays and prior study commands keep their respective rules.
+
+Annual columns follow the previous river access study. In the hourly table, population and hunger columns use days since each year's start. Hunger resets each year. Movement and exchange counters accumulate across years. Blanks denote unavailable instrumentation in A. In the activity table the arm identifies the hourly origin and projection B runs on both checkpoint sets. Counters start at the handoff. Transfer quantities here use reference rations. The crossed table identifies the hourly arm and the opposite seasonal rule. The timing table uses the normal seasonal rule after one hourly year. Synthetic individual identifiers apply only within a run.

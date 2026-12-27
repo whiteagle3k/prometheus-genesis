@@ -1,3 +1,5 @@
+import {corridorKm,falling} from './campNetwork.js'
+import {walkKm} from './riverAccess.js'
 import { precaution } from './competition.js'
 // Voluntary support between occupied camps. See docs/camp-support.md.
 // Hourly arrival checks run after ordinary moves and cache dispatch.
@@ -33,7 +35,7 @@ function route(w,c,members) {
     const site=w.sites.find(s=>s.x===seen.x && s.z===seen.z)
     if(!site)continue
     const steps=returnSteps(site,c)
-    if(steps>52)continue
+    if(w.campNetwork ? walkKm(w,c,site)>corridorKm : steps>52)continue
     const contact=members.some(p=>p.lastContact?.camp===host && w.time-p.lastContact.at<memory)
     const cost=steps+(w.time-seen.at)/memory*10-(contact ? 14 : 0)
     if(cost<score) {
@@ -56,9 +58,10 @@ function leave(w,c,members,log) {
     p.energy>=22 && !p.provisions && !p.flask && dist(c,p)<5)
   if(adults.length<Math.ceil(c.size/4))return false
   const trip=route(w,c,members)
-  if(!trip || c.water<adults.length || c.food*DAY<c.size*trip.steps/2.5)return false
+  if(!trip || c.water<adults.length || c.food*DAY<c.size*(w.campNetwork?walkKm(w,c,w.sites[trip.site])/1.7:trip.steps/2.5))return false
   // Budget two walking legs at a loaded pace, plus a half-day margin.
-  if(w.bands?.reports && Math.min(c.food,adults.length*4)<c.size*(.5+trip.steps/DAY))return false
+  const travel=w.campNetwork ? walkKm(w,c,w.sites[trip.site])/1.7 : trip.steps
+  if(w.bands?.reports && Math.min(c.food,adults.length*4)<c.size*(.5+travel/DAY))return false
   delete c.assembly
   c.lastFusionAttempt=c.contacts[trip.host].triedFusion=w.time
   c.relocation={site:trip.site,start:w.time,support:true,host:trip.host}
@@ -111,7 +114,7 @@ function arrival(w,c,members,alive,log) {
     // A remnant can also join for care or defence even when no new
     // unrelated pair is possible. At least one adult must receive them.
     if(w.bands && !residents.some(p=>w.time-p.born>=18*yearHours(w) && p.hp>40 && !p.stay))return
-    if(!possible(w,members,residents) && !(w.bands && c.size<=4))return
+    if(!possible(w,members,residents) && !(w.bands && c.size<=4) && !(w.campNetwork && falling(c)))return
   }
   delete c.relocation
   for(const p of members) {
@@ -129,6 +132,7 @@ function arrival(w,c,members,alive,log) {
     count(w,'fusionReturns')
     return
   }
+  if(w.campNetwork)w.campNetwork.fusions++
   count(w,'fusions')
   count(w,'fusionPeople',members.length)
   if(w.provisioning)w.provisioning.reunions++
@@ -146,6 +150,7 @@ function arrival(w,c,members,alive,log) {
 
 function atRisk(w,c,members){
   if(!members.length || members.length>8 || c.outpost || members.some(p=>p.stay))return false
+  if(w.campNetwork && falling(c) && riskDays(w,c)<3)return true
   const pairs=localPairs(w,members)
   return !pairs || (members.length<=4 && pairs===1 && w.time-(c.lastBirth??c.founded)>2*yearHours(w))
 }

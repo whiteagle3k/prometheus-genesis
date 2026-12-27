@@ -1,3 +1,4 @@
+import {connectCamps} from './campNetwork.js'
 import { configureLimits, limitArm } from './bottlenecks.js'
 import { replayFrom } from './living.js'
 import { exchangeSalt } from './exchange.js'
@@ -14,6 +15,7 @@ const maxChars = 32 * 1024 * 1024
 function openingWorld(origin){
   const world=create(origin.seed,origin.size,origin.rules)
   if(origin.limits)configureLimits(world,origin.limits)
+  if(origin.campNetwork)connectCamps(world)
   return world
 }
 
@@ -36,6 +38,7 @@ export class Timeline {
       {
         version,
         seed: world.origin,
+        ...(world.campNetwork ? {campNetwork:true} : {}),
         ...(world.limits ? {limits:limitArm(world.limits)} : {}),
         size: world.initialSize,
         rules: {

@@ -1,3 +1,4 @@
+import {falling} from './campNetwork.js'
 import { travelPace } from './walking.js'
 // Residential mobility. Timing, range, carrying limits and
 // choice weights are scenario assumptions, separate from the regional model.
@@ -102,7 +103,7 @@ export function considerMove(w,c){
 }
 
 function depart(w,c,members) {
-  const early=considerMove(w,c)
+  const early=considerMove(w,c) || !!(w.campNetwork && falling(c) && onSiteDays(w,c)>.5 && riskDays(w,c)<4)
   const urgent = early || c.ledger.leanStreak >= 2 || (w.resilience?.migration && riskDays(w,c)<1)
   if (!urgent && members.some(p=>p.restUntil>w.time)) return
   // In the regional experiment review at dawn every week and respect
@@ -110,7 +111,7 @@ function depart(w,c,members) {
   // still reviews at a seasonal boundary or after repeated shortages.
   if (w.persistence?.mobility) {
     if (!w.region.mobile || (!early && w.time % (7*DAY) !== 6) ||
-        w.time - (c.relocated ?? c.founded) < (urgent ? 18 : 55) * DAY) return
+        w.time - (c.relocated ?? c.founded) < (urgent ? w.campNetwork ? 10 : 18 : 55) * DAY) return
   } else if ((!urgent && w.time % (YEAR/4) >= 2 * DAY) ||
       w.time - (c.relocated ?? c.founded) < 9 * DAY) return
   if (c.outpost || members.some(p => p.expedition || p.stay || p.errand || p.raiding ||
@@ -186,7 +187,7 @@ export function seasonalStep(w,p,c) {
     p.action = 'settle'
     p.reason = 'Moving to ' + c.name
     const loaded = p.load || p.flask || p.rations || p.bundleWood
-    const pace = w.time-p.born < 12*yearHours(w) ? 1.65 : (p.body?.pace ?? 2.5)
+    const pace = w.time-p.born < 12*yearHours(w) ? (w.campNetwork?1.7/w.region.km:1.65) : (p.body?.pace ?? 2.5)
     const transit = w.metricWalking && w.time-p.born >= 12*yearHours(w)
     move(p,destination,transit ? travelPace(w,p) * (loaded && !p.load ? .8 : 1) : pace * (loaded ? 0.8 : 1))
     if (loaded) p.energy = Math.max(0,p.energy-1)

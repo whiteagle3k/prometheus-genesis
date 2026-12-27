@@ -1,6 +1,7 @@
 // Experimental demographic projection. It uses the detailed model's founders,
 // heredity and human utility policy. The seasonal hazards below are hypotheses,
 // not measured Palaeolithic rates. No hourly event history can be inferred.
+import {seasonalNetwork,seasonalCouncil,distribute} from './seasonalCamps.mjs'
 import {campHabitat,rationQuarter} from './seasonalAccess.mjs'
 import {riverQuarter,restoreRiver} from './seasonalRiver.mjs'
 import {activate,clamp,rand} from '../src/island.js'
@@ -18,6 +19,7 @@ export const related=(a,b)=>a.parents.includes(b.id)||b.parents.includes(a.id)||
 
 export function simplify(world,rivers=world.riverRecovery,local=!!world.riverAccess){
   const {origin,seed,time,agency,genetics,people,setup}=world
+  const network=local && !!world.campNetwork
   const stocks=Array(10).fill(0)
   for(const a of world.animals)if(!a.dead)stocks[a.kind]++
   const camps=world.tribes.map(({x,z})=>({x,z,store:0}))
@@ -30,6 +32,7 @@ export function simplify(world,rivers=world.riverRecovery,local=!!world.riverAcc
   }
   return {origin,seed,time,agency,genetics,people,setup,camps,region:{km:world.region?.km},
     ...(local?{localFood:true}:{}),
+    ...(network?{social:seasonalNetwork(world,camps)}:{}),
     ...(world.riverAccess?{riverAccess:world.riverAccess}:{}),
     lineage:people.map(line),animals:[],fish:rivers?world.fish:[],
     ...(rivers?{riverRecovery:!!world.riverRecovery,yearDays:365,
@@ -83,6 +86,7 @@ function food(w,config){
   }
   const trips=w.river?riverQuarter(w):null
   let shortage=false
+  const rows=[]
   for(const [i,c] of w.camps.entries()){
     const band=w.people.filter(p=>p.tribe===i)
     if(!band.length){c.store=0;if(w.localFood)c.dried=0;continue}
@@ -96,6 +100,10 @@ function food(w,config){
         (.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
     }
     if(trips)work=Math.max(0,work-trips[i].work)
+    if(w.social){
+      work=Math.max(0,work-c.cost/[92,92,91,90][w.quarter%4])
+      c.cost=0
+    }
     const established=w.localFood && w.quarter>=4
     const gathered=Math.min((established?20:15)*supply,work*(established?1.7:1.4)*Math.sqrt(supply))*yieldFactor
     const k=rand(w)<.5?0:1
@@ -105,7 +113,9 @@ function food(w,config){
       const days=[92,92,91,90][w.quarter%4]
       const potential=c.potential*supply*yieldFactor
       const land=Math.min(Math.max(0,potential-harvest*.55),gathered)+harvest*.55
-      if(rationQuarter(w,c,band,days,need*(established?1.17:w.demandScale??1.28),land,trips[i].food))shortage=true
+      const demand=need*(established?1.17:w.demandScale??1.28)
+      if(w.social)rows.push({i,c,band,days,need:demand,land,fish:trips[i].food})
+      else if(rationQuarter(w,c,band,days,demand,land,trips[i].food))shortage=true
       continue
     }
     const available=gathered+harvest*.55+c.store*.7+(trips?.[i].food??0)
@@ -118,11 +128,17 @@ function food(w,config){
       p.stamina=p.energy
     }
   }
+  if(w.social){
+    distribute(w,rows)
+    for(const {c,band,days,need,land,fish} of rows)
+      if(rationQuarter(w,c,band,days,need,land,fish))shortage=true
+  }
   if(shortage)w.counts.shortageSeasons++
 }
 
 export async function project(w,config,backend){
   if(w.people.length){
+    if(w.social)seasonalCouncil(w)
     if(backend)await prepareAgents(w,backend)
     beginAgents(w)
   }

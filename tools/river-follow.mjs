@@ -9,15 +9,21 @@ import {restoreRiver} from '../web/seasonalRiver.mjs'
 import {participants} from '../web/participants.mjs'
 
 const [index,arm,file,mode]=process.argv.slice(2)
+const camps=mode==='camps' || mode==='cross'
 const closed=mode==='closed'
-const accessStudy=mode==='access' || closed
+const accessStudy=mode==='access' || closed || camps
 const seed=studySeeds[+index]
 const world=JSON.parse(readFileSync(file,'utf8'))
 assert.equal(world.origin,seed)
 const base=(world.time-8)/8760
 assert.ok(base===1 || (accessStudy && base===2))
 assert.equal(!!world.riverRecovery,accessStudy||arm==='B')
-assert.equal(!!world.riverAccess,accessStudy && arm==='B')
+assert.equal(!!world.riverAccess,camps || (accessStudy && arm==='B'))
+if(camps)assert.equal(!!world.campNetwork,arm==='B')
+if(mode==='cross'){
+  if(world.campNetwork)delete world.campNetwork
+  else world.campNetwork={version:1}
+}
 const initial=simplify(watchWorld(seed,false,true,true,accessStudy||arm==='B',false),true)
 const w=simplify(world,true,accessStudy)
 restoreRiver(w)
@@ -65,6 +71,7 @@ if(accessStudy && !closed){
   w.onBudget=(camp,need,land,fish,stored,gap)=>budgets.set(camp,[need,land,fish,stored,gap].map(n=>Number(n.toFixed(5))))
   w.onSeasonLoss=p=>risks.push([seed,arm,w.quarter,p.tribe,p.id,...budgets.get(p.tribe),Number(p.hungerRisk.toFixed(6))])
 }
+const activity=[]
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 try{
   for(let y=base;y<=200;y++){
@@ -76,12 +83,19 @@ try{
         m.due=null
       }
     }
+    if(camps){
+      const counters=w.social?.stats
+      if(counters)assert.ok(Math.abs(counters.sent-counters.received)<1e-6)
+      activity.push({seed,arm,year:y,camps:new Set(w.people.map(p=>p.tribe)).size,
+        ...(counters??{})})
+    }
     assert.equal(w.people.length,72+w.counts.births+arrivals-w.counts.deaths)
     assert.equal(w.time,8+y*8760)
     console.log([seed,arm,y,w.people.length,w.counts.births,arrivals,w.counts.deaths,
       w.counts.hungerDeaths,w.river.grams/1000,...stock(false),...stock(true),early].join(','))
   }
-  if(accessStudy && !closed){
+  if(camps)writeFileSync(file+'.'+mode,JSON.stringify(activity))
+  if(accessStudy && !closed && mode!=='cross'){
     writeFileSync(file+'.risks',JSON.stringify(risks))
     const age=p=>(w.time-p.born)/8760
     const male=w.people.filter(p=>!p.sex && age(p)>=18 && age(p)<55)

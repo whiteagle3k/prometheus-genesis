@@ -1,3 +1,4 @@
+import {reviewCamps,followAid} from './campNetwork.js'
 import {bankChoice,riverAccess as startRiverAccess} from './riverAccess.js'
 import { beginPursuits, followTrail } from './running.js'
 import {dietShift} from './foragingRisk.js'
@@ -1559,6 +1560,10 @@ export function tick(w) {
   if (w.resilience && w.time%DAY===5) {
     observeCaches(w)
     if(w.resilience.planning) updateOutlook(w)
+  }
+  if(w.campNetwork && w.time%DAY===5){
+    followAid(w)
+    reviewCamps(w,alive)
   }
   if(w.passages?.length)travelFamilies(w,changeHome,log)
   if(w.subsistence && [6,12,18].includes(w.time%DAY))findHomes(w,alive,log)
