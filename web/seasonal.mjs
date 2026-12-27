@@ -1,3 +1,4 @@
+import {weeklyQuarter} from './weekly.mjs'
 // Experimental demographic projection. It uses the detailed model's founders,
 // heredity and human utility policy. The seasonal hazards below are hypotheses,
 // not measured Palaeolithic rates. No hourly event history can be inferred.
@@ -84,7 +85,7 @@ function food(w,config){
     const kills=k<2 && prey?wolves*1.6*n/prey:0
     w.stocks[k]=Math.max(0,Math.floor(n*(1+growth)-kills+(rand(w)-.5)*Math.sqrt(n)+rand(w)))
   }
-  const trips=w.river?riverQuarter(w):null
+  const trips=w.river && !w.weekly?riverQuarter(w):null
   let shortage=false
   const rows=[]
   for(const [i,c] of w.camps.entries()){
@@ -100,21 +101,22 @@ function food(w,config){
         (.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
     }
     if(trips)work=Math.max(0,work-trips[i].work)
-    if(w.social){
+    if(w.social && !w.weekly){
       work=Math.max(0,work-c.cost/[92,92,91,90][w.quarter%4])
       c.cost=0
     }
     const established=w.localFood && w.quarter>=4
     const gathered=Math.min((established?20:15)*supply,work*(established?1.7:1.4)*Math.sqrt(supply))*yieldFactor
     const k=rand(w)<.5?0:1
-    const harvest=Math.min(w.stocks[k],Math.floor(rand(w)+.55*work*Math.min(1,w.stocks[k]/150)))
+    const harvest=c.outside?0:Math.min(w.stocks[k],Math.floor(rand(w)+.55*work*Math.min(1,w.stocks[k]/150)))
     w.stocks[k]-=harvest
     if(w.localFood){
       const days=[92,92,91,90][w.quarter%4]
       const potential=c.potential*supply*yieldFactor
       const land=Math.min(Math.max(0,potential-harvest*.55),gathered)+harvest*.55
       const demand=need*(established?1.17:w.demandScale??1.28)
-      if(w.social)rows.push({i,c,band,days,need:demand,land,fish:trips[i].food})
+      if(w.weekly)rows.push({i,c,days,potential,game:harvest*.55,yieldFactor,supply})
+      else if(w.social)rows.push({i,c,band,days,need:demand,land,fish:trips[i].food})
       else if(rationQuarter(w,c,band,days,demand,land,trips[i].food))shortage=true
       continue
     }
@@ -128,6 +130,7 @@ function food(w,config){
       p.stamina=p.energy
     }
   }
+  if(w.weekly)return rows
   if(w.social){
     distribute(w,rows)
     for(const {c,band,days,need,land,fish} of rows)
@@ -142,7 +145,11 @@ export async function project(w,config,backend){
     if(backend)await prepareAgents(w,backend)
     beginAgents(w)
   }
-  food(w,config)
+  const rows=food(w,config)
+  if(w.weekly){
+    await weeklyQuarter(w,rows,backend,newborn)
+    return census(w)
+  }
   w.time+=year/4
   w.quarter++
   if(!w.people.length)return census(w)

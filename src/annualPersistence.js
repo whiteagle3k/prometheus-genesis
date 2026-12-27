@@ -56,13 +56,31 @@ export function rangeTrial(seed,arm) {
   return rangeWorld(seed,arm)
 }
 
-export function annualIsland(seed, variant, {nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false,agency=watch}={}) {
+// Rotate the same three continental masks across the twelve paired seeds.
+export function mainlandWatch(seed){
+  const i=studySeeds.indexOf(seed)
+  if(i<0)throw Error('Missing mainland replicate')
+  const terrain=mainlandRegions[studySeeds[i%3]]
+  const w=annualIsland(seed,'resilient',{nightRest:true,deepRest:true,riverCare:true,
+    openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',
+    watch:true,agency:true,range:'AD',terrain})
+  w.riverRecovery=true
+  w.riverAccess=riverAccess()
+  configureLimits(w,'AJ')
+  connectCamps(w)
+  return w
+}
+
+export function annualIsland(seed, variant, {terrain,nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false,agency=watch}={}) {
   const seasonal = seasonalVariants.includes(variant)
   const study = seasonal || studyVariants.includes(variant)
   if ((!study && !annualVariants.includes(variant)) || !Number.isInteger(seed))
     throw Error('Invalid annual island')
   const setup=defaultSetup()
-  if(range==='C'){
+  if(terrain){
+    Object.assign(setup,{geo:'earth',region:{...terrain}})
+    setup.sites=suggest(setup,[],()=>0,true)
+  }else if(range==='C'){
     const region=mainlandRegions[seed]
     if(!region)throw Error('Missing mainland window')
     Object.assign(setup,{geo:'earth',region})

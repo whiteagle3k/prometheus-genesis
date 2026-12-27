@@ -165,9 +165,13 @@ function splitParty(w,band){
   const adults=band.filter(p=>adult(w,p))
   if(adults.length<6)return []
   const group=adults.slice(0,Math.floor(adults.length/2))
+  if(w.weekly)for(const p of group.slice()){
+    const mate=band.find(q=>q.id===p.partner)
+    if(mate && !group.includes(mate))group.push(mate)
+  }
   for(const p of band){
     if(age(w,p)>=12)continue
-    const carer=band.find(a=>a.id===p.guardian)??band.find(a=>a.id===p.parents[0])
+    const carer=band.find(a=>a.id===(p.carer??p.guardian))??band.find(a=>a.id===p.parents[0])
     if(carer && group.includes(carer))group.push(p)
   }
   if(group.length<5 || band.length-group.length<6)return []
@@ -177,7 +181,7 @@ function splitParty(w,band){
 export function seasonalCouncil(w){
   const {stats,ties}=w.social
   for(const t of Object.values(ties))t.credit*=2**(-.25)
-  const occupied=w.camps.map((c,i)=>i).filter(i=>residents(w,i).length)
+  const occupied=w.camps.map((c,i)=>i).filter(i=>!w.camps[i].outside && residents(w,i).length)
   for(const i of occupied){
     const c=w.camps[i], band=residents(w,i)
     if(!band.some(p=>adult(w,p)) || c.received===w.quarter)continue

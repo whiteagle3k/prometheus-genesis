@@ -1,0 +1,89 @@
+// Alternate starting point for the projection: the actual end of the first or second
+// Watch year. The hourly checkpoint is private intermediate data.
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {studySeeds,watchWorld,mainlandWatch} from '../src/annualPersistence.js'
+import {age,inside} from '../web/weeklyFamilies.mjs'
+import {enableWeekly} from '../web/weekly.mjs'
+import {simplify,project,newborn} from '../web/seasonal.mjs'
+import {restoreRiver} from '../web/seasonalRiver.mjs'
+import {participants} from '../web/participants.mjs'
+
+
+const [index,kind,arm,file,end='200']=process.argv.slice(2)
+const mainland=kind==='m',seed=studySeeds[index]
+assert.ok(['i','m'].includes(kind) && (mainland?['A','B','C']:['A','B','D']).includes(arm))
+const world=JSON.parse(readFileSync(file,'utf8'))
+const base=(world.time-8)/8760
+assert.equal(world.origin,seed)
+assert.equal(world.setup.geo==='earth',mainland)
+assert.ok((base===1 || base===2) && world.campNetwork && world.riverAccess && world.riverRecovery)
+const source=mainland && arm==='B'?watchWorld((seed^0x769631ac)>>>0):null
+const initial=simplify(mainland?mainlandWatch(seed):watchWorld(seed,false,true,true,true,false),true)
+const w=simplify(world,true,true)
+restoreRiver(w)
+// Preserve the habitat baseline and re-pair the random stream for the
+// projection. Keep the actual animal abundance and inheritance stream.
+w.baseline=initial.baseline
+w.seed=initial.seed
+w.quarter=4*base
+w.river.grams=world.foodAccess.fishGrams
+const roster=w.people
+// One-hour action cues expire at the handoff. Preserve utility state and
+// experience, but do not repeat an alarm or hunt for the next 199 years.
+for(const p of roster){
+  p.action=null
+  if(p.agent)p.agent.action=null
+  p.hunting=p.pursuit=p.migrating=null
+}
+for(const r of w.fish)if(r.agent)delete r.agent.source
+w.people=roster.filter(p=>!p.died)
+const losses=roster.filter(p=>p.died)
+for(const p of losses)w.lineage[p.id][4]=p.died
+for(const p of w.people){
+  if(p.due)p.nextBirth=Infinity
+  else if(p.nextChild>w.time)p.nextBirth=4*base+Math.ceil((p.nextChild-w.time)/2190)
+}
+const {births,deaths}=world.counts
+assert.equal(losses.length,deaths)
+const arrivals=roster.length-72-births
+assert.ok(arrivals>=0)
+Object.assign(w.counts,{births,deaths,hungerDeaths:losses.filter(p=>p.reason==='Hunger').length})
+const stock=g=>{
+  const rs=w.fish.filter(r=>!!r.grayling===g)
+  const occupied=rs.filter(r=>r.available || r.eggs || r.young.some(Boolean))
+  return [rs.reduce((s,r)=>s+r.available,0),rs.length-occupied.length,
+    new Set(rs.map(r=>r.river)).size-new Set(occupied.map(r=>r.river)).size]
+}
+
+const annual=[],events=[]
+if(arm!=='A')enableWeekly(w,roster,source)
+if(arm==='D')w.weekly.allowCousins=true
+w.onCrossing=e=>events.push(e)
+const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
+try{
+  for(let y=base;y<=+end;y++){
+    if(y>base)for(let q=0;q<4;q++){
+      await project(w,w.setup,backend)
+      if(arm==='A' && y===base+1)for(const m of w.people.slice())if(m.due && m.due<=w.time){
+        newborn(w,m,roster[m.mate])
+        m.due=null
+      }
+    }
+    const s=w.weekly?.stats??{}
+    const residents=w.people.filter(p=>inside(w,p))
+    const row={year:y,people:residents.length,births:w.counts.births-(s.externalBirths??0),
+      arrivals:arrivals+(s.arrivals??0),departures:s.departures??0,deaths:w.counts.deaths-(s.externalDeaths??0),
+      hungerDeaths:w.counts.hungerDeaths-(s.externalHunger??0),outside:w.people.length-residents.length,
+      externalBirths:s.externalBirths??0,externalDeaths:s.externalDeaths??0,
+      kg:w.river.grams/1000,trout:stock(false)[0],grayling:stock(true)[0],
+      troutLostRivers:stock(false)[2],graylingLostRivers:stock(true)[2],
+      camps:new Set(residents.map(p=>p.tribe)).size,children:residents.filter(p=>age(w,p)<18).length}
+    assert.equal(w.time,8+y*8760)
+    assert.equal(row.people,72+row.births+row.arrivals-row.departures-row.deaths)
+    assert.equal(row.outside,(source?24:0)+row.externalBirths-row.externalDeaths+row.departures-(s.arrivals??0))
+    assert.ok(Math.abs(w.social.stats.sent-w.social.stats.received)<1e-6)
+    annual.push(row)
+  }
+  console.log(JSON.stringify({seed,kind,arm,annual,events,stats:{...w.social.stats,...w.weekly?.stats}}))
+}finally{await backend.close()}

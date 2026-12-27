@@ -1,0 +1,221 @@
+// Opt-in continuation of a camp-network checkpoint. Social and household
+// budgets are in 2,400 kcal rations. Wildlife production remains seasonal.
+import {rand,dist,clamp} from '../src/island.js'
+import {walkKm} from '../src/riverAccess.js'
+import {grantChance} from '../src/exchange.js'
+import {burden} from '../src/recessive.js'
+import {prepareAgents,beginAgents} from '../src/entities.js'
+import {riverQuarter} from './seasonalRiver.mjs'
+import {age,inside,addNeighbours,prepareFamilies,arrangeCare,familyWeek} from './weeklyFamilies.mjs'
+
+const durations=[92,92,91,90]
+const ration=a=>1.17*(a<4?.45:a<13?.72:1)
+export function enableWeekly(w,roster,source){
+  if(!w.social || w.weekly || w.quarter%4)throw Error('Expected annual camp checkpoint')
+  w.weekly={start:w.time,seed:(w.origin^0x51af2)>>>0,weeks:0,stats:{
+    arrivals:0,departures:0,externalBirths:0,externalDeaths:0,externalHunger:0,
+    fosterPlacements:0,firstBirths:0,firstAges:0,intervals:0,months:0,unions:0,newUnions:0,
+    eligibleDays:0,pairedDays:0,unmatchedDays:0,kinBlockedDays:0,remoteDays:0,
+    cohortFirst:0,cohortAges:0,visits:0,preventive:0,repaid:0,lessons:0,recalled:0,shortWeeks:0,bandWeeks:0}}
+  if(source)addNeighbours(w,source)
+  prepareFamilies(w,roster)
+}
+
+// Keep the observation date and place through teaching. A bad season
+// increases the desired buffer and the frequency of visits next year.
+function remember(w,r){
+  const q=w.quarter%4, {band,c}=r
+  const known=p=>{
+    const a=p.lore?.[q]
+    return a && a.x===c.x && a.z===c.z && w.quarter-a.at<=16
+  }
+  const teacher=band.find(p=>age(w,p)>=18 && known(p))
+  const pupil=band.find(p=>age(w,p)>=7 && age(w,p)<18 && !known(p))
+  if(teacher && pupil){
+    ;(pupil.lore??={})[q]={...teacher.lore[q],taught:true}
+    w.weekly.stats.lessons++
+  }
+  const guide=band.find(p=>age(w,p)>=12 && known(p) && p.lore[q].taught)??teacher
+  if(!guide)return 2
+  const a=guide.lore[q]
+  if(a.taught)w.weekly.stats.recalled++
+  return a.danger || a.game+a.fish+a.plants<1 ? 4 : 2
+}
+
+function visit(w,rows){
+  const links=new Map(), {stats,weeks}=w.weekly, {ties,stats:aid}=w.social
+  const busy=new Set()
+  for(const a of rows.slice().sort((a,b)=>a.balance/a.need-b.balance/b.need)){
+    if(!a.adults.length || busy.has(a.i))continue
+    const routes=[]
+    for(const b of rows){
+      if(a===b || busy.has(b.i) || !b.adults.length || (a.c.outside && b.c.outside))continue
+      const key=a.i+'/'+b.i, back=b.i+'/'+a.i
+      if(ties[key]?.hostile>w.quarter || ties[back]?.hostile>w.quarter)continue
+      const edge=a.c.outside || b.c.outside
+      const km=edge?dist(a.c,b.c)*w.region.km+3:walkKm(w,a.c,b.c)
+      if(km>(edge?30:20))continue
+      const kin=a.band.some(p=>b.band.some(q=>p.parents.includes(q.id) ||
+        q.parents.includes(p.id) || p.parents.some(k=>q.parents.includes(k))))
+      const route=a.c.routes[b.i]
+      const known=route && route.x===b.c.x && route.z===b.c.z && w.quarter-route.at<=4
+      const period=known?(kin?3:6):13
+      const urgent=known && a.balance<a.need*a.buffer && route.spare && weeks-route.seen<=6
+      if(!urgent && (weeks+3*Math.min(a.i,b.i)+Math.max(a.i,b.i))%period)continue
+      const cost=(km/3.5+km/2.8+1)/8
+      if(cost>a.production || cost>a.adults.length*a.span)continue
+      routes.push({b,key,back,km,kin,cost,urgent})
+    }
+    const route=routes.sort((a,b)=>b.urgent-a.urgent || a.km-b.km)[0]
+    if(!route)continue
+    const {b,key,back,km,kin,cost}=route
+    a.balance-=cost
+    aid.travel+=cost
+    busy.add(a.i)
+    busy.add(b.i)
+    stats.visits++
+    links.set(key,km)
+    links.set(back,km)
+    for(const [x,y] of [[a,b],[b,a]])x.c.routes[y.i]={
+      x:y.c.x,z:y.c.z,at:w.quarter,seen:weeks,spare:y.balance>2*y.need}
+    const give=Math.min(5.64,b.balance-2*b.need,a.buffer*a.need-a.balance)
+    const prior=ties[back]?.credit??0
+    if(give<.5 || rand(w.weekly)>=grantChance(.24,prior,clamp(-a.balance/a.need),.5,+kin,0,0))continue
+    if(a.balance>=0)stats.preventive++
+    if(prior>.01)stats.repaid++
+    b.balance-=give
+    a.balance+=give
+    aid.sent+=give
+    aid.received+=give
+    aid.shipments++
+    ties[key]={credit:clamp((ties[key]?.credit??0)+give/2)}
+    ties[back]={credit:clamp(prior-give/2)}
+  }
+  return links
+}
+
+function provision(w,r,span,trip,week){
+  const {c,band}=r
+  r.span=span
+  r.adults=band.filter(p=>age(w,p)>=18 && age(w,p)<65 && p.energy>20)
+  for(const p of band)p.careWork=0
+  arrangeCare(w,band)
+  let work=0,need=0
+  for(const p of band){
+    const a=age(w,p), goal=p.agent.goal
+    need+=ration(a)
+    if(a>=10)work+=Math.max(0,(a<16||a>=55?.58:1)-(p.careWork??0))*
+      (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
+  }
+  work=Math.max(0,work-trip.work)
+  const travel=Math.min(work*span,c.cost)
+  work-=travel/span
+  c.cost-=travel
+  const plants=Math.min(Math.max(0,r.potential-r.game),Math.min(20*r.supply,work*1.7*Math.sqrt(r.supply))*r.yieldFactor)
+  r.need=need
+  r.production=(plants*r.weights[week]+r.game)*span
+  r.fish=trip.food*span
+  r.balance=r.production+r.fish+c.stock*.7**(span/91.25)+c.preserved*2**(-span/60)-need*span
+  r.buffer=c.outside?2:remember(w,r)
+  r.plantTotal+=plants*r.weights[week]*span
+  r.fishTotal+=r.fish
+  r.demand+=need*span
+}
+
+function consume(w,r){
+  const {c,band,span,need}=r, {stats}=w.weekly
+  let surplus=Math.max(0,r.balance)
+  const gap=Math.max(0,-r.balance/need)
+  if(!c.outside){
+    stats.bandWeeks++
+    if(gap>0)stats.shortWeeks++
+  }
+  r.missing+=gap*need
+  const accounts=band.map(p=>{
+    const a=age(w,p),cap=a<3?4:a<12?8:a<18?15:24
+    const unit=ration(a)
+    const start=p.reserveDays??(p.reserve!=null?Math.min(cap,p.reserve/(2400*unit)):cap*.8)
+    return {p,a,cap,unit,start}
+  })
+  const refill=accounts.reduce((s,x)=>s+(x.cap-x.start)*x.unit,0)
+  const share=refill>0?Math.min(1,surplus/refill):0
+  surplus-=share*refill
+  for(const {p,a,cap,start} of accounts){
+    const old=Math.max(0,-start)
+    p.reserveDays=start-gap+(cap-start)*share
+    const debt=Math.max(0,-p.reserveDays)
+    const exposure=Math.max(0,debt**2-old**2)/(a<12?11:16)**2
+    p.hungerRisk=1-Math.exp(-exposure)
+    p.hunger=clamp(70*(1-Math.max(0,p.reserveDays)/cap)+debt*3,0,100)
+    p.stamina=p.energy=100-p.hunger*.75
+  }
+  const keep=Math.min(surplus,need*.65*r.days)
+  const dried=Math.min(keep,r.fish+c.preserved*2**(-span/60))
+  c.stock=keep-dried
+  c.preserved=dried-.1*Math.max(0,dried-c.preserved*2**(-span/60))
+}
+
+function mortality(w,span,days,epidemic,conflict){
+  const {stats}=w.weekly
+  w.people=w.people.filter(p=>{
+    const a=age(w,p)
+    const base=a<1?.04:a<5?.008:.0025+.004*Math.exp((a-50)/8)
+    const hazard=base*(1+burden(p))*(p.uncared && a<12?1.5:1)+
+      (epidemic?.14*(1-p.genes.immune):0)+(conflict && a>=16?.06:0)
+    const roll=rand(w.weekly)
+    if(roll>=1-(1-p.hungerRisk)*(1-clamp(hazard))**(span/days))return true
+    if(roll<p.hungerRisk){
+      w.counts.hungerDeaths++
+      if(!inside(w,p))stats.externalHunger++
+    }
+    if(!inside(w,p))stats.externalDeaths++
+    w.counts.deaths++
+    w.lineage[p.id][4]=w.time
+    return false
+  })
+}
+
+export async function weeklyQuarter(w,rows,backend,newborn){
+  const q=w.quarter%4, days=durations[q]
+  const spans=[...Array(12).fill(7),days-84]
+  const epidemic=rand(w.weekly)<.015, conflict=rows.length>1 && rand(w.weekly)<.012
+  if(epidemic)w.counts.outbreaks++
+  if(conflict)w.counts.clashes++
+  for(const r of rows){
+    const previous=w.time===w.weekly.start?92:durations[(q+3)%4]
+    r.c.stock=r.c.store*previous
+    r.c.preserved=r.c.dried*previous
+    r.missing=r.plantTotal=r.fishTotal=r.demand=0
+    const noise=spans.map(()=>1+.25*(2*rand(w.weekly)-1))
+    const mean=noise.reduce((s,x,i)=>s+x*spans[i],0)/days
+    r.weights=noise.map(x=>x/mean)
+  }
+  for(const [week,span] of spans.entries()){
+    if(week && w.people.length){
+      if(backend)await prepareAgents(w,backend)
+      beginAgents(w)
+    }
+    const trips=riverQuarter(w,week*7,span)
+    for(const r of rows)r.band=w.people.filter(p=>p.tribe===r.i)
+    const active=rows.filter(r=>r.band.length)
+    for(const r of active)provision(w,r,span,trips[r.i],week)
+    const links=visit(w,active)
+    for(const r of active)consume(w,r)
+    w.time+=span*24
+    w.weekly.weeks++
+    mortality(w,span,days,epidemic,conflict)
+    familyWeek(w,links,span,newborn)
+  }
+  for(const r of rows){
+    const {c}=r
+    c.store=c.stock/days
+    c.dried=c.preserved/days
+    c.lastGap=r.missing/Math.max(1,r.demand)
+    const witness=w.people.find(p=>p.tribe===r.i && age(w,p)>=18)
+    if(!witness || c.outside)continue
+    ;(witness.lore??={})[q]={at:w.quarter,x:c.x,z:c.z,danger:c.lastGap>.05,
+      fish:r.fishTotal/r.demand,plants:r.plantTotal/r.demand,game:r.game*days/r.demand}
+  }
+  if(rows.some(r=>r.c.lastGap>.25))w.counts.shortageSeasons++
+  w.quarter++
+}

@@ -10,13 +10,13 @@ export function restoreRiver(w){
   for(const r of w.fish)Object.setPrototypeOf(r,TroutReach.prototype)
 }
 const bounds=[0,92,184,275,365]
-export function riverQuarter(w){
-  const q=w.quarter%4,days=bounds[q+1]-bounds[q]
-  const start=Math.floor(w.quarter/4)*365+bounds[q]
+export function riverQuarter(w,offset=0,span){
+  const q=w.quarter%4,days=span??(bounds[q+1]-bounds[q])
+  const start=Math.floor(w.quarter/4)*365+bounds[q]+offset
   const b={riverAccess:w.riverAccess,region:w.region,origin:w.origin,fish:w.fish,yearDays:365,riverRecovery:w.riverRecovery,
     timedFishing:true,shoreFishing:true,foodAccess:w.river.portions}
   const crews=w.camps.map((c,i)=>{
-    const crew=w.river.noTake?[]:w.people.filter(p=>p.tribe===i && w.time-p.born>=16*8760 && p.energy>20)
+    const crew=w.river.noTake || c.outside?[]:w.people.filter(p=>p.tribe===i && w.time-p.born>=16*8760 && p.energy>20)
     const sites=[]
     if(crew.length)for(const r of w.fish){
       const km=Math.max(dist(c,r),returnSteps(r,c))*w.region.km
@@ -85,7 +85,7 @@ export function riverQuarter(w){
         // This is cumulative pressure over the quarter, not an alarm from
         // an individual. Never replay a previous hourly fisher's identity.
         if(r.agent){
-          r.agent.disturbed=w.time+2190
+          r.agent.disturbed=w.time+(span?span*24:2190)
           delete r.agent.source
         }
       }

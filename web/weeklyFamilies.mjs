@@ -1,0 +1,188 @@
+// Rates are hypotheses for the long projection. See docs/river-food.
+import {rand,clamp} from '../src/island.js'
+import {inheritLoad} from '../src/recessive.js'
+
+export const year=8760
+export const age=(w,p)=>(w.time-p.born)/year
+export const inside=(w,p)=>!w.camps[p.tribe].outside
+const fertile=(w,p)=>age(w,p)>=18 && age(w,p)<(p.sex?41:55)
+const genes=({id,genes,alleles,markers,loadVariants,generation,ancestry,denisovan})=>
+  ({id,genes,alleles,markers,loadVariants,generation,ancestry,denisovan})
+
+export function closeKin(w,p,q){
+  const line=a=>[a.id,...a.parents,...a.parents.flatMap(i=>w.lineage[i]?.[2]??[])]
+  const ids=line(p)
+  return line(q).some(i=>ids.includes(i))
+}
+
+// Diagnostic D drops only the shared-grandparent exclusion. Retain the
+// direct line, siblings and avuncular exclusion in every arm.
+export function excluded(w,p,q){
+  if(!w.weekly.allowCousins)return closeKin(w,p,q)
+  const gp=a=>a.parents.flatMap(i=>w.lineage[i]?.[2]??[])
+  return [p.id,...p.parents].some(i=>[q.id,...q.parents,...gp(q)].includes(i)) ||
+    [q.id,...q.parents].some(i=>gp(p).includes(i))
+}
+
+// Two finite off-map bands. Fresh founder genomes and family identities
+// are retained when residents leave or return. No periodic replenishment.
+export function addNeighbours(w,source){
+  if(w.setup.geo!=='earth' || source.origin===w.origin)throw Error('Expected independent mainland neighbours')
+  const base=w.lineage.length, first=w.camps.length
+  for(const sign of [-1,1]){
+    w.camps.push({outside:true,x:sign*148,z:0,potential:12,store:0,dried:0,
+      review:w.quarter,lastGap:0,routes:{},cost:0})
+  }
+  const group=source.people.slice(0,24).map(a=>{
+    const id=base+a.id, tribe=first+a.tribe, c=w.camps[tribe]
+    const p={...genes(a),id,tribe,x:c.x,z:c.z,name:'P'+id,born:w.time+a.born-source.time,
+      parents:a.parents.map(i=>base+i),energy:100,hunger:0,thirst:0,hp:100,skill:.5,sex:a.sex}
+    if(a.youngest!=null)p.youngest=a.youngest+base
+    w.lineage.push([p.id,p.born,p.parents,tribe])
+    return p
+  })
+  // Re-key the founder load. The source cohort has its own local ID space.
+  for(const p of group.slice().sort((a,b)=>a.born-b.born)){
+    p.loadVariants=inheritLoad(w.origin,p.id,p.parents.map(i=>group[i-base]),0)
+  }
+  w.people.push(...group)
+  w.weekly.externalFounders=group.length
+}
+
+export function prepareFamilies(w,roster){
+  const births=new Map()
+  for(const [id,born,parents] of w.lineage){
+    if(parents.length && born>(births.get(parents[0])??-Infinity))births.set(parents[0],born)
+  }
+  for(const p of w.people){
+    if(births.has(p.id))p.lastDelivery=births.get(p.id)
+    if(p.due){
+      p.sire=genes(roster[p.mate])
+      p.delivery=p.due
+      delete p.due
+    }
+    delete p.nextBirth
+  }
+}
+
+// Transfer a household only after physical contact. No population change
+// for the combined region. Children follow their assigned carer.
+export function moveFamily(w,p,to,km){
+  const from=p.tribe, target=w.camps[to]
+  if(from===to)return
+  const party=[p,...w.people.filter(q=>q.tribe===from && age(w,q)<12 &&
+    (q.carer??q.parents[0])===p.id)]
+  target.cost+=party.length*km/1.7/8
+  for(const q of party){
+    if(inside(w,q)===!!target.outside){
+      const key=target.outside?'departures':'arrivals'
+      w.weekly.stats[key]++
+      w.onCrossing?.({hour:w.time,person:q.id,from,to,kind:key,km})
+    }
+    Object.assign(q,{tribe:to,x:target.x,z:target.z})
+    w.counts.relocations++
+  }
+}
+
+// A carer spends productive time. The 43% share is a comparative care
+// estimate. It is not a reduction in a child's caloric requirement.
+export function arrangeCare(w,band){
+  let cost=0
+  const active=band.filter(p=>age(w,p)>=16 && p.energy>20)
+  for(const child of band){
+    const years=age(w,child)
+    if(years>=12)continue
+    const parent=active.find(p=>p.id===child.parents[0])??active.find(p=>p.id===child.parents[1])
+    const helpers=active.filter(p=>p!==parent)
+    const carer=parent??helpers.find(p=>p.id===child.carer)??helpers.find(p=>closeKin(w,p,child))??helpers[0]
+    if(!parent && carer && carer.id!==child.carer && inside(w,child))w.weekly.stats.fosterPlacements++
+    child.carer=carer?.id??null
+    if(!carer){child.uncared=true;continue}
+    child.uncared=false
+    const attention=years<3?.16:years<6?.07:.025
+    cost+=attention
+    if(parent && helpers.length){
+      const helper=helpers.find(p=>age(w,p)>=50)??helpers[0]
+      helper.careWork=(helper.careWork??0)+attention*.43
+      parent.careWork=(parent.careWork??0)+attention*.57
+    }else carer.careWork=(carer.careWork??0)+attention
+  }
+  return cost
+}
+
+export function familyWeek(w,links,days,newborn){
+  const {stats}=w.weekly, people=new Map(w.people.map(p=>[p.id,p]))
+  for(const p of w.people){
+    if(p.partner==null)continue
+    const q=people.get(p.partner)
+    if(!q || q.tribe!==p.tribe || q.partner!==p.id){
+      delete p.partner
+      p.seekAfter=w.time+90*24
+    }
+  }
+  const men=w.people.filter(p=>!p.sex && fertile(w,p))
+  for(const m of w.people.slice()){
+    if(!m.sex)continue
+    if(m.delivery){
+      if(m.delivery>w.time)continue
+      newborn(w,m,m.sire)
+      delete m.nextBirth
+      if(inside(w,m)){
+        if(m.lastDelivery==null){
+          if(m.born>=w.weekly.start){
+            stats.cohortFirst++
+            stats.cohortAges+=age(w,m)
+          }
+          stats.firstBirths++
+          stats.firstAges+=age(w,m)
+        }else if(m.lastDelivery>=w.weekly.start){
+          stats.intervals++
+          stats.months+=(w.time-m.lastDelivery)*12/year
+        }
+      }else stats.externalBirths++
+      m.lastDelivery=w.time
+      delete m.sire
+      delete m.delivery
+      continue
+    }
+    if(!fertile(w,m) || m.seekAfter>w.time)continue
+    if(inside(w,m)){
+      stats.eligibleDays+=days
+      if(m.partner!=null)stats.pairedDays+=days
+      else{
+        const free=men.filter(f=>f.partner==null && !(f.seekAfter>w.time))
+        if(!free.length)stats.unmatchedDays+=days
+        else{
+          const possible=free.filter(f=>!excluded(w,m,f))
+          if(!possible.length)stats.kinBlockedDays+=days
+          else if(!possible.some(f=>f.tribe===m.tribe || links.has(m.tribe+'/'+f.tribe)))stats.remoteDays+=days
+        }
+      }
+    }
+    if(m.partner==null && rand(w.weekly)<1-Math.exp(-days/56)){
+      const options=men.filter(f=>f.partner==null && !(f.seekAfter>w.time) &&
+        (m.tribe===f.tribe || links.has(m.tribe+'/'+f.tribe)) && !excluded(w,m,f))
+      if(!options.length)continue
+      const f=options[Math.floor(rand(w.weekly)*options.length)]
+      if(f.tribe!==m.tribe){
+        const km=links.get(m.tribe+'/'+f.tribe)
+        if(rand(w.weekly)<.5)moveFamily(w,f,m.tribe,km)
+        else moveFamily(w,m,f.tribe,km)
+      }
+      if(inside(w,m)){
+        stats.unions++
+        if(m.paired || f.paired)stats.newUnions++
+      }
+      m.partner=f.id
+      f.partner=m.id
+      m.paired=f.paired=true
+    }
+    const mate=people.get(m.partner)
+    if(!mate || !fertile(w,mate) || w.time-m.lastDelivery<1.7*year)continue
+    const nutrition=clamp(1-m.hunger/100)*clamp(1-mate.hunger/150)
+    if(rand(w.weekly)<1-Math.exp(-days/365*nutrition)){
+      m.delivery=w.time+273*24
+      m.sire=genes(mate)
+    }
+  }
+}

@@ -544,6 +544,24 @@
     ]
   },
   {
+    "author": "Andrew White",
+    "doi": "10.18564/jasss.3393",
+    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
+    "topics": [
+      "Food and energy",
+      "Social networks",
+      "Island communities"
+    ],
+    "url": "https://www.jasss.org/20/4/9.html",
+    "usedIn": [
+      "docs/camp-support.md",
+      "docs/community/README.md",
+      "docs/islands.md",
+      "docs/river-food/README.md"
+    ],
+    "year": "2017"
+  },
+  {
     "title": "A Norwegian study",
     "topics": [
       "Food and energy"
@@ -677,6 +695,16 @@
     "year": 2024
   },
   {
+    "title": "Adoption and stepfamilies",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.tse-fr.eu/publications/journal-article/stepfamilies-adoption-and-other-forms-family-hunter-gatherers",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Age and sex mass estimates, table 3",
     "topics": [
       "Food and energy"
@@ -722,6 +750,16 @@
     "year": "2020"
   },
   {
+    "title": "Agta partnership dynamics",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5540858/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Agta resource-transfer experiment",
     "topics": [
       "Food and energy"
@@ -754,6 +792,23 @@
     "usedIn": [
       "docs/winter-diet/README.md"
     ]
+  },
+  {
+    "author": "Sikora M",
+    "doi": "10.1126/science.aao1807",
+    "title": "Ancient genomes show social and reproductive behavior of early Upper Paleolithic foragers.",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28982795/",
+    "usedIn": [
+      "docs/camp-support.md",
+      "docs/island-visitors.md",
+      "docs/networks/README.md",
+      "docs/river-food/README.md"
+    ],
+    "year": "2017"
   },
   {
     "title": "Apennine wolves",
@@ -829,6 +884,16 @@
     "url": "https://unbc.arcabc.ca/_flysystem/repo-bin/2017-08/unbc_54738.pdf#page=47",
     "usedIn": [
       "docs/field-trial/README.md"
+    ]
+  },
+  {
+    "title": "BaYaka social learning",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6668464/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -1197,6 +1262,16 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S0003347215000214",
     "usedIn": [
       "docs/passage/README.md"
+    ]
+  },
+  {
+    "title": "Cross-cultural evidence",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://hraf.yale.edu/ehc/summaries/marriage-and-family",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -1577,6 +1652,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/",
     "usedIn": [
       "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "evidence of long-distance exchange in southern Africa",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7104358/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -2084,6 +2169,18 @@
     ]
   },
   {
+    "title": "Hadza meat-sharing research",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S1090513800000660",
+    "usedIn": [
+      "docs/exchange/README.md",
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Hadza social networks",
     "topics": [
       "Food and energy"
@@ -2259,6 +2356,23 @@
     "year": 2012
   },
   {
+    "author": "Hill",
+    "doi": "10.1371/journal.pone.0102806",
+    "title": "Hunter-Gatherer Inter-Band Interaction Rates: Implications for Cumulative Culture",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0102806",
+    "usedIn": [
+      "docs/camp-support.md",
+      "docs/exchange/README.md",
+      "docs/island-visitors.md",
+      "docs/river-food/README.md"
+    ],
+    "year": 2014
+  },
+  {
     "title": "Hunter-gatherer multilevel sociality accelerates cumulative cultural evolution",
     "topics": [
       "Food and energy"
@@ -2402,6 +2516,16 @@
     ]
   },
   {
+    "title": "Infant allocare",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29730035/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Interpretative narratives of Neanderthal hunting",
     "topics": [
       "Food and energy"
@@ -2501,6 +2625,16 @@
     "url": "https://www.unm.edu/~hkaplan/KaplanHillLancasterHurtado_2000_LHEvolution.pdf#page=3",
     "usedIn": [
       "docs/lean-years/README.md"
+    ]
+  },
+  {
+    "title": "Kaplan, Hill, Lancaster and Hurtado, Table 1",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.unm.edu/~hkaplan/KaplanHillLancasterHurtado_2000_LHEvolution.pdf",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3934,6 +4068,16 @@
     "year": 2014
   },
   {
+    "title": "The Forager Oral Tradition",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2011.00133/full",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "The Isle of Rum project",
     "topics": [
       "Food and energy"
@@ -4452,22 +4596,6 @@
     "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
     "topics": [
       "Social networks",
-      "Island communities"
-    ],
-    "url": "https://www.jasss.org/20/4/9.html",
-    "usedIn": [
-      "docs/camp-support.md",
-      "docs/community/README.md",
-      "docs/islands.md"
-    ],
-    "year": "2017"
-  },
-  {
-    "author": "Andrew White",
-    "doi": "10.18564/jasss.3393",
-    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
-    "topics": [
-      "Social networks",
       "Modelling"
     ],
     "url": "https://jasss.soc.surrey.ac.uk/20/4/9.html",
@@ -4493,21 +4621,6 @@
       "docs/settlements/drift.html"
     ],
     "year": "2019"
-  },
-  {
-    "author": "Sikora M",
-    "doi": "10.1126/science.aao1807",
-    "title": "Ancient genomes show social and reproductive behavior of early Upper Paleolithic foragers.",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/28982795/",
-    "usedIn": [
-      "docs/camp-support.md",
-      "docs/island-visitors.md",
-      "docs/networks/README.md"
-    ],
-    "year": "2017"
   },
   {
     "author": "N. P. Cooke et al.",
@@ -4643,16 +4756,6 @@
     ]
   },
   {
-    "title": "Hadza meat-sharing research",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://www.sciencedirect.com/science/article/pii/S1090513800000660",
-    "usedIn": [
-      "docs/exchange/README.md"
-    ]
-  },
-  {
     "title": "Human fatalities resulting from wild pig attacks worldwide",
     "topics": [
       "Social networks"
@@ -4671,21 +4774,6 @@
     "usedIn": [
       "docs/community/README.md"
     ]
-  },
-  {
-    "author": "Hill",
-    "doi": "10.1371/journal.pone.0102806",
-    "title": "Hunter-Gatherer Inter-Band Interaction Rates: Implications for Cumulative Culture",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0102806",
-    "usedIn": [
-      "docs/camp-support.md",
-      "docs/exchange/README.md",
-      "docs/island-visitors.md"
-    ],
-    "year": 2014
   },
   {
     "title": "Hunter-gatherers maintain assortativity in cooperation despite high levels of residential change and mixing",
