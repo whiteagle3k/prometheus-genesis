@@ -67,7 +67,17 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
   const ranks = new Map(),
     animals = new Map(w.animals.map((a) => [a.uid, a]))
   const groups = new Map()
+  // Keep the same stance through consecutive bouts. A new arrival earlier
+  // in the roster must not slide the other fishers along the shore.
   const anglers = new Map()
+  if(previous)for(const p of people){
+    const old=previous.get(p.id)
+    if(!old?.fishing || p.action!=='fish')continue
+    const uid=atWork(w,p)?p.work.uid:p.lastFishing?.at===w.time?p.lastFishing.uid:null
+    if(uid==null || old.bankId!==uid)continue
+    if(!anglers.has(uid))anglers.set(uid,new Map())
+    anglers.get(uid).set(old.slot,p.id)
+  }
   for (const p of people) {
     const c = w.tribes[p.tribe],
       rank = ranks.get(c) || 0
@@ -156,10 +166,13 @@ export function choreograph(w, layout, huntingPitch = ({ x, z }) => ({ x, z, a: 
     if ((working || landed) && p.action === 'fish') {
       const bank = w.fish.find(a => a.uid === (working ? p.work.uid : p.lastFishing.uid))
       if (bank) {
-        const slot = anglers.get(bank) ?? 0
+        if(!anglers.has(bank.uid))anglers.set(bank.uid,new Map())
+        const slots=anglers.get(bank.uid), old=previous?.get(p.id)
+        let slot=old?.bankId===bank.uid ? old.slot : 0
+        while(slots.has(slot) && slots.get(slot)!==p.id)slot++
         const stance = riverbank(layoutFor(w.setup),metre).stance(bank,slot)
-        if (stance) Object.assign(pos,stance,{fishing:true})
-        anglers.set(bank,slot+1)
+        if (stance) Object.assign(pos,stance,{fishing:true,bankId:bank.uid,slot})
+        slots.set(slot,p.id)
       }
       continue
     }

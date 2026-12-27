@@ -76,7 +76,7 @@ export function bankWork(w,p,r){
 
 // A small brush trap replaces one cast, consumes nearby deadwood and
 // expires. No unattended catch. A later fisher must work and check it.
-export function fishingMethod(w,p,r){
+export function fishingMethod(w,p,r,canBuild=true){
   const stats=w.lean.stats
   const pair=p.driveWith
   delete p.driveWith
@@ -98,7 +98,7 @@ export function fishingMethod(w,p,r){
     p.reason='Repairing a brush trap'
     return 'build'
   }
-  if(!(w.returns && p.load) && (joint || trained || (w.recovery && p.brush)) && !trap && experience>=6 && r.available>.4*r.capacity && !w.weather){
+  if(canBuild && !(w.returns && p.load) && (joint || trained || (w.recovery && p.brush)) && !trap && experience>=6 && r.available>.4*r.capacity && !w.weather){
     // Two paid hours include a short return walk to accessible brush.
     if(w.crossing)w.crossing.trapPlans++
     const brush=!w.recovery && w.wood.find(b=>b.available && dist(b,r)<=(w.crossing?Math.min(4,(p.body?.pace??2)*1.5):2.5) && clearPath(r,b))

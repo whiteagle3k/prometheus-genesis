@@ -23,10 +23,11 @@ export const activePace = (w,p) => travelPace(w,p)*staminaPace(p)
 // An hour is a decision interval. Travelling only occupies the part of
 // that interval needed to reach the next site. Keep the work at the
 // departure site first when the current decision is still in progress.
-export function walkingTrack(w,p,from,to,corners=[],metre=sceneMetre(w)) {
+export function walkingTrack(w,p,from,to,corners=[],metre=sceneMetre(w),incomingFish=false) {
   if (w.time-p.born < 12*yearHours(w) || !from || !to || from.mode || to.mode || from.hut || to.hut ||
       from.asleep || to.asleep || p.action==='infant') return
-  const working = p.work?.at===w.time && p.work.action===p.action
+  const working = p.work?.at===w.time && p.work.action===p.action &&
+    !(w.shoreFishing && (incomingFish || from.fishing))
   const points=[from]
   let length=0
   for (const end of [...corners,to]) {
@@ -40,7 +41,7 @@ export function walkingTrack(w,p,from,to,corners=[],metre=sceneMetre(w)) {
   const duration=Math.min(1,length/speed)
   const start=working ? 1-duration : from.delivery ? Math.min(3/3600,1-duration) : 0
   const leg={points,length,duration,start,speed}
-  if (!working && !start && !from.delivery && !to.delivery && !from.item && !to.item &&
+  if (!incomingFish && !working && !start && !from.delivery && !to.delivery && !from.item && !to.item &&
       surveying(p) && duration<.99) {
     // Split the search allowance across the route. Use simulation time only
     // so rewinding to a pause reconstructs exactly the same footprint.

@@ -426,8 +426,11 @@ export function spotlight(hud, handle, next, displayBust, pin, hasScenes) {
     if(headline.textContent!==text)headline.textContent=text
   }
   function fishing(p,cast){
-    if(box.hidden || p!==actor || topic!=='fish')return
-    const text=cast?.attempts ? fishingScore(cast.attempts,cast.caught,cast.grayling) : baseTitle
+    if(box.hidden || p!==actor || (!cast && topic!=='fish'))return
+    const text=!cast ? baseTitle : cast.t<0 ?
+      say('Taking aim','Целится','正在瞄准','조준 중') :
+      cast.attempts ? fishingScore(cast.attempts,cast.caught,cast.grayling) :
+      say('Watching the shallows','Следит за мелководьем','观察浅水区','얕은 물을 살피는 중')
     if(headline.textContent!==text)headline.textContent=text
   }
   function show(w, p, hidden, overview, job) {

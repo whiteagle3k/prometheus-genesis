@@ -86,6 +86,7 @@ function validate(data) {
       ...(data.living !== false ? {living:true} : {}),
       riverside: true,
       handSpears: true,
+      shoreFishing: data.nutrition !== false,
       timedFishing: data.nutrition !== false,
       metricWalking: true,
       metricWildlife: true,

@@ -18,12 +18,13 @@ test('Visible strikes count only elapsed outcomes and match the actual finite ca
   const bout=forecast(w).fishing.get(p.id)
   assert.equal(JSON.stringify(w),before)
   assert.equal(fishingFrame(bout,0).attempts,0)
+  assert.equal(fishingFrame(bout,4).attempts,1)
   assert.equal(fishingFrame(bout,14).caught,0)
-  assert.equal(fishingFrame(bout,49).caught,1)
+  assert.equal(fishingFrame(bout,15).caught,1)
   tick(w)
   assert.deepEqual(bout.passes,p.lastFishing.passes)
-  assert.equal(p.lastFishing.passes.length,5)
-  assert.equal(p.lastFishing.caught,2)
+  assert.equal(p.lastFishing.passes.length,22)
+  assert.equal(p.lastFishing.caught,10)
   assert.equal(fishingFrame(bout,3600).caught,p.lastFishing.caught)
   const fisher={skills:{spear:.75},practice:{fish:24},genes:{dexterity:.5,aim:.525}}
   assert.ok(Math.abs(spearAccuracy({},fisher)-.52)<1e-6)
@@ -45,7 +46,8 @@ test('Range, a bystander and time of flight constrain a hand throw',()=>{
 })
 
 test('An unsuccessful volley sends live prey out of spear range on the same tick',()=>{
-  const w=watchWorld(60,true)
+  // Replay the documented miss with its original river economy.
+  const w=watchWorld(60,true,true,false)
   while(w.time<12)tick(w)
   const animal=w.animals.find(a=>a.aimedAt===w.time && a.woolly)
   const at={x:animal.x,z:animal.z}

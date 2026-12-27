@@ -30,7 +30,7 @@ export function attempts(w,reach,method){
   const run=spawningRun(w,reach)
   const trap=method==='trap'||method==='both'
   const drive=method==='drive'||method==='both'
-  if(w.timedFishing && !trap)return spearOpenings(w,reach,drive)*(reach.agent?.goal==='shelter'?.65:1)
+  if(w.timedFishing && !trap)return spearOpenings(w,reach,drive)*(!w.shoreFishing && reach.agent?.goal==='shelter'?.65:1)
   // An undisturbed fence concentrates fish over time but holds no food
   // outside the population ledger. Checking it resets the shared clock.
   const soak=w.foodAccess && trap ? Math.min(3,Math.floor(Math.max(0,
@@ -48,11 +48,34 @@ export function spearAccuracy(w,p,technique=0){
     .08*practice+.06*technique)*(w.weather?.82:1),.05,.8)
 }
 
-export function takeSession(w,r,method,chance,room=Infinity,shots){
+// Plan approaches before rolling accuracy. Gaps represent fish outside
+// spear range. The same schedule drives the observer and the harvest.
+export function spearTargets(w,p,r,method,arrival=0){
+  const clock={seed:(w.origin ^ Math.imul(w.time,0x85ebca6b) ^ Math.imul(p.id,0xc2b2ae35) ^ r.uid)>>>0}
+  const span=3600-arrival, supply=attempts(w,r,method)
+  if(span<10 || !supply)return []
+  const count=Math.min(Math.floor(span/10),Math.floor(supply*span/3600+rand(clock)))
+  if(!count)return []
+  const interval=span/count
+  const targets=[]
+  for(let i=0;i<count;i++){
+    // A close first target permits a reaction in seconds. A sparse pool
+    // may only offer one much later in the visit, or none at all.
+    const offset=i===0 ? (supply>=8 ? 0 : rand(clock)*.7) : i-.35+.6*rand(clock)
+    // The first two fish in a dense shoal can approach together. Leave
+    // enough time to retrieve a catch before attempting the second.
+    const second=i===1 && supply>=8 && interval>50 ?
+      targets[0]+10+Math.floor(rand(clock)*15) : Math.ceil(arrival+offset*interval+3+rand(clock)*2)
+    if(second<=3596)targets.push(second)
+  }
+  return targets
+}
+
+export function takeSession(w,r,method,chance,room=Infinity,shots,targets){
   const spear=w.timedFishing && (method==='solo'||method==='drive')
   const openings=attempts(w,r,method)
   // Stochastic rounding allows sparse water to offer no target at all.
-  const limit=spear ? Math.floor(openings+rand(w)) : Math.min(room,openings)
+  const limit=targets ? targets.length : spear ? Math.floor(openings+rand(w)) : Math.min(room,openings)
   if(w.foodAccess && (method==='trap'||method==='both') && r.barrier){
     if(w.competition){
       w.competition.trapHours+=w.time-r.barrier.checked
@@ -120,7 +143,7 @@ export function mealChoices(w,p,c,options){
         const chance=w.timedFishing && !trap ? spearAccuracy(w,p) : clamp(.18+.35*p.skills.spear+.28*p.genes.dexterity+(trap?.15:paired?.10:0))*
           Math.sqrt(t.available/(t.referenceCapacity??t.capacity))*(w.weather?.7:1)
         const load=n*chance*troutPortion(w,t).grams/1000
-        const rate=tripRate(w,p,c,t,n*chance*kcal,2,1+1.6*load/(p.body?.mass??60))
+        const rate=tripRate(w,p,c,t,n*chance*kcal,w.shoreFishing && !trap ? 1 : 2,1+1.6*load/(p.body?.mass??60))
         o[1]*=clamp(rate/100,.35+.35*gap,1.5)
         if(w.limits?.fish){
           // An unprofitable solo trip can still be worthwhile when starving.

@@ -40,7 +40,10 @@ test('A cue affects only eligible neighbours, without recursively broadcasting',
 })
 
 test('All Watch actors have private memory. A real decision recording replays after a seek',()=>{
-  const w=watchWorld(council.seed),history=Timeline.fresh(w)
+  // The archived answers refer to pre-shore fishing observations. Recreate
+  // their option signatures and reject stale suggestions in newer worlds.
+  const recorded=()=>watchWorld(council.seed,false,true,false)
+  const w=recorded(),history=Timeline.fresh(w)
   const actors=[...w.people,...w.animals]
   assert.equal(new Set(actors.map(a=>a.agent.id)).size,actors.length)
   assert.equal(new Set(actors.map(a=>a.agent)).size,actors.length)
@@ -54,7 +57,7 @@ test('All Watch actors have private memory. A real decision recording replays af
   const copy=Timeline.restore(JSON.parse(JSON.stringify(history.snapshot())))
   copy.seek(24)
   while(copy.pending)copy.rebuild(12)
-  const reference=watchWorld(council.seed)
+  const reference=recorded()
   decisionsFor(reference,{history:council.record})
   while(reference.time<24)tick(reference)
   assert.deepEqual(copy.current.people.map(a=>a.agent),reference.people.map(a=>a.agent))
@@ -142,6 +145,11 @@ test('Real WebSocket, ExoFeed, ExoLink, reconnect and native/portable agreement'
     assert.equal(first.runtime,'Prometheus')
     const step={op:'move',from:8,to:9}
     const next=await ask(2,step)
+    assert.equal(first.world.shoreFishing,true)
+    const bouts=new Map(first.clip.fishing)
+    const arrivals=next.world.people.filter(p=>p.lastFishing?.at===9)
+    assert.ok(arrivals.some(p=>p.lastFishing.arrival>0))
+    for(const p of arrivals)assert.deepEqual(bouts.get(p.id).passes,p.lastFishing.passes)
     socket.close()
     await once(socket,'close')
     socket=connect()
@@ -224,16 +232,16 @@ test('Watch retains paternal variants for existing pregnancies and restores old 
 })
 
 test('Server motion preserves the quarry when a hunt closes during the next hour',()=>{
-  const w=watchWorld(414)
-  while(w.time<35)tick(w)
+  const w=watchWorld(6648)
+  while(w.time<32)tick(w)
   const m=sceneMetre(w), layout=c=>shelters(c,()=>1,m)
   const current=choreograph(w,layout,undefined,null,m)
   const clip=JSON.parse(JSON.stringify(projectMotion(w)))
-  const expected=forecast(w,layout,undefined,current,m).poses.get(5)
+  const expected=forecast(w,layout,undefined,current,m).poses.get(39)
   assert.ok(expected.rush)
   for(const positions of [clip.positions,clip.positions.map(a=>a.slice(0,7)).reverse()]){
     installProjection(w,{...clip,positions})
-    const spot=forecast(w,layout,undefined,current,m).poses.get(5)
+    const spot=forecast(w,layout,undefined,current,m).poses.get(39)
     assert.equal(spot.rush,true)
     assert.equal(spot.quarry.uid,expected.quarry.uid)
     assert.equal(spot.quarry.profile.party,expected.quarry.profile.party)

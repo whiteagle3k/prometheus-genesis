@@ -120,6 +120,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    '4e30f194369580bb', // Old configurations retain two-step spear fishing.
     '8f0f8cc3a424a459', // Autonomous scouts retire completed trips before choosing again.
   ]
   db.prepare(

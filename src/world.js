@@ -49,7 +49,7 @@ import { annualStudy, quarryFor, approach, recallKill, reportKill, checkLoad } f
 import { fieldData, cropYear } from './calibration.js'
 import { hypot } from './island.js'
 import { denisovanShare } from './ancestry.js'
-import { travelPace } from './walking.js'
+import { activePace, travelPace } from './walking.js'
 import { advanceSites, fieldStep, spoilFieldLoads } from './fieldCamp.js'
 import { muster, closeParty } from './handSpear.js'
 import { sceneMetre } from './sceneScale.js'
@@ -268,6 +268,7 @@ export function create(
     wildlifeResponse = false,
     riverside = false,
     timedFishing = false,
+    shoreFishing = false,
     handSpears = false,
     agency = false,
     metricWalking = false,
@@ -691,6 +692,7 @@ export function create(
     w.metricWalking = true
     for (const p of w.people) if (p.bed) p.bed = bedSite(w,w.tribes[p.tribe])
   }
+  if(shoreFishing && timedFishing && metricWalking && riverside)w.shoreFishing=true
   if(agency)setupAgents(w)
   return w
 }
@@ -1338,6 +1340,12 @@ function act(w, p, alive) {
     (p.load ? (p.body?.loaded ?? 0.86) : 1)
   const pace = !w.metricWalking || child ? activityPace :
     transit ? travelPace(w,p) : Math.min(activityPace, travelPace(w,p))
+  // Approach time is part of this hour, never a free hour of fishing.
+  const walkingSeconds=w.shoreFishing && p.action==='fish' && !target.marine ?
+    Math.ceil(3600*dist(p,target)/activePace(w,p)) : 0
+  // New arrivals need to take their stance. A fisher already at the
+  // water can react immediately, including after a missed attempt.
+  const approachSeconds=walkingSeconds>0 ? walkingSeconds+6 : 0
   if(w.fieldwork?.hunting && p.action==='hunt'){
     if(target===p.trail){
       if(move(p,target,pace))p.trail=null
@@ -1451,7 +1459,7 @@ function act(w, p, alive) {
       if (w.provisioning) shareMeal(w, c, alive)
       break
     case 'fish':
-      fish(w, p, target, log)
+      fish(w, p, target, log, approachSeconds)
       break
     case 'hunt':
       hunt(w, p, target, alive, log)

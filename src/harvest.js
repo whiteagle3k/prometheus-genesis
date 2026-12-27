@@ -4,7 +4,7 @@ import { openFieldCamp } from './fieldCamp.js'
 import { approachRange, castAt, clearThrow } from './handSpear.js'
 import { sceneMetre } from './sceneScale.js'
 import { markHunt } from './competition.js'
-import { takeSession, spawningRun, troutPortion, spearAccuracy, spearPasses } from './riverFood.js'
+import { takeSession, spawningRun, troutPortion, spearAccuracy, spearPasses, spearTargets } from './riverFood.js'
 import { edibleKg, portableKg } from './calibration.js'
 import {bankWork,fishingMethod} from './leanSeason.js'
 import { cutPortion } from './winterAccess.js'
@@ -162,7 +162,7 @@ export function unload(c, p) {
   p.load = 0
   p.cargo = null
 }
-export function fish(w, p, reach, log) {
+export function fish(w, p, reach, log, arrival=0) {
   if (reach.marine) {
     if (p.load || !reach.available || dist(p, reach) > 0.7 || !effort(w, p, reach, 3)) return
     w.coast.attempts++
@@ -184,7 +184,10 @@ export function fish(w, p, reach, log) {
       dist(p, reach) > (w.riverside ? .06*sceneMetre(w) : .7)) return
   w.onBankHour?.()
   if(w.lean)bankWork(w,p,reach)
-  if(!effort(w,p,reach,2))return
+  // The old two-hour gate still applies to brush traps and study runs.
+  const trap=reach.barrier?.until>w.time && reach.barrier.camp===p.tribe
+  const immediate=w.shoreFishing && !trap && !p.brush
+  if(!effort(w,p,reach,immediate ? 1 : 2))return
   if(repeat){delete p.fishingAgain;w.returns.repeatCasts++}
   const l = w.tribes[p.tribe].ledger
   w.onCast?.(p,reach)
@@ -195,7 +198,7 @@ export function fish(w, p, reach, log) {
     injure(w, p, 10, 'Slip while fishing', log)
     return
   }
-  const method=w.lean ? fishingMethod(w,p,reach) : 'solo'
+  const method=w.lean ? fishingMethod(w,p,reach,!immediate) : 'solo'
   if(method==='build'){
     l.casts--
     return
@@ -220,15 +223,16 @@ export function fish(w, p, reach, log) {
   const timed=w.timedFishing && spear
   const shots=spear && (timed || w.onSpearBout) ? [] : null
   const accuracy=timed ? spearAccuracy(w,p,technique) : chance*(1+.1*familiarity)
-  const caught=w.riverFood || timed ? takeSession(w,reach,method,accuracy,room,shots) :
+  const targets=timed && w.shoreFishing ? spearTargets(w,p,reach,method,arrival) : null
+  const caught=w.riverFood || timed ? takeSession(w,reach,method,accuracy,room,shots,targets) :
     (rand(w)<chance ? reach.take(1) : 0)
   if(shots){
     if(!w.riverFood && !timed)shots.push(!!caught)
-    const passes=spearPasses(w,p,reach,shots)
-    w.onSpearBout?.(p,reach,passes)
+    const passes=targets ? shots.map((hit,i)=>({second:targets[i],hit})) : spearPasses(w,p,reach,shots)
+    w.onSpearBout?.(p,reach,passes,arrival)
     if(timed){
       if(shots.length && reach.agent){reach.agent.disturbed=w.time;reach.agent.source='p'+p.id}
-      p.lastFishing={at:w.time,uid:reach.uid,passes,caught,grayling:!!reach.grayling}
+      p.lastFishing={at:w.time,uid:reach.uid,passes,caught,grayling:!!reach.grayling,...(targets?{arrival}:{})}
       // A fisher who stays put need not spend another hour arriving.
       if(!caught && !p.load && reach.available)
         p.work={uid:reach.uid,action:'fish',at:w.time,hours:1}

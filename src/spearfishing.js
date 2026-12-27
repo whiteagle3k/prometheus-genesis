@@ -7,14 +7,15 @@ const ramp=(t,a,b)=>{
   return u*u*(3-2*u)
 }
 export function fishingFrame(bout,second){
-  if(!bout)return
+  if(!bout || second<(bout.arrival??0))return
   let attempts=0,caught=0,active
   for(const event of bout.passes){
     const t=second-event.second
     if(t>=0){ attempts++; if(event.hit)caught++ }
     if(t>=-4.8 && t<4)active={t,hit:event.hit,side:event.second%2?1:-1}
   }
-  const tally={attempts,caught,grayling:bout.grayling}
+  const onPoint=active?.hit && active.t>=0 && active.t<2.65
+  const tally={attempts,caught,landed:caught-(onPoint?1:0),grayling:bout.grayling}
   if(!active)return tally
   const {t,hit}=active
   const aim=ramp(t,-3.3,-.55)*(1-ramp(t,.42,1.8))
@@ -22,6 +23,17 @@ export function fishingFrame(bout,second){
   const thrust=ramp(t,-.235,.055)*(1-ramp(t,.23,hit?1.18:.86))
   const lift=hit ? ramp(t,.44,1.48)*(1-ramp(t,2.4,3.8)) : 0
   return {...tally,...active,aim,thrust,lift}
+}
+
+// A shoal is a population, not a row of available targets. Beyond the
+// shallows it can be seen but only an approach in fishingFrame comes
+// within reach of a point. Use the same normal as the bank stance.
+export function offshore(reach,metre,j,beat){
+  const dx=reach.pool.x-reach.x, dz=reach.pool.z-reach.z
+  const forward=(4.5+.34*j)*metre/(Math.hypot(dx,dz)||1)
+  const radius=metre*(.6+.16*j)
+  return {x:reach.pool.x+dx*forward+radius*Math.cos(beat),
+    z:reach.pool.z+dz*forward+radius*.82*Math.sin(beat)}
 }
 
 // The two render rigs, both hands and the impaled fish share this grip.

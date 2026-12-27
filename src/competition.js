@@ -68,6 +68,13 @@ export function trapEffort(w,r){
 // These are scenario parameters, not measured Pleistocene catch rates.
 export function spearOpenings(w,r,drive=false) {
   const density=clamp(r.available/(r.referenceCapacity??r.capacity))
+  if(w.shoreFishing){
+    // Scenario parameters for shallow water. Target supply saturates at
+    // high density and falls when nearby fishing has scattered the shoal.
+    const disturbed=r.agent?.goal==='shelter' ? .65 : 1
+    const passing=(24+(drive?4:0)+(running(w,r)?6:0))*1.5*density/(.5+density)
+    return Math.min(r.available,passing*disturbed*(w.weather?.7:1))
+  }
   const passing=(6+(drive?2:0)+(running(w,r)?2:0))*density
   return Math.min(r.available,passing*(w.weather?.7:1))
 }
@@ -86,7 +93,7 @@ export function chooseReach(w,p,c,visible,allowed){
     const n=Math.min(r.available,(run?4:2)+trap+(paired?2:0))
     const kcal=r.grayling?223:run?172:119
     const visibleFish=w.timedFishing && !trap ? spearOpenings(w,r,paired) : n*Math.sqrt(clamp(r.available/r.capacity))
-    const rate=kcal*visibleFish/(2+(d+dist(c,r))/(p.body?.pace??2))
+    const rate=kcal*visibleFish/((w.shoreFishing && !trap ? 1 : 2)+(d+dist(c,r))/(p.body?.pace??2))
     if(rate>score){score=rate;best=r}
   }
   return best

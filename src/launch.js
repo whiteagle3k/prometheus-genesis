@@ -26,6 +26,7 @@ export const newWorld = (seed, preset, setup = null, magic = false, nightRest = 
       riverside: openCulture,
       agency: openCulture,
       handSpears: openCulture,
+      shoreFishing: openCulture,
       timedFishing: openCulture && ['calories','calibrated','annual','regional'].includes(kind),
       metricWalking: openCulture,
       metricWildlife: openCulture || preset==='annual',

@@ -4,7 +4,7 @@ import { twoFingerCamera } from './touchCamera.js'
 import { sceneMetre, spacing, mapRuler } from './sceneScale.js'
 import { movieCamera } from './movieCamera.js'
 import { eyeMotion, landing } from './strideView.js'
-import { fishingFrame, shoalTarget } from './spearfishing.js'
+import { fishingFrame, shoalTarget, offshore } from './spearfishing.js'
 import { settleStride, pose as bodyPose } from './motion.js'
 import { cameraFlight, easeTurn, nearestAngle, terrainPitch } from './camera.js'
 import { CollisionField, populate, bodyBox, animalSize, carcassScale } from './collisions.js'
@@ -308,6 +308,9 @@ export function view(canvas, onSelect, onPan, world) {
   )
   const wave = mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),240,wakeMaterial(uniforms))
   const trout = mesh(troutGeometry(),400,troutMaterial(uniforms))
+  const catchFish = mesh(troutGeometry(),400,new T.MeshLambertMaterial({
+    vertexColors:true,side:T.DoubleSide,
+  }))
   wave.renderOrder = 1
   const shadow = mesh(
     new T.CircleGeometry(0.5, 10).rotateX(-PI / 2),
@@ -770,12 +773,17 @@ export function view(canvas, onSelect, onPan, world) {
           frame.atSite=true
         }
       }
-      if (p.action==='fish' && (p.work?.at===w.time || frame.bank)) {
-        const bank=frame.bank ?? poses.get(p.id)
-        frame.atSite=!!bank?.fishing && Math.hypot(b.x-bank.x,b.z-bank.z)<.33*metre
+      const bout=p.type!=='animal' && tracks?.fishing.get(p.id)
+      if (bout || (p.action==='fish' && (p.work?.at===w.time || frame.bank))) {
+        const start=poses.get(p.id), end=tracks?.poses.get(p.id)
+        const bank=bout && end?.bankId===bout.uid ? end : frame.bank ?? start
+        frame.atSite=!!bank?.fishing && (!bout || bank.bankId===bout.uid) &&
+          Math.hypot(b.x-bank.x,b.z-bank.z)<.33*metre
         if (frame.atSite) {
+          frame.bank=bank
           frame.facing=bank.a
-          frame.cast=fishingFrame(tracks?.fishing.get(p.id),t*3600)
+          frame.cast=fishingFrame(bout,t*3600)
+          if(frame.cast)delete frame.survey
         }
       }
       if (b.site) {
@@ -956,14 +964,30 @@ export function view(canvas, onSelect, onPan, world) {
     p.frame = frame
     // A visible stance can start before the next hourly harvest result.
     // The animation must never debit a resource or edit the live worker.
+    if(frame?.cast)p.action='fish'
+    else if(Object.hasOwn(p,'action'))delete p.action
     if (frame?.bank && frame.atSite && p.action === 'fish') p.work = {action:'fish',at:w.time}
     else if (Object.hasOwn(p,'work')) delete p.work
     // During a second bout the first catch is set down on the bank.
     const base = model(x, y, z, duels.has(p.id) ? (-duels.get(p.id) * PI) / 2 : facing, k)
-    if(frame?.cast && p.cargo==='fish' && p.load){
-      bundle(base,wildlife,'fish',.14,-.38,p.load)
-      p.load=0
-    } else if(Object.hasOwn(p,'load'))delete p.load
+    if(Object.hasOwn(p,'load'))delete p.load
+    if(frame?.cast){
+      // Show only fish already taken off the point, including a previous
+      // load set down at the bank. This is a view-only count, never cargo.
+      const prior=p.cargo==='fish' && p.load ? (p.lastFishing?.caught ?? 0) : 0
+      if(prior)p.load=0
+      if(detailRange<29*metre){
+        const scale=frame.cast.grayling?.38:.31
+        for(let i=0;i<prior+frame.cast.landed;i++){
+          const side=(i%5-2)*.083, back=.52+.35*(Math.floor(i/5)%2)
+          const u=x+(cos(facing)*side-sin(facing)*back)*metre
+          const v=z-(sin(facing)*side+cos(facing)*back)*metre
+          const h=height(u,v)+(.034+.055*Math.floor(i/10))*metre
+          put(catchFish,u,h,v,metre*scale,metre*scale,metre*scale,0xffefd2,
+            facing+(i%2?PI:0)+.07*sin(i*3.1),0,1.35)
+        }
+      }
+    }
     if(p.fieldTrip?.cargo && !p.load && p.action==='home'){
       p.load=loadWeight(p.fieldTrip.cargo)
       p.cargo='meat'
@@ -1978,7 +2002,8 @@ export function view(canvas, onSelect, onPan, world) {
       } else {
         const sleeping = fpath.sleep > .52
         const actor = Object.assign(Object.create(follow), {frame:fpath,strideSpeed:fv})
-        if (follow.action==='fish' && fpath.atSite && fpath.bank) actor.work={action:'fish',at:w.time}
+        if(fpath.cast)actor.action='fish'
+        if (actor.action==='fish' && fpath.atSite && fpath.bank) actor.work={action:'fish',at:w.time}
         if(fpath.cast && actor.cargo==='fish')actor.load=0
         const g = bodyPose(actor,w.time,gesture,sin(fpath.stridePhase??0)*fv,sleeping)
         // Avoid repeated head dips from striking or picking when time
@@ -2173,13 +2198,11 @@ export function view(canvas, onSelect, onPan, world) {
     // Surface flashes give the observer a way to spot productive pools.
     if (!quiet && distance < 100)
       for (const reach of w.fish) {
-        for (let j = 0; j < Math.ceil(reach.available / 10); j++) {
+        for (let j = 0; j < Math.min(8,Math.ceil(reach.available / 10)); j++) {
           const beat = clock * (0.82 + 0.14 * cos(j)) + reach.uid + j * 2.4
-          const radius = metre * (0.43 + 0.18 * j)
-          const u = reach.pool.x + radius * cos(beat)
-          const v = reach.pool.z + radius * 0.82 * sin(beat)
+          const {x:u,z:v}=offshore(reach,metre,j,beat)
           if (height(u, v) > -0.045 * metre) continue
-          const l = metre * (0.47 + 0.12 * sin(j * 9 + reach.uid))
+          const l = metre * ((reach.grayling?.38:.31) + .032 * sin(j * 9 + reach.uid))
           const yaw = Math.atan2(-sin(beat), 0.82 * cos(beat)) + 0.13 * sin(clock * 11 + j)
           put(
             trout,

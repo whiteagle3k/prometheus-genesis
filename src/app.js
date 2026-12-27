@@ -3631,9 +3631,9 @@ function drawWorld(dt) {
     (!movie.directing && speed >= stillSky) || !!fastForward,
     !paused && !reverse && !fastForward && (movie.directing || speed < playbackFor(25)) && !welcome.open,
   )
-  if (target==='person' && w.people[selected]?.action==='fish') {
-    const p=w.people[selected]
-    story.fishing(p,v.catchProgress(p))
+  const cast=target==='person' && v.catchProgress(w.people[selected])
+  if (cast || (target==='person' && w.people[selected]?.action==='fish')) {
+    story.fishing(w.people[selected],cast)
   }else if(target==='person' && w.people[selected]?.work?.throwRange){
     const p=w.people[selected]
     story.thrown(p,v.huntOutcome(p))

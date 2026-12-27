@@ -24,10 +24,11 @@ export const mainlandRegions={
 
 // Watch uses the full island model with minerals and reactions to passing people.
 // It accepts any unsigned seed and never reads the research census.
-export const mammothScene={seed:414,at:38}
-export function watchWorld(seed, cold=false, agency=true) {
+export const mammothScene={seed:12,at:33}
+export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Invalid Watch seed')
   const world = rangeWorld(seed, 'AD', true, cold, agency)
+  if(!shoreFishing)delete world.shoreFishing
   configureLimits(world, 'AJ')
   return world
 }
@@ -64,7 +65,7 @@ export function annualIsland(seed, variant, {nightRest=false,deepRest=false,rive
   }
   return create(seed,12,{
     openCulture, adaptiveCulture, community, socialBands, setup, range, avoidCamps:true, cooperation:true, exchange:true,
-    agency, riverside:watch, timedFishing:watch, handSpears:watch,
+    agency, riverside:watch, timedFishing:watch, shoreFishing:watch && agency, handSpears:watch,
     metricWalking:watch, metricWildlife:watch, wildlifeResponse:watch, living:watch, magic:watch, crystalCulture:watch,
     alliances:true, climate:true, demography:true, nutrition:true, specialize:true,
     households:'generations', innovation:true, trace:true, audit:true,

@@ -114,7 +114,7 @@ test('Watch 78 scouts throughout the hour without slowing strides or changing ro
 
 test('Autonomous scouts stop proposing the destination once they reach it',()=>{
   const w=watchWorld(731)
-  while(w.time<24)tick(w)
+  while(w.time<29)tick(w)
   const p=w.people[26]
   near(dist(p,p.trek),0)
   const at={x:p.x,z:p.z}

@@ -135,3 +135,34 @@ node --test tests/river-food.test.mjs
 ```
 
 The runner checks population counts, calories, wolf energy balances, cache transfers and catch totals every year. The report compares shared P fields with the previous published study, including full initial and year-one hashes. The wildlife replay verifies both hashes and follows the exact hour the last wolf disappears. For an offline view, copy the generated files beside this study’s index.html and README.md. With dependencies installed, run `node build.mjs` and `node tests/river-view.mjs` to exercise the published comparison and 3D launch links in Chrome.
+
+## Live shoreline fishing
+
+The historical study above keeps its original rules. New Watch worlds and new games with metric travel and timed fishing use a separate `shoreFishing` rule. Old saves without this flag retain their two-step spear sessions.
+
+A fisher who reaches the shallows can strike during the same hour. The simulation budgets walking time, a six-second settling allowance for arrivals and time to recover the spear. On a productive reach the first target can arrive within four to five seconds of taking position. The server schedules approaches before resolving hits. A miss costs the opportunity. Each hit removes one adult and adds its mass and edible energy to the load. The camp gets credited on delivery. Fish circling farther out represent the standing stock and remain beyond spear range. Trap construction and checks still use the slower work cycle.
+
+The density response is a scenario assumption informed by [Characterizing the Angling and Tribal Spearing Walleye Fisheries in the Ceded Territory of Wisconsin, 1990–2015](https://doi.org/10.1002/nafm.10240) and [Catch Rates and Catchability of Walleyes in Angling and Spearing Fisheries in Northern Wisconsin Lakes](https://academic.oup.com/najfm/article-abstract/20/1/109/7862808). These are modern lake fisheries targeting walleye. Their results support separating methods and modelling a nonlinear response to local adult density. They do not establish prehistoric trout harvest rates. The full-stock baseline of 24 close passes per hour, reaction times and the skill curve are parameters to test.
+
+### Short paired check
+
+Run `node tools/shore-fishing.mjs` with the native Prometheus checkout available. [Measurements by seed and pool](shore-fishing.jsonl) cover two comparisons. No external teacher or recorded answers were used. A and B have identical opening populations, with the old and new shoreline rules respectively. Their subsequent choices and random streams can diverge.
+
+| Controlled trout reach | A, kg per hour | B, kg per hour |
+| --- | ---: | ---: |
+| 5% of reference stock | 0.015 | 0.387 |
+| Full reference stock | 0.291 | 2.319 |
+
+Each cell uses 500 bouts with the same skilled adult in clear weather. Fish and loads reset between bouts. The denominator includes both bank hours in A and one hour in B. This local comparison excludes travel, traps, delivery and long-term depletion.
+
+| 12 study islands, first 72 hours combined | A | B |
+| --- | ---: | ---: |
+| River catch, kg | 1,185.15 | 2,444.98 |
+| Bank work, person-hours | 6,276 | 3,087 |
+| Fishing decisions including outward travel, plus loaded return hours | 8,608 | 6,652 |
+| Catch per bank hour, kg | 0.189 | 0.792 |
+| Catch per fishing and return hour, kg | 0.138 | 0.368 |
+| Fish energy delivered to stores, kcal | 748,954 | 1,551,852 |
+| Adults remaining from 55,516 initially | 50,451 | 44,726 |
+
+B delivered more fish energy on all 12 islands. The bank measure counts an hour even if arrival occurred partway through it. The trip measure also includes unsuccessful fishing decisions and homeward hours carrying fish. Both include non-spear river work. Delivery measures stored energy before consumption. These three days do not establish sustainable yields, annual food security or survival. Faster harvesting depleted more fish and requires a separate multi-season check.

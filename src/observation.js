@@ -80,7 +80,7 @@ export function forecast(w, layout, huntingPitch, current, metre=sceneMetre(w)) 
             if(route)tracks.runs.set(p,route)
           }
         }
-        const leg = paths && walkingTrack(w,p,resting,to,paths[p.id],metre)
+        const leg = paths && walkingTrack(w,p,resting,to,paths[p.id],metre,tracks.fishing.has(p.id))
         if (leg && (tracks.has(p) || paths[p.id]?.length || dist(p,q)<=.001))
           tracks.walks.set(p,leg)
         else if (!tracks.has(p) && dist(p,q)>.001) tracks.poses.delete(p.id)
@@ -128,10 +128,10 @@ function traceMotion(w,animated){
   // Keep the actual outcomes from the same cloned tick that supplies motion.
   // Never run a second accuracy check in the renderer.
   tracks.fishing=new Map()
-  next.onSpearBout=(p,reach,passes)=>{
+  next.onSpearBout=(p,reach,passes,arrival)=>{
     const work=w.people[p.id]?.work
-    if(work?.action==='fish' && work.at===w.time && work.uid===reach.uid)
-      tracks.fishing.set(p.id,{passes,uid:reach.uid,grayling:!!reach.grayling})
+    if(w.shoreFishing || (work?.action==='fish' && work.at===w.time && work.uid===reach.uid))
+      tracks.fishing.set(p.id,{passes,uid:reach.uid,grayling:!!reach.grayling,arrival:arrival??0})
   }
   tracks.sleds=new Map()
   next.onSledMove=(uid,sled,pulling)=>tracks.sleds.set(uid,{

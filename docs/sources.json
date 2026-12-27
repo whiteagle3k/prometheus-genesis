@@ -957,6 +957,16 @@
     "year": "2016"
   },
   {
+    "title": "Catch Rates and Catchability of Walleyes in Angling and Spearing Fisheries in Northern Wisconsin Lakes",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://academic.oup.com/najfm/article-abstract/20/1/109/7862808",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Central Italian wolf predation",
     "topics": [
       "Food and energy"
@@ -964,6 +974,16 @@
     "url": "https://esj-journals.onlinelibrary.wiley.com/doi/abs/10.1111/1440-1703.12130",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Characterizing the Angling and Tribal Spearing Walleye Fisheries in the Ceded Territory of Wisconsin, 1990–2015",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1002/nafm.10240",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
