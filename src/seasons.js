@@ -117,7 +117,8 @@ export function preserve(w, c, alive) {
     return
   }
   if (w.resilience?.retrieval && c.noRecacheUntil > w.time) return
-  if(winter && c.fire>0 && c.wood>=1 && stock>daily){
+  if(w.riverAccess && storeRiverSurplus(w,c,keeper,Math.max(daily,refill)))return
+  if(!w.riverAccess && winter && c.fire>0 && c.wood>=1 && stock>daily){
     // Dry surplus fish in small batches at the hearth. The preserved
     // subset remains in pantry stock and the loss enters normal waste.
     const food=c.diet.stock
@@ -354,5 +355,32 @@ export function defuse(w, p, q, threat, grudge, aggression, kin, bond) {
   r.defused++
   p.anger = (p.anger || 0) * 0.4
   if (p.grudges && rand(r) < 0.5) delete p.grudges[q.id]
+  return true
+}
+
+// Process only fresh fish, never another share of previously dried stock.
+// Debit the same fuel, effort and yield loss as the ordinary cache path.
+export function storeRiverSurplus(w,c,keeper,daily){
+  const pantry=c.diet.stock
+  if(pantry.length<9 || c.fire<=0 || c.wood<1 || keeper.energy<15)return false
+  let a=local(w,c)
+  const stored=a?totalKcal(a.stock):0
+  const batch=Math.floor(Math.min(pantry[2]-pantry[8],totalKcal(pantry)-daily,
+    cacheDays(w)*daily-stored,(keeper.know?.rack?4:2)*dayFood))
+  if(batch<600)return false
+  if(!a){
+    a={owner:c.id,x:c.x,z:c.z,stock:[0,0,0]}
+    w.region.caches.push(a)
+  }
+  const food=[0,0,batch,0,0,0,0,0,0]
+  pantry[2]-=batch
+  c.food=totalKcal(pantry)/dayFood
+  const fuel=c.wood
+  if(w.steward)smokeBatch(w,c,a,food,keeper)
+  const smoked=c.wood<fuel
+  packStorage(food,a.stock,c.diet.waste,w.region)
+  w.riverAccess[smoked?'smoked':'dried']+=food[2]
+  c.wood--
+  keeper.energy-=5
   return true
 }

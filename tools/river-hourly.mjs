@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 const [index,arm,days='365',checkpoint]=process.argv.slice(2)
 assert.ok(['A','B'].includes(arm))
 const seed=studySeeds[+index]
-const w=watchWorld(seed,false,true,true,arm==='B')
+const w=watchWorld(seed,false,true,true,arm==='B',false)
 assert.equal(!!w.riverRecovery,arm==='B')
 const backend=participants({...process.env, EVOSIM_ENTITIES:'native'})
 let bank=0

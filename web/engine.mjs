@@ -30,6 +30,7 @@ export function launch(config, rival) {
     handSpears: config.handSpears === true,
     shoreFishing: config.shoreFishing === true,
     riverRecovery: config.riverRecovery === true,
+    riverAccess: config.riverAccess === true,
     timedFishing: config.timedFishing === true,
     metricWalking: config.metricWalking === true,
     metricWildlife: config.metricWildlife === true,

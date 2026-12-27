@@ -562,6 +562,16 @@
     ]
   },
   {
+    "title": "A study across Mediterranean streams",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30345173/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "A study of 148 harvested piglets in north-eastern Poland",
     "topics": [
       "Food and energy"
@@ -579,6 +589,16 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/22634200/",
     "usedIn": [
       "docs/chain/README.md"
+    ]
+  },
+  {
+    "title": "A survey of fish processing in Benin",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.tandfonline.com/doi/full/10.1080/23311932.2019.1641255",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -1142,6 +1162,16 @@
     "url": "https://richardsosis.com/wp-content/uploads/2023/01/1998-barganing-theory-and-cooperative-fishing.pdf#page=2",
     "usedIn": [
       "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "Cooperative labour networks",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9703235/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -1728,6 +1758,7 @@
     "usedIn": [
       "docs/lean-years/README.md",
       "docs/range/README.md",
+      "docs/river-food/README.md",
       "docs/stewardship/README.md",
       "docs/winter-diet/README.md"
     ]
@@ -1869,6 +1900,7 @@
     ],
     "url": "https://orbi.uliege.be/bitstream/2268/5839/1/FoliaZoologica2004-grayling.pdf#page=1",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/winter-balance/README.md"
     ]
   },
@@ -1963,6 +1995,7 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S1090513816000118",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/shortfalls/README.md",
       "docs/trophic/README.md"
     ]
@@ -2333,6 +2366,16 @@
       "docs/wildlands/README.md"
     ],
     "year": "2015"
+  },
+  {
+    "title": "Individual variation in grayling migration",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/eff.70032",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Interpretative narratives of Neanderthal hunting",
@@ -2724,6 +2767,16 @@
     "year": 2014
   },
   {
+    "title": "Mediterranean trout tracking",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.mdpi.com/2410-3888/10/7/308",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Marsh JE et al.",
     "doi": "10.1111/fwb.13736",
     "title": "Medium-term environmental changes influence age-specific survival estimates in a salmonid population",
@@ -3057,7 +3110,18 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S0278416516000210",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/trophic/README.md"
+    ]
+  },
+  {
+    "title": "pattern-oriented modelling",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3223804/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {

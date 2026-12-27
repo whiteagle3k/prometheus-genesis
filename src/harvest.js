@@ -1,3 +1,4 @@
+import {recordBank} from './riverAccess.js'
 import { applyDevice } from './inventionTrial.js'
 import { evadeSpear } from './running.js'
 import { openFieldCamp } from './fieldCamp.js'
@@ -226,6 +227,7 @@ export function fish(w, p, reach, log, arrival=0) {
   const targets=timed && w.shoreFishing ? spearTargets(w,p,reach,method,arrival) : null
   const caught=w.riverFood || timed ? takeSession(w,reach,method,accuracy,room,shots,targets) :
     (rand(w)<chance ? reach.take(1) : 0)
+  if(w.riverAccess)recordBank(w,p,reach)
   if(shots){
     if(!w.riverFood && !timed)shots.push(!!caught)
     const passes=targets ? shots.map((hit,i)=>({second:targets[i],hit})) : spearPasses(w,p,reach,shots)

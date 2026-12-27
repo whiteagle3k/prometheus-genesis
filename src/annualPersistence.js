@@ -1,3 +1,4 @@
+import {riverAccess} from './riverAccess.js'
 // The command-line experiment and the live 3D copy share the same starting rules.
 import { allLimitArms, configureLimits } from './bottlenecks.js'
 import { livingState } from './living.js'
@@ -25,11 +26,12 @@ export const mainlandRegions={
 // Watch uses the full island model with minerals and reactions to passing people.
 // It accepts any unsigned seed and never reads the research census.
 export const mammothScene={seed:12,at:33}
-export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency, riverRecovery=shoreFishing) {
+export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency, riverRecovery=shoreFishing, access=riverRecovery) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Invalid Watch seed')
   const world = rangeWorld(seed, 'AD', true, cold, agency)
   if(!shoreFishing)delete world.shoreFishing
   if(world.shoreFishing && riverRecovery)world.riverRecovery=true
+  if(world.riverRecovery && access)world.riverAccess=riverAccess()
   configureLimits(world, 'AJ')
   return world
 }

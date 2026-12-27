@@ -50,6 +50,7 @@ export class Timeline {
           ...(world.handSpears ? {handSpears:true} : {}),
           ...(world.shoreFishing ? {shoreFishing:true} : {}),
           ...(world.riverRecovery ? {riverRecovery:true} : {}),
+          ...(world.riverAccess ? {riverAccess:true} : {}),
           ...(world.timedFishing ? {timedFishing:true} : {}),
           ...(world.riverside ? {riverside:true} : {}),
           ...(world.metricWalking ? {metricWalking:true} : {}),

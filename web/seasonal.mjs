@@ -1,6 +1,7 @@
 // Experimental demographic projection. It uses the detailed model's founders,
 // heredity and human utility policy. The seasonal hazards below are hypotheses,
 // not measured Palaeolithic rates. No hourly event history can be inferred.
+import {campHabitat,rationQuarter} from './seasonalAccess.mjs'
 import {riverQuarter,restoreRiver} from './seasonalRiver.mjs'
 import {activate,clamp,rand} from '../src/island.js'
 import {layoutFor} from '../src/earth.js'
@@ -12,14 +13,15 @@ import {gzipSync,gunzipSync} from 'node:zlib'
 const year=8760
 const age=(w,p)=>(w.time-p.born)/year
 const line=p=>[p.id,p.born,p.parents,p.tribe]
-const related=(a,b)=>a.parents.includes(b.id)||b.parents.includes(a.id)||
+export const related=(a,b)=>a.parents.includes(b.id)||b.parents.includes(a.id)||
   a.parents.some(id=>b.parents.includes(id))
 
-export function simplify(world,rivers=world.riverRecovery){
+export function simplify(world,rivers=world.riverRecovery,local=!!world.riverAccess){
   const {origin,seed,time,agency,genetics,people,setup}=world
   const stocks=Array(10).fill(0)
   for(const a of world.animals)if(!a.dead)stocks[a.kind]++
   const camps=world.tribes.map(({x,z})=>({x,z,store:0}))
+  if(local)for(const [i,c] of camps.entries())Object.assign(c,campHabitat(world,world.tribes[i]))
   for(const p of people){
     const c=camps[p.tribe]
     p.x=c.x
@@ -27,6 +29,8 @@ export function simplify(world,rivers=world.riverRecovery){
     p.skill=age(world,p)>=16?.5:0
   }
   return {origin,seed,time,agency,genetics,people,setup,camps,region:{km:world.region?.km},
+    ...(local?{localFood:true}:{}),
+    ...(world.riverAccess?{riverAccess:world.riverAccess}:{}),
     lineage:people.map(line),animals:[],fish:rivers?world.fish:[],
     ...(rivers?{riverRecovery:!!world.riverRecovery,yearDays:365,
       river:{portions:!!world.foodAccess,bank:0,grams:0,kcal:0,catch:[0,0]}}:{}),stocks,baseline:[...stocks],
@@ -62,7 +66,11 @@ function food(w,config){
   const season=config.zone==='tropics'?1:(cold?[.83,1.18,1.04,.55]:[1,1.2,1.12,.68])[w.quarter%4]
   const supply={scarce:.71,normal:1,rich:1.35}[config.supply]
   const shock=rand(w)<.04?.45:1
-  const yieldFactor=season*shock*(.85+.3*rand(w))
+  const weather=rand(w)
+  // A seven-day interruption is not a quarter-long total supply shock.
+  const observed=config.zone==='temperate'?[1,1.35,1.31,.87][w.quarter%4]:season
+  const yieldFactor=w.localFood?observed*(1-(1-shock)*7/91)*(.9+.2*weather):
+    season*shock*(.85+.3*weather)
   const prey=w.stocks[0]+w.stocks[1]
   const wolves=w.stocks[7]
   for(let k=0;k<w.stocks.length;k++){
@@ -77,7 +85,7 @@ function food(w,config){
   let shortage=false
   for(const [i,c] of w.camps.entries()){
     const band=w.people.filter(p=>p.tribe===i)
-    if(!band.length){c.store=0;continue}
+    if(!band.length){c.store=0;if(w.localFood)c.dried=0;continue}
     let work=0,need=0
     for(const p of band){
       const years=age(w,p),goal=p.agent.goal
@@ -88,10 +96,18 @@ function food(w,config){
         (.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
     }
     if(trips)work=Math.max(0,work-trips[i].work)
-    const gathered=Math.min(15*supply,work*1.4*Math.sqrt(supply))*yieldFactor
+    const established=w.localFood && w.quarter>=4
+    const gathered=Math.min((established?20:15)*supply,work*(established?1.7:1.4)*Math.sqrt(supply))*yieldFactor
     const k=rand(w)<.5?0:1
     const harvest=Math.min(w.stocks[k],Math.floor(rand(w)+.55*work*Math.min(1,w.stocks[k]/150)))
     w.stocks[k]-=harvest
+    if(w.localFood){
+      const days=[92,92,91,90][w.quarter%4]
+      const potential=c.potential*supply*yieldFactor
+      const land=Math.min(Math.max(0,potential-harvest*.55),gathered)+harvest*.55
+      if(rationQuarter(w,c,band,days,need*(established?1.17:w.demandScale??1.28),land,trips[i].food))shortage=true
+      continue
+    }
     const available=gathered+harvest*.55+c.store*.7+(trips?.[i].food??0)
     c.store=clamp(available-need,0,need*.65)
     const deficit=clamp(1-available/need)
@@ -121,10 +137,10 @@ export async function project(w,config,backend){
   w.people=w.people.filter(p=>{
     const years=age(w,p)
     const hazard=years<1?.04:years<5?.008:.0025+.004*Math.exp((years-50)/8)
-    const hunger=.36*Math.pow(p.hunger/100,4)
+    const hunger=w.localFood?p.hungerRisk:.36*Math.pow(p.hunger/100,4)
     const roll=rand(w)
     if(roll>=hunger+hazard*(1+burden(p))+(epidemic?.14*(1-p.genes.immune):0)+(conflict&&years>=16?.06:0))return true
-    if(roll<hunger)w.counts.hungerDeaths++
+    if(roll<hunger){w.counts.hungerDeaths++;w.onSeasonLoss?.(p)}
     w.counts.deaths++
     w.lineage[p.id][4]=w.time
     return false

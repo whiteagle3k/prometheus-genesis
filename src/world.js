@@ -1,3 +1,4 @@
+import {bankChoice,riverAccess as startRiverAccess} from './riverAccess.js'
 import { beginPursuits, followTrail } from './running.js'
 import {dietShift} from './foragingRisk.js'
 import {portableKg} from './calibration.js'
@@ -270,6 +271,7 @@ export function create(
     timedFishing = false,
     shoreFishing = false,
     riverRecovery = false,
+    riverAccess = false,
     handSpears = false,
     agency = false,
     metricWalking = false,
@@ -696,6 +698,7 @@ export function create(
   if(shoreFishing && timedFishing && metricWalking && riverside)w.shoreFishing=true
   if(agency)setupAgents(w)
   if(w.shoreFishing && riverRecovery && w.yearDays===365)w.riverRecovery=true
+  if(w.riverRecovery && w.region && riverAccess)w.riverAccess=startRiverAccess()
   return w
 }
 const fields = new WeakMap()
@@ -1313,6 +1316,8 @@ function act(w, p, alive) {
   if(w.nightRest && (w.resilience || w.time>=18) && !p.expedition && options.length>1 && options[0][0]==='sleep' &&
       ((p.energy>=16 && !p.ill && (!night || p.lastRest>w.time-6)) || p.thirst>=90 || p.hunger>95))
     options.splice(0,1) // the first option is sleep
+  if(w.riverAccess && w.time>DAY && !child && !night && !p.load && years>=16 &&
+    p.energy>20 && p.skills.spear>.08 && !(p.wound>w.time))bankChoice(w,p,c,options,visibility)
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
   if(w.recovery)brushTrip(w,p,c,target)
   if(w.onFishingChoice)w.onFishingChoice(p,target)
@@ -1335,7 +1340,7 @@ function act(w, p, alive) {
   }
   p.hunting = p.action === 'hunt' && target!==p.trail ? target.uid : null
   const transit = w.metricWalking && !child && (target===c || target===p.bed ||
-    target===p.trek || p.action==='drink' || p.action==='home' || p.action==='return')
+    target===p.trek || (w.riverAccess && w.time>DAY && (target?.bank || target?.type==='trout')) || p.action==='drink' || p.action==='home' || p.action==='return')
   const activityPace =
     (child ? 1.65 : (p.body?.pace ?? 2.55 + p.genes.strength * 0.65)) *
     (p.wound > w.time ? 0.65 : 1) *

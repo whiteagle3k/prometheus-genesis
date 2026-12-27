@@ -77,7 +77,7 @@ test('10,000 years of seasonal data preserve extinction and the true peak betwee
   const game=await owner(path),stats=game.report.summary[0]
   assert.equal(game.elapsed,40000)
   assert.ok(game.series.length<=322)
-  assert.equal(stats.peak,Math.max(...result.samples.map(([s])=>s.population)))
+  assert.equal(stats.peak,Math.max(result.before[0].population,...result.samples.map(([s])=>s.population)))
   assert.equal(Math.max(...game.report.population.map(([,p])=>p[0])),stats.peak)
   const end=result.samples.findIndex(([s])=>s.population===0)+1
   assert.ok(end>0)

@@ -1,3 +1,4 @@
+import {riverMovement} from './riverAccess.js'
 import {recoverReach} from './riverRecovery.js'
 import { assignLoad, burden, retainSireLoad } from './recessive.js'
 import { intercept } from './running.js'
@@ -502,7 +503,9 @@ export function hydrate(w) {
   return w
 }
 export function growRiver(w) {
+  if(w.riverAccess && firstOfMonth(w))riverMovement(w)
   for (const reach of w.fish) reach.daily(w)
+  if(w.riverAccess)return
   // Spring dispersal moves existing adults within each river.
   if (w.time % yearHours(w) === 0)
     for (const reach of w.fish) {

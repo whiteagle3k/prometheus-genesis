@@ -5,7 +5,7 @@ import {firstOfMonth} from '../src/species.js'
 import assert from 'node:assert/strict'
 console.log('seed,arm,yearAfterTake,trout,troutControl,grayling,graylingControl')
 for(const seed of studySeeds)for(const arm of ['A','B']){
-  const pair=[0,1].map(()=>watchWorld(seed,false,true,true,arm==='B'))
+  const pair=[0,1].map(()=>watchWorld(seed,false,true,true,arm==='B',false))
   const n=(w,g)=>w.fish.reduce((s,r)=>s+(!!r.grayling===g?r.available:0),0)
   for(let day=1;day<=365*35;day++){
     for(const w of pair){

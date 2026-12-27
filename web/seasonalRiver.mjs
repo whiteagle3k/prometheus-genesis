@@ -13,16 +13,16 @@ const bounds=[0,92,184,275,365]
 export function riverQuarter(w){
   const q=w.quarter%4,days=bounds[q+1]-bounds[q]
   const start=Math.floor(w.quarter/4)*365+bounds[q]
-  const b={origin:w.origin,fish:w.fish,yearDays:365,riverRecovery:w.riverRecovery,
+  const b={riverAccess:w.riverAccess,region:w.region,origin:w.origin,fish:w.fish,yearDays:365,riverRecovery:w.riverRecovery,
     timedFishing:true,shoreFishing:true,foodAccess:w.river.portions}
   const crews=w.camps.map((c,i)=>{
     const crew=w.river.noTake?[]:w.people.filter(p=>p.tribe===i && w.time-p.born>=16*8760 && p.energy>20)
     const sites=[]
     if(crew.length)for(const r of w.fish){
       const km=Math.max(dist(c,r),returnSteps(r,c))*w.region.km
-      if(km<=7)sites.push({r,hours:1+2*km/3.5})
+      if(km<=7)sites.push({r,hours:1+2*km/3.5,near:km<.5})
     }
-    return {crew,sites,kcal:0,hours:0}
+    return {crew,sites,kcal:0,hours:0,book:w.riverAccess?(c.banks??={}):null}
   })
   for(let day=start;day<start+days;day++){
     b.time=day*DAY+8
@@ -31,10 +31,10 @@ export function riverQuarter(w){
       const {crew,sites}=c
       if(!sites.length)continue
       const pool=[]
-      for(const {r,hours} of sites){
-        if(!r.available)continue
+      for(const {r,hours,near} of sites){
+        if(!r.available && !c.book)continue
         const {kcal,grams}=troutPortion(b,r)
-        pool.push({r,hours,kcal,grams})
+        pool.push({r,hours,kcal,grams,near})
       }
       if(!pool.length)continue
       for(const p of crew){
@@ -44,13 +44,21 @@ export function riverQuarter(w){
         const accuracy=spearAccuracy(b,fisher)
         let best,score=0
         for(const site of pool){
-          const value=attempts(b,site.r,'solo')*accuracy*site.kcal/site.hours
+          const memo=c.book?.[site.r.uid]
+          const expected=!c.book || site.near ? attempts(b,site.r,'solo') :
+            memo && day-memo.day<14 ? memo.targets : 9
+          const value=expected*accuracy*site.kcal/site.hours
           if(value>score){best=site;score=value}
         }
         const effort=p.agent.goal==='recover'?.25:p.agent.goal==='provision'?1:.65
         if(!best || rand(b)>=effort/best.hours**1.55*clamp(score/200)**2)continue
         const {r,hours,kcal,grams}=best
         let room=Math.floor(carryingLimit(p)*1000/grams)
+        if(c.book && !r.available){
+          c.book[r.uid]={day,targets:0}
+          c.hours+=hours
+          continue
+        }
         c.hours+=Math.floor((hours-1)/2)+(hours-1)/2
         for(let h=0;h<3 && h+hours<=8 && room && r.available;h++,b.time++){
           const arrival=h===0?Math.round(((hours-1)/2%1)*3600):0
@@ -65,6 +73,7 @@ export function riverQuarter(w){
           room-=n
           if(!n)break
         }
+        if(c.book)c.book[r.uid]={day,targets:attempts(b,r,'solo')}
         // This is cumulative pressure over the quarter, not an alarm from
         // an individual. Never replay a previous hourly fisher's identity.
         if(r.agent){

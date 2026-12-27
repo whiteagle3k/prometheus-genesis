@@ -9,7 +9,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|entities|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|inventionTrial|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|natureDynamics|nightRest|nutrition|placement|predators|provisioning|recessive|reserves|resources|riverRecovery|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|entities|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|inventionTrial|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|natureDynamics|nightRest|nutrition|placement|predators|provisioning|recessive|reserves|resources|riverAccess|riverRecovery|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -20,6 +20,7 @@ export const release = code
   .update(readFileSync(new URL('../src/utility.json', import.meta.url)))
   .update(readFileSync(new URL('participants.mjs', import.meta.url)))
   .update(readFileSync(new URL('../entities/participant.py', import.meta.url)))
+  .update(readFileSync(new URL('seasonalAccess.mjs', import.meta.url)))
   .update(readFileSync(new URL('seasonalRiver.mjs', import.meta.url)))
   .update(readFileSync(new URL('seasonal.mjs', import.meta.url)))
   .update(readFileSync(new URL('engine.mjs', import.meta.url)))
@@ -121,6 +122,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    '6ef797d42612cf3b', // Access and local food projections are opt-in.
     '05095e8051166471', // Legacy river cohorts.
     '4e30f194369580bb', // Old configurations retain two-step spear fishing.
     '8f0f8cc3a424a459', // Autonomous scouts retire completed trips before choosing again.

@@ -8,7 +8,7 @@ const seed=studySeeds[index]
 assert.ok(seed)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 async function run(arm){
-  const w=simplify(watchWorld(seed,false,true,true,arm.startsWith('B')),true)
+  const w=simplify(watchWorld(seed,false,true,true,arm.startsWith('B'),false),true)
   w.river.noTake=arm.endsWith('0')
   const rows=[false,true].map(g=>{
     const reaches=w.fish.filter(r=>!!r.grayling===g)

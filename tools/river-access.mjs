@@ -1,0 +1,55 @@
+// One complete hourly year. Save only synthetic statistics for publication.
+import {watchWorld,studySeeds} from '../src/annualPersistence.js'
+import {dist,returnSteps} from '../src/island.js'
+import {tick} from '../src/world.js'
+import {prepareAgents} from '../src/entities.js'
+import {participants} from '../web/participants.mjs'
+import {totalKcal,energyBalance} from '../src/nutrition.js'
+import {hydrate} from '../src/resources.js'
+import {writeFileSync,readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const [index,arm,file,previous]=process.argv.slice(2)
+const seed=studySeeds[index]
+assert.ok(arm==='A'||arm==='B')
+const w=previous?hydrate(JSON.parse(readFileSync(previous))):watchWorld(seed,false,true,true,true,arm==='B')
+assert.equal(!!w.riverAccess,arm==='B')
+assert.equal(w.origin,seed)
+assert.equal(w.time,previous?8768:8)
+const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
+const losses=[],days=[],n=x=>Math.round(x*100)/100
+const km=(r,c)=>Math.max(dist(r,c),returnSteps(r,c))*w.region.km
+const sum=(list,f)=>list.reduce((s,r)=>s+f(r),0)
+const local=(c)=>sum(w.region.caches,a=>a.owner===c.id && a.x===c.x && a.z===c.z?totalKcal(a.stock):0)
+w.onLoss=(p,c)=>{
+  if(p.reason!=='Hunger')return
+  const stocks=w.fish.filter(r=>r.available)
+  const d=stocks.map(r=>km(r,c))
+  const nearest=Math.min(...d)
+  losses.push({seed,arm,hour:w.time-8,camp:c.id,person:p.id,age:Math.floor((w.time-p.born)/8760),
+    action:p.action,homeKm:n(dist(p,c)*w.region.km),pantry:totalKcal(c.diet.stock),cache:local(c),
+    carried:sum(w.people,q=>!q.died&&q.tribe===c.id&&q.cargo==='fish'&&q.load>0?q.catchKcal||0:0),
+    nearbyAdults:sum(stocks,(r)=>km(r,c)<=1?r.available:0),
+    dayTripAdults:sum(stocks,r=>km(r,c)<=7?r.available:0),
+    nearestKm:Number.isFinite(nearest)?n(nearest):null,
+    plants:w.groves.filter(r=>r.available && km(r,c)<=3).length,
+    game:w.animals.filter(a=>!a.dead&&a.kind<6&&dist(a,c)*w.region.km<=3).length,
+    people:c.size})
+}
+let bank=0
+w.onBankHour=()=>bank++
+try{
+  for(let day=0;day<=365;day++){
+    const camps=w.tribes.map(c=>[c.size,totalKcal(c.diet.stock),local(c),...c.diet.delivered,...c.diet.eaten,...c.diet.waste])
+    days.push({seed,arm,day,people:w.people.length-w.counts.deaths,hunger:losses.length,
+      grams:w.foodAccess.fishGrams,bank,camps,trout:sum(w.fish,r=>r.grayling?0:r.available),grayling:sum(w.fish,r=>r.grayling?r.available:0)})
+    if([3,30,60,90,120,180,270,365].includes(day))console.log(seed,arm,day,days.at(-1).people,losses.length,n(w.foodAccess.fishGrams/1000))
+    if(day===365)break
+    for(let i=0;i<24;i++){await prepareAgents(w,backend);tick(w)}
+    if(losses.length)writeFileSync(file+'.loss',JSON.stringify(losses))
+    if(day%10===9)writeFileSync(file+'.days',JSON.stringify(days))
+  }
+  writeFileSync(file+'.loss',JSON.stringify(losses))
+  writeFileSync(file+'.days',JSON.stringify(days))
+  console.log('balance',energyBalance(w))
+  writeFileSync(file,JSON.stringify(w))
+}finally{await backend.close()}

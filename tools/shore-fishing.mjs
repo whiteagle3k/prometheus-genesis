@@ -13,7 +13,7 @@ const stock=w=>w.fish.reduce((s,r)=>s+r.available,0)
 const delivered=w=>w.tribes.reduce((s,c)=>s+(c.diet.delivered[2]||0),0)
 const hours=72
 async function trial(seed,shore){
-  const w=watchWorld(seed,false,true,shore)
+  const w=watchWorld(seed,false,true,shore,shore,false)
   const initial=stock(w),kcal=delivered(w),grams=w.foodAccess.fishGrams
   let bank=0,travelAndWork=0,strikes=0,speared=0,carry=0
   w.onBankHour=()=>bank++
@@ -35,7 +35,7 @@ async function trial(seed,shore){
 // Same rested adult, weather and reach reset independently for each trial.
 // Measure the whole old two-hour bout and a full new hour. No traps or travel.
 function pool(share,shore){
-  const w=watchWorld(78,false,true,shore)
+  const w=watchWorld(78,false,true,shore,shore,false)
   const bank=w.fish.find(r=>!r.grayling), prototype=w.people[56]
   let caught=0,strikes=0,kg=0
   const samples=500,duration=shore?1:2

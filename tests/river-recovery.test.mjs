@@ -32,7 +32,7 @@ test('Spawning takes two adults, fry survive parental harvest and do not enter t
 })
 
 test('Empty populations stay empty in isolation. Colonists are debited in the same river and species',()=>{
-  const w=watchWorld(731),r=w.fish[0]
+  const w=watchWorld(731,false,true,true,true,false),r=w.fish[0]
   r.amount=0
   r.young=[0,0,0]
   const donor=Object.assign(Object.create(TroutReach.prototype),r,{amount:r.capacity,uid:999})

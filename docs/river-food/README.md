@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[New study · 200 years of fishing pressure and recovery](#can-a-river-be-fished-out-over-200-years)
+[Latest study · Food access and fishing over 200 years](#food-access-and-fishing-over-200-years)
+
+[200 years of fishing pressure and recovery](#can-a-river-be-fished-out-over-200-years)
 
 ## Results after ten years
 
@@ -258,3 +260,64 @@ Use Node 22 with the native Prometheus checkout and its Python environment. Run 
 2. Within each index, run `node tools/river-hourly.mjs INDEX ARM 365 CHECKPOINT` for A then B. Save stdout in order to `recovery-hourly.jsonl`. Each fish triple contains adults, adult-free patches and completely empty patches, first for trout and then grayling. Use a distinct private checkpoint per world.
 3. Run `node tools/river-follow.mjs INDEX ARM CHECKPOINT` on each corresponding file. Collect stdout in the same order in `follow.csv`. The first row of each world is the measured end of year one. Delete private checkpoints after verification.
 4. Save stdout of `node tools/river-pulse.mjs` as `pulse.csv`. Run `python3 tools/river-check.py` against the four study files to check cohorts, controls, population accounting, hourly agreement before the first transition and paired contrasts.
+
+## Food access and fishing over 200 years
+
+**Where did the food go?** The extra catch in B coincided with fewer hunger deaths during the first year. The advantage reversed in the second. Both fish species were present at every annual island census. Most human groups vanished. A recovered fish population at year 200 can reflect the disappearance of its fishers.
+
+[Annual census](access.csv) · [Hourly checkpoints](access-hourly.csv) · [Work and storage](access-effort.csv) · [Individual losses](access-losses.csv) · [Projected risks](access-risks.csv) · [Remaining families](access-families.csv) · [Fishing closure](access-closed.csv) · [Earlier handoff](access-sensitivity.csv) · [Validation](access-validation.csv)
+
+### Design and results
+
+The same 12 temperate islands started with six camps of 12 people each, normal resources, a March start and 365-day years. A uses the hourly river recovery rules from the previous B at `b63fadb`. Population, bank hours, catch and adult stocks matched that run at all 144 published checkpoints. B changes fish movement, search, travel and surplus processing together. The seasonal approximation is common to both arms, with B retaining its own fish movement, bank memory and handling costs. The previous study used a different projection. Compare A and B within this table.
+
+Both arms ran two full hourly years in the local native Prometheus worker, 420,480 world hours in total. The following 198 years used daily fishing, monthly cohort transitions and quarterly demographic decisions. No live Gemini, saved advice, magic intervention or external resupply was used. The annual counts include all islands, even those without residents.
+
+| Year | Residents A / B | Islands inhabited A / B | Cumulative hunger deaths A / B | Cumulative catch in kg A / B |
+|---:|---:|---:|---:|---:|
+| 0 | 864 / 864 | 12 / 12 | 0 / 0 | 0 / 0 |
+| 1 | 588 / 616 | 12 / 12 | 282 / 261 | 9,568 / 10,376 |
+| 2 | 489 / 406 | 12 / 12 | 415 / 498 | 10,912 / 11,706 |
+| 10 | 356 / 322 | 12 / 12 | 546 / 594 | 15,538 / 15,288 |
+| 50 | 206 / 191 | 12 / 11 | 627 / 669 | 28,097 / 27,224 |
+| 100 | 107 / 109 | 11 / 11 | 661 / 700 | 41,271 / 40,444 |
+| 200 | 13 / 31 | 2 / 3 | 695 / 746 | 52,410 / 49,263 |
+
+In B, deaths attributed to hunger fell from 205 to 174 relative to A by day 90. During year two alone there were 133 in A and 237 in B. On island 7949 the second year ended with 53 residents in A and 11 in B. On 10949 the direction reversed, with 35 in A and 55 in B. The B catch per recorded bank hour fell from 0.78 kg to 0.48 kg across years. During the second year, B brought home 416.1 million plant kcal, 12.7 million meat kcal and only 0.84 million fish kcal. Fewer people also means fewer workers. These figures cannot isolate the cause of the fall in land returns.
+
+At year 200 A had 10 people on 4943 and three on 8563. Only 4943 retained a possible adult pair. B had nine people on 3701, eight on 4943 and 14 on 10949. All three groups had at least one potential pair under the model's age and immediate kinship filters. Long-term viability remains unknown. The mean paired difference was +1.5 residents per island. A descriptive 95% bootstrap interval was −0.67 to +4.42 (10,000 resamples of the 12 pairs, seed 78). Only two pairs favoured B, two favoured A and eight were empty in both. The experiment gives weak evidence for any survival benefit.
+
+| Adult stock on all 12 islands | Start | Year 2 | Year 200 | Year 200 with closure after year 2 |
+|---|---:|---:|---:|---:|
+| Trout A | 43,597 | 10,592 | 58,988 | 61,376 |
+| Trout B | 43,597 | 9,524 | 55,360 | 61,360 |
+| Grayling A | 11,919 | 1,491 | 12,500 | 15,934 |
+| Grayling B | 11,919 | 1,553 | 15,343 | 16,488 |
+
+In B on 10949, a grayling basin first had no adults, juveniles or eggs at the year 68 census. At year 200 B had five empty grayling reaches and 16 empty trout reaches across all islands. A had 31 and three respectively, with no whole basin lost. A separate continuation of every year-two checkpoint with zero subsequent fishing retained both species in every basin. Closure also changed human work and survival. By year 200 it left 25 people in A and zero in B. This is a sensitivity test, with one realization per island and rule set.
+
+### Five changes and their evidence
+
+1. **Access and loss accounting.** [Hadza food consumption in the field and at central places](https://www.sciencedirect.com/science/article/pii/S1090513816000118) motivates keeping field supply, food in transit and delivered kcal separate. Of 913 hourly deaths labelled Hunger, 911 occurred with both pantry and local cache empty. At 891 deaths fish were present within a 7 km route estimate. For 708 deaths another occupied camp had more than three reference days of food at the start of the corresponding day. For 694 deaths the same other camp exceeded that threshold at both daily counts bracketing the death. This is a comparison with 7,200 kcal per resident, before any travel, commitments or spoilage. Multiple deaths may refer to one store. It cannot count preventable deaths. The hour records include the person's action, distance from home, local fish, plants and live game of kinds 0–5. Plant and game counts use 3 km, with a route estimate for plants and straight distance for game. The cause label follows the simulation's terminal state and may include other stresses.
+2. **Seasonal fish movement.** [Mediterranean trout tracking](https://www.mdpi.com/2410-3888/10/7/308) identified 18.2% as mobile. [A study across Mediterranean streams](https://pubmed.ncbi.nlm.nih.gov/30345173/) found a sedentary majority. [Grayling in the Aisne](https://orbi.uliege.be/bitstream/2268/5839/1/FoliaZoologica2004-grayling.pdf#page=1) travelled 70–4,980 m at spawning. [Individual variation in grayling migration](https://onlinelibrary.wiley.com/doi/full/10.1111/eff.70032) shows much longer spring than summer movements. In B, candidate transfers stay within a species and basin, with room at the destination. Trout move in November and may return in January, grayling in April and May. Proposed fractions are 0.18 exp(−km/1.5) up to 7 km and 0.35 exp(−km/3.5) up to 12 km respectively. The 80% return parameter is scaled by remaining stock and capped by visitors and available adults. These kernels and straight-line distances bridge coarse map patches. They are hypotheses, especially for the long tail. B recorded 760 outward transfers and 490 returns in two years.
+3. **Changing fishing sites.** [Human foraging and patch choice](https://www.sciencedirect.com/science/article/pii/S0278416516000210) informs comparison of expected return with travel time. Adults can propose a scouting trip up to 7 km. Home reports expire after 14 days. A recently observed density below 12% suppresses a distant visit. Unseen banks receive a prior. The six-hour plan, two concurrent scouts and thresholds are experimental. B recorded 12,974 search proposals and 6,405 changes between observed sites, including empty sites. A proposal does not guarantee departure.
+4. **Group labour and preservation.** [Cooperative labour networks](https://pmc.ncbi.nlm.nih.gov/articles/PMC9703235/) document group fishing and division of labour in specific societies. [Storage and movement ecology](https://www.sciencedirect.com/science/article/pii/S2352409X24000695) motivates keeping caches local. [A survey of fish processing in Benin](https://www.tandfonline.com/doi/full/10.1080/23311932.2019.1641255) distinguishes smoking from smoke-drying. These are modern analogues. The existing cooperative drive requires a second fisher at the bank. B added shared site reports and year-round processing by an available camp worker. Only fresh surplus above a refill target qualifies. Each batch needs at least 600 kcal, fire, labour, fuel and cache space. Processing loses 10%, with extra fuel and energy for smoke-drying. The 35 and 90 day cache decay scales are scenarios. In two years B stored 1,136,401 smoke-dried and 365,076 dried kcal through the new path. Joint drives accounted for 570 fish in B versus 703 in A. The projection uses solo effort and 60-day storage decay without individual hearth work.
+5. **Seasonal projection.** Following [pattern-oriented modelling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3223804/), compare population, hunger and catch separately. The first eight A islands supplied a local land-food prior from 48 camps. Daily adult rations equal 5.65 + 0.345 per grove within 4 km with a fixed local residual (SD 2.41). The temperate seasonal multipliers are 1, 1.35, 1.31 and 0.87. A random 55% interruption lasts seven days out of 91. Individual deficits first draw down age-dependent reserves. The first-year demand factor 1.28 minimized the sum of population and hunger mean absolute errors over seven candidates. Established groups use 1.17 and a gathering limit of 1.7 per effective worker. At handoff, measured annual land deliveries supply 75% of the habitat estimate after seasonal adjustment. Young camps with a short history may be underestimated. Age curves, hazards and durations remain uncertain. The hourly records and quarterly outcomes are simulated data, without historical population validation.
+
+### Accuracy and reproducibility
+
+Mean absolute error on islands 9437, 10949, 12011 and 13883, held out from fitting, at days 92, 184, 275 and 365. Each comparison starts independently at day zero with the same fishing rules within an arm. The quarterly clock uses equal quarters, while daily river work follows the displayed day boundaries.
+
+| Measurement per island | A previous → local | B previous → local |
+|---|---:|---:|
+| Residents | 20.44 → 11.94 | 16.12 → 12.31 |
+| Cumulative hunger deaths | 18.56 → 9.75 | 14.69 → 12.06 |
+| Cumulative catch, kg | 53.07 → 54.73 | 50.20 → 48.50 |
+
+Switching to the seasonal calculation after only one year predicted 537 / 525 residents at year two versus 489 / 406 measured hourly. Mean absolute island errors were 12.83 / 12.75 people. The earlier handoff produced 24 / 49 residents across five islands each at year 200. This discrepancy is larger than many treatment differences. Use the long projection to test mechanisms. The synthetic identities in the hourly loss table refer to their seed and arm. Projected losses have separate quarterly records with daily ration equivalents for demand, land, fish and surviving stores, fractional deficit and conditional hunger risk. No hourly route can be reconstructed from them.
+
+Run from the Genesis checkout with native Prometheus available, Node 22 and Python 3.10+. Use a private scratch directory as the sole argument. The report script checks historical agreement, checkpoint continuity, population identities, closure and every hunger death before writing the CSVs. Only synthetic measurements belong in the public directory.
+
+```sh
+bash tools/river-study.sh "$scratch"
+```
