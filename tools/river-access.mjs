@@ -19,6 +19,9 @@ assert.equal(!!w.campNetwork,network && arm==='B')
 assert.equal(w.setup.geo==='earth',mainland)
 assert.equal(w.origin,seed)
 assert.equal(w.time,previous?8768:8)
+if(process.env.EVOSIM_FRONTIER==='B' && !previous)w.reliefStudy={calls:0,reviews:0,gatherHours:0}
+if(process.env.EVOSIM_FRONTIER)assert.equal(!!w.reliefStudy,process.env.EVOSIM_FRONTIER==='B')
+const trace=process.env.EVOSIM_TRACE==='1'?(await import('./hungerTrace.mjs')).hungerTrace(w,file,previous):null
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 const losses=[],days=[],n=x=>Math.round(x*100)/100
 const km=(r,c)=>Math.max(dist(r,c),returnSteps(r,c))*w.region.km
@@ -26,6 +29,7 @@ const sum=(list,f)=>list.reduce((s,r)=>s+f(r),0)
 const local=(c)=>sum(w.region.caches,a=>a.owner===c.id && a.x===c.x && a.z===c.z?totalKcal(a.stock):0)
 w.onLoss=(p,c)=>{
   if(p.reason!=='Hunger')return
+  trace?.capture(p,c)
   const stocks=w.fish.filter(r=>r.available)
   const d=stocks.map(r=>km(r,c))
   const nearest=Math.min(...d)
@@ -48,12 +52,13 @@ try{
       grams:w.foodAccess.fishGrams,bank,camps,trout:sum(w.fish,r=>r.grayling?0:r.available),grayling:sum(w.fish,r=>r.grayling?r.available:0)})
     if([3,30,60,90,120,180,270,365].includes(day))console.log(seed,arm,day,days.at(-1).people,losses.length,n(w.foodAccess.fishGrams/1000))
     if(day===365)break
-    for(let i=0;i<24;i++){await prepareAgents(w,backend);tick(w)}
+    for(let i=0;i<24;i++){trace?.before();await prepareAgents(w,backend);tick(w);trace?.after()}
     if(losses.length)writeFileSync(file+'.loss',JSON.stringify(losses))
     if(day%10===9)writeFileSync(file+'.days',JSON.stringify(days))
   }
   writeFileSync(file+'.loss',JSON.stringify(losses))
   writeFileSync(file+'.days',JSON.stringify(days))
+  trace?.finish()
   console.log('balance',energyBalance(w))
   writeFileSync(file,JSON.stringify(w))
 }finally{await backend.close()}

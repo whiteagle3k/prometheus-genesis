@@ -1,0 +1,156 @@
+// The wider territory is a finite pair of adjacent river corridors.
+// Outside bands have the same age, reproduction, food and death processes.
+// Only the central window has an explicit river stock and game ledger.
+import {dist,rand} from '../src/island.js'
+import {walkKm} from '../src/riverAccess.js'
+import {addNeighbours,moveFamily,age} from './weeklyFamilies.mjs'
+
+const spacing=12
+export function configurePanel(w,{adaptive=true,gatherings=true,extra=[]}={}){
+  if(!w.weekly || w.weekly.panel)throw Error('Expected a new weekly continuation')
+  if(extra.length && (!w.weekly.externalFounders || extra.length!==3))
+    throw Error('Expected the original neighbours and three additional pairs')
+  w.weekly.adaptiveKin=adaptive
+  w.weekly.panel={gatherings,expanded:extra.length>0,seed:(w.origin^0x64bf97)>>>0}
+  Object.assign(w.weekly.stats,{observedBirths:0,sumF:0,doubleBirths:0,elevatedUnions:0,
+    gatherings:0,guests:0,assemblyUnions:0,knowledge:0,drives:0,deer:0,meetingCost:0,
+    crisisWeeks:0,resettlements:0,surveys:0,extensions:0,outerMoves:0,returnsToWindow:0})
+  if(!extra.length)return
+  const mark=depth=>{
+    for(const c of w.camps.slice(-2)){
+      c.depth=depth
+      c.x=Math.sign(c.x)*(148+(depth-1)*spacing/w.region.km)
+    }
+  }
+  mark(1)
+  for(const [i,source] of extra.entries()){
+    addNeighbours(w,source)
+    mark(i+2)
+  }
+}
+
+export function linkDistance(w,a,b){
+  if(!a.outside && !b.outside)return walkKm(w,a,b)
+  if(a.outside && b.outside){
+    if(!w.weekly.panel?.expanded || Math.sign(a.x)!==Math.sign(b.x) ||
+       Math.abs(a.depth-b.depth)!==1)return Infinity
+    return spacing
+  }
+  if((a.depth??b.depth??1)>1)return Infinity
+  return dist(a,b)*w.region.km+3
+}
+
+function teach(w,from,to){
+  const teacher=from.adults.find(p=>p.banks && Object.values(p.banks).some(b=>w.time>=b.at && w.time-b.at<8760))
+  if(!teacher)return
+  const [id,note]=Object.entries(teacher.banks).filter(([,b])=>w.time>=b.at && w.time-b.at<8760)
+    .sort((a,b)=>b[1].at-a[1].at)[0]
+  const pupil=to.adults.find(p=>!(p.banks?.[id]?.at>=note.at))
+  if(!pupil)return
+  ;(pupil.banks??={})[id]={...note,taught:true}
+  w.weekly.stats.knowledge++
+}
+
+// Two summer/autumn opportunities per year. Delegates pay outward and
+// return travel plus time at the meeting. No guaranteed rendezvous or kill.
+export function assemble(w,rows,links,week){
+  const {panel,stats}=w.weekly
+  if(!panel?.gatherings || week!==5 || ![1,2].includes(w.quarter%4))return
+  const available=rows.filter(r=>r.adults.length && r.balance>r.need && ![...links.keys()].some(k=>k.startsWith(r.i+'/')))
+  const busy=new Set()
+  links.assembly=new Set()
+  for(const h of available){
+    if(busy.has(h.i))continue
+    const party=[{r:h,km:0,cost:1}]
+    for(const r of available){
+      if(r===h || busy.has(r.i))continue
+      const route=r.c.routes[h.i]
+      if(!route || route.x!==h.c.x || route.z!==h.c.z || w.quarter-route.at>4 ||
+         w.social.ties[r.i+'/'+h.i]?.hostile>w.quarter || w.social.ties[h.i+'/'+r.i]?.hostile>w.quarter)continue
+      const km=linkDistance(w,r.c,h.c)
+      const cost=1+2*km/(3.5*8)
+      if(km>25 || cost>r.span || r.balance<cost)continue
+      party.push({r,km,cost})
+      if(party.length===4)break
+    }
+    if(party.length<2)continue
+    stats.gatherings++
+    stats.guests+=party.length-1
+    for(const {r,cost,km} of party){
+      busy.add(r.i)
+      r.balance-=cost
+      stats.meetingCost+=cost
+      for(const other of party){
+        if(other.r===r)continue
+        const k=r.i+'/'+other.r.i
+        links.set(k,km+other.km)
+        links.assembly.add(k)
+        teach(w,r,other.r)
+      }
+    }
+    if(h.c.outside || party.length<3 || !w.stocks[0])continue
+    stats.drives++
+    if(rand(panel)>=.2*Math.min(1,w.stocks[0]/Math.max(1,w.baseline[0])))continue
+    w.stocks[0]--
+    stats.deer++
+    // Same carcass accounting as the seasonal red deer harvest. Split once.
+    for(const {r} of party)r.balance+=.55*h.days/party.length
+  }
+}
+
+// Explore at a season boundary, leaving no unbudgeted part-week residents.
+// A visit records actual conditions. New land is unoccupied until a household
+// physically moves. The sampled exterior has a hard limit of six sites per side.
+export function resettle(w){
+  if(!w.weekly.panel?.expanded)return
+  const {stats,panel}=w.weekly
+  const bands=w.camps.map((c,i)=>w.people.filter(p=>p.tribe===i))
+  const busy=new Set()
+  for(const [i,band] of bands.entries()){
+    const c=w.camps[i]
+    if(busy.has(i) || !band.length || c.cost>0)continue
+    const extended=c.outside && c.depth<6 && !w.camps.some(t=>t.outside && t.depth>c.depth && t.x*c.x>0)
+    if(band.length<=13 && c.lastGap<.06 && !(c.outside && c.depth===1 && band.length>=8))continue
+    const mover=band.find(p=>age(w,p)>=18 && age(w,p)<55 && p.energy>45)
+    if(!mover)continue
+    const options=[]
+    for(let j=0;j<bands.length;j++){
+      const d=w.camps[j]
+      if(i===j || busy.has(j) || !(c.outside || d.outside))continue
+      const km=linkDistance(w,c,d)
+      if(km>25)continue
+      const note=c.routes[j]
+      if(bands[j].length && !(note?.spare && w.weekly.weeks-note.seen<=6 &&
+         note.x===d.x && note.z===d.z))continue
+      if(!bands[j].length && !d.outside && !note)continue
+      options.push({j,km})
+    }
+    if(extended && band.length>=14)options.push({j:-1,km:spacing})
+    if(!options.length)continue
+    const {j,km}=options[Math.floor(rand(panel)*options.length)]
+    c.cost+=2*km/(3.5*8)
+    stats.surveys++
+    let to=j
+    if(j===-1){
+      to=w.camps.length
+      w.camps.push({...c,x:c.x+Math.sign(c.x)*spacing/w.region.km,depth:c.depth+1,
+        potential:8+8*rand(panel),store:0,dried:0,stock:0,preserved:0,routes:{},cost:0,lastGap:0})
+      stats.extensions++
+    }
+    const target=w.camps[to]
+    const mate=band.find(p=>p.id===mover.partner)
+    const carers=mate?[mover,mate]:[mover]
+    const size=carers.length+band.filter(p=>age(w,p)<12 && carers.some(q=>q.id===(p.carer??p.parents[0]))).length
+    const there=bands[to]?.length??0
+    if(there+size>target.potential || band.length-size<3 || (there===0 && !mate) ||
+       (there>0 && target.lastGap>0))continue
+    for(const p of carers)moveFamily(w,p,to,km)
+    target.routes[i]={at:w.quarter,x:c.x,z:c.z}
+    c.routes[to]={at:w.quarter,x:target.x,z:target.z}
+    busy.add(i)
+    busy.add(to)
+    stats.resettlements++
+    if(!target.outside && !there)stats.returnsToWindow++
+    if(target.depth>1)stats.outerMoves++
+  }
+}

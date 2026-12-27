@@ -1,4 +1,5 @@
-import {reviewCamps,followAid} from './campNetwork.js'
+import {planBasket,underground} from './gathering.js'
+import {reviewCamps,followAid,crisisRoster,crisisChoices} from './campNetwork.js'
 import {bankChoice,riverAccess as startRiverAccess} from './riverAccess.js'
 import { beginPursuits, followTrail } from './running.js'
 import {dietShift} from './foragingRisk.js'
@@ -1320,7 +1321,15 @@ function act(w, p, alive) {
     options.splice(0,1) // the first option is sleep
   if(w.riverAccess && w.time>DAY && !child && !night && !p.load && years>=16 &&
     p.energy>20 && p.skills.spear>.08 && !(p.wound>w.time))bankChoice(w,p,c,options,visibility)
+  if(w.reliefStudy && !night && !child)
+    crisisChoices(w,p,c,options,localFood,visibility,planBasket,clearPath,underground)
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
+  if(w.reliefStudy && p.action==='forage' && target?.available && !target.seen && c.response?.roles[p.id]){
+    target.reliefCamp=c.id
+    target.reliefWorker=p.id
+    target.reliefUntil=w.time+2
+    w.reliefStudy.gatherHours++
+  }
   if(w.recovery)brushTrip(w,p,c,target)
   if(w.onFishingChoice)w.onFishingChoice(p,target)
   if (w.provisioning && !w.access?.people) {
@@ -1566,6 +1575,7 @@ export function tick(w) {
     followAid(w)
     reviewCamps(w,alive)
   }
+  if(w.reliefStudy && [6,12,16].includes(w.time%DAY))crisisRoster(w,alive)
   if(w.passages?.length)travelFamilies(w,changeHome,log)
   if(w.subsistence && [6,12,18].includes(w.time%DAY))findHomes(w,alive,log)
   if (w.seasonalMoves) seasonalMoves(w,alive,log)

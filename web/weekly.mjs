@@ -1,7 +1,7 @@
 // Opt-in continuation of a camp-network checkpoint. Social and household
 // budgets are in 2,400 kcal rations. Wildlife production remains seasonal.
-import {rand,dist,clamp} from '../src/island.js'
-import {walkKm} from '../src/riverAccess.js'
+import {rand,clamp} from '../src/island.js'
+import {assemble,resettle,linkDistance} from './frontier.mjs'
 import {grantChance} from '../src/exchange.js'
 import {burden} from '../src/recessive.js'
 import {prepareAgents,beginAgents} from '../src/entities.js'
@@ -49,11 +49,11 @@ function visit(w,rows){
     if(!a.adults.length || busy.has(a.i))continue
     const routes=[]
     for(const b of rows){
-      if(a===b || busy.has(b.i) || !b.adults.length || (a.c.outside && b.c.outside))continue
+      if(a===b || busy.has(b.i) || !b.adults.length)continue
       const key=a.i+'/'+b.i, back=b.i+'/'+a.i
       if(ties[key]?.hostile>w.quarter || ties[back]?.hostile>w.quarter)continue
       const edge=a.c.outside || b.c.outside
-      const km=edge?dist(a.c,b.c)*w.region.km+3:walkKm(w,a.c,b.c)
+      const km=linkDistance(w,a.c,b.c)
       if(km>(edge?30:20))continue
       const kin=a.band.some(p=>b.band.some(q=>p.parents.includes(q.id) ||
         q.parents.includes(p.id) || p.parents.some(k=>q.parents.includes(k))))
@@ -100,9 +100,13 @@ function provision(w,r,span,trip,week){
   r.adults=band.filter(p=>age(w,p)>=18 && age(w,p)<65 && p.energy>20)
   for(const p of band)p.careWork=0
   arrangeCare(w,band)
+  const crisis=w.weekly.panel && !c.outside && c.stock+c.preserved<2*band.length
+  if(crisis)w.weekly.stats.crisisWeeks++
   let work=0,need=0
   for(const p of band){
-    const a=age(w,p), goal=p.agent.goal
+    const a=age(w,p)
+    const goal=crisis && a>=16 && p.energy>=40 && ['learn','explore'].includes(p.agent.goal)
+      ? 'provision' : p.agent.goal
     need+=ration(a)
     if(a>=10)work+=Math.max(0,(a<16||a>=55?.58:1)-(p.careWork??0))*
       (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
@@ -148,6 +152,7 @@ function consume(w,r){
     p.hungerRisk=1-Math.exp(-exposure)
     p.hunger=clamp(70*(1-Math.max(0,p.reserveDays)/cap)+debt*3,0,100)
     p.stamina=p.energy=100-p.hunger*.75
+    w.onRation?.(p,r,gap,start)
   }
   const keep=Math.min(surplus,need*.65*r.days)
   const dried=Math.min(keep,r.fish+c.preserved*2**(-span/60))
@@ -165,6 +170,7 @@ function mortality(w,span,days,epidemic,conflict){
     const roll=rand(w.weekly)
     if(roll>=1-(1-p.hungerRisk)*(1-clamp(hazard))**(span/days))return true
     if(roll<p.hungerRisk){
+      w.onHungerLoss?.(p)
       w.counts.hungerDeaths++
       if(!inside(w,p))stats.externalHunger++
     }
@@ -200,6 +206,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     const active=rows.filter(r=>r.band.length)
     for(const r of active)provision(w,r,span,trips[r.i],week)
     const links=visit(w,active)
+    assemble(w,active,links,week)
     for(const r of active)consume(w,r)
     w.time+=span*24
     w.weekly.weeks++
@@ -217,5 +224,6 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       fish:r.fishTotal/r.demand,plants:r.plantTotal/r.demand,game:r.game*days/r.demand}
   }
   if(rows.some(r=>r.c.lastGap>.25))w.counts.shortageSeasons++
+  resettle(w)
   w.quarter++
 }

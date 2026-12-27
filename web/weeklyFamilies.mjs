@@ -1,4 +1,5 @@
 // Rates are hypotheses for the long projection. See docs/river-food.
+import {kinship,kinBarrier} from './pedigree.mjs'
 import {rand,clamp} from '../src/island.js'
 import {inheritLoad} from '../src/recessive.js'
 
@@ -18,6 +19,7 @@ export function closeKin(w,p,q){
 // Diagnostic D drops only the shared-grandparent exclusion. Retain the
 // direct line, siblings and avuncular exclusion in every arm.
 export function excluded(w,p,q){
+  if(w.weekly.adaptiveKin)return kinBarrier(w,p,q)
   if(!w.weekly.allowCousins)return closeKin(w,p,q)
   const gp=a=>a.parents.flatMap(i=>w.lineage[i]?.[2]??[])
   return [p.id,...p.parents].some(i=>[q.id,...q.parents,...gp(q)].includes(i)) ||
@@ -46,7 +48,7 @@ export function addNeighbours(w,source){
     p.loadVariants=inheritLoad(w.origin,p.id,p.parents.map(i=>group[i-base]),0)
   }
   w.people.push(...group)
-  w.weekly.externalFounders=group.length
+  w.weekly.externalFounders=(w.weekly.externalFounders??0)+group.length
 }
 
 export function prepareFamilies(w,roster){
@@ -120,6 +122,10 @@ export function familyWeek(w,links,days,newborn){
       p.seekAfter=w.time+90*24
     }
   }
+  if(w.weekly.adaptiveKin)for(const p of w.people){
+    if(fertile(w,p) && p.partner==null && !(p.seekAfter>w.time))p.unpairedSince??=w.time
+    else delete p.unpairedSince
+  }
   const men=w.people.filter(p=>!p.sex && fertile(w,p))
   for(const m of w.people.slice()){
     if(!m.sex)continue
@@ -128,6 +134,12 @@ export function familyWeek(w,links,days,newborn){
       newborn(w,m,m.sire)
       delete m.nextBirth
       if(inside(w,m)){
+        if(w.weekly.panel){
+          const child=w.people.at(-1)
+          stats.observedBirths++
+          stats.sumF+=kinship(w,m.id,m.sire.id)
+          if(child.loadVariants.double.length)stats.doubleBirths++
+        }
         if(m.lastDelivery==null){
           if(m.born>=w.weekly.start){
             stats.cohortFirst++
@@ -163,7 +175,12 @@ export function familyWeek(w,links,days,newborn){
       const options=men.filter(f=>f.partner==null && !(f.seekAfter>w.time) &&
         (m.tribe===f.tribe || links.has(m.tribe+'/'+f.tribe)) && !excluded(w,m,f))
       if(!options.length)continue
-      const f=options[Math.floor(rand(w.weekly)*options.length)]
+      // Prefer the lowest kinship among people actually met this week.
+      const risks=w.weekly.adaptiveKin?options.map(f=>kinship(w,m.id,f.id)):null
+      const pool=risks?options.filter((f,i)=>risks[i]===Math.min(...risks)):options
+      const f=pool[Math.floor(rand(w.weekly)*pool.length)]
+      if(w.weekly.panel && m.tribe!==f.tribe && links.assembly?.has(m.tribe+'/'+f.tribe))
+        stats.assemblyUnions++
       if(f.tribe!==m.tribe){
         const km=links.get(m.tribe+'/'+f.tribe)
         if(rand(w.weekly)<.5)moveFamily(w,f,m.tribe,km)
@@ -171,6 +188,7 @@ export function familyWeek(w,links,days,newborn){
       }
       if(inside(w,m)){
         stats.unions++
+        if(w.weekly.panel && kinship(w,m.id,f.id)>=1/16)stats.elevatedUnions++
         if(m.paired || f.paired)stats.newUnions++
       }
       m.partner=f.id

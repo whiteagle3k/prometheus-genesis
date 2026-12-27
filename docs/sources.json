@@ -1587,6 +1587,16 @@
     ]
   },
   {
+    "title": "Ethnohistoric evidence on cooperative hunts",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1086/732354",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "T. Borowik & B. Jędrzejewska",
     "doi": "10.1016/j.mambio.2017.10.005",
     "title": "Europe-wide consistency in density-dependence of red deer (Cervus elaphus) fertility",
@@ -1762,6 +1772,16 @@
       "docs/hunting-research.md"
     ],
     "year": "2020"
+  },
+  {
+    "title": "Field consumption among Hadza foragers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://oasis.library.unlv.edu/anthro_fac_articles/338/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Field observations among Aka and Efé families",
@@ -1969,6 +1989,16 @@
       "docs/range/README.md"
     ],
     "year": 2021
+  },
+  {
+    "title": "GPS measurements of Hadza travel",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pure.mpg.de/rest/items/item_3281407_5/component/file_3281411/content",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "GPS observations of red deer in the rut",
@@ -3283,6 +3313,16 @@
     ]
   },
   {
+    "title": "pedigree kinship recursion",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7363742/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Kurek et al.",
     "doi": "10.3897/neobiota.93.128008",
     "title": "Phenological gap in fruiting period and dispersal of seeds from alien fleshy-fruited plants by medium-sized carnivores in temperate forests of Central Europe",
@@ -3618,6 +3658,16 @@
     ]
   },
   {
+    "title": "Risk and reciprocity in Meriam food sharing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pure.psu.edu/en/publications/risk-and-reciprocity-in-meriam-food-sharing/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Riverine harvesting experiments",
     "topics": [
       "Food and energy"
@@ -3820,6 +3870,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4157219/",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/stewardship/README.md",
       "docs/winter-access/README.md"
     ]
@@ -4026,6 +4077,7 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/",
     "usedIn": [
       "docs/passage/README.md",
+      "docs/river-food/README.md",
       "docs/seasons/README.md"
     ],
     "year": "2016"
@@ -4204,6 +4256,16 @@
     "year": 2019
   },
   {
+    "title": "Tubers as fallback foods",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1002/ajpa.21040",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Marlowe FW and Berbesque JC",
     "doi": "10.1002/ajpa.21040",
     "title": "Tubers as fallback foods and their impact on Hadza hunter-gatherers",
@@ -4297,6 +4359,16 @@
     ]
   },
   {
+    "title": "Walker and Bailey",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24677264/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Smith EA et al.",
     "doi": "10.1086/648530",
     "title": "Wealth Transmission and Inequality among Hunter-Gatherers",
@@ -4308,6 +4380,18 @@
       "docs/annual-mobility.md"
     ],
     "year": "2010"
+  },
+  {
+    "title": "Whallon, 2006",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S027841650500067X",
+    "usedIn": [
+      "docs/exchange/README.md",
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "Stanislav V. Drobyshevsky (С. В. Дробышевский)",
@@ -4850,16 +4934,6 @@
       "docs/founders/README.md"
     ],
     "year": 2021
-  },
-  {
-    "title": "Whallon, 2006",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://www.sciencedirect.com/science/article/pii/S027841650500067X",
-    "usedIn": [
-      "docs/exchange/README.md"
-    ]
   },
   {
     "title": "Wiessner reports visits lasting from two weeks to two years",

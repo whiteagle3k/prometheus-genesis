@@ -72,6 +72,7 @@ const whitelist = new Map([
   ['docs/bands/census.csv', 'text/csv'],
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
+  ['docs/river-food/frontier.html', 'text/html'],
   ['docs/river-food/shore-fishing.jsonl', 'text/plain'],
   ['docs/river-food/recovery-hourly.jsonl', 'text/plain'],
   ...Object.entries({
@@ -88,7 +89,9 @@ const whitelist = new Map([
     'food-access': ['annual','paired','summary','endpoints','losses','days','windows','comparison','roots','root-pairs'],
     'shortfalls': ['annual','paired','summary','endpoints','losses','days','last-wolves'],
     'winter-diet': ['annual','paired','summary','endpoints'],
-    'river-food': ['weekly','weekly-early','weekly-crossings','weekly-mechanisms','weekly-validation','weekly-paired',
+    'river-food': ['frontier','frontier-summary','frontier-paired','frontier-early','frontier-mechanisms','frontier-crossings',
+      'frontier-validation','frontier-losses','frontier-days','frontier-budgets','frontier-matched',
+      'weekly','weekly-early','weekly-crossings','weekly-mechanisms','weekly-validation','weekly-paired',
       'camps','camps-hourly','camps-activity','camps-cross','camps-families','camps-losses',
       'camps-risks','camps-timing','access', 'access-hourly', 'access-effort', 'access-losses', 'access-risks',
       'access-validation', 'access-families', 'access-closed', 'access-sensitivity', 'recovery','follow','pulse','annual','paired','summary','endpoints','last-wolves'],

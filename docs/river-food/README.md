@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[Latest study · Can a small group find partners?](#can-a-small-group-find-partners-for-the-next-generation)
+[Latest study · Life across the river valleys](#life-across-the-river-valleys)
+
+[Can a small group find partners?](#can-a-small-group-find-partners-for-the-next-generation)
 
 [Can camps keep each other alive?](#can-camps-keep-each-other-alive)
 
@@ -444,3 +446,78 @@ A is the previous B at f50c28e. The 2,400 island control observations match the 
 ### Reproduce
 
 From the Genesis checkout with Node 22, Python 3.10+ and the local native Prometheus environment, run `JOBS=8 bash tools/weekly-study.sh /absolute/path/to/empty/private/scratch`. The report checks both population ledgers, transfer totals, elapsed time, the hourly energy balance and the previous camp study trajectory. Keep the synthetic hourly checkpoints private. For a rerun with those same checkpoints set `REUSE_HOURLY=1`. The paired CSV uses i for islands and m for mainland. Blank mechanism columns indicate unmeasured quantities. Crossing times use simulation hours from the initial clock reading of 8. IDs identify synthetic individuals within one run.
+
+## Life across the river valleys
+
+[Interactive comparison](frontier.html) · [Annual census](frontier.csv) · [Totals](frontier-summary.csv) · [Paired contrasts](frontier-paired.csv) · [First two years](frontier-early.csv) · [Mechanisms](frontier-mechanisms.csv) · [Boundary crossings](frontier-crossings.csv) · [Forecast check](frontier-validation.csv)
+
+[All hunger losses](frontier-losses.csv) · [Daily activity](frontier-days.csv) · [Weekly budgets](frontier-budgets.csv) · [Case comparisons](frontier-matched.csv)
+
+### What changed after 200 years?
+
+**The full model retained more residents than A. The larger mainland network did worse than the smaller one under otherwise updated rules.** Only two island groups had anyone left, both with children. One Rhine run accounted for 127 of the 211 remaining mainland residents in B. None of these comparisons establishes a reliable historical survival probability.
+
+| Terrain and arm | Year 2 | Year 50 | Year 100 | Year 200 | Under 18 at 200 | Occupied at 200 | With children |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Islands A · previous | 470 | 213 | 91 | 1 | 0 | 1/12 | 0/12 |
+| Islands B · full | 476 | 277 | 136 | 50 | 16 | 2/12 | 2/12 |
+| Islands D · strict kin | 476 | 281 | 79 | 0 | 0 | 0/12 | 0/12 |
+| Islands E · no assemblies | 476 | 306 | 192 | 34 | 9 | 4/12 | 1/12 |
+| Mainland A · previous | 205 | 120 | 130 | 31 | 12 | 3/12 | 2/12 |
+| Mainland B · full | 237 | 228 | 298 | 211 | 83 | 7/12 | 5/12 |
+| Mainland C · smaller network | 237 | 212 | 333 | 502 | 213 | 7/12 | 6/12 |
+| Mainland D · strict kin | 237 | 176 | 178 | 204 | 99 | 6/12 | 4/12 |
+| Mainland E · no assemblies | 237 | 208 | 248 | 280 | 124 | 5/12 | 5/12 |
+
+* **Initial conditions dominate some outcomes.** A reproduces the previous B across 4,800 annual rows. Using A's year-two state with the full later rules (F) left 53 island residents and 325 mainland residents. Combining B's year-two state with the previous later rules (G) left 25 and 114. At year 200 island B exceeded A in two seeds and tied in ten. Mean difference was +4.08 residents per island (descriptive paired 95% interval 0 to +10.08). Mainland B exceeded A in six runs and fell below A in two. Median mainland residents per run were 0 for A, 1 for B and 17 for C.
+* **Changing the boundary changes the population at risk.** Mainland B recorded 1,090 arrivals and 1,151 departures by 704 distinct people. Its resident balance was 864 + 1,855 births − 2,447 deaths + 1,090 arrivals − 1,151 departures = 211. Another 180 lived outside. There were 17 new exterior sites and 58 household moves into unoccupied central camps. Mainland C retained 502 residents and three people outside. Including the exterior leaves 391 in B and 505 in C. B exceeded C in four windows and trailed it in five. The larger network added people, new sites, journeys and opportunities to leave. A separate experiment varying travel costs at fixed regional population is needed to explain the difference.
+* **Seasonal gatherings changed opportunities.** Island B logged 1,223 gatherings, 25 unions between camps meeting there and 43 joint deer kills in 344 drives. Mainland B logged 6,840 gatherings including external meetings, 60 such unions and 52 kills in 427 drives. Removing gatherings had opposite effects on summed year-200 population by terrain. These are counts of simulated events.
+* **Partnership and inheritance.** The fraction of eligible female days with only kin-excluded candidates fell from 21.82% to 13.17% on islands and from 12.21% to 1.34% on the mainland. The mean interval between completed births in B was 42.06 and 42.22 months respectively. Mean first births in the post-handoff cohort were at 22.86 and 23.08 years. In-window B births after the handoff had mean expected F of 0.0282 and 0.0359. Double copies of at least one modelled recessive variant occurred in 43 of 1,191 and 75 of 1,802 births. These abstract markers have no measured correspondence to a clinical condition.
+* **Food remains a bottleneck.** Through year two, hunger deaths fell from 441 to 439 on islands and from 679 to 655 on the mainland. Deaths below age three increased from 58 to 62 and 69 to 74 respectively. Across the two centuries the raw totals rose from 730 to 768 and from 749 to 873. Exposure increased as well. Using the average of consecutive annual counts, approximate hunger deaths per 100 resident-years fell from 2.97 to 2.04 and from 3.30 to 1.77. Annual interpolation misses abrupt intra-year losses.
+* **The 30-day histories point to costly searches.** The audit covers 2,214 hourly losses, 906 in-window weekly losses and 1,402 external weekly losses across A and B. Among the adults dying of hunger in hourly B, 135 of 206 on islands and 218 of 333 on the mainland had empty pantries at every one of 720 observations. Exploration accounted for 31.5% and 32.9% of recorded adult hours respectively. In the 27 island and 33 mainland B cases with a comparator, mean expenditure in the last seven days was 22,676 versus 20,699 kcal and 22,454 versus 18,558 kcal. Recorded meal calories were also higher for cases on average. Neither a timing comparison nor these selected survivors establish causality.
+* **Fish stocks.** Island B retained 51,403 adult trout and 13,483 adult grayling, mainland B 51,017 and 12,105. Counting rivers empty in all life stages, island losses were zero and four, mainland losses three and eight, respectively. In mainland C, where more residents survived, eight trout and sixteen grayling river populations were lost. Local loss can coexist with regional abundance.
+* **Validation.** The population forecast for year two had a mean absolute error of 9.58 people per island in A and 9.92 in B. Mainland errors were 18.25 and 18.67. The new rules remain experimental. The terminal totals offer no evidence of improved short-term forecast accuracy.
+
+### Design and calibration
+
+Each terrain has twelve matched seeds. The mainland uses the same three modern masks near Vienna, Paris and Mainz, with four seeds per mask. These are bounded research windows. The exterior is a graph of sites and travel distances. It does not reconstruct the Pleistocene geography of Europe. Each run begins with 72 residents in six camps. The clock runs 365 days a year for 200 years. We used local native Prometheus decisions without Gemini. Hourly decisions cover two full years. After day 730 the existing weekly household projection retains daily river stocks and seasonal game updates. Weekly records contain no reconstruction of individual movements during those 198 years.
+
+| Arm | First two years | Years 3–200 |
+|---|---|---|
+| A | Previous hourly rules | Previous weekly B at c8ef019, two mainland neighbours |
+| B | Food shortage response | Full package including a wider mainland network |
+| C | Same as B | Same as B with the original two mainland neighbours and no corridor expansion |
+| D | Same as B | Same as B with the original strict kin exclusion |
+| E | Same as B | Same as B without seasonal assemblies |
+| F | Same as A | Same as B |
+| G | Same as B | Same as A |
+
+The design gives 156 trajectories, including mainland-only C. The first two years are shared within each hourly treatment. Later branches start from identical checkpoints for that treatment. Different decisions consume different subsequent random draws. These are paired seed contrasts, not independent samples of people. The island B minus A intervals use 10,000 paired bootstrap resamples of twelve seeds. The three mainland maps do not support independent geographic confidence intervals. The exploratory switches were specified to probe mechanisms. They do not measure separate additive causal effects.
+
+1. **Food histories.** [Risk and reciprocity in Meriam food sharing](https://pure.psu.edu/en/publications/risk-and-reciprocity-in-meriam-food-sharing/) motivates measuring both variation in returns and realized access to food. [Field consumption among Hadza foragers](https://oasis.library.unlv.edu/anthro_fac_articles/338/) is a reminder that camp deliveries and actual intake differ. A blank pantry is a snapshot. A loaded carrier, a nearby fish stock and a meal are distinct observations.
+2. **Emergency work.** [Tubers as fallback foods](https://onlinelibrary.wiley.com/doi/10.1002/ajpa.21040) supports renewed attention to accessible plant foods. [GPS measurements of Hadza travel](https://pure.mpg.de/rest/items/item_3281407_5/component/file_3281411/content) give daily averages of 7.6 and 12.9 km for adult women and men. Eight km is a conservative screening distance for one fallback circuit, not a daily travel limit. At 06:00, noon and 16:00 a group below a day of food, or below two days with recent deliveries below demand, can reassign healthy residents aged 16 and up within one km. The best available spear user has a fishing preference. Other workers prefer local baskets. Departure and return, carrying limits, thirst, fatigue, harvest time and injury still apply. A two-hour soft claim discourages duplicate trips. The study changes option scores only. In the weekly continuation adults who can work can redirect learning effort to provisioning when stores are low. No food, time or successful catch is granted by the emergency flag.
+3. **Seasonal contact.** [Modelling social network maintenance](https://pmc.ncbi.nlm.nih.gov/articles/PMC4157219/) and [Whallon on information sharing and mobility](https://www.sciencedirect.com/science/article/pii/S027841650500067X) motivate meetings along known routes. Groups have two opportunities a year, in summer and autumn. A meeting takes two to four bands with spare food, excluding those already travelling that week. Costs include a day at the meeting and round-trip travel at 3.5 km/h. Reports keep their original observation dates. [Ethnohistoric evidence on cooperative hunts](https://doi.org/10.1086/732354) motivates a joint red deer drive with at least three groups inside the study area. Its success probability is capped at 0.20 and scaled by remaining abundance. A success debits one animal and shares a single seasonal carcass yield. Meeting frequency and success rates are hypotheses.
+4. **Pedigrees.** [Walker and Bailey](https://pubmed.ncbi.nlm.nih.gov/24677264/) report generally low kin marriage rates among the foragers in their comparative sample. The study uses [pedigree kinship recursion](https://pmc.ncbi.nlm.nih.gov/articles/PMC7363742/) with unrelated unknown founders. The parental kinship coefficient is the expected inbreeding coefficient F of their offspring. A person considers only contacts from the current week or their own camp and prefers the lowest coefficient. Direct ancestors, siblings, aunt or uncle pairings, and F ≥ 1/8 remain excluded. F from 1/16 to below 1/8 requires both partners to have been unpaired for a year. This waiting rule is an explicit assumption. All arms retain the previous abstract recessive inheritance model. Double copies are model outcomes, not clinical diagnoses.
+5. **Wider territory.** [Residential mobility and energy](https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/) informs the use of paid travel and variable residential movement. [White's demographic simulations](https://www.jasss.org/20/4/9.html) motivate testing network size. The paper's finding around 150 people under its own assumptions is not a universal population threshold. We compare 24 with 96 external founders, introduced only at the two-year handoff, outside the resident census. In the larger network four groups on each side are linked by 12 km segments. Households can follow reports of surplus or survey new sites and move together, paying for the survey and relocation in work time. Expansion stops at six exterior sites per side. New sites contain no new people or pantry food. Outside groups have their own land budgets and no access to the central deer or fish ledger while outside. The contrast includes both additional people and land. It does not isolate a pure border effect.
+
+### How to read the hunger audit
+
+The two primary arms retain one synthetic record for every death labelled Hunger. The model's terminal classification can include someone already weakened by illness or injury. Trace ID is the combination of region, seed, arm and person. Time is in hours from launch. Only the two primary arms publish detailed traces.
+
+* **Hourly phase.** Each death has up to 720 preceding observed hours summarized in successive blocks of up to 24 hours. Short histories can occur for newborns and early deaths. The final hour in which the death is detected is excluded. Rows give the end position, within-block displacement summed between hourly samples, hours spent in each action, the most frequent reason, recorded meals, expenditure and reserve. Distance omits transitions between blocks and movement inside each sampled hour. Intake counts the meal callback only. Nursing and direct metabolic transfers need separate accounting. Empty counts refer to the pantry at each tick end. The loss table includes nearby resources and the local cache at death. These are camp distances rather than proof of reachability from the dying person's position.
+* **Weekly phase.** Each record covers the final 30 days or life since birth, whichever is shorter. The first overlapping week retains its full measured quantities. Covered hours specify its overlap with the window. Demand, production, landed fish and balance are camp totals in 2,400 kcal rations. Remaining reserve and unmet days refer to the individual. A negative reserve denotes debt. The native goal precedes emergency reassignment. Records spanning the handoff use actual prior hourly observations where available. Dates of deaths during the projection are known only at the end of a weekly step. The outside flag separates deaths beyond the central boundary.
+* **Matched comparison.** For adults dying within the final 23 days of either hourly year, compare the last seven complete days with an adult present at the same camp during that interval and surviving to the annual checkpoint. Prefer the same sex and then the smallest age gap. Cases must end all seven daily blocks at the same camp. The retained survivor history must include all 168 camp hours. Comparators may repeat. Rows without candidates are retained. This selected comparison is descriptive and cannot identify the cause of an individual death.
+
+### Reproduce the frontier study
+
+From the Genesis checkout use Node 22, Python 3.10+ and the local Prometheus environment. Use the same empty, private task directory for the following commands. The first two commands can run independently. Keep the synthetic checkpoints and observation rings outside the publication folder.
+
+```sh
+bash tools/frontier-hourly.sh "$scratch" A
+bash tools/frontier-hourly.sh "$scratch" B
+bash tools/frontier-projection.sh "$scratch"
+python3 tools/frontier-report.py "$scratch"
+node tests/frontier-view.mjs
+```
+
+The report verifies the historical B reference on every shared annual field, hour and year counts, both demographic ledgers, transfer totals, crossings, hourly energy balances and coverage of the hunger histories. Validation is a separate one-year forecast from the end of year one checked against year two. This deliberately advances the neighbour handoff in those forecasts. Hourly observations remain the reference, not independent field validation.

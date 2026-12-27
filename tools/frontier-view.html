@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life across the river valleys · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#90c7f7;--b:#f6c371;--line:#34484f}
+body{margin:0;color:#e5efeb;background:radial-gradient(ellipse at 12% 0,#223f40,transparent 58%),#0b171d;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:clamp(24px,6vw,65px) auto}
+header,small,label,footer,p{color:#b4cacb}
+header{letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1,h2{font:normal clamp(34px,6vw,60px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:14px 0}
+h2{font-size:26px;margin-top:30px}
+p{max-width:760px;margin:12px 0}
+section{background:#10232b;border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,26px);margin:18px 0}
+.controls,.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+select,a{border-radius:8px;background:#1a303b;color:#e5efeb;border:1px solid #476370;font:inherit;min-height:44px;padding:8px}
+label,footer{font-size:14px}
+select{display:block;width:100%;margin-top:5px}
+.numbers{margin:20px 0 0;font-size:14px}
+strong{font-variant-numeric:tabular-nums;display:block;font:normal 38px/1.3 Georgia,serif}
+.a{color:var(--a)}.b{color:var(--b)}
+svg{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.slider{display:flex;align-items:center;gap:12px}
+input{flex:1;min-width:50px;accent-color:var(--b)}
+output{min-width:74px;color:var(--b);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:24px 0}
+a{text-decoration:none;display:inline-flex;align-items:center}
+a:hover,select:hover{background:#284454}
+@media(max-width:640px){.controls{grid-template-columns:1fr;gap:10px}.numbers{gap:7px;font-size:12px}strong{font-size:28px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; 200 years</header>
+<h1>Life across the river valleys</h1>
+<p>What keeps a small population going? Compare the same starting groups under different rules for food shortages, seasonal gatherings and family ties.</p>
+<section>
+<div class="controls">
+<label>Landscape<select id="terrain"><option value="i">12 islands</option><option value="m">12 mainland runs</option></select></label>
+<label>Location and seed<select id="site"></select></label>
+<label>Compare with B<select id="variant">
+<option value="A">A · Previous model</option><option value="C">C · Two neighbours</option>
+<option value="D">D · Strict kin rule</option><option value="E">E · No gatherings</option>
+<option value="F">F · Old first two years</option><option value="G">G · Old later years</option>
+</select></label>
+</div>
+<div class="numbers">
+<div class="a"><span id="old"></span><strong id="a"></strong></div>
+<div class="b">B · Full model<strong id="b"></strong></div>
+<div>Difference<strong id="delta"></strong></div>
+</div>
+<svg id="trend" role="img" aria-label="Living residents inside the study area by year"></svg>
+<label class="slider">Year <input type="range" min="0" max="200" value="200" id="year"><output for="year" id="when"></output></label>
+<p id="interpret"></p>
+<table>
+<thead><tr><th>At selected year</th><th class="a" id="col"></th><th class="b">B</th></tr></thead>
+<tbody id="details"></tbody>
+</table>
+</section>
+<h2>How to read this experiment</h2>
+<p>Each run starts with 72 people in six camps. The first two years follow individuals by the hour. The next 198 years combine weekly household decisions, daily fish dynamics and seasonal wildlife estimates. The lines show annual censuses. One remaining resident still counts as an occupied location.</p>
+<p>The mainland uses three modern river maps with four runs per map. External groups enter at the end of year two. Only residents inside the study area appear on the chart. Births, deaths and crossings are cumulative.</p>
+<nav><a href="README.md#life-across-the-river-valleys">Methods and sources</a><a href="frontier.csv" download>Annual data</a><a href="frontier-losses.csv" download>Hunger audit</a><a href="frontier-days.csv" download>Daily traces</a><a href="frontier-budgets.csv" download>Weekly budgets</a></nav>
+<footer>Research simulation · These trajectories are sensitive to assumptions and cannot establish historical population sizes.</footer>
+</main>
+<script>
+const data=__FRONTIER_DATA__
+const el=id=>document.getElementById(id)
+const labels=['Residents','Under 18','Births','Deaths','Deaths from hunger','Arrivals','Departures','Residents outside','Occupied locations']
+const notes={
+ A:'A retains the previous weekly model. This comparison combines all five changes, including the expanded mainland network where available.',
+ C:'C retains the two original external groups. B starts the projection with eight. The additional population and land are part of the treatment.',
+ D:'D excludes all first cousins. B considers pedigree kinship and the time spent without a partner.',
+ E:'E removes seasonal meetings, including cooperative drives. Ordinary visits continue.',
+ F:'F retains the previous hourly behaviour for the first two years, then uses the full weekly model.',
+ G:'G uses emergency work assignments for the first two years, then returns to the previous weekly model.'}
+let series, chart, cursor
+function choose(){
+  const m=el('terrain').value==='m'
+  el('variant').options[1].disabled=!m
+  if(!m && el('variant').value==='C')el('variant').value='A'
+  el('site').replaceChildren(new Option('All locations','all'))
+  if(m)for(const k of ['Danube','Seine','Rhine'])el('site').add(new Option(k+' · all four',k))
+  for(const x of data[el('terrain').value])el('site').add(new Option(x.label+' · '+x.seed,x.seed))
+  draw()
+}
+function draw(){
+  const variant=el('variant').value, key=el('site').value
+  const group=data[el('terrain').value].filter(x=>key==='all'||key===x.label||key===String(x.seed))
+  series=[variant,'B'].map(arm=>Array.from({length:201},(_,i)=>{
+    const row=Array(9).fill(0)
+    for(const x of group){
+      const a=i?x[arm][i-1]:[72,30,0,0,0,0,0,0]
+      a.forEach((v,k)=>row[k]+=v)
+      if(a[0])row[8]++
+    }
+    return row
+  }))
+  const max=Math.max(...series.flat().map(x=>x[0]))
+  const width=Math.max(270,el('trend').clientWidth), height=width<500?202:270
+  const px=i=>42+(width-54)*i/200,py=n=>height-28-n*(height-54)/max
+  chart={px,py,width}
+  let content=''
+  for(const n of [0,Math.round(max/2),max])content+='<path stroke="#30474f" d="M42 '+py(n)+'H'+(width-12)+'"/><text fill="#b4cacb" font-size="12" x="0" y="'+(py(n)+4)+'">'+n+'</text>'
+  for(const i of [0,50,100,150,200])content+='<text fill="#b4cacb" text-anchor="middle" font-size="12" x="'+px(i)+'" y="'+(height-6)+'">'+i+'</text>'
+  series.forEach((a,i)=>content+='<polyline stroke="'+(i?'#f6c371':'#90c7f7')+'" stroke-width="2.4" fill="none" points="'+a.map((r,j)=>px(j)+','+py(r[0])).join(' ')+'"/>')
+  el('trend').setAttribute('viewBox','0 0 '+width+' '+height)
+  el('trend').innerHTML=content+'<g id="cursor"></g>'
+  el('old').textContent=variant+' · Comparison'
+  el('col').textContent=variant
+  el('interpret').textContent=notes[variant]
+  show()
+}
+function show(){
+  const t=Number(el('year').value), [a,b]=series.map(s=>s[t]), d=b[0]-a[0]
+  el('when').value=t+' / 200'
+  el('a').textContent=a[0]
+  el('b').textContent=b[0]
+  el('delta').textContent=(d>0?'+':'')+d
+  const x=chart.px(t)
+  el('cursor').innerHTML='<line x1="'+x+'" x2="'+x+'" y1="14" y2="'+chart.py(0)+'" stroke="#bfd3cc" stroke-dasharray="3 4"/>'+[a,b].map((r,i)=>'<circle cx="'+x+'" cy="'+chart.py(r[0])+'" r="4" fill="'+(i?'#f6c371':'#90c7f7')+'"/>').join('')
+  el('details').innerHTML=labels.map((s,i)=>'<tr><th>'+s+'</th><td>'+a[i]+'</td><td>'+b[i]+'</td></tr>').join('')
+}
+el('terrain').onchange=choose
+el('site').onchange=el('variant').onchange=draw
+el('year').oninput=show
+el('trend').onclick=e=>{
+  el('year').value=Math.round(200*(e.clientX-el('trend').getBoundingClientRect().left-42)/(chart.width-54))
+  show()
+}
+window.onresize=draw
+choose()
+</script>
+</body>
+</html>

@@ -92,3 +92,63 @@ export function followAid(w){
     })
   }
 }
+
+// Research arm only. A camp can rearrange today's work but cannot issue a
+// harvest or reserve a resource. Every candidate still goes through decide().
+export function crisisRoster(w,alive){
+  for(const c of w.tribes){
+    if(!c.size || c.closed!=null || c.relocation){delete c.response;continue}
+    const days=onSiteDays(w,c)
+    if(days>=2 || (days>=1 && (c.outlook?.recent??1)>=1)){delete c.response;continue}
+    const adults=alive.filter(p=>p.tribe===c.id && w.time-p.born>=16*yearHours(w) &&
+      !p.ill && p.hp>=35 && !(p.wound>w.time) && !p.passage && !p.errand && !p.trek &&
+      !p.expedition && !p.settling && !p.returning && dist(p,c)*w.region.km<=1)
+    if(!adults.length){delete c.response;continue}
+    const ranked=adults.slice().sort((a,b)=>b.skills.spear-a.skills.spear)
+    const fisher=ranked.find(p=>p.skills.spear>.08)
+    const roles={}
+    // Diversify the search instead of sending everyone to the same reach.
+    for(const p of adults)roles[p.id]=p===fisher?'fish':'forage'
+    c.response={roles,at:w.time,days}
+    w.reliefStudy.calls++
+  }
+}
+
+export function crisisChoices(w,p,c,options,local,visible,plan,clear,root){
+  const shift=c.response,role=shift?.roles[p.id]
+  if(!role || w.time-shift.at>=DAY || p.trek || p.errand || p.expedition ||
+     p.ill || p.thirst>=70 || p.stamina<20 || p.energy<20 || p.wound>w.time)return
+  if(p.load){
+    const home=options.find(o=>o[0]==='home')
+    if(home && ['fish','fruit','meat'].includes(p.cargo))home[1]+=1
+    return
+  }
+  if(p.returning || p.hunger>85 && c.food>0)return
+  const crisis=w.reliefStudy
+  let best,score=0
+  for(const g of local??[]){
+    if(!g.available || dist(g,p)>=visible || !clear(p,g))continue
+    const trip=plan(w,p,c,g)
+    if(!trip)continue
+    const km=dist(p,g)*w.region.km+walkKm(w,g,c)
+    if(km>8)continue
+    const competing=g.reliefCamp===c.id && g.reliefUntil>=w.time && g.reliefWorker!==p.id
+    const rate=trip.units*trip.kcal/(trip.hours+km/2.8+1)*(competing?.25:1)
+    if(rate>score){best=g;score=rate}
+  }
+  if(best && score>100){
+    const forage=options.find(o=>o[0]==='forage')
+    const value=(role==='forage'?1.68:1.13)+Math.min(.5,score/3000)
+    if(!forage || forage[1]<value || forage[3]?.uid===best.uid){
+      const reason=root(best.kind)?'Low stores · dig nearby roots':'Low stores · fill a basket'
+      if(forage)forage.splice(1,3,Math.max(value,forage[1]),reason,best)
+      else options.push(['forage',value,reason,best])
+    }
+  }
+  for(const o of options){
+    if(o[0]==='fish' && o[3]?.available && !o[3].marine && role==='fish')o[1]+=.55
+    if(o[0]==='butcher' && o[3]?.available)o[1]+=.65
+    if(['invent','study'].includes(o[0]))o[1]*=.25
+  }
+  crisis.reviews++
+}

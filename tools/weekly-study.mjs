@@ -1,5 +1,7 @@
 // Alternate starting point for the projection: the actual end of the first or second
 // Watch year. The hourly checkpoint is private intermediate data.
+import {configurePanel} from '../web/frontier.mjs'
+import {weeklyAudit} from './weekly-audit.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {studySeeds,watchWorld,mainlandWatch} from '../src/annualPersistence.js'
@@ -10,7 +12,10 @@ import {restoreRiver} from '../web/seasonalRiver.mjs'
 import {participants} from '../web/participants.mjs'
 
 
-const [index,kind,arm,file,end='200']=process.argv.slice(2)
+const [index,kind,arm,file,end='200',trial]=process.argv.slice(2)
+const panel=trial!=null
+const legacy=!panel && arm==='A'
+if(panel)assert.ok(arm==='B' && ['A','B','C','D','E','F','G'].includes(trial))
 const mainland=kind==='m',seed=studySeeds[index]
 assert.ok(['i','m'].includes(kind) && (mainland?['A','B','C']:['A','B','D']).includes(arm))
 const world=JSON.parse(readFileSync(file,'utf8'))
@@ -19,6 +24,10 @@ assert.equal(world.origin,seed)
 assert.equal(world.setup.geo==='earth',mainland)
 assert.ok((base===1 || base===2) && world.campNetwork && world.riverAccess && world.riverRecovery)
 const source=mainland && arm==='B'?watchWorld((seed^0x769631ac)>>>0):null
+const update=panel && !['A','G'].includes(trial)
+const expanded=mainland && update && trial!=='C'
+if(panel)assert.equal(!!world.reliefStudy,!['A','F'].includes(trial))
+const extra=expanded?[0x653329c,0x14e4afa,0x37591a83].map(s=>watchWorld((seed^s)>>>0)):[]
 const initial=simplify(mainland?mainlandWatch(seed):watchWorld(seed,false,true,true,true,false),true)
 const w=simplify(world,true,true)
 restoreRiver(w)
@@ -57,15 +66,17 @@ const stock=g=>{
 }
 
 const annual=[],events=[]
-if(arm!=='A')enableWeekly(w,roster,source)
+if(!legacy)enableWeekly(w,roster,source)
 if(arm==='D')w.weekly.allowCousins=true
+if(update)configurePanel(w,{extra,adaptive:trial!=='D',gatherings:trial!=='E'})
+const audit=panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 try{
   for(let y=base;y<=+end;y++){
     if(y>base)for(let q=0;q<4;q++){
       await project(w,w.setup,backend)
-      if(arm==='A' && y===base+1)for(const m of w.people.slice())if(m.due && m.due<=w.time){
+      if(legacy && y===base+1)for(const m of w.people.slice())if(m.due && m.due<=w.time){
         newborn(w,m,roster[m.mate])
         m.due=null
       }
@@ -81,9 +92,12 @@ try{
       camps:new Set(residents.map(p=>p.tribe)).size,children:residents.filter(p=>age(w,p)<18).length}
     assert.equal(w.time,8+y*8760)
     assert.equal(row.people,72+row.births+row.arrivals-row.departures-row.deaths)
-    assert.equal(row.outside,(source?24:0)+row.externalBirths-row.externalDeaths+row.departures-(s.arrivals??0))
+    assert.equal(row.outside,(w.weekly?.externalFounders??0)+row.externalBirths-row.externalDeaths+row.departures-(s.arrivals??0))
     assert.ok(Math.abs(w.social.stats.sent-w.social.stats.received)<1e-6)
+    if(panel)Object.assign(row,{settled:new Set(w.people.filter(p=>!inside(w,p)).map(p=>p.tribe)).size,
+      exteriorSites:w.camps.filter(c=>c.outside).length,founders:w.weekly.externalFounders??0})
     annual.push(row)
   }
-  console.log(JSON.stringify({seed,kind,arm,annual,events,stats:{...w.social.stats,...w.weekly?.stats}}))
+  if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
+  console.log(JSON.stringify({seed,kind,arm:trial??arm,annual,events,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
 }finally{await backend.close()}

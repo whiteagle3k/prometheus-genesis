@@ -20,6 +20,8 @@ export const release = code
   .update(readFileSync(new URL('../src/utility.json', import.meta.url)))
   .update(readFileSync(new URL('participants.mjs', import.meta.url)))
   .update(readFileSync(new URL('../entities/participant.py', import.meta.url)))
+  .update(readFileSync(new URL('pedigree.mjs', import.meta.url)))
+  .update(readFileSync(new URL('frontier.mjs', import.meta.url)))
   .update(readFileSync(new URL('weekly.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyFamilies.mjs', import.meta.url)))
   .update(readFileSync(new URL('seasonalCamps.mjs', import.meta.url)))
@@ -125,6 +127,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    '4dff2d52ddba04fe', // Frontier studies are opt-in.
     '6ea135aedbce4df9', // Weekly continuations are opt-in.
     'e623660eb4e467ab', // The camp network experiment is opt-in.
     '6ef797d42612cf3b', // Access and local food projections are opt-in.
