@@ -1025,6 +1025,7 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S0278416510000681",
     "usedIn": [
       "docs/cooperation/README.md",
+      "docs/river-food/README.md",
       "docs/stewardship/README.md"
     ]
   },
@@ -1350,6 +1351,7 @@
     ],
     "url": "https://www.cambridge.org/core/journals/american-antiquity/article/abs/modeling-modes-of-huntergatherer-food-storage/83C423E622E2D958EC07737F9DF99E88",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/winter-diet/README.md"
     ]
   },
@@ -2147,6 +2149,16 @@
     ]
   },
   {
+    "title": "Gurven and Kaplan on longevity among hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://gurven.anth.ucsb.edu/sites/default/files/sitefiles/papers/GurvenKaplan2007pdr.pdf",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Hadza butchery and transport",
     "topics": [
       "Food and energy"
@@ -2386,6 +2398,16 @@
       "docs/survival/README.md"
     ],
     "year": 2014
+  },
+  {
+    "title": "Hominin life history",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1469-7580.2008.00867.x",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Household and kin provisioning by Hadza men",
@@ -3570,7 +3592,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/31633015/",
     "usedIn": [
-      "docs/habitat/README.md"
+      "docs/habitat/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3606,6 +3629,16 @@
     "url": "https://www.agrireseau.net/documents/Document_112890.pdf#page=110",
     "usedIn": [
       "docs/chain/README.md"
+    ]
+  },
+  {
+    "title": "Ramirez Rozzi on Baka fertility and comparative age schedules",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6142234/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -4165,6 +4198,16 @@
     ]
   },
   {
+    "title": "The comparative table",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://ecoanthropologie.fr/sites/eae/files/2024-06/portfolio_BioD%C3%A9mo-94-120.pdf#page=20",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "The complex structure of hunter–gatherer social networks",
     "topics": [
       "Food and energy"
@@ -4337,6 +4380,16 @@
       "docs/island-diet.md"
     ],
     "year": 2020
+  },
+  {
+    "title": "The review of dried fish processing",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9562176/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "Guevara G et al.",

@@ -1,5 +1,7 @@
+import {observeStores} from './food-classes.mjs'
+import {studySite} from './validation-islands.mjs'
 // One complete hourly year. Save only synthetic statistics for publication.
-import {watchWorld,studySeeds,mainlandWatch} from '../src/annualPersistence.js'
+import {mainlandWatch} from '../src/annualPersistence.js'
 import {dist,returnSteps} from '../src/island.js'
 import {tick} from '../src/world.js'
 import {prepareAgents} from '../src/entities.js'
@@ -11,9 +13,9 @@ import assert from 'node:assert/strict'
 const mainland=process.argv.at(-1)==='--mainland'
 const network=mainland || process.argv.at(-1)==='--camps'
 const [index,arm,file,previous]=process.argv.slice(2,network?-1:undefined)
-const seed=studySeeds[index]
+const {seed,island}=studySite(index,mainland)
 assert.ok(arm==='A'||arm==='B')
-const w=previous?hydrate(JSON.parse(readFileSync(previous))):mainland?mainlandWatch(seed):watchWorld(seed,false,true,true,true,network||arm==='B',network && arm==='B')
+const w=previous?hydrate(JSON.parse(readFileSync(previous))):mainland?mainlandWatch(seed):island(network||arm==='B',network && arm==='B')
 assert.equal(!!w.riverAccess,network||arm==='B')
 assert.equal(!!w.campNetwork,network && arm==='B')
 assert.equal(w.setup.geo==='earth',mainland)
@@ -53,6 +55,7 @@ w.onLoss=(p,c)=>{
     game:w.animals.filter(a=>!a.dead&&a.kind<6&&dist(a,c)*w.region.km<=3).length,
     people:c.size})
 }
+const inventory=previous && w.logisticsStudy?.sharing ? observeStores(w) : null
 let bank=0
 w.onBankHour=()=>bank++
 try{
@@ -68,7 +71,7 @@ try{
         if(years>=18)adults++
         if(years>=10)work+=years<16||years>=55?.58:1
       }
-      Object.assign(days.at(-1),{reserve,work,adults,
+      Object.assign(days.at(-1),{inventory:inventory(),reserve,work,adults,
         expense:sum(w.tribes,c=>c.diet.expense),draw:w.provisioning.used,refill:w.provisioning.stored})
     }
     if([3,30,60,90,120,180,270,365].includes(day))console.log(seed,arm,day,days.at(-1).people,losses.length,n(w.foodAccess.fishGrams/1000))

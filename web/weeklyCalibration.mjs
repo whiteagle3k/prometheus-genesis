@@ -2,7 +2,7 @@ import {energyAccount} from './weeklyScale.mjs'
 // Research-only continuation. One ration = 2,400 kcal. No world RNG here.
 import {clamp,dist} from '../src/island.js'
 import {milkTarget} from '../src/households.js'
-import {age,excluded} from './weeklyFamilies.mjs'
+import {age,excluded,fertile} from './weeklyFamilies.mjs'
 
 const kcal=2400
 const lengths=[92,92,91,90]
@@ -142,7 +142,7 @@ export function disperseGrayling(w){
 // A demographic warning indicator, never a filter on births. Count adults
 // with at least one potential partner even if the two camps have no contact.
 export function demographicCensus(w,people){
-  const candidates=people.filter(p=>age(w,p)>=18 && age(w,p)<(p.sex?41:55))
+  const candidates=people.filter(p=>fertile(w,p))
   const women=candidates.filter(p=>p.sex),men=candidates.filter(p=>!p.sex)
   const potential=women.filter(m=>men.some(f=>m.partner===f.id || !excluded(w,m,f)))
   return {women:women.length,men:men.length,possible:potential.length,

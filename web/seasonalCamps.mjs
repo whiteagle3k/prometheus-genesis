@@ -1,3 +1,4 @@
+import {carryLots} from './weeklyStores.mjs'
 // Quarterly approximation of social transfers. Never allocate residents or
 // rations twice. The detailed world retains its individual couriers and walks.
 import {clamp,dist,rand} from '../src/island.js'
@@ -117,6 +118,7 @@ function relocate(w,party,from,to,whole,km){
   const stock=(c.store+c.dried)*previous*share
   const carried=Math.min(stock,4*carriers)
   const fraction=stock>0?share*carried/stock:0
+  carryLots(c,d,fraction,whole)
   d.store+=c.store*fraction
   d.dried+=c.dried*fraction
   c.store*=whole ? 0 : 1-fraction
@@ -239,6 +241,7 @@ export function seasonalCouncil(w){
       const stock=(c.store+c.dried)*days
       const carried=Math.min(stock,4*band.filter(p=>adult(w,p)).length)
       const share=stock>0?carried/stock:0
+      carryLots(c,null,share,false)
       stats.abandoned+=stock-carried
       c.cost+=band.length*walkKm(w,c,site)/1.7/8
       Object.assign(c,{x:site.x,z:site.z,potential:site.potential,store:c.store*share,dried:c.dried*share,banks:{},review:w.quarter})

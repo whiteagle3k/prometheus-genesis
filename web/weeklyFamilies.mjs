@@ -6,7 +6,22 @@ import {inheritLoad} from '../src/recessive.js'
 export const year=8760
 export const age=(w,p)=>(w.time-p.born)/year
 export const inside=(w,p)=>!w.camps[p.tribe].outside
-const fertile=(w,p)=>age(w,p)>=18 && age(w,p)<(p.sex?41:55)
+export const fertile=(w,p)=>age(w,p)>=18 && age(w,p)<(p.sex?(w.weekly?.ageSchedule?45:41):55)
+
+// Approximate births per continuously paired woman-year after the existing
+// 1.7 y recovery and 273 d gestation. Population rates must be checked
+// separately because opportunities, nutrition and survival differ.
+export function conceptionRate(a){
+  return a<35?1:a<40?.4:a<45?.15:0
+}
+
+function searchDays(w,m,links,days){
+  if(!w.weekly.ageSchedule || m.unpairedSince==null)return days
+  // A visit allows some of the previous wait to count toward readiness.
+  // No match without a real meeting and the usual pedigree screen.
+  const visiting=Object.keys(w.camps[m.tribe].routes??{}).some(i=>links.has(m.tribe+'/'+i))
+  return visiting?Math.min(28,days+(w.time-m.unpairedSince)/24):days
+}
 const genes=({id,genes,alleles,markers,loadVariants,generation,ancestry,denisovan})=>
   ({id,genes,alleles,markers,loadVariants,generation,ancestry,denisovan})
 
@@ -136,6 +151,7 @@ export function familyWeek(w,links,days,newborn){
       newborn(w,m,m.sire)
       delete m.nextBirth
       if(inside(w,m)){
+        w.onLocalBirth?.(m,w.people.at(-1))
         if(w.weekly.panel){
           const child=w.people.at(-1)
           stats.observedBirths++
@@ -173,7 +189,7 @@ export function familyWeek(w,links,days,newborn){
         }
       }
     }
-    if(m.partner==null && rand(w.weekly)<1-Math.exp(-days/56)){
+    if(m.partner==null && rand(w.weekly)<1-Math.exp(-searchDays(w,m,links,days)/56)){
       const options=men.filter(f=>f.partner==null && !(f.seekAfter>w.time) &&
         (m.tribe===f.tribe || links.has(m.tribe+'/'+f.tribe)) && !excluded(w,m,f))
       if(!options.length)continue
@@ -184,6 +200,7 @@ export function familyWeek(w,links,days,newborn){
       if(w.weekly.panel && m.tribe!==f.tribe && links.assembly?.has(m.tribe+'/'+f.tribe))
         stats.assemblyUnions++
       if(f.tribe!==m.tribe){
+        w.onUnionMove?.(m,f)
         const km=links.get(m.tribe+'/'+f.tribe)
         if(rand(w.weekly)<.5)moveFamily(w,f,m.tribe,km)
         else moveFamily(w,m,f.tribe,km)
@@ -200,7 +217,8 @@ export function familyWeek(w,links,days,newborn){
     const mate=people.get(m.partner)
     if(!mate || !fertile(w,mate) || w.time-m.lastDelivery<1.7*year)continue
     const nutrition=clamp(1-m.hunger/100)*clamp(1-mate.hunger/150)
-    if(rand(w.weekly)<1-Math.exp(-days/365*nutrition)){
+    const rate=w.weekly.ageSchedule?conceptionRate(age(w,m)):1
+    if(rand(w.weekly)<1-Math.exp(-days/365*nutrition*rate)){
       m.delivery=w.time+273*24
       m.sire=genes(mate)
     }

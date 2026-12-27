@@ -25,6 +25,7 @@ export function pantry(parent) {
   return {
     ...(parent?.mix ? {mix:newDietMemory()} : {}),
     ...(parent?.workCost ? {mix:{...newDietMemory(),detailed:true},workCost:empty()} : {}),
+    ...(parent?.onStoredReturn ? {onStoredReturn:parent.onStoredReturn} : {}),
     ...(parent?.onReturn ? {onReturn:parent.onReturn} : {}),
     ...(parent?.onRation ? {onRation:parent.onRation} : {}),
     ...(parent?.forest ? { forest: true } : {}),
@@ -143,7 +144,9 @@ export function storeFood(w, c, alive, rate) {
     d.stock[6] = dry
     const frozen=frost(w)
     if(frozen)w.winter.stats.coldKcalDays+=d.stock[1]+d.stock[2]
+    const before = w.onPantryWeather && d.stock.slice()
     const lost = decayStorage(d.stock, rate / 0.1, false, frozen)
+    w.onPantryWeather?.(d.stock, before)
     add(d.waste, lost)
     w.onChain?.('pantryRot',lost[1])
     w.fieldwork.campMeatWaste += lost[1]
@@ -194,6 +197,7 @@ export function deliver(c, p) {
       p.boneShare=0
     }
     const kept = deposit(c, food, true)
+    d.onStoredReturn?.(kept)
     d.onReturn?.(p,i,kept[i])
     d.delivered[i] += kept[i]
     d.returns[i] += kept[i]

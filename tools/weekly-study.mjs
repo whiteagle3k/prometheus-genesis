@@ -1,3 +1,5 @@
+import {generationAudit} from './generation-audit.mjs'
+import {studySite} from './validation-islands.mjs'
 import {startScale} from '../web/weeklyScale.mjs'
 import {scaleAudit} from './scaleAudit.mjs'
 import {beginLogistics} from '../web/weeklyLogistics.mjs'
@@ -8,8 +10,8 @@ import {configurePanel} from '../web/frontier.mjs'
 import {weeklyAudit} from './weekly-audit.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {studySeeds,watchWorld,mainlandWatch} from '../src/annualPersistence.js'
-import {age,inside} from '../web/weeklyFamilies.mjs'
+import {watchWorld,mainlandWatch} from '../src/annualPersistence.js'
+import {age,inside,fertile} from '../web/weeklyFamilies.mjs'
 import {enableWeekly} from '../web/weekly.mjs'
 import {simplify,project,newborn} from '../web/seasonal.mjs'
 import {restoreRiver} from '../web/seasonalRiver.mjs'
@@ -20,7 +22,8 @@ const [index,kind,arm,file,end='200',trial]=process.argv.slice(2)
 const panel=trial!=null
 const legacy=!panel && arm==='A'
 if(panel)assert.ok(arm==='B' && ['A','B','C','D','E','F','G'].includes(trial))
-const mainland=kind==='m',seed=studySeeds[index]
+const mainland=kind==='m'
+const {seed,island}=studySite(index,mainland)
 assert.ok(['i','m'].includes(kind) && (mainland?['A','B','C']:['A','B','D']).includes(arm))
 const world=JSON.parse(readFileSync(file,'utf8'))
 const base=(world.time-8)/8760
@@ -53,7 +56,7 @@ const update=panel && !['A','G'].includes(trial)
 const expanded=mainland && !closed && update && trial!=='C'
 if(panel)assert.equal(!!world.reliefStudy,!['A','F'].includes(trial))
 const extra=expanded?[0x653329c,0x14e4afa,0x37591a83].map(s=>watchWorld((seed^s)>>>0)):[]
-const initial=simplify(mainland?mainlandWatch(seed):watchWorld(seed,false,true,true,true,false),true)
+const initial=simplify(mainland?mainlandWatch(seed):island(false),true)
 const w=simplify(world,true,true)
 restoreRiver(w)
 // Preserve the habitat baseline and re-pair the random stream for the
@@ -133,7 +136,10 @@ if(experiment){
   }
 }
 if(scale && scale!=='A')startScale(w,JSON.parse(readFileSync(file+'.days')),scale==='M'?'B':scale)
-const observe=scale && closed ? scaleAudit(w,scale) : null
+const generation=process.env.EVOSIM_GENERATION
+if(generation)assert.ok(scale==='B' && world.setup.geo===(mainland?'earth':studySite(index,false).layout))
+const observe=generation ? generationAudit(w,world,JSON.parse(readFileSync(file+'.days')),generation,+end,closed)
+  : scale && closed ? scaleAudit(w,scale) : null
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -165,6 +171,13 @@ try{
     if(panel)Object.assign(row,{settled:new Set(w.people.filter(p=>!inside(w,p)).map(p=>p.tribe)).size,
       exteriorSites:w.camps.filter(c=>c.outside).length,founders:w.weekly.externalFounders??0})
     if(experiment)Object.assign(row,demographicCensus(w,residents))
+    if(generation){
+      const partners=new Map(residents.map(p=>[p.id,p]))
+      row.pairs=residents.filter(p=>{
+        const f=partners.get(p.partner)
+        return p.sex && f && f.partner===p.id && f.tribe===p.tribe && fertile(w,p) && fertile(w,f)
+      }).length
+    }
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
@@ -174,5 +187,5 @@ try{
     assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
     assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
   }
-  console.log(JSON.stringify({seed,kind,scale,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
+  console.log(JSON.stringify({seed,kind,scale,generation,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
 }finally{await backend.close()}

@@ -90,7 +90,7 @@ function food(w,config){
   const rows=[]
   for(const [i,c] of w.camps.entries()){
     const band=w.people.filter(p=>p.tribe===i)
-    if(!band.length){c.store=0;if(w.localFood)c.dried=0;continue}
+    if(!band.length){if(c.lots)c.lots.fill(0);c.store=0;if(w.localFood)c.dried=0;continue}
     let work=0,need=0
     for(const p of band){
       const years=age(w,p),goal=p.agent.goal

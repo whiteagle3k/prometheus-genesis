@@ -365,7 +365,8 @@ export function create(
     throw Error('Invalid shore scenario')
   if(range && (!['B','R','C','D','E','F','Q','S','H','T','W','L','P','J','K','V','X','Y','Z','AA','AB','AC','AD'].includes(range) || (foraging!=='resilient' && !(handSpears && range==='AD' && foraging==='resilientCold')) ||
     (range==='C' ? setup?.geo!=='earth'||setup.region?.km!==70 :
-      setup?.geo!=='rivers' && !(range==='AD' && handSpears && setup?.geo==='earth' && setup.region?.km===70))))
+      setup?.geo!=='rivers' && !(range==='AD' && handSpears && (['ridge','inlets'].includes(setup?.geo) ||
+        (setup?.geo==='earth' && setup.region?.km===70))))))
     throw Error('Invalid foraging range experiment')
   const layout = layoutFor(setup)
   activate(layout)

@@ -1,3 +1,4 @@
+import {ageStores,closeStores} from './weeklyStores.mjs'
 import {plantBudget,storageLoss,refillAccounts} from './weeklyScale.mjs'
 import {deliverLand,settleLoads,shareShortfall} from './weeklyLogistics.mjs'
 import {familyBudget,milkAccounts,shapeWeek} from './weeklyCalibration.mjs'
@@ -142,7 +143,7 @@ function provision(w,r,span,trip,week){
   if(w.weekly.logistics)deliverLand(w,r)
   r.fish=trip.food*span
   if(w.weekly.scale || w.onScale){
-    r.spoiled=storageLoss(w,r)
+    r.spoiled=w.weekly.stores && !c.outside ? ageStores(w,r) : storageLoss(w,r)
     r.openingStock=c.stock+c.preserved
   }
   r.balance=w.weekly.scale?.storage && !c.outside ?
@@ -190,6 +191,13 @@ function consume(w,r){
     p.stamina=p.energy=100-p.hunger*.75
     w.onRation?.(p,r,personal,start)
   }
+  if(r.inventory){
+    const excess=closeStores(r,surplus)
+    stats.excessRations+=excess
+    // Daily drying is already included in spoiled when computing balance.
+    w.onScale?.(r,{draw,gain,paid,excess,drying:0})
+    return
+  }
   const capacity=w.weekly.calibration?.land && !c.outside ?
     w.weekly.calibration.carryDays*band.length : need*.65*r.days
   const keep=Math.min(surplus,capacity)
@@ -209,6 +217,7 @@ function mortality(w,span,days,epidemic,conflict){
       (epidemic?.14*(1-p.genes.immune):0)+(conflict && a>=16?.06:0)
     const roll=rand(w.weekly)
     if(roll>=1-(1-p.hungerRisk)*(1-clamp(hazard))**(span/days))return true
+    w.onDeath?.(p,roll<p.hungerRisk)
     if(roll<p.hungerRisk){
       w.onHungerLoss?.(p)
       w.counts.hungerDeaths++

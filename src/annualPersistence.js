@@ -27,9 +27,9 @@ export const mainlandRegions={
 // Watch uses the full island model with minerals and reactions to passing people.
 // It accepts any unsigned seed and never reads the research census.
 export const mammothScene={seed:12,at:33}
-export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency, riverRecovery=shoreFishing, access=riverRecovery, network=false) {
+export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency, riverRecovery=shoreFishing, access=riverRecovery, network=false, layout='rivers') {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Invalid Watch seed')
-  const world = rangeWorld(seed, 'AD', true, cold, agency)
+  const world = rangeWorld(seed, 'AD', true, cold, agency, layout)
   if(!shoreFishing)delete world.shoreFishing
   if(world.shoreFishing && riverRecovery)world.riverRecovery=true
   if(world.riverRecovery && access)world.riverAccess=riverAccess()
@@ -38,8 +38,8 @@ export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency, r
   return world
 }
 
-function rangeWorld(seed, arm, watch = false, cold=false, agency=watch) {
-  const w=annualIsland(seed,cold?'resilientCold':'resilient',{nightRest:true,deepRest:true,riverCare:true,
+function rangeWorld(seed, arm, watch = false, cold=false, agency=watch, layout='rivers') {
+  const w=annualIsland(seed,cold?'resilientCold':'resilient',{layout,nightRest:true,deepRest:true,riverCare:true,
     openCulture:true,adaptiveCulture:true,community:true,socialBands:'reports',watch,agency,range:arm==='A'?false:arm})
   if (!watch) w.living=livingState(seed)
   return w
@@ -71,12 +71,13 @@ export function mainlandWatch(seed){
   return w
 }
 
-export function annualIsland(seed, variant, {terrain,nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false,agency=watch}={}) {
+export function annualIsland(seed, variant, {terrain,layout,nightRest=false,deepRest=false,riverCare=false,openCulture=false,adaptiveCulture=false,community=false,socialBands=false,range=false,watch=false,agency=watch}={}) {
   const seasonal = seasonalVariants.includes(variant)
   const study = seasonal || studyVariants.includes(variant)
   if ((!study && !annualVariants.includes(variant)) || !Number.isInteger(seed))
     throw Error('Invalid annual island')
   const setup=defaultSetup()
+  if(layout)setup.geo=layout
   if(terrain){
     Object.assign(setup,{geo:'earth',region:{...terrain}})
     setup.sites=suggest(setup,[],()=>0,true)

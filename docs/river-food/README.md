@@ -968,3 +968,98 @@ Of 36 modeled river systems in each landscape, islands went from 0 without trout
 ### Uncertainty across maps
 
 B reduced absolute error in year-three hunger deaths on ten of twelve islands and seven of twelve mainland starts. The rest were ties. Mean paired changes in absolute error were −9.92 (95% resampling interval −15.33 to −5.08) and −5.75 (−9.00 to −2.67). At year 200, local residents per map increased by a mean 30.33 (20.75 to 40.58) on islands and 35.75 (−0.58 to 80.08) on the mainland versus A. The mainland interval includes zero. M minus B also spans both directions for local residents in both landscapes. Keep these experimental rules separate from the public default pending independent validation.
+
+## After the fiftieth winter
+
+[Explore the four paths](generations.html) or download the [census](generations.csv), [intervals](generations-periods.csv), [hourly inventory measurements](generations-hourly.csv), [closed year-three comparisons](generations-check.csv) and [paired differences](generations-paired.csv).
+
+### Evidence and limits
+
+- [Gurven and Kaplan on longevity among hunter-gatherers](https://gurven.anth.ucsb.edu/sites/default/files/sitefiles/papers/GurvenKaplan2007pdr.pdf) give a comparative mean survival to age 15 of 57% among the foragers in their traditional category. Follow every local birth with at least 15 years of observation, even after emigration. We did not tune mortality to hit this average.
+- [Ramirez Rozzi on Baka fertility and comparative age schedules](https://pmc.ncbi.nlm.nih.gov/articles/PMC6142234/) reports births in the 40–44 group across populations. Table 3 gives approximately 0.06–0.22 births per woman-year in this age group. [The comparative table](https://ecoanthropologie.fr/sites/eae/files/2024-06/portfolio_BioD%C3%A9mo-94-120.pdf#page=20) and [Hominin life history](https://onlinelibrary.wiley.com/doi/10.1111/j.1469-7580.2008.00867.x) provide external checks for age-specific birth rates and birth spacing. Populations differ substantially. These are recent analogues.
+- [Hill and colleagues on co-residence in 32 foraging societies](https://pubmed.ncbi.nlm.nih.gov/21393537/) support allowing movement by either partner. [Sikora and colleagues on Sunghir](https://pubmed.ncbi.nlm.nih.gov/28982795/) found evidence consistent with wider mating networks about 34,000 years ago. Neither source identifies an exact meeting frequency or residence rule for our starting period.
+- [White’s demographic simulation](https://www.jasss.org/20/4/9.html) motivates measuring access to partners, constraints and variation across small populations. Its numerical thresholds depend on its own model. No population floor or forced pairing was added here.
+- [Modeling Modes of Hunter-Gatherer Food Storage](https://www.cambridge.org/core/journals/american-antiquity/article/abs/modeling-modes-of-huntergatherer-food-storage/83C423E622E2D958EC07737F9DF99E88) and [Food storage, mobility and population density](https://www.sciencedirect.com/science/article/pii/S2352409X24000695) motivate distinguishing accessible stores from food left behind. The technologies and food types in those societies varied. [Small-scale caches in European prehistory](https://www.sciencedirect.com/science/article/pii/S0278416510000681) reflect substantially later periods.
+- [Blasco and colleagues on delayed marrow use at Qesem](https://pubmed.ncbi.nlm.nih.gov/31633015/) provide evidence of delayed use of a specific food. Their experimental nine-week result cannot determine fish or plant decay. [The review of dried fish processing](https://pmc.ncbi.nlm.nih.gov/articles/PMC9562176/) describes preservation and continuing chemical changes. Daily loss rates here come from simulated hourly inventories, with no claim that modern drying experiments give Palaeolithic shelf lives.
+
+### Design
+
+Each start has six groups of twelve. We kept the original island panel (i) and the original mainland windows (m). The latter rotate three modern river masks, four starts each on the Danube, Seine and Rhine. The third panel (v) was fixed before inspection using Python Random(20261227).sample(range(100000,10000000),12), alternating six inlets and six ridge starts. These are twelve new worlds on two alternative terrain templates, with a shared central river design. They test transfer across seeds and layouts. They are not twelve independent surveyed coastlines. All islands are closed. The mainland projection adds eight finite groups of twelve at the end of year two. Their food opportunities are abstracted outside the central window. Boundary migration is reported separately from births and deaths.
+
+Each paired continuation starts at the same end-of-year-two checkpoint. The first 730 days use hourly local Prometheus decisions, then 198 years of 52 weekly steps, 365 days each, with seasonal wildlife production and daily river updates. The local native backend runs without remote model calls. Random streams start paired and diverge as decisions change. A separate closed year three runs both hourly and weekly from the same checkpoint, including a closed mainland comparison to keep the boundary identical. No year-three outcomes enter the fit. Each new site uses its own year-two measurements under the fixed procedure, so validation tests a forecast after local observation.
+
+- **A** repeats the previous combined weekly arm B. The generator verifies every original census field at every annual projection point against the archived run.
+- **F** changes only storage. At handoff, split the pantry plus the owner's co-located caches into fresh food, dried food and durable plants (roots, nuts and seeds). Acorns are already included in nuts. For each season, fit daily spoilage as kcal lost during actual decay divided by kcal exposed at those events. Empty classes use scenario half-lives of 3, 35 and 18 days respectively. Keep the land return mix for the season, add new fish fresh and draw higher-risk lots first. The model distributes arrivals evenly across a week. One occupied rack with an adult available handles at most two rations a day above a two-day buffer, paying 10% of the batch once. This is a processing assumption. The cap is the higher of annual and seasonal 95th percentiles of observed local stock per resident. Winter retains the autumn ceiling. Household moves carry the same fraction of each lot within the existing carrying limit. Untyped net incoming parcels enter as fresh. Winter access still requires local stocks or a completed trip.
+- **K** changes age-specific conception and readiness at meetings. At ages 18–34, 35–39 and 40–44 the annual conception hazards are 1, 0.4 and 0.15 before nutritional penalties, with no new conceptions after 44. With continuous access to a partner, the existing 1.7 years of recovery and 273 days of pregnancy imply renewal rates near 0.29, 0.20 and 0.11. Measure realized rates using births and exposure in each age band. At visits along known routes up to 28 days of accumulated waiting count towards the existing 56-day search process. This upper limit is a sensitivity assumption. Physical meeting, partner availability, pedigree exclusions, the existing one-year kinship delay and relocation costs still apply. The experiment cannot separate the two changes inside K.
+- **B** combines F and K. All four branches retain the same hazards of disease, conflict, nutritional deprivation and inherited load. No minimum catch, immigration quota or guaranteed survival is imposed.
+
+The census covers the shared handoff (year 2) through year 200. Cumulative local counts include both hourly years. The period file reports changes during years 3–50, 51–100, 101–150 and 151–200. Winter short weeks are population-weighted exposure to a camp deficit before personal reserves. Daily losses include spoilage, processing and overflow. Blank class values mean the old weekly calculation pooled losses. Hourly exposure is a sum over decay events. The closed comparison uses quarterly totals and end-of-season stocks. For the stock error, divide absolute differences in total autumn kcal by the common start-of-year population (denominator at least one). Paired intervals use 10,000 resamples of twelve whole seed pairs, within each panel. Repeated geography, stochastic divergence, multiple comparisons and the small panel size limit interpretation.
+
+### Reproduce locally
+
+Run from the Genesis root with Node 22, Python 3 and the native Prometheus runtime. Use a fresh private directory for CHECKPOINTS. Each command finishes before the next one starts. Keep raw checkpoints private.
+
+```bash
+bash tools/food-scale.sh "$CHECKPOINTS" initial
+bash tools/generations.sh "$CHECKPOINTS" validation
+bash tools/food-scale-hourly.sh "$CHECKPOINTS" check
+bash tools/generations.sh "$CHECKPOINTS" hourly
+bash tools/generations.sh "$CHECKPOINTS" short
+bash tools/generations.sh "$CHECKPOINTS" long
+python3 tools/generations-report.py "$CHECKPOINTS"
+node tests/generations-view.mjs
+```
+
+### What changed after year 50
+
+Each panel started with 864 people. Year-one local totals were 698, 740 and 444 for the original islands, new islands and mainland respectively. By the year-two handoff, deaths attributed to hunger had already reached 220, 151 and 448. None of the four continuations could change those losses. In mainland start 3701 just one resident remained at the handoff. All four branches had an empty central window by year 50.
+
+| Panel | Branch | Y2 | Y50 | Y100 | Y150 | Y200 | Including neighbours Y200 | Occupied / 12 | With an actual pair / 12 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original | A | 707 | 713 | 664 | 543 | 366 | 366 | 11 | 10 |
+| Original | F | 707 | 745 | 684 | 588 | 504 | 504 | 12 | 10 |
+| Original | K | 707 | 536 | 511 | 466 | 337 | 337 | 10 | 8 |
+| Original | B | 707 | 562 | 546 | 420 | 332 | 332 | 10 | 9 |
+| New | A | 777 | 796 | 753 | 664 | 517 | 517 | 12 | 7 |
+| New | F | 777 | 765 | 801 | 778 | 653 | 653 | 11 | 9 |
+| New | K | 777 | 733 | 680 | 617 | 401 | 401 | 12 | 9 |
+| New | B | 777 | 773 | 742 | 648 | 500 | 500 | 11 | 9 |
+| Mainland | A | 463 | 497 | 604 | 755 | 1,068 | 1,300 | 8 | 8 |
+| Mainland | F | 463 | 526 | 699 | 1,004 | 1,190 | 1,542 | 10 | 9 |
+| Mainland | K | 463 | 491 | 659 | 778 | 949 | 1,223 | 10 | 8 |
+| Mainland | B | 463 | 541 | 789 | 919 | 954 | 1,280 | 11 | 9 |
+
+The pair column requires a mutual, co-resident partnership in the branch's reproductive age range. The earlier scale report checked whether a pairing was possible. A pair at the census does not guarantee descendants.
+
+| Years 51–200 | Births | Deaths | Net migration | Hunger deaths | In winter | Hunger deaths per 1,000 person-years | Survival to 15 | Birth interval, months |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original A | 3,418 | 3,765 | 0 | 781 | 325 | 8.68 | 48.3% | 42.8 |
+| Original B | 2,707 | 2,937 | 0 | 656 | 308 | 9.15 | 47.8% | 45.8 |
+| New A | 3,996 | 4,275 | 0 | 863 | 407 | 8.28 | 48.6% | 42.8 |
+| New B | 3,830 | 4,103 | 0 | 776 | 374 | 7.53 | 50.6% | 45.9 |
+| Mainland A | 4,551 | 3,996 | +16 | 672 | 379 | 6.22 | 53.7% | 42.4 |
+| Mainland B | 5,109 | 4,650 | −46 | 706 | 427 | 5.62 | 52.7% | 45.4 |
+
+In A, the original islands went from 1,332 births and 1,381 deaths in years 51–100 to 875 births and 1,052 deaths in years 151–200. The deficit widened as the number of people capable of having children fell. The share of eligible time blocked by kinship rose from 1.1% in years 3–50 to 9.4% in years 151–200. On the new islands the same measure rose from 1.0% to 11.2%. Mean pedigree F among recorded births rose from about 0.1% to 6.7% and 6.4% respectively. Mainland A ended at 0.1% kin-blocked time and 4.6% mean F in the final interval. Unrecorded founder relationships and the model's marriage constraints limit interpretation. These trends cannot identify a causal fraction of deaths due to relatedness.
+
+In B, observed annual birth rates at ages 40–44 in years 51–200 were 0.092, 0.094 and 0.101 respectively. Birth spacing increased in all three panels. Survival to 15 was below the comparative 57% mean in both A and B. On the original islands fewer absolute hunger deaths in B coincided with a higher rate per person-year. On the mainland the direction reversed. The B–A change in local population from year 50 onward also reflects migration. In B, 459 more local births than deaths and 46 net departures explain the increase from 541 to 954. A larger number of occupied mainland windows does not imply a larger regional population.
+
+### Forecast check and interpretation
+
+| Panel | Year-three hunger deaths H / A / F / K / B | Autumn kcal per resident H / A / F / K / B |
+|---|---|---|
+| Original | 17 / 42 / 46 / 30 / 32 | 70,811 / 54,567 / 54,704 / 50,100 / 49,388 |
+| New | 3 / 29 / 26 / 60 / 50 | 72,603 / 56,952 / 56,863 / 58,286 / 59,150 |
+| Mainland | 6 / 6 / 8 / 16 / 19 | 67,892 / 51,471 / 45,802 / 48,904 / 44,309 |
+
+H is the hourly reference. The mean absolute error in hunger deaths per start fell from 3.08 to 1.75 on original islands in B, but rose from 2.33 to 4.08 on new islands and from 0.67 to 1.58 on the mainland. In the new panel five starts worsened and seven tied. Agreement on total mainland deaths in A masked errors in individual windows.
+
+The [decay audit](generations-decay.csv) shows a specific failure in year three. On the new islands hourly losses were 57.51 fresh, 17.24 dried and 376.14 durable plant kcal per resident day. B gave 0.02, 2.24 and 423.79. Fresh losses also fell below 0.11 in the other two weekly panels. The weekly model spreads a week's arrivals evenly and eats the food at greatest risk first. This leaves almost no exposure for fresh returns while the remaining stores are mostly durable plants. Seasonal decay rates alone cannot repair the missing variation in delivery times. The next test should replay observed arrival batches, including days with no deliveries, before changing spoilage rates. The comparison excludes processing and overflow in both clocks. The hourly denominator uses end-of-day residents and the weekly denominator uses residents at the start of each step.
+
+| Panel | F minus A residents per start, 95% paired interval | Higher / lower / tied | B minus A residents per start, 95% paired interval | Higher / lower / tied |
+|---|---|---|---|---|
+| Original | +11.50 [−5.92, 27.58] | 10 / 2 / 0 | −2.83 [−18.92, 10.17] | 6 / 4 / 2 |
+| New | +11.33 [−11.25, 34.83] | 6 / 6 / 0 | −1.42 [−21.00, 18.67] | 7 / 5 / 0 |
+| Mainland | +10.17 [−17.50, 37.75] | 6 / 4 / 2 | −9.50 [−45.50, 19.75] | 7 / 4 / 1 |
+
+All six endpoint intervals include zero. In mainland B one window lost 170 residents relative to A, more than the overall difference of 114. On new islands F increased the total while one more island emptied. The data do not support promoting either change to the default model. There is also an ecological tradeoff. In mainland F, 19 river systems had no trout and 24 had no grayling by year 200, compared with 17 and 23 in A. This includes all life stages and does not isolate fishing pressure from other ecological changes.
