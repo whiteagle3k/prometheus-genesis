@@ -1,0 +1,1575 @@
+seed,arm,region,activity,hours,empty,hungry,loaded
+6648,A,island,butcher,4734,563,337,1044
+6648,A,island,care,411,363,362,0
+6648,A,island,drink,19085,2483,1917,131
+6648,A,island,eat,8763,6,27,27
+6648,A,island,explore/Building a hunting shelter,216,0,0,0
+6648,A,island,explore/Checking another stretch of river,808,163,66,0
+6648,A,island,explore/Curiosity,94334,16159,13345,0
+6648,A,island,explore/Following tracks,864,29,2,0
+6648,A,island,explore/Heading to the hunting camp,1380,0,0,0
+6648,A,island,explore/Scouting beyond camp,1058,0,0,0
+6648,A,island,explore/Searching the last sighting,1968,0,0,0
+6648,A,island,explore/Tracking European bison,1109,42,9,0
+6648,A,island,explore/Tracking Moose,305,6,2,0
+6648,A,island,explore/Tracking Wild boar,18,5,1,0
+6648,A,island,explore/Visiting another camp,652,0,0,0
+6648,A,island,fetch,3816,645,571,0
+6648,A,island,fire,3663,629,529,0
+6648,A,island,fish,1824,465,335,1212
+6648,A,island,flee,410,42,30,150
+6648,A,island,forage,76965,7690,5495,37432
+6648,A,island,home,27941,3698,2412,8505
+6648,A,island,hunt,5214,832,691,0
+6648,A,island,invent,268,0,0,0
+6648,A,island,request,4761,616,970,100
+6648,A,island,return,4181,822,898,0
+6648,A,island,settle,1448,917,601,2
+6648,A,island,sleep,135248,15173,12067,128
+6648,A,island,study,362,0,0,0
+6648,A,island,withdraw,295,196,185,5
+6648,A,island,wood,30339,1912,1629,2667
+6648,B,island,attack,1,1,0,0
+6648,B,island,butcher,4862,271,170,1051
+6648,B,island,care,762,698,679,0
+6648,B,island,drink,19168,1873,1327,133
+6648,B,island,eat,8422,7,17,18
+6648,B,island,explore/Building a hunting shelter,248,0,0,0
+6648,B,island,explore/Checking another stretch of river,1062,357,121,0
+6648,B,island,explore/Curiosity,71120,3231,3046,0
+6648,B,island,explore/Following tracks,731,4,0,0
+6648,B,island,explore/Heading to the hunting camp,1696,0,0,0
+6648,B,island,explore/Revisit seasonal food site,187,113,98,0
+6648,B,island,explore/Scouting beyond camp,1401,0,0,0
+6648,B,island,explore/Search for food,713,547,447,0
+6648,B,island,explore/Searching the last sighting,2409,0,0,0
+6648,B,island,explore/Shared hunting grounds,8,0,0,0
+6648,B,island,explore/Tracking European bison,625,2,0,0
+6648,B,island,explore/Tracking Moose,340,2,0,0
+6648,B,island,explore/Tracking Wild boar,12,0,0,0
+6648,B,island,explore/Visiting another camp,658,0,0,0
+6648,B,island,fetch,3531,258,171,0
+6648,B,island,fire,3334,304,234,0
+6648,B,island,fish,1760,499,320,1184
+6648,B,island,flee,508,99,91,155
+6648,B,island,forage,83233,8375,5628,39228
+6648,B,island,home,30381,3512,1982,9984
+6648,B,island,hunt,4610,267,189,0
+6648,B,island,invent,392,0,0,0
+6648,B,island,kindle,31,0,0,0
+6648,B,island,request,5753,523,993,145
+6648,B,island,return,17227,8071,5995,0
+6648,B,island,settle,1541,913,218,0
+6648,B,island,sleep,138706,13078,10132,300
+6648,B,island,study,788,0,0,0
+6648,B,island,withdraw,398,352,341,20
+6648,B,island,wood,32777,1964,1393,2540
+731,A,island,butcher,8784,483,154,1615
+731,A,island,care,149,73,73,0
+731,A,island,drink,25733,991,602,252
+731,A,island,eat,11199,6,80,47
+731,A,island,explore/Building a hunting shelter,280,0,0,0
+731,A,island,explore/Checking another stretch of river,784,109,29,0
+731,A,island,explore/Curiosity,104047,4900,3140,0
+731,A,island,explore/Following tracks,929,8,0,0
+731,A,island,explore/Heading to the hunting camp,2036,0,0,0
+731,A,island,explore/Scouting beyond camp,1886,0,0,0
+731,A,island,explore/Searching the last sighting,2466,0,0,0
+731,A,island,explore/Tracking European bison,1042,45,15,0
+731,A,island,explore/Tracking Moose,315,0,0,0
+731,A,island,explore/Tracking Wild boar,22,0,0,0
+731,A,island,explore/Visiting another camp,881,0,0,0
+731,A,island,fetch,5169,221,186,0
+731,A,island,fire,5099,151,101,0
+731,A,island,fish,1633,357,227,1215
+731,A,island,flee,675,64,51,212
+731,A,island,forage,102221,5191,3224,49103
+731,A,island,home,40289,2220,1233,14215
+731,A,island,hunt,5751,214,148,0
+731,A,island,invent,440,0,0,0
+731,A,island,kindle,13,0,0,0
+731,A,island,request,6757,874,1089,251
+731,A,island,return,5061,381,403,0
+731,A,island,settle,1587,893,197,4
+731,A,island,sleep,180564,7116,4945,469
+731,A,island,study,1360,0,0,0
+731,A,island,withdraw,125,56,55,15
+731,A,island,wood,57386,822,574,4273
+731,B,island,butcher,7248,293,203,1323
+731,B,island,care,780,685,671,0
+731,B,island,drink,21822,2022,1471,234
+731,B,island,eat,9385,0,22,29
+731,B,island,explore/Building a hunting shelter,234,0,0,0
+731,B,island,explore/Checking another stretch of river,829,162,58,0
+731,B,island,explore/Curiosity,87513,4166,4029,0
+731,B,island,explore/Following tracks,1105,8,2,0
+731,B,island,explore/Heading to the hunting camp,1676,0,0,0
+731,B,island,explore/Revisit seasonal food site,640,506,460,0
+731,B,island,explore/Scouting beyond camp,1617,0,0,0
+731,B,island,explore/Search for food,723,620,571,0
+731,B,island,explore/Searching the last sighting,1831,0,0,0
+731,B,island,explore/Shared hunting grounds,23,21,20,0
+731,B,island,explore/Tracking European bison,1088,19,12,0
+731,B,island,explore/Tracking Moose,397,2,1,0
+731,B,island,explore/Tracking Wild boar,41,0,0,0
+731,B,island,explore/Visiting another camp,764,0,0,0
+731,B,island,fetch,4363,322,229,0
+731,B,island,fire,3693,296,232,0
+731,B,island,fish,1561,229,145,1145
+731,B,island,flee,619,61,63,194
+731,B,island,forage,86279,8524,6257,41999
+731,B,island,home,33508,3351,2108,10569
+731,B,island,hunt,5509,431,335,0
+731,B,island,invent,452,2,0,0
+731,B,island,kindle,33,0,0,0
+731,B,island,request,6512,707,987,202
+731,B,island,return,17256,7725,6586,0
+731,B,island,settle,1966,1122,458,0
+731,B,island,sleep,154614,13975,11410,310
+731,B,island,study,776,0,0,0
+731,B,island,withdraw,721,618,583,44
+731,B,island,wood,37186,3115,2165,3079
+2089,A,island,butcher,3033,478,387,524
+2089,A,island,care,177,161,160,0
+2089,A,island,drink,16332,1378,965,124
+2089,A,island,eat,6994,4,31,34
+2089,A,island,explore/Building a hunting shelter,198,0,0,0
+2089,A,island,explore/Checking another stretch of river,496,90,19,0
+2089,A,island,explore/Curiosity,64141,7259,5328,0
+2089,A,island,explore/Following tracks,519,23,2,0
+2089,A,island,explore/Heading to the hunting camp,1281,0,0,0
+2089,A,island,explore/Scouting beyond camp,1241,0,0,0
+2089,A,island,explore/Searching the last sighting,1655,0,0,0
+2089,A,island,explore/Tracking European bison,590,25,4,0
+2089,A,island,explore/Tracking Moose,281,21,7,0
+2089,A,island,explore/Tracking Wild boar,22,1,1,0
+2089,A,island,explore/Visiting another camp,762,0,0,0
+2089,A,island,fetch,3498,305,220,0
+2089,A,island,fire,3884,412,323,0
+2089,A,island,fish,1357,258,182,1018
+2089,A,island,flee,362,23,18,115
+2089,A,island,forage,70436,5646,4054,35931
+2089,A,island,home,26933,2516,1483,8342
+2089,A,island,hunt,4185,670,530,0
+2089,A,island,invent,306,0,0,0
+2089,A,island,request,4096,749,1010,106
+2089,A,island,return,3692,508,553,0
+2089,A,island,settle,692,408,100,5
+2089,A,island,sleep,114786,8489,6550,261
+2089,A,island,study,320,0,0,0
+2089,A,island,withdraw,149,94,93,5
+2089,A,island,wood,34852,1499,1222,3203
+2089,B,island,attack,1,1,0,0
+2089,B,island,butcher,5328,230,110,977
+2089,B,island,care,786,735,714,0
+2089,B,island,drink,20090,1862,1312,165
+2089,B,island,eat,9524,9,25,49
+2089,B,island,explore/Building a hunting shelter,206,0,0,0
+2089,B,island,explore/Checking another stretch of river,708,185,65,0
+2089,B,island,explore/Curiosity,84023,2904,2768,0
+2089,B,island,explore/Following tracks,589,9,2,0
+2089,B,island,explore/Heading to the hunting camp,1468,0,0,0
+2089,B,island,explore/Revisit seasonal food site,269,170,162,0
+2089,B,island,explore/Scouting beyond camp,1462,0,0,0
+2089,B,island,explore/Search for food,863,699,639,0
+2089,B,island,explore/Searching the last sighting,1691,0,0,0
+2089,B,island,explore/Tracking European bison,751,8,5,0
+2089,B,island,explore/Tracking Moose,292,10,6,0
+2089,B,island,explore/Tracking Wild boar,20,5,1,0
+2089,B,island,explore/Visiting another camp,704,0,0,0
+2089,B,island,fetch,3633,343,243,0
+2089,B,island,fire,3719,255,173,0
+2089,B,island,fish,1444,352,267,995
+2089,B,island,flee,461,89,83,136
+2089,B,island,forage,79383,7711,5170,40414
+2089,B,island,home,30526,2935,1724,10059
+2089,B,island,hunt,3721,305,206,0
+2089,B,island,invent,374,1,0,0
+2089,B,island,request,4800,552,673,182
+2089,B,island,return,12647,6084,4635,0
+2089,B,island,settle,1271,837,388,0
+2089,B,island,sleep,144095,12850,9949,335
+2089,B,island,study,598,0,0,0
+2089,B,island,withdraw,724,596,564,50
+2089,B,island,wood,40565,4476,3664,3134
+3701,A,island,attack,1,1,1,0
+3701,A,island,butcher,7686,630,341,1333
+3701,A,island,care,614,468,462,0
+3701,A,island,drink,25311,2231,1639,240
+3701,A,island,eat,11053,5,37,41
+3701,A,island,explore/Building a hunting shelter,304,0,0,0
+3701,A,island,explore/Checking another stretch of river,1005,107,43,0
+3701,A,island,explore/Curiosity,112740,13412,10253,0
+3701,A,island,explore/Following tracks,845,20,6,0
+3701,A,island,explore/Heading to the hunting camp,1988,0,0,0
+3701,A,island,explore/Scouting beyond camp,1657,0,0,0
+3701,A,island,explore/Searching the last sighting,3014,0,0,0
+3701,A,island,explore/Shared hunting grounds,4,0,0,0
+3701,A,island,explore/Tracking European bison,943,28,2,0
+3701,A,island,explore/Tracking Moose,565,11,1,0
+3701,A,island,explore/Tracking Wild boar,25,0,0,0
+3701,A,island,explore/Visiting another camp,1378,0,0,0
+3701,A,island,fetch,5527,435,375,0
+3701,A,island,fire,4652,470,368,0
+3701,A,island,fish,1671,210,155,1215
+3701,A,island,flee,819,133,132,221
+3701,A,island,forage,102388,7565,5222,50814
+3701,A,island,home,36892,3264,2068,10988
+3701,A,island,hunt,6085,543,451,0
+3701,A,island,invent,426,0,0,0
+3701,A,island,kindle,60,0,0,0
+3701,A,island,request,5305,540,1099,122
+3701,A,island,return,6054,763,873,0
+3701,A,island,settle,1991,1010,342,0
+3701,A,island,sleep,176819,13223,10288,173
+3701,A,island,study,1582,0,0,0
+3701,A,island,withdraw,415,282,241,35
+3701,A,island,wood,44642,1915,1600,3560
+3701,B,island,butcher,10310,362,226,1878
+3701,B,island,care,1764,1630,1605,0
+3701,B,island,drink,30267,2209,1803,163
+3701,B,island,eat,14211,2,54,60
+3701,B,island,explore/Building a hunting shelter,344,0,0,0
+3701,B,island,explore/Checking another stretch of river,935,265,134,0
+3701,B,island,explore/Curiosity,121863,4923,4769,0
+3701,B,island,explore/Following tracks,674,7,3,0
+3701,B,island,explore/Heading to the hunting camp,2152,0,0,0
+3701,B,island,explore/Revisit seasonal food site,913,682,592,0
+3701,B,island,explore/Scouting beyond camp,2312,0,0,0
+3701,B,island,explore/Search for food,1122,888,815,0
+3701,B,island,explore/Searching the last sighting,3124,0,0,0
+3701,B,island,explore/Tracking European bison,699,10,0,0
+3701,B,island,explore/Tracking Moose,456,2,4,0
+3701,B,island,explore/Tracking Wild boar,57,0,0,0
+3701,B,island,explore/Visiting another camp,1080,0,0,0
+3701,B,island,fetch,5533,353,280,0
+3701,B,island,fire,5415,306,260,0
+3701,B,island,fish,1827,452,334,1211
+3701,B,island,flee,738,53,49,265
+3701,B,island,forage,124498,6860,5343,63291
+3701,B,island,home,45553,3428,2512,14427
+3701,B,island,hunt,6219,366,310,0
+3701,B,island,invent,395,0,0,0
+3701,B,island,kindle,37,0,0,0
+3701,B,island,request,7301,989,1384,233
+3701,B,island,return,22318,8329,7575,0
+3701,B,island,settle,2712,1566,768,0
+3701,B,island,sleep,215533,13966,11357,351
+3701,B,island,study,1115,4,0,0
+3701,B,island,withdraw,913,731,689,87
+3701,B,island,wood,53924,3787,3039,4309
+4943,A,island,butcher,6921,196,160,1418
+4943,A,island,care,237,145,142,0
+4943,A,island,drink,30643,1151,810,162
+4943,A,island,eat,15180,4,48,52
+4943,A,island,explore/Building a hunting shelter,282,0,0,0
+4943,A,island,explore/Checking another stretch of river,658,51,13,0
+4943,A,island,explore/Curiosity,145089,7560,5818,0
+4943,A,island,explore/Following tracks,512,12,1,0
+4943,A,island,explore/Heading to the hunting camp,1848,0,0,0
+4943,A,island,explore/Scouting beyond camp,2014,0,0,0
+4943,A,island,explore/Searching the last sighting,2942,0,0,0
+4943,A,island,explore/Tracking European bison,496,10,0,0
+4943,A,island,explore/Tracking Moose,264,0,0,0
+4943,A,island,explore/Tracking Wild boar,42,0,0,0
+4943,A,island,explore/Visiting another camp,1001,0,0,0
+4943,A,island,fetch,6139,262,206,0
+4943,A,island,fire,5527,192,150,0
+4943,A,island,fish,1625,234,185,1218
+4943,A,island,flee,560,16,17,166
+4943,A,island,forage,128701,4169,2587,68363
+4943,A,island,home,45966,1815,1161,13953
+4943,A,island,hunt,5356,226,194,0
+4943,A,island,invent,401,0,0,0
+4943,A,island,kindle,16,0,0,0
+4943,A,island,request,5408,146,557,223
+4943,A,island,return,5441,327,461,0
+4943,A,island,settle,1918,1036,259,0
+4943,A,island,sleep,217960,8006,5895,464
+4943,A,island,study,1317,0,0,0
+4943,A,island,withdraw,392,73,72,30
+4943,A,island,wood,52033,1006,715,4474
+4943,B,island,butcher,5484,462,71,1010
+4943,B,island,care,1024,922,889,0
+4943,B,island,drink,26659,1903,1586,124
+4943,B,island,eat,12635,12,40,34
+4943,B,island,explore/Building a hunting shelter,342,0,0,0
+4943,B,island,explore/Checking another stretch of river,558,125,70,0
+4943,B,island,explore/Curiosity,111476,3432,3282,0
+4943,B,island,explore/Following tracks,792,0,0,0
+4943,B,island,explore/Heading to the hunting camp,2109,0,0,0
+4943,B,island,explore/Revisit seasonal food site,622,526,490,0
+4943,B,island,explore/Scouting beyond camp,1725,0,0,0
+4943,B,island,explore/Search for food,661,523,471,0
+4943,B,island,explore/Searching the last sighting,3080,0,0,0
+4943,B,island,explore/Tracking European bison,748,4,1,0
+4943,B,island,explore/Tracking Moose,377,1,3,0
+4943,B,island,explore/Tracking Wild boar,48,0,0,0
+4943,B,island,explore/Visiting another camp,935,0,0,0
+4943,B,island,fetch,5069,341,293,0
+4943,B,island,fire,4452,245,211,0
+4943,B,island,fish,1721,470,399,1232
+4943,B,island,flee,410,40,23,110
+4943,B,island,forage,120095,5931,4557,65352
+4943,B,island,home,41597,2869,2162,11891
+4943,B,island,hunt,6042,250,199,0
+4943,B,island,invent,409,0,0,0
+4943,B,island,kindle,5,0,0,0
+4943,B,island,request,6327,823,1526,156
+4943,B,island,return,15674,6651,6012,0
+4943,B,island,settle,1897,1212,395,6
+4943,B,island,sleep,193413,12718,10570,245
+4943,B,island,study,639,0,0,0
+4943,B,island,withdraw,600,426,410,40
+4943,B,island,wood,43471,5122,4492,3705
+5869,A,island,butcher,6876,142,110,1400
+5869,A,island,care,342,283,278,0
+5869,A,island,drink,20337,1849,1317,118
+5869,A,island,eat,9357,8,51,53
+5869,A,island,explore/Building a hunting shelter,242,0,0,0
+5869,A,island,explore/Checking another stretch of river,523,91,29,0
+5869,A,island,explore/Curiosity,96687,10633,7792,0
+5869,A,island,explore/Following tracks,724,1,0,0
+5869,A,island,explore/Heading to the hunting camp,1648,0,0,0
+5869,A,island,explore/Scouting beyond camp,1524,0,0,0
+5869,A,island,explore/Searching the last sighting,2089,0,0,0
+5869,A,island,explore/Tracking European bison,860,0,0,0
+5869,A,island,explore/Tracking Moose,309,7,3,0
+5869,A,island,explore/Tracking Wild boar,37,0,0,0
+5869,A,island,explore/Visiting another camp,815,0,0,0
+5869,A,island,fetch,4400,459,358,0
+5869,A,island,fire,4048,475,402,0
+5869,A,island,fish,1635,454,369,1211
+5869,A,island,flee,454,40,40,146
+5869,A,island,forage,81731,6954,5093,43536
+5869,A,island,home,32547,3586,2344,10874
+5869,A,island,hunt,5269,361,284,0
+5869,A,island,invent,385,0,0,0
+5869,A,island,kindle,4,0,0,0
+5869,A,island,request,5395,911,1376,139
+5869,A,island,return,4311,483,585,0
+5869,A,island,settle,1656,1021,516,9
+5869,A,island,sleep,144020,11423,9394,269
+5869,A,island,study,306,0,0,0
+5869,A,island,withdraw,170,124,111,25
+5869,A,island,wood,31999,1649,1421,3165
+5869,B,island,butcher,8579,109,106,1987
+5869,B,island,care,2678,2601,2585,0
+5869,B,island,drink,24065,2166,1939,152
+5869,B,island,eat,11417,1,46,36
+5869,B,island,explore/Building a hunting shelter,418,0,0,0
+5869,B,island,explore/Checking another stretch of river,654,108,41,0
+5869,B,island,explore/Curiosity,110098,5815,5754,0
+5869,B,island,explore/Following tracks,764,6,1,0
+5869,B,island,explore/Heading to the hunting camp,2975,0,0,0
+5869,B,island,explore/Revisit seasonal food site,438,361,349,0
+5869,B,island,explore/Scouting beyond camp,2020,0,0,0
+5869,B,island,explore/Search for food,1088,981,952,0
+5869,B,island,explore/Searching the last sighting,3651,0,0,0
+5869,B,island,explore/Tracking European bison,906,0,0,0
+5869,B,island,explore/Tracking Moose,195,2,0,0
+5869,B,island,explore/Tracking Wild boar,37,0,0,0
+5869,B,island,explore/Visiting another camp,938,0,0,0
+5869,B,island,fetch,4973,305,273,0
+5869,B,island,fire,4904,458,433,0
+5869,B,island,fish,1629,474,392,1096
+5869,B,island,flee,521,33,38,212
+5869,B,island,forage,90989,5392,4750,49802
+5869,B,island,home,35956,2737,2242,11517
+5869,B,island,hunt,6207,394,364,0
+5869,B,island,invent,431,0,0,0
+5869,B,island,kindle,13,0,0,0
+5869,B,island,request,2042,235,319,102
+5869,B,island,return,17517,10832,10218,0
+5869,B,island,settle,799,627,340,5
+5869,B,island,sleep,170823,12379,11314,209
+5869,B,island,study,452,0,0,0
+5869,B,island,withdraw,372,324,319,20
+5869,B,island,wood,39030,2670,2438,3867
+7949,A,island,butcher,7079,57,20,1429
+7949,A,island,care,348,264,262,0
+7949,A,island,drink,24743,1908,1339,142
+7949,A,island,eat,12433,10,69,32
+7949,A,island,explore/Building a hunting shelter,300,0,0,0
+7949,A,island,explore/Checking another stretch of river,646,109,39,0
+7949,A,island,explore/Curiosity,123721,12206,9027,0
+7949,A,island,explore/Following tracks,859,20,6,0
+7949,A,island,explore/Heading to the hunting camp,2111,0,0,0
+7949,A,island,explore/Scouting beyond camp,2022,0,0,0
+7949,A,island,explore/Searching the last sighting,2782,0,0,0
+7949,A,island,explore/Tracking European bison,1178,32,11,0
+7949,A,island,explore/Tracking Moose,255,16,5,0
+7949,A,island,explore/Tracking Wild boar,23,1,0,0
+7949,A,island,explore/Visiting another camp,1012,0,0,0
+7949,A,island,fetch,4934,416,326,0
+7949,A,island,fire,4462,389,298,0
+7949,A,island,fish,1765,409,315,1314
+7949,A,island,flee,447,39,35,136
+7949,A,island,forage,94897,5977,3186,51108
+7949,A,island,home,37485,3191,1830,12482
+7949,A,island,hunt,5828,483,368,0
+7949,A,island,invent,365,0,0,0
+7949,A,island,kindle,2,0,0,0
+7949,A,island,request,5514,807,1290,195
+7949,A,island,return,5820,382,460,0
+7949,A,island,settle,2097,1173,565,6
+7949,A,island,sleep,176158,11751,9093,368
+7949,A,island,study,828,0,0,0
+7949,A,island,withdraw,207,115,104,20
+7949,A,island,wood,39772,1698,1407,3249
+7949,B,island,butcher,9477,554,358,1700
+7949,B,island,care,832,741,718,0
+7949,B,island,drink,31002,2372,1431,229
+7949,B,island,eat,15394,6,44,51
+7949,B,island,explore/Building a hunting shelter,314,0,0,0
+7949,B,island,explore/Checking another stretch of river,812,146,32,0
+7949,B,island,explore/Curiosity,124093,3873,3530,0
+7949,B,island,explore/Following tracks,830,12,7,0
+7949,B,island,explore/Heading to the hunting camp,1958,0,0,0
+7949,B,island,explore/Revisit seasonal food site,541,413,357,0
+7949,B,island,explore/Scouting beyond camp,2294,0,0,0
+7949,B,island,explore/Search for food,1104,926,777,0
+7949,B,island,explore/Searching the last sighting,2899,0,0,0
+7949,B,island,explore/Tracking European bison,1013,11,3,0
+7949,B,island,explore/Tracking Moose,248,4,0,0
+7949,B,island,explore/Tracking Wild boar,65,6,2,0
+7949,B,island,explore/Visiting another camp,1239,0,0,0
+7949,B,island,fetch,5970,370,177,0
+7949,B,island,fire,5206,283,215,0
+7949,B,island,fish,1740,338,216,1277
+7949,B,island,flee,726,110,108,253
+7949,B,island,forage,129782,10027,5587,69355
+7949,B,island,home,47204,4013,1856,14100
+7949,B,island,hunt,6640,348,228,0
+7949,B,island,invent,415,0,0,0
+7949,B,island,kindle,20,0,0,0
+7949,B,island,raid,20,0,0,0
+7949,B,island,request,6058,734,1512,136
+7949,B,island,return,21284,9964,5994,0
+7949,B,island,settle,2379,941,326,0
+7949,B,island,sleep,223012,17318,11611,173
+7949,B,island,study,1419,2,0,0
+7949,B,island,withdraw,310,204,173,25
+7949,B,island,wood,58373,3636,2060,4033
+8563,A,island,attack,1,1,1,0
+8563,A,island,butcher,5281,73,54,1129
+8563,A,island,care,312,217,215,0
+8563,A,island,drink,30850,1583,1113,173
+8563,A,island,eat,14384,4,21,35
+8563,A,island,explore/Building a hunting shelter,358,0,0,0
+8563,A,island,explore/Checking another stretch of river,709,107,20,0
+8563,A,island,explore/Curiosity,140774,8811,6125,0
+8563,A,island,explore/Following tracks,1037,13,2,0
+8563,A,island,explore/Heading to the hunting camp,2226,0,0,0
+8563,A,island,explore/Scouting beyond camp,2258,0,0,0
+8563,A,island,explore/Searching the last sighting,3360,0,0,0
+8563,A,island,explore/Shared hunting grounds,9,9,9,0
+8563,A,island,explore/Tracking European bison,1366,17,2,0
+8563,A,island,explore/Tracking Moose,186,4,3,0
+8563,A,island,explore/Tracking Wild boar,12,0,0,0
+8563,A,island,explore/Visiting another camp,1336,0,0,0
+8563,A,island,fetch,6467,286,216,0
+8563,A,island,fire,5417,220,166,0
+8563,A,island,fish,1678,215,160,1303
+8563,A,island,flee,193,2,2,48
+8563,A,island,forage,131335,6676,4599,66308
+8563,A,island,home,46843,2630,1509,15454
+8563,A,island,hunt,7384,412,291,0
+8563,A,island,invent,351,0,0,0
+8563,A,island,kindle,45,0,0,0
+8563,A,island,request,6657,1392,1689,258
+8563,A,island,return,6976,784,801,0
+8563,A,island,settle,2480,1254,482,3
+8563,A,island,sleep,219792,10530,8247,308
+8563,A,island,study,2218,0,0,0
+8563,A,island,withdraw,223,125,110,10
+8563,A,island,wood,53649,1016,737,4356
+8563,B,island,attack,1,1,0,0
+8563,B,island,butcher,6512,99,101,1384
+8563,B,island,care,578,505,503,0
+8563,B,island,drink,32410,1678,1054,194
+8563,B,island,eat,15280,9,26,46
+8563,B,island,explore/Building a hunting shelter,276,0,0,0
+8563,B,island,explore/Checking another stretch of river,899,187,68,0
+8563,B,island,explore/Curiosity,129710,1768,1558,0
+8563,B,island,explore/Following tracks,817,2,1,0
+8563,B,island,explore/Heading to the hunting camp,2033,0,0,0
+8563,B,island,explore/Revisit seasonal food site,385,240,205,0
+8563,B,island,explore/Scouting beyond camp,2497,0,0,0
+8563,B,island,explore/Search for food,1003,791,759,0
+8563,B,island,explore/Searching the last sighting,2178,0,0,0
+8563,B,island,explore/Shared hunting grounds,15,15,15,0
+8563,B,island,explore/Tracking European bison,1192,2,4,0
+8563,B,island,explore/Tracking Moose,155,3,0,0
+8563,B,island,explore/Tracking Wild boar,35,0,0,0
+8563,B,island,explore/Visiting another camp,1163,0,0,0
+8563,B,island,fetch,6660,229,139,0
+8563,B,island,fire,5421,152,119,0
+8563,B,island,fish,1828,358,189,1295
+8563,B,island,flee,475,2,18,155
+8563,B,island,forage,144667,7538,4618,72932
+8563,B,island,home,49253,2343,1022,14750
+8563,B,island,hunt,6852,348,300,0
+8563,B,island,invent,388,0,0,0
+8563,B,island,kindle,41,0,0,0
+8563,B,island,request,6896,675,1404,201
+8563,B,island,return,20673,7402,5787,0
+8563,B,island,settle,2113,973,309,0
+8563,B,island,sleep,233935,12156,9166,63
+8563,B,island,study,922,0,0,0
+8563,B,island,withdraw,157,55,39,5
+8563,B,island,wood,58401,1698,1210,4314
+9437,A,island,butcher,4979,534,440,935
+9437,A,island,care,229,153,148,0
+9437,A,island,drink,21981,1885,1365,93
+9437,A,island,eat,10284,7,37,26
+9437,A,island,explore/Building a hunting shelter,356,0,0,0
+9437,A,island,explore/Checking another stretch of river,626,116,24,0
+9437,A,island,explore/Curiosity,106917,11415,8825,0
+9437,A,island,explore/Following tracks,565,31,9,0
+9437,A,island,explore/Heading to the hunting camp,2370,0,0,0
+9437,A,island,explore/Scouting beyond camp,1678,0,0,0
+9437,A,island,explore/Searching the last sighting,3340,0,0,0
+9437,A,island,explore/Tracking European bison,634,57,27,0
+9437,A,island,explore/Tracking Moose,334,22,6,0
+9437,A,island,explore/Tracking Wild boar,40,0,0,0
+9437,A,island,explore/Visiting another camp,990,0,0,0
+9437,A,island,fetch,4342,447,374,0
+9437,A,island,fire,4202,389,308,0
+9437,A,island,fish,1599,382,289,1186
+9437,A,island,flee,284,20,2,107
+9437,A,island,forage,91833,6820,4408,46568
+9437,A,island,home,33467,3098,1911,10318
+9437,A,island,hunt,5659,573,493,0
+9437,A,island,invent,349,0,0,0
+9437,A,island,kindle,5,0,0,0
+9437,A,island,request,4297,564,831,103
+9437,A,island,return,5468,583,624,0
+9437,A,island,settle,1749,1051,461,0
+9437,A,island,sleep,157988,11916,9277,217
+9437,A,island,study,306,1,0,0
+9437,A,island,withdraw,218,123,112,10
+9437,A,island,wood,33036,1308,1148,3342
+9437,B,island,butcher,5527,760,481,1236
+9437,B,island,care,612,570,555,0
+9437,B,island,drink,18730,2402,1601,125
+9437,B,island,eat,8501,14,33,19
+9437,B,island,explore/Building a hunting shelter,238,0,0,0
+9437,B,island,explore/Checking another stretch of river,1003,277,88,0
+9437,B,island,explore/Curiosity,75610,4019,3774,0
+9437,B,island,explore/Following tracks,461,15,1,0
+9437,B,island,explore/Heading to the hunting camp,1593,0,0,0
+9437,B,island,explore/Revisit seasonal food site,444,334,310,0
+9437,B,island,explore/Scouting beyond camp,1149,0,0,0
+9437,B,island,explore/Search for food,1210,1032,954,0
+9437,B,island,explore/Searching the last sighting,2227,0,0,0
+9437,B,island,explore/Shared hunting grounds,21,17,5,0
+9437,B,island,explore/Tracking European bison,510,11,1,0
+9437,B,island,explore/Tracking Moose,233,10,1,0
+9437,B,island,explore/Tracking Wild boar,54,6,0,0
+9437,B,island,explore/Visiting another camp,639,0,0,0
+9437,B,island,fetch,3340,337,207,0
+9437,B,island,fire,3299,262,202,0
+9437,B,island,fish,1862,709,449,1187
+9437,B,island,flee,281,13,29,106
+9437,B,island,forage,79285,9715,6018,39683
+9437,B,island,home,29566,4230,2308,8832
+9437,B,island,hunt,4604,567,426,0
+9437,B,island,invent,291,1,0,0
+9437,B,island,kindle,22,0,0,0
+9437,B,island,raid,4,0,0,0
+9437,B,island,request,5506,925,1801,113
+9437,B,island,return,19923,11311,8374,0
+9437,B,island,settle,1301,983,424,0
+9437,B,island,sleep,136391,17082,12927,107
+9437,B,island,study,477,3,0,0
+9437,B,island,withdraw,454,409,399,15
+9437,B,island,wood,26801,1916,1450,2517
+10949,A,island,butcher,7136,1160,471,1347
+10949,A,island,care,291,132,127,0
+10949,A,island,drink,27713,1702,1133,186
+10949,A,island,eat,12758,7,26,41
+10949,A,island,explore/Building a hunting shelter,430,0,0,0
+10949,A,island,explore/Checking another stretch of river,646,138,33,0
+10949,A,island,explore/Curiosity,125522,10406,7138,0
+10949,A,island,explore/Following tracks,918,16,2,0
+10949,A,island,explore/Heading to the hunting camp,2720,0,0,0
+10949,A,island,explore/Scouting beyond camp,1705,0,0,0
+10949,A,island,explore/Searching the last sighting,3859,0,0,0
+10949,A,island,explore/Tracking European bison,651,3,2,0
+10949,A,island,explore/Tracking Moose,511,32,17,0
+10949,A,island,explore/Tracking Wild boar,26,2,2,0
+10949,A,island,explore/Visiting another camp,1009,0,0,0
+10949,A,island,fetch,5506,338,260,0
+10949,A,island,fire,5517,319,232,0
+10949,A,island,fish,1572,266,187,1234
+10949,A,island,flee,249,2,1,86
+10949,A,island,forage,114647,5224,3476,59579
+10949,A,island,home,42656,2785,1657,13881
+10949,A,island,hunt,7481,470,345,0
+10949,A,island,invent,464,0,0,0
+10949,A,island,kindle,89,0,0,0
+10949,A,island,raid,6,0,0,0
+10949,A,island,request,4372,563,689,232
+10949,A,island,return,6699,817,765,0
+10949,A,island,settle,2601,1266,527,6
+10949,A,island,sleep,198650,11031,7262,244
+10949,A,island,study,1265,0,0,0
+10949,A,island,withdraw,174,107,103,15
+10949,A,island,wood,48922,1255,1008,4593
+10949,B,island,butcher,6768,195,153,1278
+10949,B,island,care,813,691,665,0
+10949,B,island,drink,32138,1672,1331,293
+10949,B,island,eat,14119,12,45,46
+10949,B,island,explore/Building a hunting shelter,440,0,0,0
+10949,B,island,explore/Checking another stretch of river,834,140,56,0
+10949,B,island,explore/Curiosity,116482,2149,2029,0
+10949,B,island,explore/Following tracks,1412,6,0,0
+10949,B,island,explore/Heading to the hunting camp,2712,0,0,0
+10949,B,island,explore/Revisit seasonal food site,761,496,412,0
+10949,B,island,explore/Scouting beyond camp,1961,0,0,0
+10949,B,island,explore/Search for food,923,724,667,0
+10949,B,island,explore/Searching the last sighting,4422,0,0,0
+10949,B,island,explore/Shared hunting grounds,3,3,0,0
+10949,B,island,explore/Tracking European bison,883,2,2,0
+10949,B,island,explore/Tracking Moose,851,1,0,0
+10949,B,island,explore/Tracking Wild boar,16,0,0,0
+10949,B,island,explore/Visiting another camp,1236,0,0,0
+10949,B,island,fetch,6102,246,177,0
+10949,B,island,fire,6132,241,190,0
+10949,B,island,fish,1963,374,267,1361
+10949,B,island,flee,568,52,50,162
+10949,B,island,forage,146673,5487,3854,76346
+10949,B,island,home,52149,2071,1323,15539
+10949,B,island,hunt,8160,448,378,0
+10949,B,island,invent,527,3,0,0
+10949,B,island,kindle,34,0,0,0
+10949,B,island,request,5352,245,595,245
+10949,B,island,return,17093,6315,5222,0
+10949,B,island,settle,3146,1497,683,0
+10949,B,island,sleep,232007,11793,8913,372
+10949,B,island,study,441,0,0,0
+10949,B,island,withdraw,116,40,40,0
+10949,B,island,wood,62785,3638,3122,5240
+12011,A,island,butcher,6749,829,450,1322
+12011,A,island,care,529,439,435,0
+12011,A,island,drink,21078,2682,1787,191
+12011,A,island,eat,8788,7,41,25
+12011,A,island,explore/Building a hunting shelter,280,0,0,0
+12011,A,island,explore/Checking another stretch of river,708,176,54,0
+12011,A,island,explore/Curiosity,95568,14363,10150,0
+12011,A,island,explore/Following tracks,833,50,7,0
+12011,A,island,explore/Heading to the hunting camp,1917,0,0,0
+12011,A,island,explore/Scouting beyond camp,1262,0,0,0
+12011,A,island,explore/Searching the last sighting,2153,0,0,0
+12011,A,island,explore/Shared hunting grounds,6,6,6,0
+12011,A,island,explore/Tracking European bison,897,54,8,0
+12011,A,island,explore/Tracking Moose,347,61,8,0
+12011,A,island,explore/Tracking Wild boar,34,3,1,0
+12011,A,island,explore/Visiting another camp,726,0,0,0
+12011,A,island,fetch,4565,570,475,0
+12011,A,island,fire,4246,512,389,0
+12011,A,island,fish,1865,490,351,1369
+12011,A,island,flee,349,109,103,97
+12011,A,island,forage,90128,10892,7001,46105
+12011,A,island,home,34700,4938,2805,10525
+12011,A,island,hunt,6402,835,679,0
+12011,A,island,invent,271,0,0,0
+12011,A,island,kindle,18,0,0,0
+12011,A,island,request,7058,842,1598,147
+12011,A,island,return,5535,1033,1183,0
+12011,A,island,settle,1627,989,371,2
+12011,A,island,sleep,151103,17102,13035,337
+12011,A,island,study,420,0,0,0
+12011,A,island,withdraw,269,201,169,23
+12011,A,island,wood,33398,2280,1800,3109
+12011,B,island,butcher,7346,262,131,1339
+12011,B,island,care,1413,1278,1270,0
+12011,B,island,drink,23901,2174,1617,187
+12011,B,island,eat,10890,14,60,41
+12011,B,island,explore/Building a hunting shelter,350,0,0,0
+12011,B,island,explore/Checking another stretch of river,730,196,77,0
+12011,B,island,explore/Curiosity,95881,4491,4297,0
+12011,B,island,explore/Following tracks,756,7,1,0
+12011,B,island,explore/Heading to the hunting camp,2253,0,0,0
+12011,B,island,explore/Revisit seasonal food site,281,197,167,0
+12011,B,island,explore/Scouting beyond camp,1657,0,0,0
+12011,B,island,explore/Search for food,493,374,321,0
+12011,B,island,explore/Searching the last sighting,3096,0,0,0
+12011,B,island,explore/Shared hunting grounds,29,29,19,0
+12011,B,island,explore/Tracking European bison,871,6,2,0
+12011,B,island,explore/Tracking Moose,309,17,3,0
+12011,B,island,explore/Tracking Wild boar,24,0,0,0
+12011,B,island,explore/Visiting another camp,1005,0,0,0
+12011,B,island,fetch,4644,336,236,0
+12011,B,island,fire,4815,434,339,0
+12011,B,island,fish,1590,272,177,1144
+12011,B,island,flee,637,73,63,198
+12011,B,island,forage,104791,10312,7349,55273
+12011,B,island,home,39468,3882,2369,11971
+12011,B,island,hunt,6065,262,192,0
+12011,B,island,invent,356,1,0,0
+12011,B,island,kindle,50,0,0,0
+12011,B,island,request,6392,639,1085,220
+12011,B,island,return,16204,7556,5547,0
+12011,B,island,settle,1810,1107,281,0
+12011,B,island,sleep,173486,14384,10792,592
+12011,B,island,study,800,0,0,0
+12011,B,island,withdraw,490,463,453,20
+12011,B,island,wood,40427,3204,2169,3633
+13883,A,island,butcher,10200,1506,785,2013
+13883,A,island,care,274,168,160,0
+13883,A,island,drink,26785,1648,1216,187
+13883,A,island,eat,12648,9,41,45
+13883,A,island,explore/Building a hunting shelter,364,0,0,0
+13883,A,island,explore/Checking another stretch of river,872,131,32,0
+13883,A,island,explore/Curiosity,115777,10345,8499,0
+13883,A,island,explore/Following tracks,1002,18,3,0
+13883,A,island,explore/Heading to the hunting camp,2482,0,0,0
+13883,A,island,explore/Scouting beyond camp,2083,0,0,0
+13883,A,island,explore/Searching the last sighting,2909,0,0,0
+13883,A,island,explore/Tracking European bison,1049,33,4,0
+13883,A,island,explore/Tracking Moose,489,41,13,0
+13883,A,island,explore/Tracking Wild boar,38,2,2,0
+13883,A,island,explore/Visiting another camp,936,0,0,0
+13883,A,island,fetch,5424,314,225,0
+13883,A,island,fire,5427,360,287,0
+13883,A,island,fish,1795,474,377,1381
+13883,A,island,flee,268,1,2,129
+13883,A,island,forage,103148,4191,2399,54961
+13883,A,island,home,39472,2696,1713,11821
+13883,A,island,hunt,7653,579,467,0
+13883,A,island,invent,365,0,0,0
+13883,A,island,kindle,3,0,0,0
+13883,A,island,request,5999,923,1511,170
+13883,A,island,return,6386,516,706,0
+13883,A,island,settle,2039,1169,471,6
+13883,A,island,sleep,190900,10799,7842,241
+13883,A,island,study,871,0,0,0
+13883,A,island,withdraw,246,156,143,6
+13883,A,island,wood,58650,1598,1369,4264
+13883,B,island,butcher,8554,614,352,1730
+13883,B,island,care,1165,971,938,0
+13883,B,island,drink,29735,2190,1719,208
+13883,B,island,eat,14234,8,67,52
+13883,B,island,explore/Building a hunting shelter,448,0,0,0
+13883,B,island,explore/Checking another stretch of river,852,184,53,0
+13883,B,island,explore/Curiosity,112374,3171,2977,0
+13883,B,island,explore/Following tracks,699,11,5,0
+13883,B,island,explore/Heading to the hunting camp,3133,0,0,0
+13883,B,island,explore/Revisit seasonal food site,702,575,485,0
+13883,B,island,explore/Scouting beyond camp,2148,0,0,0
+13883,B,island,explore/Search for food,1838,1497,1351,0
+13883,B,island,explore/Searching the last sighting,4008,7,0,0
+13883,B,island,explore/Shared hunting grounds,6,6,6,0
+13883,B,island,explore/Tracking European bison,579,1,4,0
+13883,B,island,explore/Tracking Moose,380,9,1,0
+13883,B,island,explore/Tracking Wild boar,30,1,0,0
+13883,B,island,explore/Visiting another camp,1076,0,0,0
+13883,B,island,fetch,6432,460,332,0
+13883,B,island,fire,4783,272,206,0
+13883,B,island,fish,1768,382,254,1220
+13883,B,island,flee,229,0,0,115
+13883,B,island,forage,122732,6483,4190,66780
+13883,B,island,home,43243,3040,1839,12242
+13883,B,island,hunt,8238,529,377,0
+13883,B,island,invent,474,1,0,0
+13883,B,island,kindle,9,0,0,0
+13883,B,island,request,5125,1189,1234,135
+13883,B,island,return,19496,9126,7345,0
+13883,B,island,settle,1511,1179,382,0
+13883,B,island,sleep,213342,16032,12109,182
+13883,B,island,study,1389,2,0,0
+13883,B,island,withdraw,301,250,244,25
+13883,B,island,wood,61547,6047,4786,4079
+6648,A,Danube,butcher,5728,570,204,1045
+6648,A,Danube,care,375,284,282,0
+6648,A,Danube,drink,19444,3094,2197,194
+6648,A,Danube,eat,7950,11,41,46
+6648,A,Danube,explore/Building a hunting shelter,300,0,0,0
+6648,A,Danube,explore/Checking another stretch of river,1203,255,68,0
+6648,A,Danube,explore/Curiosity,100692,18663,13933,0
+6648,A,Danube,explore/Following tracks,685,57,13,0
+6648,A,Danube,explore/Heading to the hunting camp,1856,0,0,0
+6648,A,Danube,explore/Scouting beyond camp,1197,0,0,0
+6648,A,Danube,explore/Searching the last sighting,3230,0,0,0
+6648,A,Danube,explore/Tracking European bison,700,114,22,0
+6648,A,Danube,explore/Tracking Moose,275,32,4,0
+6648,A,Danube,explore/Tracking Wild boar,170,5,2,0
+6648,A,Danube,explore/Visiting another camp,971,6,0,0
+6648,A,Danube,fetch,3985,655,531,0
+6648,A,Danube,fire,3532,604,481,0
+6648,A,Danube,fish,1673,528,325,1121
+6648,A,Danube,flee,306,4,7,135
+6648,A,Danube,forage,77498,11213,6990,32640
+6648,A,Danube,home,27376,4501,2498,8616
+6648,A,Danube,hunt,5257,1033,875,0
+6648,A,Danube,invent,163,0,0,0
+6648,A,Danube,kindle,33,0,0,0
+6648,A,Danube,request,6927,1591,1877,108
+6648,A,Danube,return,5957,1287,1225,0
+6648,A,Danube,settle,2033,1176,550,0
+6648,A,Danube,sleep,138407,19035,14045,138
+6648,A,Danube,study,708,0,0,0
+6648,A,Danube,withdraw,253,202,177,20
+6648,A,Danube,wood,24354,2083,1649,2484
+6648,B,Danube,attack,3,3,3,0
+6648,B,Danube,butcher,5857,165,126,1067
+6648,B,Danube,care,1421,1376,1325,0
+6648,B,Danube,drink,17210,2969,2196,146
+6648,B,Danube,eat,7087,11,10,13
+6648,B,Danube,explore/Building a hunting shelter,176,0,0,0
+6648,B,Danube,explore/Checking another stretch of river,931,407,158,0
+6648,B,Danube,explore/Curiosity,72231,6708,6440,0
+6648,B,Danube,explore/Following tracks,591,14,1,0
+6648,B,Danube,explore/Heading to the hunting camp,1007,0,0,0
+6648,B,Danube,explore/Revisit seasonal food site,585,395,344,0
+6648,B,Danube,explore/Scouting beyond camp,1107,0,0,0
+6648,B,Danube,explore/Search for food,478,341,268,0
+6648,B,Danube,explore/Searching the last sighting,1909,0,0,0
+6648,B,Danube,explore/Shared hunting grounds,18,17,11,0
+6648,B,Danube,explore/Tracking European bison,476,1,0,0
+6648,B,Danube,explore/Tracking Moose,240,5,2,0
+6648,B,Danube,explore/Tracking Wild boar,96,8,0,0
+6648,B,Danube,explore/Visiting another camp,895,0,0,0
+6648,B,Danube,fetch,3120,407,289,0
+6648,B,Danube,fire,2734,391,334,0
+6648,B,Danube,fish,1590,489,277,983
+6648,B,Danube,flee,429,22,23,191
+6648,B,Danube,forage,72671,13693,10776,31917
+6648,B,Danube,home,25651,5010,3240,8267
+6648,B,Danube,hunt,3790,452,325,0
+6648,B,Danube,invent,211,0,0,0
+6648,B,Danube,kindle,40,0,0,0
+6648,B,Danube,request,5196,1929,2105,93
+6648,B,Danube,return,18583,12348,9695,0
+6648,B,Danube,settle,1428,1229,520,0
+6648,B,Danube,sleep,122200,19466,16238,294
+6648,B,Danube,study,575,0,0,0
+6648,B,Danube,withdraw,648,607,593,15
+6648,B,Danube,wood,23270,2661,2155,2117
+731,A,Seine,butcher,4267,461,72,728
+731,A,Seine,care,387,369,364,0
+731,A,Seine,drink,12498,2458,1509,129
+731,A,Seine,eat,4242,8,22,20
+731,A,Seine,explore/Building a hunting shelter,108,0,0,0
+731,A,Seine,explore/Checking another stretch of river,783,205,27,0
+731,A,Seine,explore/Curiosity,58732,13126,8630,0
+731,A,Seine,explore/Following tracks,398,43,10,0
+731,A,Seine,explore/Heading to the hunting camp,825,0,0,0
+731,A,Seine,explore/Scouting beyond camp,734,0,0,0
+731,A,Seine,explore/Searching the last sighting,1080,0,0,0
+731,A,Seine,explore/Shared hunting grounds,6,5,3,0
+731,A,Seine,explore/Tracking European bison,286,56,11,0
+731,A,Seine,explore/Tracking Moose,136,52,5,0
+731,A,Seine,explore/Tracking Wild boar,93,10,4,0
+731,A,Seine,explore/Visiting another camp,356,0,0,0
+731,A,Seine,fetch,2694,504,388,0
+731,A,Seine,fire,2589,530,411,0
+731,A,Seine,fish,1996,623,296,1528
+731,A,Seine,flee,359,97,52,128
+731,A,Seine,forage,50332,11319,6902,21766
+731,A,Seine,home,19903,4371,2133,5978
+731,A,Seine,hunt,2802,508,380,0
+731,A,Seine,invent,148,0,0,0
+731,A,Seine,kindle,56,0,0,0
+731,A,Seine,request,3961,1298,1440,58
+731,A,Seine,return,3000,881,788,0
+731,A,Seine,settle,1861,1000,438,3
+731,A,Seine,sleep,86206,15734,10856,124
+731,A,Seine,study,351,0,0,0
+731,A,Seine,withdraw,193,134,126,15
+731,A,Seine,wood,17659,1727,1249,1719
+731,B,Seine,butcher,4799,1041,184,878
+731,B,Seine,care,1770,1728,1714,0
+731,B,Seine,drink,15194,3697,2510,152
+731,B,Seine,eat,5586,10,24,25
+731,B,Seine,explore/Building a hunting shelter,148,0,0,0
+731,B,Seine,explore/Checking another stretch of river,1511,533,150,0
+731,B,Seine,explore/Curiosity,58266,7419,6974,0
+731,B,Seine,explore/Following tracks,595,32,5,0
+731,B,Seine,explore/Heading to the hunting camp,926,0,0,0
+731,B,Seine,explore/Revisit seasonal food site,1192,929,811,0
+731,B,Seine,explore/Scouting beyond camp,1054,0,0,0
+731,B,Seine,explore/Search for food,936,806,768,0
+731,B,Seine,explore/Searching the last sighting,1704,0,0,0
+731,B,Seine,explore/Shared hunting grounds,17,17,6,0
+731,B,Seine,explore/Tracking European bison,280,9,2,0
+731,B,Seine,explore/Tracking Moose,205,22,6,0
+731,B,Seine,explore/Tracking Wild boar,84,11,5,0
+731,B,Seine,explore/Visiting another camp,480,0,0,0
+731,B,Seine,fetch,2601,486,299,0
+731,B,Seine,fire,2732,548,424,0
+731,B,Seine,fish,2571,1322,698,1830
+731,B,Seine,flee,351,100,30,132
+731,B,Seine,forage,60787,15594,10000,25720
+731,B,Seine,home,23503,6389,3478,7273
+731,B,Seine,hunt,3765,844,556,0
+731,B,Seine,invent,169,0,0,0
+731,B,Seine,kindle,28,0,0,0
+731,B,Seine,request,6564,2771,2528,62
+731,B,Seine,return,23315,14336,11063,0
+731,B,Seine,settle,1289,1019,637,3
+731,B,Seine,sleep,107894,24467,18084,117
+731,B,Seine,study,561,0,0,0
+731,B,Seine,withdraw,504,479,471,20
+731,B,Seine,wood,20988,3796,2731,1936
+2089,A,Rhine,attack,1,1,1,0
+2089,A,Rhine,butcher,8478,525,264,1368
+2089,A,Rhine,care,164,103,100,0
+2089,A,Rhine,drink,27296,2207,1611,240
+2089,A,Rhine,eat,12098,13,21,48
+2089,A,Rhine,explore/Building a hunting shelter,350,0,0,0
+2089,A,Rhine,explore/Checking another stretch of river,923,154,52,0
+2089,A,Rhine,explore/Curiosity,144671,13645,10269,0
+2089,A,Rhine,explore/Following tracks,739,10,0,0
+2089,A,Rhine,explore/Heading to the hunting camp,2272,0,0,0
+2089,A,Rhine,explore/Scouting beyond camp,1963,0,0,0
+2089,A,Rhine,explore/Searching the last sighting,3949,0,0,0
+2089,A,Rhine,explore/Shared hunting grounds,13,13,13,0
+2089,A,Rhine,explore/Tracking European bison,336,10,0,0
+2089,A,Rhine,explore/Tracking Moose,242,9,0,0
+2089,A,Rhine,explore/Tracking Wild boar,180,4,1,0
+2089,A,Rhine,explore/Visiting another camp,673,0,0,0
+2089,A,Rhine,fetch,5204,471,369,0
+2089,A,Rhine,fire,4025,406,319,0
+2089,A,Rhine,fish,2038,588,449,1500
+2089,A,Rhine,flee,465,16,12,209
+2089,A,Rhine,forage,109676,7269,5246,52902
+2089,A,Rhine,home,36897,2935,1782,11357
+2089,A,Rhine,hunt,5469,840,730,0
+2089,A,Rhine,invent,295,0,0,0
+2089,A,Rhine,kindle,11,0,0,0
+2089,A,Rhine,raid,5,0,0,0
+2089,A,Rhine,request,4727,602,775,188
+2089,A,Rhine,return,6702,837,879,0
+2089,A,Rhine,settle,1904,1294,472,7
+2089,A,Rhine,sleep,193367,14297,10660,173
+2089,A,Rhine,study,510,1,0,0
+2089,A,Rhine,withdraw,300,98,82,40
+2089,A,Rhine,wood,33297,1437,1123,3093
+2089,B,Rhine,butcher,5433,733,334,1042
+2089,B,Rhine,care,1933,1870,1842,0
+2089,B,Rhine,drink,26209,2709,2227,188
+2089,B,Rhine,eat,11774,16,14,31
+2089,B,Rhine,explore/Building a hunting shelter,354,0,0,0
+2089,B,Rhine,explore/Checking another stretch of river,1133,405,160,0
+2089,B,Rhine,explore/Curiosity,122457,4627,4402,0
+2089,B,Rhine,explore/Following tracks,592,21,1,0
+2089,B,Rhine,explore/Heading to the hunting camp,2285,0,0,0
+2089,B,Rhine,explore/Revisit seasonal food site,1766,1489,1381,0
+2089,B,Rhine,explore/Scouting beyond camp,1969,0,0,0
+2089,B,Rhine,explore/Search for food,2192,1975,1827,0
+2089,B,Rhine,explore/Searching the last sighting,4004,0,0,0
+2089,B,Rhine,explore/Shared hunting grounds,11,9,9,0
+2089,B,Rhine,explore/Tracking European bison,76,5,2,0
+2089,B,Rhine,explore/Tracking Moose,323,9,0,0
+2089,B,Rhine,explore/Tracking Wild boar,166,9,4,0
+2089,B,Rhine,explore/Visiting another camp,791,0,0,0
+2089,B,Rhine,fetch,4891,380,289,0
+2089,B,Rhine,fire,3548,264,220,0
+2089,B,Rhine,fish,2299,874,588,1550
+2089,B,Rhine,flee,408,49,29,117
+2089,B,Rhine,forage,106483,7599,5720,53323
+2089,B,Rhine,home,34435,3089,1938,9546
+2089,B,Rhine,hunt,5171,585,447,0
+2089,B,Rhine,invent,280,2,0,0
+2089,B,Rhine,kindle,36,0,0,0
+2089,B,Rhine,raid,8,0,0,0
+2089,B,Rhine,request,3971,770,751,117
+2089,B,Rhine,return,22577,13722,11877,0
+2089,B,Rhine,settle,1620,1141,421,0
+2089,B,Rhine,sleep,187027,17552,14439,157
+2089,B,Rhine,study,734,4,0,0
+2089,B,Rhine,withdraw,673,502,481,35
+2089,B,Rhine,wood,32973,2131,1861,2949
+3701,A,Danube,butcher,4172,938,319,840
+3701,A,Danube,care,554,508,503,0
+3701,A,Danube,drink,11940,3271,2296,114
+3701,A,Danube,eat,4179,2,9,18
+3701,A,Danube,explore/Building a hunting shelter,164,0,0,0
+3701,A,Danube,explore/Checking another stretch of river,963,323,66,0
+3701,A,Danube,explore/Curiosity,63182,18653,13660,0
+3701,A,Danube,explore/Following tracks,846,125,40,0
+3701,A,Danube,explore/Heading to the hunting camp,1128,0,0,0
+3701,A,Danube,explore/Scouting beyond camp,656,0,0,0
+3701,A,Danube,explore/Searching the last sighting,1524,0,0,0
+3701,A,Danube,explore/Shared hunting grounds,47,47,13,0
+3701,A,Danube,explore/Tracking European bison,405,98,22,0
+3701,A,Danube,explore/Tracking Moose,662,142,41,0
+3701,A,Danube,explore/Tracking Wild boar,158,11,2,0
+3701,A,Danube,explore/Visiting another camp,217,0,0,0
+3701,A,Danube,fetch,2624,643,538,0
+3701,A,Danube,fire,2084,529,425,0
+3701,A,Danube,fish,1366,329,229,914
+3701,A,Danube,flee,127,49,33,46
+3701,A,Danube,forage,43975,11202,7448,17950
+3701,A,Danube,home,16557,4461,2474,5312
+3701,A,Danube,hunt,4307,979,756,0
+3701,A,Danube,invent,127,0,0,0
+3701,A,Danube,kindle,2,0,0,0
+3701,A,Danube,request,4464,2027,1936,34
+3701,A,Danube,return,3840,1232,1105,0
+3701,A,Danube,settle,1226,834,400,0
+3701,A,Danube,sleep,81330,18324,14144,158
+3701,A,Danube,study,491,1,0,0
+3701,A,Danube,withdraw,317,249,217,25
+3701,A,Danube,wood,12375,2045,1624,1360
+3701,B,Danube,butcher,1697,456,199,368
+3701,B,Danube,care,2216,2215,2213,0
+3701,B,Danube,drink,5473,3290,2552,103
+3701,B,Danube,eat,711,9,4,15
+3701,B,Danube,explore/Building a hunting shelter,12,0,0,0
+3701,B,Danube,explore/Checking another stretch of river,687,323,100,0
+3701,B,Danube,explore/Curiosity,12744,7401,7232,0
+3701,B,Danube,explore/Following tracks,189,21,5,0
+3701,B,Danube,explore/Heading to the hunting camp,64,0,0,0
+3701,B,Danube,explore/Revisit seasonal food site,583,469,372,0
+3701,B,Danube,explore/Scouting beyond camp,76,0,0,0
+3701,B,Danube,explore/Search for food,782,679,614,0
+3701,B,Danube,explore/Searching the last sighting,52,0,0,0
+3701,B,Danube,explore/Shared hunting grounds,11,0,0,0
+3701,B,Danube,explore/Tracking European bison,76,8,3,0
+3701,B,Danube,explore/Tracking Moose,71,18,4,0
+3701,B,Danube,explore/Tracking Wild boar,130,16,4,0
+3701,B,Danube,fetch,795,412,297,0
+3701,B,Danube,fire,1099,446,391,0
+3701,B,Danube,fish,1260,380,263,856
+3701,B,Danube,flee,111,43,26,35
+3701,B,Danube,forage,21289,11958,9430,6766
+3701,B,Danube,home,9064,4745,3216,2986
+3701,B,Danube,hunt,1569,601,495,0
+3701,B,Danube,invent,32,0,0,0
+3701,B,Danube,request,1162,399,360,17
+3701,B,Danube,return,16151,12932,9484,0
+3701,B,Danube,settle,628,563,392,4
+3701,B,Danube,sleep,33805,17777,14769,256
+3701,B,Danube,study,421,0,0,0
+3701,B,Danube,withdraw,987,976,972,20
+3701,B,Danube,wood,6596,3063,2662,694
+4943,A,Seine,butcher,4791,346,224,886
+4943,A,Seine,care,468,417,415,0
+4943,A,Seine,drink,12534,2377,1717,112
+4943,A,Seine,eat,4569,5,8,21
+4943,A,Seine,explore/Building a hunting shelter,176,0,0,0
+4943,A,Seine,explore/Checking another stretch of river,1009,288,92,0
+4943,A,Seine,explore/Curiosity,61313,13433,9980,0
+4943,A,Seine,explore/Following tracks,359,16,4,0
+4943,A,Seine,explore/Heading to the hunting camp,1092,0,0,0
+4943,A,Seine,explore/Scouting beyond camp,923,0,0,0
+4943,A,Seine,explore/Searching the last sighting,2021,0,0,0
+4943,A,Seine,explore/Shared hunting grounds,14,14,2,0
+4943,A,Seine,explore/Tracking European bison,174,21,7,0
+4943,A,Seine,explore/Tracking Moose,312,14,4,0
+4943,A,Seine,explore/Tracking Wild boar,132,13,5,0
+4943,A,Seine,explore/Visiting another camp,355,0,0,0
+4943,A,Seine,fetch,2676,462,374,0
+4943,A,Seine,fire,2364,442,358,0
+4943,A,Seine,fish,2196,874,604,1664
+4943,A,Seine,flee,345,68,64,107
+4943,A,Seine,forage,54184,9536,7070,24321
+4943,A,Seine,home,21063,4517,2738,6869
+4943,A,Seine,hunt,3573,852,660,0
+4943,A,Seine,invent,149,0,0,0
+4943,A,Seine,request,4482,1148,1431,65
+4943,A,Seine,return,3688,751,690,0
+4943,A,Seine,settle,883,675,363,3
+4943,A,Seine,sleep,91287,14224,11270,190
+4943,A,Seine,study,151,0,0,0
+4943,A,Seine,withdraw,246,232,226,15
+4943,A,Seine,wood,17951,1548,1296,1719
+4943,B,Seine,butcher,5749,339,246,949
+4943,B,Seine,care,3363,3304,3260,0
+4943,B,Seine,drink,23405,3374,2769,124
+4943,B,Seine,eat,9154,8,32,28
+4943,B,Seine,explore/Building a hunting shelter,352,0,0,0
+4943,B,Seine,explore/Checking another stretch of river,1254,435,133,0
+4943,B,Seine,explore/Curiosity,101123,8229,7939,0
+4943,B,Seine,explore/Following tracks,469,27,8,0
+4943,B,Seine,explore/Heading to the hunting camp,2426,0,0,0
+4943,B,Seine,explore/Revisit seasonal food site,1361,1143,1062,0
+4943,B,Seine,explore/Scouting beyond camp,1924,0,0,0
+4943,B,Seine,explore/Search for food,1605,1350,1281,0
+4943,B,Seine,explore/Searching the last sighting,3825,0,0,0
+4943,B,Seine,explore/Tracking European bison,116,8,3,0
+4943,B,Seine,explore/Tracking Moose,360,10,1,0
+4943,B,Seine,explore/Tracking Wild boar,174,12,3,0
+4943,B,Seine,explore/Visiting another camp,638,0,0,0
+4943,B,Seine,fetch,4097,420,301,0
+4943,B,Seine,fire,3869,397,331,0
+4943,B,Seine,fish,2685,1329,890,1883
+4943,B,Seine,flee,420,33,34,153
+4943,B,Seine,forage,93844,10772,8237,46145
+4943,B,Seine,home,33792,4913,3337,10594
+4943,B,Seine,hunt,4714,666,474,0
+4943,B,Seine,invent,302,0,0,0
+4943,B,Seine,kindle,6,0,0,0
+4943,B,Seine,request,4327,735,1120,107
+4943,B,Seine,return,24884,14922,13141,0
+4943,B,Seine,settle,1825,973,429,0
+4943,B,Seine,sleep,165938,20644,16715,125
+4943,B,Seine,study,223,0,0,0
+4943,B,Seine,withdraw,1106,1053,1007,65
+4943,B,Seine,wood,34996,3111,2496,3174
+5869,A,Rhine,butcher,7158,329,132,1447
+5869,A,Rhine,care,433,300,291,0
+5869,A,Rhine,drink,21123,2750,1977,148
+5869,A,Rhine,eat,8214,8,33,25
+5869,A,Rhine,explore/Building a hunting shelter,418,0,0,0
+5869,A,Rhine,explore/Checking another stretch of river,1014,310,68,0
+5869,A,Rhine,explore/Curiosity,103651,16663,12344,0
+5869,A,Rhine,explore/Following tracks,1283,72,7,0
+5869,A,Rhine,explore/Heading to the hunting camp,2735,0,0,0
+5869,A,Rhine,explore/Scouting beyond camp,1158,0,0,0
+5869,A,Rhine,explore/Searching the last sighting,4200,0,0,0
+5869,A,Rhine,explore/Shared hunting grounds,4,0,0,0
+5869,A,Rhine,explore/Tracking European bison,497,9,2,0
+5869,A,Rhine,explore/Tracking Moose,948,89,10,0
+5869,A,Rhine,explore/Tracking Wild boar,135,22,4,0
+5869,A,Rhine,explore/Visiting another camp,717,0,0,0
+5869,A,Rhine,fetch,4288,512,361,0
+5869,A,Rhine,fire,3467,526,404,0
+5869,A,Rhine,fish,1876,657,469,1400
+5869,A,Rhine,flee,510,21,25,151
+5869,A,Rhine,forage,88694,9000,5695,42631
+5869,A,Rhine,home,30312,3943,2167,8527
+5869,A,Rhine,hunt,8132,1146,894,0
+5869,A,Rhine,invent,192,0,0,0
+5869,A,Rhine,kindle,6,0,0,0
+5869,A,Rhine,raid,8,0,0,0
+5869,A,Rhine,request,6631,1451,1702,165
+5869,A,Rhine,return,6802,929,1011,0
+5869,A,Rhine,settle,1572,1183,572,0
+5869,A,Rhine,sleep,151829,16690,12201,107
+5869,A,Rhine,study,461,0,0,0
+5869,A,Rhine,withdraw,241,192,183,12
+5869,A,Rhine,wood,25026,2198,1761,2621
+5869,B,Rhine,butcher,7950,862,727,1815
+5869,B,Rhine,care,2585,2498,2469,0
+5869,B,Rhine,drink,21483,3452,2751,135
+5869,B,Rhine,eat,8313,24,35,21
+5869,B,Rhine,explore/Building a hunting shelter,380,0,0,0
+5869,B,Rhine,explore/Checking another stretch of river,1104,380,134,0
+5869,B,Rhine,explore/Curiosity,93006,7283,6975,0
+5869,B,Rhine,explore/Following tracks,1048,26,5,0
+5869,B,Rhine,explore/Heading to the hunting camp,2328,0,0,0
+5869,B,Rhine,explore/Revisit seasonal food site,1968,1627,1474,0
+5869,B,Rhine,explore/Scouting beyond camp,1379,0,0,0
+5869,B,Rhine,explore/Search for food,2041,1767,1669,0
+5869,B,Rhine,explore/Searching the last sighting,3878,0,0,0
+5869,B,Rhine,explore/Tracking European bison,304,8,4,0
+5869,B,Rhine,explore/Tracking Moose,757,38,6,0
+5869,B,Rhine,explore/Tracking Wild boar,125,5,2,0
+5869,B,Rhine,explore/Visiting another camp,691,0,0,0
+5869,B,Rhine,fetch,4078,466,357,0
+5869,B,Rhine,fire,3071,457,376,0
+5869,B,Rhine,fish,2513,940,750,1620
+5869,B,Rhine,flee,202,22,21,70
+5869,B,Rhine,forage,85631,9832,6982,40276
+5869,B,Rhine,home,29621,4607,3119,8433
+5869,B,Rhine,hunt,7815,954,814,0
+5869,B,Rhine,invent,268,0,0,0
+5869,B,Rhine,kindle,104,0,0,0
+5869,B,Rhine,request,6300,1768,1743,127
+5869,B,Rhine,return,24970,15964,13417,0
+5869,B,Rhine,settle,1850,1250,480,0
+5869,B,Rhine,sleep,155155,22075,17239,90
+5869,B,Rhine,study,884,9,0,0
+5869,B,Rhine,withdraw,738,703,682,35
+5869,B,Rhine,wood,26698,4554,4078,2445
+7949,A,Danube,butcher,3668,459,214,573
+7949,A,Danube,care,424,334,322,0
+7949,A,Danube,drink,18050,2957,2136,180
+7949,A,Danube,eat,7186,10,13,13
+7949,A,Danube,explore/Building a hunting shelter,296,0,0,0
+7949,A,Danube,explore/Checking another stretch of river,816,243,56,0
+7949,A,Danube,explore/Curiosity,94883,16524,12341,0
+7949,A,Danube,explore/Following tracks,352,23,4,0
+7949,A,Danube,explore/Heading to the hunting camp,2160,0,0,0
+7949,A,Danube,explore/Scouting beyond camp,1428,0,0,0
+7949,A,Danube,explore/Searching the last sighting,2983,1,0,0
+7949,A,Danube,explore/Shared hunting grounds,6,6,0,0
+7949,A,Danube,explore/Tracking European bison,82,8,0,0
+7949,A,Danube,explore/Tracking Moose,144,27,6,0
+7949,A,Danube,explore/Tracking Wild boar,106,8,2,0
+7949,A,Danube,explore/Visiting another camp,952,0,0,0
+7949,A,Danube,fetch,3858,595,501,0
+7949,A,Danube,fire,3444,536,432,0
+7949,A,Danube,fish,1340,480,306,930
+7949,A,Danube,flee,270,43,39,61
+7949,A,Danube,forage,68806,12175,8963,32183
+7949,A,Danube,home,25780,4370,2577,8535
+7949,A,Danube,hunt,4182,633,496,0
+7949,A,Danube,invent,298,0,0,0
+7949,A,Danube,kindle,9,0,0,0
+7949,A,Danube,raid,5,0,0,0
+7949,A,Danube,request,4529,1291,1563,73
+7949,A,Danube,return,5651,1089,958,0
+7949,A,Danube,settle,1375,980,534,0
+7949,A,Danube,sleep,126055,17465,13815,194
+7949,A,Danube,study,710,1,0,0
+7949,A,Danube,withdraw,359,285,261,15
+7949,A,Danube,wood,24016,2084,1681,2492
+7949,B,Danube,butcher,3807,466,279,634
+7949,B,Danube,care,3546,3464,3434,0
+7949,B,Danube,drink,22412,3884,3220,182
+7949,B,Danube,eat,8591,8,10,8
+7949,B,Danube,explore/Building a hunting shelter,336,0,0,0
+7949,B,Danube,explore/Checking another stretch of river,944,310,122,0
+7949,B,Danube,explore/Curiosity,97741,10820,10624,0
+7949,B,Danube,explore/Following tracks,415,6,2,0
+7949,B,Danube,explore/Heading to the hunting camp,2312,0,0,0
+7949,B,Danube,explore/Revisit seasonal food site,1039,867,800,0
+7949,B,Danube,explore/Scouting beyond camp,1412,0,0,0
+7949,B,Danube,explore/Search for food,2223,2036,1919,0
+7949,B,Danube,explore/Searching the last sighting,3714,0,0,0
+7949,B,Danube,explore/Shared hunting grounds,5,5,0,0
+7949,B,Danube,explore/Tracking European bison,296,17,6,0
+7949,B,Danube,explore/Tracking Moose,139,8,2,0
+7949,B,Danube,explore/Tracking Wild boar,82,0,0,0
+7949,B,Danube,explore/Visiting another camp,853,0,0,0
+7949,B,Danube,fetch,4463,523,404,0
+7949,B,Danube,fire,3792,438,374,0
+7949,B,Danube,fish,1603,435,219,1000
+7949,B,Danube,flee,301,37,41,102
+7949,B,Danube,forage,89645,12449,9721,43200
+7949,B,Danube,home,32247,5430,3678,10036
+7949,B,Danube,hunt,4824,656,553,0
+7949,B,Danube,invent,329,3,0,0
+7949,B,Danube,kindle,9,0,0,0
+7949,B,Danube,raid,12,0,0,0
+7949,B,Danube,request,4557,1076,1299,105
+7949,B,Danube,return,26798,18150,14783,0
+7949,B,Danube,settle,1657,1113,573,7
+7949,B,Danube,sleep,156594,22353,18606,123
+7949,B,Danube,study,641,8,0,0
+7949,B,Danube,withdraw,756,707,666,55
+7949,B,Danube,wood,29830,2665,2233,2884
+8563,A,Seine,butcher,6691,1022,390,1190
+8563,A,Seine,care,390,309,300,0
+8563,A,Seine,drink,20137,3401,2444,227
+8563,A,Seine,eat,7610,11,39,37
+8563,A,Seine,explore/Building a hunting shelter,170,0,0,0
+8563,A,Seine,explore/Checking another stretch of river,1581,332,94,0
+8563,A,Seine,explore/Curiosity,99836,19055,13988,0
+8563,A,Seine,explore/Following tracks,503,36,14,0
+8563,A,Seine,explore/Heading to the hunting camp,1176,0,0,0
+8563,A,Seine,explore/Scouting beyond camp,1258,0,0,0
+8563,A,Seine,explore/Searching the last sighting,1905,0,0,0
+8563,A,Seine,explore/Shared hunting grounds,20,20,7,0
+8563,A,Seine,explore/Tracking European bison,114,31,2,0
+8563,A,Seine,explore/Tracking Moose,303,33,12,0
+8563,A,Seine,explore/Tracking Wild boar,160,21,2,0
+8563,A,Seine,explore/Visiting another camp,983,0,0,0
+8563,A,Seine,fetch,3905,633,479,0
+8563,A,Seine,fire,3941,744,575,0
+8563,A,Seine,fish,2842,1030,647,2093
+8563,A,Seine,flee,541,79,86,177
+8563,A,Seine,forage,81848,13366,8975,37169
+8563,A,Seine,home,32047,6013,3356,10293
+8563,A,Seine,hunt,5176,933,686,0
+8563,A,Seine,invent,246,0,0,0
+8563,A,Seine,request,10572,1877,2743,139
+8563,A,Seine,return,5223,1115,1474,0
+8563,A,Seine,settle,2082,1588,842,3
+8563,A,Seine,sleep,142565,21211,15434,254
+8563,A,Seine,study,487,0,0,0
+8563,A,Seine,withdraw,272,221,198,30
+8563,A,Seine,wood,26950,2572,2111,2518
+8563,B,Seine,butcher,6902,1163,624,1139
+8563,B,Seine,care,673,621,606,0
+8563,B,Seine,drink,19222,2661,1860,265
+8563,B,Seine,eat,7348,20,17,16
+8563,B,Seine,explore/Building a hunting shelter,264,0,0,0
+8563,B,Seine,explore/Checking another stretch of river,1518,720,226,0
+8563,B,Seine,explore/Curiosity,77762,4040,3835,0
+8563,B,Seine,explore/Following tracks,395,21,7,0
+8563,B,Seine,explore/Heading to the hunting camp,1995,0,0,0
+8563,B,Seine,explore/Revisit seasonal food site,677,486,400,0
+8563,B,Seine,explore/Scouting beyond camp,1492,0,0,0
+8563,B,Seine,explore/Search for food,537,340,304,0
+8563,B,Seine,explore/Searching the last sighting,2720,0,0,0
+8563,B,Seine,explore/Tracking European bison,64,10,0,0
+8563,B,Seine,explore/Tracking Moose,201,26,7,0
+8563,B,Seine,explore/Tracking Wild boar,91,19,4,0
+8563,B,Seine,explore/Visiting another camp,492,0,0,0
+8563,B,Seine,fetch,3680,368,242,0
+8563,B,Seine,fire,3281,424,296,0
+8563,B,Seine,fish,2617,969,584,1922
+8563,B,Seine,flee,551,94,84,185
+8563,B,Seine,forage,80192,10892,7574,36112
+8563,B,Seine,home,30340,5117,2957,10067
+8563,B,Seine,hunt,4674,686,517,0
+8563,B,Seine,invent,335,4,0,0
+8563,B,Seine,kindle,7,0,0,0
+8563,B,Seine,raid,50,0,0,0
+8563,B,Seine,request,8744,2286,2849,92
+8563,B,Seine,return,19658,10624,8255,0
+8563,B,Seine,settle,1836,1400,438,0
+8563,B,Seine,sleep,139435,18663,14774,334
+8563,B,Seine,study,592,0,0,0
+8563,B,Seine,withdraw,244,228,219,25
+8563,B,Seine,wood,28025,3156,2402,2362
+9437,A,Rhine,butcher,6193,383,117,1302
+9437,A,Rhine,care,404,359,353,0
+9437,A,Rhine,drink,17855,2814,2163,182
+9437,A,Rhine,eat,6506,13,17,28
+9437,A,Rhine,explore/Building a hunting shelter,232,0,0,0
+9437,A,Rhine,explore/Checking another stretch of river,1276,235,76,0
+9437,A,Rhine,explore/Curiosity,85767,16696,13594,0
+9437,A,Rhine,explore/Following tracks,729,17,1,0
+9437,A,Rhine,explore/Heading to the hunting camp,1447,0,0,0
+9437,A,Rhine,explore/Scouting beyond camp,1037,0,0,0
+9437,A,Rhine,explore/Searching the last sighting,2575,0,0,0
+9437,A,Rhine,explore/Shared hunting grounds,4,0,0,0
+9437,A,Rhine,explore/Tracking European bison,810,16,3,0
+9437,A,Rhine,explore/Tracking Moose,111,0,0,0
+9437,A,Rhine,explore/Tracking Wild boar,178,24,8,0
+9437,A,Rhine,explore/Visiting another camp,719,0,0,0
+9437,A,Rhine,fetch,3894,621,544,0
+9437,A,Rhine,fire,3315,593,501,0
+9437,A,Rhine,fish,2168,608,418,1526
+9437,A,Rhine,flee,232,4,4,91
+9437,A,Rhine,forage,76259,10760,7899,33558
+9437,A,Rhine,home,27874,4555,2919,8954
+9437,A,Rhine,hunt,6011,1032,849,0
+9437,A,Rhine,invent,174,0,0,0
+9437,A,Rhine,kindle,66,0,0,0
+9437,A,Rhine,request,5786,1401,1656,111
+9437,A,Rhine,return,5058,842,1002,0
+9437,A,Rhine,settle,1666,1014,589,4
+9437,A,Rhine,sleep,126106,17198,13699,124
+9437,A,Rhine,study,826,0,0,0
+9437,A,Rhine,withdraw,382,305,283,15
+9437,A,Rhine,wood,20944,2246,1968,2281
+9437,B,Rhine,attack,1,1,1,0
+9437,B,Rhine,butcher,3140,550,168,669
+9437,B,Rhine,care,2102,2071,2058,0
+9437,B,Rhine,drink,13886,4149,2687,126
+9437,B,Rhine,eat,4400,13,12,26
+9437,B,Rhine,explore/Building a hunting shelter,126,0,0,0
+9437,B,Rhine,explore/Checking another stretch of river,1170,515,131,0
+9437,B,Rhine,explore/Curiosity,50214,9367,8863,0
+9437,B,Rhine,explore/Following tracks,345,21,9,0
+9437,B,Rhine,explore/Heading to the hunting camp,856,0,0,0
+9437,B,Rhine,explore/Revisit seasonal food site,879,652,520,0
+9437,B,Rhine,explore/Scouting beyond camp,741,0,0,0
+9437,B,Rhine,explore/Search for food,1195,1075,967,0
+9437,B,Rhine,explore/Searching the last sighting,1273,0,0,0
+9437,B,Rhine,explore/Tracking European bison,180,26,1,0
+9437,B,Rhine,explore/Tracking Moose,104,13,5,0
+9437,B,Rhine,explore/Tracking Wild boar,131,25,12,0
+9437,B,Rhine,explore/Visiting another camp,621,0,0,0
+9437,B,Rhine,fetch,2483,454,299,0
+9437,B,Rhine,fire,2366,551,402,0
+9437,B,Rhine,fish,1879,576,313,1342
+9437,B,Rhine,flee,169,40,32,66
+9437,B,Rhine,forage,63233,19244,13638,24586
+9437,B,Rhine,home,22145,6589,3610,6959
+9437,B,Rhine,hunt,3495,758,522,0
+9437,B,Rhine,invent,160,5,0,0
+9437,B,Rhine,kindle,18,0,0,0
+9437,B,Rhine,request,6059,2639,2755,48
+9437,B,Rhine,return,24071,16264,11532,0
+9437,B,Rhine,settle,1048,977,498,11
+9437,B,Rhine,sleep,98785,26616,19425,231
+9437,B,Rhine,study,274,0,0,0
+9437,B,Rhine,withdraw,699,689,685,35
+9437,B,Rhine,wood,16368,3869,2542,1630
+10949,A,Danube,butcher,4513,375,201,843
+10949,A,Danube,care,382,318,312,0
+10949,A,Danube,drink,11422,2150,1578,122
+10949,A,Danube,eat,3735,11,9,9
+10949,A,Danube,explore/Building a hunting shelter,180,0,0,0
+10949,A,Danube,explore/Checking another stretch of river,831,185,46,0
+10949,A,Danube,explore/Curiosity,52955,11857,8837,0
+10949,A,Danube,explore/Following tracks,670,87,25,0
+10949,A,Danube,explore/Heading to the hunting camp,1241,0,0,0
+10949,A,Danube,explore/Scouting beyond camp,517,0,0,0
+10949,A,Danube,explore/Searching the last sighting,1976,0,0,0
+10949,A,Danube,explore/Tracking European bison,589,99,31,0
+10949,A,Danube,explore/Tracking Moose,392,83,17,0
+10949,A,Danube,explore/Tracking Wild boar,76,19,5,0
+10949,A,Danube,explore/Visiting another camp,341,0,0,0
+10949,A,Danube,fetch,2349,438,360,0
+10949,A,Danube,fire,2384,382,278,0
+10949,A,Danube,fish,1440,393,245,993
+10949,A,Danube,flee,141,11,13,55
+10949,A,Danube,forage,44871,7930,5724,17823
+10949,A,Danube,home,16739,3206,1905,5451
+10949,A,Danube,hunt,3772,989,829,0
+10949,A,Danube,invent,248,0,0,0
+10949,A,Danube,kindle,2,0,0,0
+10949,A,Danube,request,3336,731,928,35
+10949,A,Danube,return,3263,693,644,0
+10949,A,Danube,settle,1205,827,420,0
+10949,A,Danube,sleep,79844,12458,9499,109
+10949,A,Danube,study,191,0,0,0
+10949,A,Danube,withdraw,171,130,95,20
+10949,A,Danube,wood,17241,1306,1046,1659
+10949,B,Danube,attack,1,1,1,0
+10949,B,Danube,butcher,3547,649,249,558
+10949,B,Danube,care,2041,2011,1988,0
+10949,B,Danube,drink,10026,2790,2341,76
+10949,B,Danube,eat,3703,9,10,10
+10949,B,Danube,explore/Building a hunting shelter,128,0,0,0
+10949,B,Danube,explore/Checking another stretch of river,574,279,107,0
+10949,B,Danube,explore/Curiosity,45528,6906,6726,0
+10949,B,Danube,explore/Following tracks,434,25,5,0
+10949,B,Danube,explore/Heading to the hunting camp,907,0,0,0
+10949,B,Danube,explore/Revisit seasonal food site,642,568,452,0
+10949,B,Danube,explore/Scouting beyond camp,827,0,0,0
+10949,B,Danube,explore/Search for food,1596,1443,1369,0
+10949,B,Danube,explore/Searching the last sighting,1306,0,0,0
+10949,B,Danube,explore/Tracking European bison,234,23,0,0
+10949,B,Danube,explore/Tracking Moose,197,13,3,0
+10949,B,Danube,explore/Tracking Wild boar,58,12,6,0
+10949,B,Danube,explore/Visiting another camp,269,0,0,0
+10949,B,Danube,fetch,1611,389,294,0
+10949,B,Danube,fire,1981,418,362,0
+10949,B,Danube,fish,1420,513,361,941
+10949,B,Danube,flee,214,70,56,83
+10949,B,Danube,forage,30374,8342,6733,13148
+10949,B,Danube,home,13178,3842,2638,4196
+10949,B,Danube,hunt,2995,818,660,0
+10949,B,Danube,invent,190,6,0,0
+10949,B,Danube,kindle,45,0,0,0
+10949,B,Danube,request,3433,1072,1399,40
+10949,B,Danube,return,16289,12645,10864,0
+10949,B,Danube,settle,678,650,189,0
+10949,B,Danube,sleep,68818,16570,13971,109
+10949,B,Danube,study,538,0,0,0
+10949,B,Danube,withdraw,509,496,486,10
+10949,B,Danube,wood,14245,3061,2555,1399
+12011,A,Seine,butcher,8050,931,496,1576
+12011,A,Seine,care,354,226,216,0
+12011,A,Seine,drink,26366,2411,1526,213
+12011,A,Seine,eat,10869,13,33,30
+12011,A,Seine,explore/Building a hunting shelter,290,0,0,0
+12011,A,Seine,explore/Checking another stretch of river,1753,348,82,0
+12011,A,Seine,explore/Curiosity,130539,13174,9316,0
+12011,A,Seine,explore/Following tracks,1014,41,8,0
+12011,A,Seine,explore/Heading to the hunting camp,2136,0,0,0
+12011,A,Seine,explore/Scouting beyond camp,1687,0,0,0
+12011,A,Seine,explore/Searching the last sighting,2912,0,0,0
+12011,A,Seine,explore/Tracking European bison,1007,72,8,0
+12011,A,Seine,explore/Tracking Moose,144,5,2,0
+12011,A,Seine,explore/Tracking Wild boar,196,12,4,0
+12011,A,Seine,explore/Visiting another camp,1115,0,0,0
+12011,A,Seine,fetch,5247,524,378,0
+12011,A,Seine,fire,4339,500,373,0
+12011,A,Seine,fish,2892,918,535,2118
+12011,A,Seine,flee,519,53,60,141
+12011,A,Seine,forage,111714,9274,5100,53080
+12011,A,Seine,home,39600,4435,2336,12024
+12011,A,Seine,hunt,6185,795,574,0
+12011,A,Seine,invent,336,0,0,0
+12011,A,Seine,kindle,4,0,0,0
+12011,A,Seine,raid,5,0,0,0
+12011,A,Seine,request,9760,1889,2715,134
+12011,A,Seine,return,6478,889,1147,0
+12011,A,Seine,settle,3021,1759,640,5
+12011,A,Seine,sleep,191127,16321,10738,128
+12011,A,Seine,study,623,0,0,0
+12011,A,Seine,withdraw,195,137,110,25
+12011,A,Seine,wood,35680,1975,1489,3216
+12011,B,Seine,butcher,4515,497,293,866
+12011,B,Seine,care,2616,2560,2494,0
+12011,B,Seine,drink,19094,3925,3025,179
+12011,B,Seine,eat,6453,7,5,11
+12011,B,Seine,explore/Building a hunting shelter,180,0,0,0
+12011,B,Seine,explore/Checking another stretch of river,1273,521,169,0
+12011,B,Seine,explore/Curiosity,70121,8934,8581,0
+12011,B,Seine,explore/Following tracks,587,17,4,0
+12011,B,Seine,explore/Heading to the hunting camp,1233,0,0,0
+12011,B,Seine,explore/Revisit seasonal food site,1344,1095,1012,0
+12011,B,Seine,explore/Scouting beyond camp,1188,0,0,0
+12011,B,Seine,explore/Search for food,1304,1129,1037,0
+12011,B,Seine,explore/Searching the last sighting,2009,0,0,0
+12011,B,Seine,explore/Tracking European bison,664,2,1,0
+12011,B,Seine,explore/Tracking Moose,101,6,1,0
+12011,B,Seine,explore/Tracking Wild boar,120,13,2,0
+12011,B,Seine,explore/Visiting another camp,641,0,0,0
+12011,B,Seine,fetch,3465,555,398,0
+12011,B,Seine,fire,3263,648,529,0
+12011,B,Seine,fish,2760,1499,1112,1889
+12011,B,Seine,flee,295,45,35,85
+12011,B,Seine,forage,85771,15127,10649,39676
+12011,B,Seine,home,30625,6773,4405,9012
+12011,B,Seine,hunt,4244,735,581,0
+12011,B,Seine,invent,205,3,0,0
+12011,B,Seine,kindle,19,0,0,0
+12011,B,Seine,raid,5,0,0,0
+12011,B,Seine,request,6376,2033,2421,98
+12011,B,Seine,return,24239,15332,12710,0
+12011,B,Seine,settle,1997,1334,722,8
+12011,B,Seine,sleep,135784,25078,19354,259
+12011,B,Seine,study,219,2,0,0
+12011,B,Seine,withdraw,1345,1314,1294,65
+12011,B,Seine,wood,27348,4420,3437,2581
+13883,A,Rhine,butcher,8551,1329,866,1431
+13883,A,Rhine,care,386,301,295,0
+13883,A,Rhine,drink,24426,2709,1910,184
+13883,A,Rhine,eat,10148,13,42,50
+13883,A,Rhine,explore/Building a hunting shelter,376,0,0,0
+13883,A,Rhine,explore/Checking another stretch of river,989,222,76,0
+13883,A,Rhine,explore/Curiosity,125105,17123,13491,0
+13883,A,Rhine,explore/Following tracks,1048,48,2,0
+13883,A,Rhine,explore/Heading to the hunting camp,2570,0,0,0
+13883,A,Rhine,explore/Scouting beyond camp,1956,0,0,0
+13883,A,Rhine,explore/Searching the last sighting,3873,0,0,0
+13883,A,Rhine,explore/Shared hunting grounds,14,14,14,0
+13883,A,Rhine,explore/Tracking European bison,640,57,4,0
+13883,A,Rhine,explore/Tracking Moose,298,14,1,0
+13883,A,Rhine,explore/Tracking Wild boar,233,17,0,0
+13883,A,Rhine,explore/Visiting another camp,854,0,0,0
+13883,A,Rhine,fetch,4764,472,356,0
+13883,A,Rhine,fire,4437,618,491,0
+13883,A,Rhine,fish,2257,727,514,1654
+13883,A,Rhine,flee,342,40,35,122
+13883,A,Rhine,forage,95732,8217,4135,47009
+13883,A,Rhine,home,35976,3949,2212,11390
+13883,A,Rhine,hunt,7253,1038,858,0
+13883,A,Rhine,invent,301,0,0,0
+13883,A,Rhine,kindle,8,3,0,0
+13883,A,Rhine,request,6140,1372,1742,178
+13883,A,Rhine,return,6780,714,790,0
+13883,A,Rhine,settle,1892,1268,391,0
+13883,A,Rhine,sleep,174729,16741,11605,107
+13883,A,Rhine,study,373,6,0,0
+13883,A,Rhine,withdraw,538,367,311,90
+13883,A,Rhine,wood,33201,1961,1595,3410
+13883,B,Rhine,butcher,5623,690,389,1112
+13883,B,Rhine,care,3063,2958,2901,0
+13883,B,Rhine,drink,21869,3760,2975,189
+13883,B,Rhine,eat,8694,23,27,33
+13883,B,Rhine,explore/Building a hunting shelter,256,0,0,0
+13883,B,Rhine,explore/Checking another stretch of river,1378,432,181,0
+13883,B,Rhine,explore/Curiosity,90744,9542,9193,0
+13883,B,Rhine,explore/Following tracks,969,6,2,0
+13883,B,Rhine,explore/Heading to the hunting camp,1652,0,0,0
+13883,B,Rhine,explore/Revisit seasonal food site,1396,1001,877,0
+13883,B,Rhine,explore/Scouting beyond camp,1338,0,0,0
+13883,B,Rhine,explore/Search for food,1716,1446,1340,0
+13883,B,Rhine,explore/Searching the last sighting,2682,0,0,0
+13883,B,Rhine,explore/Tracking European bison,729,6,1,0
+13883,B,Rhine,explore/Tracking Moose,487,4,2,0
+13883,B,Rhine,explore/Tracking Wild boar,125,5,3,0
+13883,B,Rhine,explore/Visiting another camp,915,7,0,0
+13883,B,Rhine,fetch,3832,473,380,0
+13883,B,Rhine,fire,3922,543,448,0
+13883,B,Rhine,fish,2367,861,667,1541
+13883,B,Rhine,flee,616,207,177,183
+13883,B,Rhine,forage,90946,13329,9827,43766
+13883,B,Rhine,home,32806,5564,3859,9685
+13883,B,Rhine,hunt,5785,712,593,0
+13883,B,Rhine,invent,221,1,0,0
+13883,B,Rhine,kindle,60,0,0,0
+13883,B,Rhine,raid,4,0,0,0
+13883,B,Rhine,request,7412,1393,2035,136
+13883,B,Rhine,return,27487,16443,13195,0
+13883,B,Rhine,settle,2208,1414,556,0
+13883,B,Rhine,sleep,155739,23363,18292,314
+13883,B,Rhine,study,840,0,0,0
+13883,B,Rhine,withdraw,1385,1229,1168,85
+13883,B,Rhine,wood,28056,3564,2983,2880

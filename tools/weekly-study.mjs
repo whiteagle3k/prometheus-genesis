@@ -69,7 +69,22 @@ const annual=[],events=[]
 if(!legacy)enableWeekly(w,roster,source)
 if(arm==='D')w.weekly.allowCousins=true
 if(update)configurePanel(w,{extra,adaptive:trial!=='D',gatherings:trial!=='E'})
-const audit=panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
+const routes=process.env.EVOSIM_ROUTE_PANEL
+if(routes){
+  assert.ok(['A','B','C','D','E','F'].includes(routes) && panel)
+  assert.equal(!!world.routeStudy,'BCD'.includes(routes))
+  assert.equal(trial,'DF'.includes(routes)?'C':'B')
+  if(expanded && 'BE'.includes(routes))w.weekly.panel.selective=true
+  w.weekly.panel.recordReasons=true
+  const stats=w.weekly.stats
+  Object.assign(stats,{infantHunger:0,toddlerHunger:0,childHunger:0,adultHunger:0})
+  w.onHungerLoss=p=>{
+    if(!inside(w,p))return
+    const a=age(w,p)
+    stats[a<1?'infantHunger':a<3?'toddlerHunger':a<18?'childHunger':'adultHunger']++
+  }
+}
+const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 try{
@@ -99,5 +114,5 @@ try{
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
-  console.log(JSON.stringify({seed,kind,arm:trial??arm,annual,events,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
+  console.log(JSON.stringify({seed,kind,arm:routes??trial??arm,annual,events,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
 }finally{await backend.close()}

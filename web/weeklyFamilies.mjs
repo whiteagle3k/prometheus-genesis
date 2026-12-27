@@ -69,17 +69,19 @@ export function prepareFamilies(w,roster){
 
 // Transfer a household only after physical contact. No population change
 // for the combined region. Children follow their assigned carer.
-export function moveFamily(w,p,to,km){
+export function moveFamily(w,p,to,km,reason='union'){
   const from=p.tribe, target=w.camps[to]
   if(from===to)return
   const party=[p,...w.people.filter(q=>q.tribe===from && age(w,q)<12 &&
     (q.carer??q.parents[0])===p.id)]
   target.cost+=party.length*km/1.7/8
   for(const q of party){
+    if(w.weekly.panel?.selective)q.movedAt=w.time
     if(inside(w,q)===!!target.outside){
       const key=target.outside?'departures':'arrivals'
       w.weekly.stats[key]++
-      w.onCrossing?.({hour:w.time,person:q.id,from,to,kind:key,km})
+      w.onCrossing?.({hour:w.time,person:q.id,from,to,kind:key,km,
+        ...(w.weekly.panel?.recordReasons ? {reason} : {})})
     }
     Object.assign(q,{tribe:to,x:target.x,z:target.z})
     w.counts.relocations++

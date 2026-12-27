@@ -98,6 +98,18 @@ export function assemble(w,rows,links,week){
   }
 }
 
+// Only discretionary frontier moves. Changing residence to form a union
+// remains possible. Evaluate the observed destination after a paid survey.
+export function worthMoving(w,c,target,party,here,there,km){
+  const gap=c.lastGap??0
+  if(gap<.2 && party.some(p=>w.time-p.movedAt<8760))return false
+  // Compare expected improvement over the next quarter to person-days
+  // lost moving. Capacity is a local potential, not a promise of harvest.
+  const stress=(n,site)=>Math.max(site.lastGap??0,1-site.potential/Math.max(1,n))
+  const gain=stress(here,c)-stress(there+party.length,target)
+  return gain*91>km/(1.7*8)
+}
+
 // Explore at a season boundary, leaving no unbudgeted part-week residents.
 // A visit records actual conditions. New land is unoccupied until a household
 // physically moves. The sampled exterior has a hard limit of six sites per side.
@@ -111,6 +123,7 @@ export function resettle(w){
     if(busy.has(i) || !band.length || c.cost>0)continue
     const extended=c.outside && c.depth<6 && !w.camps.some(t=>t.outside && t.depth>c.depth && t.x*c.x>0)
     if(band.length<=13 && c.lastGap<.06 && !(c.outside && c.depth===1 && band.length>=8))continue
+    if(panel.selective && band.length<=c.potential && c.lastGap<.06)continue
     const mover=band.find(p=>age(w,p)>=18 && age(w,p)<55 && p.energy>45)
     if(!mover)continue
     const options=[]
@@ -140,11 +153,16 @@ export function resettle(w){
     const target=w.camps[to]
     const mate=band.find(p=>p.id===mover.partner)
     const carers=mate?[mover,mate]:[mover]
-    const size=carers.length+band.filter(p=>age(w,p)<12 && carers.some(q=>q.id===(p.carer??p.parents[0]))).length
+    const party=carers.concat(band.filter(p=>age(w,p)<12 && carers.some(q=>q.id===(p.carer??p.parents[0]))))
+    const size=party.length
     const there=bands[to]?.length??0
     if(there+size>target.potential || band.length-size<3 || (there===0 && !mate) ||
        (there>0 && target.lastGap>0))continue
-    for(const p of carers)moveFamily(w,p,to,km)
+    if(panel.selective && !worthMoving(w,c,target,party,band.length,there,km)){
+      stats.declined=(stats.declined??0)+1
+      continue
+    }
+    for(const p of carers)moveFamily(w,p,to,km,'resettlement')
     target.routes[i]={at:w.quarter,x:c.x,z:c.z}
     c.routes[to]={at:w.quarter,x:target.x,z:target.z}
     busy.add(i)

@@ -21,7 +21,8 @@ assert.equal(w.origin,seed)
 assert.equal(w.time,previous?8768:8)
 if(process.env.EVOSIM_FRONTIER==='B' && !previous)w.reliefStudy={calls:0,reviews:0,gatherHours:0}
 if(process.env.EVOSIM_FRONTIER)assert.equal(!!w.reliefStudy,process.env.EVOSIM_FRONTIER==='B')
-const trace=process.env.EVOSIM_TRACE==='1'?(await import('./hungerTrace.mjs')).hungerTrace(w,file,previous):null
+if(process.env.EVOSIM_ROUTES==='B' && !previous)w.routeStudy={}
+const trace=process.env.EVOSIM_ROUTES?(await import('./routeAudit.mjs')).routeAudit(w,file,previous):process.env.EVOSIM_TRACE==='1'?(await import('./hungerTrace.mjs')).hungerTrace(w,file,previous):null
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 const losses=[],days=[],n=x=>Math.round(x*100)/100
 const km=(r,c)=>Math.max(dist(r,c),returnSteps(r,c))*w.region.km

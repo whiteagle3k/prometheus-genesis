@@ -1,3 +1,5 @@
+import {routeChoices,startRoute,costRoute,markDelivery} from './routeStudy.js'
+import {totalKcal} from './nutrition.js'
 import {planBasket,underground} from './gathering.js'
 import {reviewCamps,followAid,crisisRoster,crisisChoices} from './campNetwork.js'
 import {bankChoice,riverAccess as startRiverAccess} from './riverAccess.js'
@@ -1323,7 +1325,9 @@ function act(w, p, alive) {
     p.energy>20 && p.skills.spear>.08 && !(p.wound>w.time))bankChoice(w,p,c,options,visibility)
   if(w.reliefStudy && !night && !child)
     crisisChoices(w,p,c,options,localFood,visibility,planBasket,clearPath,underground)
+  if(w.routeStudy && years>=18 && !night)routeChoices(w,p,c,options,visibility)
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
+  if(w.routeStudy && years>=18)startRoute(w,p,target)
   if(w.reliefStudy && p.action==='forage' && target?.available && !target.seen && c.response?.roles[p.id]){
     target.reliefCamp=c.id
     target.reliefWorker=p.id
@@ -1436,6 +1440,7 @@ function act(w, p, alive) {
       target.bonds[p.id] = (target.bonds[p.id] || 0) + 5
       break
     case 'home':
+      const priorDelivery=w.routeStudy && p.outing ? totalKcal(c.diet.delivered) : null
       if(w.bands && p.load && p.cargo!=='stolen')served(w,p)
       if(w.adaptiveCulture) returned(w,c,p)
       if (w.fieldwork && p.cargo === 'meat') {
@@ -1474,6 +1479,7 @@ function act(w, p, alive) {
         w.subsistence.stats.childLoads++
         p.lastBasketDay=Math.floor(w.time/DAY)
       } else unload(c, p)
+      if(w.routeStudy)markDelivery(p,c,priorDelivery)
       if (w.provisioning) shareMeal(w, c, alive)
       break
     case 'fish':
@@ -1744,6 +1750,7 @@ export function tick(w) {
     const demand = w.nutrition
       ? spend(w, w.tribes[p.tribe], p, distance, winter, haul)
       : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
+    if(w.routeStudy)costRoute(w,p,distance)
     const debt = p.hunger + demand
     p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)
     if(w.milkStress && p.lactatingUntil>w.time){

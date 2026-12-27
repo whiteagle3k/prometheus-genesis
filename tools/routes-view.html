@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is the walk worth it? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#90c7f7;--b:#f6c371;--line:#34484f}
+body{margin:0;color:#e5efeb;background:radial-gradient(ellipse at 12% 0,#223f40,transparent 58%),#0b171d;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:clamp(24px,6vw,65px) auto}
+header,small,label,footer,p{color:#b4cacb}
+header{letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1,h2{font:normal clamp(34px,6vw,60px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:14px 0}
+h2{font-size:26px;margin-top:30px}
+p{max-width:760px;margin:12px 0}
+section{background:#10232b;border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,26px);margin:18px 0}
+.controls,.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+select,a{border-radius:8px;background:#1a303b;color:#e5efeb;border:1px solid #476370;font:inherit;min-height:44px;padding:8px}
+label,footer{font-size:14px}
+select{display:block;width:100%;margin-top:5px}
+.numbers{margin:20px 0 0;font-size:14px}
+strong{font-variant-numeric:tabular-nums;display:block;font:normal 38px/1.3 Georgia,serif}
+.a{color:var(--a)}.b{color:var(--b)}
+svg{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.slider{display:flex;align-items:center;gap:12px}
+input{flex:1;min-width:50px;accent-color:var(--b)}
+output{min-width:74px;color:var(--b);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:24px 0}
+a{text-decoration:none;display:inline-flex;align-items:center}
+a:hover,select:hover{background:#284454}
+@media(max-width:640px){.controls{grid-template-columns:1fr;gap:10px}.numbers{gap:7px;font-size:12px}strong{font-size:28px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; Food and movement</header>
+<h1>Is the walk worth it?</h1>
+<p>Six camps set out with 72 people. When the pantry runs low, does it pay to search nearby or to revisit last season’s food sites? Follow the first two years, then see who is still here after 200.</p>
+<section>
+<div class="controls">
+<label>Landscape<select id="terrain"><option value="i">12 islands</option><option value="m">12 mainland runs</option></select></label>
+<label>Place<select id="site"></select></label>
+<label>Time scale<select id="period"><option value="early">First 730 days</option><option value="annual">200 years</option></select></label>
+<label>Measure<select id="metric"></select></label>
+<label>Compare with B<select id="variant">
+<option value="A">A · Previous model</option>
+<option value="C">C · Search only</option>
+<option value="D">D · Search, 2 neighbours</option>
+<option value="E">E · Move rule only</option>
+<option value="F">F · Original, 2 neighbours</option>
+</select></label>
+</div>
+<p id="interpret"></p>
+<div class="numbers" aria-live="polite">
+<div class="a"><span id="old"></span><strong id="a"></strong></div>
+<div class="b">B · New rules<strong id="b"></strong></div>
+<div>Difference<strong id="delta"></strong></div>
+</div>
+<svg id="trend" role="img"></svg>
+<label class="slider"><span id="unit">Day</span> <input type="range" min="0" max="13" value="13" id="year"><output for="year" id="when"></output></label>
+<table>
+<thead><tr><th>At selected date</th><th class="a" id="col"></th><th class="b">B</th></tr></thead>
+<tbody id="details"></tbody>
+</table>
+</section>
+<h2>Three things to look for</h2>
+<p><b class="b">Islands.</b> In year 200, four B islands still have residents. Only island 4943 has children. Try switching the measure to Under 18.</p>
+<p><b class="b">Mainland.</b> In the long projection, compare B with C to isolate the move rule. The same people start year three. Over the next 198 years, B records four quick reversals across the boundary and C records 920.</p>
+<p><b class="b">River life.</b> Select Seine 8563 and Adult grayling. By year 120 the eggs and young were gone too.</p>
+<h2>What changes on the way home?</h2>
+<p>Adults in B weigh the food they might bring back against time and travel costs. They remember the return from a trip only after unloading. A meal eaten along the way can help the traveller even if the group receives nothing.</p>
+<p>The first 730 days use hourly decisions. The long projection switches to weekly households, daily river stocks and seasonal wildlife after year two. On the mainland, outside groups enter at that boundary. In B, families weigh the cost of moving again. No one enters from outside on islands.</p>
+<p>Each line connects recorded samples. Counts of deaths, births, catches and crossings accumulate. A site with one person still counts as occupied. The three river maps each have four starting seeds.</p>
+<nav><a href="README.md#is-the-walk-worth-it">Methods and sources</a><a href="routes.csv" download>Annual data</a><a href="routes-early.csv" download>Early data</a><a href="routes-infants.csv" download>Care under three</a><a href="routes-hours.csv" download>Adult activity</a></nav>
+<footer>Experimental model · A separate weekly forecast for year two predicted 432 mainland residents in B. The hourly census found 205. These are simulated populations.</footer>
+</main>
+<script>
+const data=__ROUTES_DATA__
+const el=id=>document.getElementById(id)
+const labels={
+ early:['Residents','Deaths from hunger','Catch in kg','Adult trout','Adult grayling','Occupied locations'],
+ annual:['Residents','Under 18','Births','Deaths','Deaths from hunger','Arrivals','Departures','Residents outside','Adult trout','Adult grayling','Occupied locations']}
+const notes={
+ A:'A keeps the previous search behaviour. B uses personal food routes.',
+ C:'Both use food routes. Only B checks whether a family move is worth its cost.',
+ D:'D uses food routes with two outside groups and the old move rule. B starts with eight outside groups.',
+ E:'Both weigh moves. Only B uses the new food routes in the first two years.',
+ F:'F retains the original search rules with two outside groups. B changes both search and movements and starts with eight.'}
+let chart,series,dates,fields
+const annual=()=>el('period').value==='annual'
+function choose(){
+  const m=el('terrain').value==='m'
+  el('site').replaceChildren(new Option('All locations','all'))
+  if(m)for(const k of ['Danube','Seine','Rhine'])el('site').add(new Option(k+' · all four',k))
+  for(const x of data[el('terrain').value])el('site').add(new Option(x.label+' · '+x.seed,x.seed))
+  configure()
+}
+function configure(){
+  const extra=annual() && el('terrain').value==='m'
+  el('variant').disabled=!extra
+  if(!extra)el('variant').value='A'
+  fields=labels[el('period').value]
+  el('metric').replaceChildren(...fields.map((name,i)=>new Option(name,i)))
+  el('unit').textContent=annual()?'Year':'Day'
+  el('year').max=annual()?199:13
+  el('year').value=el('year').max
+  draw()
+}
+function draw(){
+  const variant=el('variant').value, key=el('site').value
+  const group=data[el('terrain').value].filter(x=>key==='all'||key===x.label||key===String(x.seed))
+  dates=annual()?Array.from({length:200},(_,i)=>i+1):group[0].earlyA.map(r=>r[0])
+  series=[variant,'B'].map(arm=>dates.map((_,i)=>{
+    const row=fields.map(()=>0)
+    for(const x of group){
+      const a=annual()?x[arm][i]:x['early'+arm][i].slice(1)
+      a.forEach((v,k)=>row[k]+=v)
+      if(a[0])row[row.length-1]++
+    }
+    return row
+  }))
+  const k=+el('metric').value
+  const max=Math.max(2,...series.flat().map(x=>x[k]))
+  const width=Math.max(260,el('trend').clientWidth), height=width<500?202:270
+  const left=width<500?53:64
+  const px=i=>left+(width-left-20)*(dates[i]-dates[0])/(dates.at(-1)-dates[0])
+  const py=n=>height-28-n*(height-54)/max
+  chart={px,py,width,k}
+  let content=''
+  for(const n of [0,Math.round(max/2),Math.ceil(max)])content+='<path stroke="#30474f" d="M'+left+' '+py(n)+'H'+(width-20)+'"/><text fill="#b4cacb" font-size="12" x="0" y="'+(py(n)+4)+'">'+n+'</text>'
+  for(const i of annual()?[0,49,99,149,199]:[0,4,6,11,13])content+='<text fill="#b4cacb" text-anchor="middle" font-size="12" x="'+px(i)+'" y="'+(height-6)+'">'+dates[i]+'</text>'
+  series.forEach((a,i)=>content+='<polyline stroke="'+(i?'#f6c371':'#90c7f7')+'" stroke-width="2.4" fill="none" points="'+a.map((r,j)=>px(j)+','+py(r[k])).join(' ')+'"/>')
+  el('trend').setAttribute('viewBox','0 0 '+width+' '+height)
+  el('trend').setAttribute('aria-label',fields[k]+' by '+el('unit').textContent.toLowerCase())
+  el('trend').innerHTML=content+'<g id="cursor"></g>'
+  el('old').textContent=variant+' · Comparison'
+  el('col').textContent=variant
+  el('interpret').textContent=notes[variant]+(variant==='A' && !el('variant').disabled?' B also weighs the costs of resettlement.':'')
+  show()
+}
+const number=n=>String(Math.round(n*10)/10)
+function show(){
+  const t=Number(el('year').value), [a,b]=series.map(s=>s[t]),k=chart.k,d=b[k]-a[k]
+  el('when').value=dates[t]+' / '+dates.at(-1)
+  el('year').setAttribute('aria-valuetext',el('unit').textContent+' '+dates[t])
+  el('a').textContent=number(a[k])
+  el('b').textContent=number(b[k])
+  el('delta').textContent=(d>.049?'+':'')+number(d)
+  const x=chart.px(t)
+  el('cursor').innerHTML='<line x1="'+x+'" x2="'+x+'" y1="14" y2="'+chart.py(0)+'" stroke="#bfd3cc" stroke-dasharray="3 4"/>'+[a,b].map((r,i)=>'<circle cx="'+x+'" cy="'+chart.py(r[k])+'" r="4" fill="'+(i?'#f6c371':'#90c7f7')+'"/>').join('')
+  el('details').innerHTML=fields.map((s,i)=>'<tr><th>'+s+'</th><td>'+number(a[i])+'</td><td>'+number(b[i])+'</td></tr>').join('')
+}
+el('terrain').onchange=choose
+el('period').onchange=configure
+el('site').onchange=el('variant').onchange=el('metric').onchange=draw
+el('year').oninput=show
+el('trend').onclick=e=>{
+  const x=e.clientX-el('trend').getBoundingClientRect().left
+  el('year').value=dates.reduce((i,_,j)=>Math.abs(x-chart.px(i))<Math.abs(x-chart.px(j))?i:j,0)
+  show()
+}
+window.onresize=draw
+choose()
+</script>
+</body>
+</html>

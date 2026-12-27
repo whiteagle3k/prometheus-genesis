@@ -780,7 +780,8 @@
       "docs/field-trial/README.md",
       "docs/food-access/README.md",
       "docs/foraging-returns/README.md",
-      "docs/passage/README.md"
+      "docs/passage/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -1957,7 +1958,8 @@
     "usedIn": [
       "docs/access/README.md",
       "docs/island-diet.md",
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/river-food/README.md"
     ],
     "year": "2021"
   },
@@ -2018,6 +2020,16 @@
     "url": "https://nsojournals.onlinelibrary.wiley.com/doi/10.1002/wlb3.01424",
     "usedIn": [
       "docs/recovery/README.md"
+    ]
+  },
+  {
+    "title": "GPS tracks of Hadza foragers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24367098/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -2906,6 +2918,16 @@
     "url": "https://fieldexperiments-papers2.s3.amazonaws.com/papers/00190.pdf#page=10",
     "usedIn": [
       "docs/field-data/README.md"
+    ]
+  },
+  {
+    "title": "maternal supplementation study",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/6107547/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3799,6 +3821,16 @@
     ]
   },
   {
+    "title": "Seasonal variation in Gambian lactation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/78383/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "separate study of wild trout",
     "topics": [
       "Food and energy"
@@ -3940,6 +3972,16 @@
     ]
   },
   {
+    "title": "supplementary feeding among Aka and Ngandu infants",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24034958/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Swedish red deer telemetry",
     "topics": [
       "Food and energy"
@@ -3948,6 +3990,16 @@
     "usedIn": [
       "docs/field-trial/README.md",
       "docs/pressure/README.md"
+    ]
+  },
+  {
+    "title": "Temporal memory and foraging efficiency",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8456140/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -4251,6 +4303,7 @@
     ],
     "url": "https://www.nature.com/articles/s41598-019-47247-9",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/seasonal-knowledge.md"
     ],
     "year": 2019

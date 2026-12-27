@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[Latest study · Life across the river valleys](#life-across-the-river-valleys)
+[Latest study · Is the walk worth it?](#is-the-walk-worth-it)
+
+[Life across the river valleys](#life-across-the-river-valleys)
 
 [Can a small group find partners?](#can-a-small-group-find-partners-for-the-next-generation)
 
@@ -521,3 +523,94 @@ node tests/frontier-view.mjs
 ```
 
 The report verifies the historical B reference on every shared annual field, hour and year counts, both demographic ledgers, transfer totals, crossings, hourly energy balances and coverage of the hunger histories. Validation is a separate one-year forecast from the end of year one checked against year two. This deliberately advances the neighbour handoff in those forecasts. Hourly observations remain the reference, not independent field validation.
+
+## Is the walk worth it?
+
+[Interactive comparison](routes.html) · [Annual census](routes.csv) · [Totals](routes-summary.csv) · [Paired contrasts](routes-paired.csv) · [First two years](routes-early.csv) · [Year-two forecast errors](routes-validation.csv)
+
+[Adult activities](routes-hours.csv) · [Feeding under three](routes-infants.csv) · [Final month of each under-three hunger death](routes-losses.csv) · [Mechanisms](routes-mechanisms.csv) · [Boundary crossings](routes-crossings.csv)
+
+### Design
+
+Each of the same twelve seeds starts with six camps of twelve people. We run each seed on an island and on one of three modern river maps with four seeds per map. Mainland results count residents of the central area separately from the external population. A location counts as occupied even if it has no children. These are exploratory simulations, with no attempt to recreate individual prehistoric sites.
+
+| Arm | Hourly food search | Discretionary relocation | External groups on mainland |
+|---|---|---|---:|
+| A, previous frontier B | Previous | Previous | 8 |
+| B | Personal routes | Selective | 8 |
+| C | Personal routes | Previous | 8 |
+| D | Personal routes | Previous | 2 |
+| E | Previous | Selective | 8 |
+| F | Previous | Previous | 2 |
+
+Only A and B apply on islands, where there are no external groups or frontier moves. The first 730 days use hourly Prometheus decisions. The following 198 years use the existing weekly household approximation, daily river dynamics and seasonal wildlife. The projection starts with the actual checkpoint. It does not continue the hourly search algorithm. C and E separate the effects of the two interventions. D and F change the amount of land and the number of external founders together. Outside residents enter the accounts at the end of year two. External births and deaths are counted separately.
+
+The second-year forecast is a separate one-year projection from day 365 compared with the hourly census on day 730. It never replaces that census. Paired intervals resample the twelve seeds 10,000 times for residents and hunger deaths in B minus A. They summarize sensitivity to these starting conditions. The mainland replicates share three maps, so uncertainty across geographies will be larger than these intervals can represent.
+
+### Evidence and implementation
+
+1. **Purpose of travel.** [GPS tracks of Hadza foragers](https://pubmed.ncbi.nlm.nih.gov/24367098/) show a mix of movement patterns. [Directed travel to food sites in forest environments](https://www.nature.com/articles/s41598-019-47247-9) motivates separating visits to known targets from exploration. Under two days of local food, the daytime curiosity option can become a nearby search or a return. A person already on a visit, expedition or errand retains that task. Distinct bearings distribute the search across accessible terrain. The outer radius is 4.5 km, or 1.5 km while lactating, with shorter sweeps on two out of three days. Compare total walking with the adult means of 7.6 and 12.9 km/day reported for Hadza women and men by [Wood and colleagues](https://www.nature.com/articles/s41562-020-01002-7). The radii are experimental and the daily means include other activities.
+2. **Returns.** [Field consumption among Hadza foragers](https://oasis.library.unlv.edu/anthro_fac_articles/338/) shows why food brought home can underestimate a traveller's gain. A visible basket or fishing option is ranked by estimated edible kcal per work and travel hour less walking cost and a maintenance allowance. Walking uses 0.5 kcal/kg/km, with a 1.32 multiplier for the estimated loaded return. The realized account uses the existing individual energy ledger including the last loaded leg. It credits only the food retained on unloading, before sharing. A zero delivery can still leave the traveller fed. Adult field intake is therefore shown separately. No bonus food is created.
+3. **Seasonal learning.** [Temporal memory and foraging efficiency](https://pmc.ncbi.nlm.nih.gov/articles/PMC8456140/) compares memory strategies in a simulation. The value of experience depends on how reproducible resource seasons are. Each adult remembers up to 24 areas. Returns in the same season within 400 m are averaged with equal weights for the last estimate and new result. A fresh route requires a delivery. A failed revisit reduces the score and delays reconsideration for seven days, compared with two days after a delivery. A positive estimate can guide travel in the same season for up to two years. No remote inventory is available to this decision. A recall can occur in the same year.
+4. **Moving a household.** [Batek foraging returns and timing of moves](https://pmc.ncbi.nlm.nih.gov/articles/PMC5373393/) and [residential mobility energetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/) motivate comparing local depletion with travel costs. After a paid survey, the new rule weighs the greater of recent food deficit and crowding at each site. A move requires an expected benefit over 91 days greater than the travel time per person. A household that moved within a year waits unless its deficit reaches 20%. Union formation can still prompt a move. This is a sensitivity test. Neither a fixed waiting period nor the thresholds are measured prehistoric constants.
+5. **Children.** [Allomaternal nursing](https://pubmed.ncbi.nlm.nih.gov/24991682/) and [supplementary feeding among Aka and Ngandu infants](https://pubmed.ncbi.nlm.nih.gov/24034958/) document variation in who feeds infants and when. We keep the original feeding rules and measure actual milk transferred, milk from others and complementary food separately. The audit never credits a child just because a caregiver is nearby. [Seasonal variation in Gambian lactation](https://pubmed.ncbi.nlm.nih.gov/78383/) and a [maternal supplementation study](https://pubmed.ncbi.nlm.nih.gov/6107547/) caution against interpreting food intake as a direct hourly predictor of milk output. The engine's energy and milk limits remain model assumptions.
+
+### Reading the files
+
+- In the early data, fields beginning with year measure food and person-days since the start of the current simulation year. Person-days use the daily census. Empty person-days count residents whose camp had neither pantry nor local cache food at that snapshot. Fish catch in kg accumulates across both years. Delivered kcal measure the amount kept after processing.
+- Adult hours record actions after movement for surviving people aged 18 or older. Empty means the camp pantry contained zero kcal at that sample. Regional caches and carried food may still exist. Hungry means a hunger score above 80. The two columns can overlap. Travel distance and spending correspond to the preceding leg and are aggregated across actions.
+- The mechanisms file gives two-year adult totals for A and B. Food deliveries in the plants, meat and fish columns cover all ages. Trip totals apply only to B. The trip starts with a recorded food search or harvest choice and ends with a delivery, an empty return or rest near home, a change of camp, or a 24-hour limit. These accounts include interruptions. Unfinished trips at death or the checkpoint have no final return. A recalled trip may deliver a different food encountered en route.
+- The infant file uses age in months at observation. The losses file uses age at death and up to 720 hours through the fatal tick, so some observations can belong to a younger band. Near, apart, deadMother and unknown describe the mother's status at sampling. Near uses the model's five-unit contact threshold. Stock is the final pantry inventory, localCache is the cache at camp and homeKm is straight-line distance at death. Pantry is food consumed over the observed window. NetIntake subtracts expenditure from recorded intake before accounting for body reserves. OtherMilk is a subset of milk. NoHelper counts unmet nursing searches with no eligible helper. Energy, capacity and reserved are offer outcomes, potentially several per hour. Blank count fields mean zero where measured. A hunger label can include concurrent illness or injury. After year two, only age-banded counts from the weekly risk model are available. InfantHunger covers ages below one year, toddlerHunger ages one to under three and childHunger ages three to under eighteen.
+- Crossings track people entering or leaving the study window. WithinYear flags a reversal within 8,760 hours, including moves for unions. The first crossing has no previous interval. Reversals need not return to the identical camp. Neither event counts nor changes in the window census alone establish regional survival.
+
+### Reproduce this study
+
+Use Node 22, Python 3.10+ and the local native Prometheus environment. Set the shell variable `scratch` to an empty private directory outside the web root. The web server publishes only the listed files.
+
+```sh
+bash tools/routes-hourly.sh "$scratch" A
+bash tools/routes-hourly.sh "$scratch" B
+bash tools/routes-projection.sh "$scratch"
+python3 tools/routes-report.py "$scratch"
+node tests/routes-view.mjs
+```
+
+### What changed during the first 730 days?
+
+| Twelve runs per row | People left | Hunger deaths | Under-three hunger deaths | Child-years under three | Deaths per 100 child-years | Adult km/day |
+|---|---:|---:|---:|---:|---:|---:|
+| Islands A | 476 | 439 | 62 | 111.99 | 55.36 | 15.13 |
+| Islands B | 512 | 415 | 60 | 110.56 | 54.27 | 14.42 |
+| Mainland A | 237 | 655 | 74 | 74.75 | 99.00 | 10.23 |
+| Mainland B | 205 | 680 | 68 | 66.77 | 101.85 | 9.31 |
+
+The last two child columns use all observed hours below age three. Divide the total deaths by the sum of child-years, then multiply by 100. This is an incidence rate and can exceed 100. The fall from 74 to 68 mainland deaths coincides with less time at risk. Infant mortality remains a major model problem. Even the island result includes an increase in deaths before six months from 27 to 29.
+
+In B, mothers were within the model's contact radius for more than 95% of the recorded hours in 125 of the 128 under-three deaths. In all 128 cases, the camp pantry was empty at the moment of death. Across the histories for those deaths, milk from others contributed 3,227 of 520,013 milk kcal. This is a sample selected on the outcome. It cannot establish the effectiveness of nursing by relatives. The five-unit proximity rule itself spans hundreds of metres on these maps.
+
+One control example illustrates the distinction between stock and access. On island 6648, at hour 2,339 a two-year-old was 1.62 km from a pantry holding 680 kcal. Over the recorded 720 hours, the child received 23,236 kcal and spent 33,120 kcal. The pantry was empty in 592 of those hours.
+
+Adults spent fewer hours exploring out of curiosity while their pantry was empty. These hours fell from 127,469 to 43,942 on islands and from 188,612 to 91,276 on mainland maps. Shorter travel did not lower average daily expenditure in either landscape. Island adult expenditure rose from 3,049 to 3,055 kcal/day and mainland expenditure from 2,838 to 2,843. The pooled island travel distance still exceeds the two Hadza reference means.
+
+In B, 527 of 2,013 recalled trips on islands and 1,172 of 4,415 on the mainland registered a delivery. Across all tracked trips, energy kept minus trip expenditure averaged 433 kcal/hour on islands and 361 kcal/hour on the mainland. Neither rate measures all food eaten by the traveller. The trial combines changes to search, utility and memory. It does not isolate a causal benefit of memory.
+
+### What survived the projection?
+
+| Landscape and arm | Residents at 200 | Under 18 | Occupied runs | Runs with children | Outside | Crossings | Reversed within a year |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Islands A | 50 | 16 | 2 | 2 | 0 | 0 | 0 |
+| Islands B | 30 | 9 | 4 | 1 | 0 | 0 | 0 |
+| Mainland A | 211 | 83 | 7 | 5 | 180 | 2,241 | 1,131 |
+| Mainland B | 466 | 210 | 6 | 6 | 176 | 537 | 4 |
+| Mainland C | 285 | 134 | 7 | 6 | 170 | 2,138 | 920 |
+| Mainland D | 94 | 41 | 3 | 2 | 2 | 166 | 0 |
+| Mainland E | 309 | 139 | 6 | 6 | 65 | 410 | 0 |
+| Mainland F | 502 | 213 | 7 | 6 | 3 | 194 | 0 |
+
+All nine children in island B live on 4943. The other three occupied islands have four, four and one residents. The paired change at year 200 averages −1.67 residents per island (descriptive 95% interval −8.08 to +4.25) and +21.25 per mainland run (−0.08 to +46.42). The mainland difference comes from five gains, three losses and four ties. The model does not establish a general survival advantage.
+
+**The clearest effect is less repeated movement.** Starting at the same second-year checkpoints, B versus C reduces rapid boundary reversals from 920 to four. E versus A reduces them from 1,131 to zero. A reduction is partly mechanical because the new rule explicitly delays most discretionary repeat moves. The number of occupied mainland windows falls by one in both comparisons. The two-neighbour sensitivity reverses direction across initial histories. F exceeds A while D trails C. Adding neighbours alone is unreliable.
+
+**Grayling disappeared from all three modeled river systems in three mainland B runs.** First empty annual censuses were Seine 8563 in year 120, Seine 4943 in year 156 and Danube 7949 in year 164. The loss measure includes eggs and young. These runs stayed empty through year 200. No island in either main arm and no mainland A run lost all grayling. Trout persisted somewhere on each map in A and B. These observations cannot distinguish harvesting pressure from habitat or recruitment effects.
+
+**The projection is too optimistic in year two.** Starting from day 365, the weekly approximation predicts 605 island and 432 mainland residents in B. Hourly decisions yield 512 and 205. In A the corresponding forecasts are 555 and 451 versus 476 and 237. All four comparisons overestimate survivors. Treat year 200 as a sensitivity experiment. The weekly handoff and infant feeding deficits need investigation before adopting these rules for play.

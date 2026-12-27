@@ -9,7 +9,7 @@ import { join } from 'node:path'
 const code = createHash('sha256')
 for (const name of readdirSync(new URL('../src/', import.meta.url)).sort()) {
   if (
-    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campNetwork|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|entities|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|inventionTrial|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|natureDynamics|nightRest|nutrition|placement|predators|provisioning|recessive|reserves|resources|riverAccess|riverRecovery|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
+    /^(access|adaptation|affinity|alliances|ancestry|annual|atlas-data|bands|cacheTrips|calibration|campNetwork|campSupport|community|craft|crystalCulture|demography|disturbance|drinking|dynamics|earth|epochs|entities|encounters|exchange|field|fieldCooperation|foodOutlook|foodWeb|founders|gathering|handSpear|fieldCamp|harvest|herds|households|huntingCamp|innovation|inventionTrial|island|islandDiet|islandHerds|islandVisitors|leanSeason|living|woodMice|magic|mind|names|networks|natureDynamics|nightRest|nutrition|placement|predators|provisioning|recessive|reserves|resources|routeStudy|riverAccess|riverRecovery|riverbank|running|scenarios|sceneScale|scouting|seasonalKnowledge|seasonalMoves|seasonalStorage|seasons|settlements|signals|species|stamina|stewardship|riverFood|winterDiet|subsistence|territory|timeline|traits|walking|winterAccess|wolfResilience|wolves|world)\.js$/.test(
       name,
     )
   )
@@ -127,6 +127,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    'eed4bd27f5963eeb', // Opt-in search and relocation trials.
     '4dff2d52ddba04fe', // Frontier studies are opt-in.
     '6ea135aedbce4df9', // Weekly continuations are opt-in.
     'e623660eb4e467ab', // The camp network experiment is opt-in.
