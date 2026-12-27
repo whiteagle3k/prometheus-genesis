@@ -777,6 +777,19 @@
     ]
   },
   {
+    "author": "Borsuk ME et al.",
+    "doi": "10.1016/j.ecolmodel.2005.07.006",
+    "title": "Assessing the decline of brown trout (Salmo trutta) in Swiss rivers using a Bayesian probability network",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S030438000500339X",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2006"
+  },
+  {
     "title": "Austrian grayling waters",
     "topics": [
       "Food and energy"
@@ -1163,6 +1176,19 @@
     "usedIn": [
       "docs/river-food/README.md"
     ]
+  },
+  {
+    "author": "Saunders WC, Budy PE and Thiede GP",
+    "doi": "10.1111/eff.12143",
+    "title": "Demographic changes following mechanical removal of exotic brown trout in an Intermountain West (USA), high-elevation stream",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.usu.edu/fel/publications/pdf/Saunders_etal_2014EFF.pdf",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2015"
   },
   {
     "title": "Dental wear and cementum at Covalejos Cave",
@@ -2319,6 +2345,18 @@
     ]
   },
   {
+    "doi": "10.1111/jfb.16071",
+    "title": "Is it possible to contribute to the recovery of European grayling (Thymallus thymallus, Salmonidae) populations by stocking cultured brood fish in the pre-spawning period?",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39936484/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2025"
+  },
+  {
     "title": "Isle Royale seasonal diet",
     "topics": [
       "Food and energy"
@@ -2684,6 +2722,19 @@
       "docs/stamina.md"
     ],
     "year": 2014
+  },
+  {
+    "author": "Marsh JE et al.",
+    "doi": "10.1111/fwb.13736",
+    "title": "Medium-term environmental changes influence age-specific survival estimates in a salmonid population",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1111/fwb.13736",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2021"
   },
   {
     "title": "Meriam food sharing",
@@ -3081,6 +3132,19 @@
     "year": 2005
   },
   {
+    "author": "Charles S, Mallet JP and Persat H",
+    "doi": "10.1051/mmnp:2006002",
+    "title": "Population Dynamics of Grayling: Modelling Temperature and Discharge Effects",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.mmnp-journal.org/articles/mmnp/pdf/2006/01/mmnp2006102.pdf",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2006"
+  },
+  {
     "title": "Postpartum fecundity in Toba women",
     "topics": [
       "Food and energy"
@@ -3392,6 +3456,19 @@
       "docs/annual/README.md"
     ],
     "year": 2025
+  },
+  {
+    "author": "Carlson SM, Olsen EM and Vøllestad LA",
+    "doi": "10.1111/j.1365-2435.2008.01416.x",
+    "title": "Seasonal mortality and the effect of body size: a review and an empirical test using individual data on brown trout",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://besjournals.onlinelibrary.wiley.com/doi/10.1111/j.1365-2435.2008.01416.x",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2008"
   },
   {
     "title": "Seasonal movements in Greater Yellowstone",
@@ -4114,6 +4191,18 @@
     "usedIn": [
       "docs/winter-balance/README.md"
     ]
+  },
+  {
+    "doi": "10.1002/oik.11286",
+    "title": "Winter wipeout? Post-disturbance recovery of brown trout indicates strong population resilience to harsh winter conditions",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1002/oik.11286",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": "2025"
   },
   {
     "author": "Hou G et al.",

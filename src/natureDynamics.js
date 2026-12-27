@@ -78,6 +78,7 @@ function disperse(w, stats) {
       (r) =>
         !used.has(r) &&
         r.river === donor.river &&
+        (!w.riverRecovery || !!r.grayling === !!donor.grayling) &&
         donor.available - r.available >= 4 &&
         r.capacity - r.amount >= 1 &&
         dist(donor, r) < 23,

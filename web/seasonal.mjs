@@ -1,6 +1,7 @@
 // Experimental demographic projection. It uses the detailed model's founders,
 // heredity and human utility policy. The seasonal hazards below are hypotheses,
 // not measured Palaeolithic rates. No hourly event history can be inferred.
+import {riverQuarter,restoreRiver} from './seasonalRiver.mjs'
 import {activate,clamp,rand} from '../src/island.js'
 import {layoutFor} from '../src/earth.js'
 import {heredity} from '../src/traits.js'
@@ -14,7 +15,7 @@ const line=p=>[p.id,p.born,p.parents,p.tribe]
 const related=(a,b)=>a.parents.includes(b.id)||b.parents.includes(a.id)||
   a.parents.some(id=>b.parents.includes(id))
 
-export function simplify(world){
+export function simplify(world,rivers=world.riverRecovery){
   const {origin,seed,time,agency,genetics,people,setup}=world
   const stocks=Array(10).fill(0)
   for(const a of world.animals)if(!a.dead)stocks[a.kind]++
@@ -26,7 +27,9 @@ export function simplify(world){
     p.skill=age(world,p)>=16?.5:0
   }
   return {origin,seed,time,agency,genetics,people,setup,camps,region:{km:world.region?.km},
-    lineage:people.map(line),animals:[],fish:[],stocks,baseline:[...stocks],
+    lineage:people.map(line),animals:[],fish:rivers?world.fish:[],
+    ...(rivers?{riverRecovery:!!world.riverRecovery,yearDays:365,
+      river:{portions:!!world.foodAccess,bank:0,grams:0,kcal:0,catch:[0,0]}}:{}),stocks,baseline:[...stocks],
     quarter:0,counts:{births:0,deaths:0,hungerDeaths:0,outbreaks:0,clashes:0,
       shortageSeasons:0,relocations:0,mutations:0}}
 }
@@ -38,7 +41,7 @@ function census(w){
     ...w.counts}]
 }
 
-function newborn(w,m,f){
+export function newborn(w,m,f){
   const id=w.lineage.length,traits=heredity(w,m,f)
   const p={id,name:'P'+id,born:w.time,sex:Number(rand(w)<.5),tribe:m.tribe,
     x:m.x,z:m.z,parents:[m.id,f.id],ancestry:(m.ancestry+f.ancestry)/2,
@@ -70,6 +73,7 @@ function food(w,config){
     const kills=k<2 && prey?wolves*1.6*n/prey:0
     w.stocks[k]=Math.max(0,Math.floor(n*(1+growth)-kills+(rand(w)-.5)*Math.sqrt(n)+rand(w)))
   }
+  const trips=w.river?riverQuarter(w):null
   let shortage=false
   for(const [i,c] of w.camps.entries()){
     const band=w.people.filter(p=>p.tribe===i)
@@ -83,11 +87,12 @@ function food(w,config){
       if(years>=10)work+=(years<16||years>=55?.58:1)*(goal==='provision'?1.12:goal==='recover'?.55:.93)*
         (.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
     }
+    if(trips)work=Math.max(0,work-trips[i].work)
     const gathered=Math.min(15*supply,work*1.4*Math.sqrt(supply))*yieldFactor
     const k=rand(w)<.5?0:1
     const harvest=Math.min(w.stocks[k],Math.floor(rand(w)+.55*work*Math.min(1,w.stocks[k]/150)))
     w.stocks[k]-=harvest
-    const available=gathered+harvest*.55+c.store*.7
+    const available=gathered+harvest*.55+c.store*.7+(trips?.[i].food??0)
     c.store=clamp(available-need,0,need*.65)
     const deficit=clamp(1-available/need)
     if(deficit>.25)shortage=true
@@ -148,6 +153,7 @@ export async function project(w,config,backend){
 export async function projection(config,blob,backend,quarters,launch,open){
   const w=blob?JSON.parse(gunzipSync(blob)):simplify(launch(config))
   activate(layoutFor(w.setup))
+  if(blob && w.river)restoreRiver(w)
   if(open && w.people.length)backend=open()
   const before=census(w),samples=[]
   for(let i=0;i<quarters;i++)samples.push(await project(w,config,backend))

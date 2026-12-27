@@ -87,6 +87,7 @@ function validate(data) {
       riverside: true,
       handSpears: true,
       shoreFishing: data.nutrition !== false,
+      riverRecovery: data.nutrition !== false,
       timedFishing: data.nutrition !== false,
       metricWalking: true,
       metricWildlife: true,

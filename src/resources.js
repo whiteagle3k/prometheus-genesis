@@ -1,3 +1,4 @@
+import {recoverReach} from './riverRecovery.js'
 import { assignLoad, burden, retainSireLoad } from './recessive.js'
 import { intercept } from './running.js'
 import {avoidRisk} from './foragingRisk.js'
@@ -94,7 +95,7 @@ export class Spring extends Resource {
   }
 }
 // A reach is a population, so individual parentage is not simulated.
-// Each February moves one cohort into the next age class. Only adults can be caught.
+// Cohorts advance in February for trout and June for grayling. Only adults can be caught.
 export class TroutReach extends Resource {
   constructor(w, bank) {
     super(w, 'trout', bank, Math.round(36*(w.region?.strip??1)), Math.round(between(w, 21, 30)*(w.region?.strip??1)))
@@ -106,6 +107,7 @@ export class TroutReach extends Resource {
   daily(w) {
     if (!firstOfMonth(w)) return
     const m = month(w.time, w)
+    if (w.riverRecovery) return recoverReach(w,this,m)
     if (m === (this.grayling?4:11)) this.eggs = Math.floor(this.available / 2) * 1000
     if (m === (this.grayling?6:2)) {
       const fry = Math.min(Math.floor(this.capacity/2), Math.floor(this.eggs * 0.003))
@@ -499,10 +501,7 @@ export function hydrate(w) {
   restored.add(w)
   return w
 }
-export function grow(w) {
-  if (w.frontier?.mice) mouseDay(w)
-  if (w.calibration?.forest && w.time > yearHours(w) && w.time % yearHours(w) === DAY) cropYear(w)
-  for (const s of w.springs) s.daily(w)
+export function growRiver(w) {
   for (const reach of w.fish) reach.daily(w)
   // Spring dispersal moves existing adults within each river.
   if (w.time % yearHours(w) === 0)
@@ -518,6 +517,12 @@ export function grow(w) {
         reach.replenish(donor.take(2))
       }
     }
+}
+export function grow(w) {
+  if (w.frontier?.mice) mouseDay(w)
+  if (w.calibration?.forest && w.time > yearHours(w) && w.time % yearHours(w) === DAY) cropYear(w)
+  for (const s of w.springs) s.daily(w)
+  growRiver(w)
   for (const s of w.wood) s.daily(w)
   for (const g of w.groves) g.daily(w)
   // A seed can replace an exhausted plant only if a mature plant invests fruit.

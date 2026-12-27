@@ -170,3 +170,14 @@ test('The fire front, smoke and aggregate history survive a JSON checkpoint', ()
   }
   assert.equal(JSON.stringify(w) === JSON.stringify(resumed), true)
 })
+
+test('High water cannot turn trout into grayling in recovery worlds',()=>{
+  const w=copy()
+  w.riverRecovery=true
+  w.fish=w.fish.slice(0,2)
+  const [donor,receiver]=w.fish
+  donor.amount=donor.capacity
+  Object.assign(receiver,{amount:0,river:donor.river,x:donor.x+1,z:donor.z,grayling:true})
+  applyNature(w,event('river'),x=>x.time++)
+  assert.equal(receiver.available,0)
+})

@@ -73,6 +73,7 @@ const whitelist = new Map([
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
   ['docs/river-food/shore-fishing.jsonl', 'text/plain'],
+  ['docs/river-food/recovery-hourly.jsonl', 'text/plain'],
   ...Object.entries({
     pressure: ['annual','paired','summary','losses','windows','sites'],
     habitat: ['annual','paired','summary','losses','windows','sites'],
@@ -87,7 +88,7 @@ const whitelist = new Map([
     'food-access': ['annual','paired','summary','endpoints','losses','days','windows','comparison','roots','root-pairs'],
     'shortfalls': ['annual','paired','summary','endpoints','losses','days','last-wolves'],
     'winter-diet': ['annual','paired','summary','endpoints'],
-    'river-food': ['annual','paired','summary','endpoints','last-wolves'],
+    'river-food': ['recovery','follow','pulse','annual','paired','summary','endpoints','last-wolves'],
     'stewardship': ['annual','paired','periods','endpoints','births','losses','wolves','diagnostic','sensitivity'],
     'lean-years': ['annual','paired','periods','endpoints','births','losses'],
     'winter-access': ['annual','paired','endpoints','losses','seasons','harvest','replay','fishing','meals','meal-rates'],

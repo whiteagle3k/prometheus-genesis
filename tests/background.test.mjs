@@ -48,6 +48,8 @@ test('Long runs require compatible settings and keep a private, resumable census
   const saved=db.prepare('SELECT checkpoint FROM games WHERE id=?').get(id).checkpoint
   const all=await projection(game.config,null,null,800,launch)
   const rest=await projection(game.config,saved,null,700,launch)
+  const checkpoint=JSON.parse(gunzipSync(saved))
+  assert.ok(checkpoint.riverRecovery && checkpoint.river.grams>0 && checkpoint.fish.length>0)
   assert.deepEqual(rest.samples,all.samples.slice(100))
   assert.deepEqual(gunzipSync(rest.blob),gunzipSync(all.blob))
   for(const [sample] of all.samples)assert.equal(sample.population,72+sample.births-sample.deaths)

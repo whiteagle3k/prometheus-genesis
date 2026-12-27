@@ -49,6 +49,7 @@ export class Timeline {
           ...(world.agency ? {agency:true} : {}),
           ...(world.handSpears ? {handSpears:true} : {}),
           ...(world.shoreFishing ? {shoreFishing:true} : {}),
+          ...(world.riverRecovery ? {riverRecovery:true} : {}),
           ...(world.timedFishing ? {timedFishing:true} : {}),
           ...(world.riverside ? {riverside:true} : {}),
           ...(world.metricWalking ? {metricWalking:true} : {}),

@@ -2,6 +2,8 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
+[New study · 200 years of fishing pressure and recovery](#can-a-river-be-fished-out-over-200-years)
+
 ## Results after ten years
 
 All 24 inhabited worlds remained populated. A and B started with 864 people each. B ended with 31 more residents in total. The difference in the final population favoured B on six islands and A on six. The pooled rate of hunger deaths fell by 15.9%, but the island-level results were mixed. **The evidence is insufficient to adopt B as a new historical baseline.**
@@ -166,3 +168,93 @@ Each cell uses 500 bouts with the same skilled adult in clear weather. Fish and 
 | Adults remaining from 55,516 initially | 50,451 | 44,726 |
 
 B delivered more fish energy on all 12 islands. The bank measure counts an hour even if arrival occurred partway through it. The trip measure also includes unsuccessful fishing decisions and homeward hours carrying fish. Both include non-spear river work. Delivery measures stored energy before consumption. These three days do not establish sustainable yields, annual food security or survival. Faster harvesting depleted more fish and requires a separate multi-season check.
+
+## Can a river be fished out over 200 years?
+
+[Yearly counts by island](recovery.csv) · [First year at hourly resolution](recovery-hourly.jsonl) · [Hourly year followed by 199 seasonal years](follow.csv) · [One-off harvest experiment](pulse.csv)
+
+The test keeps the fast shoreline fishing rules in both arms. A uses the fish life cycle in release `05095e8051166471`. B changes only recruitment, maturation and natural survival. Both start with 864 people, 43,597 adult brown trout and 11,919 adult European grayling distributed over 12 Watch islands. Each island has six camps, three model river basins and 33 habitat patches. Each year lasts 365 days. Local native Prometheus batches supply decisions. No Gemini calls, recorded advice, player interventions or stocking were used.
+
+### What the literature supports
+
+* For brown trout, [Assessing the decline of brown trout in Swiss rivers using a Bayesian probability network](https://www.sciencedirect.com/science/article/abs/pii/S030438000500339X) supplies an egg count of 6.26 times female weight in grams to the power 0.89. At the scenario mass of 187.5 g this gives 660 eggs. The study discusses annual juvenile and adult survival around 0.3–0.5. [Seasonal mortality and the effect of body size in brown trout](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/j.1365-2435.2008.01416.x) illustrates wide variation across age groups and sites.
+* For grayling, [Marsh et al. on age-specific survival in the River Wylye](https://doi.org/10.1111/fwb.13736) estimate 16 annual transitions, treating age two and above as spawners. We use 0.44 for juveniles and 0.39 for adults as representative scenarios within the variation in Figure 5 of the field study. Apparent survival includes movement beyond surveyed habitat. [Charles et al. on the Ain population](https://www.mmnp-journal.org/articles/mmnp/pdf/2006/01/mmnp2006102.pdf) model 370, 1,084 and 1,555 emergent young per female across age classes at about 60% emergence. We use 1,800 eggs per female as a rounded mid-class proxy. Emergence is already included in the early survival term.
+* [Saunders et al. on mechanical removals in Utah](https://www.usu.edu/fel/publications/pdf/Saunders_etal_2014EFF.pdf) found recruitment and immigration could offset removal in different reaches. [Winter wipeout and brown trout recovery in Sweden](https://doi.org/10.1002/oik.11286) documents a missing young cohort and a later response in older fish. Neither disturbance reproduces a permanent fishing camp. A [study of releasing captive grayling before spawning](https://pubmed.ncbi.nlm.nih.gov/39936484/) reports poor recapture. We exclude hatchery fish entirely.
+
+### Cohort model
+
+A applies 75% adult survival, two 82% juvenile transitions and a final lossless transition, with 1,000 eggs per pair and a flat 0.3% fry conversion subject to a cap. B uses annual adult survival of 45% and juvenile survival of 50% for trout, 39% and 44% for grayling. Females are approximated by the number of complete pairs. At the annual February or June transition, established young enter the first of two juvenile stages. After two subsequent annual transitions they are fishable. For the first transition only, the two older starting bins are pooled. The founding young counts were inherited from A, so the first two years are a transition period. Adults harvested after spawning leave their deposited eggs behind.
+
+For B, the expected young at low density per adult is `L = 0.5 × eggs per female × early survival`. Effective early survival through establishment is set to 2.6% and 1.1%, respectively. For annual adult and juvenile survival S and J, `R = (1 − S) / J²` young per adult are needed for replacement. At reference abundance K, a Beverton–Holt curve with nursery scale `N = K × L / (L / R − 1)` produces R × K young. Given potential young P, the expectation is `P / (1 + P/N)`. This fixes a deterministic equilibrium at the existing 40 kg/ha reference under no harvest, with the original 50 kg/ha adult ceiling. We apply a shared river and species year multiplier from 0.6 to 1.4, randomized rounding and individual survival draws. The early rates, nursery scale, year variability and biomass reference are scenario parameters. No local flow or temperature time series was fitted. The model omits size selection among adults and separate spawning habitat maps.
+
+Both arms retain March dispersal of two adults from qualifying nearby donors within species and river. Empty patches require actual immigrants to recover. The river identifiers are synthetic spatial bands, and this sparse connectivity can exaggerate isolation, particularly for grayling with only one habitat patch in three. A patch with no adults still has a population if eggs or juveniles remain.
+
+### Matched runs
+
+The previous fast demographic worker omitted all fish. For this comparison both arms use the same new fishing effort model. The full Watch model was run independently for the first 8,760 hours on all 24 inhabited worlds. In the 200-year seasonal runs, Prometheus updates people and occupied schools quarterly. Fishing opportunities are evaluated daily, with the same monthly river transitions as in Watch. Biomass and calories use the same spear, adult stock, portion and load functions. Each adult can undertake one round trip a day, targeting expected energy per hour within a 7 km route estimate, walking at 3.5 km/h and spending up to three bank hours. The trip probability uses the current goal, inverse trip cost to the power 1.55 and a squared return factor saturating at 200 kcal/hour. The time cost reduces work available for land foods. A quarter of adult food uses 2,400 kcal/day. Fixed camps, immediate successful delivery, simplified skill progression, no fishing traps and quarterly food pooling limit the comparison.
+
+Effort was tuned against early total catch in the hourly sample, with the same effort parameters in A and B. B averaged 197 kg per island at day three and 540 kg at day 60, versus 204 and 533 kg hourly. Short bank visits are undercounted. This fit uses the same seeds as the test. The fish population parameters were held fixed throughout.
+
+| Measure across 12 islands | A | B |
+|---|---:|---:|
+| First-year catch, hourly, kg | 10,021 | 9,568 |
+| First-year catch, seasonal, kg | 9,460 | 9,469 |
+| First-year residents, hourly | 601 | 588 |
+| First-year residents, seasonal | 888 | 888 |
+| Year 200 residents, seasonal | 533 | 515 |
+| Hunger deaths, seasonal, cumulative | 346 | 328 |
+| Total catch, seasonal, kg | 49,915 | 91,642 |
+| Year 200 adult trout | 45,776 | 38,651 |
+| Year 200 adult grayling | 8,856 | 7,842 |
+| Empty trout patches out of 264 | 46 | 32 |
+| Empty grayling patches out of 132 | 69 | 62 |
+| Rivers that lost trout out of 36 | 0 | 0 |
+| Rivers that lost grayling out of 36 | 7 | 6 |
+
+In the seasonal B run the minimum daily adult count on any island was 640 for trout and 95 for grayling. At least one local disappearance occurred in 62 trout patches and 78 grayling patches, including 30 and 16 that were subsequently occupied again. Six islands lost grayling in one river each. Both no-take arms (A0 and B0) retained both species in every patch. B0 ended with 61,376 trout and 16,489 grayling adults. In B, mean annual catch per island fell to 22.9 kg over years 101–200. Large remote stocks coexist with severe depletion near camps.
+
+B produced more cumulative catch in every pair. Population was higher on two islands, lower on three and unchanged on seven. The mean paired difference was −1.5 residents, with a descriptive 95% paired bootstrap interval from −9.75 to +4.92 (10,000 resamples of 12 island pairs, Python Random seed 78). Island 9437 ended with just one person in B. Occupation alone overstates viability. The large first-year error in both seasonal runs makes survival projections especially uncertain.
+
+### What changes when the first year runs hourly?
+
+We repeated the 24 full first years, matching all 288 published census rows byte for byte, and used their checkpoints to continue for 199 years. This comparison carries forward surviving individuals, ancestry, prior deaths, food stores, camp locations, existing pregnancies, terrestrial abundance and the exact river cohorts. At the handoff the seasonal worker moves survivors to their current camps, expires short action cues, converts birth spacing into quarters and completes pending births at quarter boundaries. Terrestrial habitat baselines and the shared demographic random seed come from each founding island. Later camps stay fixed and the demographic hazards still use the coarse projection. For that reason this is a sensitivity test. Later years can still understate hunger mortality.
+
+| Across 12 islands, one hourly year plus 199 seasonal years | A | B |
+|---|---:|---:|
+| Hunger deaths through day 90 | 205 | 205 |
+| Hunger deaths at one year | 273 | 282 |
+| Residents at years 1 / 10 / 100 / 200 | 601 / 637 / 449 / 329 | 588 / 606 / 458 / 305 |
+| Occupied islands at year 200 | 11 | 11 |
+| Cumulative hunger deaths at year 200 | 442 | 462 |
+| Cumulative river catch, kg | 45,945 | 56,529 |
+| Year 200 adult trout / grayling | 57,221 / 11,582 | 47,705 / 9,878 |
+| Year 200 empty patches, trout / grayling | 25 / 51 | 17 / 50 |
+| Year 200 lost rivers, trout / grayling | 0 / 0 | 0 / 2 |
+
+B lost grayling in one river on each of islands 8563 and 13883. Island 9437 lost its last resident in B by the year 151 census. In A, island 10949 lost its last resident by year 169. Both species remained on every island. Four island pairs finished with more residents under B, seven with fewer and one tied. The mean paired difference in residents per island was −2.0 (descriptive 95% bootstrap interval −13.67 to +9.50). The mean catch difference was +882 kg per island over 200 years (−214 to +1,896 kg). Neither direction is established with these 12 pairs.
+
+The shared first 90 days account for 205 of the 282 first-year hunger deaths in B. At day 90 the hourly census still contained 22,109 adult trout and 3,882 adult grayling, with 34 of 132 grayling patches lacking adults. A standing stock in another river does not establish access to a meal. The first 90 days precede both species' first cohort transitions. Recruitment changes alone cannot account for this initial crisis. Check travel, other food sources, stores and delivery at the affected camps before interpreting these deaths as a lack of ecosystem productivity.
+
+### A single depletion event
+
+In a separate experiment the river ledger ran alone for 20 years, followed by removal of 90% of the adults in each patch, rounded down, on March 1. No further harvest occurred. Each twin retained identical habitat and river-year variability. Results show adult totals divided by the uncut twin totals, summed over islands first.
+
+| Years after removal | B trout | B grayling |
+|---|---:|---:|
+| 0 | 10.2% | 10.3% |
+| 1 | 59.9% | 66.3% |
+| 2 | 82.4% | 86.6% |
+| 3 | 53.2% | 48.6% |
+| 5 | 84.6% | 86.2% |
+| 8 | 92.0% | 91.5% |
+
+Juveniles already present can mask the loss of spawners for two years. The dip in year three reflects the first reduced cohort maturing. A real river could spread this response over several years through variable age at maturity. The timing here follows from the chosen age bins.
+
+### Reproducing the comparison
+
+Use Node 22 with the native Prometheus checkout and its Python environment. Run from the Genesis root. Redirect checkpoint paths to a temporary directory. Only aggregate outputs are intended for publication.
+
+1. For each index `0` through `11` in `studySeeds` order, run `node tools/river-century.mjs INDEX`. Concatenate stdout into `recovery.csv` in that order. The first index emits the header. Each row is a yearly census, including year zero. Mass, catch, deaths and bank time are cumulative. MinAdults is the running daily minimum. EverBare counts patches ever lacking adults. EverLost and Empty count complete local losses, respectively ever and at census. EverBack counts patches occupied again after complete loss.
+2. Within each index, run `node tools/river-hourly.mjs INDEX ARM 365 CHECKPOINT` for A then B. Save stdout in order to `recovery-hourly.jsonl`. Each fish triple contains adults, adult-free patches and completely empty patches, first for trout and then grayling. Use a distinct private checkpoint per world.
+3. Run `node tools/river-follow.mjs INDEX ARM CHECKPOINT` on each corresponding file. Collect stdout in the same order in `follow.csv`. The first row of each world is the measured end of year one. Delete private checkpoints after verification.
+4. Save stdout of `node tools/river-pulse.mjs` as `pulse.csv`. Run `python3 tools/river-check.py` against the four study files to check cohorts, controls, population accounting, hourly agreement before the first transition and paired contrasts.

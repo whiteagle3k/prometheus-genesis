@@ -269,6 +269,7 @@ export function create(
     riverside = false,
     timedFishing = false,
     shoreFishing = false,
+    riverRecovery = false,
     handSpears = false,
     agency = false,
     metricWalking = false,
@@ -694,6 +695,7 @@ export function create(
   }
   if(shoreFishing && timedFishing && metricWalking && riverside)w.shoreFishing=true
   if(agency)setupAgents(w)
+  if(w.shoreFishing && riverRecovery && w.yearDays===365)w.riverRecovery=true
   return w
 }
 const fields = new WeakMap()

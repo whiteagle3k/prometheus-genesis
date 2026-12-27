@@ -146,6 +146,7 @@ test('Real WebSocket, ExoFeed, ExoLink, reconnect and native/portable agreement'
     const step={op:'move',from:8,to:9}
     const next=await ask(2,step)
     assert.equal(first.world.shoreFishing,true)
+    assert.equal(first.world.riverRecovery,true)
     const bouts=new Map(first.clip.fishing)
     const arrivals=next.world.people.filter(p=>p.lastFishing?.at===9)
     assert.ok(arrivals.some(p=>p.lastFishing.arrival>0))
