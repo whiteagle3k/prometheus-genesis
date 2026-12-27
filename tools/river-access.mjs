@@ -18,14 +18,17 @@ assert.equal(!!w.riverAccess,network||arm==='B')
 assert.equal(!!w.campNetwork,network && arm==='B')
 assert.equal(w.setup.geo==='earth',mainland)
 assert.equal(w.origin,seed)
-assert.equal(w.time,previous?8768:8)
+const extra=process.env.EVOSIM_SCALE_CHECK==='1'
+if(extra)assert.ok(previous && w.logisticsStudy?.sharing && !process.env.EVOSIM_LOGISTICS)
+assert.equal(w.time,extra?17528:previous?8768:8)
 if(process.env.EVOSIM_FRONTIER==='B' && !previous)w.reliefStudy={calls:0,reviews:0,gatherHours:0}
 if(process.env.EVOSIM_FRONTIER)assert.equal(!!w.reliefStudy,process.env.EVOSIM_FRONTIER==='B')
 if(process.env.EVOSIM_ROUTES==='B' && !previous)w.routeStudy={}
 if(process.env.EVOSIM_LOGISTICS){
   assert.ok(previous && w.routeStudy && w.metricWalking && w.range.needFirst)
-  assert.ok(['travel','combined','carry'].includes(process.env.EVOSIM_LOGISTICS))
+  assert.ok(['travel','combined','carry','mobility'].includes(process.env.EVOSIM_LOGISTICS))
   w.logisticsStudy={sharing:process.env.EVOSIM_LOGISTICS!=='travel'}
+  if(process.env.EVOSIM_LOGISTICS==='mobility')w.logisticsStudy.mobility=true
   if(process.env.EVOSIM_LOGISTICS==='carry')Object.assign(w.logisticsStudy,{carry:true,separated:0,carriedHours:0})
 }
 const trace=process.env.EVOSIM_ROUTES?(await import('./routeAudit.mjs')).routeAudit(w,file,previous):process.env.EVOSIM_TRACE==='1'?(await import('./hungerTrace.mjs')).hungerTrace(w,file,previous):null
@@ -57,6 +60,17 @@ try{
     const camps=w.tribes.map(c=>[c.size,totalKcal(c.diet.stock),local(c),...c.diet.delivered,...c.diet.eaten,...c.diet.waste])
     days.push({seed,arm,day,people:w.people.length-w.counts.deaths,hunger:losses.length,
       grams:w.foodAccess.fishGrams,bank,camps,trout:sum(w.fish,r=>r.grayling?0:r.available),grayling:sum(w.fish,r=>r.grayling?r.available:0)})
+    if(previous && w.logisticsStudy?.sharing){
+      let reserve=0,work=0,adults=0
+      for(const p of w.people)if(!p.died){
+        reserve+=p.reserve??0
+        const years=(w.time-p.born)/8760
+        if(years>=18)adults++
+        if(years>=10)work+=years<16||years>=55?.58:1
+      }
+      Object.assign(days.at(-1),{reserve,work,adults,
+        expense:sum(w.tribes,c=>c.diet.expense),draw:w.provisioning.used,refill:w.provisioning.stored})
+    }
     if([3,30,60,90,120,180,270,365].includes(day))console.log(seed,arm,day,days.at(-1).people,losses.length,n(w.foodAccess.fishGrams/1000))
     if(day===365)break
     for(let i=0;i<24;i++){trace?.before();await prepareAgents(w,backend);tick(w);trace?.after()}

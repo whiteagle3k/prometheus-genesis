@@ -1,3 +1,4 @@
+import {energyAccount} from './weeklyScale.mjs'
 // Research-only continuation. One ration = 2,400 kcal. No world RNG here.
 import {clamp,dist} from '../src/island.js'
 import {milkTarget} from '../src/households.js'
@@ -94,10 +95,11 @@ export function milkAccounts(w,r){
   const share=clamp(1+r.balance/(r.need*r.span))
   return r.family.map(({p,a,base,milk,other})=>{
     const unavailable=a<.5?base-milk:0
-    const cap=a<3?4:a<12?8:a<18?15:24
+    const nominal=a<3?4:a<12?8:a<18?15:24
     const unit=base/kcal
     const gap=r.span*(1-share*(base-unavailable)/base)
-    const start=p.reserveDays??(p.reserve!=null?Math.min(cap,p.reserve/base):cap*.8)
+    const {cap,start}=w.weekly.scale?.reserves ? energyAccount(p,base,nominal) :
+      {cap:nominal,start:p.reserveDays??(p.reserve!=null?Math.min(nominal,p.reserve/base):nominal*.8)}
     // An infant can only refill from milk. Never turn camp surplus directly
     // into an infant's body reserve when milk is unavailable.
     const limit=a<.5?Math.min(cap,start):cap

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One year, two clocks · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#bad0ce;--line:#355056;--mint:#87e3c2;--orange:#f9ba86;--blue:#a1c9ff;--gold:#ffdf92}
+body{margin:0;color:#f2f4e8;background:radial-gradient(ellipse at 82% 0,#244842,transparent 52%),#09191e;font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(94%,940px);margin:clamp(20px,5vw,56px) auto}
+header,small,p,label,nav{color:var(--muted)}
+header{font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+h1,h2{font:normal clamp(38px,6vw,66px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:12px 0}
+h2{font-size:clamp(27px,4vw,36px)}
+p{max-width:780px;margin:12px 0}
+section{padding:clamp(14px,3vw,32px);border:1px solid var(--line);border-radius:16px;background:#10252c;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label,nav{font-size:14px}
+select,a{color:inherit;background:#1a303b;border:1px solid #476370;display:inline-flex;align-items:center;text-decoration:none;padding:9px;border-radius:8px;font:inherit;min-height:44px}
+select{display:block;width:100%;margin-top:5px;font-size:16px;color:#f2f4e8}
+nav,.legend{display:flex;flex-wrap:wrap;gap:8px}
+a:hover,select:hover{background:#284454}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;border-top:1px solid var(--line);padding:10px 6px}
+th:first-child{text-align:left;font-weight:400}
+.legend{gap:16px;margin:16px 0;font-size:14px}
+.H{color:var(--blue)}.A{color:var(--orange)}.B{color:var(--mint)}.M{color:var(--gold)}
+.bar{margin:12px 0;display:grid;grid-template-columns:105px 1fr 54px;gap:12px;align-items:center}
+.bar b{text-align:right;font-size:21px}
+.bar span{height:13px;border-radius:2px;background:#0a1a1f}
+.bar i{display:block;height:100%;background:currentColor;border-radius:2px}
+#bars{margin:21px 0}
+summary{cursor:pointer;color:var(--mint);padding:14px 0}
+svg{background:#0b1c22;display:block;width:100%;height:220px;touch-action:pan-y;cursor:crosshair}
+path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.slider{display:flex;align-items:center;gap:12px;margin:12px 0}
+input{flex:1;min-width:50px;accent-color:var(--mint)}
+output{min-width:72px;text-align:right}
+#warning{border-left:3px solid var(--gold);padding:8px 14px;color:#ffe4ae;background:#312f24}
+@media(max-width:600px){
+.grid{grid-template-columns:1fr;gap:8px}
+table{font-size:13px}th,td{padding:8px 3px}
+.bar{font-size:13px;grid-template-columns:82px 1fr 44px;gap:4px}
+.bar b{font-size:17px}
+.legend{gap:8px;font-size:12px}
+svg{height:156px}
+}
+@media(max-width:360px){section{padding:10px}table{font-size:12px}th,td{padding:7px 2px}}
+</style>
+</head>
+<body>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; Forecasts</header>
+<h1>One year, two clocks</h1>
+<p>When a simulation speeds up, does it still tell the same story? Start with the same people, pantries and rivers. Compare a year lived hour by hour with two weekly forecasts.</p>
+<div class="grid">
+<label>Landscape<select id="terrain"><option value="i">12 islands</option><option value="m">12 mainland runs</option></select></label>
+<label>Place<select id="site"></select></label>
+</div>
+<section>
+<header>01 &nbsp; / &nbsp; Year three</header>
+<h2>How close was the forecast?</h2>
+<p id="start"></p>
+<div class="grid">
+<label>Compare<select id="metric">
+<option value="5">Deaths from hunger</option><option value="6">Residents at end</option>
+<option value="8">Plant deliveries</option><option value="9">Meat deliveries</option><option value="10">Fish deliveries</option>
+<option value="11">Food lost</option><option value="12">Food used</option>
+<option value="13">Stored food at end</option><option value="14">Body reserves at end</option>
+</select></label>
+<label>Season<select id="season"><option value="0">Full year</option><option value="92">Spring</option><option value="184">Summer</option><option value="275">Autumn</option><option value="365">Winter</option></select></label>
+</div>
+<div id="bars" aria-live="polite"></div><small id="unit"></small>
+<details><summary>Compare all seasons</summary>
+<p id="seasontitle"></p>
+<table><thead><tr><th>Season</th><th class="H">Hourly</th><th class="A">Previous</th><th class="B">Combined</th></tr></thead><tbody id="seasons"></tbody></table>
+<small>An exact match in the annual total can hide different outcomes across seasons and places.</small>
+</details>
+<details><summary>Which change made a difference?</summary>
+<table><thead><tr><th>Weekly change</th><th>Value</th><th>Gap vs hourly</th></tr></thead><tbody id="changes"></tbody></table>
+<p>Each single change starts from the previous weekly model. The combined forecast uses all three. Group size, food availability and the time of a death can affect later outcomes.</p>
+</details>
+<details><summary>Where did the surplus go?</summary>
+<table><thead><tr><th>Weekly costs</th><th>Previous</th><th>Combined</th></tr></thead><tbody id="costs"></tbody></table>
+<p>Kcal per resident day for the selected period. Excess food was above the storage limit. Conversion is the cost of building body reserves and is separate from food lost.</p></details>
+<small>The hourly run is the reference for this test. It is also a model. Both clocks exclude outside groups for this year.</small>
+</section>
+<section>
+<header>02 &nbsp; / &nbsp; Travel diary</header>
+<h2>Another trip before dark?</h2>
+<p>In a separate replay of year two, an adult with food at home can choose to rest after a long walk. The travel budget affects optional trips. People can still fetch water, escape danger or carry food home.</p>
+<table><thead><tr><th>Year two</th><th>Usual</th><th>With rest</th></tr></thead><tbody id="walk"></tbody></table>
+<small>Daily kilometres use adult hours of observation. Different ages, work and terrain can change the averages.</small>
+</section>
+<section>
+<header>03 &nbsp; / &nbsp; Generations</header>
+<h2>Who stays?</h2>
+<p id="warning">Projections depend on the clock. Check the year-three gaps above before interpreting any long-term change.</p>
+<p>The mainland gains eight neighbouring groups at the end of year two. The rest branch carries its own hourly history into the combined weekly model.</p>
+<label>Track<select id="track"><option value="4">Local residents</option><option value="10">Locals and neighbours</option><option value="6">Children</option><option value="7">Women with a potential partner</option><option value="8">Rivers without trout</option><option value="9">Rivers without grayling</option></select></label>
+<div class="legend"><span class="A">Previous</span><span class="B">Combined</span><span class="M">Combined + rest</span></div>
+<small id="peak"></small><svg role="img" aria-label="Annual trajectories from year two to year 200" id="chart" viewBox="0 0 792 200" preserveAspectRatio="none"></svg>
+<label class="slider">Year<input type="range" min="2" max="200" value="200" id="year"><output for="year" id="when"></output></label>
+<table><thead><tr><th>Selected year</th><th class="A">Previous</th><th class="B">Combined</th><th class="M">+ rest</th></tr></thead><tbody id="census"></tbody></table>
+<small>Potential partners pass age and kinship checks. Their presence does not guarantee a meeting or a birth. Each location has three river systems.</small>
+</section>
+<nav><a href="README.md#one-year-two-clocks">Methods and sources</a><a href="scale-season.csv" download>Seasonal budgets</a><a href="scale-activity.csv" download>Walking</a><a href="scale-handoff.csv" download>Reserves</a><a href="scale.csv" download>Census</a><a href="scale-paired.csv" download>Paired estimates</a></nav>
+</main>
+<script>
+const data=__CALIBRATION__
+const el=id=>document.getElementById(id)
+const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)<100?2:0})
+const total=(rows,key)=>rows.reduce((s,r)=>s+r[key],0)
+const filter=r=>r[0]===el('terrain').value && (el('site').value==='all'||r[1]===+el('site').value)
+const cell=n=>'<td>'+fmt(n)+'</td>'
+const names={H:'Hourly',A:'Previous',L:'Production',S:'Storage',R:'Reserves',B:'Combined'}
+let historyRows=[]
+function pick(){
+  el('site').replaceChildren(new Option('All locations','all'))
+  data.seeds.forEach((s,i)=>el('site').add(new Option((el('terrain').value==='i'?'Island':data.regions[i])+' '+s,s)))
+  refresh()
+}
+function refresh(){
+  historyRows=data.yearly.filter(filter)
+  const rows=data.activity.filter(r=>filter(r)&&r[3]===2)
+  const both=['A','M'].map(a=>rows.filter(r=>r[2]===a))
+  el('start').textContent='Each version starts year three with '+fmt(total(both[0],5))+' residents. The new seasonal rates come from year two.'
+  el('walk').innerHTML=[['Adult km/day',6],['Men, km/day',8],['Women, km/day',10],['Hunger deaths',4],['Residents at end',5]].map(([label,key])=>
+    '<tr><th>'+label+'</th>'+both.map(rows=>cell(key<6?total(rows,key):total(rows,key+1)?24*total(rows,key)/total(rows,key+1):null)).join('')+'</tr>').join('')
+  forecast()
+  plot()
+}
+function forecast(){
+  const key=+el('metric').value,season=+el('season').value
+  const endpoint=key===6||key>=13
+  const rows=data.seasons.filter(r=>filter(r)&&r[3]===3&&(season?r[4]===season:!endpoint||r[4]===365))
+  const value=(a,batch=rows)=>{
+    const group=batch.filter(r=>r[2]===a)
+    const den=key<8?1:total(group,endpoint?6:7)
+    return den?total(group,key)/den:null
+  }
+  const main=['H','A','B'],peak=Math.max(1,...main.map(a=>value(a)))
+  el('seasontitle').textContent=el('metric').selectedOptions[0].textContent+' · '+(key<8?'people':endpoint?'kcal per resident at season end':'kcal per resident day')
+  el('seasons').innerHTML=['Spring','Summer','Autumn','Winter'].map((name,i)=>{
+    const part=data.seasons.filter(r=>filter(r)&&r[3]===3&&r[4]===[92,184,275,365][i])
+    return '<tr><th>'+name+'</th>'+main.map(a=>cell(value(a,part))).join('')+'</tr>'
+  }).join('')
+  el('bars').innerHTML=main.map(a=>'<div class="bar '+a+'">'+names[a]+'<span><i style="width:'+100*value(a)/peak+'%"></i></span><b>'+fmt(value(a))+'</b></div>').join('')
+  el('unit').textContent=key<8?'Counts across the selected locations.':endpoint?'Kcal per resident at the final census.':'Kcal per resident day. Weekly land production precedes delivery lag. Losses include overflow.'
+  const costs=data.costs.filter(r=>filter(r)&&(!season||r[3]===season))
+  el('costs').innerHTML=['Spoilage','Excess','Conversion'].map((name,i)=>'<tr><th>'+name+'</th>'+['A','B'].map(a=>{
+    const z=costs.filter(r=>r[2]===a)
+    return cell(total(z,4)?Math.max(0,total(z,i+5))/total(z,4):null)
+  }).join('')+'</tr>').join('')
+  el('changes').innerHTML=['A','L','S','R','B'].map(a=>'<tr><th>'+names[a]+'</th>'+cell(value(a))+cell(value(a)==null||value('H')==null?null:value(a)-value('H'))+'</tr>').join('')
+}
+const arms=['A','B','M']
+function plot(){
+  const k=+el('track').value
+  const paths=arms.map(a=>{
+    const points=Array(199).fill(0)
+    for(const r of historyRows)if(r[2]===a&&r[3]>=2)points[r[3]-2]+=k===10?r[4]+r[5]:r[k]
+    return points
+  })
+  const max=Math.max(...paths.flat())
+  el('peak').textContent='Peak of '+fmt(max)
+  el('chart').innerHTML=paths.map((series,j)=>'<path stroke="'+['#f9ba86','#87e3c2','#ffdf92'][j]+'" d="'+series.map((v,i)=>(i?'L':'M')+i*4+' '+(194-188*v/Math.max(1,max))).join(' ')+'"/>').join('')+'<path id="cursor" stroke="white" opacity=".8"/>'
+  census()
+}
+function census(){
+  const year=+el('year').value
+  el('when').value=year+' / 200'
+  el('cursor').setAttribute('d','M'+(year-2)*4+' 0v200')
+  const rows=historyRows.filter(r=>r[3]===year)
+  el('census').innerHTML=[['Residents',4],['With neighbours',10],['Under 18',6],['Occupied runs',11],['Runs with a pair',12],['No trout, rivers',8],['No grayling, rivers',9]].map(([label,k])=>
+    '<tr><th>'+label+'</th>'+arms.map(a=>cell(rows.filter(r=>r[2]===a).reduce((s,r)=>s+(k===10?r[4]+r[5]:k===11?Number(r[4]>0):k===12?Number(r[7]>0):r[k]),0))).join('')+'</tr>').join('')
+}
+function move(e){
+  const box=el('chart').getBoundingClientRect()
+  el('year').value=2+198*(e.clientX-box.left)/box.width
+  census()
+}
+el('chart').onpointerdown=e=>{el('chart').setPointerCapture(e.pointerId);move(e)}
+el('chart').onpointermove=e=>{if(el('chart').hasPointerCapture(e.pointerId))move(e)}
+el('terrain').onchange=pick
+el('site').onchange=refresh
+el('metric').onchange=el('season').onchange=forecast
+el('track').onchange=plot
+el('year').oninput=census
+pick()
+</script>
+</body>
+</html>

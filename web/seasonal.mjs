@@ -121,7 +121,7 @@ function food(w,config){
         // A smaller load returned from a kill need not release additional
         // edible plant production. J retains the pre-correction plant budget.
         const occupied=w.weekly.calibration?.separate?harvest*.55:game
-        rows.push({i,c,days,potential,game,occupied,yieldFactor,supply})
+        rows.push({i,c,days,potential,game,occupied,yieldFactor,supply,weatherFactor:yieldFactor/observed})
       }
       else if(w.social)rows.push({i,c,band,days,need:demand,land,fish:trips[i].food})
       else if(rationQuarter(w,c,band,days,demand,land,trips[i].food))shortage=true

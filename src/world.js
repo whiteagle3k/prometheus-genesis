@@ -1,4 +1,4 @@
-import {routeChoices,startRoute,costRoute,markDelivery} from './routeStudy.js'
+import {recordActivity,weighOuting,routeChoices,startRoute,costRoute,markDelivery} from './routeStudy.js'
 import {totalKcal} from './nutrition.js'
 import {planBasket,underground,gatherTravel,workQuarters} from './gathering.js'
 import {reviewCamps,followAid,crisisRoster,crisisChoices} from './campNetwork.js'
@@ -1330,6 +1330,7 @@ function act(w, p, alive) {
   if(w.reliefStudy && !night && !child)
     crisisChoices(w,p,c,options,localFood,visibility,planBasket,clearPath,underground)
   if(w.routeStudy && years>=18 && !night)routeChoices(w,p,c,options,visibility)
+  if(w.logisticsStudy?.mobility && years>=18 && !night)weighOuting(w,p,c,options)
   const target = decide(w, p, p.expedition ? fieldOptions(w,p,c,options) : options)
   if(w.routeStudy && years>=18)startRoute(w,p,target)
   if(w.reliefStudy && p.action==='forage' && target?.available && !target.seen && c.response?.roles[p.id]){
@@ -1758,6 +1759,7 @@ export function tick(w) {
     const demand = w.nutrition
       ? spend(w, w.tribes[p.tribe], p, distance, winter, haul)
       : 1.92 * (p.body?.demand ?? 1) * winter + travelCost + extra
+    if(w.logisticsStudy?.mobility)recordActivity(w,p,distance)
     if(w.routeStudy)costRoute(w,p,distance)
     const debt = p.hunger + demand
     p.hunger = Math.min(110, w.provisioning ? useReserve(w, p, debt) : debt)

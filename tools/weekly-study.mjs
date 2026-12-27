@@ -1,3 +1,5 @@
+import {startScale} from '../web/weeklyScale.mjs'
+import {scaleAudit} from './scaleAudit.mjs'
 import {beginLogistics} from '../web/weeklyLogistics.mjs'
 import {calibrate,demographicCensus} from '../web/weeklyCalibration.mjs'
 // Alternate starting point for the projection: the actual end of the first or second
@@ -40,6 +42,11 @@ if(supply){
 }
 const validateSupply=process.env.EVOSIM_VALIDATE_SUPPLY==='1'
 if(validateSupply)assert.ok(supply==='B' && +end===3 && trial==='B')
+const scale=process.env.EVOSIM_SCALE
+if(scale){
+  assert.ok(['A','B','L','S','R','M'].includes(scale) && supply==='B')
+  assert.equal(!!world.logisticsStudy.mobility,scale==='M')
+}
 const closed=experiment && (base===1 || validateSupply)
 const source=mainland && !closed && arm==='B'?watchWorld((seed^0x769631ac)>>>0):null
 const update=panel && !['A','G'].includes(trial)
@@ -125,6 +132,8 @@ if(experiment){
     budget.demand+=r.span*r.need*2400
   }
 }
+if(scale && scale!=='A')startScale(w,JSON.parse(readFileSync(file+'.days')),scale==='M'?'B':scale)
+const observe=scale && closed ? scaleAudit(w,scale) : null
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -132,6 +141,7 @@ try{
   for(let y=base;y<=+end;y++){
     if(y>base)for(let q=0;q<4;q++){
       await project(w,w.setup,backend)
+      observe?.finish()
       if(closed)seasons.push({end:(w.time-8)/24-base*365,people:w.people.length,
         hunger:w.counts.hungerDeaths-annual[0].hungerDeaths,...budget})
       if(legacy && y===base+1)for(const m of w.people.slice())if(m.due && m.due<=w.time){
@@ -164,5 +174,5 @@ try{
     assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
     assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
   }
-  console.log(JSON.stringify({seed,kind,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
+  console.log(JSON.stringify({seed,kind,scale,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
 }finally{await backend.close()}

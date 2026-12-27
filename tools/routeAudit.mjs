@@ -11,10 +11,11 @@ export function routeAudit(w,file,previous){
   const stats=previous?JSON.parse(readFileSync(previous+'.observations')):{adult:{},infant:{},losses:[],ring:{}}
   // Aggregate a separate ledger for the paired continuation only.
   const ledger=previous?(stats.supply={year:{},spring:{}}):null
+  const opening=w.time
   const charge=(key,n=1)=>{
     if(!ledger)return
     add(ledger.year,key,n)
-    if(w.time<=8768+92*24)add(ledger.spring,key,n)
+    if(w.time<=opening+92*24)add(ledger.spring,key,n)
   }
   const delivery=(p,i,n)=>{
     if(n<=0)return
@@ -34,6 +35,8 @@ export function routeAudit(w,file,previous){
   w.onCost=(p,kcal,i,distance)=>{
     const row=record(p)
     if(ledger && age(w,p)>=18){
+      charge(p.sex?'womenHours':'menHours')
+      charge(p.sex?'womenKm':'menKm',distance*w.region.km)
       charge('adultHours')
       charge('km',distance*w.region.km)
       if(p.action==='forage')charge('forageHours')

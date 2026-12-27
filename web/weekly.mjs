@@ -1,3 +1,4 @@
+import {plantBudget,storageLoss,refillAccounts} from './weeklyScale.mjs'
 import {deliverLand,settleLoads,shareShortfall} from './weeklyLogistics.mjs'
 import {familyBudget,milkAccounts,shapeWeek} from './weeklyCalibration.mjs'
 // Opt-in continuation of a camp-network checkpoint. Social and household
@@ -132,14 +133,21 @@ function provision(w,r,span,trip,week){
   const travel=Math.min(work*span,c.cost)
   work-=travel/span
   c.cost-=travel
-  const plants=Math.min(Math.max(0,r.potential-(r.occupied??r.game)),Math.min(20*r.supply,work*1.7*Math.sqrt(r.supply))*r.yieldFactor)
+  const prior=Math.min(Math.max(0,r.potential-(r.occupied??r.game)),Math.min(20*r.supply,work*1.7*Math.sqrt(r.supply))*r.yieldFactor)
+  const plants=plantBudget(w,r,work,prior)
   // The last residents may be entirely dependent on milk.
   if(!need)need=Number.EPSILON
   r.need=need
   r.production=(plants*r.weights[week]+r.game)*span
   if(w.weekly.logistics)deliverLand(w,r)
   r.fish=trip.food*span
-  r.balance=r.production+r.fish+c.stock*.7**(span/91.25)+c.preserved*2**(-span/60)-need*span
+  if(w.weekly.scale || w.onScale){
+    r.spoiled=storageLoss(w,r)
+    r.openingStock=c.stock+c.preserved
+  }
+  r.balance=w.weekly.scale?.storage && !c.outside ?
+    r.production+r.fish+r.openingStock-r.spoiled-need*span :
+    r.production+r.fish+c.stock*.7**(span/91.25)+c.preserved*2**(-span/60)-need*span
   r.buffer=c.outside?2:remember(w,r)
   r.plantTotal+=plants*r.weights[week]*span
   r.fishTotal+=r.fish
@@ -164,10 +172,17 @@ function consume(w,r){
   if(w.weekly.logistics?.sharing)shareShortfall(w,r,accounts)
   const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
-  surplus-=share*refill
-  for(const {p,a,cap,start,limit=cap,gap:personal=gap} of accounts){
+  const net=w.weekly.scale?.reserves
+  const paid=net?refillAccounts(accounts,surplus):share*refill
+  surplus=Math.max(0,surplus-paid)
+  let gain=0,draw=0
+  for(const {p,a,cap,start,unit,limit=cap,gap:personal=gap,gain:stored} of accounts){
     const old=Math.max(0,-start)
-    p.reserveDays=start-personal+(limit-start)*share
+    const added=net?stored:(limit-start)*share
+    p.reserveDays=start-personal+added
+    if(net)p.netKcal=p.reserveDays*unit*2400
+    gain+=added*unit
+    draw+=personal*unit
     const debt=Math.max(0,-p.reserveDays)
     const exposure=Math.max(0,debt**2-old**2)/(a<12?11:16)**2
     p.hungerRisk=1-Math.exp(-exposure)
@@ -182,6 +197,7 @@ function consume(w,r){
   const dried=Math.min(keep,r.fish+c.preserved*2**(-span/60))
   c.stock=keep-dried
   c.preserved=dried-.1*Math.max(0,dried-c.preserved*2**(-span/60))
+  if(w.onScale && !c.outside)w.onScale(r,{draw,gain,paid,excess:surplus-keep,drying:dried-c.preserved})
 }
 
 function mortality(w,span,days,epidemic,conflict){

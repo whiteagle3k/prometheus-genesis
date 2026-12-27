@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[Latest study · Can they bring food home in time?](#can-they-bring-food-home-in-time)
+[Latest study · One year, two clocks](#one-year-two-clocks)
+
+[Can they bring food home in time?](#can-they-bring-food-home-in-time)
 
 [Can a week predict a year?](#can-a-week-predict-a-year)
 
@@ -851,3 +853,118 @@ Island B lost its numerical lead after year 100. At year 200, ten island pairs w
 Mainland B ended with more locals on eight maps and fewer on one, with three ties. The mean paired difference was +37 residents (+11.50 to +62.67). Counting neighbours, B had more people in nine of twelve runs, averaging +34.33 (+7.75 to +60.25). Starting with the B checkpoint and retaining the older weekly rules already gave 769 people across the networks in D. The extra change from D to B averaged +3.75 per network (−37.58 to +37.75). Starting with the old A checkpoint instead gave 402 in A and 405 in E. The data give little support for a separate long-term gain from weekly logistics. F gave the largest total but left fewer mainland locations occupied than B.
 
 **Ecological cost.** Of 36 mainland river systems per arm, 2 lacked trout and 9 lacked grayling in A by year 200. B had 15 and 22 respectively. The island counts went from 0 and 2 to 0 and 7. These are endpoint absences, including eggs and juveniles in the occupancy check. The experiment changes population, settlement and harvesting together and does not isolate a fishing effect.
+
+## One year, two clocks
+
+[Compare the clocks](scale.html) · [Seasonal budgets](scale-season.csv) · [Activity](scale-activity.csv) · [Handoff](scale-handoff.csv) · [Forecast errors](scale-errors.csv) · [Annual census](scale.csv) · [Summary](scale-summary.csv) · [Paired estimates](scale-paired.csv)
+
+A fast forecast in the preceding experiment produced 173 deaths from hunger on the islands in year three. The corresponding hourly replay counted 17. On the mainland the counts were 81 and 6. This experiment separates three changes in the forecast and one in daily decisions. It tests agreement with another model, not historical validity.
+
+### Matched design
+
+The same 12 seeds start on islands and on four instances each of the Danube, Seine and Rhine masks. Each run begins with 72 people in six camps. All paths share the first 365 days. In year two, the control repeats the previous logistics B configuration, including its specific nursing order. The mobility treatment changes only the utility of optional outings. All decisions use local native Prometheus. There are no live provider calls.
+
+* **H** replays year three in hourly steps from the control checkpoint.
+* **A** is the previous weekly model from the same checkpoint. It checks the common first-year census, hunger deaths and fish stocks against the archive, retains its first-year breakdown, and must reproduce every field in the remaining 4,776 annual control records and the published seasonal validation.
+* **L**, **S** and **R** change only land production, storage or personal reserves respectively.
+* **B** combines those three weekly changes. It shares the first two years with A. Paired year-three errors compare each forecast against H.
+* **M** uses B's weekly rules after the alternative hourly second year. M has different people, stocks and measurement history at the handoff. Its results cannot be scored against H as a matched forecast.
+
+Each forecast uses only the completed second year to estimate new seasonal parameters. The preceding experiment already exposed the year-three discrepancy. This is a retrospective calibration check on the same maps, not an independent test on unseen populations. The one-year check keeps both landscapes closed. The separate 200-year runs use the same island boundary and eight finite mainland neighbour groups with 96 founders at the end of year two. Each subsequent year has 365 days. Households decide weekly, fish advance daily and terrestrial wildlife changes seasonally.
+
+### How the models differ
+
+**Production.** The previous ceiling mixed an area estimate with two years of deliveries, including the early shortfall. In L the numerator is last year's delivered plant energy during the corresponding season. The denominator is available labour days, with ages 10–15 and 55+ weighted at 0.58. Current care work, skill, fishing and travel still affect actual labour. The estimate replaces the default return per worker. New weather and shocks apply once, without reapplying a seasonal multiplier to an already seasonal rate. A site with four or more observed weeks can raise its old land ceiling to its 90th percentile of weekly plant deliveries per day. That observation stops applying when the camp moves. Game competes for the old ceiling at its measured value. Every forecast is also bounded by the previous regional production limit. These are fitted ceilings, not a reconstruction of individual patches.
+
+**Storage.** S estimates a daily loss fraction from total recorded losses divided by accumulated opening inventories during that season of year two. It applies survival across the week to ordinary stock, over half the interval between midnights to unconsumed incoming surplus, and keeps the separate 60-day half-life for preserved stock. Storage capacity, transport delay, discarded overflow and drying cost remain explicit. Observed loss includes more than microbial spoilage, so the fitted rate is an approximation. Weekly production before lag, returns after lag and exchanges are separate columns. The transfer column is the net balance adjustment for visits, travel and group hunts.
+
+**Personal reserves.** R carries the measured kcal balance across the handoff and subsequent changes in daily requirements. The old day-based conversion can discard energy when it clips to an age limit. Starting residents retain their measured capacity until their age class changes. Later capacity changes never destroy existing energy. A deficit is recorded as signed energy debt. Incoming food clears this debt before replenishing tissue at 80% efficiency, following the hourly storage convention. Milk-only infants cannot replenish reserves from a solid ration. The weekly hunger hazard and the separate competing mortality risk are unchanged.
+
+**Activity.** [Wood et al. on Hadza movement](https://www.nature.com/articles/s41562-020-01002-7) report mean daily distances of 7.6 km for adult women and 12.9 km for men. [Pontzer et al. on Hadza energetics](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0040503) report 5.8 and 11.4 km in a different sample. These values motivate checking daily distances independently of walking speed. They are not hard limits for other environments. In M the cost of starting another discretionary trip rises when today's travel plus a projected round trip exceeds an 8–12 km reference adjusted by stamina and inherited endurance. The effect increases over 5 km and between two and four days of supplies. Local rest competes with other utility choices. Thirst, hunger, ongoing duties and loaded returns have priority. This policy does not alter walking speeds or impose a distance cap. Hourly displacement is a coarse proxy for an actual GPS track.
+
+### Reading the exports
+
+The season file gives separate intervals ending on days 92, 184, 275 and 365. Counts of residents, stock and positive body reserves are endpoint observations. Other quantities are interval totals. All food fields use kcal. Hourly demand counts expenditure before milk transfers. Weekly demand includes the family milk budget. Hourly use is a gross withdrawal measure. Weekly use includes meals and inputs to body storage. Weekly losses combine spoilage, drying and excess above storage capacity. Reserve draw in the weekly model includes any further unpaid deficit. A newborn, death or migration also changes the stock of reserves across people. The handoff file compares saved balances with the energy represented immediately after conversion.
+
+The errors file subtracts H from each same-start weekly forecast. Paired validation estimates compare absolute errors, so a negative difference means improvement. For each comparison, 10,000 resamples of twelve matched seed differences give percentile intervals. The annual network includes outside residents. The partner screen is an age and kinship check and does not guarantee reproduction. Repeated geography and multiple comparisons limit generalization.
+
+### Reproduce the comparison
+
+Use an empty private scratch directory, Node 22, Python 3.10+ and local native Prometheus from the Genesis root. The data generator checks the previous logistics reports. Publish only the aggregate files.
+
+```sh
+bash tools/food-scale.sh "$scratch" initial
+bash tools/food-scale-hourly.sh "$scratch" mobility
+bash tools/food-scale-hourly.sh "$scratch" check
+bash tools/food-scale-weekly.sh "$scratch" short
+bash tools/food-scale-weekly.sh "$scratch" long
+python3 tools/food-scale-report.py "$scratch"
+node tests/food-scale-view.mjs
+```
+
+### What changed at the handoff?
+
+Across the islands, the old conversion removed 1,384,687 of 30,894,676 kcal in personal reserves. On the mainland it removed 1,004,994 of 21,948,307 kcal. This happened at the change of clock, before the next meal. The new conversion carried the whole measured balance through for all 24 starts. Keeping those calories alone did not reliably resolve the spring shortage.
+
+| Year-three hunger deaths | Hourly H | Previous A | Production L | Storage S | Reserves R | Combined B |
+|---|---:|---:|---:|---:|---:|---:|
+| Islands | 17 | 173 | 49 | 182 | 181 | 42 |
+| Mainland without neighbours | 6 | 81 | 8 | 89 | 75 | 6 |
+
+The mean absolute difference per island fell from 13.00 to 3.08 deaths, and per mainland start from 6.42 to 0.67. On the mainland the exact agreement of the two totals hides different losses by location. Production made the largest difference. Neither storage nor the reserve change independently improved the forecast across both landscapes. Changing a single weekly balance can alter later mortality draws, group composition and movements.
+
+| End of the closed year-three check | Island residents | Mainland residents |
+|---|---:|---:|
+| Hourly H | 708 | 476 |
+| Previous A | 512 | 388 |
+| Combined B | 647 | 462 |
+
+Island B recorded 25 deaths from hunger during spring versus 7 in H, and 15 during winter versus 9. On the mainland, B missed all four spring deaths and recorded four winter deaths versus one. Matching a total is insufficient to identify the right timing or cause.
+
+### Seasonal energy check
+
+Each cell gives **hourly / previous weekly / combined weekly** kcal per resident day. The production column compares hourly plant deliveries with weekly plant production before the transport adjustment. Loss is recorded waste in the hourly model and includes spoilage, drying and overflow in the weekly model.
+
+| Landscape | Season | Plant energy | Food used | Food lost |
+|---|---|---:|---:|---:|
+| Islands | Spring | 3,059 / 1,756 / 2,726 | 2,632 / 2,157 / 2,331 | 272 / 51 / 463 |
+| Islands | Summer | 3,640 / 2,792 / 3,247 | 2,540 / 2,568 / 2,401 | 834 / 141 / 966 |
+| Islands | Autumn | 3,074 / 2,644 / 2,647 | 2,425 / 2,395 / 2,340 | 276 / 309 / 395 |
+| Islands | Winter | 2,242 / 1,762 / 2,036 | 2,625 / 2,211 / 2,304 | 57 / 113 / 111 |
+| Mainland | Spring | 2,975 / 1,911 / 2,810 | 2,560 / 2,238 / 2,381 | 296 / 81 / 523 |
+| Mainland | Summer | 3,464 / 2,789 / 3,250 | 2,483 / 2,569 / 2,373 | 809 / 131 / 950 |
+| Mainland | Autumn | 2,964 / 2,609 / 2,602 | 2,350 / 2,408 / 2,345 | 262 / 216 / 312 |
+| Mainland | Winter | 2,265 / 1,769 / 2,003 | 2,568 / 2,190 / 2,320 | 60 / 105 / 72 |
+
+The new weekly forecast still underestimated autumn stores. End-of-autumn food per resident was 54,567 kcal on islands against the hourly 70,811, and 51,471 against 67,892 on the mainland. Across the year, food losses exceeded the hourly figure by about 128 kcal per resident day on islands and 109 on the mainland. In B, ordinary spoilage accounted for roughly 418 and 425 kcal per day respectively, compared with about 70 and 40 from overflow. The next comparison should separate fresh food from preserved inventory and measure how long each remains in storage.
+
+### Optional outings
+
+| Year-two observation | Islands usual | Islands M | Mainland usual | Mainland M |
+|---|---:|---:|---:|---:|
+| Adult km per day | 17.13 | 8.29 | 12.64 | 6.52 |
+| Male km per day | 17.11 | 8.38 | 12.38 | 6.61 |
+| Female km per day | 17.14 | 8.20 | 12.87 | 6.44 |
+| Hunger deaths | 37 | 23 | 22 | 12 |
+| Residents at end | 707 | 720 | 463 | 472 |
+
+Rest reduced movement more than expected, particularly on the mainland. Neither version reproduces the observed difference between male and female travel in the cited samples. A single discretionary travel rule cannot establish how work was divided. From year three M carries the resulting population, stores and fitted rates into the projection. The weekly model has no individual walking paths.
+
+### Two-century scenarios
+
+| Landscape | Arm | Local year 50 | Year 100 | Year 150 | Year 200 | With neighbours at 200 | Occupied runs | Runs with a pair |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Islands | A | 249 | 122 | 38 | 2 | 2 | 2 | 0 |
+| Islands | B | 713 | 664 | 543 | 366 | 366 | 11 | 10 |
+| Islands | M | 512 | 476 | 350 | 246 | 246 | 6 | 5 |
+| Mainland | A | 329 | 397 | 507 | 639 | 814 | 8 | 7 |
+| Mainland | B | 497 | 604 | 755 | 1,068 | 1,300 | 8 | 8 |
+| Mainland | M | 430 | 606 | 695 | 870 | 1,100 | 7 | 7 |
+
+The main calibration kept more islands occupied, but population still fell from 713 at year 50 to 366 at year 200. Mainland B had the same number of occupied runs as A, with different surviving locations. Higher initial survival in M did not predict a larger endpoint population than B. Both the changed roster and the measured returns feed the forecast, so this is not evidence that an extra walk causes long-term survival.
+
+Of 36 modeled river systems in each landscape, islands went from 0 without trout and 7 without grayling in A to 5 and 14 in B. Mainland counts went from 15 and 22 to 17 and 23. The census includes eggs and juveniles when checking presence. Differences do not isolate fishing from the other changes in human settlement and ecology.
+
+### Uncertainty across maps
+
+B reduced absolute error in year-three hunger deaths on ten of twelve islands and seven of twelve mainland starts. The rest were ties. Mean paired changes in absolute error were −9.92 (95% resampling interval −15.33 to −5.08) and −5.75 (−9.00 to −2.67). At year 200, local residents per map increased by a mean 30.33 (20.75 to 40.58) on islands and 35.75 (−0.58 to 80.08) on the mainland versus A. The mainland interval includes zero. M minus B also spans both directions for local residents in both landscapes. Keep these experimental rules separate from the public default pending independent validation.

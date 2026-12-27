@@ -143,3 +143,32 @@ export function costRoute(w,p,distance){
   delete p.outing
   if(p.sweep)p.sweep.done=Math.floor(w.time/DAY)
 }
+
+// Only price a new discretionary outing. The hourly ledger charges distance
+// on the next tick, so midnight still belongs to the preceding walking day.
+export function recordActivity(w,p,distance){
+  const day=Math.floor((w.time-1)/DAY)
+  if(p.walkDay!==day){p.walkDay=day;p.walkedKm=0}
+  p.walkedKm+=distance*w.region.km
+}
+
+export function weighOuting(w,p,c,options){
+  if(p.load || p.expedition || p.trek || p.passage || p.returning || p.errand ||
+     p.raiding || p.drive?.until>w.time || p.pursuit || p.thirst>=70 || p.hunger>=70 ||
+     dist(p,c)*w.region.km>.15 || p.walkDay!==Math.floor(w.time/DAY))return
+  const days=onSiteDays(w,c)
+  if(days<2)return
+  const allowance=(8+4*p.genes.endurance)*(.75+.25*clamp(p.stamina/75))
+  let pressure=0
+  for(const option of options){
+    const [goal,,,site]=option
+    if(!['explore','forage','hunt','fish','wood'].includes(goal) ||
+       !Number.isFinite(site?.x) || !Number.isFinite(site.z))continue
+    const trip=(dist(p,site)+dist(c,site))*w.region.km
+    const effort=clamp((p.walkedKm+trip-allowance)/5)*clamp((days-2)/2)
+    option[1]*=1-.85*effort
+    pressure=Math.max(pressure,effort)
+  }
+  // Existing local and care actions still compete through Prometheus.
+  if(pressure>0)options.push(['return',pressure*.72,'Rest near the hearth',c])
+}
