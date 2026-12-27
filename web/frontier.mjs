@@ -69,7 +69,7 @@ export function assemble(w,rows,links,week){
          w.social.ties[r.i+'/'+h.i]?.hostile>w.quarter || w.social.ties[h.i+'/'+r.i]?.hostile>w.quarter)continue
       const km=linkDistance(w,r.c,h.c)
       const cost=1+2*km/(3.5*8)
-      if(km>25 || cost>r.span || r.balance<cost)continue
+      if(km>25 || cost>(r.schedule?.days.length??r.span) || r.balance<cost)continue
       party.push({r,km,cost})
       if(party.length===4)break
     }

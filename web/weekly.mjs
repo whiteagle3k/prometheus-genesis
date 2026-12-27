@@ -1,3 +1,4 @@
+import {openDay,planWeek} from './dailyFood.mjs'
 import {ageStores,closeStores} from './weeklyStores.mjs'
 import {plantBudget,storageLoss,refillAccounts} from './weeklyScale.mjs'
 import {deliverLand,settleLoads,shareShortfall} from './weeklyLogistics.mjs'
@@ -67,8 +68,10 @@ function visit(w,rows){
       const urgent=known && a.balance<a.need*a.buffer && route.spare && weeks-route.seen<=6
       if(!urgent && (weeks+3*Math.min(a.i,b.i)+Math.max(a.i,b.i))%period)continue
       const cost=(km/3.5+km/2.8+1)/8
-      if(w.weekly.calibration?.aid && cost>a.span)continue
-      if(cost>a.production || cost>a.adults.length*a.span)continue
+      const available=a.schedule?.days.length??a.span
+      if(w.weekly.calibration?.aid && cost>available)continue
+      if(cost>(a.schedule?.production??a.production) || cost>a.adults.length*available)continue
+      if(a.schedule && cost>a.balance+a.need)continue
       routes.push({b,key,back,km,kin,cost,urgent})
     }
     const route=routes.sort((a,b)=>b.urgent-a.urgent || a.km-b.km)[0]
@@ -142,6 +145,16 @@ function provision(w,r,span,trip,week){
   r.production=(plants*r.weights[week]+r.game)*span
   if(w.weekly.logistics)deliverLand(w,r)
   r.fish=trip.food*span
+  if(w.weekly.daily)planWeek(w,r,trip)
+  else balance(w,r)
+  r.buffer=c.outside?2:remember(w,r)
+  r.plantTotal+=plants*r.weights[week]*span
+  r.fishTotal+=r.fish
+  r.demand+=need*span
+}
+
+function balance(w,r){
+  const {c,need,span}=r
   if(w.weekly.scale || w.onScale){
     r.spoiled=w.weekly.stores && !c.outside ? ageStores(w,r) : storageLoss(w,r)
     r.openingStock=c.stock+c.preserved
@@ -149,10 +162,6 @@ function provision(w,r,span,trip,week){
   r.balance=w.weekly.scale?.storage && !c.outside ?
     r.production+r.fish+r.openingStock-r.spoiled-need*span :
     r.production+r.fish+c.stock*.7**(span/91.25)+c.preserved*2**(-span/60)-need*span
-  r.buffer=c.outside?2:remember(w,r)
-  r.plantTotal+=plants*r.weights[week]*span
-  r.fishTotal+=r.fish
-  r.demand+=need*span
 }
 
 function consume(w,r){
@@ -160,8 +169,12 @@ function consume(w,r){
   let surplus=Math.max(0,r.balance)
   const gap=Math.max(0,-r.balance/need)
   if(!c.outside){
-    stats.bandWeeks++
-    if(gap>0)stats.shortWeeks++
+    if(!r.schedule || r.endOfWeek)stats.bandWeeks++
+    if(gap>0){
+      if(r.schedule)stats.shortDays++
+      if(!r.schedule || !r.schedule.short)stats.shortWeeks++
+      if(r.schedule)r.schedule.short=true
+    }
   }
   r.missing+=gap*need
   const accounts=r.family?milkAccounts(w,r):band.map(p=>{
@@ -186,7 +199,7 @@ function consume(w,r){
     draw+=personal*unit
     const debt=Math.max(0,-p.reserveDays)
     const exposure=Math.max(0,debt**2-old**2)/(a<12?11:16)**2
-    p.hungerRisk=1-Math.exp(-exposure)
+    p.hungerRisk=1-(r.schedule?1-p.hungerRisk:1)*Math.exp(-exposure)
     p.hunger=clamp(70*(1-Math.max(0,p.reserveDays)/cap)+debt*3,0,100)
     p.stamina=p.energy=100-p.hunger*.75
     w.onRation?.(p,r,personal,start)
@@ -256,11 +269,22 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     const active=rows.filter(r=>r.band.length)
     if(w.weekly.logistics)settleLoads(w)
     for(const r of active)provision(w,r,span,trips[r.i],week)
-    const links=visit(w,active)
-    assemble(w,active,links,week)
-    for(const r of active){
-      consume(w,r)
-      w.onWeek?.(r)
+    let links
+    const steps=w.weekly.daily?span:1
+    for(let day=0;day<steps;day++){
+      if(w.weekly.daily)for(const r of active){
+        openDay(w,r,day)
+        r.endOfWeek=day===steps-1
+        balance(w,r)
+      }
+      if(day===steps-1){
+        links=visit(w,active)
+        assemble(w,active,links,week)
+      }
+      for(const r of active){
+        consume(w,r)
+        w.onWeek?.(r)
+      }
     }
     w.time+=span*24
     w.weekly.weeks++

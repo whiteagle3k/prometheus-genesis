@@ -24,6 +24,8 @@ export const release = code
   .update(readFileSync(new URL('frontier.mjs', import.meta.url)))
   .update(readFileSync(new URL('weekly.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyLogistics.mjs', import.meta.url)))
+  .update(readFileSync(new URL('dailyFood.mjs', import.meta.url)))
+  .update(readFileSync(new URL('islandContact.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyStores.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyScale.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyCalibration.mjs', import.meta.url)))
@@ -131,6 +133,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    '01d1246ed4603a7c', // Only explicit research runs use daily food and sea crossings.
     'fb0ed76cfff53252', // Experimental generation and inventory rules are opt-in.
     'fd712e477ba2a3f6', // Scale calibration is opt-in.
     '7b9be5f3829c38f8',

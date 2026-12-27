@@ -22,6 +22,8 @@ export function generationAudit(w,world,history,arm,end,closed){
     ...['18','20','35','40'].flatMap(a=>['births'+a,'days'+a])].map(k=>[k,0]))
   let row=empty(),previous={}
   w.onLocalBirth=(m,child)=>{
+    const stream=w.weekly.strait
+    if(stream && child.parents.some(id=>stream.migrants[id]))stream.children++
     const a=age(w,m)
     if(a>=18 && a<45)row['births'+band(a)]++
     if(child.born+15*year<=8+end*year)births.push([row,child.id])

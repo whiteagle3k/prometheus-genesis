@@ -14,9 +14,17 @@ export function observeStores(world){
     const c=world.tribes[cache.owner]
     if(c && c.x===cache.x && c.z===cache.z)weather(cache.stock,before)
   }
-  for(const c of world.tribes)c.diet.onStoredReturn=food=>{
+  // Transfers never enter this hook. Keep each camp's completed land
+  // returns with their hours, excluding fish counted by the river ledger.
+  let returns=[]
+  for(const c of world.tribes)c.diet.onStoredReturn=(food,id)=>{
     const parts=foodClasses(food)
+    if(food[0]+food[1]>0)returns.push([id,world.time%24,...parts])
     for(let i=0;i<3;i++)landed[i]+=parts[i]
   }
-  return ()=>({risk:[...risk],loss:[...loss],landed:[...landed]})
+  return ()=>{
+    const observed={risk:[...risk],loss:[...loss],landed:[...landed],returns}
+    returns=[]
+    return observed
+  }
 }

@@ -1063,3 +1063,128 @@ The [decay audit](generations-decay.csv) shows a specific failure in year three.
 | Mainland | +10.17 [−17.50, 37.75] | 6 / 4 / 2 | −9.50 [−45.50, 19.75] | 7 / 4 / 1 |
 
 All six endpoint intervals include zero. In mainland B one window lost 170 residents relative to A, more than the overall difference of 114. On new islands F increased the total while one more island emptied. The data do not support promoting either change to the default model. There is also an ecological tradeoff. In mainland F, 19 river systems had no trout and 24 had no grayling by year 200, compared with 17 and 23 in A. This includes all life stages and does not isolate fishing pressure from other ecological changes.
+
+## Days without a delivery
+
+[Open the daily food explorer](daily.html) or inspect the [annual census](daily.csv), [intervals](daily-periods.csv), [supply diagnostics](daily-supply.csv), [early mortality](daily-early.csv), [previous seven days](daily-exposure.csv), [forecast check](daily-check.csv), [spoilage](daily-decay.csv) and [paired differences](daily-paired.csv).
+
+### What is being tested?
+
+A weekly total hides days on which no food arrives. [Hawkes and colleagues on Hadza meat sharing](https://content.csbs.utah.edu/~hawkes/Hawkes_al01HadzaMeatSharing%20EHB%20.pdf#page=9) illustrate how substantial meat returns can come from infrequent successes. [Gurven and colleagues on Hiwi food sharing](https://gurven.anth.ucsb.edu/sites/secure.lsit.ucsb.edu.anth.d7_gurven/files/sitefiles/papers/gurvenetal2000a%20hiwi.pdf#page=9) discuss how timing and covariance of returns affect opportunities to pool risk. These motivate measuring delivery timing. The batch sizes and days in this experiment come from the simulated camps.
+
+[Sikora and colleagues on Sunghir](https://pubmed.ncbi.nlm.nih.gov/28982795/) report limited relatedness in a small Upper Palaeolithic sample consistent with broader social networks. This motivates following parental kinship even when group size changes little. [Models of early crossings to Sahul](https://www.nature.com/articles/s41598-019-42946-9) explore deliberate and accidental travel under particular geographic and demographic conditions. They do not give a migration frequency for the synthetic islands. The sea link here is a sensitivity test. It assumes navigable water and sufficient technology. There is no inferred date of seafaring, actual reconstructed route, or claim that all groups had this capacity.
+
+### Matched design
+
+The first two years are hourly, with 365 days each. All 36 starts use the previous seeds and the same two-stage food and route setup. We check the new second-year census, end stocks, class-specific exposures, decay and deliveries against the archive. We keep the original two island panels distinct. The twelve new starts from the preceding study remain a replication panel, now previously observed. They reuse two terrain templates. The mainland uses three modern river windows with four seeds per window. Annual projections here use the native local Prometheus backend. No remote decisions enter the forecasts.
+
+- **A** is the preceding study's F, the weekly arm with separate food classes and the original family rules. This common baseline keeps fertility and mate selection fixed. The reporting script checks all 199 saved annual points per control against the archive.
+- **T** distributes weekly supply evenly and settles each day's consumption, sharing, body reserves, drying, spoilage, surplus and overflow before the next day. Care, production, decisions, intercamp visits, births and mortality draws remain weekly. Within-camp aid uses a daily fraction of the existing weekly limit per donor. Visits and group activities settle on the last day, with travel assessed against the week's work. Hunger risk accumulates from daily increases in individual energy debt. Later deliveries cannot cancel already incurred risk. Modelled wildlife production remains seasonal and river dynamics daily.
+- **B** keeps T's daily settlement but changes arrival times. For each camp and season, sample consecutive blocks of six, seven or eight days from its second year, matching the current step length. Each block contains the observed timing and composition of land returns, including zero days. The land budget is calculated from work, finite supply and the existing transport delay. Normalize positive blocks to that available amount. If the camp lacks a matching block, sample from the same world and season. If no block is available, distribute the existing amount evenly and record a fallback. The procedure can reproduce blank days within a productive week. An entirely empty week requires zero production. Fishing uses the actual daily catches from the finite river simulation with a nominal evening landing. Meals draw first from existing stocks, then from incoming batches as they arrive. A missed meal may be covered later that same day. Daily snapshots run from 08:00 to 08:00. This is a timing approximation with no reconstruction of individual trips. Realized production can diverge once diets, health and population change.
+- **C** adds contact between adjacent starts in the predeclared seed order within each island panel, making six disjoint pairs per panel. Two native workers advance to the same summer boundary. Each pair gets one opportunity with probability 0.1 per year. A randomly chosen direction permits at most one move. The traveller must be a healthy enough adult in the reproductive window, single for at least a year, without a pregnancy, ongoing lactation or a dependent under twelve. A source adult must remain. A receiving camp must have an available adult of the opposite sex. No union is assigned. Ordinary family formation and genetic screening still apply. The departure costs two rations and two worker-days and must leave a buffer at the source. A resident may cross once. Linked pedigree identifiers preserve shared ancestors and inherited variant identities when descendants cross later. The source loses the resident and the destination gains the same person. Crossings, food costs and births to a migrant parent are counted separately.
+
+For the closed third-year check, A, T and B use identical year-two starts. We reuse the previous hourly year-three reference, without fitting to it. Outside groups are included only in the long mainland projection. The population census includes cumulative totals since year one. Interval measures start at year three. The winter shortage column counts resident days exposed to a short weekly budget in A or a short daily budget in the other arms. These have different temporal resolution. Weekly and daily exposure percentages are not interchangeable.
+
+The paired effect file reports mean differences per starting world and descriptive 95% resampling intervals from 10,000 draws. Each C versus B resample keeps both islands of each connected pair together. Other resamples use whole seed pairs. The resulting 6 or 12 units share geography and assumptions. Results should not be read as historical population estimates.
+
+For the genetic comparison, average the pedigree inbreeding coefficient F at birth within each pair of islands. Also calculate the fraction of births carrying at least one modelled recessive variant in two copies. Subtract B from C in percentage points within each pair with births in both arms. Average and resample those differences with equal pair weights. The browser also shows the pooled, birth-weighted values for each arm. These measures need not agree if the mix of surviving families changes. Founders on different islands are assumed unrelated. The synthetic variant load is a model diagnostic and has no clinical interpretation.
+
+### Early mortality protocol
+
+For every death labelled hunger, measure the local pantry and the owning camp's cache at its current position. Also count available plants within 3 km, game within 3 km and adult fish within 7 km, using the existing distance rules. The labels identify the condition registered by the engine at death. Concurrent illness, exposure, nutritional history and the ability to collect a resource can differ. The seven-day comparison uses completed days preceding each camp-day. Divide changes in cumulative food deliveries by the total opening resident-days over that week. Count person-time at the start of the following day. New or recently empty camps are a separate category. Deliveries exclude withdrawals from stores, aid and breast milk. These are associations with recent supply, not estimates of individual consumption or causal thresholds.
+
+### The first two years
+
+All 36 worlds began with 72 residents each. The runs accumulated 788 deaths in the first year and 130 in the second. The first year uses the previous route model. Year two switches on the combined travel and sharing rules. Survivors, settlement locations and remaining resources have also changed by then. A comparison between years mixes all these effects.
+
+| Panel | Year | Hunger deaths | Empty pantry and cache | Empty with plants within 3 km | Empty with fish within 7 km | Hunger deaths before age 3 |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 1 | 183 | 183 | 57 | 183 | 26 |
+| Original | 2 | 37 | 27 | 13 | 27 | 13 |
+| Replication | 1 | 134 | 133 | 41 | 121 | 15 |
+| Replication | 2 | 17 | 11 | 1 | 1 | 7 |
+| Mainland | 1 | 426 | 426 | 262 | 423 | 43 |
+| Mainland | 2 | 22 | 18 | 17 | 18 | 7 |
+
+The resource columns overlap. In year one, 338 hunger deaths came in the first 92 days and 287 in winter. Of 743 deaths labelled hunger, 557 occurred more than 150 m from camp. A visible resource, a successful trip, an edible return and the eventual meal are separate observations.
+
+| Previous week, kcal delivered per resident day | Resident-days | Hunger deaths | Deaths per 1,000 resident-days |
+|---|---:|---:|---:|
+| Zero | 693 | 15 | 21.645 |
+| Positive, under 1,200 | 80,203 | 699 | 8.715 |
+| 1,200 to under 2,400 | 270,936 | 88 | 0.325 |
+| At least 2,400 | 1,127,163 | 17 | 0.015 |
+| Insufficient history | 19,699 | 0 | 0 |
+
+**Milk and access.** In 21 of 819 hunger deaths, camp stores held food. Twenty were infants under six months with pantry food. The remaining case was a nine-year-old 4.86 km from the camp. Nineteen of those infants had a full 720-hour record. For all nineteen, milk intake fell short of recorded expenditure over that window. Seventeen received some milk from another adult. Fourteen had food in the pantry at every end-of-hour observation. An end-of-hour count does not establish access to a nursing adult at feeding time.
+
+Two targeted replays show why stock at death is a poor proxy for feeding.
+
+* In the first year's exception, the pantry was empty at 513 of 720 checks. Milk provided 10,687 kcal against expenditure of 16,568 kcal. During the 48 hours before the final day, milk supplied 208 kcal against 1,104 kcal spent. By the last day supplies had returned. Milk then provided 660 kcal against 560 kcal spent, but the child's hunger remained above the damage threshold throughout that day.
+* In the second replay the pantry had food and the mother was close at every hourly snapshot. Yet the mother offered milk in only 472 of 720 hours. Every offer was filled. The other 248 hours had no available helper. Intake was 14,160 kcal against 15,664 kcal spent. The earlier [carrier experiment](logistics-nursing.csv) on the same island, seed 6648, had two infant hunger deaths in B and zero in F. This baseline retains B to preserve matched starts. The hourly loop checks nursing before the infant catches up with the moving caregiver. The position at the end of a tick can therefore hide a missed feeding. Synchronizing the carrier is a priority for the next starting cohort.
+
+### Reproduce the daily study
+
+Use an empty private CHECKPOINTS directory with Node 22, Python 3 and the native Prometheus runtime from the Genesis root. The archived generations CSVs are required for checks.
+
+```bash
+bash tools/food-scale.sh "$CHECKPOINTS" initial
+bash tools/generations.sh "$CHECKPOINTS" validation
+node tools/daily-nursing.mjs "$CHECKPOINTS"
+node tools/daily-nursing.mjs "$CHECKPOINTS" --steady
+python3 tools/daily-runs.py "$CHECKPOINTS" --jobs 8
+python3 tools/daily-report.py "$CHECKPOINTS"
+node tests/daily-view.mjs
+```
+
+### What changed when the clock changed?
+
+All 7,164 baseline census records matched their archived fields. The 108 short forecasts start from the same 36 second-year checkpoints as the 132 long projections. Each of the 72 hourly world-years closed with a zero food ledger discrepancy. The projection checks also reconciled delayed loads, transfers, milk energy, losses and annual population flows.
+
+| Closed year three | Hourly H | Weekly A | Daily even T | Daily batches B |
+|---|---:|---:|---:|---:|
+| Original, hunger deaths | 17 | 46 | 48 | 67 |
+| Replication, hunger deaths | 3 | 26 | 35 | 33 |
+| Mainland, hunger deaths | 6 | 8 | 11 | 19 |
+| All, hunger deaths | 26 | 80 | 94 | 119 |
+| Of which in winter | 11 | 27 | 36 | 53 |
+| Original, autumn stock per resident in thousands of kcal | 70.81 | 54.70 | 55.38 | 55.39 |
+| Replication, autumn stock per resident in thousands of kcal | 72.60 | 56.86 | 56.05 | 55.80 |
+| Mainland, autumn stock per resident in thousands of kcal | 67.89 | 45.80 | 45.90 | 45.07 |
+
+Batch deliveries improved the composition of spoilage. Fresh food losses across the three panels were below 0.1 kcal per resident-day in A, 14–17 in B and 58–59 in H. Dried losses were 2–5 in A, 12–14 in B and 17–19 in H. B still lost 410–430 kcal per resident-day of durable plants against 376–388 in H. No local positive land budget required the uniform fallback. Across years 3–200 in B, occupied camps got no deliveries on 2.59% of days in the original panel, 2.99% in replication and 4.25% on the mainland. Storage can bridge many of these days.
+
+The new clock still overpredicts hunger losses. The closed third year shows a gap even with even deliveries. In particular, settling daily also changes when reserves are replenished and when other camps can share surpluses. T versus B additionally changes the food mix and actual catch dates. Neither contrast isolates a single physiological effect.
+
+### Residents after 200 years
+
+Each cell gives the number of local residents, occupied worlds and worlds with a co-resident reproductive pair, in that order. The latter counts use a denominator of twelve.
+
+| Panel | Start of projection | Weekly A | Daily even T | Daily batches B | B plus crossings C |
+|---|---:|---:|---:|---:|---:|
+| Original | 707 residents | 504 / 12 / 10 | 396 / 11 / 10 | 335 / 12 / 8 | 229 / 11 / 7 |
+| Replication | 777 residents | 653 / 11 / 9 | 635 / 12 / 9 | 413 / 11 / 9 | 288 / 11 / 7 |
+| Mainland | 463 residents | 1,190 / 10 / 9 | 1,056 / 11 / 10 | 935 / 10 / 10 | — |
+
+The mainland network including neighbouring bands ended with 1,542 in A, 1,357 in T and 1,236 in B. Mainland B had 510 arrivals and 507 departures in the central windows after year two. Most of the local increase came from 5,078 births against 4,609 deaths.
+
+| Difference per starting world at year 200 | Original | Replication | Mainland |
+|---|---:|---:|---:|
+| B minus A | −14.08 [−29.75, 1.33] | −20.00 [−43.67, 3.58] | −21.25 [−54.83, 16.00] |
+| B minus T | −5.08 [−18.67, 9.25] | −18.50 [−33.92, −2.75] | −10.08 [−23.25, 2.00] |
+| C minus B | −8.83 [−20.42, 1.58] | −10.42 [−26.50, 3.25] | — |
+
+B ended below A in each panel total. All three paired B minus A intervals include zero. The B minus T difference was clearest on the replication islands, where nine of twelve had fewer residents in B. These are exploratory comparisons with multiple outcomes. From year three onward B had 9.10, 9.73 and 6.93 hunger deaths per thousand local person-years in the three panels, compared with 7.39, 8.57 and 6.16 in A. Total deaths alone hide the changes in person-time.
+
+### What did the crossings accomplish?
+
+All 502 annual records before a first crossing matched B on every outcome field. The two panels had 115 and 117 shared opportunities respectively. Each opportunity appears in both island records. Count it once per pair. There were 65 and 57 actual crossings at a total cost of 244 rations and 244 worker-days. The linked arms recorded 212 and 234 children with at least one immigrant parent.
+
+| Effect of C relative to B, percentage points | Original | Replication |
+|---|---:|---:|
+| Mean F at birth | −1.12 [−1.54, −0.67] | −0.82 [−1.35, −0.38] |
+| Births with a double copy | −2.54 [−4.87, −0.11] | −0.83 [−1.74, 0.06] |
+
+Mean F fell in every linked pair. Across both panels pooled over births, F fell from 3.13% to 2.23% and the double-copy fraction from 296 of 8,663 births to 151 of 7,300. Population outcomes varied. Five pairs gained residents and seven lost them. Across 24 islands, C ended with 517 residents versus 748 in B. The gap reflects 1,363 fewer births and 1,132 fewer deaths, with zero net migration across each pair. The comparison cannot separate travel cost, changes to partner availability, changes to the random path and differences in survival.
+
+**Decision.** Keep the daily model and sea links available for experiments. Retain the public defaults. The hourly reference is a test of agreement between two models and cannot establish historical accuracy. The next comparison should start all arms with the corrected travel and carrier rules from day one, track meals missed at the actual nursing check and reconcile autumn stores before extending new forecasts.

@@ -197,7 +197,7 @@ export function deliver(c, p) {
       p.boneShare=0
     }
     const kept = deposit(c, food, true)
-    d.onStoredReturn?.(kept)
+    d.onStoredReturn?.(kept,c.id)
     d.onReturn?.(p,i,kept[i])
     d.delivered[i] += kept[i]
     d.returns[i] += kept[i]

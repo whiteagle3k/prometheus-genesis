@@ -1,3 +1,4 @@
+import {distributeDay} from './dailyFood.mjs'
 // Three disjoint pools in rations. Preserve the seasonal interface used
 // by the council, including its limit on what households can carry.
 export function foodClasses(s){
@@ -81,8 +82,11 @@ export function ageStores(w,r){
   let drying=0
   const rack=Math.min(1,r.adults.length)*2
   for(let day=0;day<span;day++){
-    for(let i=0;i<3;i++)lots[i]+=landed[i]
-    take(lots,order,need)
+    if(r.arrival?.batches)distributeDay(r,order,take)
+    else{
+      for(let i=0;i<3;i++)lots[i]+=landed[i]
+      take(lots,order,need)
+    }
     const batch=Math.min(lots[0],rack,Math.max(0,sum(lots)-2*need))
     lots[0]-=batch
     lots[1]+=.9*batch

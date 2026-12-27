@@ -23,7 +23,7 @@ export function riverQuarter(w,offset=0,span){
       const km=Math.max(dist(c,r),returnSteps(r,c))*w.region.km
       if(km<=7)sites.push({r,hours:1+2*km/3.5,near:km<.5})
     }
-    return {crew,sites,kcal:0,hours:0,book:w.riverAccess?(c.banks??={}):null}
+    return {crew,sites,kcal:0,hours:0,daily:w.weekly?.daily?Array(days).fill(0):null,book:w.riverAccess?(c.banks??={}):null}
   })
   for(let day=start;day<start+days;day++){
     b.time=day*DAY+8
@@ -75,6 +75,7 @@ export function riverQuarter(w,offset=0,span){
           const n=takeSession(b,r,'solo',accuracy,room,undefined,targets)
           c.hours++
           c.kcal+=n*kcal
+          if(c.daily)c.daily[day-start]+=n*kcal/2400
           w.river.bank++
           w.river.grams+=grams*n
           w.river.catch[+!!r.grayling]+=n
@@ -98,5 +99,5 @@ export function riverQuarter(w,offset=0,span){
       w.weekly.stats.juvenileMoves+=disperseGrayling(w)
     w.onRiverDay?.(day+1)
   }
-  return crews.map(c=>({work:c.hours/(days*8),food:c.kcal/(days*2400)}))
+  return crews.map(c=>({work:c.hours/(days*8),food:c.kcal/(days*2400),...(c.daily?{daily:c.daily}:{})}))
 }

@@ -40,6 +40,7 @@ export function deliverLand(w,row){
 export function shareShortfall(w,r,accounts){
   if(r.balance>=0 || r.c.outside)return
   const {stats}=w.weekly
+  const dailyLimit=.25/(r.schedule?.days.length??1)
   const remaining=x=>x.start-x.gap
   const receivers=accounts.filter(x=>x.a>=.5 && remaining(x)<.25 && x.gap>0)
     .sort((a,b)=>remaining(a)-remaining(b)||a.a-b.a||a.p.id-b.p.id)
@@ -48,7 +49,7 @@ export function shareShortfall(w,r,accounts){
     .sort((a,b)=>remaining(b)-remaining(a)||a.p.id-b.p.id)
   let index=0
   for(const giver of givers){
-    let spare=Math.min(.25,remaining(giver)-1,r.span-giver.gap)*giver.unit
+    let spare=Math.min(dailyLimit,remaining(giver)-1,r.span-giver.gap)*giver.unit
     while(spare>1e-10 && index<receivers.length){
       const x=receivers[index]
       const need=Math.min(.25-remaining(x),x.gap)*x.unit

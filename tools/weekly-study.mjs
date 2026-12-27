@@ -1,3 +1,7 @@
+import {activate} from '../src/island.js'
+import {layoutFor} from '../src/earth.js'
+import {startDaily} from '../web/dailyFood.mjs'
+import {openStrait,crossing} from '../web/islandContact.mjs'
 import {generationAudit} from './generation-audit.mjs'
 import {studySite} from './validation-islands.mjs'
 import {startScale} from '../web/weeklyScale.mjs'
@@ -18,7 +22,8 @@ import {restoreRiver} from '../web/seasonalRiver.mjs'
 import {participants} from '../web/participants.mjs'
 
 
-const [index,kind,arm,file,end='200',trial]=process.argv.slice(2)
+const cadence=process.env.EVOSIM_CADENCE
+async function* study(index,kind,arm,file,end='200',trial,other){
 const panel=trial!=null
 const legacy=!panel && arm==='A'
 if(panel)assert.ok(arm==='B' && ['A','B','C','D','E','F','G'].includes(trial))
@@ -140,12 +145,21 @@ const generation=process.env.EVOSIM_GENERATION
 if(generation)assert.ok(scale==='B' && world.setup.geo===(mainland?'earth':studySite(index,false).layout))
 const observe=generation ? generationAudit(w,world,JSON.parse(readFileSync(file+'.days')),generation,+end,closed)
   : scale && closed ? scaleAudit(w,scale) : null
+if(cadence){
+  assert.ok(['A','T','B','C'].includes(cadence) && generation==='F')
+  if(cadence!=='A')startDaily(w,JSON.parse(readFileSync(file+'.days')),cadence!=='T')
+  if(cadence==='C')openStrait(w,other)
+}
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 try{
   for(let y=base;y<=+end;y++){
     if(y>base)for(let q=0;q<4;q++){
+      if(cadence==='C' && q===1){
+        yield w
+        activate(layoutFor(w.setup))
+      }
       await project(w,w.setup,backend)
       observe?.finish()
       if(closed)seasons.push({end:(w.time-8)/24-base*365,people:w.people.length,
@@ -156,9 +170,10 @@ try{
       }
     }
     const s=w.weekly?.stats??{}
+    const sea=w.weekly?.strait
     const residents=w.people.filter(p=>inside(w,p))
     const row={year:y,people:residents.length,births:w.counts.births-(s.externalBirths??0),
-      arrivals:arrivals+(s.arrivals??0),departures:s.departures??0,deaths:w.counts.deaths-(s.externalDeaths??0),
+      arrivals:arrivals+(s.arrivals??0)+(sea?.incoming??0),departures:(s.departures??0)+(sea?.outgoing??0),deaths:w.counts.deaths-(s.externalDeaths??0),
       hungerDeaths:w.counts.hungerDeaths-(s.externalHunger??0),outside:w.people.length-residents.length,
       externalBirths:s.externalBirths??0,externalDeaths:s.externalDeaths??0,
       kg:w.river.grams/1000,trout:stock(false)[0],grayling:stock(true)[0],
@@ -166,7 +181,7 @@ try{
       camps:new Set(residents.map(p=>p.tribe)).size,children:residents.filter(p=>age(w,p)<18).length}
     assert.equal(w.time,8+y*8760)
     assert.equal(row.people,72+row.births+row.arrivals-row.departures-row.deaths)
-    assert.equal(row.outside,(w.weekly?.externalFounders??0)+row.externalBirths-row.externalDeaths+row.departures-(s.arrivals??0))
+    assert.equal(row.outside,(w.weekly?.externalFounders??0)+row.externalBirths-row.externalDeaths+(s.departures??0)-(s.arrivals??0))
     assert.ok(Math.abs(w.social.stats.sent-w.social.stats.received)<1e-6)
     if(panel)Object.assign(row,{settled:new Set(w.people.filter(p=>!inside(w,p)).map(p=>p.tribe)).size,
       exteriorSites:w.camps.filter(c=>c.outside).length,founders:w.weekly.externalFounders??0})
@@ -178,6 +193,8 @@ try{
         return p.sex && f && f.partner===p.id && f.tribe===p.tribe && fertile(w,p) && fertile(w,f)
       }).length
     }
+    if(cadence)Object.assign(row,{opportunities:sea?.opportunities??0,travelFood:sea?.paid??0,
+      immigrantChildren:sea?.children??0,immigrants:residents.filter(p=>p.crossed).length})
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
@@ -187,5 +204,37 @@ try{
     assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
     assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
   }
-  console.log(JSON.stringify({seed,kind,scale,generation,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
+  return {seed,kind,scale,generation,cadence,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
+}
+
+const args=process.argv.slice(2)
+if(cadence==='C'){
+  const [index,kind,arm,file,end,trial,peer]=args
+  assert.ok(kind==='i' && +index%2===0 && +end===200 && peer)
+  const i=+index
+  const a=study(i,kind,arm,file,end,trial,studySite(i+1,false).seed)
+  const b=study(i+1,kind,arm,peer,end,trial,studySite(i,false).seed)
+  try{
+    while(true){
+      const x=await a.next(),y=await b.next()
+      assert.equal(x.done,y.done)
+      if(x.done){
+        for(const [j,r] of x.value.annual.entries()){
+          const t=y.value.annual[j]
+          assert.equal(r.departures,t.arrivals)
+          assert.equal(t.departures,r.arrivals)
+          assert.equal(r.travelFood,2*r.departures)
+          assert.equal(t.travelFood,2*t.departures)
+        }
+        console.log(JSON.stringify([x.value,y.value]))
+        break
+      }
+      crossing(x.value,y.value)
+    }
+  }finally{await a.return();await b.return()}
+}else{
+  const result=await study(...args).next()
+  assert.ok(result.done)
+  console.log(JSON.stringify(result.value))
+}
