@@ -1,3 +1,4 @@
+import {familyBudget,milkAccounts,shapeWeek} from './weeklyCalibration.mjs'
 // Opt-in continuation of a camp-network checkpoint. Social and household
 // budgets are in 2,400 kcal rations. Wildlife production remains seasonal.
 import {rand,clamp} from '../src/island.js'
@@ -63,6 +64,7 @@ function visit(w,rows){
       const urgent=known && a.balance<a.need*a.buffer && route.spare && weeks-route.seen<=6
       if(!urgent && (weeks+3*Math.min(a.i,b.i)+Math.max(a.i,b.i))%period)continue
       const cost=(km/3.5+km/2.8+1)/8
+      if(w.weekly.calibration?.aid && cost>a.span)continue
       if(cost>a.production || cost>a.adults.length*a.span)continue
       routes.push({b,key,back,km,kin,cost,urgent})
     }
@@ -78,9 +80,21 @@ function visit(w,rows){
     links.set(back,km)
     for(const [x,y] of [[a,b],[b,a]])x.c.routes[y.i]={
       x:y.c.x,z:y.c.z,at:w.quarter,seen:weeks,spare:y.balance>2*y.need}
-    const give=Math.min(5.64,b.balance-2*b.need,a.buffer*a.need-a.balance)
+    const exchange=w.weekly.calibration?.aid
+    // A guide can carry one parcel and must leave the donor's own buffer.
+    const floor=exchange?Math.max(2,b.buffer):2
+    const give=Math.min(5.64,b.balance-floor*b.need,a.buffer*a.need-a.balance)
     const prior=ties[back]?.credit??0
-    if(give<.5 || rand(w.weekly)>=grantChance(.24,prior,clamp(-a.balance/a.need),.5,+kin,0,0))continue
+    const repeats=exchange && w.quarter-(ties[key]?.met??-Infinity)<=4
+    if(exchange){
+      ;(ties[key]??={credit:0}).met=w.quarter
+      ;(ties[back]??={credit:0}).met=w.quarter
+    }
+    const urgency=exchange?clamp(1-a.balance/(a.need*a.buffer)):clamp(-a.balance/a.need)
+    if(give<.5 || rand(w.weekly)>=grantChance(.24,prior,urgency,.5,+kin,0,repeats ? .5 : 0)){
+      if(exchange)stats.refusedTrips++
+      continue
+    }
     if(a.balance>=0)stats.preventive++
     if(prior>.01)stats.repaid++
     b.balance-=give
@@ -90,6 +104,7 @@ function visit(w,rows){
     aid.shipments++
     ties[key]={credit:clamp((ties[key]?.credit??0)+give/2)}
     ties[back]={credit:clamp(prior-give/2)}
+    if(exchange)ties[key].met=ties[back].met=w.quarter
   }
   return links
 }
@@ -102,12 +117,13 @@ function provision(w,r,span,trip,week){
   arrangeCare(w,band)
   const crisis=w.weekly.panel && !c.outside && c.stock+c.preserved<2*band.length
   if(crisis)w.weekly.stats.crisisWeeks++
-  let work=0,need=0
+  r.family=w.weekly.calibration?.milk?familyBudget(w,band):null
+  let work=0,need=r.family?r.family.reduce((s,x)=>s+x.food/2400,0):0
   for(const p of band){
     const a=age(w,p)
     const goal=crisis && a>=16 && p.energy>=40 && ['learn','explore'].includes(p.agent.goal)
       ? 'provision' : p.agent.goal
-    need+=ration(a)
+    if(!r.family)need+=ration(a)
     if(a>=10)work+=Math.max(0,(a<16||a>=55?.58:1)-(p.careWork??0))*
       (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
   }
@@ -115,7 +131,9 @@ function provision(w,r,span,trip,week){
   const travel=Math.min(work*span,c.cost)
   work-=travel/span
   c.cost-=travel
-  const plants=Math.min(Math.max(0,r.potential-r.game),Math.min(20*r.supply,work*1.7*Math.sqrt(r.supply))*r.yieldFactor)
+  const plants=Math.min(Math.max(0,r.potential-(r.occupied??r.game)),Math.min(20*r.supply,work*1.7*Math.sqrt(r.supply))*r.yieldFactor)
+  // The last residents may be entirely dependent on milk.
+  if(!need)need=Number.EPSILON
   r.need=need
   r.production=(plants*r.weights[week]+r.game)*span
   r.fish=trip.food*span
@@ -135,26 +153,29 @@ function consume(w,r){
     if(gap>0)stats.shortWeeks++
   }
   r.missing+=gap*need
-  const accounts=band.map(p=>{
+  const accounts=r.family?milkAccounts(w,r):band.map(p=>{
     const a=age(w,p),cap=a<3?4:a<12?8:a<18?15:24
     const unit=ration(a)
     const start=p.reserveDays??(p.reserve!=null?Math.min(cap,p.reserve/(2400*unit)):cap*.8)
     return {p,a,cap,unit,start}
   })
-  const refill=accounts.reduce((s,x)=>s+(x.cap-x.start)*x.unit,0)
+  const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
   surplus-=share*refill
-  for(const {p,a,cap,start} of accounts){
+  for(const {p,a,cap,start,limit=cap,gap:personal=gap} of accounts){
     const old=Math.max(0,-start)
-    p.reserveDays=start-gap+(cap-start)*share
+    p.reserveDays=start-personal+(limit-start)*share
     const debt=Math.max(0,-p.reserveDays)
     const exposure=Math.max(0,debt**2-old**2)/(a<12?11:16)**2
     p.hungerRisk=1-Math.exp(-exposure)
     p.hunger=clamp(70*(1-Math.max(0,p.reserveDays)/cap)+debt*3,0,100)
     p.stamina=p.energy=100-p.hunger*.75
-    w.onRation?.(p,r,gap,start)
+    w.onRation?.(p,r,personal,start)
   }
-  const keep=Math.min(surplus,need*.65*r.days)
+  const capacity=w.weekly.calibration?.land && !c.outside ?
+    w.weekly.calibration.carryDays*band.length : need*.65*r.days
+  const keep=Math.min(surplus,capacity)
+  if(w.weekly.calibration && !c.outside)stats.excessRations+=surplus-keep
   const dried=Math.min(keep,r.fish+c.preserved*2**(-span/60))
   c.stock=keep-dried
   c.preserved=dried-.1*Math.max(0,dried-c.preserved*2**(-span/60))
@@ -193,6 +214,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     r.c.preserved=r.c.dried*previous
     r.missing=r.plantTotal=r.fishTotal=r.demand=0
     const noise=spans.map(()=>1+.25*(2*rand(w.weekly)-1))
+    shapeWeek(w,r,q,noise,spans)
     const mean=noise.reduce((s,x,i)=>s+x*spans[i],0)/days
     r.weights=noise.map(x=>x/mean)
   }
@@ -207,7 +229,10 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     for(const r of active)provision(w,r,span,trips[r.i],week)
     const links=visit(w,active)
     assemble(w,active,links,week)
-    for(const r of active)consume(w,r)
+    for(const r of active){
+      consume(w,r)
+      w.onWeek?.(r)
+    }
     w.time+=span*24
     w.weekly.weeks++
     mortality(w,span,days,epidemic,conflict)

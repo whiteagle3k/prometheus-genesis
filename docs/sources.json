@@ -1053,7 +1053,8 @@
     "usedIn": [
       "docs/camp-support.md",
       "docs/exchange/README.md",
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/river-food/README.md"
     ],
     "year": "2016"
   },
@@ -1164,6 +1165,16 @@
     "url": "https://www.mdpi.com/2072-6643/14/15/3207",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Complementary feeding guidance",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www3.paho.org/hq/dmdocuments/2012/GuidingPrinciples.pdf#page=18",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -1732,6 +1743,16 @@
     "year": 2021
   },
   {
+    "title": "FAO energy requirements for lactation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.fao.org/4/Y5686E/y5686e0b.htm",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "FAO on roots and tubers",
     "topics": [
       "Food and energy"
@@ -2111,6 +2132,16 @@
     "url": "https://in-africa.org/wp-content/uploads/2012/12/OConnell-JF-et-al-1988-JAR-Hadza-hunting-butchering-and-bone-transport.pdf#page=18",
     "usedIn": [
       "docs/chain/README.md"
+    ]
+  },
+  {
+    "title": "Hadza butchery and transport",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://in-africa.org/wp-content/uploads/2012/12/OConnell-JF-et-al-1988-JAR-Hadza-hunting-butchering-and-bone-transport.pdf#page=25",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -2750,6 +2781,16 @@
     "url": "https://jn.nutrition.org/article/S0022-3166%2823%2901738-8/fulltext",
     "usedIn": [
       "docs/winter-balance/README.md"
+    ]
+  },
+  {
+    "title": "Larval movement in connected Norwegian rivers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28480549/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3950,6 +3991,16 @@
       "docs/recovery/README.md"
     ],
     "year": 2022
+  },
+  {
+    "title": "stage-specific density effects",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35507086/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Storage by prehistoric European hunter-gatherers",

@@ -1,3 +1,4 @@
+import {disperseGrayling} from './weeklyCalibration.mjs'
 // Fishing in a demographic projection. Retain the Watch stock ledger, but
 // approximate the work day by at most one round trip from a fixed camp.
 import {clamp,dist,rand,returnSteps} from '../src/island.js'
@@ -93,6 +94,8 @@ export function riverQuarter(w,offset=0,span){
     // March 1 at time zero is the seeded state. Advance exactly one midnight.
     b.time=(day+1)*DAY
     if(firstOfMonth(b))growRiver(b)
+    if(w.weekly?.calibration?.drift && (day+1)%365===92)
+      w.weekly.stats.juvenileMoves+=disperseGrayling(w)
     w.onRiverDay?.(day+1)
   }
   return crews.map(c=>({work:c.hours/(days*8),food:c.kcal/(days*2400)}))

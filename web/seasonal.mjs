@@ -115,7 +115,14 @@ function food(w,config){
       const potential=c.potential*supply*yieldFactor
       const land=Math.min(Math.max(0,potential-harvest*.55),gathered)+harvest*.55
       const demand=need*(established?1.17:w.demandScale??1.28)
-      if(w.weekly)rows.push({i,c,days,potential,game:harvest*.55,yieldFactor,supply})
+      if(w.weekly){
+        const measured=w.weekly.calibration?.perKill
+        const game=harvest*(measured==null ? .55 : measured/(2400*days))
+        // A smaller load returned from a kill need not release additional
+        // edible plant production. J retains the pre-correction plant budget.
+        const occupied=w.weekly.calibration?.separate?harvest*.55:game
+        rows.push({i,c,days,potential,game,occupied,yieldFactor,supply})
+      }
       else if(w.social)rows.push({i,c,band,days,need:demand,land,fish:trips[i].food})
       else if(rationQuarter(w,c,band,days,demand,land,trips[i].food))shortage=true
       continue

@@ -1,3 +1,4 @@
+import {calibrate,demographicCensus} from '../web/weeklyCalibration.mjs'
 // Alternate starting point for the projection: the actual end of the first or second
 // Watch year. The hourly checkpoint is private intermediate data.
 import {configurePanel} from '../web/frontier.mjs'
@@ -23,9 +24,17 @@ const base=(world.time-8)/8760
 assert.equal(world.origin,seed)
 assert.equal(world.setup.geo==='earth',mainland)
 assert.ok((base===1 || base===2) && world.campNetwork && world.riverAccess && world.riverRecovery)
-const source=mainland && arm==='B'?watchWorld((seed^0x769631ac)>>>0):null
+const experiment=process.env.EVOSIM_WEEKLY_STUDY
+if(experiment){
+  assert.ok(['A','B','C','D','E','F','G','H','J'].includes(experiment))
+  assert.equal(process.env.EVOSIM_ROUTE_PANEL,'B')
+}
+// Check a held-out year with the same boundary as the hourly reference.
+// The 198-year projection retains the established finite regional network.
+const closed=experiment && base===1
+const source=mainland && !closed && arm==='B'?watchWorld((seed^0x769631ac)>>>0):null
 const update=panel && !['A','G'].includes(trial)
-const expanded=mainland && update && trial!=='C'
+const expanded=mainland && !closed && update && trial!=='C'
 if(panel)assert.equal(!!world.reliefStudy,!['A','F'].includes(trial))
 const extra=expanded?[0x653329c,0x14e4afa,0x37591a83].map(s=>watchWorld((seed^s)>>>0)):[]
 const initial=simplify(mainland?mainlandWatch(seed):watchWorld(seed,false,true,true,true,false),true)
@@ -65,7 +74,7 @@ const stock=g=>{
     new Set(rs.map(r=>r.river)).size-new Set(occupied.map(r=>r.river)).size]
 }
 
-const annual=[],events=[]
+const annual=[],events=[],seasons=[]
 if(!legacy)enableWeekly(w,roster,source)
 if(arm==='D')w.weekly.allowCousins=true
 if(update)configurePanel(w,{extra,adaptive:trial!=='D',gatherings:trial!=='E'})
@@ -84,6 +93,25 @@ if(routes){
     stats[a<1?'infantHunger':a<3?'toddlerHunger':a<18?'childHunger':'adultHunger']++
   }
 }
+const budget={personDays:0,daysShort:0,plant:0,game:0,fish:0,demand:0}
+if(experiment){
+  if(experiment==='G')w.river.noTake=true
+  else if(experiment!=='A')calibrate(w,experiment,JSON.parse(readFileSync(file+'.days')))
+  if('HJ'.includes(experiment) && world.counts.hunts){
+    const landed=world.tribes.reduce((s,c)=>s+c.diet.delivered[1],0)
+    w.weekly.calibration.perKill=landed/world.counts.hunts
+    w.weekly.stats.observedPerKill=w.weekly.calibration.perKill
+  }
+  w.onWeek=r=>{
+    if(r.c.outside)return
+    budget.personDays+=r.span*r.band.length
+    if(r.balance<0)budget.daysShort+=r.span*r.band.length
+    budget.game+=r.game*r.span*2400
+    budget.plant+=(r.production-r.game*r.span)*2400
+    budget.fish+=r.fish*2400
+    budget.demand+=r.span*r.need*2400
+  }
+}
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -91,6 +119,8 @@ try{
   for(let y=base;y<=+end;y++){
     if(y>base)for(let q=0;q<4;q++){
       await project(w,w.setup,backend)
+      if(closed)seasons.push({end:(w.time-8)/24-365,people:w.people.length,
+        hunger:w.counts.hungerDeaths-annual[0].hungerDeaths,...budget})
       if(legacy && y===base+1)for(const m of w.people.slice())if(m.due && m.due<=w.time){
         newborn(w,m,roster[m.mate])
         m.due=null
@@ -111,8 +141,9 @@ try{
     assert.ok(Math.abs(w.social.stats.sent-w.social.stats.received)<1e-6)
     if(panel)Object.assign(row,{settled:new Set(w.people.filter(p=>!inside(w,p)).map(p=>p.tribe)).size,
       exteriorSites:w.camps.filter(c=>c.outside).length,founders:w.weekly.externalFounders??0})
+    if(experiment)Object.assign(row,demographicCensus(w,residents))
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
-  console.log(JSON.stringify({seed,kind,arm:routes??trial??arm,annual,events,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
+  console.log(JSON.stringify({seed,kind,arm:experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
 }finally{await backend.close()}

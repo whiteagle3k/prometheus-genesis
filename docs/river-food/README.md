@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[Latest study · Is the walk worth it?](#is-the-walk-worth-it)
+[Latest study · Can a week predict a year?](#can-a-week-predict-a-year)
+
+[Is the walk worth it?](#is-the-walk-worth-it)
 
 [Life across the river valleys](#life-across-the-river-valleys)
 
@@ -614,3 +616,110 @@ All nine children in island B live on 4943. The other three occupied islands hav
 **Grayling disappeared from all three modeled river systems in three mainland B runs.** First empty annual censuses were Seine 8563 in year 120, Seine 4943 in year 156 and Danube 7949 in year 164. The loss measure includes eggs and young. These runs stayed empty through year 200. No island in either main arm and no mainland A run lost all grayling. Trout persisted somewhere on each map in A and B. These observations cannot distinguish harvesting pressure from habitat or recruitment effects.
 
 **The projection is too optimistic in year two.** Starting from day 365, the weekly approximation predicts 605 island and 432 mainland residents in B. Hourly decisions yield 512 and 205. In A the corresponding forecasts are 555 and 451 versus 476 and 237. All four comparisons overestimate survivors. Treat year 200 as a sensitivity experiment. The weekly handoff and infant feeding deficits need investigation before adopting these rules for play.
+
+## Can a week predict a year?
+
+[Interactive forecast check](calibration.html) · [Year-two predictions and observations](calibration-validation.csv) · [Prediction errors](calibration-errors.csv) · [Seasonal discrepancies](calibration-seasons.csv) · [Annual census](calibration.csv) · [Summary](calibration-summary.csv) · [Paired changes](calibration-paired.csv) · [Mechanisms and demographic warnings](calibration-diagnostics.csv)
+
+### Two questions, two starting points
+
+1. **Can the weekly calculation reproduce another year of hourly decisions?** At the end of day 365, save each of 12 island and 12 mainland worlds. Continue each hourly for another 365 days. Separately project one year from the saved checkpoint for each weekly model. Neither forecast nor hourly reference admits the eight external groups during this test. Only the completed first year is available to the forecast. This corrects an earlier boundary mismatch. The same seeds have been studied previously, so this is a temporal check within the existing panel. The hourly model itself still needs empirical validation.
+2. **How sensitive is long-run survival to these rules?** Restart all long projections from the *actual* hourly day 730. Introduce the standard eight external groups on the mainland at this boundary. Continue 198 years. The results include 24 hourly histories, 192 one-year forecasts and 216 full trajectories sharing their first two years. Different arms on a given map are paired. Four seeds share each modern mainland map. The experiment cannot identify independent effects of geography from just three landscapes.
+
+All runs use the local native Prometheus decision worker. No live language model, player information or historical event replay is involved. The previous routes B is the present A. The 200-year control must match its published census in every common field. The short mainland forecast intentionally changes the boundary for all arms. Personal hourly food memories and quarterly survey reports are stored separately in the calibrated continuation.
+
+### What changes
+
+| Arm | Rules |
+|---|---|
+| A | Previous weekly model |
+| B | Food calendar, milk budget, repeated exchange and juvenile dispersal |
+| C | B with the old food calendar and storage ceiling |
+| D | B with the old pooled child ration |
+| E | B with the old inter-camp exchange |
+| F | B without juvenile dispersal |
+| G | A with fishing off after year two, only in the long comparison |
+| H | B with observed delivered meat per successful hunt |
+| J | H retaining the original limit on plant production |
+
+- **Seasonal production and reserves.** Periods of poor returns matter for the value of [risk sharing among Meriam foragers](https://pure.psu.edu/en/publications/risk-and-reciprocity-in-meriam-food-sharing/). We use within-season variation in actual plant deliveries per resident-day across all local camps. A 50/50 blend with the previous noise profile is normalized by days to preserve each seasonal mean. An empty observation window has neutral weight. The 95th percentile of positive-population camp-day stores, including local caches, sets the local weekly carryover limit in 2,400 kcal rations per person, with a floor of one. This is a scenario based on observed inventories. It is not a measurement of storage capacity. External camps keep the earlier rule.
+- **Children and caregivers.** In A all children under four have the same ration. B uses the hourly energy schedule below age two, then 1,150 kcal/day at two. [FAO energy requirements for lactation](https://www.fao.org/4/Y5686E/y5686e0b.htm) support charging the donor at 80% efficiency. [Complementary feeding guidance](https://www3.paho.org/hq/dmdocuments/2012/GuidingPrinciples.pdf#page=18) informs the distinction between milk and other food. Milk targets reuse the hourly model. Each eligible lactating adult has a single 720 kcal/day ceiling shared among recipients, with own children considered first. [Allomaternal nursing](https://pubmed.ncbi.nlm.nih.gov/24991682/) motivates additional donors. Production and receipts fall together under shortage. An infant below six months cannot convert spare plant food into reserve. After six months available food may cover missed milk. This approximation lacks hourly separation and donor-specific reserve mobilization. It is not infant feeding advice.
+- **Inter-camp food transfers.** [Agta camp stability and cooperation](https://pubmed.ncbi.nlm.nih.gov/27493770/) and [Agta and BaYaka food-sharing networks](https://pubmed.ncbi.nlm.nih.gov/27451900/) motivate recognising recent contact in addition to kinship and prior gifts. A paid repeated visit within four quarters raises the grant score. The recipient can request help before running out. The donor retains at least two days and its own learned buffer. Food is debited and credited once. The existing limit of one partner per week remains. No paper identifies these exact policy coefficients.
+- **Grayling.** [Larval movement in connected Norwegian rivers](https://pubmed.ncbi.nlm.nih.gov/28480549/) and [stage-specific density effects](https://pubmed.ncbi.nlm.nih.gov/35507086/) motivate a redistribution experiment. At June hatch each reach can send a quarter of its fry count difference to its nearest less populated grayling reach within six kilometres in the same river. The transfer uses the original counts simultaneously. No fish are added and an entirely empty river cannot be recolonized. The model lacks mapped flow direction. The distance, fraction and density preference are hypotheses. G tests withdrawal of fishing independently of these changes. It also changes household labour, so its demographic contrast is not a pure harvest effect.
+- **Transport.** [Hadza butchery and transport](https://in-africa.org/wp-content/uploads/2012/12/OConnell-JF-et-al-1988-JAR-Hadza-hunting-butchering-and-bone-transport.pdf#page=25) show why carcass mass and the amount delivered are different. The previous 0.55 rations per day of a season amounts to 118,800–121,440 kcal per kill. H divides cumulative meat kcal retained in all camp pantries by recorded hunting successes at the checkpoint. If there are no recorded kills the old value applies. This is a mixed-species proxy including possible scavenging. The weekly model draws only deer and boar. H leaves more of the combined land budget available for plants when the returned load falls. J tests keeping the original plant ceiling. H and J are exploratory follow-ups after inspecting the initial forecasts.
+- **Demographic warnings.** [White's demographic simulations](https://www.jasss.org/20/4/9.html) motivate examining individual fertility, sex balance and kinship rather than applying a fixed extinction threshold. At each annual census count women aged 18 to under 41 who have at least one potential male partner aged 18 to under 55, first anywhere inside the study window and then within the camp. The screen accepts current partners and otherwise uses the existing pedigree exclusions. Availability, willingness, contact and future fertility are not guaranteed. A year without a candidate is reversible. No pair is created by the audit.
+
+Annual births, hunger deaths, captures and migration counts are cumulative. The forecast check reports annual increments for flows and end-of-year counts for stocks. Its energy columns compare hourly deliveries with gross weekly output before storage losses. Diagnostics cover the projected period only, except for census-based milestones. Milk counters cover central residents. Transfer totals include outside groups. An empty window may be repopulated on the mainland. River loss requires zero adults, eggs and young. Paired intervals use 10,000 resamples of twelve seed-level differences, with no geographic independence assumed for seeds sharing a river map.
+
+### Reproduce the calibration study
+
+Use Node 22, Python 3.10+ and the local native Prometheus environment. Choose an empty private directory for `scratch`. Keep checkpoints outside the publication folder.
+
+```sh
+bash tools/routes-hourly.sh "$scratch" B
+bash tools/calibration.sh "$scratch" validation
+bash tools/calibration.sh "$scratch" long
+python3 tools/calibration-report.py "$scratch"
+node tests/calibration-view.mjs
+```
+
+### The second spring explains much of the error
+
+| Landscape | Residents, hourly | A | B | H | J | Mean absolute error A → B → H → J |
+|---|---:|---:|---:|---:|---:|---:|
+| Islands | 512 | 605 | 621 | 580 | 547 | 9.75 → 10.75 → 9.17 → 9.75 |
+| Mainland | 205 | 404 | 398 | 415 | 365 | 17.42 → 17.25 → 18.33 → 14.83 |
+
+The earlier open-boundary mainland forecast had 432 residents. Excluding the neighbouring groups in the forecast lowers that to 404. The remaining discrepancy is still 199. B increases the island error. J reduces the mainland error by 2.59 residents per run relative to A. Its closer island total masks offsetting errors. Results on these seeds are insufficient to select a new default.
+
+In the 92 days after the year-one checkpoint, the mainland hourly model recorded 247 of its 254 second-year deaths from hunger. Weekly A recorded 36 in spring, B recorded 41 and J recorded 74. Among island runs, spring deaths were 184 hourly, 95 in A, 87 in B and 148 in J.
+
+At every one of those 431 hourly spring deaths, the home pantry and its on-site cache were empty. However, the local environment often still contained food. The following counts are measured at the time of each death relative to the home camp. For plants and game the radius is straight-line distance. The game screen covers deer, boar, hare, bison, ibex and moose. Fish use the greater of straight-line and modeled return distance. The columns overlap. The seasonal CSV repeats the same hourly reference for each forecast arm, so select one arm when counting.
+
+| Spring hunger deaths | Total | Plant patch within 3 km | Game within 3 km | Adult fish within 1 km | Adult fish within 7 km |
+|---|---:|---:|---:|---:|---:|
+| Islands | 184 | 110 | 25 | 5 | 168 |
+| Mainland | 247 | 226 | 215 | 6 | 247 |
+
+Daily snapshots also show that 29.4% of island resident-days and 48.6% of mainland resident-days in spring were spent in camps with empty local stores at census time. These observations cannot tell whether there was enough usable food, an available worker, a safe route or time to bring it back. They do show why nearby wildlife and household supplies must be measured separately.
+
+| Mainland spring, kcal per resident-day | Plants | Meat | Fish |
+|---|---:|---:|---:|
+| Hourly deliveries | 2,160 | 84 | 17 |
+| A | 2,183 | 555 | 18 |
+| B | 2,201 | 555 | 19 |
+| H | 2,458 | 207 | 18 |
+| J | 2,325 | 217 | 19 |
+
+The large discrepancy is in meat. Cutting the energy credit per kill in H frees land production capacity, which plants then fill. J prevents that direct substitution. Population, activity and therefore per-capita output still change. Even J credits over twice the recorded spring meat per resident-day. These comparisons mix production, access, storage and different population trajectories. They cannot establish that the meat discrepancy caused every missing death.
+
+### What remains after the last birth?
+
+In B, all twelve islands still had a potential pair at year ten, ten at year 50, seven at year 100 and only one at year 200. The eight islands that emptied had 33–62 consecutive annual censuses with people but no age- and kin-compatible pair immediately before the first empty census (median 50). The comparable median in A was 46.5 years. These are counts of censuses. A gap does not prove that the lack of partners initiated the decline. The diagnostic column `pairFreeBeforeEmpty` is blank for areas that never emptied.
+
+Try B on island 13883 at year 200. Seven people remain. Three women and one man meet the age screen, yet no pairing passes the kinship screen. Island 8563 has eleven people, four children and one woman with a potential partner. Islands 2089 and 7949 still have fish and just one and three people respectively. Counting only occupied islands hides the difference.
+
+Across the projected years, 54.4% of island B's eligible female days were spent with a partner. On 17.9% there was no available man, on 15.4% kinship ruled out all available men, and on 11.0% compatible candidates lacked a local or visiting connection. The remainder includes opportunities that need time to turn into a partnership. This weekly screen is narrower than the annual potential-pair indicator. It counts opportunities among eligible participants, excluding pregnancy and waiting periods.
+
+### The 200-year comparison
+
+Each row sums twelve runs. Children are under 18. Mainland totals exclude residents outside the study window. The count outside is shown separately.
+
+| Landscape | Arm | Residents | Children | Occupied areas | Areas with children | Areas with potential pairs | Outside |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Islands | A | 30 | 9 | 4 | 1 | 1 | 0 |
+| Islands | B | 22 | 4 | 4 | 1 | 1 | 0 |
+| Islands | H | 28 | 3 | 4 | 1 | 0 | 0 |
+| Islands | J | 28 | 14 | 2 | 1 | 1 | 0 |
+| Mainland | A | 466 | 210 | 6 | 6 | 5 | 176 |
+| Mainland | B | 418 | 180 | 7 | 7 | 7 | 276 |
+| Mainland | H | 137 | 55 | 5 | 5 | 4 | 219 |
+| Mainland | J | 195 | 89 | 5 | 4 | 4 | 207 |
+
+The mean paired change B minus A in local residents was −0.67 per island (descriptive 95% resampling interval −5.17 to +3.00) and −4.00 on the mainland (−31.25 to +20.17). On the mainland B had 48 fewer people inside and 100 more outside. Looking across the whole network reverses the direction of the difference. Neither comparison gives a reliable winner. The previous control reproduced all common fields of all 4,800 yearly records.
+
+**Feeding and sharing.** In year two the hourly model recorded 34 hunger deaths under age three on the islands and 25 on the mainland. A predicted 26 and 10, B predicted 24 and 11, and J predicted 33 and 20. J also changes the supply of meat and plants. Its closer totals cannot be attributed to nursing alone. In B, secondary donors supplied 0.99% of milk on the islands and 1.35% on the mainland during the projection. B recorded 3,252 island shipments versus 2,972 in E, and 23,299 mainland shipments versus 15,461 in E. The increased exchange coincided with fewer island residents (22 versus 81) and more mainland residents (418 versus 245). These are raw event counts, affected by total population and time alive. The total quantities sent and received matched in every run.
+
+**Fish.** Each landscape has 36 river systems, three per run. In A, B, F and G, respectively, grayling disappeared from 5, 4, 4 and 0 island rivers, and 11, 12, 12 and 0 mainland rivers. No island lost grayling from all three systems. On the mainland 3, 2, 1 and 0 runs lost grayling entirely. Dispersal in B moved 27,679 fry on the islands and 90,263 on the mainland. The number of rivers lost was identical to F on each landscape. In B, trout disappeared from one island river and five mainland rivers. No landscape lost trout from all three rivers in any run. G retained both species in every river when fishing stopped after year two. This supports investigating harvest pressure at individual spawning reaches before changing natural reproduction again.
+
+**Decision.** Keep these rules experimental. Before extrapolating, compare the two models camp by camp in the second spring. Separate hunting attempts, successful kills, carcass yield, delivery dates and household access. A correct regional total can still conceal a week with no food in a particular camp.

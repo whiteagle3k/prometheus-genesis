@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a week predict a year? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a9c5c6;--line:#354d55;--a:#90c7f7;--b:#f6c371}
+body{margin:0;color:#e5efeb;background:radial-gradient(ellipse at 10% 12%,#1d3d3f,transparent 58%),#0b171d;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:clamp(24px,6vw,65px) auto}
+header,small,label,footer,p{color:var(--muted)}
+header{letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1,h2{font:normal clamp(36px,6vw,62px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:14px 0}
+h2{font-size:clamp(26px,4vw,36px)}
+p{max-width:740px;margin:12px 0}
+section{background:#10232b;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,26px);margin:20px 0}
+.controls,.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+select,a{border-radius:8px;background:#1a303b;color:#e5efeb;border:1px solid #476370;font:inherit;min-height:44px;padding:8px}
+label,footer{font-size:14px}
+select{display:block;width:100%;margin-top:5px}
+.numbers{margin:22px 0;font-size:14px}
+strong{font-variant-numeric:tabular-nums;display:block;font:normal clamp(22px,4vw,39px)/1.35 Georgia,serif}
+.a{color:var(--a)}.b{color:var(--b)}
+.slider{display:flex;align-items:center;gap:12px}
+input{flex:1;min-width:50px;accent-color:var(--b)}
+output{min-width:70px;color:var(--b);font-variant-numeric:tabular-nums}
+summary{cursor:pointer;color:var(--b);padding:12px 0}
+details{margin-top:16px;border-top:1px solid var(--line)}
+.trend{margin:18px 0 4px;position:relative;background:#0b1c22;border-radius:10px;overflow:hidden}
+.trend svg{display:block;width:100%;height:130px}
+.legend{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:24px 0}
+a{text-decoration:none;display:inline-flex;align-items:center}
+a:hover,select:hover{background:#284454}
+.row{display:grid;grid-template-columns:minmax(90px,1fr) 3fr 78px;align-items:center;gap:10px;font-size:14px;margin-top:8px}
+.row i{display:block;background:currentColor;height:9px;border-radius:4px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.controls{grid-template-columns:1fr;gap:10px}.numbers{gap:7px;font-size:12px}table{font-size:13px}.row{font-size:12px;gap:5px;grid-template-columns:80px 1fr 60px}}
+</style>
+</head>
+<body>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; Model checks</header>
+<h1>Can a week predict a year?</h1>
+<p>Start with the same six camps. Run one year hour by hour. Save the world. Now try predicting year two with weekly decisions and compare the answers with another 8,760 hourly steps.</p>
+<div class="controls">
+<label>Landscape<select id="terrain"><option value="i">12 islands</option><option value="m">12 mainland runs</option></select></label>
+<label>Place<select id="site"></select></label>
+<label>Weekly model<select id="arm">
+<option value="B">B · All four changes</option>
+<option value="C">C · Previous food calendar</option>
+<option value="D">D · Previous infant diet</option>
+<option value="E">E · Previous exchange</option>
+<option value="F">F · No fry movement</option>
+<option value="H">H · Measured meat yield</option><option value="J">J · Separate food budgets</option>
+</select></label>
+</div>
+<section>
+<h2>Check the forecast</h2>
+<p id="note"></p>
+<label>Year two<select id="measure">
+<option value="people">Residents at year end</option><option value="children">Children at year end</option>
+<option value="hungerDeaths">Deaths from hunger</option><option value="underThreeHunger">Deaths from hunger under age three</option>
+<option value="births">Births</option><option value="kg">Catch in kg</option>
+<option value="plantKcal">Plant food in million kcal</option><option value="gameKcal">Meat in million kcal</option>
+<option value="grayling">Adult grayling</option><option value="trout">Adult trout</option>
+</select></label>
+<div class="numbers" aria-live="polite">
+<div>Hourly result<strong id="observed"></strong></div>
+<div class="a">A · Previous<strong id="control"></strong></div>
+<div class="b"><span id="label"></span><strong id="forecast"></strong></div>
+</div>
+<div id="bars"></div>
+<p id="score"></p>
+<small>The hourly simulation is the reference for this check. Agreement does not establish historical accuracy. Both forecasts exclude outside groups for this year.</small>
+<details id="spring">
+<summary>Why did people go hungry in spring?</summary>
+<p id="supply"></p>
+<table><thead><tr><th>Spring of year 2</th><th>Hourly</th><th class="a">A</th><th class="b" id="springArm"></th></tr></thead><tbody id="returns"></tbody></table>
+<p id="nearby"></p>
+<small>Food values are kcal per resident per day. Hourly camps report deliveries. Weekly camps report production before storage losses. Nearby resources may be too scarce or take too long to bring home.</small>
+</details>
+</section>
+<section>
+<h2>Follow the next generations</h2>
+<p>All projections restart from the hourly census at the end of year two. Eight additional groups now live outside each mainland area. Islands remain isolated.</p>
+<div class="legend"><span>Year 2</span><span id="peak"></span><span>200</span></div>
+<div class="trend"><svg role="img" aria-label="Residents and potential partners by year in the selected model" viewBox="0 0 900 132" preserveAspectRatio="none">
+<path id="residents" fill="none" stroke="#f6c371" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+<path id="pairs" fill="none" stroke="#81d5bf" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<path id="cursor" stroke="white" opacity=".7" vector-effect="non-scaling-stroke"/>
+</svg></div>
+<div class="legend"><span class="b" id="series"></span><span style="color:#81d5bf">Women with a potential partner</span></div>
+<p id="warning"></p>
+<label class="slider">Year <input type="range" min="2" max="200" value="200" id="year"><output for="year" id="when"></output></label>
+<table><thead><tr><th>At selected year</th><th class="a">A</th><th class="b" id="selected"></th><th>G</th></tr></thead><tbody id="results"></tbody></table>
+<p>G follows the previous rules with fishing suspended after year two. A lost river has no adults, young or eggs of that species. Each run has three modeled river systems.</p>
+<small>The pair count includes each woman aged 18–40 with at least one man aged 18–54 who passes the kinship screen. Contact and availability are separate constraints. Current partners count.</small>
+</section>
+<nav><a href="README.md#can-a-week-predict-a-year">Methods and sources</a><a href="calibration-validation.csv" download>Forecast checks</a><a href="calibration.csv" download>Annual census</a><a href="calibration-diagnostics.csv" download>Diagnostics</a></nav>
+<footer>EvoSim · Experimental simulations · 365 days per year</footer>
+</main>
+<script>
+const data=__CHECKS__
+const el=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})
+const notes={B:'Use local food records, nursing, repeated sharing and grayling fry movement.',C:'Keep the old weekly food variation and storage limit.',D:'Give children the earlier age-based ration without a separate milk budget.',E:'Use the old exchange policy.',F:'Keep young grayling at the spawning site.',H:'Use B with meat per kill estimated from the completed hourly history.',J:'Use measured meat yield without replacing the difference with extra plants.'}
+function choose(){
+  el('site').replaceChildren(new Option('All locations','all'))
+  data[el('terrain').value].forEach((x,i)=>el('site').add(new Option(x.label,i)))
+  draw()
+}
+function draw(){
+  const group=data[el('terrain').value].filter((x,i)=>el('site').value==='all'||i===Number(el('site').value))
+  const arm=el('arm').value,k=el('measure').value,t=+el('year').value
+  const factor=k.endsWith('Kcal')?1e6:1
+  const values=group.map(x=>x.forecast[k])
+  const total=a=>values.reduce((s,x)=>s+x[a],0)/factor
+  const mae=a=>values.reduce((s,x)=>s+Math.abs(x[a]-x.observed),0)/group.length/factor
+  el('observed').textContent=fmt(total('observed'))
+  el('control').textContent=fmt(total('A'))
+  el('forecast').textContent=fmt(total(arm))
+  el('label').textContent=arm+' · Test'
+  el('note').textContent=notes[arm]
+  const max=Math.max(1,...['observed','A',arm].map(total))
+  el('bars').innerHTML=['observed','A',arm].map((a,i)=>'<div class="row '+['','a','b'][i]+'"><span>'+['Hourly','A · Weekly',arm+' · Weekly'][i]+'</span><i style="width:'+100*total(a)/max+'%"></i><span>'+fmt(total(a))+'</span></div>').join('')
+  el('score').textContent='Mean absolute error per run was '+fmt(mae('A'))+' for A and '+fmt(mae(arm))+' for '+arm+'. Smaller is closer to the hourly result.'
+  const spring=(key,a='A')=>group.reduce((n,x)=>n+x.spring[a][key],0)
+  const deaths=spring('hungerHourly')
+  const exposure=spring('personDaysHourly')
+  el('springArm').textContent=arm
+  el('supply').textContent=exposure?
+    'In the hourly simulation, '+fmt(100*spring('emptyPersonDaysHourly')/exposure)+'% of resident-days fell on days when the camp’s pantry and local cache were both empty at census time.':
+    'There were no resident-days in the spring census.'
+  el('returns').innerHTML=['Hunger deaths','Plants','Meat','Fish'].map((name,i)=>{
+    const row=['observed','A',arm].map(a=>{
+      const mode=a==='observed'?'Hourly':'Weekly'
+      const get=key=>spring(key+mode,a==='observed'?'A':a)
+      const n=get('personDays')
+      return '<td>'+(!i?get('hunger'):n?Math.round(get(['','plant','game','fish'][i])/n):'—')+'</td>'
+    })
+    return '<tr><th>'+name+'</th>'+row.join('')+'</tr>'
+  }).join('')
+  el('nearby').textContent=deaths?
+    'Of '+deaths+' hourly hunger deaths, '+spring('emptyAtLoss')+' occurred with empty home stores. A plant patch was within 3 km of camp in '+spring('plants3kmAtLoss')+' cases. Adult fish were within 1 km in '+spring('fish1kmAtLoss')+' cases and within 7 km in '+spring('fish7kmAtLoss')+'.':
+    'No one died of hunger here in the hourly spring run.'
+  el('when').value=t+' / 200'
+  el('selected').textContent=arm
+  const series=Array.from({length:199},(_,i)=>group.map(x=>x.end[arm][i+1]))
+  const x=i=>900*i/198
+  const counts=k=>series.map(rows=>rows.reduce((s,row)=>s+row[k],0))
+  const people=counts(0),potential=counts(2),peak=Math.max(...people)
+  const line=values=>values.map((n,i)=>(i?'L':'M')+x(i)+' '+(128-124*n/Math.max(1,peak))).join(' ')
+  el('residents').setAttribute('d',line(people))
+  el('pairs').setAttribute('d',line(potential))
+  el('cursor').setAttribute('d','M'+x(t-2)+' 0v132')
+  el('series').textContent=arm+' · Residents'
+  el('peak').textContent='Peak of '+peak+' residents'
+  const alive=series[t-2].filter(r=>r[0])
+  const risk=alive.filter(r=>!r[2]).length
+  let status='No residents remain in the selected area.'
+  if(group.length===1 && alive.length){
+    const [n,k,m]=alive[0]
+    status=n+' resident'+(n===1?'':'s')+', '+k+' under 18. '+(m?
+      m+(m===1?' woman has':' women have')+' a potential partner.':
+      'No potential pair meets the age and kinship rules.'+(k?' This may change as children grow up.':''))
+  }else if(alive.length){
+    status=risk+' of '+alive.length+' occupied areas '+(risk===1?'has':'have')+' no potential pair.'
+  }
+  el('warning').textContent='Year '+t+' · '+status
+  const labels=['Residents','Under 18','Women with a potential partner','In the same camp','Outside residents','Rivers without grayling','Rivers without trout','Occupied runs','Runs with children']
+  el('results').innerHTML=labels.map((label,j)=>'<tr><th>'+label+'</th>'+['A',arm,'G'].map(a=>'<td>'+fmt(group.reduce((s,x)=>{
+    const row=x.end[a][t-1]
+    return s+(j>=7?Number(row[j-7]>0):row[j])
+  },0))+'</td>').join('')+'</tr>').join('')
+}
+el('terrain').onchange=choose
+el('site').onchange=el('arm').onchange=el('measure').onchange=draw
+el('year').oninput=draw
+choose()
+</script>
+</body>
+</html>
