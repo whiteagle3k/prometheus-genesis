@@ -1,3 +1,4 @@
+import {beginLogistics} from '../web/weeklyLogistics.mjs'
 import {calibrate,demographicCensus} from '../web/weeklyCalibration.mjs'
 // Alternate starting point for the projection: the actual end of the first or second
 // Watch year. The hourly checkpoint is private intermediate data.
@@ -31,7 +32,15 @@ if(experiment){
 }
 // Check a held-out year with the same boundary as the hourly reference.
 // The 198-year projection retains the established finite regional network.
-const closed=experiment && base===1
+const supply=process.env.EVOSIM_SUPPLY
+if(supply){
+  assert.ok(base===2 && experiment==='J' && ['A','B','C','D','E','F'].includes(supply))
+  assert.equal(world.logisticsStudy?.sharing,({B:true,C:false,D:true,F:true})[supply])
+  assert.equal(!!world.logisticsStudy?.carry,supply==='F')
+}
+const validateSupply=process.env.EVOSIM_VALIDATE_SUPPLY==='1'
+if(validateSupply)assert.ok(supply==='B' && +end===3 && trial==='B')
+const closed=experiment && (base===1 || validateSupply)
 const source=mainland && !closed && arm==='B'?watchWorld((seed^0x769631ac)>>>0):null
 const update=panel && !['A','G'].includes(trial)
 const expanded=mainland && !closed && update && trial!=='C'
@@ -102,12 +111,16 @@ if(experiment){
     w.weekly.calibration.perKill=landed/world.counts.hunts
     w.weekly.stats.observedPerKill=w.weekly.calibration.perKill
   }
+  if(supply && 'BCEF'.includes(supply)){
+    const ledger=JSON.parse(readFileSync(file+'.observations')).supply.year
+    beginLogistics(w,ledger,supply!=='C')
+  }
   w.onWeek=r=>{
     if(r.c.outside)return
     budget.personDays+=r.span*r.band.length
     if(r.balance<0)budget.daysShort+=r.span*r.band.length
     budget.game+=r.game*r.span*2400
-    budget.plant+=(r.production-r.game*r.span)*2400
+    budget.plant+=((r.grossLand??r.production)-r.game*r.span)*2400
     budget.fish+=r.fish*2400
     budget.demand+=r.span*r.need*2400
   }
@@ -119,7 +132,7 @@ try{
   for(let y=base;y<=+end;y++){
     if(y>base)for(let q=0;q<4;q++){
       await project(w,w.setup,backend)
-      if(closed)seasons.push({end:(w.time-8)/24-365,people:w.people.length,
+      if(closed)seasons.push({end:(w.time-8)/24-base*365,people:w.people.length,
         hunger:w.counts.hungerDeaths-annual[0].hungerDeaths,...budget})
       if(legacy && y===base+1)for(const m of w.people.slice())if(m.due && m.due<=w.time){
         newborn(w,m,roster[m.mate])
@@ -145,5 +158,11 @@ try{
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
-  console.log(JSON.stringify({seed,kind,arm:experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
+  if(w.weekly?.logistics){
+    const stats=w.weekly.stats
+    stats.pending=w.camps.reduce((s,c)=>s+(c.inTransit?.amount??0),0)
+    assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
+    assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
+  }
+  console.log(JSON.stringify({seed,kind,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}))
 }finally{await backend.close()}

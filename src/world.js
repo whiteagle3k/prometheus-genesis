@@ -1,6 +1,6 @@
 import {routeChoices,startRoute,costRoute,markDelivery} from './routeStudy.js'
 import {totalKcal} from './nutrition.js'
-import {planBasket,underground} from './gathering.js'
+import {planBasket,underground,gatherTravel,workQuarters} from './gathering.js'
 import {reviewCamps,followAid,crisisRoster,crisisChoices} from './campNetwork.js'
 import {bankChoice,riverAccess as startRiverAccess} from './riverAccess.js'
 import { beginPursuits, followTrail } from './running.js'
@@ -37,7 +37,7 @@ import { observeCaches, planCacheTrips, cacheStep, lostCacheTrip } from './cache
 import { islandVisitors } from './islandVisitors.js'
 import { startMice } from './woodMice.js'
 import { familyStarts, seedFamilies } from './founders.js'
-import { householdRules, childrenFirst, nurse, emergencyMeal, trailMeal, packMeal, fosterCarer, fosterMeal, supervise } from './households.js'
+import { followCarrier, atTable, householdRules, childrenFirst, nurse, emergencyMeal, trailMeal, packMeal, fosterCarer, fosterMeal, supervise } from './households.js'
 import { alliances as newAlliances, huntingGround } from './alliances.js'
 import { exchangeState, courier, lostShipment, historyEffect, bringReport } from './exchange.js'
 import { society, council, observedPartner } from './crystalCulture.js'
@@ -933,7 +933,7 @@ function act(w, p, alive) {
     child = years < 12,
     hour = w.time % 24,
     night = hour < 6 || hour >= 21
-  const atHome = dist(c, p) < 5
+  const atHome = w.logisticsStudy?.sharing ? atTable(w,p,c) : dist(c, p) < 5
   if (years < 3) {
     const mother = w.people[p.parents[0]]
     const relief=w.returns && w.people[p.relief]
@@ -945,12 +945,16 @@ function act(w, p, alive) {
       p.z = carer.z
       if(w.households?.family){
         trailMeal(w,p,carer)
-        if(p.hunger>35 && dist(p,c)>6 && carer.tribe===p.tribe)
+        if(p.hunger>35 && !atTable(w,p,c) && carer.tribe===p.tribe)
           carer.bringChild=w.time+12
       }
       if(w.recovery && carer.id===p.backup && mother?.died && years<.5){
         w.recovery.escortHours++
         carer.carriedMass=(carer.carriedMass??0)+p.body.mass
+      }
+      if(w.logisticsStudy?.carry && w.time-p.born<yearHours(w)/2 && !carer.passage && !p.passage &&
+         carer.tribe===p.tribe && !carer.died && carer.hp>0){
+        p.carriedBy={id:carer.id,camp:p.tribe,at:w.time,x:carer.x,z:carer.z}
       }
       p.action = 'infant'
       p.reason = 'Caregiver · ' + carer.name
@@ -1354,7 +1358,9 @@ function act(w, p, alive) {
     return
   }
   p.hunting = p.action === 'hunt' && target!==p.trail ? target.uid : null
-  const transit = w.metricWalking && !child && (target===c || target===p.bed ||
+  const directed=gatherTravel(w,p) && p.action==='forage'
+  const quarters=directed ? workQuarters(w,p,target) : 4
+  const transit = w.metricWalking && !child && (directed || target===c || target===p.bed ||
     target===p.trek || (w.riverAccess && w.time>DAY && (target?.bank || target?.type==='trout')) || p.action==='drink' || p.action==='home' || p.action==='return')
   const activityPace =
     (child ? 1.65 : (p.body?.pace ?? 2.55 + p.genes.strength * 0.65)) *
@@ -1387,7 +1393,9 @@ function act(w, p, alive) {
     if(dist(p,target)>1.45||!clearPath(p,target))return
   }else if (!(!w.metricWalking && w.winter && p.action==='home' && target===c && dist(p,c)<3 && clearPath(p,c)) &&
       !move(p, target === c ? p.bed : target, pace,
+        directed || (w.logisticsStudy?.sharing && target===c) ? .01*sceneMetre(w) :
         w.riverside && (target.type==='trout' || target.type==='spring') ? .06*sceneMetre(w) : .65)) return
+  if(directed && !quarters)return
   if(p.action==='forage' && target.seen)return
   if(p.action==='butcher' && target.kind==null){
     p.killSite=null
@@ -1431,7 +1439,7 @@ function act(w, p, alive) {
     case 'wood':
     case 'butcher':
     case 'forage':
-      collect(w, p, target, log)
+      collect(w, p, target, log, quarters)
       break
     case 'care':
       if(w.adaptiveCulture && p.review?.task==='care' && target.hp<100)p.review.returns+=.35
@@ -1770,6 +1778,7 @@ export function tick(w) {
       p.energy - (p.body?.fatigue ?? 1) * (haul?.load ? (use(w, p, 'carrier') ? 3.5 : 4.1)-saving : 3.2),
     )
     const c = w.tribes[p.tribe]
+    if(w.logisticsStudy?.carry && p.carriedBy)followCarrier(w,p)
     if(p.passage)roadMeal(w,p,c)
     const waiting=deferred?w.nursingQueue.length:0
     if (w.households && w.time-p.born<18*yearHours(w)) {

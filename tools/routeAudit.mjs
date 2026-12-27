@@ -9,6 +9,22 @@ const age=(w,p)=>(w.time-p.born)/8760
 const band=y=>y<.5?'0-5':y<1?'6-11':y<2?'12-23':'24-35'
 export function routeAudit(w,file,previous){
   const stats=previous?JSON.parse(readFileSync(previous+'.observations')):{adult:{},infant:{},losses:[],ring:{}}
+  // Aggregate a separate ledger for the paired continuation only.
+  const ledger=previous?(stats.supply={year:{},spring:{}}):null
+  const charge=(key,n=1)=>{
+    if(!ledger)return
+    add(ledger.year,key,n)
+    if(w.time<=8768+92*24)add(ledger.spring,key,n)
+  }
+  const delivery=(p,i,n)=>{
+    if(n<=0)return
+    charge('deliveries')
+    charge(['plants','meat','fish'][i],n)
+    if(p.outing){
+      charge('timed')
+      charge('travelHours',w.time-p.outing.start)
+    }
+  }
   const {ring}=stats
   const now=new Map()
   function record(p){
@@ -17,10 +33,23 @@ export function routeAudit(w,file,previous){
   }
   w.onCost=(p,kcal,i,distance)=>{
     const row=record(p)
+    if(ledger && age(w,p)>=18){
+      charge('adultHours')
+      charge('km',distance*w.region.km)
+      if(p.action==='forage')charge('forageHours')
+    }
     add(row,'spent',kcal)
     add(row,'km',distance*w.region.km)
   }
-  const intake=(p,n,k)=>add(record(p),k,n)
+  const intake=(p,n,k)=>{
+    add(record(p),k,n)
+    if(ledger && k==='pantry'){
+      charge('pantry',n)
+      if(age(w,p)<18)charge('children',n)
+      if(!p.reserve)charge('depleted',n)
+      if(dist(p,w.tribes[p.tribe])*w.region.km>.15)charge('remote',n)
+    }
+  }
   w.onIntake=intake
   w.onMilkOffer=(p,m,need,amount,reason)=>{
     if(amount && m.id!==p.parents[0])add(record(p),'otherMilk',amount)
@@ -42,7 +71,12 @@ export function routeAudit(w,file,previous){
     return b
   }
   return {
-    before(){for(const c of w.tribes)c.onMeal=intake},
+    before(){
+      for(const c of w.tribes){
+        c.onMeal=intake
+        if(ledger)c.diet.onReturn=delivery
+      }
+    },
     capture(p,c){
       if(age(w,p)>=3)return
       const b=child(p,c,record(p))

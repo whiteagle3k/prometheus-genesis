@@ -1,3 +1,4 @@
+import { activePace } from './walking.js'
 import { rawRootEnergy } from './winterDiet.js'
 import { extraPlants } from './craft.js'
 // Legacy trials use whole field units. The portions trial divides roots into smaller pieces.
@@ -37,15 +38,29 @@ export function pickingRate(p, kind) {
 
 // Decide using only the actual sighting or a past observation. Do not query
 // the current stock at a distant site. Reserve time to carry the load back.
+export function gatherTravel(w,p){
+  return w.logisticsStudy && w.metricWalking && w.time-p.born>=12*8760
+}
+
+// Charge every started quarter of travel. Disallow a harvest in an
+// interval spent entirely in transit. Search decisions retain their pace.
+export function workQuarters(w,p,target){
+  const approach=dist(p,target)/activePace(w,p)
+  return Math.max(0,4-Math.ceil(4*approach-1e-9))
+}
+
 export function planBasket(w, p, c, site) {
   const hour = w.time % 24
   if (hour < 6 || hour >= 21) return null
   const age=w.subsistence ? Math.floor((w.time-p.born)/8760) : 18
   const young=age<12
   const pace = (young ? 1.65 : p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1) * staminaPace(p)
-  const out = Math.ceil(dist(p, site) / pace)
-  const back = Math.ceil(returnSteps(site, c) / (pace * (p.body?.loaded ?? 0.86)))
-  const work = Math.min(4, 21 - hour - Math.max(0, out - 1) - back)
+  const direct=gatherTravel(w,p)
+  const speed=direct?activePace(w,p):pace
+  const out = direct ? Math.ceil(4*dist(p,site)/speed)/4 : Math.max(0,Math.ceil(dist(p,site)/speed)-1)
+  const steps=returnSteps(site,c)
+  const back = Math.ceil((direct?Math.max(steps,dist(site,c)):steps)/(speed*(p.body?.loaded??.86)))
+  const work = Math.min(4, 21 - hour - out - back)
   if (work < 1) return null
   const kcal = plantKcal(site.kind, c.diet)
   let rate = Math.round(pickingRate(p, site.kind)*(young ? .35+.05*(age-5) : 1))
@@ -89,7 +104,10 @@ export function continueBasket(w, p, c, local) {
   if(p.hunger>82 && (!(w.range?.finishUnit || young) || p.load || !(job.credit>0)))return null
   const site = local.find(g => g.uid === job.uid && g.available > 0 && dist(p, g) < 0.7)
   if (!site) return null
-  const back = Math.ceil(returnSteps(site, c) / ((young ? 1.65 : p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86) * staminaPace(p)))
+  const speed=gatherTravel(w,p)?activePace(w,p)*(p.load?1:(p.body?.loaded??.86)):
+    (young ? 1.65 : p.body?.pace ?? 2.6) * (p.body?.loaded ?? 0.86) * staminaPace(p)
+  const steps=returnSteps(site,c)
+  const back=Math.ceil((gatherTravel(w,p)?Math.max(steps,dist(site,c)):steps)/speed)
   const next = job.pieces ? 1 : Math.ceil((job.kcal - job.credit) / job.rate)
   if (w.time % 24 + next + back > 21) return null
   return site
@@ -124,10 +142,10 @@ export function digQuarter(w,p,site,job){
   return dug
 }
 
-function digHour(w,p,site,job,stats){
+function digHour(w,p,site,job,stats,quarters){
   const first=!p.load
   let made=0,ticks=0
-  for(;ticks<4 && job.pieces && site.available;ticks++)
+  for(;ticks<quarters && job.pieces && site.available;ticks++)
     made+=digQuarter(w,p,site,job)
   const timed=w.returns??w.timedDig
   if(timed){
@@ -146,7 +164,8 @@ function digHour(w,p,site,job,stats){
   return made/20
 }
 
-export function gatherHour(w, p, site) {
+export function gatherHour(w, p, site, quarters=4) {
+  if(!quarters)return 0
   const stats = w.foraging.stats
   let job = p.gatherTrip
   if (!job || job.uid !== site.uid || job.at !== w.time - 1) {
@@ -156,9 +175,10 @@ export function gatherHour(w, p, site) {
     job = p.gatherTrip = { ...plan, uid: site.uid, kind: site.kind, credit: 0, spent: 0 }
     stats.starts++
   }
+  if(w.logisticsStudy)quarters=Math.min(quarters,Math.round((job.hours-job.spent)*4))
   job.at = w.time
-  job.spent++
-  stats.workHours++
+  job.spent+=quarters/4
+  stats.workHours+=quarters/4
   if(w.onDig && underground(site.kind))w.onDig()
   if(w.foodAccess && !w.legacyDig && underground(site.kind)){
     p.dugAt=w.time
@@ -169,8 +189,8 @@ export function gatherHour(w, p, site) {
       if(timed){p.digTicks=4;timed.digTicks+=4}
     }
   }
-  if(job.pieces)return digHour(w,p,site,job,stats)
-  job.credit += job.rate
+  if(job.pieces)return digHour(w,p,site,job,stats,quarters)
+  job.credit += job.rate*quarters/4
   const earned = job.smallFruit ? (job.credit>=job.units*job.kcal ? job.units : 0)
     : Math.min(job.units - p.load, Math.floor(job.credit / job.kcal))
   const n = earned > 0 ? site.harvest(w, earned, job.smallFruit) : 0

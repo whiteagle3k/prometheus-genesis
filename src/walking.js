@@ -7,6 +7,9 @@ import { clamp, dist, staminaPace } from './island.js'
 // cells per model hour once so planning, movement and the preview agree.
 export function walkingPace(w, traitPace = 2.9) {
   const metresPerHour = clamp(.98 * 3600 * traitPace / 2.9, 3000, 4000)
+  // In the study the ecological grid supplies both the distance charged
+  // by spend() and the route length. Earth masks also have a display scale.
+  if(w.logisticsStudy)return metresPerHour/(1000*w.region.km)
   return metresPerHour * sceneMetre(w)
 }
 

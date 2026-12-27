@@ -94,7 +94,9 @@ export function assemble(w,rows,links,week){
     w.stocks[0]--
     stats.deer++
     // Same carcass accounting as the seasonal red deer harvest. Split once.
-    for(const {r} of party)r.balance+=.55*h.days/party.length
+    const measured=w.weekly.logistics?w.weekly.calibration.perKill:null
+    const landed=measured==null?.55*h.days:measured/2400
+    for(const {r} of party)r.balance+=landed/party.length
   }
 }
 

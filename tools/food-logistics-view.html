@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From patch to hearth · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f2f3e7;--faint:#b5cbc7;--line:#335153;--a:#e8a77c;--c:#9dbdf6;--b:#82dfbd;--f:#ead389}
+body{margin:0;background:radial-gradient(ellipse at 75% 0,#214642,transparent 55%),#09191e;color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:clamp(24px,6vw,65px) auto}
+header,small,label,footer,p{color:var(--faint)}
+header{letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1,h2{font:normal clamp(38px,6vw,65px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:15px 0}
+h2{font-size:clamp(26px,4vw,36px)}
+p{max-width:760px;margin:12px 0}
+section{background:#10252c;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,26px);margin:20px 0}
+.cols,.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+select,a{border-radius:8px;background:#1a303b;color:#e5efeb;border:1px solid #476370;font:inherit;min-height:44px;padding:8px}
+label,footer{font-size:14px}
+select{display:block;width:100%;margin-top:5px;font-size:16px}
+.numbers{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;font-size:14px}
+.numbers>div{background:#0b1c22;border-radius:8px;padding:12px}
+strong{font-variant-numeric:tabular-nums;display:block;font:normal clamp(24px,4vw,40px)/1.35 Georgia,serif}
+.A{color:var(--a)}.B{color:var(--b)}.F{color:var(--f)}.C{color:var(--c)}
+.slider{display:flex;align-items:center;gap:12px;margin:10px 0}
+input{flex:1;min-width:40px;accent-color:var(--b)}
+output{min-width:75px;color:var(--b);font-variant-numeric:tabular-nums;text-align:right}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0;font-size:14px}
+a{text-decoration:none;display:inline-flex;align-items:center}
+.notice{background:#332f23;color:#f5e1b4;padding:12px 16px;border-left:3px solid #e8ba6a;border-radius:4px}
+.notice a{background:none;color:inherit;text-decoration:underline;border:0;padding:0;min-height:32px}
+a:hover,select:hover{background:#284454}
+label:first-child select{max-width:100%}
+summary{cursor:pointer;color:var(--b);padding:12px 0}
+#chart{display:block;width:100%;height:190px;background:#0a1c22;touch-action:pan-y;cursor:crosshair}
+path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+#legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:13px 0}
+.scale{color:var(--faint);display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+@media(max-width:360px){section{padding:10px}main{width:96%}section table{font-size:12px}section th,section td{padding:7px 2px}}
+@media(max-width:640px){.cols{grid-template-columns:1fr;gap:8px}.numbers{grid-template-columns:1fr 1fr;gap:5px;font-size:12px}.numbers>div{padding:7px}table{font-size:13px}th,td{padding:8px 3px}#legend{font-size:12px}#chart{height:150px}}
+</style>
+</head>
+<body>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; Food supply</header>
+<h1>From patch to hearth</h1>
+<p>What if the food is there, but it never reaches the people who need it? Start with six camps of twelve people. After one year, replay the next 365 days four ways.</p>
+<div class="cols">
+<label>Landscape<select id="terrain"><option value="i">12 islands</option><option value="m">12 mainland runs</option></select></label>
+<label>Place<select id="site"></select></label>
+<label>Hourly observations<select id="period"><option value="spring">Second spring · 92 days</option><option value="year">Whole second year</option></select></label>
+</div>
+<section>
+<header>01 &nbsp; / &nbsp; Hour by hour</header>
+<h2>Deaths from hunger</h2>
+<div class="numbers" id="loss" aria-live="polite"></div>
+<p id="opening"></p>
+<table><thead><tr><th>Camp observations</th><th class="A">A</th><th class="C">C</th><th class="B">B</th><th class="F">F</th></tr></thead><tbody id="supply"></tbody></table>
+<small>A death with food at home means the pantry or local cache had some food left in that hour. It may have been too little or unsuitable for an infant. Food values are kcal per resident per day. Empty stores count residents at a daily census with no food in the pantry or on-site cache. Spoilage and consumption may include earlier stores. Guests can eat at a different camp.</small>
+<details><summary>What changed on the way home?</summary>
+<p><span class="A">A</span> uses the previous routes. <span class="C">C</span> uses metric travel speeds to known patches and charges time for the approach before gathering. <span class="B">B</span> also requires nearby diners and raises priority for those running out of body reserves. <span class="F">F</span> repeats B with the infant and carrier co-located before nursing. This follow-up was added after examining early losses.</p>
+<p>The following totals always cover the entire second year. Outings include failed searches. A patch counts if it has at least one harvestable portion at the final census.</p>
+<table><thead><tr><th>Year two</th><th class="A">A</th><th class="C">C</th><th class="B">B</th><th class="F">F</th></tr></thead><tbody id="harvest"></tbody></table>
+</details>
+</section>
+<section>
+<header>02 &nbsp; / &nbsp; Weekly projection</header>
+<h2>Who is still here?</h2>
+<p class="notice"><b>Read as a scenario.</b> At the year-three handoff, the weekly model produced more deaths from hunger than the hourly replay across each landscape. <a href="#resolution">Compare clocks ↓</a></p>
+<p>Continue for 198 more years. The islands stay closed. Each mainland area gains eight neighbouring groups at the year-two handoff. The network counts locals and neighbours together, so crossing the boundary leaves its total unchanged.</p>
+<div class="cols">
+<label>Comparison<select id="compare"><option value="main">Travel and meals</option><option value="carry">Carried infants</option><option value="early">Only early changes</option><option value="late">Only later changes</option><option value="repeat">Same new start</option></select></label>
+<label>Track<select id="metric"><option value="0">Local residents</option><option value="1">Children under 18</option><option value="2">Women with a potential partner</option><option value="3">Outside residents</option><option value="7">Whole network</option><option value="4">Local hunger deaths to date</option><option value="5">Rivers without trout</option><option value="6">Rivers without grayling</option></select></label>
+</div>
+<p id="description"></p>
+<div id="legend"></div>
+<div class="scale"><span>Year 2</span><span id="peak"></span><span>200</span></div>
+<svg id="chart" role="img" aria-label="Trajectory from year two to year 200" viewBox="0 0 900 180" preserveAspectRatio="none"></svg>
+<label class="slider">Year <input type="range" min="2" max="200" value="200" id="year"><output for="year" id="when"></output></label>
+<table><thead id="head"></thead><tbody id="results"></tbody></table>
+<small>One area can still have residents even when no potential pair remains. The screen checks age and kinship, without guaranteeing that people will meet or have children. Each area contains three modeled river systems.</small>
+<details><summary>How often did the food run short?</summary>
+<p>Compare the full projection, years 3–200. A larger population can have more deaths even if the risk per person falls. The rates below count local residents only, over the time each group was present.</p>
+<table><thead id="ratesHead"></thead><tbody id="rates"></tbody></table>
+<small>Shortage measures the share of resident days spent in weeks with a food deficit after transfers. People can draw on their own reserves.</small>
+</details>
+</section>
+<section id="resolution">
+<header>03 &nbsp; / &nbsp; Checking the clock</header>
+<h2>Does a week tell the same story?</h2>
+<p>Replay year three from the same B checkpoint at both resolutions. In this check, the mainland has no outside neighbours in either run. The totals below count hunger deaths since the start of year three.</p>
+<table><thead><tr><th>Through day</th><th>Hourly</th><th>Weekly</th><th>Difference</th></tr></thead><tbody id="check"></tbody></table>
+<p id="third"></p>
+<small>The weekly model also simplifies behaviour, resource access and demography. A gap here measures disagreement between the two models. Neither is historical ground truth.</small>
+</section>
+<nav><a href="logistics-validation.csv" download>Year three check</a><a href="README.md#can-they-bring-food-home-in-time">Methods and sources</a><a href="logistics-hourly.csv" download>Hourly observations</a><a href="logistics-camps.csv" download>Camps</a><a href="logistics.csv" download>Census</a><a href="logistics-paired.csv" download>Paired differences</a></nav>
+<footer>EvoSim · Local Prometheus decisions · Experimental projections</footer>
+</main>
+<script>
+const data=__STUDY__
+const el=k=>document.getElementById(k)
+const fmt=n=>n==null?'—':n>0 && n<.01?'&lt;0.01':
+  n.toLocaleString('en-US',{maximumFractionDigits:n<1?2:n>=1000?0:1})
+const sum=(list,f)=>list.reduce((s,x)=>s+f(x),0)
+const choices={
+  carry:['BF','F changes the timing of nursing for infants already travelling with a caregiver. B is the comparison.'],
+  main:['ACB','A keeps the previous rules. C changes travel and delivery. B also changes who receives scarce food.'],
+  early:['AD','A and D use the same weekly rules. D starts from the new hourly result, including its observed productivity.'],
+  late:['AE','A and E start from the original hourly result. Only E includes delayed deliveries and reserve-aware sharing.'],
+  repeat:['DB','D and B both start from the new hourly result. Only B includes the new weekly logistics.']
+}
+const names={F:'Carried infants',A:'Previous',C:'Travel',B:'Combined',D:'Early changes',E:'Later changes'}
+const colors={F:'#ead389',A:'#e8a77c',B:'#82dfbd',C:'#9dbdf6',D:'#ead389',E:'#c9aff5'}
+let group=[]
+function choose(){
+  el('site').replaceChildren(new Option('All locations','all'))
+  for(const x of data[el('terrain').value])
+    el('site').add(new Option((x.region==='island'?'Island':x.region)+' '+x.seed,x.seed))
+  draw()
+}
+function draw(){
+  group=data[el('terrain').value].filter(x=>el('site').value==='all'||x.seed===+el('site').value)
+  const arms=['A','C','B','F'],period=el('period').value
+  const get=(a,k,p=period)=>sum(group,x=>x.hourly[a][p][k])
+  el('loss').innerHTML=arms.map(a=>'<div class="'+a+'">'+a+' · '+names[a]+'<strong>'+get(a,'hunger')+'</strong></div>').join('')
+  el('opening').textContent='Each branch began year two with '+get('A','start')+' residents across the selected area. The earlier losses are shared by all branches.'
+  const table=(id,p,rows)=>{
+    el(id).innerHTML=rows.map(([label,key,den,scale=1])=>'<tr><th>'+label+'</th>'+arms.map(a=>{
+      const d=den?get(a,den,p):1
+      return '<td>'+fmt(d?get(a,key,p)*scale/d:null)+'</td>'
+    }).join('')+'</tr>').join('')
+  }
+  table('supply',period,[['Residents at end','people'],['Hunger deaths under 3','under3'],['Under 6 months','under6months'],
+    ['Hunger deaths with food at home','stocked'],['Of these, under 3','stockedUnder3'],
+    ['Ages 3–17','stocked3to17'],['Adults','stockedAdults'],['Empty stores, %','emptyDays','personDays',100],['Plants delivered','plants','personDays'],['Meat delivered','meat','personDays'],['Fish delivered','fish','personDays'],['Food eaten','eaten','personDays'],['Food wasted','waste','personDays'],['Hours per timed return','travelHours','timed'],['Adult km per day','km','adultHours',24],['Pantry kcal over 150 m from home, %','remote','pantry',100]])
+  table('harvest','detail',[['Completed outings','trips'],['No delivery, %','withoutDelivery','trips',100],['Picking hours','pickingHours'],['Game killed','hunts'],['Meat loads','meatLoads'],['Meat delivered, kg','meatKg'],['Available patches at start','openingPatches'],['Available patches at end','closingPatches']])
+  const yearThree=(i,key)=>sum(group,r=>r.check[i][key])
+  el('check').innerHTML=[92,184,275,365].map((day,i)=>{
+    const hourly=yearThree(i,'hourlyHunger'),weekly=yearThree(i,'weeklyHunger')
+    return '<tr><th>'+day+'</th><td>'+hourly+'</td><td>'+weekly+'</td><td>'+fmt(weekly-hourly)+'</td></tr>'
+  }).join('')
+  el('third').textContent='Starting from '+yearThree(0,'start')+' residents, the hourly model ended the year with '+yearThree(3,'hourlyPeople')+' and the weekly model with '+yearThree(3,'weeklyPeople')+'.'
+  chart()
+}
+const x=i=>900*i/198
+function chart(){
+  const [arms,description]=choices[el('compare').value]
+  const metric=+el('metric').value
+  const series=Array.from(arms,a=>Array.from({length:199},(_,i)=>sum(group,r=>{
+    const row=r.annual[a][i+1]
+    return metric===7?row[0]+row[3]:row[metric]
+  })))
+  const peak=Math.max(...series.flat())
+  el('peak').textContent='Peak of '+fmt(peak)
+  el('description').textContent=description
+  el('legend').innerHTML=Array.from(arms,a=>'<span style="color:'+colors[a]+'">'+a+' · '+names[a]+'</span>').join('')
+  el('chart').innerHTML=series.map((values,j)=>'<path stroke="'+colors[arms[j]]+'" d="'+values.map((n,i)=>(i?'L':'M')+x(i)+' '+(174-168*n/Math.max(1,peak))).join(' ')+'"/>').join('')+'<path stroke="white" opacity=".7" id="cursor"/>'
+  el('head').innerHTML='<tr><th>Selected year</th>'+Array.from(arms,a=>'<th style="color:'+colors[a]+'">'+a+'</th>').join('')+'</tr>'
+  el('ratesHead').innerHTML=el('head').innerHTML.replace('Selected year','Years 3–200')
+  const rows=[['Resident years','personDays',1/365],['In shortage, %','daysShort',100],['Hunger deaths','hunger',1],['Per 1,000 resident years','hunger',365000]]
+  el('rates').innerHTML=rows.map(([label,field,scale])=>'<tr><th>'+label+'</th>'+Array.from(arms,a=>{
+    const value=k=>sum(group,r=>r.weekly[a][k])
+    const den=scale>1?value('personDays'):1
+    return '<td>'+fmt(den?value(field)*scale/den:null)+'</td>'
+  }).join('')+'</tr>').join('')
+  census()
+}
+function census(){
+  const t=+el('year').value
+  el('when').value=t+' / 200'
+  el('cursor').setAttribute('d','M'+x(t-2)+' 0v180')
+  const labels=['Residents','Under 18','Women with a potential partner','Outside residents','Local hunger deaths to date','Rivers without trout','Rivers without grayling','Occupied runs','Runs with children','Whole network']
+  el('results').innerHTML=labels.map((label,j)=>'<tr><th>'+label+'</th>'+Array.from(choices[el('compare').value][0],a=>'<td>'+fmt(sum(group,s=>{
+    const row=s.annual[a][t-1]
+    return j===9?row[0]+row[3]:j<7?row[j]:Number(row[j-7]>0)
+  }))+'</td>').join('')+'</tr>').join('')
+}
+function scrub(e){
+  const box=el('chart').getBoundingClientRect()
+  el('year').value=2+198*(e.clientX-box.left)/box.width
+  census()
+}
+el('chart').onpointerdown=e=>{el('chart').setPointerCapture(e.pointerId);scrub(e)}
+el('chart').onpointermove=e=>{if(el('chart').hasPointerCapture(e.pointerId))scrub(e)}
+el('terrain').onchange=choose
+el('site').onchange=el('period').onchange=draw
+el('compare').onchange=el('metric').onchange=chart
+el('year').oninput=census
+choose()
+</script>
+</body>
+</html>

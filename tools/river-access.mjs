@@ -22,6 +22,12 @@ assert.equal(w.time,previous?8768:8)
 if(process.env.EVOSIM_FRONTIER==='B' && !previous)w.reliefStudy={calls:0,reviews:0,gatherHours:0}
 if(process.env.EVOSIM_FRONTIER)assert.equal(!!w.reliefStudy,process.env.EVOSIM_FRONTIER==='B')
 if(process.env.EVOSIM_ROUTES==='B' && !previous)w.routeStudy={}
+if(process.env.EVOSIM_LOGISTICS){
+  assert.ok(previous && w.routeStudy && w.metricWalking && w.range.needFirst)
+  assert.ok(['travel','combined','carry'].includes(process.env.EVOSIM_LOGISTICS))
+  w.logisticsStudy={sharing:process.env.EVOSIM_LOGISTICS!=='travel'}
+  if(process.env.EVOSIM_LOGISTICS==='carry')Object.assign(w.logisticsStudy,{carry:true,separated:0,carriedHours:0})
+}
 const trace=process.env.EVOSIM_ROUTES?(await import('./routeAudit.mjs')).routeAudit(w,file,previous):process.env.EVOSIM_TRACE==='1'?(await import('./hungerTrace.mjs')).hungerTrace(w,file,previous):null
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 const losses=[],days=[],n=x=>Math.round(x*100)/100

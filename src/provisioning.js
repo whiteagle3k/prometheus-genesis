@@ -1,5 +1,5 @@
 import { recordMeal } from './winterDiet.js'
-import { childrenFirst } from './households.js'
+import { atTable, childrenFirst } from './households.js'
 import { clamp, dist } from './island.js'
 import { dayFood, hungerKcal, totalKcal, eat, withdraw } from './nutrition.js'
 import { yearHours } from './species.js'
@@ -95,7 +95,7 @@ export function storeSurplus(w, c, alive) {
   const spare = totalKcal(c.diet.stock) - 1.5 * c.size * dayFood
   if (spare <= 0) return
   const diners = alive.filter(p => p.tribe === c.id && !p.died && p.hp > 0 &&
-    w.time - p.born >= (w.resilience?.physiology ? 0.5 : 3) * yearHours(w) && p.hunger < 48 && dist(p, c) <= 6)
+    w.time - p.born >= (w.resilience?.physiology ? 0.5 : 3) * yearHours(w) && p.hunger < 48 && atTable(w,p,c))
   if (!diners.length) return
   const share = Math.floor(spare / diners.length)
   for (const p of diners) {

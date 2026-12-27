@@ -4,6 +4,7 @@ import {clearPath,clamp,dist,land,staminaPace} from './island.js'
 import {DAY,season,yearHours} from './species.js'
 import {onSiteDays} from './foodOutlook.js'
 import {walkKm} from './riverAccess.js'
+import {activePace} from './walking.js'
 import {planBasket} from './gathering.js'
 import {attempts,spearAccuracy,troutPortion} from './riverFood.js'
 import {totalKcal} from './nutrition.js'
@@ -16,7 +17,7 @@ const count=(s,k,n=1)=>s[k]=(s[k]??0)+n
 export function netRate(w,p,c,site,kcal,workHours){
   const out=dist(p,site)*w.region.km, back=walkKm(w,site,c)
   if(!Number.isFinite(back))return -Infinity
-  const speed=(p.body?.pace??2.6)*w.region.km*staminaPace(p)
+  const speed=w.logisticsStudy?activePace(w,p)*w.region.km:(p.body?.pace??2.6)*w.region.km*staminaPace(p)
   const hours=workHours+out/speed+back/(speed*(p.body?.loaded??.86))
   const walking=(out+1.32*back)*.5*(p.body?.mass??60)*(w.weather?1.1:1)
   const hourly=(p.body?.demand??1)*2050/DAY

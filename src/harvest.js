@@ -47,7 +47,7 @@ function effort(w, p, target, hours) {
   p.work = null
   return true
 }
-export function collect(w, p, target, log) {
+export function collect(w, p, target, log, quarters=4) {
   const wood = p.action === 'wood',
     water = p.action === 'fetch',
     meat = p.action === 'butcher'
@@ -100,7 +100,7 @@ export function collect(w, p, target, log) {
   }
   if (basket) {
     const first = !p.load
-    const n = gatherHour(w, p, target)
+    const n = gatherHour(w, p, target, quarters)
     if (n && first) {
       practice(w, p, 'forage')
       use(w, p, 'sling')

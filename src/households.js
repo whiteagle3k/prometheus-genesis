@@ -74,6 +74,26 @@ export function milkTarget(age) {
           : Math.max(0, 346 * (3 - age))
 }
 
+// A carried infant and carrier occupy the same end of a walking leg.
+// Only a handoff recorded on the preceding tick can move the infant here.
+// Independent travel, a missed hour or a change of camp breaks the link.
+export function followCarrier(w,p){
+  const link=p.carriedBy
+  if(!link)return
+  delete p.carriedBy
+  const adult=w.people[link.id]
+  if(link.at!==w.time-1 || w.time-p.born>=yearHours(w)/2 ||
+     p.died || p.passage || !adult || adult.died || adult.hp<=0 || adult.passage ||
+     adult.tribe!==p.tribe || p.tribe!==link.camp ||
+     dist(link,p)>.21 || Math.hypot(adult.lastX-link.x,adult.lastZ-link.z)>.01 ||
+     !Number.isFinite(adult.lastX) || !Number.isFinite(adult.lastZ))return
+  const moved=dist(adult,p)
+  if(moved>5)w.logisticsStudy.separated++
+  p.x=adult.x
+  p.z=adult.z
+  w.logisticsStudy.carriedHours++
+}
+
 export function nurse(w, p, alive) {
   const a = (w.time - p.born) / yearHours(w)
   const target = milkTarget(a)
@@ -92,7 +112,7 @@ export function nurse(w, p, alive) {
     )
   }
   if (!mother) return
-  if (w.households.family && mother.hunger > 48 && dist(mother, w.tribes[mother.tribe]) <= 6)
+  if (w.households.family && mother.hunger > 48 && atTable(w,mother,w.tribes[mother.tribe]))
     eat(w.tribes[mother.tribe], mother)
   // One shared production limit per mother per hour, including wet nursing.
   if (mother.milkAt !== w.time) {
@@ -158,7 +178,7 @@ function serve(w, c, p, alive) {
           a.hp > 0 &&
           a.tribe === c.id &&
           w.time - a.born >= 14 * yearHours(w) &&
-          dist(a, c) <= 6 &&
+          atTable(w,a,c) &&
           a.energy >= 1,
       )
     if (keeper) {
@@ -180,6 +200,19 @@ function serve(w, c, p, alive) {
   w.provisioning.recipients++
 }
 
+// Pantry meals require local attendance. A carried ration and lactation
+// remain separate transactions.
+export function atTable(w,p,c){
+  return dist(p,c)<=(w.logisticsStudy?.sharing ? .15/w.region.km : 6)
+}
+
+// A bounded bid for the next six hours of food when reserves run out.
+// This changes queue order only. It never raises anyone's intake limit.
+export function reserveClaim(p){
+  const horizon=Math.min(dayFood,Math.max(0,6*(p.lastKcal??dayFood/DAY)))
+  return Math.floor(Math.max(0,horizon-(p.reserve??horizon)))
+}
+
 // Equalise unmet need from the highest hunger score down. Partial
 // portions are integer kcal, with vulnerability breaking the last ties.
 function byNeed(w,c,queue,keeper){
@@ -188,6 +221,7 @@ function byNeed(w,c,queue,keeper){
     entry.debt=Math.floor(entry.p.hunger*hungerKcal)
     entry.limit=Math.min(dayFood,entry.debt)
     if(w.lean)entry.debt+=entry.claim
+    if(w.logisticsStudy?.sharing)entry.debt+=reserveClaim(entry.p)
     required+=entry.limit
   }
   let stock=totalKcal(c.diet.stock)
@@ -253,7 +287,7 @@ function communalMeal(w,alive,only){
   for(const p of alive){
     if(p.died || p.hp<=0)continue
     const c=w.tribes[p.tribe]
-    if((only && only!==c) || dist(p,c)>6)continue
+    if((only && only!==c) || !atTable(w,p,c))continue
     const age=(w.time-p.born)/year
     if(age<.5)continue // Milk uses the caregiver's real energy.
     let group=groups.get(c)
@@ -282,7 +316,7 @@ export function guestMeals(w,alive){
       dist(q,p)<3 && dist(p,w.tribes[q.tribe])<4)
     if(!keeper)continue
     const host=w.tribes[keeper.tribe]
-    if(host.relocation)continue
+    if(host.relocation || (w.logisticsStudy?.sharing && (!atTable(w,p,host)||!atTable(w,keeper,host))))continue
     const spare=totalKcal(host.diet.stock)-donorReserve(w,host)
     if(spare<1)continue
     const portion=Math.min(spare,dayFood/3)
@@ -306,14 +340,14 @@ export function childrenFirst(w, alive, only) {
     )
       continue
     const c = w.tribes[p.tribe]
-    if ((!only || c === only) && dist(p, c) <= 6) queue.push(p)
+    if ((!only || c === only) && atTable(w,p,c)) queue.push(p)
   }
   queue.sort((a, b) => b.hunger - a.hunger || b.born - a.born)
   for (const p of queue) serve(w, w.tribes[p.tribe], p, alive)
 }
 
 export function emergencyMeal(w, p, c, alive) {
-  if (p.hunger > 95 && dist(p, c) <= 6 && w.time - p.born >= yearHours(w) / 2) serve(w, c, p, alive)
+  if (p.hunger > 95 && atTable(w,p,c) && w.time - p.born >= yearHours(w) / 2) serve(w, c, p, alive)
 }
 
 // Supply a dependent from a carried ration before turning home. The food
@@ -341,7 +375,7 @@ export function packMeal(w, p, c) {
   const age = (w.time - p.born) / yearHours(w)
   if(p.passage)return
   if (age >= 3) {
-    if (p.provisions && dist(p, c) <= 6) returnRations(c, p)
+    if (p.provisions && atTable(w,p,c)) returnRations(c, p)
     else if (p.rations && p.hunger > 12) eat(c, p, true)
     return
   }
@@ -351,7 +385,7 @@ export function packMeal(w, p, c) {
     eat(c, p, true)
     w.households.stats.childMeals += before - totalKcal(p.provisions)
   }
-  if (!p.rations && dist(p, c) <= 6 && c.food > c.size + 0.5) {
+  if (!p.rations && atTable(w,p,c) && c.food > c.size + 0.5) {
     p.provisions = withdraw(c, w.limits?.child?complement(age):age < 1 ? 300 : age < 2 ? 550 : 1000)
     p.rations = totalKcal(p.provisions) / dayFood
   }
@@ -363,7 +397,7 @@ export function checkCare(w,p,alive){
   const c=w.tribes[p.tribe],age=(w.time-p.born)/yearHours(w)
   if(age>=.5){
     delete p.relief
-    if(age<12 && p.hunger>=70 && dist(p,c)>6){
+    if(age<12 && p.hunger>=70 && !atTable(w,p,c)){
       const carer=w.people[p.guardian??p.parents[0]]
       if(age<3 && carer && !carer.died && carer.tribe===p.tribe && dist(p,carer)<3)
         carer.bringChild=w.time+12
@@ -395,7 +429,7 @@ export function checkCare(w,p,alive){
     w.returns.careChanges++
   }else{
     const carer=w.people[p.guardian??p.parents[0]]
-    if(carer && !carer.died && carer.tribe===p.tribe && dist(carer,p)<=3 && dist(c,p)>6)
+    if(carer && !carer.died && carer.tribe===p.tribe && dist(carer,p)<=3 && !atTable(w,p,c))
       carer.bringChild=w.time+12
   }
 }
@@ -442,7 +476,7 @@ export function fosterMeal(w, p, alive) {
   )
     return
   const host = w.tribes[a.tribe]
-  if (dist(p, host) <= 6 && dist(a, host) <= 6) {
+  if (atTable(w,p,host) && atTable(w,a,host)) {
     if (p.tribe !== a.tribe) serve(w, host, p, alive)
   } else if (p.hunger > 24) a.bringChild = w.time + 12
 }
@@ -545,7 +579,7 @@ function sharedNursing(w, p, alive, mother, target) {
     return amount
   }
   if (close) {
-    if (mother.hunger > 48 && dist(mother, w.tribes[mother.tribe]) <= 6)
+    if (mother.hunger > 48 && atTable(w,mother,w.tribes[mother.tribe]))
       eat(w.tribes[mother.tribe], mother)
     // A designated neighbour can nurse before a depleted mother.
     // The donor's own child keeps first claim through give().

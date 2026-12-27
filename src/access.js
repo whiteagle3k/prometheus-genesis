@@ -1,7 +1,8 @@
 import { restSite } from './stewardship.js'
 import { extraPlants } from './craft.js'
 import { gatheringLimit } from './islandDiet.js'
-import { planBasket } from './gathering.js'
+import { activePace } from './walking.js'
+import { planBasket, gatherTravel } from './gathering.js'
 import { seasonalChoices, deferPatch } from './seasonalKnowledge.js'
 import { packStep } from './disturbance.js'
 import { clamp, dist, clearPath, spot, returnSteps } from './island.js'
@@ -69,9 +70,9 @@ export function recordWalk(w, pack) {
 // The loaded trip back follows the camp's cached traversable grid.
 export const footCost = (w, p, steps) => 0.5 * (p.body?.mass ?? 60) * steps * w.region.km
 export function tripRate(w, p, c, site, kcal, work, loaded = 1.32) {
-  const pace = (p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1)
+  const pace = gatherTravel(w,p)?activePace(w,p):(p.body?.pace ?? 2.6) * (p.wound > w.time ? 0.65 : 1)
   const out = dist(p, site),
-    back = returnSteps(site, c)
+    back = gatherTravel(w,p)?Math.max(dist(site,c),returnSteps(site,c)):returnSteps(site,c)
   if (!Number.isFinite(back)) return 0
   const hours = out / pace + work + back / (pace * (p.body?.loaded ?? 0.86))
   const cost = footCost(w, p, out + back * loaded) * (w.weather ? 1.1 : 1)

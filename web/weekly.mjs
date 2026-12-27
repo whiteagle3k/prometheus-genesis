@@ -1,3 +1,4 @@
+import {deliverLand,settleLoads,shareShortfall} from './weeklyLogistics.mjs'
 import {familyBudget,milkAccounts,shapeWeek} from './weeklyCalibration.mjs'
 // Opt-in continuation of a camp-network checkpoint. Social and household
 // budgets are in 2,400 kcal rations. Wildlife production remains seasonal.
@@ -136,6 +137,7 @@ function provision(w,r,span,trip,week){
   if(!need)need=Number.EPSILON
   r.need=need
   r.production=(plants*r.weights[week]+r.game)*span
+  if(w.weekly.logistics)deliverLand(w,r)
   r.fish=trip.food*span
   r.balance=r.production+r.fish+c.stock*.7**(span/91.25)+c.preserved*2**(-span/60)-need*span
   r.buffer=c.outside?2:remember(w,r)
@@ -159,6 +161,7 @@ function consume(w,r){
     const start=p.reserveDays??(p.reserve!=null?Math.min(cap,p.reserve/(2400*unit)):cap*.8)
     return {p,a,cap,unit,start}
   })
+  if(w.weekly.logistics?.sharing)shareShortfall(w,r,accounts)
   const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
   surplus-=share*refill
@@ -226,6 +229,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     const trips=riverQuarter(w,week*7,span)
     for(const r of rows)r.band=w.people.filter(p=>p.tribe===r.i)
     const active=rows.filter(r=>r.band.length)
+    if(w.weekly.logistics)settleLoads(w)
     for(const r of active)provision(w,r,span,trips[r.i],week)
     const links=visit(w,active)
     assemble(w,active,links,week)

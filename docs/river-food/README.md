@@ -2,7 +2,9 @@
 
 [Interactive comparison](index.html) · [Annual observations](annual.csv) · [Tenth-year census](endpoints.csv) · [Totals](summary.csv) · [Matched contrasts](paired.csv)
 
-[Latest study · Can a week predict a year?](#can-a-week-predict-a-year)
+[Latest study · Can they bring food home in time?](#can-they-bring-food-home-in-time)
+
+[Can a week predict a year?](#can-a-week-predict-a-year)
 
 [Is the walk worth it?](#is-the-walk-worth-it)
 
@@ -723,3 +725,129 @@ The mean paired change B minus A in local residents was −0.67 per island (desc
 **Fish.** Each landscape has 36 river systems, three per run. In A, B, F and G, respectively, grayling disappeared from 5, 4, 4 and 0 island rivers, and 11, 12, 12 and 0 mainland rivers. No island lost grayling from all three systems. On the mainland 3, 2, 1 and 0 runs lost grayling entirely. Dispersal in B moved 27,679 fry on the islands and 90,263 on the mainland. The number of rivers lost was identical to F on each landscape. In B, trout disappeared from one island river and five mainland rivers. No landscape lost trout from all three rivers in any run. G retained both species in every river when fishing stopped after year two. This supports investigating harvest pressure at individual spawning reaches before changing natural reproduction again.
 
 **Decision.** Keep these rules experimental. Before extrapolating, compare the two models camp by camp in the second spring. Separate hunting attempts, successful kills, carcass yield, delivery dates and household access. A correct regional total can still conceal a week with no food in a particular camp.
+
+## Can they bring food home in time?
+
+[Explore the experiment](logistics.html) · [Hourly observations](logistics-hourly.csv) · [Camp records](logistics-camps.csv) · [Harvest and transport](logistics-harvest.csv) · [Nursing before losses](logistics-nursing.csv) · [Long-run transfers](logistics-transfers.csv) · [Year three check](logistics-validation.csv) · [Yearly census](logistics.csv) · [Summary](logistics-summary.csv) · [Paired contrasts](logistics-paired.csv)
+
+A patch near a starving household could mean a short trip, an inaccessible slope or a basket too late for today's meal. This experiment separates the time spent getting there from the time spent working, carrying food back and sharing it.
+
+### Evidence and assumptions
+
+- **Directed travel.** [Matthis, Yates and Hayhoe](https://pmc.ncbi.nlm.nih.gov/articles/PMC5937949/) measured mean walking speeds of 0.98 m/s on medium terrain and 0.88 m/s on rough terrain. The existing nominal 0.98 m/s (3.53 km/h) now applies to directed walks to a plant patch. Individual pace is bounded at 3–4 km/h before fatigue, injury and load. On the mainland, travel uses the ecological kilometres per cell used for energy accounting. Map display scale previously differed. The timing change also affects other existing metric walks and route scores, so the treatment is broader than walking to a plant. [Mbendjele forest travel](https://www.nature.com/articles/s41598-019-47247-9) varies considerably on and off trails. Undirected searches retain the slower activity pace. We have no historical trail map. [GPS data from the Hadza](https://www.nature.com/articles/s41562-020-01002-7) describe daily mobility. Logged model displacement is an hourly approximation, not an equivalent high-frequency GPS track.
+- **Gathering.** [Demography and Evolutionary Ecology of Hadza Hunter-Gatherers](https://api.pageplace.de/preview/DT0400.9781316426777_A27288746/preview-9781316426777_A27288746.pdf#page=41) distinguish in-patch production from the whole trip. Reported rates include about 1,661 and 1,786 kcal per hour in one dry season, with substantial variation between sites. The previous base yield of 1,615–1,955 kcal per adult digging hour is retained, subject to preparation losses. Each started quarter of travel in the arrival hour leaves one fewer quarter for gathering. Finite patches, injury risk, carrying limits and interrupted work remain. [Field eating by Hadza men](https://www.sciencedirect.com/science/article/pii/S1090513816000118) motivates tracking gross harvest separately from deliveries and from meals. No fixed consumption fraction is imposed.
+- **Distribution.** [From Forest to Reservation, a study of Aché food transfers](https://gurven.anth.ucsb.edu/sites/secure.lsit.ucsb.edu.anth.d7_gurven/files/sitefiles/papers/gurvenetal2002JAR.pdf#page=20), [Wood and Marlowe on provisioning](https://pubmed.ncbi.nlm.nih.gov/23813245/) and [an agent-based comparison of sharing rules](https://www.jasss.org/25/3/5.html) motivate examining proximity, family need and alternative distribution rules. A communal meal used to reach six cells, sometimes over a kilometre. B requires attendance within 150 m for pantry service, child provisions and reserve replenishment. The same boundary applies to the return-home decision. It is a coarse camp catchment. A depleted diner receives an extra priority claim based on six hours of recent energy expenditure minus remaining reserves, capped at one ration. This changes ordering only. An infant under six months still needs milk. Carried portions and milk are accounted for separately. The radius and priority horizon are experimental choices, without direct archaeological estimates.
+
+Food sharing also differs between communities. For example, the Hadza study reports an advantage for producers’ households. The experiment retains a common pantry and tests attendance and need. It does not estimate a kin preference coefficient from this evidence. Modern studies inform plausible mechanisms. The results here concern simulated populations under these rules. They do not reconstruct an actual island, tribe or climate.
+
+### Design
+
+Each of the same twelve island seeds and twelve mainland starts (four each on the Danube, Seine and Rhine masks) begins with 72 people in six camps. All paths share the first 365 days. The interventions start **after** day 365 to isolate the second spring seen in the earlier study. Its year-one losses remain in every comparison. Year two has four separate hourly continuations per location including the exploratory follow-up. A spring is days 1–92 of the simulation year starting in March. From day 730, project another 198 years with weekly household decisions, daily fish and seasonal terrestrial wildlife. The mainland then has eight additional finite groups. Residents leaving the local window remain in the wider census. All runs use local native Prometheus decisions with no live model calls.
+
+| Arm | Hourly year two | Years 3–200 |
+|---|---|---|
+| A | Previous routes B | Previous calibration J |
+| C | Directed travel and timed gathering | J with delivery lag and measured group-hunt yield |
+| B | C with local meals and reserve priority | C with emergency sharing |
+| D | Same checkpoint as B | Previous J |
+| E | Same checkpoint as A | New weekly logistics and emergency sharing |
+| F | B with synchronized carrier and infant positions | Same rules as B |
+
+C minus A isolates the travel package in the hourly year. B minus C adds the meal rules. D minus A carries the change in starting conditions through the same continuation algorithm. E minus A and B minus D test the new weekly rules at fixed checkpoints. Each projection retains the checkpoint-specific productivity and harvest estimates used by J. A common seed pairs initial conditions. Differences in events change later random draws.
+
+**Carried infants.** F is an exploratory follow-up after observing infant losses despite pantry stock in B. In roster order a caregiver can move first. A carried child used to check for nursing at the previous location and catch up afterwards. F checks the prior hour's actual carrier, co-location, camp membership, survival and travel status before moving a dependent under six months with that adult for the feeding check. Milk limits and costs stay fixed. The separated counter records potential distance mismatches over five cells resolved by the change. It does not imply a successful feed. The nursing file aggregates the last up to 720 hourly observations per hunger death below age three. A window may include days before the fork. The age band is the age at death. Near and apart are end-of-hour records and cannot be used to infer proximity at the earlier nursing decision.
+
+**Weekly handoff.** The lag uses the mean elapsed hours of timed successful food outings in year two, capped at a day. It includes searching and handling and pools food types. With uniform dispatch inside a week, the fraction still out is lag hours divided by the week's hours. This is a timing approximation applied to ordinary local land production. Fish use their own daily return model. Outside camps lack measured trips. Pending loads are released once at the same site in the next interval. Abandoned and outstanding loads are recorded. Group drives split the same observed per-kill food credit as other hunting, with the old fallback if no kills were recorded. In a short week, an adult with over a day of remaining reserves may surrender up to six hours of an allocated solid ration to a diner projected to fall below a quarter day. Nursing donors are exempt. No calories are added. The accelerated model has no individual positions within camp.
+
+**Comparing mortality.** For years 3–200 the transfers file records local person-days at weekly decisions and the subset exposed to a negative group balance after transfers. The rate per thousand resident years equals 365,000 times local hunger deaths divided by all local person-days, including weeks with adequate food. The yearly hunger column excludes deaths in surrounding groups. Network size includes those groups. Each mainland run receives the same 96 external founders at the year-two handoff. Gross weekly plant, game and fish estimates precede intergroup transfers. Joint drives are credited separately in the balance. Excess rations are local surplus above the storage cap.
+
+**Reading the files.** Hourly period totals count only year two. Spring is included in that year. Stock exposure is the number of daily observations of residents whose camp had an empty pantry and on-site cache. It does not measure continuous fasting. A death is classified by the simulation. The stocked columns count hunger deaths with any food in the home pantry or local cache at that hour. They do not establish that the ration was sufficient, accessible or suitable. Distant counts losses with recorded home distance greater than 0.15 km after rounding to the nearest 0.01 km. The remote column measures usable pantry kcal consumed more than 150 m from the **recipient’s** home, including visitors fed at a different camp. Other social encounters keep their existing distance rules. The harvest file counts completed adult outings, including failures, separately from all-age pantry deliveries. Usable pantry intake, gross withdrawals recorded as eaten, spoilage and reserve replenishment use different accounting boundaries. The annual census includes cumulative deaths and births starting in year one. Long-run transfer amounts use 2,400 kcal rations except milk counters, which use kcal. Paired ranges are percentile intervals from 10,000 resamples of twelve matched seed differences. Repeated maps and exploratory comparisons limit generalization.
+
+### Reproduce this study
+
+Use an empty private directory, Node 22, Python 3.10+ and local native Prometheus. Run from the Genesis root. Only the aggregate exports belong in the public directory.
+
+```sh
+bash tools/food-logistics.sh "$scratch" control
+bash tools/food-logistics.sh "$scratch" hourly
+bash tools/food-logistics.sh "$scratch" carry
+bash tools/food-logistics.sh "$scratch" long
+bash tools/food-logistics-check.sh "$scratch"
+bash tools/food-logistics-week.sh "$scratch"
+python3 tools/food-logistics-report.py "$scratch"
+node tests/food-logistics-view.mjs
+```
+
+### What happened in the second spring?
+
+The same 864 founders per landscape had already fallen to 698 island and 444 mainland residents by the fork. These losses precede every intervention. All 486 hunger deaths during the **whole second year** of the control occurred while the household's camp had an empty pantry and on-site cache. The biggest change came from reaching food in time.
+
+| First 92 days of year two | Previous A | Travel C | Travel and local meals B | Carrier follow-up F |
+|---|---:|---:|---:|---:|
+| Island hunger deaths | 184 | 41 | 32 | 20 |
+| Island plant kcal delivered per resident day | 2,528 | 3,353 | 3,393 | 3,394 |
+| Mainland hunger deaths | 247 | 20 | 20 | 16 |
+| Mainland plant kcal delivered per resident day | 2,160 | 3,661 | 3,636 | 3,633 |
+
+Plant deliveries are gross additions to camp stock before consumption and losses. Increased deliveries can coexist with higher waste. Neither per-person returns nor a large total supply guarantees that each camp has a meal for every dependent.
+
+### Deliveries and meals over all 365 days of year two
+
+| Landscape and measure | A | C | B | F |
+|---|---:|---:|---:|---:|
+| Islands, hunger deaths | 232 | 46 | 37 | 20 |
+| Islands, residents at end | 512 | 704 | 707 | 717 |
+| Islands, resident days with empty stores | 9.64% | 1.20% | 1.00% | 0.85% |
+| Islands, adult km per day | 14.46 | 17.25 | 17.13 | 17.11 |
+| Islands, wasted kcal per resident day | 241 | 335 | 340 | 334 |
+| Mainland, hunger deaths | 254 | 25 | 22 | 16 |
+| Mainland, residents at end | 205 | 463 | 463 | 470 |
+| Mainland, resident days with empty stores | 19.10% | 0.97% | 0.62% | 0.64% |
+| Mainland, adult km per day | 9.33 | 12.83 | 12.64 | 12.48 |
+| Mainland, wasted kcal per resident day | 262 | 393 | 384 | 394 |
+
+Among timed successful returns, the mean time from departure to delivery fell from 5.79 to 5.48 hours on islands and from 5.77 to 5.21 hours on the mainland in B versus A. The share of pantry intake more than 150 m from home fell from 30.31% to 0.04% on islands and from 25.24% to 0.03% on the mainland. Outings still failed to deliver food in 26.4% and 29.3% of B cases. The new rules increase travel and extraction. Mean end-of-year plant stock relative to capacity fell from 20.84% to 17.62% on islands and from 26.86% to 23.48% on the mainland.
+
+**Mobility needs another check.** The Hadza GPS study above reports daily means of 7.6 km for adult women and 12.9 km for adult men. The island model exceeds both, even when averaging over adults. Different environments, group composition and sampling methods limit the comparison. A reasonable walking speed alone does not establish a realistic daily activity budget.
+
+**What sharing changed.** In B, year-two hunger deaths fell relative to A on all twelve islands and ten mainland runs, with two mainland ties. Per location the paired B minus A means were −16.25 island deaths (95% resampling interval −21.17 to −12.08) and −19.33 mainland deaths (−28.58 to −10.83). The B minus C difference was much smaller. Its intervals include zero in both settings. The data support the travel correction more clearly than the specific priority rule.
+
+**Milk and distance.** In B, all 14 hunger deaths with food in camp were infants under six months (10 island, 4 mainland). F reduced these to 1 in each landscape. Total hunger deaths under six months fell from 12 to 4 on islands and from 7 to 2 on the mainland. Changing a caregiver's trajectory can affect the entire group's decisions. These differences are exploratory outcomes, not a count of individual children rescued by correcting one missed feed.
+
+### Can we trust the projection?
+
+**The two time scales disagree sharply.** The third year was replayed after the jump in deaths became apparent. Both versions use the identical B start, including local residents and habitat. This diagnostic keeps the mainland closed for one year in both versions, so its weekly local count differs from the open-network projection. For all islands the weekly check matched the first projected year exactly.
+
+| Year three | Starting residents | Hourly hunger deaths | Weekly hunger deaths | Hourly residents at end | Weekly residents at end |
+|---|---:|---:|---:|---:|---:|
+| Islands | 707 | 17 | 173 | 708 | 512 |
+| Mainland without neighbours | 463 | 6 | 81 | 476 | 388 |
+
+The weekly version recorded more hunger deaths on eleven islands and seven mainland starts. By day 92 it had already counted 85 deaths versus 7 on the islands and 40 versus 4 on the mainland. During the final 90 days the island models added 69 versus 9 deaths, and the mainland models 37 versus 1. This comparison tests the combined change in resolution, decision rules, demography and food accounting. It cannot identify a single parameter responsible for the discrepancy.
+
+The 200-year runs below are sensitivity scenarios. Their collapse dates and final population sizes should not be treated as calibrated historical forecasts. A useful next test would compare weekly production, storage capacity, loss and individual reserve drawdown against the same hourly histories before changing any survival threshold.
+
+### Two centuries
+
+These are totals over twelve runs per landscape. An occupied location can have a single remaining adult. The pair screen counts locations with at least one potential pair. The rate covers local hunger deaths per 1,000 resident years during the projected period only.
+
+| Landscape | Arm | Local year 100 | Local year 200 | Occupied | With children | With a pair | Including neighbours, year 200 | Rate |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Islands | A | 101 | 28 | 2 | 1 | 1 | 28 | 14.63 |
+| Islands | C | 74 | 2 | 1 | 0 | 0 | 2 | 20.24 |
+| Islands | B | 122 | 2 | 2 | 0 | 0 | 2 | 15.40 |
+| Islands | D | 107 | 3 | 2 | 0 | 0 | 3 | 14.49 |
+| Islands | E | 102 | 26 | 2 | 1 | 1 | 26 | 12.44 |
+| Islands | F | 158 | 6 | 1 | 1 | 0 | 6 | 14.86 |
+| Mainland | A | 166 | 195 | 5 | 4 | 4 | 402 | 7.67 |
+| Mainland | C | 383 | 487 | 9 | 9 | 9 | 756 | 7.65 |
+| Mainland | B | 397 | 639 | 8 | 8 | 7 | 814 | 6.68 |
+| Mainland | D | 393 | 556 | 9 | 7 | 7 | 769 | 8.28 |
+| Mainland | E | 193 | 174 | 4 | 2 | 2 | 405 | 5.48 |
+| Mainland | F | 585 | 777 | 7 | 7 | 7 | 1,019 | 6.97 |
+
+Island B lost its numerical lead after year 100. At year 200, ten island pairs were tied at zero. One island did better and one did worse. The mean paired difference was −2.17 residents (−6.75 to +0.25). No B island retained a potential pair. Even the F follow-up had no remaining potential pair.
+
+Mainland B ended with more locals on eight maps and fewer on one, with three ties. The mean paired difference was +37 residents (+11.50 to +62.67). Counting neighbours, B had more people in nine of twelve runs, averaging +34.33 (+7.75 to +60.25). Starting with the B checkpoint and retaining the older weekly rules already gave 769 people across the networks in D. The extra change from D to B averaged +3.75 per network (−37.58 to +37.75). Starting with the old A checkpoint instead gave 402 in A and 405 in E. The data give little support for a separate long-term gain from weekly logistics. F gave the largest total but left fewer mainland locations occupied than B.
+
+**Ecological cost.** Of 36 mainland river systems per arm, 2 lacked trout and 9 lacked grayling in A by year 200. B had 15 and 22 respectively. The island counts went from 0 and 2 to 0 and 7. These are endpoint absences, including eggs and juveniles in the occupancy check. The experiment changes population, settlement and harvesting together and does not isolate a fishing effect.

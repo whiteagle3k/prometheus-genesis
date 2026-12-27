@@ -1541,6 +1541,7 @@
     ],
     "url": "https://www.jasss.org/25/3/5.html",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/survival/README.md"
     ],
     "year": "2022"
@@ -1816,6 +1817,16 @@
     ]
   },
   {
+    "title": "Field observations of Hadza tuber digging",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://api.pageplace.de/preview/DT0400.9781316426777_A27288746/preview-9781316426777_A27288746.pdf#page=41",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "field tables and focal follows",
     "topics": [
       "Food and energy"
@@ -1963,7 +1974,8 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5937949/",
     "usedIn": [
-      "docs/field-mobility.md"
+      "docs/field-mobility.md",
+      "docs/river-food/README.md"
     ],
     "year": "2018"
   },
@@ -2110,6 +2122,16 @@
       "Food and energy"
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S0047248418302197",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Gurven and colleagues on Aché food transfers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://gurven.anth.ucsb.edu/sites/secure.lsit.ucsb.edu.anth.d7_gurven/files/sitefiles/papers/gurvenetal2002JAR.pdf#page=20",
     "usedIn": [
       "docs/river-food/README.md"
     ]
@@ -2372,7 +2394,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/23813245/",
     "usedIn": [
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
