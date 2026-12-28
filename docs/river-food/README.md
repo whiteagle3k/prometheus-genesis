@@ -1785,3 +1785,94 @@ node tests/dispersal-view.mjs
 With identical inputs, `--retry` resumes completed runs. The runner also accepts `--wait` to start as each second hourly year becomes available. The reporter's `--progress` validates completed trajectories without publishing an incomplete study. Private hourly checkpoints stay outside the report. The regular game and earlier experiments retain their original settings.
 
 In the annual file, population counts and distances describe the census date except for cumulative maximum `everKm`. The counters for crossings, deaths and births accumulate. In the endpoint file, flows start at the end of year two. `openingHunger` covers the first two years. `alive` and `paired` apply to the central area. `outside` includes the original eight neighbouring camps. `outerPeople` includes only people living farther along either branch. `outerNetMoves` counts crossings into that area less crossings out. `outerNatural` is births less deaths there. Both are zero at handoff. The sum must equal `outerPeople` at every census. A blank budget value marks a policy without the new exterior ledger.
+
+## One thousand years
+
+[Explore the paired histories and settlement maps](millennium.html) · [Annual observations](millennium.csv) · [Selected censuses](millennium-checkpoints.csv)
+
+### Order and scope
+
+The first Danube and Rhine starts in the previous panel (6648 and 2089) and the first river and ridge islands from the independent cohort (98858007 and 33896258) each have two repeats. They are a small purposive sample. All eight controls ran to 1,000 years before the new behaviour was implemented. The control was the previous mainland D or island C at `e9eb595`. Later runs reuse the same two initial hourly years for each start. The reporter verifies every previously exported numeric observation through year 200 for the controls, all annual population balances and all 3,992 quarterly weather and hazard draws per millennium pair.
+
+The continuation uses the local native Prometheus worker, daily meals, weekly household decisions and 365-day years. A changing roster can change actual disease and conflict exposure. Individuals are never added to an empty world. A census with zero residents anywhere counts as extinction. A vacant centre can be repopulated from an occupied exterior. The two starting years predate the study census of eight neighbouring bands. Islands remain closed to outside visitors. No live model or player save enters this study.
+
+### Changes after the control
+
+1. **Destination pressure.** The previous rule considered recent support and stocks when forming a pair. It could also admit discretionary moves to a site last seen with a surplus. A visit with a surplus need not imply sufficient support after another household arrives. The revised rule compares both hosts after the move. It combines recent capacity with observations of the coming season at the same hearth within the last year. It also checks recent shortfalls and seven days of cover against a family food budget. Both the actual move and the accompanying children count. A union can still form when both choices are poor. Whole-band mergers rank acceptable hosts by risk, then distance. Discretionary transfers to occupied camps reject a worse projected destination.
+2. **Scouting.** Central scouts temper their estimates with returns for two successive seasons. An exterior scout incurs a round trip at 3.5 km/h. A household may use the report only after the trip cost has been paid and a later quarter has started. The scout must still belong to the camp. Reports expire after four quarters. The prospective household must cover two seasons, including travel and the initial learning cost. The observed estimate varies by up to 20%. It gives no food or residents. This experiment builds on [forager landscape learning](https://doi.org/10.1016/j.jaa.2022.101398) and the distinction between scouting and residential movement in [Mesolithic mobility research](https://doi.org/10.1007/s10963-018-9118-y).
+3. **Exterior stock.** Each new cell has separate plant, game and fish accounts in edible energy units. The former seasonal and work ceilings still apply. Harvest debits stock once, with declining returns below half capacity. Vacant cells recover without resetting their stocks on reoccupation. The annual report checks opening stock plus regrowth less extraction against standing stock for each resource. This follows the spatial reasoning behind [subsistence hunting models](https://pubmed.ncbi.nlm.nih.gov/21830720/) and [field studies of local depletion](https://doi.org/10.1371/journal.pone.0186653). These are aggregate accounts without individual exterior animal cohorts. The tropical studies do not establish numerical recovery rates for these European scenarios.
+4. **Two-dimensional exploration.** On each side of the central area the experiment provides a 9 by 5 grid with 12 km between cell centres. The original four sites per side occupy the middle row. A family can settle one edge away after a survey. Social visits can travel up to two steps with Euclidean distance. Opposite branches still communicate through the central area. Site potential is a stable function of location and world seed. The map shows a synthetic grid. The occupied range measures distance beyond the nearest original neighbour. A lateral move can increase this measure without moving farther along the river. Direct comparison with the older linear range requires caution.
+
+### Sensitivity to renewal
+
+The first revised run (`after`) uses a **stress scenario**. Plant, game and fish capacity equal one, four and two years of potential seasonal harvest, respectively. Regrowth before weather and supply is 65% of potential seasonal harvest multiplied by 0.25 plus 0.75 times the fraction remaining. The residual represents refuges and recolonisation. These are exploratory assumptions. A low stock can depress both regrowth and foraging returns. All four initial mainland trials lost their exterior population by year 100.
+
+We therefore added two matched mainland diagnostics after inspecting the early failure. The `mobility` run retains the new residence, scouting and spatial rules for 200 years and restores the former seasonal harvest ceiling without cumulative depletion. The `area1000` run keeps finite stocks and changes only plant renewal. It applies the positive weekly plant replacement measured in the two hourly years per square kilometre to a 144 km² cell, distributed by its seasonal harvest profile. This gives about 6,049 and 5,961 rations per year before weather and saturation on the Danube and Rhine respectively. Ignoring negative weeks makes this an optimistic bound. The reporter checks all annual fields against a separate 200-year replay. That replay contributes no extra replicate. Both additional comparisons are exploratory.
+
+The frozen pedigree rules include an absolute kinship exclusion at 0.125 and a waiting period from 0.0625. Kinship is measured relative to recorded founders. Shared ancestry can accumulate across generations, so this rule itself can limit long-run reproduction. An eligible search day is a day attributed to an unpaired eligible woman in the central area. The kinship counter applies when available men exist but none passes the model's exclusion rules. These observations cannot establish the historical cause of any community's extinction.
+
+### Controls and the first revision
+
+All eight controls reproduced the earlier annual exports through year 200. No run in the control or first revision reached year 1,000 with living residents. Years below refer to the first zero census. Within each cell, the order is repeat 1 then repeat 2.
+
+| World | Control extinction years | First revision extinction years | Last control census with a reproductive pair | Last revised census with a reproductive pair |
+| --- | --- | --- | --- | --- |
+| River island | 427, 497 | 523, 454 | 357, 416 | 469, 383 |
+| Ridge island | 460, 530 | 480, 453 | 390, 458 | 399, 382 |
+| Danube | 790, 726 | 402, 581 | 710, 649 | 341, 506 |
+| Rhine | 863, 853 | 497, 576 | 786, 768 | 422, 500 |
+
+The islands averaged 105 and 88.75 residents at year 200 for control and revision respectively. Both averaged one resident and zero reproductive pairs at year 500. Mean extinction years were 478.5 and 477.5. After the last annual census with a reproductive pair, the pedigree screen accounted for 146,262 of 155,752 unpaired eligible woman-days in the controls. In the revised runs it accounted for 77,339 of 88,157. A marriage occurring and ending between annual censuses can be missed. These totals describe the final decline and cannot establish why the earlier decline began.
+
+Among 1,538 arrivals into the mainland centre over the full control histories, 260 came with unions and 1,278 with discretionary household moves. Only 45 arrivals went to a camp already flagged by the last seasonal pressure estimate. Another diagnostic counts a preceding food gap, observed for 128 arrivals. The two indicators can overlap. The original host score for unions did not use this gap directly. Discretionary relocation already blocked transfers to occupied camps with a positive last gap, but a vacant central camp could retain stale route information. The revised check requires a recent route matching the destination's position. A seasonal assessment can go stale and even an initially adequate host can become strained after a move.
+
+### Matched mainland diagnostics
+
+Mean residents per run at the year 200 census, with cumulative regional hunger deaths per 1,000 person-years over years 3–200. Rates pool the four runs' person-days. The CSV gives each run's own rate.
+
+| Rules | Region | Centre | New sites | Exterior arrivals into centre | Arrivals after a food gap | Hunger rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous D | 258.00 | 96.75 | 43.50 | 102.00 | 12.25 | 4.73 |
+| First revision | 93.75 | 93.75 | 0.00 | 1.50 | 0.00 | 10.12 |
+| Revised mobility with the old food ceiling | 634.25 | 98.50 | 411.00 | 29.75 | 4.00 | 3.35 |
+| Revised rules with area-based plant renewal | 432.75 | 99.25 | 252.00 | 20.75 | 0.50 | 3.15 |
+
+In the first revision the original exterior averaged 76.25 hunger deaths by year 10, versus 0.5 in the control. By year 100 all four runs had lost every exterior resident. Reducing the number of transfers to hungry camps can therefore reflect loss of the source population. Using the area-based estimate, 2 of 83 arrivals followed an observed gap compared with 49 of 408 in the control. At year 200, 236.5 people per run lived off the original axis. The result is highly sensitive to plant replacement. Neither the highest count nor the lowest hunger rate is sufficient to choose a historical model.
+
+### Following the area estimate to year 1,000
+
+All four follow-ups retained residents, children and reproductive pairs at year 1,000. The separate 200-year replay matched all exported observations at every annual census through year 200. This is a sensitivity result on the same starts used to identify the failure.
+
+| World and repeat | Year 200 | Year 500 | Year 750 | Year 1,000 | Children at 1,000 | Pairs at 1,000 | Residents at new sites at 1,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Danube 1 | 436 | 747 | 689 | 623 | 243 | 74 | 418 |
+| Danube 2 | 543 | 779 | 814 | 738 | 234 | 85 | 537 |
+| Rhine 1 | 286 | 366 | 346 | 163 | 40 | 19 | 102 |
+| Rhine 2 | 466 | 685 | 832 | 684 | 232 | 97 | 506 |
+| Mean | 432.75 | 644.25 | 670.25 | 552.00 | 187.25 | 68.75 | 390.75 |
+
+At year 1,000, new sites averaged 390.75 residents. Births less deaths contributed 224.5 and net migration contributed 166.25. The final century was different. The mean population at new sites fell from 412.25 to 390.75 with a net inflow of 4.25 and natural decrease of 25.75. On Rhine 1 the whole region fell from 365 to 163 people. Two runs reached the outer corners of the finite grid at 64.62 km beyond the original neighbours. Further growth can be sensitive to the map boundary.
+
+Transfers also merit another test. In the full area-based histories, 73 of 567 entries into the centre were to sites previously flagged for pressure, including 71 with a union. The revised rule compares two homes and still allows a union when both are under pressure. The mean centre count dropped from 99.25 at year 200 to 84.75 at year 1,000. The revised policies do not eliminate hunger or guarantee long-term growth.
+
+The comparison supports testing a wider, independently selected set of landscapes with field losses and local stock recovery measured separately. The initial stress scenario and the optimistic area estimate give opposing outcomes. Both remain available for replication. The same applies to the island question, where an independent test of the fixed kinship screen would help separate a model constraint from resource scarcity.
+
+### Reproduce the millennium study
+
+Start at the Genesis root in the native Prometheus environment with Node 22. Supply an empty private directory in `$study` and retain the original `dispersal.csv`. The control and later stages must share the same hourly checkpoints. The runner requires the control completion marker before proceeding to the other stages. For an interrupted stage, pass `--retry` with the same inputs.
+
+```bash
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 PANELS=m INDICES="0 2" bash tools/provision-study.sh "$study"
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 PANELS=h INDICES="0 13" bash tools/provision-study.sh "$study"
+python3 tools/range-runs.py "$study" --millennium before
+python3 tools/millennium-report.py "$study" --before
+python3 tools/range-runs.py "$study" --millennium after
+python3 tools/range-runs.py "$study" --millennium mobility
+python3 tools/range-runs.py "$study" --millennium area
+python3 tools/range-runs.py "$study" --millennium area1000
+python3 tools/millennium-report.py "$study"
+node --test tests/settlement.test.mjs tests/corridor.test.mjs
+node tests/millennium-view.mjs
+```
+
+The annual file contains 20 trajectories of 999 censuses each, starting at year 2, plus four 199-census mobility comparisons. The area pilot duplicates the first 199 observations of its full run and is omitted. In both exports, `policy` identifies the original C or D setup and `stage` identifies the intervention. The central area and surrounding camps have separate ledgers. `outside` includes the eight original neighbours. `outerPeople` counts only people beyond them. `regionalPairs` counts pairs in the entire world. Survey counts, entries and removals accumulate from the start of the intervention. Blank stock fields identify runs without a persistent exterior stock. A blank extinction year means the world still had at least one resident at that census. This opt-in study does not change ordinary play.

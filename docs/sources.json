@@ -3215,6 +3215,21 @@
     ]
   },
   {
+    "author": "Abrahams MI, Peres CA and Costa HCM",
+    "doi": "10.1371/journal.pone.0186653",
+    "title": "Measuring local depletion of terrestrial game vertebrates by central-place hunters in rural Amazonia",
+    "topics": [
+      "Food and energy",
+      "Wildlife"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29040340/",
+    "usedIn": [
+      "docs/ecology.md",
+      "docs/river-food/README.md"
+    ],
+    "year": 2017
+  },
+  {
     "author": "Huang and Kuo",
     "doi": "10.1242/jeb.091587",
     "title": "Mechanics and energetics of load carriage during human walking",
@@ -3260,6 +3275,16 @@
     "url": "https://www.sciencedirect.com/science/article/abs/pii/S1090513802000983",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "Mesolithic mobility research",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1007/s10963-018-9118-y",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -4326,6 +4351,16 @@
     "url": "https://www.cambridge.org/core/books/abs/bad-year-economics/saving-it-for-later-storage-by-prehistoric-huntergatherers-in-europe/CAD6DA3147AA4D16CF8E31BA9802E719",
     "usedIn": [
       "docs/shortfalls/README.md"
+    ]
+  },
+  {
+    "title": "subsistence hunting models",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21830720/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -6168,19 +6203,6 @@
     "usedIn": [
       "docs/ecology.md"
     ]
-  },
-  {
-    "author": "Abrahams MI, Peres CA and Costa HCM",
-    "doi": "10.1371/journal.pone.0186653",
-    "title": "Measuring local depletion of terrestrial game vertebrates by central-place hunters in rural Amazonia",
-    "topics": [
-      "Wildlife"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/29040340/",
-    "usedIn": [
-      "docs/ecology.md"
-    ],
-    "year": 2017
   },
   {
     "title": "Mech (2014), A Gray Wolf Delivers Live Prey to a Pup",

@@ -1,3 +1,4 @@
+import {hostRisk,scoutBank,surveyedSite,settleCell} from './settlement.mjs'
 import {canSplit,packStores} from './corridor.mjs'
 // The wider territory is a finite pair of adjacent river corridors.
 // Outside bands have the same age, reproduction, food and death processes.
@@ -34,6 +35,11 @@ export function configurePanel(w,{adaptive=true,gatherings=true,extra=[]}={}){
 export function linkDistance(w,a,b){
   if(!a.outside && !b.outside)return walkKm(w,a,b)
   if(a.outside && b.outside){
+    if(w.weekly.landscape){
+      if(Math.sign(a.x)!==Math.sign(b.x))return Infinity
+      const steps=Math.hypot(a.column-b.column,a.lateral-b.lateral)
+      return steps>0 && steps<=2?spacing*steps:Infinity
+    }
     const steps=Math.abs(a.depth-b.depth)
     if(!w.weekly.panel?.expanded || Math.sign(a.x)!==Math.sign(b.x) ||
        (steps!==1 && !(w.weekly.corridor?.mobile && steps===2)))return Infinity
@@ -138,7 +144,7 @@ export function worthMoving(w,c,target,party,here,there,km){
 // physically moves. Historical policies stop at six surveyed sites per side.
 export function resettle(w){
   if(!w.weekly.panel?.expanded)return
-  const {stats,panel,rangeStudy,corridor}=w.weekly
+  const {stats,panel,rangeStudy,corridor,landscape}=w.weekly
   const expanding=rangeStudy?.active
   const bands=w.camps.map((c,i)=>w.people.filter(p=>p.tribe===i))
   const busy=new Set()
@@ -148,6 +154,7 @@ export function resettle(w){
       const c=w.camps[i]
       if(band.length || !c.outside)continue
       // An abandoned hearth has no resident workforce to measure.
+      delete c.survey
       delete c.support
       delete c.pressure
       delete c.capacityHistory
@@ -165,6 +172,9 @@ export function resettle(w){
     const couple=expanding && band.find(p=>eligible(p) && band.some(q=>q.id===p.partner && eligible(q)))
     const mover=couple || band.find(eligible)
     if(!mover)continue
+    const mate=band.find(p=>p.id===mover.partner)
+    const carers=mate?[mover,mate]:[mover]
+    const party=carers.concat(band.filter(p=>age(w,p)<12 && carers.some(q=>q.id===(p.carer??p.parents[0]))))
     const options=[]
     for(let j=0;j<bands.length;j++){
       const d=w.camps[j]
@@ -175,15 +185,34 @@ export function resettle(w){
       if(bands[j].length && !(note?.spare && w.weekly.weeks-note.seen<=6 &&
          note.x===d.x && note.z===d.z))continue
       if(!bands[j].length && !d.outside && !note)continue
+      if(landscape){
+        // Empty exterior sites require a survey, including abandoned camps.
+        if(!bands[j].length && d.outside)continue
+        if(!bands[j].length && (note.x!==d.x || note.z!==d.z || w.quarter-note.at>4))continue
+        if(bands[j].length && hostRisk(w,d,bands[j].concat(party))>hostRisk(w,c,band)){
+          landscape.avoided++
+          continue
+        }
+      }
       options.push({j,km})
     }
-    if(extended && (expanding ? couple && band.length>=8 : band.length>=14))options.push({j:-1,km:spacing})
+    if(landscape && c.outside && couple && band.length>=8){
+      const surveyed=surveyedSite(w,c,party)
+      if(surveyed && !busy.has(surveyed.j))options.push(surveyed)
+      if(!surveyed && !c.survey){
+        scoutBank(w,c,band)
+        if(c.survey)continue
+      }
+    }
+    if(!landscape && extended && (expanding ? couple && band.length>=8 : band.length>=14))options.push({j:-1,km:spacing})
     if(!options.length)continue
-    const {j,km}=options[Math.floor(rand(panel)*options.length)]
-    c.cost+=2*km/(3.5*8)
-    stats.surveys++
+    const {j,km,surveyed,target:plot}=options[Math.floor(rand(panel)*options.length)]
+    if(!surveyed){
+      c.cost+=2*km/(3.5*8)
+      stats.surveys++
+    }
     let to=j
-    if(j===-1){
+    if(j===-1 && !surveyed){
       to=w.camps.length
       // New catchments have a finite seasonal production ceiling and
       // start empty. Do not copy the parent site's cargo, food or memory.
@@ -192,10 +221,7 @@ export function resettle(w){
         potential:8+8*rand(expanding?rangeStudy.terrain:panel),store:0,dried:0,stock:0,preserved:0,routes:{},cost:0,lastGap:0})
       stats.extensions++
     }
-    const target=w.camps[to]
-    const mate=band.find(p=>p.id===mover.partner)
-    const carers=mate?[mover,mate]:[mover]
-    const party=carers.concat(band.filter(p=>age(w,p)<12 && carers.some(q=>q.id===(p.carer??p.parents[0]))))
+    const target=plot??w.camps[to]
     const size=party.length
     const there=bands[to]?.length??0
     if(there+size>target.potential || band.length-size<3 || (there===0 && !mate) ||
@@ -208,6 +234,7 @@ export function resettle(w){
       stats.declined=(stats.declined??0)+1
       continue
     }
+    if(surveyed && j<0)to=settleCell(w,target)
     if(rangeStudy){
       if(pressure)rangeStudy.pressureMoves++
       if(target.depth>4){

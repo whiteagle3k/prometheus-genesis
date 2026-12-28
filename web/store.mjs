@@ -24,6 +24,7 @@ export const release = code
   .update(readFileSync(new URL('frontier.mjs', import.meta.url)))
   .update(readFileSync(new URL('weekly.mjs', import.meta.url)))
   .update(readFileSync(new URL('corridor.mjs', import.meta.url)))
+  .update(readFileSync(new URL('settlement.mjs', import.meta.url)))
   .update(readFileSync(new URL('rangeStudy.mjs', import.meta.url)))
   .update(readFileSync(new URL('clock.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyLogistics.mjs', import.meta.url)))
@@ -140,6 +141,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    '8f67204d867460a3', // Opt-in millennium continuation.
     '50cedf8d44674ef0', // Opt-in exterior food and dispersal trials.
     '41898f5bb2c47d98', // Range study is opt-in.
     '2ac606a9100f0a87', // Clock comparison is opt-in.

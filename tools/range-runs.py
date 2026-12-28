@@ -17,11 +17,15 @@ parser.add_argument('--closed',action='store_true',help='Closed year three with 
 parser.add_argument('--residence',action='store_true',help='Closed B replay with host selection')
 parser.add_argument('--extended',action='store_true',help='Project the residence replay to year 200')
 parser.add_argument('--dispersal',action='store_true',help='12 mainland C/D/E and 24 independent island A/B/C comparisons')
+parser.add_argument('--millennium',choices=['before','after','mobility','area','area1000'],help='Matched island C and mainland D continuations')
 parser.add_argument('--panels')
 parser.add_argument('--smoke',action='store_true',help='Isolated ten-year dispersal smoke run')
 parser.add_argument('--indices',nargs='+',type=int)
 parser.add_argument('--replicates',type=int,default=2)
 args=parser.parse_args()
+if args.millennium:
+    assert not (args.panels or args.indices or args.smoke or args.dispersal) and args.replicates==2
+    args.dispersal=True
 assert __debug__ and args.jobs>0 and args.replicates>0
 assert not args.extended or (args.residence and not args.closed and not args.hourly)
 if args.residence and not args.extended:
@@ -37,10 +41,15 @@ assert (raw/'mode').read_text().strip()=='1'
 dest=root/('extended' if args.extended else 'residence' if args.residence else 'validation' if args.hourly else 'paired' if args.closed else 'range')
 if args.dispersal:
     dest=root/('smoke' if args.smoke else 'dispersal')
+if args.millennium:
+    dest=root/args.millennium
+    if args.millennium!='before':
+        assert (root/'before'/'complete').is_file(), 'Finish the baseline first'
 dest.mkdir(exist_ok=args.retry)
 base={k:v for k,v in os.environ.items() if not k.startswith('EVOSIM_') or k in ('EVOSIM_PROMETHEUS','EVOSIM_DECISION_PYTHON')}
 base.update(TMPDIR=str(root),EVOSIM_ENTITIES='native',EVOSIM_ROUTE_PANEL='B')
-end=10 if args.smoke else 3 if args.closed else 200
+diagnostic=args.millennium in ('area','mobility')
+end=200 if diagnostic else 1000 if args.millennium else 10 if args.smoke else 3 if args.closed else 200
 
 def run(k,i,rep,arm):
     prefix=f'{k}{i}'
@@ -68,6 +77,8 @@ def run(k,i,rep,arm):
     policy=arm
     if args.dispersal:
         env.update(EVOSIM_DISPERSAL='smoke' if args.smoke else 'run')
+        if args.millennium:
+            env.update(EVOSIM_DISPERSAL='millennium',EVOSIM_MILLENNIUM=args.millennium)
         if arm in ('C','D','E'):
             env.update(EVOSIM_RESIDENCE_CHECK='1')
             arm='B'
@@ -106,6 +117,11 @@ def main():
         tasks.extend((k,i,j,a) for j,a in variants for i in (args.indices or range(count)) if i<count)
     if args.residence:
         tasks=[t for t in tasks if t[3]=='B']
+    if args.millennium:
+        tasks=[(k,i,j,a) for k,i,j,a in tasks if (k=='m' and i in (0,2) and a=='D')
+               or (k=='h' and i in (0,13) and a=='C')]
+    if diagnostic or args.millennium=='area1000':
+        tasks=[t for t in tasks if t[0]=='m']
     tasks.sort(key=lambda t:(t[2],t[1],t[0]!='m',t[0]))
     start=time.monotonic()
     count=len(tasks)
@@ -128,6 +144,9 @@ def main():
                 if not args.wait or time.monotonic()-start>7200:
                     raise RuntimeError(f'Missing hourly checkpoints for {tasks[:2]}')
                 time.sleep(3)
+    if args.millennium:
+        assert count==(4 if diagnostic or args.millennium=='area1000' else 8)
+        (dest/'complete').touch()
     print('Completed',count,dest.name,'trajectories')
 
 if __name__=='__main__':

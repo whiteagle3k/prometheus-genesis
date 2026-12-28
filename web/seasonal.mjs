@@ -1,3 +1,4 @@
+import {renewHabitat} from './settlement.mjs'
 import {quarterWeather} from './rangeStudy.mjs'
 import {appetite} from './fieldDiet.mjs'
 import {weeklyQuarter} from './weekly.mjs'
@@ -76,6 +77,7 @@ function food(w,config){
   const observed=config.zone==='temperate'?[1,1.35,1.31,.87][w.quarter%4]:season
   const yieldFactor=w.localFood?observed*(1-(1-shock)*7/91)*(.9+.2*weather):
     season*shock*(.85+.3*weather)
+  if(w.weekly?.landscape && w.weekly.corridor)renewHabitat(w,yieldFactor/observed,supply)
   const prey=w.stocks[0]+w.stocks[1]
   const wolves=w.stocks[7]
   for(let k=0;k<w.stocks.length;k++){

@@ -1,4 +1,5 @@
 // Rates are hypotheses for the long projection. See docs/river-food.
+import {hostRisk} from './settlement.mjs'
 import {recoveryDays,gestationDays} from '../src/demography.js'
 import {kinship,kinBarrier} from './pedigree.mjs'
 import {rand,clamp} from '../src/island.js'
@@ -100,7 +101,15 @@ export function chooseResidence(w,m,f,coin){
     const days=(c.stock+c.preserved)/after
     return Math.max(0,after-support)+Math.max(0,1-days/7)
   }
-  return pressure(second,first)<pressure(first,second)?!coin:coin
+  const previous=pressure(second,first)<pressure(first,second)?!coin:coin
+  const study=w.weekly?.landscape
+  if(!study)return previous
+  const risk=(host,mover)=>hostRisk(w,w.camps[host.tribe],
+    w.people.filter(p=>p.tribe===host.tribe).concat(household(w,mover)))
+  const maternal=risk(m,f),paternal=risk(f,m)
+  const stay=maternal===paternal?previous:maternal<paternal
+  if(stay!==previous)study.rerouted++
+  return stay
 }
 
 // Transfer a household only after physical contact. No population change

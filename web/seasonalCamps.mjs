@@ -1,3 +1,4 @@
+import {seasonalEstimate,hostRisk} from './settlement.mjs'
 import {familyBudget} from './weeklyCalibration.mjs'
 import {carryLots} from './weeklyStores.mjs'
 // Quarterly approximation of social transfers. Never allocate residents or
@@ -159,7 +160,11 @@ function survey(w,c,band){
   }
   for(const p of known){
     const r=p.routes[q], site=options.find(s=>s.id===r.site)
-    if(site && !w.camps.some((h,i)=>residents(w,i).length && dist(h,site)<17))return {site,r}
+    if(site && !w.camps.some((h,i)=>residents(w,i).length && dist(h,site)<17)){
+      if(!w.weekly?.landscape)return {site,r}
+      const estimate=Math.min(seasonalEstimate(w,r.estimate,q),seasonalEstimate(w,r.estimate,(q+1)%4))
+      return {site,r:{...r,estimate}}
+    }
   }
 }
 
@@ -242,13 +247,13 @@ export function seasonalCouncil(w){
         (h.store+h.dried)*quarterDays(w.quarter+3)>=7*(group.length+band.length)
       const usual=(band.length<=4 || c.lastGap>.1 || room) && h.lastGap<=0
       if((usual || supported) && group.length+band.length<=Math.min(18,h.potential*1.1))
-        hosts.push({j,km})
+        hosts.push({j,km,risk:w.weekly?.landscape?hostRisk(w,h,group.concat(band)):0})
     }
     if(c.review>=w.quarter)continue
     const strained=c.lastGap>.1 || pressure
     if(band.length<=8 && (strained || band.length<=4 || endangered) && hosts.length){
       if(endangered && !strained && band.length>4)w.weekly.reunion.early++
-      const {j,km}=hosts.sort((a,b)=>a.km-b.km)[0]
+      const {j,km}=hosts.sort((a,b)=>a.risk-b.risk || a.km-b.km)[0]
       if(pressure)study.pressureMoves++
       relocate(w,band,i,j,true,km)
       stats.mergers++
@@ -260,6 +265,10 @@ export function seasonalCouncil(w){
     if(!split && (!strained || r.estimate<c.potential*1.1))continue
     const party=split?splitParty(w,band):band
     if(!party.length)continue
+    if(w.weekly?.landscape && !viableParty(w,party,r.estimate)){
+      w.weekly.landscape.declines++
+      continue
+    }
     if(split && w.weekly?.reunion?.sites &&
       (!viableParty(w,party,r.estimate) || !viableParty(w,band.filter(p=>!party.includes(p)),c.potential))){
       w.weekly.reunion.deferred++
@@ -282,6 +291,7 @@ export function seasonalCouncil(w){
       c.cost+=band.length*walkKm(w,c,site)/1.7/8
       Object.assign(c,{x:site.x,z:site.z,potential:site.potential,store:c.store*share,dried:c.dried*share,banks:{},review:w.quarter})
       if(study){
+        if(w.weekly?.landscape)c.lastGap=0
         delete c.capacityHistory
         delete c.support
         delete c.pressure

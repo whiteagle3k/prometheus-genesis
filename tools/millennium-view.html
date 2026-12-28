@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A thousand years · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffcb8d;--b:#76e4be;--muted:#bad0d0;--line:#33515b}
+body{margin:0;background:radial-gradient(ellipse at 32% 0,#223c3a,transparent 58%),#0a161c;color:#f2f4ec;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:38px auto 80px}
+h1,h2{font:normal clamp(38px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(24px,4vw,36px);margin-top:0}p{max-width:780px;color:var(--muted)}
+header{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--b)}
+section{padding:clamp(12px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:#10212acc;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px auto}
+label,small{font-size:14px;color:var(--muted)}
+button,select,a{border-radius:9px;padding:10px 12px;border:1px solid #54737c;background:#1a3039;color:white;font:inherit;min-height:44px}
+select,input{display:block;width:100%;margin-top:5px;text-overflow:ellipsis}
+input{accent-color:var(--b);margin:0;min-height:36px}
+a{text-decoration:none}button{cursor:pointer}button:hover,a:hover,select:hover{border-color:var(--b)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffcf94;outline-offset:3px}
+nav,.tabs,.spread{display:flex;flex-wrap:wrap;gap:8px}.spread{justify-content:space-between}
+summary{cursor:pointer;font-size:17px;color:white}details{margin-top:14px}
+.a,td:nth-child(2){color:var(--a)}.b,td:nth-child(3){color:var(--b)}
+.card{background:#153039;padding:14px;border:1px solid var(--line);border-radius:10px}
+.card b{display:block;font:normal clamp(28px,4vw,44px) Georgia,serif;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:215px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;font-weight:400;border-bottom:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;color:#cde0dd;width:44%}
+thead th{font-weight:600}
+.note{border-left:3px solid var(--b);padding-left:12px}
+.tabs button{flex:1}
+button[aria-pressed=true]{color:#10232b;background:var(--b);font-weight:bold;border-color:var(--b)}
+#annual{font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+.grid{grid-template-columns:1fr;gap:6px}
+.card{display:flex;align-items:center;justify-content:space-between;padding:9px}
+th,td{padding:8px 2px;font-size:12px;overflow-wrap:anywhere}main{margin-top:20px}
+button,a{font-size:14px;padding:8px}section{margin-top:12px}summary{font-size:16px}
+.card b{font-size:26px}th:first-child{width:38%}
+}
+</style>
+<style>
+#maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#maps svg{height:auto;max-height:490px;background:#0a1a22;border-radius:10px}
+#maps small{display:block}
+#plot{cursor:crosshair}
+#cursor{display:block;width:calc(100% - 33px);margin-left:33px}
+output{font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:720px){#maps{grid-template-columns:1fr}}
+</style>
+<main>
+<header>EvoSim · Field studies / Long runs</header>
+<h1>A thousand years</h1>
+<p>Do families build lasting communities or move back towards the river? Compare the same starting population under two sets of rules. Choose a year to see which camps still have residents.</p>
+<section>
+<div class="grid">
+<label>Starting world<select id="world"></select></label>
+<label>Matched repeat<select id="rep"><option>1</option><option>2</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<label id="scenario">Mainland comparison<select id="arm"><option value="after">Revised rules · stress test</option><option value="area1000">Revised rules · area-based regrowth</option></select></label>
+<p id="setup"></p>
+<div id="summary" class="grid"></div>
+<svg id="plot" role="img" aria-label="Annual trajectories for both rules"></svg>
+<input type="range" min="2" max="1000" value="1000" id="cursor" aria-label="Year">
+<div class="spread"><small>Year 2</small><output for="cursor"></output><small>Year 1,000</small></div>
+<div class="tabs" id="years" role="group" aria-label="Jump to year">
+<button>10</button><button>50</button><button>200</button><button>500</button><button>750</button><button>1000</button>
+</div>
+</section>
+<section id="spatial">
+<h2>Where people live</h2>
+<p>Each dot represents one occupied camp outside the centre. The grid spacing is 12 km. The square marks the central region. The shaded strip marks the original eight neighbours. Both maps use the same scale.</p>
+<div id="maps"></div>
+<small>This schematic shows model terrain. Distances beyond the original neighbours are measured from the nearest original site.</small>
+</section>
+<section>
+<h2 id="year"></h2>
+<div id="outcomes"></div>
+<p>Pairs count co-resident partners of reproductive age. A surviving population can have no pairs at the selected census. Extinction is the first annual census with no residents anywhere.</p>
+<details><summary>About these runs</summary>
+<p>Two repeats per site share the same first two hourly years. The next 998 years use daily food and weekly decisions with matching weather and hazard draws. Changes in people's lives can alter which events affect them. The island and mainland starting populations differ.</p>
+<p>The two islands have no external immigration. On the mainland eight original camps bring 96 residents into the regional census at the end of year two. Opening new sites adds no people. The sample is too small to estimate historical survival probabilities.</p>
+</details>
+</section>
+<nav><a href="README.md#one-thousand-years">Methods and results</a><a href="millennium-checkpoints.csv">Censuses</a><a href="millennium.csv">Annual data</a><a href="dispersal.html">200-year study</a><a href="index.html">River studies</a></nav>
+</main>
+<script>
+const runs=@@RUNS@@
+const $=id=>document.getElementById(id)
+const titles={totalPopulation:'All residents',regionalPairs:'Reproductive pairs',people:'Central residents',
+  outside:'Exterior residents',outerPeople:'At new sites',frontierKm:'Occupied range, km'}
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
+for(const r of runs)if(r.rep===1 && r.stage==='before')$('world').add(new Option(r.region+' · '+r.seed,r.seed))
+let chosen,main,extent
+function setup(){
+  const mainland=runs.some(r=>r.seed===+$('world').value && r.policy==='D')
+  $('scenario').hidden=!mainland
+  chosen=['before',mainland?$('arm').value:'after'].map(stage=>runs.find(r=>r.seed===+$('world').value && r.rep===+$('rep').value && r.stage===stage))
+  main=chosen[0].policy==='D'
+  $('spatial').hidden=!main
+  $('setup').textContent=main?'The original river corridor (D) and the revised mainland. Both start with the same eight neighbouring camps.':'The original choice of residence (C) and the revised island. Each population lives on a closed island.'
+  if(main)$('setup').textContent+=$('arm').value==='after'?
+    ' The stress test reduces plant recovery when stocks are low.':
+    ' This follow-up uses an optimistic estimate of annual plant growth per square kilometre.'
+  const selected=$('metric').value
+  $('metric').replaceChildren(...Object.entries(titles).slice(0,main?6:2).map(([k,v])=>new Option(v,k)))
+  if([...$('metric').options].some(o=>o.value===selected))$('metric').value=selected
+  extent=[5,3]
+  for(const run of chosen)for(const sites of run.map)for(const site of sites)
+    for(let d=0;d<2;d++)extent[d]=Math.max(extent[d],Math.abs(site[d]))
+  plot()
+}
+function plot(){
+  const m=$('metric').value,W=$('plot').clientWidth
+  const peak=Math.max(1,...chosen.flatMap(r=>r[m]))
+  const y=n=>194-n/peak*174
+  const grid=[0,.5,1].map(f=>'<path d="M40 '+y(f*peak)+'H'+W+'" stroke="#33515b"/><text x="36" y="'+(y(f*peak)+4)+'" fill="#bad0d0" font-size="12" text-anchor="end">'+fmt(f*peak)+'</text>')
+  const lines=chosen.map((r,j)=>'<path d="'+r[m].map((n,i)=>(i?'L':'M')+(40+i*(W-48)/998)+' '+y(n)).join(' ')+'" stroke="var(--'+(j?'b':'a')+')" fill="none" stroke-width="1.7"/>')
+  $('plot').innerHTML=grid.join('')+lines.join('')+'<line id="marker" stroke="white" y1="8" y2="200"/>'
+  update()
+}
+function update(){
+  const t=+$('cursor').value,i=t-2,m=$('metric').value
+  const x=40+i*($('plot').clientWidth-48)/998
+  for(const k of ['x1','x2'])$('marker').setAttribute(k,x)
+  document.querySelector('output').textContent=$('year').textContent='Year '+fmt(t)
+  for(const button of $('years').children)button.setAttribute('aria-pressed',String(+button.textContent===t))
+  const value=chosen.map(r=>r[m][i])
+  value.push(value[1]-value[0])
+  $('summary').innerHTML=value.map((n,j)=>'<div class="card"><small>'+['Before','After','Change'][j]+'</small><b class="'+['a','b',''][j]+'">'+(j===2 && n>0?'+':'')+fmt(n)+'</b></div>').join('')
+  if(main){
+    const [a,b]=extent
+    let grid=''
+    for(let u=-a;u<=a;u++)grid+='M'+u+' '+(-b)+'V'+b
+    for(let v=-b;v<=b;v++)grid+='M'+(-a)+' '+v+'H'+a
+    $('maps').innerHTML=chosen.map((r,j)=>{
+      const sites=r.map[i],color=j?'b':'a'
+      return '<div class="'+color+'">'+(j?'After':'Before')+' · '+sites.length+' camps<svg role="img" aria-label="Exterior settlement grid" viewBox="'+[-a-1,-b-1,2*a+2,2*b+2].join(' ')+'"><rect x="-4.5" y="-.5" width="9" height="1" fill="#25495b"/><path d="'+grid+'" fill="none" stroke="#385761" stroke-width=".025"/><rect x="-.32" y="-.32" width=".64" height=".64" fill="white"/>'+
+        sites.map(([u,v,n])=>'<circle cx="'+u+'" cy="'+v+'" r="'+Math.min(.46,.104*Math.sqrt(n))+'" fill="var(--'+color+')"><title>'+n+' residents</title></circle>').join('')+
+        '</svg><small>'+r.outerPeople[i]+' residents beyond the original sites</small></div>'
+    }).join('')
+  }
+  $('outcomes').innerHTML='<table><thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead><tbody>'+
+    [...$('metric').options].map(o=>'<tr><th scope="row">'+o.text+'</th>'+chosen.map(r=>'<td>'+fmt(r[o.value][i])+'</td>').join('')+'</tr>').join('')+
+    '<tr><th scope="row">Extinct by this year</th>'+chosen.map(r=>{
+      const year=r.totalPopulation.indexOf(0)
+      return '<td>'+(year<0 || year>i?'No':'Year '+(year+2))+'</td>'
+    }).join('')+'</tr></tbody></table>'
+}
+$('world').onchange=$('rep').onchange=$('arm').onchange=setup
+$('metric').onchange=plot
+$('cursor').oninput=update
+$('plot').onclick=e=>{
+  $('cursor').value=2+Math.round(998*(e.clientX-$('plot').getBoundingClientRect().left-40)/($('plot').clientWidth-48))
+  update()
+}
+for(const button of $('years').children)button.onclick=()=>{$('cursor').value=button.textContent;update()}
+window.addEventListener('resize',plot)
+setup()
+</script>
+</html>

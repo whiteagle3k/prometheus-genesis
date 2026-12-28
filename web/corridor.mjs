@@ -1,5 +1,6 @@
 // Research-only mainland extension. Seasonal harvest opportunities are
 // measured in edible 2,400 kcal rations. They are never pantry inventory.
+import {takeWild} from './settlement.mjs'
 import {carryLots} from './weeklyStores.mjs'
 
 const total=a=>a.reduce((s,n)=>s+n,0)
@@ -63,12 +64,12 @@ export function provisionBank(w,r,work,week){
   const short=Math.max(0,1-(c.stock+c.preserved)/(7*Math.max(.001,r.need)))
   const rate=c.learnedAt===w.quarter?fit.novice:fit.rate+short*(fit.upper-fit.rate)
   const amount=Math.max(0,Math.min(c.remaining,c.ceiling*span,rate*work*r.weatherFactor*r.weights[week]*span))
-  c.remaining-=amount
   const parts=fit.mix.map((fraction,i)=>{
-    const n=amount*fraction
+    const n=w.weekly.landscape?takeWild(w,c,i,amount*fraction):amount*fraction
     model.harvest[i]+=n
     return n
   })
+  c.remaining-=w.weekly.landscape?total(parts):amount
   r.plants=parts[0]
   r.game=parts[1]/span
   r.bankFish=parts[2]/span

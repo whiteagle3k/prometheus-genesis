@@ -1,3 +1,4 @@
+import {startLandscape,habitatCensus} from '../web/settlement.mjs'
 import {startCorridor} from '../web/corridor.mjs'
 import {startRange,rangeSnapshot} from '../web/rangeStudy.mjs'
 import {startClock,checkClock} from '../web/clock.mjs'
@@ -216,13 +217,14 @@ if(moves)w.onUnionArrival=(from,to,added)=>{
     after:w.people.filter(p=>p.tribe===to).length})
 }
 if(process.env.EVOSIM_RESIDENCE_CHECK==='1'){
-  assert.ok(trialRange.active && (closed ? moves && +end===3 : +end===200 || process.env.EVOSIM_DISPERSAL==='smoke'))
+  assert.ok(trialRange.active && (closed ? moves && +end===3 : +end===200 || process.env.EVOSIM_DISPERSAL==='smoke' ||
+    (+end===1000 && process.env.EVOSIM_DISPERSAL==='millennium')))
   Object.assign(trialRange,{residence:true,redirects:0})
 }
 const dispersal=process.env.EVOSIM_DISPERSAL
 let expansion
 if(dispersal){
-  assert.ok(['run','smoke'].includes(dispersal) && trialRange && !closed && base===2)
+  assert.ok(['run','smoke','millennium'].includes(dispersal) && trialRange && !closed && base===2)
   if(['D','E'].includes(process.env.EVOSIM_BANKS)){
     assert.ok(mainland)
     startCorridor(w,[file.slice(0,-1)+'1',file].map(f=>JSON.parse(readFileSync(f+'.days'))),
@@ -230,6 +232,14 @@ if(dispersal){
   }
   expansion={outsideDays:0,outsideShort:0,outsideNeed:0,outsideLanded:0,outerDays:0,outerQuarters:0,longest:0,run:new Map(),outerHunger:0,
     outerDeaths:0,outerBirths:0,outerIn:0,outerOut:0}
+  if(dispersal==='millennium'){
+    const policy=process.env.EVOSIM_MILLENNIUM
+    assert.ok(['before','after','area','mobility','area1000'].includes(policy))
+    assert.equal(+end,['area','mobility'].includes(policy)?200:1000)
+    if(policy!=='before')startLandscape(w,policy==='area1000'?'area':policy)
+    Object.assign(expansion,{intoCentre:0,underPressure:0,priorGap:0,viaUnion:0,
+      unionPressure:0,localMoves:0,localPressure:0})
+  }
   const week=w.onWeek,death=w.onDeath
   w.onWeek=r=>{
     week(r)
@@ -249,9 +259,25 @@ if(dispersal){
     }
   }
   w.onNewborn=p=>{if(w.camps[p.tribe].depth>4)expansion.outerBirths++}
-  w.onUnionArrival=(from,to,n)=>countTransfer(from,to,n)
+  w.onUnionArrival=(from,to,n)=>countTransfer(from,to,n,true)
   w.onSettlement=(from,to,n)=>countTransfer(from,to,n)
-  function countTransfer(from,to,n){
+  function countTransfer(from,to,n,union=false){
+    // Count people at time of arrival using the last completed seasonal assessment.
+    const dest=w.camps[to]
+    if(dispersal==='millennium' && !dest.outside){
+      if(w.camps[from].outside){
+        expansion.intoCentre+=n
+        if(union)expansion.viaUnion+=n
+        if(dest.lastGap>0)expansion.priorGap+=n
+        if(dest.pressure){
+          expansion.underPressure+=n
+          if(union)expansion.unionPressure+=n
+        }
+      }else{
+        expansion.localMoves+=n
+        if(dest.pressure)expansion.localPressure+=n
+      }
+    }
     const was=w.camps[from].depth>4,now=w.camps[to].depth>4
     if(was!==now)expansion[now?'outerIn':'outerOut']+=n
   }
@@ -342,12 +368,29 @@ try{
         const {run,...metrics}=expansion
         Object.assign(row,metrics)
         assert.equal(row.outerPeople,row.outerIn-row.outerOut+row.outerBirths-row.outerDeaths)
+        if(dispersal==='millennium'){
+          const roster=new Map(w.people.map(p=>[p.id,p]))
+          row.regionalPairs=w.people.filter(p=>{
+            const f=roster.get(p.partner)
+            return p.sex && f && f.partner===p.id && f.tribe===p.tribe && fertile(w,p) && fertile(w,f)
+          }).length
+          row.regionalChildren=w.people.filter(p=>age(w,p)<18).length
+          row.map=[]
+          for(const [i,c] of w.camps.entries())if(c.outside){
+            const n=w.people.filter(p=>p.tribe===i).length
+            if(n)row.map.push([Math.sign(c.x)*(c.column??c.depth),c.lateral??0,n])
+          }
+          assert.equal(row.map.reduce((s,p)=>s+p[2],0),row.outside)
+          if(annual.length)assert.equal(row.intoCentre,row.arrivals-annual[0].arrivals)
+          row.millennium=process.env.EVOSIM_MILLENNIUM
+          if(w.weekly.landscape)row.habitat=habitatCensus(w)
+        }
         const banks=w.weekly.corridor
         if(banks)Object.assign(row,{bankPlants:banks.harvest[0],bankGame:banks.harvest[1],
           bankFish:banks.harvest[2],available:banks.available,unused:banks.unused,
           packed:banks.packed,foundings:banks.foundings,refusedSplits:banks.refused})
       }
-      if([10,50,100,150,200].includes(y) && process.env.EVOSIM_PROGRESS)
+      if([10,50,100,150,200,300,400,500,600,700,800,900,1000].includes(y) && process.env.EVOSIM_PROGRESS)
         console.error(JSON.stringify({year:y,people:row.people,outside:row.outside,hunger:row.hungerDeaths}))
     }
     annual.push(row)
