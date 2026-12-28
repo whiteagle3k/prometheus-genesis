@@ -13,7 +13,7 @@ const roots=new Set([3,10,12])
 const nuts=new Set([5,8,14])
 const zeros=()=>Array(15).fill(0)
 const mean=values=>sum(values)/values.length
-const energy=i=>plantKcal(i,{forest:true})*(i===8?.9:1)/kcal
+export const fieldEnergy=i=>plantKcal(i,{forest:true})*(i===8?.9:1)/kcal
 function mix(food){
   const n=newDietMemory()
   countMeal(n,food,true)
@@ -49,8 +49,8 @@ export function fitField(histories){
       throw Error('Unclassified plant return')
   }
   const last=histories[1][365]
-  const stock=last.standing.map((x,i)=>x*energy(i))
-  const capacity=last.limit.map((x,i)=>x*energy(i))
+  const stock=last.standing.map((x,i)=>x*fieldEnergy(i))
+  const capacity=last.limit.map((x,i)=>x*fieldEnergy(i))
   let t=0
   const seasons=lengths.map(length=>{
     const land=zeros(),weeks=[]
@@ -64,7 +64,7 @@ export function fitField(histories){
         for(let j=0;j<15;j++){
           const got=(b.crops[j]-a.crops[j])/kcal
           if(got<0)throw Error('Negative returns')
-          net[j]+=(got+(b.standing[j]-a.standing[j])*energy(j))/2
+          net[j]+=(got+(b.standing[j]-a.standing[j])*fieldEnergy(j))/2
           caught[j]+=got
           land[j]+=got
         }
@@ -168,7 +168,11 @@ export function openField(w,week){
   const row=season.weeks[week]
   if(arm==='B')for(let j=0;j<15;j++){
     const before=field.stock[j]
-    const after=Math.max(0,Math.min(field.capacity[j],before+row.net[j]))
+    // A fitted fraction acts on each plot's own vacancies (or stock for
+    // losses). Grounds.harvest applies this same fractional change locally.
+    const rate=field.turnover?.[w.quarter%4][week][j]
+    const net=rate==null?row.net[j]:rate*(rate>=0?field.capacity[j]-before:before)
+    const after=Math.max(0,Math.min(field.capacity[j],before+net))
     if(after>before)recordFlow(field,'grown',after-before)
     else recordFlow(field,'loss',before-after)
     field.stock[j]=after

@@ -274,8 +274,10 @@ export function familyWeek(w,links,days,newborn){
         w.weekly.adaptiveKin?options.map(f=>kinship(w,m.id,f.id)):null
       const pool=risks?options.filter((f,i)=>risks[i]===Math.min(...risks)):options
       const f=pool[Math.floor(rand(w.weekly)*pool.length)]
-      if(w.weekly.panel && m.tribe!==f.tribe && links.assembly?.has(m.tribe+'/'+f.tribe))
+      if(w.weekly.panel && m.tribe!==f.tribe && links.assembly?.has(m.tribe+'/'+f.tribe)){
         stats.assemblyUnions++
+        if(links.extra)w.weekly.rounds.unions++
+      }
       if(f.tribe!==m.tribe){
         w.onUnionMove?.(m,f)
         const km=links.get(m.tribe+'/'+f.tribe)

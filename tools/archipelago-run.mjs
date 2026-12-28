@@ -1,7 +1,7 @@
 import {trackFieldBalance} from '../web/fieldDiet.mjs'
 import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads'
 import {once} from 'node:events'
-import {writeFileSync,renameSync} from 'node:fs'
+import {readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {study} from './weekly-study.mjs'
@@ -16,15 +16,23 @@ import {sites,panels,seedFamilies,invitation,Registry,meet,applyVisit,childSurvi
 import {territory,found} from './territory.mjs'
 import {harbours,contact,unload,navigationAudit} from './voyages.mjs'
 
+import {startRounds,roundMetrics} from './rounds.mjs'
+import {habitatCensus,stepKm} from '../web/settlement.mjs'
+
+const rounds=process.env.EVOSIM_ROUNDS
 const arm=process.env.EVOSIM_SETTLERS
+if(rounds)assert.ok(['C','D'].includes(rounds) && arm==='C')
 const voyages=['B','C','return'].includes(arm)
 
 async function run({index,panel,rep,end,root}){
-  const i=sites[index],n=Number(panel.slice(1)),site=studySite(i,false)
+  const regional=!!rounds && panel.startsWith('m')
+  const i=regional?Number(panel.slice(1)):sites[index],n=regional?72:Number(panel.slice(1)),site=studySite(i,regional)
+  const prefix=root+'/hourly/'+(regional?'m':'h')+i+'.'
   const founders=(w,initial)=>seedFamilies(w,initial,n,block=>
     simplify(watchWorld((site.seed^Math.imul(block,0xa511e9b3))>>>0,false,true,true,true,true,true,site.layout),true))
-  const {value:w,done}=await study(i,'i','B',root+'/hourly/h'+i+'.2','1000','B',null,founders).next()
-  assert.ok(done && w.people.length===n && w.weekly.adaptiveKin)
+  const {value:w,done}=await study(i,regional?'m':'i','B',prefix+'2','1000','B',null,founders,regional).next()
+  const opening=n+(regional?96:0)
+  assert.ok(done && w.people.length===opening && w.weekly.adaptiveKin)
   const v=w.weekly,stats=v.stats
   trackFieldBalance(v.field.field)
   v.recentKin=true
@@ -44,9 +52,32 @@ async function run({index,panel,rep,end,root}){
     v.catchment.grounds=territory(w,arm==='C'?'land':arm)
     if(voyages || arm==='division')v.found=found
   }
-  let generation=0,days=0,base=0
-  w.onNewborn=p=>{generation=Math.max(generation,p.generation)}
-  w.onWeek=r=>{days+=r.band.length*r.span}
+  if(rounds==='D')startRounds(w,[1,2].map(y=>JSON.parse(readFileSync(prefix+y+'.days'))))
+  if(regional){
+    // Use observed net replacement (including field losses) per unit of
+    // dry area instead of the earlier unlimited positive-flow bound.
+    const net=v.field.field.seasons.flatMap(s=>s.weeks).reduce((a,r)=>a+r.net.reduce((x,y)=>x+y,0),0)
+    const positive=process.env.EVOSIM_OUTER_POSITIVE==='1'
+    v.landscape.netPlant=positive?v.catchment.productivity.reduce((s,n)=>s+n,0)/2400*stepKm**2:
+      Math.max(0,net)*stepKm**2/v.catchment.area
+  }
+  let generation=0,days=0,base=0,outerDays=0,outerBirths=0,outerDeaths=0,outerIn=0,outerOut=0
+  if(regional){
+    w.onDeath=p=>{if(w.camps[p.tribe].depth>4)outerDeaths++}
+    w.onUnionArrival=w.onSettlement=(i,j,n)=>{
+      const from=w.camps[i].depth>4,to=w.camps[j].depth>4
+      if(to && !from)outerIn+=n
+      if(from && !to)outerOut+=n
+    }
+  }
+  w.onNewborn=p=>{
+    generation=Math.max(generation,p.generation)
+    if(regional && w.camps[p.tribe].depth>4)outerBirths++
+  }
+  w.onWeek=r=>{
+    days+=r.band.length*r.span
+    if(regional && r.c.depth>4)outerDays+=r.band.length*r.span
+  }
   const backend=participants({EVOSIM_ENTITIES:'native',...process.env})
   assert.ok(backend)
   const annual=[]
@@ -57,7 +88,7 @@ async function run({index,panel,rep,end,root}){
   try{
     for(let y=0;y<=end;y++){
       if(y)for(let q=0;q<4;q++){
-        if(q===1){
+        if(!regional && q===1){
           const baseInvite=invitation(panel,rep,y,index)
           const call=baseInvite??(voyages?invitation(panel,rep,y,index,1):null)
           if(call){
@@ -77,8 +108,9 @@ async function run({index,panel,rep,end,root}){
       }
       checkClock(w)
       assert.equal(w.time,start+y*year)
-      assert.equal(w.people.length,n+w.counts.births-w.counts.deaths+travel.arrivals-travel.departures)
-      assert.equal(w.counts.births,stats.observedBirths)
+      assert.equal(w.people.length,opening+w.counts.births-w.counts.deaths+travel.arrivals-travel.departures)
+      assert.equal(w.counts.births,stats.observedBirths+stats.externalBirths)
+      if(regional)habitatCensus(w)
       const live=new Map(w.people.map(p=>[p.id,p]))
       assert.equal(live.size,w.people.length)
       const pairs=w.people.filter(p=>{
@@ -91,6 +123,15 @@ async function run({index,panel,rep,end,root}){
       annual.push({year:y,people:w.people.length,pairs,children,births,deaths,hungerDeaths,days,
         loadDeaths,doubleBirths,generation,eligibleDays,pairedDays,kinBlockedDays,
         immigrantChildren:v.strait.children,...travel,
+        ...(rounds?roundMetrics(w):{}),
+        ...(regional?{
+          outerDays,outerBirths,outerDeaths,outerIn,outerOut,
+          outside:w.people.filter(p=>w.camps[p.tribe].outside).length,
+          frontier:w.people.filter(p=>w.camps[p.tribe].depth>4).length,
+          intoCentre:stats.arrivals,outOfCentre:stats.departures,opens:v.rangeStudy.opens,
+          outsideBirths:stats.externalBirths,outsideDeaths:stats.externalDeaths,
+          outsideHunger:stats.externalHunger,netPlant:v.landscape.netPlant
+        }:{}),
         ...(arm?{
           unmatchedDays:stats.unmatchedDays,remoteDays:stats.remoteDays,
           women:w.people.filter(p=>p.sex && fertile(w,p)).length,
@@ -108,9 +149,10 @@ async function run({index,panel,rep,end,root}){
 }
 
 async function network(root,panel,rep,end,out){
-  assert.ok(panels.includes(panel) && [1,2].includes(rep) && Number.isInteger(end) && end>0 && end<=5000)
+  const regional=!!rounds && ['m0','m2'].includes(panel)
+  assert.ok((regional || panels.includes(panel)) && [1,2].includes(rep) && Number.isInteger(end) && end>0 && end<=5000)
   const registry=new Registry(),routes=new Map(),pending=new Map()
-  const workers=sites.map((_,index)=>new Worker(new URL(import.meta.url),{workerData:{root,panel,rep,end,index}}))
+  const workers=(regional?[panel]:sites).map((_,index)=>new Worker(new URL(import.meta.url),{workerData:{root,panel,rep,end,index}}))
   const results=[],navigation=voyages?navigationAudit():undefined
   try{
     await Promise.all(workers.map((worker,i)=>new Promise((resolve,reject)=>{
@@ -140,7 +182,7 @@ async function network(root,panel,rep,end,out){
       assert.equal(sum('visits'),sum('hosted'))
       assert.equal(sum('travel'),2*(sum('departures')+sum('visits')))
     }
-    writeFileSync(out+'.part',JSON.stringify({arm,panel,rep,end,results,navigation}))
+    writeFileSync(out+'.part',JSON.stringify({arm,rounds,panel,rep,end,results,navigation}))
     renameSync(out+'.part',out)
   }finally{await Promise.all(workers.map(worker=>worker.terminate()))}
 }

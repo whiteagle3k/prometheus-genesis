@@ -68,10 +68,18 @@ export function assemble(w,rows,links,week){
   // A spring rendezvous follows winter. Invite neighbours who can pay
   // their own way, including bands that missed both warm-season meetings.
   const spring=w.weekly.reunion && w.quarter%4===0 && week===9
-  if(!spring && (week!==5 || ![1,2].includes(w.quarter%4)))return
+  const extra=w.weekly.rounds && ((w.quarter%4===0 && week===3) || (w.quarter%4===2 && week===10))
+  if(!spring && !extra && (week!==5 || ![1,2].includes(w.quarter%4)))return
   const away=new Set(w.weekly.relief?.trips.map(t=>t.from))
   const available=rows.filter(r=>!away.has(r.i) && r.adults.length && r.balance>r.need &&
     (!spring || !r.c.outside) && ![...links.keys()].some(k=>k.startsWith(r.i+'/')))
+  if(extra){
+    // Prioritise camps with an unpartnered adult. Eligibility and kin
+    // are still checked in familyWeek after the delegates have travelled.
+    const waiting=r=>r.adults.some(p=>p.unpairedSince!=null)
+    available.sort((a,b)=>Number(waiting(b))-Number(waiting(a)))
+    links.extra=true
+  }
   if(spring)available.sort((a,b)=>(b.c.isolated??0)-(a.c.isolated??0))
   const busy=new Set()
   links.assembly=new Set()
@@ -90,6 +98,10 @@ export function assemble(w,rows,links,week){
       if(party.length===4)break
     }
     if(party.length<2)continue
+    if(extra){
+      w.weekly.rounds.meetings++
+      w.weekly.rounds.contacts+=party.length-1
+    }
     stats.gatherings++
     if(spring)w.weekly.reunion.spring++
     stats.guests+=party.length-1

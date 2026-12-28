@@ -227,7 +227,10 @@ export function seasonalCouncil(w){
       }
       if(founded)continue
     }
-    const scout=survey(w,c,band)
+    const rounds=w.weekly?.rounds
+    const seasonal=rounds && w.quarter-c.review>=2 ?
+      rounds.circuit(w,c,band,w.camps.filter((h,j)=>!h.outside && residents(w,j).length)):null
+    const scout=seasonal??survey(w,c,band)
     const teacher=band.find(p=>age(w,p)>=18 && p.banks && Object.values(p.banks)
       .some(r=>w.time-r.at<2*8760))
     const pupil=band.find(p=>age(w,p)>=8 && age(w,p)<18)
@@ -267,15 +270,22 @@ export function seasonalCouncil(w){
       const room=pressure && h.support>=group.length+band.length &&
         (h.store+h.dried)*quarterDays(w.quarter+3)>=7*(group.length+band.length)
       const usual=(band.length<=4 || c.lastGap>.1 || room) && h.lastGap<=0
-      if((usual || supported) && group.length+band.length<=Math.min(18,h.potential*1.1))
-        hosts.push({j,km,risk:w.weekly?.landscape?hostRisk(w,h,group.concat(band)):0})
+      const proactive=rounds && early && !endangered && !usual && band.length>4 &&
+        !w.weekly.relief.trips.some(t=>t.from===i || t.from===j) &&
+        h.lastGap<.02 && (h.store+h.dried)*quarterDays(w.quarter+3)>=7*(group.length+band.length) &&
+        rounds.complementary(w,band,group)
+      if((usual || supported || proactive) && group.length+band.length<=Math.min(18,h.potential*1.1))
+        hosts.push({j,km,proactive,risk:w.weekly?.landscape?hostRisk(w,h,group.concat(band)):0})
     }
     if(c.review>=w.quarter)continue
     const strained=c.lastGap>.1 || pressure
-    if(band.length<=8 && (strained || band.length<=4 || endangered) && hosts.length){
+    const normal=strained || band.length<=4 || endangered
+    const willing=normal?hosts:hosts.filter(h=>h.proactive)
+    if(band.length<=8 && willing.length){
       if(endangered && !strained && band.length>4)w.weekly.reunion.early++
-      const {j,km}=hosts.sort((a,b)=>a.risk-b.risk || a.km-b.km)[0]
+      const {j,km,proactive}=willing.sort((a,b)=>a.risk-b.risk || a.km-b.km)[0]
       if(pressure)study.pressureMoves++
+      if(proactive)rounds.mergers++
       relocate(w,band,i,j,true,km)
       stats.mergers++
       continue
@@ -283,7 +293,7 @@ export function seasonalCouncil(w){
     if(!scout || w.quarter-c.review<2)continue
     const {site,r}=scout
     const split=!w.weekly?.found && band.length>(strained?14:18) && c.store+c.dried>=2*band.length/90
-    if(!split && (!strained || r.estimate<c.potential*1.1))continue
+    if(!split && !seasonal && (!strained || r.estimate<c.potential*1.1))continue
     const party=split?splitParty(w,band):band
     if(!party.length)continue
     if(w.weekly?.landscape && !viableParty(w,party,r.estimate)){
@@ -318,6 +328,11 @@ export function seasonalCouncil(w){
         delete c.pressure
       }
       for(const p of band)Object.assign(p,{x:c.x,z:c.z})
+      if(seasonal){
+        rounds.moves++
+        rounds.returns+=Number(seasonal.returning)
+        rounds.km+=seasonal.km
+      }
       stats.moves++
     }
   }

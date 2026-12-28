@@ -2145,3 +2145,97 @@ Across the six final 100-year windows in B, there are 86 births and 284 deaths. 
 Across these six networks per rule set, the median year of the first completely empty census was 1,778 in A, 440.5 in B and 678.5 in C. Pooling person-days across all six runs gives 5.07, 12.27 and 9.15 hunger deaths per 1,000 person-years respectively. C records 27 landings, with 26 occupations lasting at least another 25 annual censuses. These descriptive totals combine different opening population sizes. The matched rows above are the primary comparison.
 
 The archive check matched all 30,006 annual network records from A. The six B audit runs matched all individual island censuses from the original B runs. The tests check conservation of residents, travelling food and field stocks. Those checks establish internal consistency only. A useful next test would compare local plant replacement and seasonal movement against independent hourly records for each camp, including years of poor returns, before using any of the three variants to estimate carrying capacity.
+
+## Seasonal rounds and connected settlements
+
+[Compare the runs](rounds.html) · [Outcomes](rounds-summary.csv) · [Annual counts](rounds.csv) · [Locations](rounds-sites.csv) · [Final generations](rounds-windows.csv) · [Hourly comparison](rounds-holdout.csv)
+
+This study follows the same eight islands in three networks, each on two calendar streams. L72 starts with 72 people on each island and fixed neighbours. R72 rotates neighbours and uses the childhood load model. S150 starts with 150 per island and permits household exchanges between populated islands. The continental comparison covers the Danube and Rhine templates separately, each with two streams. Each starts with 72 residents in the central area and eight neighbouring camps of 12 people. The island network and each continental region have different starting populations, geography and resource accounting. Compare C and D **within** a setting. Differences between a continental valley and a network of islands do not isolate the effect of water.
+
+C preserves the previous fitted travel cost and persistent plots. The six island controls are checked against the prior C summaries. D adds the following mechanisms together.
+
+* **Seasonal plant recovery.** [Repeated harvesting of geophytes on the Cape south coast](https://pmc.ncbi.nlm.nih.gov/articles/PMC9074880/) documents continued yields and eventual declines. [Hadza fallback foods](https://pubmed.ncbi.nlm.nih.gov/19350623/) highlight differences between preference and availability. For each of 15 plant categories and 52 weekly intervals we sum the change in standing edible energy plus deliveries over two hourly fitting years. Positive net replacement divided by opening free capacity plus deliveries gives a bounded fraction of local vacancies refilled. Negative replacement divided by opening stock gives the fraction lost. Rates are clipped to physically available quantities. They are applied to each plot without moving food from its neighbours. Weekly rates are inferred from the simulator's hourly records. They are not measurements of Pleistocene regrowth.
+* **Seasonal moves.** [Research on the energetics of residential mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/) motivates charging for reconnaissance, carrying and lost labour. A central camp keeps up to four years of site observations. Scouts can revisit a location known from this season or try a free spring within a 15 km walk. A forecast uses the local edible stock, season of availability, replenishment and site potential. The group must cover travel and improve its estimated seasonal supply by more than 10%, with at least a week of prospective food and enough labour. It carries a limited share of existing stores. The forecast adds no food.
+* **Earlier mergers.** [A 25-year study of Savannah Pumé partner availability](https://pmc.ncbi.nlm.nih.gov/articles/PMC5540858/) motivates screening for a shortage of suitable partners before a food crisis. An isolated group of five to eight people without a reproductive pair can approach a known camp after one assessment. The host needs room, seven days of food for both groups and a compatible potential partner. Both parties keep their existing kinship checks. No couple is assigned by the council.
+* **Recurring meetings.** [Hill et al. on contact across bands](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0102806) and [residence in 32 foraging societies](https://pubmed.ncbi.nlm.nih.gov/21393537/) support treating contacts as opportunities. Two additional invitations in spring and autumn prioritise camps with unpaired adults. Existing travel, food, route, conflict, pedigree and time limits apply. The model records attendance and actual new unions separately. The timing, thresholds and distances are test assumptions.
+
+The outer mainland uses the existing finite 12 km grid and separate plant, game and river budgets. Both arms use the central area's annual **net** plant replacement per square kilometre scaled to a 144 km² cell, distributed across seasons according to the existing harvest profile. This includes negative field weeks omitted by the earlier optimistic area experiment. The initial surrounding bands are present at year zero. No new people are supplied after the start. The seasonal plant curves, spring surveys and earlier local mergers apply to the detailed central terrain. The outer grid retains aggregate renewal and existing corridor movement. Meetings are available across both. This makes the mainland an extension of the earlier experiment, with new controls and a different opening roster from the previous millennium study.
+
+### Check against the hourly model
+
+We held the sites at the end of year two fixed, then requested each original camp's recorded deliveries in year three. We evaluated final standing stocks for each food category at each of 52 week ends. Errors are sums of absolute differences divided by the sum of recorded stocks. Bias uses signed differences. Harvest coverage is total deliverable energy divided by requested energy. A landscape-week counts as short if even one original camp cannot meet the full request.
+
+| Terrain | Stock error C → D | Stock bias C → D | Harvest covered C → D | Short weeks C → D |
+|---|---:|---:|---:|---:|
+| Eight islands | 10.01% → 6.90% | −0.14% → −3.71% | 96.37% → 97.07% | 47 → 46 of 416 |
+| Two valleys | 9.23% → 5.10% | +1.78% → −1.16% | 97.16% → 97.34% | 16 → 22 of 104 |
+| Combined | 9.86% → 6.55% | +0.24% → −3.21% | 96.53% → 97.12% | 63 → 68 of 520 |
+
+D reduces absolute error on all ten landscapes. Its systematic downward bias and short weeks remain important limitations. Five original camp positions changed during the reference year and the valleys each added one camp. The replay omits new camps' requests. Six island maps kept all original positions and camp counts. This check is internal to the simulator. The hourly records use their own populations, so it does not validate the long-run fertility or survival of the new founders.
+
+### Reproduction
+
+Use an empty private directory at `$ROOT`, the native Prometheus runtime and Node 22. Job counts control throughput only. Each annual record follows 365 days. The long projection updates household decisions weekly and food use daily. This run uses local utility without live Gemini calls. The research choices are opt-in. The public watch scenario retains its current settings.
+
+```sh
+EVOSIM_FIELD_DIET=1 PANELS=h INDICES="0 1 2 3 12 13 14 15" JOBS=8 bash tools/provision-study.sh "$ROOT"
+EVOSIM_FIELD_DIET=1 PANELS=m INDICES="0 2" JOBS=2 bash tools/provision-study.sh "$ROOT"
+python3 tools/rounds-runs.py "$ROOT" islands --jobs 3
+python3 tools/rounds-runs.py "$ROOT" mainland --jobs 8
+python3 tools/rounds-runs.py "$ROOT" mainland --positive --jobs 6
+node tools/settlement-holdout.mjs "$ROOT" --rounds
+python3 tools/rounds-report.py "$ROOT"
+node --test tests/rounds.test.mjs
+node tests/rounds-view.mjs
+```
+
+The report verifies founding rosters and matching weather and event calendars for C and D, checks census balances at each location, and reconciles sea travel and carried food across each network. The valley accounting checks moves across the central boundary and the boundary of new territory separately. New territory starts beyond the eight occupied neighbouring settlements. A crossing counts each person each time. The frontier balance equals births minus deaths plus arrivals minus exits.
+
+The last occupied year plus one gives the first empty census of an entire network or valley. A single island can be recolonised, so its corresponding date follows the **last** local occupation. A missing date indicates residents in year 5,000. Terminal windows end at the first empty census or the study horizon. Pairing obstacles use the number of eligible woman-days as their denominator and cover the central population only on the mainland. Deaths attributed to hunger are divided by all person-years at risk. The same people can attend multiple gatherings. New unions at extra gatherings count where people paired, without assuming these unions were additional to those that would otherwise have formed.
+
+### Where the mainland estimate comes from
+
+The two annual plant budgets can be checked against the third hourly year on the central maps. The unit below is 2,400 kcal per 144 km² per year. The third-year calculation includes all camps, including new ones. The change in standing edible stock plus all deliveries gives net replacement. Values are rounded.
+
+| Valley | Fitted net | Positive weeks only | Year 3 collected | Year 3 net |
+|---|---:|---:|---:|---:|
+| Danube | 3,164 | 6,049 | 3,070 | 3,170 |
+| Rhine | 3,014 | 5,961 | 2,728 | 2,606 |
+
+The two-year net estimate is much closer to the third year in the centre. Neither method measures how productive the surrounding terrain would be under heavier harvesting. In particular, net replacement reflects the losses and actual harvests of the fitting population. Using it as the ceiling for a more densely occupied cell can penalise settlement there. Using positive weeks alone lets a portion of the seasonal growth escape subsequent losses. The [200-year comparison](rounds-renewal.csv) measures how much the result depends on this modelling choice.
+
+### Results over 5,000 years
+
+None of the twenty histories retained residents in year 5,000. D outlasted C in three of ten matched comparisons. Among the six island networks, the median first empty census was year 678.5 in C and 578.5 in D. Across the four mainland runs per arm, it was year 792.5 in C and 479.5 in D. The two repeats share their opening geography and families. They are too few to estimate a reliable extinction probability.
+
+| Setting | Repeat | Residents in year 200 C → D | Last birth C → D | First empty census C → D | Change in years |
+|---|---:|---:|---:|---:|---:|
+| R72 | 1 | 347 → 323 | 694 → 538 | 749 → 589 | −160 |
+| R72 | 2 | 327 → 263 | 495 → 463 | 568 → 521 | −47 |
+| S150 | 1 | 91 → 127 | 396 → 510 | 462 → 568 | +106 |
+| S150 | 2 | 245 → 250 | 673 → 722 | 750 → 766 | +16 |
+| L72 | 1 | 261 → 121 | 577 → 442 | 651 → 510 | −141 |
+| L72 | 2 | 262 → 177 | 639 → 525 | 706 → 593 | −113 |
+| Danube | 1 | 45 → 50 | 339 → 355 | 407 → 436 | +29 |
+| Danube | 2 | 65 → 108 | 705 → 473 | 786 → 532 | −254 |
+| Rhine | 1 | 92 → 24 | 1,209 → 303 | 1,274 → 376 | −898 |
+| Rhine | 2 | 72 → 81 | 750 → 457 | 799 → 523 | −276 |
+
+Both S150 repeats improved. They also allow household exchanges, so the initial population alone cannot explain this contrast. Over all island runs, deaths attributed to hunger rose from 9.15 to 9.58 per 1,000 person-years. The corresponding valley rates rose from 5.90 to 6.58. These pooled figures weight longer and larger populations more heavily.
+
+In D the six island runs recorded 1,309 seasonal moves including 758 returns, five early mergers and 79 unions at 16,965 extra meetings. All gatherings together recorded 213 unions in D against 167 in C. The four valley runs recorded 91 central moves including 26 returns, three early mergers and 16 unions at 3,370 extra meetings. Across all valley gatherings unions fell from 45 to 35. A contact alone rarely resulted in a new pair. Other ways of pairing remain available.
+
+In the last 100 years of each island network, D recorded 99 births and 266 deaths, including 13 attributed directly to hunger. Of 422,352 eligible woman-days, 48.5% had no available male partner, 16.7% were blocked by kinship and 1.1% lacked contact with a compatible man. Among the valley runs, D recorded 36 births and 102 deaths including five hunger deaths over the corresponding final windows. These windows select small, declining populations by construction. They show how the final decline unfolded. They cannot establish why earlier cohorts shrank.
+
+### Frontier sensitivity at 200 years
+
+Each line sums the same four valley runs at year 200. The frontier is the portion beyond the original neighbouring camps. Natural change is cumulative births minus deaths there. Net arrivals are cumulative entries minus exits there.
+
+| Plant accounting | Arm | All residents | Outside centre | Frontier | Natural change on frontier | Net arrivals |
+|---|---|---:|---:|---:|---:|---:|
+| Net | C | 274 | 29 | 24 | −59 | +83 |
+| Net | D | 263 | 29 | 20 | −55 | +75 |
+| Positive only | C | 1,703 | 1,450 | 1,115 | +653 | +462 |
+| Positive only | D | 1,993 | 1,645 | 1,263 | +690 | +573 |
+
+The new sites had a natural deficit under the net estimate. Under the optimistic estimate, births exceeded deaths, and inward migration reinforced that growth. This sensitivity check ends in year 200. It cannot establish 5,000-year survival. A useful next experiment would vary local harvesting pressure in hourly runs, measure how much standing stock senesces before collection, and fit an outer cell model to those responses. The four changes in D also need separate comparisons on the same calendar streams before recommending any one of them for the public simulation.

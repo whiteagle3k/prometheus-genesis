@@ -43,7 +43,7 @@ const fieldArm=process.env.EVOSIM_FIELD_ARM
 const networkArm=process.env.EVOSIM_NETWORK_ARM
 if(networkArm)assert.ok(fieldArm==='B' && ['A','C','B','D','E'].includes(networkArm))
 if(fieldArm)assert.equal(provisioning,'B')
-export async function* study(index,kind,arm,file,end='200',trial,other,founders){
+export async function* study(index,kind,arm,file,end='200',trial,other,founders,regional=false){
 const panel=trial!=null
 const legacy=!panel && arm==='A'
 if(panel)assert.ok(arm==='B' && ['A','B','C','D','E','F','G'].includes(trial))
@@ -91,7 +91,7 @@ w.seed=initial.seed
 w.quarter=4*base
 w.river.grams=world.foodAccess.fishGrams
 if(founders){
-  assert.ok(!mainland && !kinArm && !paired && base===2 && !closed)
+  assert.ok(mainland===regional && !kinArm && !paired && base===2 && !closed)
   w.people=founders(w,initial)
   w.lineage=w.people.map(p=>[p.id,p.born,p.parents,p.tribe])
   activate(layoutFor(w.setup))

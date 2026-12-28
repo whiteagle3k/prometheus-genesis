@@ -2727,6 +2727,18 @@
     "year": 2012
   },
   {
+    "title": "Hunter-gatherer inter-band interaction rates",
+    "topics": [
+      "Food and energy",
+      "Social networks"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0102806",
+    "usedIn": [
+      "docs/community/README.md",
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Hill",
     "doi": "10.1371/journal.pone.0102806",
     "title": "Hunter-Gatherer Inter-Band Interaction Rates: Implications for Cumulative Culture",
@@ -4908,7 +4920,8 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/19350623/",
     "usedIn": [
       "docs/island-diet.md",
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/river-food/README.md"
     ],
     "year": 2009
   },
@@ -5493,16 +5506,6 @@
       "Social networks"
     ],
     "url": "https://digitalcommons.usu.edu/hwi/vol17/iss1/4/",
-    "usedIn": [
-      "docs/community/README.md"
-    ]
-  },
-  {
-    "title": "Hunter-gatherer inter-band interaction rates",
-    "topics": [
-      "Social networks"
-    ],
-    "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0102806",
     "usedIn": [
       "docs/community/README.md"
     ]

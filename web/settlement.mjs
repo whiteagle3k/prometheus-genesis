@@ -46,7 +46,7 @@ export function renewHabitat(w,weather,supply){
       // an optimistic assumption of no subsequent field losses.
       let replacement=flow*(.25+.75*share)*.65
       if(k===0 && landscape.policy==='area'){
-        const perYear=sum(w.weekly.catchment.productivity)/2400*stepKm**2
+        const perYear=landscape.netPlant??(sum(w.weekly.catchment.productivity)/2400*stepKm**2)
         replacement=perYear*flow/cap
       }
       const gain=Math.min(cap-c.wild[k],replacement*weather*supply)

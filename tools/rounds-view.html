@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where can a camp survive? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ebf4ef;background:#0b181d;font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1080px,93%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #345057}
+a{color:#90e4d1;text-underline-offset:4px}small,header,label,footer{font-size:.84rem;color:#adc8c3}
+h1,h2,h3{font:normal clamp(2.2rem,5.6vw,4rem)/1.07 Georgia,serif;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:clamp(1.7rem,4vw,2.4rem)}h3{font-size:1.55rem;margin:0 0 15px}
+p{max-width:76ch;color:#cfdfdc;margin:10px 0 22px}
+nav,.buttons,.labels{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{flex:1 1 152px}label:first-child{flex-grow:1.6}select,button{color:#eafaf6;border:1px solid #3e6064;background:#193439;border-radius:8px;cursor:pointer;min-height:44px;font:inherit;padding:8px 10px}
+button:hover,select:hover{border-color:#95dacc}select{display:block;width:100%;margin-top:5px;font-size:.98rem}
+button:disabled{opacity:.55;cursor:default}
+section{padding:clamp(14px,2.7vw,28px);margin:18px 0;background:#11272c;border:1px solid #2d494e;border-radius:18px}
+#chart{display:block;width:100%;height:288px;cursor:crosshair;touch-action:pan-y}
+#year{width:100%;accent-color:#77d6bc;margin:14px 0 18px;cursor:pointer}
+.C{color:#ffbd79}.D{color:#77e4c4}.labels{justify-content:space-between;font-size:.95rem;margin-bottom:12px}
+.labels b{display:block;font:normal clamp(1.75rem,4vw,2.65rem) Georgia,serif}output{text-align:right}
+.buttons{gap:7px}.buttons button{font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:14px}.grid section{margin:0}
+table{width:100%;font-size:.93rem;border-collapse:collapse;line-height:1.36}th,td{padding:10px 3px;text-align:right;border-bottom:1px solid #29464b}
+th:first-child,td:first-child{text-align:left;color:#c5dad6;width:56%}tr:last-child td{border-bottom:0}
+#all button{font-size:.92em;padding:6px;text-align:left;width:100%}#all th:first-child{width:41%}
+#all tr[aria-current=true] button{border-color:#77e4c4;color:#77e4c4}#chart:focus{outline:2px solid #77e4c4}
+#caption{display:block;margin-top:12px}#legend{margin-top:1.3rem}footer{padding:14px 0 42px}footer a{display:inline-block;margin:7px 16px 7px 0}
+#context{min-height:2.8em;margin:12px 0 5px}#renewal[hidden]{display:none}
+@media(max-width:520px){header{font-size:.75rem}.labels{font-size:.85rem;gap:8px}.labels b{font-size:1.6rem}#chart{height:216px}body{font-size:.95rem}table{font-size:.82rem}th:first-child,td:first-child{width:50%}nav label:first-child{flex-basis:100%}output{flex-grow:1}}
+</style></head>
+<body><header><span>EVOSIM &nbsp; / &nbsp; FIELD NOTES</span><a href="settlement.html">Earlier trial ↗</a></header>
+<main><h1>Where can a camp survive?</h1>
+<p>Follow families for 5,000 years on eight islands or in two river valleys. Change the place, compare calendars and travel to the years when families moved, met or stopped having children.</p>
+<nav>
+<label>Landscape<select id="panel"><option value="R72">Islands · rotating neighbours</option><option value="S150">Islands · family visits</option><option value="L72">Islands · fixed neighbours</option><option value="m0">Danube valley</option><option value="m2">Rhine valley</option></select></label>
+<label>Calendar<select id="rep"><option value="1">Repeat 1</option><option value="2">Repeat 2</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</nav>
+<p id="context"></p>
+<section><div class="labels"><div class="C">C · Control<b id="C"></b></div><div class="D">D · Seasonal rounds<b id="D"></b></div><output for="year">Year<b id="time"></b></output></div>
+<canvas id="chart" tabindex="-1" aria-label="Annual trajectories. Use the slider for exact values."></canvas>
+<input type="range" min="0" max="5000" value="200" id="year" aria-label="Year since settlement">
+<div class="buttons"><button id="opening">First year</button><button id="move">First return</button><button id="birth">Last birth</button><button id="finish">Year 5,000</button><button id="zoom">Full timeline</button></div>
+<small id="caption"></small></section>
+<p id="legend"><strong class="C">C</strong> uses the earlier weekly renewal and settlement rules.
+<strong class="D">D</strong> links plant recovery to the remaining stock, lets groups revisit seasonal sites and merge earlier, and adds two opportunities to meet each year. Travellers pay for the journey. No new people are supplied.</p>
+<h2>How did the two histories end?</h2>
+<p id="result"></p>
+<div class="grid"><section><h3>Across the whole run</h3><table id="summary"></table></section>
+<section><h3>Final generations</h3><label>Years ending at each population’s last census<select id="span"><option>100</option><option>50</option><option>25</option></select></label>
+<table id="windows"></table><small>Births and deaths cover the whole population. The last three rows measure the share of eligible woman-days at each obstacle. On the mainland they cover the centre only. Hunger counts direct deaths. Earlier shortages can also affect births.</small></section></div>
+<section id="renewal" hidden><h3>What if we ignore seasonal losses?</h3>
+<p>In a separate 200-year check we kept the same rules but used only positive weeks to estimate annual plant renewal beyond the centre. This is an optimistic scenario.</p>
+<table id="sensitivity"></table><small>The outer terrain is a finite grid of river sites with aggregate food stocks. The centre has individual plant patches.</small></section>
+<section><h3>Compare all ten pairs</h3>
+<p id="verdict"></p><small>Select a setting and repeat to see its population at year 200. C and D show the first year without residents. The last column gives the change in years.</small>
+<table id="all"></table></section>
+<section><h3>How well did the food model work?</h3>
+<p>After fitting two hourly years, we checked the next year. A lower error means the weekly model tracked plant stocks more closely. Negative bias means it underestimated what remained.</p>
+<table id="check"></table>
+<small>We kept the original camp map and asked for the harvests seen in the hourly record. A short week means at least one original camp could not collect that amount. Each of the 10 landscapes contributes 52 weeks. The fixed subset excludes landscapes with moved or added camps.</small></section>
+<p><small>Two calendar repeats per setting. The eight islands exchange people, so their results are connected. Valley and island founders differ. This is a model comparison, not a reconstruction of a specific historical population.</small></p></main>
+<footer><a href="rounds-summary.csv">Outcomes</a><a href="rounds.csv">Year by year</a><a href="rounds-sites.csv">Sites</a><a href="rounds-windows.csv">Final generations</a><a href="rounds-holdout.csv">Hourly comparison</a><a href="rounds-renewal.csv">Outer renewal</a></footer>
+<script>
+const data=__ROUNDS__
+const el=id=>document.getElementById(id)
+const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2})
+const names=['Residents','Occupied islands','Fertile pairs','Under 18','Births','Deaths','Hunger deaths','Occupied camps','Camp mergers','Seasonal moves','Seasonal returns','Early mergers','Extra meetings','Unions at extra meetings','Outside the centre','New territory residents','Moves to centre','Moves out of centre','New sites opened']
+const series=r=>data.series[[r.panel,r.rep,r.arm].join('.')]
+const pick=rows=>rows.filter(r=>r.panel===el('panel').value && r.rep===+el('rep').value)
+const mainland=()=>el('panel').value.startsWith('m')
+let group,curves,peak,limit,full=false
+function table(id,rows,fields){
+  el(id).innerHTML='<tr><th>Measure</th><th class="C">C</th><th class="D">D</th></tr>'+
+    fields.map(([label,key])=>'<tr><td>'+label+'</td>'+rows.map(r=>'<td>'+fmt(typeof key==='function'?key(r):r[key])+'</td>').join('')+'</tr>').join('')
+}
+function periods(){
+  const rows=pick(data.windows).filter(w=>w.window===+el('span').value)
+  const share=key=>r=>r.eligibleDays?100*r[key]/r.eligibleDays:null
+  table('windows',rows,[['End year','end'],['Starting residents','initial'],['Births','births'],['Deaths','deaths'],['Hunger deaths','hungerDeaths'],
+    ['Seasonal returns','seasonReturns'],['All gatherings','gatherings'],['Unions at gatherings','assemblyUnions'],
+    ...(mainland()?[['Moves into new territory','outerIn'],['Moves back','outerOut']]:[['People arriving by sea','arrivals'],['Landings on empty islands','colonies']]),
+    ['No free partner (%)',share('unmatchedDays')],['Blocked by kinship (%)',share('kinBlockedDays')],['No route to partner (%)',share('remoteDays')]])
+}
+function choose(){
+  group=pick(data.summary)
+  const [c,d]=group,m=mainland()
+  for(const button of el('all').querySelectorAll('button'))
+    button.closest('tr').setAttribute('aria-current',button.value===d.panel+'.'+d.rep?'true':'false')
+  el('context').textContent=m?'72 people in the centre and 96 in neighbouring camps. New territory starts empty.':fmt(c.initial)+' people in total. Each island starts with '+fmt(c.initial/8)+' residents in six camps.'
+  el('result').textContent=c.finalEmpty && d.finalEmpty?'The first census without residents fell in year '+fmt(c.finalEmpty)+' for C and '+fmt(d.finalEmpty)+' for D. '+(c.finalEmpty===d.finalEmpty?'Both ended together.':'D lasted '+fmt(Math.abs(c.finalEmpty-d.finalEmpty))+(d.finalEmpty>c.finalEmpty?' years longer.':' fewer years.')):'At least one population was still present in year 5,000. Its eventual duration is unknown.'
+  table('summary',group,[['Peak population','peakPeople'],['Last birth','lastBirth'],['First empty census','finalEmpty'],['Hunger deaths per 1,000 person-years','hungerPer1000'],
+    ['Seasonal moves','seasonMoves'],['Returns to known sites','seasonReturns'],['Early mergers','earlyMergers'],['Extra meetings','extraMeetings'],['Unions at extra meetings','extraUnions'],
+    ...(m?[['First arrival in new territory','firstFrontier'],['Peak in new territory','peakFrontier'],['Natural increase there',r=>r.outerBirths-r.outerDeaths],['Net migration there',r=>r.outerIn-r.outerOut]]:[['Landings on empty islands','colonies'],['People who crossed','arrivals']])])
+  el('renewal').hidden=!m
+  if(m){
+    const high=pick(data.positive).filter(x=>x.mode==='positive' && x.year===200)
+    table('sensitivity',group,[['Residents at 200 · net','y200'],['Residents at 200 · positive only',r=>high.find(x=>x.arm===r.arm).people],
+      ['Outside at 200 · net',r=>series(r)[200]?.[14]??0],['Outside at 200 · positive only',r=>high.find(x=>x.arm===r.arm).outside],
+      ['New territory at 200 · net',r=>series(r)[200]?.[15]??0],['New territory at 200 · positive only',r=>high.find(x=>x.arm===r.arm).frontier]])
+  }
+  const k=+el('metric').value||0
+  el('metric').innerHTML=names.map((name,i)=>m&&i===1||!m&&i>=14?'':'<option value="'+i+'">'+name+'</option>').join('')
+  el('metric').value=String(m&&k===1||!m&&k>=14?0:k)
+  el('move').textContent=m?'First frontier move':'First return'
+  el('move').disabled=m?!d.firstFrontier:!d.seasonReturns
+  el('birth').disabled=!d.lastBirth
+  full=false
+  periods()
+  measure()
+}
+function measure(){
+  limit=full?5000:Math.min(5000,Math.ceil(Math.max(...group.map(r=>r.finalEmpty||5000))/100)*100)
+  el('year').max=limit
+  el('zoom').textContent=full?'Fit to occupation':'Full timeline'
+  const k=+el('metric').value
+  curves=group.map(r=>{
+    const v=series(r).map(row=>row[k])
+    return v.concat(Array(limit+1-v.length).fill(v.at(-1)))
+  })
+  peak=Math.max(1,...curves[0],...curves[1])
+  el('caption').textContent=([0,1,2,3,7,14,15].includes(k)?'Annual census. ':'Cumulative since settlement. ')+'Event buttons follow D. Both models run through year 5,000.'
+  draw()
+}
+function draw(){
+  const y=+el('year').value,c=el('chart'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1
+  el('time').textContent=fmt(y)
+  group.forEach((r,i)=>el(r.arm).textContent=fmt(curves[i][y]))
+  c.width=w*d;c.height=h*d
+  const g=c.getContext('2d')
+  g.scale(d,d)
+  const X=t=>17+(w-34)*t/limit,Y=n=>24+(h-52)*(1-n/peak)
+  g.font='12px system-ui'
+  for(const n of [0,peak/2,peak]){
+    g.fillStyle='#426066';g.fillRect(17,Y(n),w-34,1)
+    g.fillStyle='#b9cccb';g.fillText(fmt(n),17,Y(n)-5)
+  }
+  g.textAlign='center'
+  for(let i=0;i<5;i++)g.fillText(i*limit/4,X(i*limit/4),h-6)
+  curves.forEach((v,i)=>{
+    g.strokeStyle=g.fillStyle=i?'#77e4c4':'#ffbd79'
+    g.lineWidth=1.6;g.setLineDash(i?[]:[5,3]);g.beginPath()
+    v.forEach((n,t)=>g.lineTo(X(t),Y(n)))
+    g.stroke();g.beginPath();g.arc(X(y),Y(v[y]),4,0,Math.PI*2);g.fill()
+  })
+  g.fillStyle='#ffffff88';g.fillRect(X(y),16,1,h-40)
+}
+function jump(t){el('year').value=t;draw()}
+el('year').oninput=draw
+el('chart').onclick=e=>jump(Math.round((e.offsetX-17)*limit/(el('chart').clientWidth-34)))
+el('opening').onclick=()=>jump(1)
+el('finish').onclick=()=>{full=true;measure();jump(5000)}
+el('zoom').onclick=()=>{full=!full;measure()}
+el('move').onclick=()=>jump(mainland()?group[1].firstFrontier:series(group[1]).findIndex(r=>r[10]>0))
+el('birth').onclick=()=>jump(group[1].lastBirth)
+el('metric').onchange=measure
+el('panel').onchange=el('rep').onchange=choose
+el('span').onchange=periods
+const scores=set=>data.validation.filter(x=>x.subset===set)
+table('check',scores('all'),[['Stock error (%)',r=>100*r.error],['Stock bias (%)',r=>100*r.bias],
+  ['Harvest covered (%)',r=>100*r.fulfilled],['Short weeks','short'],
+  ['Stock error on '+scores('fixed')[0].sites+' fixed landscapes (%)',r=>100*scores('fixed').find(x=>x.arm===r.arm).error]])
+const settings={R72:'Rotating · 72',L72:'Fixed · 72',S150:'Visits · 150',m0:'Danube',m2:'Rhine'}
+const outcomes=data.summary.filter(r=>r.arm==='D').map(d=>{
+  const c=data.summary.find(r=>r.panel===d.panel && r.rep===d.rep && r.arm==='C')
+  return {c,d,delta:d.finalEmpty && c.finalEmpty?d.finalEmpty-c.finalEmpty:null}
+})
+const complete=outcomes.filter(r=>r.delta!=null)
+el('verdict').textContent=complete.length===outcomes.length?
+  'All populations disappeared by year '+fmt(Math.max(...data.summary.map(r=>r.finalEmpty)))+
+  '. Seasonal rounds extended occupation in '+complete.filter(r=>r.delta>0).length+' of '+complete.length+' comparisons.':
+  'A dash means the population was still present in year 5,000 or the difference is unknown.'
+el('all').innerHTML='<tr><th>Place / repeat</th><th class="C">C</th><th class="D">D</th><th>Years</th></tr>'+
+  outcomes.map(({c,d,delta})=>'<tr><td><button value="'+d.panel+'.'+d.rep+'">'+settings[d.panel]+' / '+d.rep+
+  '</button></td><td>'+fmt(c.finalEmpty)+'</td><td>'+fmt(d.finalEmpty)+'</td><td>'+(delta>0?'+':'')+fmt(delta)+'</td></tr>').join('')
+el('all').onclick=event=>{
+  if(event.target.tagName!=='BUTTON')return
+  const [panel,rep]=event.target.value.split('.')
+  el('panel').value=panel
+  el('rep').value=rep
+  el('metric').value='0'
+  choose()
+  jump(200)
+  el('chart').focus({preventScroll:true})
+  document.querySelector('nav').scrollIntoView()
+}
+window.onresize=draw
+choose()
+</script></body></html>
