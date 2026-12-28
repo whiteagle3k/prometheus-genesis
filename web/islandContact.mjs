@@ -29,6 +29,7 @@ function free(w,p){
 
 function tryCross(from,to,clock){
   const candidates=from.people.filter(p=>free(from,p) && !p.crossed && p.energy>40 &&
+    !from.weekly.relief?.trips.some(t=>t.crew.includes(p.id)) &&
     from.time-p.unpairedSince>=year && !(p.lactatingUntil>from.time) &&
     !from.people.some(q=>age(from,q)<12 && (q.carer===p.id || q.parents.includes(p.id))))
   if(!candidates.length)return false
@@ -46,8 +47,14 @@ function tryCross(from,to,clock){
   if(to.people.some(q=>q.id===id))throw Error('Duplicate migrant')
   const rekey=v=>3*register(from,to,Math.floor(v/3))+v%3
   const load=p.loadVariants
-  load.single=load.single.map(rekey)
-  load.double=load.double.map(rekey)
+  // A sire snapshot for an existing pregnancy can still refer to the
+  // source load. Give the traveller an independent destination encoding.
+  p.loadVariants={...load,single:load.single.map(rekey),double:load.double.map(rekey)}
+  if(from.weekly.clock && to.weekly.clock){
+    from.weekly.clock.departed+=p.mealDue??0
+    to.weekly.clock.opening+=p.mealDue??0
+  }
+  if(p.priorStudyChild!=null)p.priorStudyChild=register(from,to,p.priorStudyChild)
   c.lots=c.lots.map(n=>n*(stock-2)/stock)
   c.stock=c.lots[0]+c.lots[2]
   c.preserved=c.lots[1]
@@ -77,7 +84,8 @@ export function crossing(a,b,probability=.1){
      a.weekly.strait.last===a.quarter || b.weekly.strait.last===b.quarter)
     throw Error('Unpaired or repeated summer')
   for(const w of [a,b])w.weekly.strait.last=w.quarter
-  const clock={seed:(a.origin^b.origin^Math.imul(a.quarter,0x9e3779b1))>>>0}
+  const salt=Math.imul(a.weekly.rangeStudy?.rep??0,0x85ebca6b)
+  const clock={seed:(a.origin^b.origin^salt^Math.imul(a.quarter,0x9e3779b1))>>>0}
   if(rand(clock)>=probability)return false
   for(const w of [a,b])w.weekly.strait.opportunities++
   return rand(clock)<.5?tryCross(a,b,clock):tryCross(b,a,clock)

@@ -562,6 +562,24 @@
     "year": "2017"
   },
   {
+    "author": "Andrew White",
+    "doi": "10.18564/jasss.3393",
+    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
+    "topics": [
+      "Food and energy",
+      "Social networks",
+      "Modelling"
+    ],
+    "url": "https://jasss.soc.surrey.ac.uk/20/4/9.html",
+    "usedIn": [
+      "docs/island-visitors.md",
+      "docs/literature.md",
+      "docs/networks/README.md",
+      "docs/river-food/README.md"
+    ],
+    "year": "2017"
+  },
+  {
     "title": "A Norwegian study",
     "topics": [
       "Food and energy"
@@ -810,6 +828,31 @@
       "docs/river-food/README.md"
     ],
     "year": "2017"
+  },
+  {
+    "author": "Moreno-Mayar",
+    "doi": "10.1038/s41586-024-07881-4",
+    "title": "Ancient Rapanui genomes reveal resilience and pre-European contact with the Americas",
+    "topics": [
+      "Food and energy",
+      "Island communities"
+    ],
+    "url": "https://www.nature.com/articles/s41586-024-07881-4",
+    "usedIn": [
+      "docs/islands.md",
+      "docs/river-food/README.md"
+    ],
+    "year": 2024
+  },
+  {
+    "title": "Andaman Islander genetic data",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12546781/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Apennine wolves",
@@ -2091,6 +2134,21 @@
     "year": "2021"
   },
   {
+    "author": "Soodyall H",
+    "doi": "10.1038/sj.ejhg.5201022",
+    "title": "Genealogy and genes: tracing the founding fathers of Tristan da Cunha.",
+    "topics": [
+      "Food and energy",
+      "Island communities"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12939658/",
+    "usedIn": [
+      "docs/islands.md",
+      "docs/river-food/README.md"
+    ],
+    "year": "2003"
+  },
+  {
     "author": "R. R. Bishop et al.",
     "doi": "10.1007/s00334-022-00882-1",
     "title": "Getting to the root of the problem: new evidence for the use of plant root foods in Mesolithic hunter-gatherer subsistence in Europe",
@@ -2541,6 +2599,16 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/23813245/",
     "usedIn": [
       "docs/range/README.md",
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "How to estimate kinship",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6220858/",
+    "usedIn": [
       "docs/river-food/README.md"
     ]
   },
@@ -4062,6 +4130,16 @@
     ]
   },
   {
+    "title": "Ringbauer and colleagues on parental relatedness in ancient DNA",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41467-021-25289-w",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Risk and reciprocity in Meriam food sharing",
     "topics": [
       "Food and energy"
@@ -5191,22 +5269,6 @@
     ]
   },
   {
-    "author": "Andrew White",
-    "doi": "10.18564/jasss.3393",
-    "title": "A Model-Based Analysis of the Minimum Size of Demographically-Viable Hunter-Gatherer Populations",
-    "topics": [
-      "Social networks",
-      "Modelling"
-    ],
-    "url": "https://jasss.soc.surrey.ac.uk/20/4/9.html",
-    "usedIn": [
-      "docs/island-visitors.md",
-      "docs/literature.md",
-      "docs/networks/README.md"
-    ],
-    "year": "2017"
-  },
-  {
     "author": "Chen N",
     "doi": "10.1073/pnas.1813852116",
     "title": "Allele frequency dynamics in a pedigreed natural population.",
@@ -5508,19 +5570,6 @@
     ]
   },
   {
-    "author": "Moreno-Mayar",
-    "doi": "10.1038/s41586-024-07881-4",
-    "title": "Ancient Rapanui genomes reveal resilience and pre-European contact with the Americas",
-    "topics": [
-      "Island communities"
-    ],
-    "url": "https://www.nature.com/articles/s41586-024-07881-4",
-    "usedIn": [
-      "docs/islands.md"
-    ],
-    "year": 2024
-  },
-  {
     "title": "Archaeological synthesis, ANU Press",
     "topics": [
       "Island communities"
@@ -5565,19 +5614,6 @@
       "docs/islands.md"
     ],
     "year": 2007
-  },
-  {
-    "author": "Soodyall H",
-    "doi": "10.1038/sj.ejhg.5201022",
-    "title": "Genealogy and genes: tracing the founding fathers of Tristan da Cunha.",
-    "topics": [
-      "Island communities"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/12939658/",
-    "usedIn": [
-      "docs/islands.md"
-    ],
-    "year": "2003"
   },
   {
     "title": "German Archaeological Institute",

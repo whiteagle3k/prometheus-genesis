@@ -1,7 +1,7 @@
 // Rates are hypotheses for the long projection. See docs/river-food.
 import {hostRisk} from './settlement.mjs'
 import {recoveryDays,gestationDays} from '../src/demography.js'
-import {kinship,kinBarrier} from './pedigree.mjs'
+import {kinship,kinBarrier,recentBarrier,recentRelation} from './pedigree.mjs'
 import {rand,clamp} from '../src/island.js'
 import {inheritLoad} from '../src/recessive.js'
 
@@ -36,6 +36,7 @@ export function closeKin(w,p,q){
 // Diagnostic D drops only the shared-grandparent exclusion. Retain the
 // direct line, siblings and avuncular exclusion in every arm.
 export function excluded(w,p,q){
+  if(w.weekly.recentKin)return recentBarrier(w,p,q)
   if(w.weekly.adaptiveKin)return kinBarrier(w,p,q)
   if(!w.weekly.allowCousins)return closeKin(w,p,q)
   const gp=a=>a.parents.flatMap(i=>w.lineage[i]?.[2]??[])
@@ -267,8 +268,10 @@ export function familyWeek(w,links,days,newborn){
       const options=men.filter(f=>f.partner==null && !(f.seekAfter>w.time) &&
         (m.tribe===f.tribe || links.has(m.tribe+'/'+f.tribe)) && !excluded(w,m,f))
       if(!options.length)continue
-      // Prefer the lowest kinship among people actually met this week.
-      const risks=w.weekly.adaptiveKin?options.map(f=>kinship(w,m.id,f.id)):null
+      // The social rule recognizes recent family links only. It cannot
+      // rank otherwise eligible partners by their entire hidden pedigree.
+      const risks=w.weekly.recentKin?options.map(f=>Number(recentRelation(w,m,f)==='cousin')):
+        w.weekly.adaptiveKin?options.map(f=>kinship(w,m.id,f.id)):null
       const pool=risks?options.filter((f,i)=>risks[i]===Math.min(...risks)):options
       const f=pool[Math.floor(rand(w.weekly)*pool.length)]
       if(w.weekly.panel && m.tribe!==f.tribe && links.assembly?.has(m.tribe+'/'+f.tribe))
@@ -287,6 +290,7 @@ export function familyWeek(w,links,days,newborn){
         if(w.weekly.panel && kinship(w,m.id,f.id)>=1/16)stats.elevatedUnions++
         if(m.paired || f.paired)stats.newUnions++
       }
+      w.onNewPair?.(m,f)
       m.partner=f.id
       f.partner=m.id
       m.paired=f.paired=true

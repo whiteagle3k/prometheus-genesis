@@ -1,3 +1,4 @@
+import {observeKin} from './kin-observer.mjs'
 import {startLandscape,habitatCensus} from '../web/settlement.mjs'
 import {startCorridor} from '../web/corridor.mjs'
 import {startRange,rangeSnapshot} from '../web/rangeStudy.mjs'
@@ -33,6 +34,8 @@ import {restoreRiver} from '../web/seasonalRiver.mjs'
 import {participants} from '../web/participants.mjs'
 
 
+const kinArm=process.env.EVOSIM_KIN_STUDY
+const paired=kinArm==='C' || kinArm==='D'
 const cadence=process.env.EVOSIM_CADENCE
 const provisioning=process.env.EVOSIM_PROVISIONING
 const fieldArm=process.env.EVOSIM_FIELD_ARM
@@ -164,7 +167,7 @@ const observe=generation ? generationAudit(w,world,JSON.parse(readFileSync(file+
 if(cadence){
   assert.ok(['A','T','B','C'].includes(cadence) && generation==='F')
   if(cadence!=='A')startDaily(w,JSON.parse(readFileSync(file+'.days')),cadence!=='T')
-  if(cadence==='C')openStrait(w,other)
+  if(cadence==='C' || paired)openStrait(w,other)
 }
 if(provisioning){
   assert.ok(cadence==='B' && world.logisticsStudy.dayOne && /\.2$/.test(file))
@@ -282,13 +285,15 @@ if(dispersal){
     if(was!==now)expansion[now?'outerIn':'outerOut']+=n
   }
 }
+if(kinArm)assert.ok(dispersal==='millennium' && !mainland && w.weekly.landscape && cadence==='B')
+const kin=kinArm?observeKin(w,kinArm):null
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
 try{
   for(let y=base;y<=+end;y++){
     if(y>base)for(let q=0;q<4;q++){
-      if(cadence==='C' && q===1){
+      if((cadence==='C' || paired) && q===1){
         yield w
         activate(layoutFor(w.setup))
       }
@@ -381,7 +386,8 @@ try{
             if(n)row.map.push([Math.sign(c.x)*(c.column??c.depth),c.lateral??0,n])
           }
           assert.equal(row.map.reduce((s,p)=>s+p[2],0),row.outside)
-          if(annual.length)assert.equal(row.intoCentre,row.arrivals-annual[0].arrivals)
+          if(annual.length)assert.equal(row.intoCentre,row.arrivals-annual[0].arrivals-(sea?.incoming??0))
+          kin?.census(row)
           row.millennium=process.env.EVOSIM_MILLENNIUM
           if(w.weekly.landscape)row.habitat=habitatCensus(w)
         }
@@ -405,15 +411,15 @@ try{
   const model=w.weekly?.catchment
   const exposure=model?{area:model.area,woodland:model.woodland,hectares:model.hectares,
     game:model.game,effort:model.effort,productivity:model.productivity,plots:model.plots}:undefined
-  return {seed,kind,bankPolicy:w.weekly.corridor?.mobile,bankFit:w.weekly.corridor?.fit,moves,redirects:trialRange?.redirects,rangeArm,range:trialRange?{rep:trialRange.rep,weather:trialRange.weather.calendar,
+  return {seed,kind,kin:kin?.finish(),bankPolicy:w.weekly.corridor?.mobile,bankFit:w.weekly.corridor?.fit,moves,redirects:trialRange?.redirects,rangeArm,range:trialRange?{rep:trialRange.rep,weather:trialRange.weather.calendar,
     events:w.weekly.clock.events.calendar}:undefined,clockArm,clockAudit,clock:clockArm?{...checkClock(w),outbreaks:w.counts.outbreaks,clashes:w.counts.clashes}:undefined,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }
 
 const args=process.argv.slice(2)
-if(cadence==='C'){
+if(cadence==='C' || paired){
   const [index,kind,arm,file,end,trial,peer]=args
-  assert.ok(kind==='i' && +index%2===0 && +end===200 && peer)
+  assert.ok(kind==='i' && +index%2===0 && +end===(paired?1000:200) && peer)
   const i=+index
   const a=study(i,kind,arm,file,end,trial,studySite(i+1,false).seed)
   const b=study(i+1,kind,arm,peer,end,trial,studySite(i,false).seed)
@@ -432,7 +438,13 @@ if(cadence==='C'){
         console.log(JSON.stringify([x.value,y.value]))
         break
       }
-      crossing(x.value,y.value)
+      if(paired){
+        const left=x.value,right=y.value
+        const n=left.people.length+right.people.length
+        crossing(left,right,.1)
+        assert.equal(n,left.people.length+right.people.length)
+        for(const z of [left,right])checkClock(z)
+      }else crossing(x.value,y.value)
     }
   }finally{await a.return();await b.return()}
 }else{

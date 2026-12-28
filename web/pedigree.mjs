@@ -50,3 +50,23 @@ export function kinBarrier(w,p,q){
   if(f<1/16)return false
   return w.time-Math.max(p.unpairedSince??w.time,q.unpairedSince??w.time)<8760
 }
+
+// The island experiment separates recognizable family ties from the
+// probability of identity by descent relative to all recorded founders.
+// A recent link can be traced through either parent, including half siblings.
+export function recentRelation(w,p,q){
+  if(p.id===q.id || ancestor(w,p.id,q.id) || ancestor(w,q.id,p.id))return 'line'
+  const shared=(a,b)=>a.some(i=>b.includes(i))
+  if(shared(p.parents,q.parents))return 'sibling'
+  const grandparents=a=>a.parents.flatMap(id=>w.lineage[id][2])
+  const a=grandparents(p),b=grandparents(q)
+  if(shared(a,q.parents) || shared(b,p.parents))return 'avuncular'
+  return shared(a,b)?'cousin':'other'
+}
+
+export function recentBarrier(w,p,q){
+  const relation=recentRelation(w,p,q)
+  if(relation==='other')return false
+  if(relation!=='cousin')return true
+  return w.time-Math.max(p.unpairedSince??w.time,q.unpairedSince??w.time)<8760
+}

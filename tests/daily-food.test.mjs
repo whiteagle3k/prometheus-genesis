@@ -207,3 +207,19 @@ test('A descendant returning after a restart retains the original grandparent an
   assert.deepEqual(child.loadVariants.single,[0])
   assert.equal(kinship(a,child.id,0),.125)
 })
+
+test('Travel carries meal debt without changing an earlier sire snapshot',()=>{
+  const worlds=pair()
+  const snapshots=new Map()
+  for(const w of worlds){
+    w.weekly.clock={opening:2,departed:1}
+    w.people[2].mealDue=0.4
+    snapshots.set(w,w.people[2].loadVariants)
+  }
+  assert.ok(crossing(...worlds,1))
+  const [source,target]=worlds.sort((a,b)=>a.people.length-b.people.length)
+  assert.equal(source.weekly.clock.departed,1.4)
+  assert.equal(target.weekly.clock.opening,2.4)
+  assert.deepEqual(snapshots.get(source).single,[0,3,8])
+  assert.deepEqual(target.people.at(-1).loadVariants.single,[9,12,17])
+})

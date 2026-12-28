@@ -1876,3 +1876,81 @@ node tests/millennium-view.mjs
 ```
 
 The annual file contains 20 trajectories of 999 censuses each, starting at year 2, plus four 199-census mobility comparisons. The area pilot duplicates the first 199 observations of its full run and is omitted. In both exports, `policy` identifies the original C or D setup and `stage` identifies the intervention. The central area and surrounding camps have separate ledgers. `outside` includes the eight original neighbours. `outerPeople` counts only people beyond them. `regionalPairs` counts pairs in the entire world. Survey counts, entries and removals accumulate from the start of the intervention. Blank stock fields identify runs without a persistent exterior stock. A blank extinction year means the world still had at least one resident at that census. This opt-in study does not change ordinary play.
+
+## Island kinship
+
+[Explore the four trajectories](kin.html) · [Annual censuses](kin.csv) · [Five checkpoints](kin-endpoints.csv) · [Interval counts and rates](kin-periods.csv)
+
+A small community can share distant ancestors even when nobody forms a couple with a close relative. The previous projection allowed that distant ancestry to veto a match forever. This experiment separates the information used in choosing a partner from the inherited effects on a child.
+
+### Evidence and assumptions
+
+- [Sikora and colleagues on Sunghir](https://pubmed.ncbi.nlm.nih.gov/28982795/) found limited close relatedness consistent with a wider mating network. [Walker’s comparison of 46 small-scale societies](https://pubmed.ncbi.nlm.nih.gov/24677264/) reports variation and relatively few kin marriages on average among foragers. Neither identifies a universal waiting time or a single set of recognized relatives.
+- [Ringbauer and colleagues on parental relatedness in ancient DNA](https://www.nature.com/articles/s41467-021-25289-w) distinguish signals of close parental relationships and of background relatedness in small populations. [How to estimate kinship](https://pmc.ncbi.nlm.nih.gov/articles/PMC6220858/) explains the importance of the reference population. Our pedigree coefficient F is the expected probability that the two copies at a locus in a child derive from the same ancestral copy, conditional on the recorded founders. We do not simulate chromosome segments or infer a diagnosis from F.
+- [Andaman Islander genetic data](https://pubmed.ncbi.nlm.nih.gov/12546781/) show low variability consistent with small size and isolation. [Tristan da Cunha genealogies and paternal lineages](https://pubmed.ncbi.nlm.nih.gov/12939658/) show evidence of ancestry beyond the known founding families. [Ancient Rapanui genomes](https://www.nature.com/articles/s41586-024-07881-4) support contact across the Pacific before European arrival. These settings differ in period, transport and livelihoods. They motivate testing both isolation and exchange. They do not determine our contact rate.
+- [A demographic model of forager population viability](https://jasss.soc.surrey.ac.uk/20/4/9.html) studies sensitivity to marriage, fertility and random demographic variation. Its results depend on that model's assumptions. Here each island starts with 72 people. Two linked islands have 144 between them, with a much smaller pool available for any one match.
+
+### Design
+
+Eight previously generated landscapes, the first four from each half of the 24-island holdout, form four fixed pairs by adjacent index. The indices are 0–1, 2–3, 12–13 and 14–15. Two repeats use different random streams after year 2. Each repeat shares the same two hourly years, seasonal weather and shock invitations across all four rules. Individual decisions and realized shocks can diverge. Years have 365 days. Years 3–1,000 use the accelerated daily food and weekly decision model with the previous millennium study's updated landscape. Execution uses local native Prometheus entities without a live model call. The opt-in experiment leaves ordinary play unchanged.
+
+| Arm | How a new pair is chosen | Movement between islands |
+| --- | --- | --- |
+| A | Full pedigree, previous control | None |
+| B | Close family links | None |
+| C | Full pedigree | Occasional |
+| D | Close family links | Occasional |
+
+The same initial co-parent reconstruction precedes the intervention. All four arms exclude direct ancestors and descendants, full and half siblings, and aunt or uncle relationships through either parent. A and C reject parental kinship at or above 1/8, require one full year of waiting by both partners at or above 1/16, and prefer the lowest coefficient among actual candidates. B and D use shared grandparents to recognize cousins. Both partners must wait one year before such a match. People prefer eligible non-cousins, with random ties. This comparison changes both screening and ranking. It cannot isolate the effect of just the numerical threshold.
+
+All four arms retain the same abstract recessive model. Founders have two private variants. Each single copy transmits independently with probability one half. Two copies always transmit one. Each child has a 2% chance of one new variant. The existing burden scales work down and the background mortality term up by 5% per double copy, capped at 25%. These are scenario parameters. An F value and the realized double copies measure different things.
+
+In C and D each pair of islands has a 10% chance per summer of a single opportunity, with a random direction. The invitation schedule is shared between C and D. A traveller must be a free adult of reproductive age, unpaired for a year, with energy above 40, no ongoing pregnancy, nursing, dependent under 12 or relief trip, and no previous crossing. A possible host of the opposite sex must exist. Matching still follows the local rules. The source must retain another working-age adult and a day's food buffer after paying two rations. It also incurs two worker-days of cost. The same person moves with ancestry, variant identities and meal debt. Empty islands cannot receive a traveller. No external founders are added.
+
+### Verification and interpretation
+
+The matrix audit independently orders parents before children and computes the additive relationship matrix. It compares half the parental matrix entry with the recursive result for every projected birth, including births after migration. Both methods assume unrelated founders and use the same parent records. Agreement tests the calculation, not the completeness of those records. Synthetic pedigrees also exercise diagonal entries, reversed queries and reload at depths 20 and 40.
+
+Annual counts start at the year 2 census. Births, deaths and hunger deaths include the hourly years. Observed births, new unions, search times and travel counters start at handoff. The first interval covers years 3–200. Subsequent intervals cover 200 years each. A blank rate has no denominator. A blank extinction year means someone was alive at that census. Paired years count annual censuses with a co-resident couple within reproductive ages. Blocked time uses eligible unpaired female days when free candidates exist but all fail the kinship screen, divided by all eligible unpaired female days. An opportunity is recorded at both ends of a strait. Sum arrivals to count actual crossings once. Children of migrants have at least one parent who crossed before their birth. The oldBlocked and recentBlocked counters apply each screen to the unions actually formed, keeping the realized roster and waiting times fixed.
+
+The two repeats share the same starting communities. Contact links the outcomes on both sides of each strait. Treat the results as sensitivity comparisons on four landscape pairs. A census at the horizon cannot establish permanent viability.
+
+### What changed over a millennium
+
+The full-pedigree screen contributed to the earlier collapse. Across 16 matched island histories per rule, the close-family rule extended occupancy in 13 cases and shortened it in three, both in isolation and with crossings. In all eight pair-by-repeat comparisons, the two islands together had more occupied years under the close-family rule. Several communities still lost their last reproductive pair long before the last person died.
+
+| Arm | Occupied at 500 | Occupied at 750 | Occupied at 1,000 | With pairs at 1,000 | Residents / children / pairs at 1,000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · full tree, isolated | 3 | 0 | 0 | 0 | 0 / 0 / 0 |
+| B · close family, isolated | 13 | 9 | 3 | 2 | 89 / 31 / 10 |
+| C · full tree, crossings | 10 | 0 | 0 | 0 | 0 / 0 / 0 |
+| D · close family, crossings | 14 | 10 | 5 | 3 | 162 / 52 / 19 |
+
+Each [paired change](kin-effects.csv) counts the difference in occupied annual censuses through year 1,000. The median gain from changing the family rule was 337.5 years in isolation and 340.5 years with crossings. Adding crossings under the old screen gave a median gain of 93.5 years, improving 12 histories and shortening four. Under the close-family rule contact helped eight and shortened eight, a median gain of only 1.5 years despite a mean gain of 29.3. None of these comparisons extrapolates beyond year 1,000.
+
+| Arm | Births in years 3–1,000 | Mean F | Births with double copies | Waiting time blocked by kinship | Hunger deaths per 1,000 person-years |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 16,963 | 0.0522 | 3.53% | 40.28% | 4.59 |
+| B | 26,099 | 0.1282 | 12.95% | 8.49% | 4.91 |
+| C | 17,825 | 0.0474 | 4.68% | 33.52% | 4.78 |
+| D | 28,362 | 0.1080 | 9.15% | 6.71% | 4.94 |
+
+The table pools births and exposure time within each arm. Longer histories contribute extra late generations, so these are descriptive rates. At the common year 200 horizon all 64 histories had residents. The share of waiting time blocked by kinship was already 9.00% in A against 5.12% in B. In A after the last census with a pair, 93.1% of the remaining eligible unpaired female days were blocked by kinship. The endpoint file gives the last census with a pair, the last birth year after handoff and subsequent search days measured from the last pair census. A pair can form and dissolve between censuses.
+
+Of 809 opportunities per contact arm, C had 200 actual transfers and D had 226. They produced 664 and 813 births respectively with at least one immigrant parent. The old rule would have rejected 4,635 of 7,426 observed new unions in B and 4,983 of 8,161 in D. These are single-decision comparisons. Blocking one union would also change future opportunities.
+
+The survivors are concentrated. Both B histories with reproductive pairs use island 35065626. Seed 86968009 in the first D repeat alone accounts for 100 of the 162 final residents and 16 of the 19 pairs. The same seed in the first B repeat lost its last resident in year 990. It had only seven births in its final century, with a mean F of 0.500. A larger connected population, different travel opportunities and the strength of the inherited burden deserve separate tests before changing the default rules.
+
+The four shared A histories matched the earlier updated control at all 3,996 annual observations. All connected histories matched their isolated controls through the last census before the first crossing on the published measures other than invitation counts. Across 89,249 births and up to generation 46, the largest absolute discrepancy from the independent pedigree calculation was 5.56 × 10⁻¹⁷ or less. All 306,312 synthetic comparisons matched exactly.
+
+### Reproduce the comparison
+
+Use an empty study directory outside the web root. The private checkpoints, birth identifiers and parent arrays stay there. Only aggregates enter the published files.
+
+```bash
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 PANELS=h INDICES="0 1 2 3 12 13 14 15" JOBS=8 bash tools/provision-study.sh "$study"
+python3 tools/kin-runs.py "$study" --jobs 8
+python3 tools/kin-report.py "$study"
+node --test tests/kinship.test.mjs tests/daily-food.test.mjs tests/frontier.test.mjs
+node tests/kin-view.mjs
+```

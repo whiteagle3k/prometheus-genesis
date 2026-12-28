@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island kinship · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--dim:#b3c9ce;--line:#35535b;--green:#94e4c4}
+body{margin:0;background:radial-gradient(ellipse at 30% 0,#203b36,transparent 58%),#0a161c;color:#f5f5ec;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1060px);margin:38px auto 80px}
+header{letter-spacing:.13em;text-transform:uppercase;font-size:12px;color:var(--green)}
+h1,h2{font:normal clamp(38px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(24px,4vw,36px)}p{max-width:780px;color:var(--dim)}
+section{padding:clamp(12px,2.4vw,24px);background:#10222b;border:1px solid var(--line);border-radius:16px;margin:18px 0}
+.grid,#summary{display:grid;grid-template-columns:1fr .7fr 1.3fr;gap:12px}
+#summary{grid-template-columns:repeat(4,1fr);margin:18px 0}
+article{padding:10px 14px;background:#172e37;border-radius:8px;line-height:1.35;border-top:3px solid}
+article span{display:block;color:var(--dim);font-size:14px}
+b{display:block;font:550 clamp(25px,3.8vw,38px)/1.25 system-ui;font-variant-numeric:tabular-nums}
+label,small{font-size:14px;color:var(--dim);min-width:0}
+select,button,a{font:inherit;background:#18333d;padding:9px 12px;color:white;border:1px solid #55737d;border-radius:9px;min-height:44px}
+a{text-decoration:none}button{cursor:pointer}select,input{display:block;width:100%;margin-top:5px}
+button:hover,a:hover,select:hover{border-color:var(--green)}
+:focus-visible{outline:2px solid #ffcb8d;outline-offset:3px}
+nav,.tabs,.spread{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.spread{justify-content:space-between}
+input{accent-color:var(--green);min-height:38px;margin:0}
+svg{display:block;width:100%;height:265px;touch-action:pan-y;cursor:crosshair}
+output{color:var(--green);font-size:22px;font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{color:#10222b;background:var(--green)}
+#note{min-height:3em;font-size:15px;margin-bottom:0}
+summary{cursor:pointer}
+@media(max-width:680px){
+  main{margin-top:20px}.grid{grid-template-columns:1.4fr 1fr}.grid label:last-child{grid-column:1/-1}
+  #summary{grid-template-columns:1fr 1fr;gap:7px}article{padding:8px;font-size:14px}article span{font-size:13px}
+  select,button{padding:7px}svg{height:210px}.tabs{gap:4px;font-size:14px}
+}
+</style>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; 1,000 years</header>
+<h1>Who can find a partner?</h1>
+<p>Eight islands start with 72 people each. What changes if people avoid close family ties but cannot tell how much distant ancestry they share? What if one adult can occasionally cross to a neighbouring island?</p>
+<section>
+<div class="grid">
+<label>Island<select id="world"><option value="all">All eight islands</option></select></label>
+<label>Repeat<select id="rep"><option value="all">Both</option><option value="1">First</option><option value="2">Second</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<div id="summary" aria-live="polite"></div>
+<div class="spread"><output for="year" id="label"></output><small id="sample"></small></div>
+<svg id="chart" role="img" aria-label="Four model trajectories from year 2 to year 1,000"></svg>
+<input type="range" min="2" max="1000" value="500" id="year" aria-label="Census year">
+<div class="tabs"></div>
+<p id="note"></p>
+</section>
+<h2>How much longer did people stay?</h2>
+<p id="effect"></p>
+<small>Each comparison counts annual censuses with residents in years 3–1,000. The other setting stays the same. A positive change means more occupied years.</small>
+<h2>How to read the four lines</h2>
+<p>A and C use the full family tree to rank and exclude potential partners. B and D use close family links. The simulated inherited burden still affects work and survival in every run.</p>
+<p>The solid lines show closed islands. The dashed lines allow a summer crossing. The same opportunity occurs in C and D, but a crossing requires an eligible traveller, a destination with a possible partner and provisions at home.</p>
+<details><summary>What the comparison can tell us</summary>
+<p>Each repeat reuses the same two hourly years, then takes a different path through weather and events. The projection uses daily meals and weekly decisions. The four island pairs share travellers within each connected scenario. The 16 island histories per rule are related observations.</p>
+<p>Each card counts both members of a connected pair separately when all islands are selected. Values at zero can overlap. A gap means there was no denominator for a percentage. A census with a pair does not guarantee another generation.</p>
+</details>
+<nav><a href="kin-endpoints.csv">Five censuses · CSV</a><a href="kin-periods.csv">Time windows · CSV</a><a href="kin-effects.csv">Paired changes · CSV</a><a href="kin.csv">All years · CSV</a><a href="index.html">River food studies</a></nav>
+</main>
+<script>
+const data=__PANEL__
+const $=id=>document.getElementById(id)
+const arms=['A','B','C','D'],colors=['#ffc47f','#76ebc3','#f69bae','#9fcaff']
+const metrics={
+  alive:['Histories with residents','Number of selected island histories with at least one resident at this census.'],
+  fertile:['Histories with pairs','At least one co-resident pair within the model’s reproductive ages.'],
+  people:['Residents','Total residents across the selected histories.'],
+  kids:['Children','Total residents younger than 18.'],
+  pairs:['Reproductive pairs','Co-resident couples with both partners within the model’s reproductive ages.'],
+  arrivals:['Arrivals','Cumulative transfers since year 2. Each arrival is one departure on the neighbouring island.'],
+  birth:['Births','Births since the shared year 2 census.'],
+  recentBirths:['Births · last 100 years','Births over the preceding 100 years, or since year 2 for earlier censuses.'],
+  recentF:['Mean F · last 100 years','Mean pedigree F of children born over the last 100 years, starting after year 2. Gaps indicate no births.'],
+  recentLoad:['Double copies · last 100 years','Share of births with at least one simulated double copy over the last 100 years, starting after year 2. Gaps indicate no births.'],
+  ancestry:['Mean pedigree F','Average expected identity by descent relative to the recorded founders, pooled over births since year 2. This is not a diagnosis.'],
+  copies:['Births with double copies','Share of births since year 2 with at least one simulated recessive variant in two copies.'],
+  blocked:['Time blocked by kinship','Share of eligible unpaired female days since year 2 when free candidates existed but all failed the kinship rule.'],
+  hunger:['Hunger deaths','Cumulative hunger deaths, including the first two years.']
+}
+for(const [k,[name]] of Object.entries(metrics))$('metric').add(new Option(name,k))
+for(const seed of new Set(data.map(r=>r.seed))){
+  const r=data.find(x=>x.seed===seed)
+  $('world').add(new Option(r.layout+' · '+seed,seed))
+}
+for(const y of [2,200,400,500,750,1000]){
+  const b=document.createElement('button')
+  b.textContent=y;b.onclick=()=>seek(y)
+  document.querySelector('.tabs').append(b)
+}
+const pct=(a,b)=>b?100*a/b:null
+function measure(rows,t,k){
+  const sum=i=>rows.reduce((s,r)=>s+r.series[i][t],0)
+  if(k==='alive'||k==='fertile')return rows.filter(r=>r.series[k==='alive'?0:2][t]>0).length
+  if(k.startsWith('recent')){
+    const delta=i=>sum(i)-rows.reduce((s,r)=>s+r.series[i][Math.max(0,t-100)],0)
+    return k==='recentBirths'?delta(4):pct(delta(k==='recentF'?5:6),delta(4))
+  }
+  if(k==='ancestry')return pct(sum(5),sum(4))
+  if(k==='copies')return pct(sum(6),sum(4))
+  if(k==='blocked')return pct(sum(9),sum(7)-sum(8))
+  return sum({people:0,kids:1,pairs:2,arrivals:3,birth:4,hunger:10}[k])
+}
+const chart=$('chart'),year=$('year')
+let curves=[],width,percent,n,cap
+function draw(){
+  const k=$('metric').value
+  const filter=id=>r=>$(id).value==='all'||String(r[id==='world'?'seed':id])===$(id).value
+  const chosen=data.filter(filter('world')).filter(filter('rep'))
+  n=chosen.length/4
+  function compare(a,b){
+    const changes=chosen.filter(r=>r.arm===a).map(r=>{
+      const other=chosen.find(s=>s.seed===r.seed && s.rep===r.rep && s.arm===b)
+      const occupied=w=>w.series[0].slice(1).filter(v=>v>0).length
+      return occupied(other)-occupied(r)
+    }).sort((u,v)=>u-v)
+    const median=(changes[Math.floor(n/2)]+changes[Math.floor((n-1)/2)])/2
+    return (median>0?'+':'')+median+' years ('+b+' vs '+a+')'
+  }
+  $('effect').textContent=(n>1?'Median change':'Change')+' with close-family rules was '+
+    compare('A','B')+' in isolation and '+compare('C','D')+' with crossings. The effect of contact was '+
+    compare('A','C')+' under the full tree and '+compare('B','D')+' under close-family rules.'
+  percent=['ancestry','copies','blocked','recentF','recentLoad'].includes(k)
+  $('sample').textContent=n+(n===1?' history':' histories')+' per rule'
+  $('note').textContent=metrics[k][1]+($('world').value==='all'?'':' Neighbour · '+chosen[0].neighbour+'.')
+  curves=arms.map(a=>{
+    const rows=chosen.filter(r=>r.arm===a)
+    return Array.from({length:999},(_,t)=>measure(rows,t,k))
+  })
+  width=chart.clientWidth
+  const h=chart.clientHeight
+  const max=Math.max(1,...curves.flat())
+  cap=k==='alive'||k==='fertile'?n:max<=10?Math.ceil(max):Math.ceil(max/10)*10
+  const y=v=>h-26-v/cap*(h-40)
+  let svg=''
+  for(const v of [0,cap/2,cap]){
+    if(!percent && !Number.isInteger(v))continue
+    svg+='<path d="M44 '+y(v)+' H'+(width-10)+'" stroke="#36525d"/><text x="38" y="'+(y(v)+4)+'" text-anchor="end">'+v+(percent?'%':'')+'</text>'
+  }
+  for(const t of width<500?[2,500,1000]:[2,200,400,600,800,1000])
+    svg+='<text x="'+x(t)+'" y="'+(h-5)+'" text-anchor="'+(t===1000?'end':'middle')+'">'+t+'</text>'
+  curves.forEach((curve,i)=>{
+    let path='',move=true
+    curve.forEach((v,t)=>{
+      if(v==null){move=true;return}
+      path+=(move?'M':'L')+x(t+2).toFixed(2)+' '+y(v).toFixed(2)
+      move=false
+    })
+    svg+='<path d="'+path+'" stroke="'+colors[i]+'" stroke-width="1.85" fill="none" '+(i>=2?'stroke-dasharray="6 3"':'')+'/>'
+  })
+  chart.innerHTML='<g fill="#b3c9ce" font-size="12">'+svg+'</g><line id="cursor" y1="8" y2="'+(h-26)+'" stroke="#fff" opacity=".8"/>'
+  seek(+year.value)
+}
+function x(t){return 44+(width-54)*(t-2)/998}
+function seek(t){
+  year.value=t
+  $('label').textContent='Year '+t.toLocaleString('en-US')
+  for(const k of ['x1','x2'])$('cursor').setAttribute(k,x(t))
+  $('summary').innerHTML=curves.map((curve,i)=>{
+    const v=curve[t-2]
+    const value=v==null?'—':percent?v.toFixed(2)+'%':v.toLocaleString('en-US')
+    return '<article style="color:'+colors[i]+';border-top-style:'+(i>=2?'dashed':'solid')+'">'+arms[i]+' · '+(i%2?'Close family':'Full tree')+'<span>'+(i>=2?'Crossings':'Isolated')+'</span><b>'+value+'</b></article>'
+  }).join('')
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',+b.textContent===t)
+}
+year.oninput=()=>seek(+year.value)
+chart.onclick=e=>seek(Math.max(2,Math.min(1000,Math.round(2+998*(e.clientX-chart.getBoundingClientRect().left-44)/(width-54)))))
+for(const s of document.querySelectorAll('select'))s.onchange=draw
+window.onresize=draw
+draw()
+</script>
+</html>
