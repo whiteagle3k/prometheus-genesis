@@ -247,7 +247,7 @@ export function gift(r,amount,profile=meat){
   r.c.composition=blend(r.c.composition,Math.max(0,r.balance+r.need),profile??r.c.composition,amount)
 }
 
-export function recordDiet(w,r,accounts,paid){
+export function recordDiet(w,r,accounts,paid,catchup=0){
   if(r.c.outside)return
   const {totals,masses}=w.weekly.field
   const shares=r.c.composition
@@ -261,7 +261,7 @@ export function recordDiet(w,r,accounts,paid){
     const receipt=accepted*f.milk
     // Relief reallocates solids only. Milk-only infants have no solids.
     const extra=gains>0?paid*kcal*x.gain*x.unit/gains:0
-    const solid=Math.max(0,f.food*accepted+(x.beforeRelief-x.gap)*f.base)+extra
+    const solid=Math.max(0,f.food*accepted+(x.beforeRelief-(x.solidGap??x.gap))*f.base)+extra+(x.mealPaid??0)
     const total=solid+receipt
     const mix=blend(shares,solid,milk,receipt)
     const [protein,fat,carb]=mealGrams(total,mix)
@@ -284,7 +284,7 @@ export function recordDiet(w,r,accounts,paid){
     oral+=total
     demand+=solid
   }
-  if(Math.abs(demand-(r.need*accepted+paid)*kcal)>.001)throw Error('Unbalanced individual meals')
+  if(Math.abs(demand-(r.need*accepted+paid+catchup)*kcal)>.001)throw Error('Unbalanced individual meals')
   totals.oral+=oral
   totals.processing+=produced*.2
 }

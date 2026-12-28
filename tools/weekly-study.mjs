@@ -1,3 +1,5 @@
+import {startClock,checkClock} from '../web/clock.mjs'
+import {observeClock} from './clock-audit.mjs'
 import {campHabitat} from '../web/seasonalAccess.mjs'
 import {habitat,occupiedExposure} from '../web/catchment.mjs'
 import {reliefState} from '../web/relief.mjs'
@@ -192,6 +194,12 @@ if(provisioning){
     }
   }
 }
+const clockArm=process.env.EVOSIM_CLOCK_ARM
+if(clockArm){
+  assert.ok(networkArm==='E' && world.demography && world.resilience?.physiology && closed && +end===3)
+  startClock(w,clockArm)
+}
+const clockAudit=clockArm?observeClock(w):undefined
 const detail=process.env.EVOSIM_NETWORK_AUDIT==='1' && closed && ['B','E'].includes(networkArm)?[]:undefined
 const lossTrace=process.env.EVOSIM_FIELD_TRACE==='1' && closed && fieldArm ? fieldLoss(w,detail) : undefined
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
@@ -270,7 +278,7 @@ try{
   const model=w.weekly?.catchment
   const exposure=model?{area:model.area,woodland:model.woodland,hectares:model.hectares,
     game:model.game,effort:model.effort,productivity:model.productivity,plots:model.plots}:undefined
-  return {seed,kind,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
+  return {seed,kind,clockArm,clockAudit,clock:clockArm?{...checkClock(w),outbreaks:w.counts.outbreaks,clashes:w.counts.clashes}:undefined,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }
 

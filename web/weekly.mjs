@@ -1,3 +1,5 @@
+import {blockBackground,growRoster,settleMeals,quarterEvents} from './clock.mjs'
+import {hungerKcal} from '../src/nutrition.js'
 import {harvestWeek,collectionRate,mealPool,recordDiet,gift} from './fieldDiet.mjs'
 import {reliefDay} from './relief.mjs'
 import {settleReserves} from './provisioningStudy.mjs'
@@ -218,14 +220,18 @@ function consume(w,r){
   })
   if(w.weekly.field)for(const x of accounts)x.beforeRelief=x.gap
   if(w.weekly.logistics?.sharing)shareShortfall(w,r,accounts)
+  const timed=w.weekly.clock?.meals && !c.outside
+  const catchup=timed?settleMeals(accounts,surplus,w.weekly.clock):0
+  surplus=Math.max(0,surplus-catchup)
   const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
   const net=w.weekly.scale?.reserves
-  const paid=w.weekly.provision?.reserves && !c.outside
+  const deposit=w.weekly.provision?.reserves && !c.outside
     ? settleReserves(accounts,surplus,band.length,stats)
     : net?refillAccounts(accounts,surplus):share*refill
-  if(w.weekly.field)recordDiet(w,r,accounts,paid)
-  surplus=Math.max(0,surplus-paid)
+  if(w.weekly.field)recordDiet(w,r,accounts,deposit,catchup)
+  surplus=Math.max(0,surplus-deposit)
+  const paid=deposit+catchup
   let gain=0,draw=0
   for(const {p,a,cap,start,unit,limit=cap,gap:personal=gap,gain:stored} of accounts){
     const old=Math.max(0,-start)
@@ -239,6 +245,7 @@ function consume(w,r){
     p.hungerRisk=1-(r.schedule?1-p.hungerRisk:1)*Math.exp(-exposure)
     p.hunger=clamp(70*(1-Math.max(0,p.reserveDays)/cap)+debt*3,0,100)
     p.stamina=p.energy=100-p.hunger*.75
+    if(timed)p.hunger=clamp((p.mealDue+Math.max(0,-p.netKcal))/hungerKcal,0,110)
     w.onRation?.(p,r,personal,start)
   }
   if(r.inventory){
@@ -266,7 +273,31 @@ function mortality(w,span,days,epidemic,conflict){
     const hazard=base*(1+burden(p))*(p.uncared && a<12?1.5:1)+
       (epidemic?.14*(1-p.genes.immune):0)+(conflict && a>=16?.06:0)
     const roll=rand(w.weekly)
-    if(roll>=1-(1-p.hungerRisk)*(1-clamp(hazard))**(span/days))return true
+    const clock=w.weekly.clock
+    let survival=(1-clamp(hazard))**(span/days)
+    let background=0
+    if(clock){
+      const hourly=blockBackground(w,p,span)
+      // Keep excess inherited/care risk, episodic illness and conflict.
+      // Only replace the baseline component, once.
+      const legacy=1-(1-clamp(base))**(span/days)
+      const other=(1-clamp(hazard-base))**(span/days)
+      if(inside(w,p)){
+        clock.legacyRisk+=legacy
+        clock.sharedRisk+=hourly
+        clock.hungerRisk+=p.hungerRisk
+      }
+      if(clock.life)survival=(1-hourly)*other
+      background=clock.life?hourly:legacy
+    }
+    if(roll>=1-(1-p.hungerRisk)*survival)return true
+    if(clock){
+      clock.departed+=p.mealDue??0
+      if(inside(w,p) && roll>=p.hungerRisk){
+        if(roll<1-(1-p.hungerRisk)*(1-background))clock.background++
+        else clock.other++
+      }
+    }
     w.onDeath?.(p,roll<p.hungerRisk)
     if(roll<p.hungerRisk){
       w.onHungerLoss?.(p)
@@ -283,7 +314,7 @@ function mortality(w,span,days,epidemic,conflict){
 export async function weeklyQuarter(w,rows,backend,newborn){
   const q=w.quarter%4, days=durations[q]
   const spans=[...Array(12).fill(7),days-84]
-  const epidemic=rand(w.weekly)<.015, conflict=rows.length>1 && rand(w.weekly)<.012
+  const {epidemic,conflict}=quarterEvents(w.weekly,rows.length>1)
   if(epidemic)w.counts.outbreaks++
   if(conflict)w.counts.clashes++
   for(const r of rows){
@@ -301,6 +332,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       if(backend)await prepareAgents(w,backend)
       beginAgents(w)
     }
+    if(w.weekly.clock?.growth)growRoster(w)
     const trips=riverQuarter(w,week*7,span)
     for(const r of rows)r.band=w.people.filter(p=>p.tribe===r.i)
     const active=rows.filter(r=>r.band.length)

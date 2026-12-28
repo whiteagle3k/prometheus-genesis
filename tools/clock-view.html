@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One year, two clocks · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffd195;--b:#82e0be;--muted:#bad0d0;--line:#33515b}
+body{margin:0;background:radial-gradient(ellipse at 32% 0,#223c3a,transparent 58%),#0a161c;color:#f2f4ec;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:38px auto 80px}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(25px,4vw,36px)}p{max-width:760px;color:var(--muted)}
+header{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#b1ccce}
+section{padding:clamp(12px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:#10212acc;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label,small,summary{font-size:14px;color:var(--muted)}
+button,select,a{border-radius:9px;padding:10px 12px;border:1px solid #54737c;background:#1a3039;color:white;font:inherit;min-height:44px}
+select,input{display:block;width:100%;margin-top:5px}
+input{accent-color:var(--b);margin:0;min-height:36px}
+a{text-decoration:none}button{cursor:pointer}button:hover,a:hover,select:hover{border-color:var(--b)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffcf94;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:8px}summary{cursor:pointer;font-size:18px;color:white}details{margin-top:18px}
+.a{color:var(--a)}.b{color:var(--b)}
+.card{background:#153039;padding:14px;border:1px solid var(--line);border-radius:10px}
+.card b{display:block;font:normal clamp(28px,4vw,46px) Georgia,serif;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;max-height:335px;overflow:visible;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;font-weight:400;border-bottom:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;color:#cde0dd}
+thead th{font-weight:600}
+.note{border-left:3px solid var(--b);padding-left:12px}
+@media(max-width:640px){
+.grid{grid-template-columns:1fr;gap:6px}
+.card{display:flex;align-items:center;justify-content:space-between;padding:10px}
+table{font-size:13px}th,td{padding:8px 3px}main{margin-top:20px}
+button,a{font-size:14px}section{margin-top:12px}summary{font-size:16px}
+}
+header{color:var(--b)}
+h1{max-width:780px}
+section h2{margin-top:0}
+select{max-width:100%;text-overflow:ellipsis}
+td{font-variant-numeric:tabular-nums}
+th:first-child{width:37%}
+#counts tr:last-child{font-weight:bold}
+#counts tbody tr:is(:nth-child(2),:nth-child(3)){font-size:.9em;color:var(--muted)}
+thead tr th:nth-child(2){color:var(--a)}
+thead tr th:nth-child(3){color:var(--b)}
+#bars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#bars button{min-width:0;padding:8px 4px;display:grid;gap:8px}
+#bars button[aria-pressed=true]{border-color:var(--b);background:#21453f}
+#bars .columns{display:flex;height:110px;gap:5px;align-items:end;justify-content:center}
+#bars i{width:30%;border-radius:4px 4px 0 0;background:var(--a)}
+#bars i+i{background:var(--b)}
+.short{display:flex;align-items:baseline;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.short select{width:auto;margin:0}
+#balance{margin-top:16px}
+@media(min-width:641px){#pantry{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#clockDiff{color:white}
+@media(max-width:640px){
+  #bars{gap:5px}
+  #bars .columns{height:80px}
+  .short select{width:100%;margin-bottom:10px}
+  .card b{font-size:25px}
+  th:first-child{overflow-wrap:anywhere;width:33%}
+  #clockDiff{font-size:14px}
+}
+</style>
+<main>
+<header>EvoSim · Field studies / Time scales</header>
+<h1>One year, two clocks</h1>
+<p>Start with the same people, pregnancies and food stores. Let one world advance hour by hour. Give the other weekly decisions and daily meals. Where do they diverge?</p>
+<div class="grid">
+<label>Landscape<select id="land"><option value="ivm">All 36 worlds</option><option value="iv">24 islands</option><option value="i">First 12 islands</option><option value="v">Second 12 islands</option><option value="m">12 mainland sites</option></select></label>
+<label>Starting world<select id="world"></select></label>
+<label>Faster model<select id="policy">
+<option value="E">E · Previous model</option>
+<option value="M">M · Age risk</option>
+<option value="F">F · Meal timing</option>
+<option value="B">B · Both changes</option>
+<option value="G">G · Both plus growth</option>
+<option value="P">P · Known parents</option>
+<option value="S">S · E without shocks</option>
+<option value="T">T · G without shocks</option>
+<option value="U">U · Previous rules, shared events</option>
+<option value="V" selected>V · Growth and shared events</option>
+</select></label>
+</div>
+<p class="note" id="rule"></p>
+<section>
+<h2>Who made it through year three?</h2>
+<p id="initial"></p>
+<div id="cards" class="grid" aria-live="polite"></div>
+<p id="clockDiff"></p>
+<div id="counts"></div><p id="probes"></p><p class="note" id="aid" hidden></p>
+<details><summary>Deaths by age</summary><div id="ages"></div></details>
+<p>H is the hourly reference for this comparison. Agreement with H measures consistency within EvoSim. Historical accuracy needs independent evidence.</p>
+</section>
+<section>
+<div class="short"><h2>Across the seasons</h2><select id="measure" aria-label="Seasonal chart">
+<option value="stock">Food in store</option><option value="deliveredKcal">Food delivered</option><option value="reserve">Body reserves</option><option value="withdrawn">Reserve use</option><option value="people">Residents</option><option value="hunger">Hunger deaths</option>
+</select></div>
+<p><span class="a">■ Hourly</span> &nbsp; <span class="b">■ Faster</span> &nbsp; Select a season to see the figures.</p>
+<div id="bars"></div>
+<p id="season" aria-live="polite"></p>
+<div id="food"></div>
+<small>Food values are kcal per person present at the start of year three. Deliveries and withdrawals are seasonal totals. Food in store and body reserves are closing balances.</small>
+</section>
+<section>
+<h2>Could better storage solve it?</h2>
+<p>Keep the same residents, food demand and transfers. Remove spoilage, overflow and deposits into body reserves. Then try the hourly delivery dates at the same annual total, followed by the hourly amounts per person.</p>
+<div id="pantry"></div>
+<small>¹ Kcal per resident-day. This replay uses matched camps only and cannot rescue anyone in either run. A daily gap measures unmet demand before the body uses reserves.</small>
+</section>
+<section>
+<header>Earlier 200-year study · Policy E</header>
+<h2>Population or migration?</h2>
+<p>These figures come from the earlier long runs. Only mainland sites exchange people with a finite set of neighbouring camps. A person may make multiple trips.</p>
+<label>Years<select id="period"><option value="200">151–200</option><option value="150">101–150</option><option value="100">51–100</option><option value="50">3–50</option></select></label>
+<div id="balance" class="grid"></div>
+<p id="migration"></p>
+<p id="outside"></p>
+</section>
+<section id="pressure">
+<header>Earlier 200-year study · Islands only</header>
+<h2>Does a crowded island run short?</h2>
+<p>On each island, compare the five decades that began with the fewest residents to the five that began with the most. Each island has equal weight.</p>
+<div id="density"></div><p id="trend"></p>
+<small>Rates per 1,000 resident-years. These observations can reflect age structure, earlier losses or a return toward typical population sizes. They cannot establish a fixed population limit.</small>
+</section>
+<nav><a href="README.md#one-year-two-clocks">Methods and limits</a><a href="clock.csv">Year three</a><a href="clock-seasons.csv">Seasons</a><a href="clock-pantries.csv">Storage replay</a><a href="clock-effects.csv">Paired results</a><a href="clock-windows.csv">Migration</a><a href="clock-density.csv">Island decades</a><a href="network.html">Long runs</a><a href="index.html">All river studies</a></nav>
+</main>
+<script>
+const data=@@CLOCK@@
+const $=id=>document.getElementById(id)
+const names={E:'Previous food and family model.',M:'Use the hourly age-specific background risk across every midnight in a block.',F:'Carry short meal deficits forward before drawing on tissue. Later meals must pay the balance.',B:'Combine the hourly age risk with the delayed reserve draw.',G:'Also update child energy demand and reserve capacity as bodies grow.',P:'Start from E and retain eligible co-parents at the same camp as a pair when both last had a child with each other.',S:'Start from E and suppress quarterly epidemics and clashes. This isolates their effect, including downstream changes.',T:'Use the growth model G without quarterly epidemics or clashes. Compare with S to hold these hazards off in both runs.',U:'U and V use the same event draws in this check. U keeps the previous age and food rules.',V:'U and V use the same quarterly epidemic and clash draws. V also updates age risk, meal timing and growth.'}
+const seasons=['Spring','Summer','Autumn','Winter']
+const fmt=(x,n=0)=>x.toLocaleString('en-US',{maximumFractionDigits:n})
+const signed=x=>(x>0?'+':'')+fmt(x)
+const sum=(rows,f)=>rows.reduce((s,r)=>s+r[f],0)
+const filter=r=>$('land').value.includes(r.terrain) && (!$('world').value || $('world').value===r.terrain+r.seed)
+const select=(source,a)=>data[source].filter(r=>r.arm===a && filter(r))
+const cards=(id,labels,values)=>{
+  $(id).innerHTML=labels.map((v,i)=>'<div class="card"><small>'+v+'</small><b class="'+['a','b',''][i]+'">'+values[i]+'</b></div>').join('')
+}
+let q=4
+function render(){
+  const arm=$('policy').value
+  $('rule').textContent=names[arm]
+  const h=select('table','H'),a=select('table',arm)
+  const start=sum(h,'start')
+  $('initial').textContent=fmt(start)+' residents and '+fmt(sum(h,'expecting'))+' pregnancies. All borders are closed in this check.'
+  const diff=k=>sum(a,k)-sum(h,k)
+  cards('cards',['H · Hourly',arm+' · Faster','Difference'],[fmt(sum(h,'people')),fmt(sum(a,'people')),signed(diff('people'))])
+  $('clockDiff').textContent='Birth difference '+signed(diff('births'))+'. Death difference '+signed(diff('deaths'))+'.'
+  function table(id,label,sets,items){
+    $(id).innerHTML='<table><thead><tr><th>'+label+'</th><th>H</th><th>'+arm+'</th><th>Δ</th></tr></thead><tbody>'+
+      items.map(([name,key,div=1])=>{
+        const [x,y]=sets.map(rows=>sum(rows,key)/div)
+        return '<tr><th scope="row">'+name+'</th><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td><td>'+signed(Math.round(y-x))+'</td></tr>'
+      }).join('')+'</tbody></table>'
+  }
+  table('counts','Year 3',[h,a],[['Births','births'],['Conceived earlier','carried'],['Conceived this year','new'],['Background deaths','background'],['Hunger deaths','hunger'],['Other deaths','other'],['All deaths','deaths']])
+  const error=f=>sum(select('table',f),'peopleError')/h.length
+  $('clockDiff').textContent+=' Mean absolute error per world '+fmt(error(arm),2)+' people ('+fmt(error('E'),2)+' in E).'
+  $('probes').textContent=arm+' · '+sum(a,'restored')+' pairs carried over, '+sum(a,'conceptions')+' new pregnancies, '+sum(a,'outbreaks')+' outbreaks, '+sum(a,'clashes')+' clashes.'
+  $('aid').hidden=!sum(a,'hunger')
+  $('aid').textContent='At peak risk, '+sum(a,'shortWithSpare')+' of '+sum(a,'hunger')+' hunger deaths involved a local shortage with at least a day of spare food nearby.'+
+    (arm==='V'?' In the seven days through peak risk, '+sum(a,'noDelivery')+' cases had no aid delivery and '+sum(a,'noRequest')+' had no request.':'')
+  table('ages','Age',[h,a],[['Under 1','infant'],['1–14','juvenile'],['15–49','adult'],['50+','elder']])
+  const seasonRows=seasons.map((_,j)=>['H',arm].map(k=>select('quarters',k).filter(r=>r.season===j+1)))
+  const key=$('measure').value,scale=['people','hunger'].includes(key)?1:start
+  const values=seasonRows.map(sets=>sets.map(r=>sum(r,key)/scale))
+  const max=Math.max(...values.flat(),1)
+  $('bars').replaceChildren()
+  seasons.forEach((s,j)=>{
+    const button=document.createElement('button')
+    button.setAttribute('aria-pressed',String(j+1===q))
+    button.setAttribute('aria-label',s+', hourly '+fmt(values[j][0])+', faster '+fmt(values[j][1]))
+    button.innerHTML='<span class="columns">'+values[j].map(v=>'<i style="height:'+100*v/max+'%"></i>').join('')+'</span>'+s
+    button.onclick=()=>{q=j+1;render();$('bars').children[j].focus({preventScroll:true})}
+    $('bars').append(button)
+  })
+  $('season').textContent=seasons[q-1]+' · '+$('measure').selectedOptions[0].text+' · '+values[q-1].map(n=>fmt(n)).join(' → ')
+  table('food','Season',seasonRows[q-1],[['Residents','people'],['Delivered','deliveredKcal',start],['In store','stock',start],['Reserves','reserve',start],['Drawn','withdrawn',start],['Hunger deaths','hunger']])
+  const b=select('bounds',arm)
+  const perDay=f=>fmt(sum(b,f)/sum(b,'matchedDays'),2)
+  if(sum(b,'matchedDays'))cards('pantry',['Actual gap¹','Ideal storage¹','Change dates¹','Dates + amounts¹'],['matchedShort','perfectStorage','hourlyShape','hourlyReturns'].map(perDay))
+  else $('pantry').textContent='No continuously occupied camps matched.'
+  migration()
+  density()
+}
+function density(){
+  const groups=new Map()
+  for(const r of data.density.filter(filter)){
+    if(!groups.has(r.seed))groups.set(r.seed,[])
+    groups.get(r.seed).push(r)
+  }
+  $('pressure').hidden=!groups.size
+  if(!groups.size)return
+  const scores=Array.from(groups.values(),rows=>['low','high'].map(k=>{
+    const f=field=>rows.reduce((s,r)=>s+r[k]*r[field],0)
+    const rate=365000/f('dietDays')
+    return [f('initial')/5,100*f('shortDays')/f('campDays'),f('hungerDeaths')*rate,(f('births')-f('deaths'))*rate]
+  }))
+  $('density').innerHTML='<table><thead><tr><th>Per island</th><th>Fewer people</th><th>More people</th></tr></thead><tbody>'+
+    ['Residents at start','Short days, %','Hunger deaths','Natural growth'].map((k,j)=>
+      '<tr><th scope="row">'+k+'</th>'+[0,1].map(i=>'<td>'+fmt(scores.reduce((s,r)=>s+r[i][j],0)/groups.size,2)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+  const count=scores.filter(([a,b])=>b[2]>a[2]).length
+  $('trend').textContent='The hunger death rate rose on '+count+' of '+groups.size+' selected islands in the more crowded decades.'
+}
+function migration(){
+  const rows=data.windows.filter(r=>r.endYear===+$('period').value && filter(r))
+  const v=k=>sum(rows,k)
+  const mainland=rows.filter(r=>r.terrain==='m')
+  const region=k=>sum(mainland,k)
+  $('outside').textContent=mainland.length?'Mainland sites and their neighbours together had '+fmt(region('initial')+region('initialOutside'))+' → '+fmt(region('final')+region('finalOutside'))+' residents.':''
+  cards('balance',['Births − deaths','Net migration','Local change'],['natural','netMigration','change'].map(k=>signed(v(k))))
+  $('migration').textContent=fmt(v('initial'))+' → '+fmt(v('final'))+' residents. '+fmt(v('arrivals'))+' arrivals and '+fmt(v('departures'))+' departures. '+rows.filter(r=>r.change>0).length+' of '+rows.length+' local populations grew.'
+}
+function reset(){
+  const worlds=data.table.filter(r=>r.arm==='H' && $('land').value.includes(r.terrain))
+  $('world').replaceChildren(new Option('All '+worlds.length+' worlds',''),...worlds.map(r=>new Option(r.region+' · '+r.seed,r.terrain+r.seed)))
+  render()
+}
+$('world').onchange=$('policy').onchange=$('measure').onchange=render
+$('period').onchange=migration
+$('land').onchange=reset
+reset()
+</script>
+</html>

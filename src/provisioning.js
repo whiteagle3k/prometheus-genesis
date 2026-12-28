@@ -116,9 +116,10 @@ export function storeSurplus(w, c, alive) {
 
 // Draw once against the unmet demand. An empty store restores the original
 // starvation rule. Fever, injury, exposure and lack of water still apply.
+export const reserveThreshold = 85
 export function useReserve(w, p, hunger) {
-  if (!p.reserve || hunger <= 85) return hunger
-  const spent = Math.min(p.reserve, Math.floor((hunger-85)*hungerKcal))
+  if (!p.reserve || hunger <= reserveThreshold) return hunger
+  const spent = Math.min(p.reserve, Math.floor((hunger-reserveThreshold)*hungerKcal))
   p.reserve -= spent
   w.provisioning.used += spent
   return hunger - spent / hungerKcal

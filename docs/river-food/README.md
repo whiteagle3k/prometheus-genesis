@@ -1487,3 +1487,113 @@ The E islands record 338,062 requests, 129,972 acceptances and 129,938 returned 
 Both fish species retain at least one occupied reach and at least one adult in every E world at year 200. Wolf persistence rises sharply when the deer and boar reference capacities change. In the Rhine case 5869, both prey populations and wolves disappear. These are seasonal population counts. The simplified wildlife model cannot establish pack-level viability.
 
 As an additional check, hourly year three was regenerated for seeds 3701, 9830544 and 2105769 on islands and 6648 on the mainland. Quarterly population, deaths from hunger, pantry balances, deliveries, consumption, waste, reserves and withdrawals reproduced the archived figures. This checks repeatability on selected cases.
+
+## One year, two clocks
+
+[Compare the clocks](clock.html) · [One row per world and policy](clock.csv) · [Seasonal totals](clock-seasons.csv) · [Paired changes](clock-effects.csv) · [Food replay](clock-pantries.csv) · [Population changes](clock-windows.csv) · [Island decades](clock-density.csv)
+
+### What the comparison measures
+
+We rerun three 365-day years in the hourly engine with local Prometheus participants for both island sets and the 12 mainland sites. At the end of year two each world gives the faster engine its own census, pregnancies, reserves, food stores, locations, ecology and two years of observations. The third year supplies an independent time window. Both clocks keep the local border closed to isolate births and deaths. Within each world the ten accelerated runs start with the same random state. Different decisions and deaths can change subsequent draws. A match with the hourly engine measures internal consistency. Historical plausibility requires separate evidence.
+
+| Run | Change from the previous accelerated policy E |
+|---|---|
+| H | Continue the original world one hour at a time. |
+| E | Keep the published camp network, daily meals, weekly decisions and end-of-block births and deaths. |
+| M | Compute background survival by multiplying survival at each midnight using the hourly age curve. Keep separate excess risks from care, inherited burden, illness and conflict. |
+| F | Carry hungry hours as unpaid energy up to the existing hourly threshold of 85 × 48 kcal. Charge further deficits against body stores. Use later surplus for missed meals before storing tissue. Infants under six months cannot repay with solids. |
+| B | Combine M and F. |
+| G | Add weekly growth, mass-dependent capacity, neonatal reserves and the hourly child expenditure function to B. Keep fitted adult expenditure. |
+| P | Start from E. Treat mutual most recent co-parents as partners if both are eligible, living in the same camp and pass the kinship screen. This includes pending births. |
+| S | Start from E. Consume the same quarterly epidemic and conflict draws but suppress their effects. |
+| T | Apply the same suppression to G. |
+| U | Keep E and draw quarterly epidemic and conflict flags from a dedicated event stream. |
+| V | Apply the same event stream to G. |
+
+P, S, T, U and V are exploratory checks added after inspecting the first accelerated results. Parentage alone cannot establish continuing partnerships. S and T isolate the effects of quarterly shocks and their downstream consequences. Suppressing shocks removes one source of variation. Household decisions, subsequent deaths, food and pair formation still interact through the shared random stream. U and V draw both flags every quarter from the same world-specific event stream, even if a single camp cannot have a clash. They still consume the old draws to preserve the rest of the sequence until behaviour changes. The hourly model has its own illness and injury mechanisms.
+
+### Where the extra losses come from
+
+All 36 worlds together open with 2,802 residents and 104 pregnancies. Absolute population error is the average distance from the hourly count across individual worlds. A positive error on one island cannot cancel a negative error on another.
+
+| Run | Births | Deaths | Hunger deaths | Outbreaks / clashes | Closing census | Mean absolute population error |
+|---|---:|---:|---:|---:|---:|---:|
+| H | 130 | 96 | 0 | separate mechanisms | 2,836 | 0 |
+| E | 120 | 199 | 29 | 8 / 6 | 2,723 | 3.64 |
+| M | 115 | 154 | 22 | 6 / 5 | 2,763 | 2.81 |
+| F | 121 | 195 | 31 | 9 / 6 | 2,728 | 3.72 |
+| B | 117 | 168 | 30 | 7 / 5 | 2,751 | 3.25 |
+| G | 112 | 150 | 10 | 8 / 4 | 2,764 | 2.83 |
+| P | 117 | 146 | 5 | 4 / 5 | 2,773 | 2.75 |
+| S | 118 | 148 | 29 | 0 / 0 | 2,772 | 2.72 |
+| T | 112 | 113 | 16 | 0 / 0 | 2,801 | 2.25 |
+| U | 118 | 160 | 27 | 3 / 3 | 2,760 | 3.06 |
+| V | 112 | 129 | 17 | 3 / 3 | 2,785 | 2.53 |
+
+The previous policy E misses 113 residents. It has 103 extra deaths and ten fewer births. Hunger accounts for 29 deaths. Holding the E exposure history fixed, summing background probabilities over person-blocks gives 95.37 expected events under the old age rule and 81.21 under the hourly rule before competing risks. The realised E background count is 116. The difference between E and M includes later changes in exposure, events and random draws.
+
+Suppressing quarterly shocks in E removes 51 deaths in aggregate. The 22 E worlds without a shock have identical trajectories in S. The other 14 include eight outbreak quarters and six conflict quarters. The probabilities are 1.5% and 1.2% per eligible quarter in the accelerated engine. A single set of 36 worlds, including reused seeds, cannot estimate these rates. The model should retain hazards while separating their draws from household actions. In U and V all 144 pairs of quarterly draws matched. The remaining 25-person difference between these projections consists of 31 fewer deaths and six fewer births in V.
+
+P restores 182 eligible co-parent pairs at handoff. New conceptions increase from 78 to 85 while completed births fall from 120 to 117. P also changes the calendar of shocks. Pair continuity alone is insufficient evidence to change the fertility model.
+
+The year consists of 92, 92, 91 and 90 days. Each season ends with a 6–8 day block after twelve full weeks. Background deaths in the faster runs use the background portion of the mortality draw after hunger and before residual risk. These categories allocate a competing draw to a single cause. No individual can die twice. Births are split by whether the mother was already pregnant at the handoff. A child conceived this year appears in that count only if delivered before the year ends. Infants, children, adults and older people in the mortality table cover ages under 1, 1–14, 15–49 and 50+.
+
+Population errors are absolute counts for each world. Energy errors are absolute differences in kcal divided by the opening population. The effects file compares the second run minus the first, with equal weight per world. Negative changes in absolute error indicate closer agreement. We draw 10,000 paired bootstrap samples within panels with replacement, seed 20261228. The combined panel resamples original islands and mainland sites sharing a seed together. The second island set is resampled separately. Intervals are descriptive 2.5th and 97.5th percentiles without adjustment for multiple comparisons.
+
+### Differences by landscape
+
+| Landscape | H people | E people | V people | E → V hunger deaths | E → V mean absolute population error |
+|---|---:|---:|---:|---:|---:|
+| Original 12 islands | 944 | 892 | 910 | 10 → 16 | 4.33 → 3.33 |
+| Second 12 islands | 936 | 922 | 940 | 3 → 0 | 2.17 → 2.33 |
+| 12 mainland sites | 956 | 909 | 935 | 16 → 1 | 4.42 → 1.92 |
+
+V reduced absolute population error relative to E in 23 worlds, increased it in 11 and tied in two. The mean paired difference was −1.11 residents (interval −2.00 to −0.22). For islands alone it was −0.42 (−1.54 to +0.71), and on the mainland −2.50 (−4.50 to −0.92). Comparing V with U under the same event draws gives −0.53 (−1.14 to +0.06). These exploratory results do not establish an improvement on islands.
+
+The 51-person shortfall in V comprises 18 fewer births and 33 additional deaths. The hourly run has 95 background deaths, one other death and zero hunger deaths. V also has 95 background deaths, plus 17 other and 17 hunger deaths. Counts for ages under 1, 1–14, 15–49 and 50+ are 35, 48, 4 and 9 in H versus 41, 55, 19 and 14 in V. Of the 104 pregnancies present at handoff, H delivers 104 and V delivers 103. The larger birth difference concerns conceptions after handoff that lead to a birth within the same year, 26 in H versus 9 in V.
+
+### Reading the food experiment
+
+For the storage replay, match camp IDs present at the handoff, occupied for 365 days in both traces and at the same coordinates on both hourly boundaries and all accelerated observations. Hourly movements between those boundaries are unobserved. Hold daily accelerated demand and net transfers fixed within each camp. Carry forward only nonnegative stock. Record any unmet obligations each day, before drawing on tissue. The ideal store has no spoilage, overflow or deposits to body reserves.
+
+The timing replay distributes the same annual accelerated harvest in proportion to each day's hourly deliveries per resident, scaled to the accelerated headcount. If the hourly year had zero deliveries, keep the original dates. The last replay also replaces the annual quantity. Both are retrospective accounting exercises. A change in the food gap does not predict how many people would survive. This calculation ignores feedback on labour, transfers, competition and nursing. None of the accelerated simulations reads year-three observations.
+
+In E the 187 matching camps have 7.59 unmet kcal per resident-day. Ideal storage reduces that to 2.16, changing dates to 1.55 and changing quantities too to 0.02. In V the 188 matching camps have 11.40, 1.33, 1.31 and 0.28 respectively. The ideal storage scenario also removes reserve deposits. It cannot identify the separate effect of spoilage. Averaging over all residents hides concentrated failures.
+
+### Could aid arrive in time?
+
+All 17 hunger deaths in V occurred at four sites. Islands 4943, 8563 and 10949 had three, five and eight deaths respectively. Mainland site 2089 had one. On each person's highest-risk day in the fatal decision block, their own camp was short and neighbouring camps within 20 km together had at least one day's demand left after keeping seven days each. This diagnostic can see food that a messenger might never learn about.
+
+In the seven-day window ending at that peak, 11 losses had no relief delivery to the affected camp and three had no outgoing request. The current rule allows one journey at a time per requesting camp. It takes at least one day each way and another day before a new departure. Two carriers together can deliver at most 2 × 5.64 × 2,400 = 27,072 kcal. Even allowing a return on the first day, a single team can bring at most 81,216 kcal over seven days. In nine cases the remaining unmet demand alone exceeded this ceiling. These categories overlap and several people can share one shortage. They measure exposure, without identifying which deaths could have been prevented. The V replay reconciles requests, successful returns and quantities to the annual relief ledger for every world.
+
+### Island density and mainland movement
+
+The earlier [network trajectories](network.csv) use E with the mainland border open from year three. We split the record into years 3–50, 51–100, 101–150 and 151–200. In every window the local population change equals births minus deaths plus arrivals minus departures. On the islands the latter two terms are zero.
+
+Within each island, rank the 19 disjoint decades from years 11–20 through 191–200 by the number present on the opening boundary. The five lowest and five highest get unit weight, split proportionally for ties at either cutoff. Divide deaths and natural change by actual resident-years within each group. Divide days with inadequate supply by occupied camp-days. Average the resulting rates across islands.
+
+| Mean per island | Less populated decades | More populated decades |
+|---|---:|---:|
+| Opening residents | 50.8 | 85.3 |
+| Residents per 1,000 km² | 31.3 | 52.6 |
+| Camp-days short of food | 1.21% | 1.95% |
+| Hunger deaths per 1,000 resident-years | 7.48 | 15.94 |
+| Births minus deaths per 1,000 resident-years | −0.52 | −6.15 |
+
+Hunger mortality rose on 21 of 24 islands and natural growth fell on 19. In years 151–200 nine islands grew and 15 shrank. This is compatible with density pressure. Age composition, previous losses, calendar trends and regression to the mean can also affect this comparison. The lower-density group still had slightly negative mean growth. These trajectories cannot identify a stable carrying capacity.
+
+From year two to year 200 mainland residents increased from 946 to 1,326. Natural growth contributed 186 and net migration 194 (958 arrivals and 764 departures, including possible repeat travellers). In the final 50 years alone, migration accounted for 53 of the 58 additional residents. Including the finite neighbouring camps, population fell from 2,098 to 1,657. The experiment measures exchange with neighbours. It does not simulate expansion across an unbounded continent.
+
+### Reproduce this comparison
+
+Use an empty private study directory, the local Prometheus environment and Node 22. The first command runs all three hourly years. Keep the two calibration years and the validation year together. The projection command reads only the first two years. The reporting step requires the archived network study in this directory.
+
+```bash
+EVOSIM_FIELD_DIET=1 JOBS=8 bash tools/provision-study.sh "$study"
+python3 tools/provision-runs.py "$study" --clock --jobs 6
+python3 tools/clock-report.py "$study"
+node --test tests/clock.test.mjs
+node tests/clock-view.mjs
+```
+
+The report checks the archived H and E totals, person counts, dietary accounting, energy transfers, harvests, pregnancy carryover, event schedules and the outstanding meal balance before writing aggregates. Missing values indicate unobserved metrics. The experiment is opt-in. It leaves the player simulation, existing checkpoints and the two-century trajectories on their original rules.
