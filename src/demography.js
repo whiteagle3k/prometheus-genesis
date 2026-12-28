@@ -30,3 +30,29 @@ export function mortality(w, p) {
   const age = Math.max(0, (w.time - p.born - DAY) / yearHours(w))
   return rand(w.demography) < backgroundRisk(age, w)
 }
+
+// Opt-in, 365-day family calendar shared by the hourly and block engines.
+// Kaplan et al. (2000), table 1. Conditional spacing after a surviving
+// infant, not a population-wide target. Keep the existing 1.7 y recovery.
+export const recoveryDays=Math.round(1.7*365)
+export const gestationDays=Math.round(.75*365)
+const waitingDays=41.3/12*365-recoveryDays-gestationDays
+
+export function familyCalendar(w){
+  if(w.yearDays!==365 || w.familyCalendar)throw Error('Expected fresh annual handoff')
+  const last=new Map()
+  function note(id,when){
+    if(id!=null && when>(last.get(id)??-Infinity))last.set(id,when)
+  }
+  if(w.lineage)for(const [,born,[m]] of w.lineage)note(m,born)
+  else for(const p of w.people)note(p.parents[0],p.born)
+  for(const p of w.people)if(p.sex && last.has(p.id))p.nextChild=last.get(p.id)+recoveryDays*DAY
+  w.familyCalendar=true
+}
+
+export function conceptionChance(age,hunger,hp,daysInStore,days=1){
+  if(age<18 || age>=45 || hp<75 || hunger>55 || daysInStore<.75 || days<=0)return 0
+  const ageFactor=age<35?1:age<40?.4:.15
+  const supply=Math.min(1,daysInStore/1.6)
+  return -Math.expm1(-days*ageFactor*supply/waitingDays)
+}

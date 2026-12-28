@@ -1,3 +1,4 @@
+import {familyCalendar} from '../src/demography.js'
 import {provisionFromStart} from '../src/routeStudy.js'
 import {observeStores} from './food-classes.mjs'
 import {studySite} from './validation-islands.mjs'
@@ -22,6 +23,10 @@ assert.equal(!!w.campNetwork,network && arm==='B')
 assert.equal(w.setup.geo==='earth',mainland)
 assert.equal(w.origin,seed)
 const extra=process.env.EVOSIM_SCALE_CHECK==='1'
+if(process.env.EVOSIM_RANGE_HOURLY==='1'){
+  assert.ok(extra && previous && w.time===17528 && w.demography)
+  familyCalendar(w)
+}
 if(extra)assert.ok(previous && w.logisticsStudy?.sharing && !process.env.EVOSIM_LOGISTICS)
 assert.equal(w.time,extra?17528:previous?8768:8)
 if(process.env.EVOSIM_FRONTIER==='B' && !previous)w.reliefStudy={calls:0,reviews:0,gatherHours:0}

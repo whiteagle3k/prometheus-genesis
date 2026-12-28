@@ -1,3 +1,4 @@
+import {quarterWeather} from './rangeStudy.mjs'
 import {appetite} from './fieldDiet.mjs'
 import {weeklyQuarter} from './weekly.mjs'
 // Experimental demographic projection. It uses the detailed model's founders,
@@ -70,8 +71,7 @@ function food(w,config){
   const cold=config.zone==='subarctic'
   const season=config.zone==='tropics'?1:(cold?[.83,1.18,1.04,.55]:[1,1.2,1.12,.68])[w.quarter%4]
   const supply={scarce:.71,normal:1,rich:1.35}[config.supply]
-  const shock=rand(w)<.04?.45:1
-  const weather=rand(w)
+  const [shock,weather]=quarterWeather(w)
   // A seven-day interruption is not a quarter-long total supply shock.
   const observed=config.zone==='temperate'?[1,1.35,1.31,.87][w.quarter%4]:season
   const yieldFactor=w.localFood?observed*(1-(1-shock)*7/91)*(.9+.2*weather):

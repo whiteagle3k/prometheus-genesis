@@ -985,6 +985,16 @@
     ]
   },
   {
+    "title": "Bradshaw et al. on Sahul",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41467-021-21551-3",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Kate Britton et al.",
     "doi": "10.1016/j.jhevol.2022.103292",
     "title": "Britton et al. (2023), Isotopes and Neanderthal subsistence in the Rhône Valley",
@@ -2086,6 +2096,16 @@
     "year": 2023
   },
   {
+    "title": "Glasserman and Yao on common random numbers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://business.columbia.edu/sites/default/files-efs/pubfiles/4261/glasserman_yao_guidelines.pdf#page=1",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Zhu",
     "doi": "10.1038/s41559-021-01548-3",
     "title": "Global hunter-gatherer population densities constrained by influence of seasonality on diet composition",
@@ -2095,7 +2115,8 @@
     "url": "https://www.nature.com/articles/s41559-021-01548-3",
     "usedIn": [
       "docs/field-data/README.md",
-      "docs/range/README.md"
+      "docs/range/README.md",
+      "docs/river-food/README.md"
     ],
     "year": 2021
   },
@@ -2837,7 +2858,8 @@
     ],
     "url": "https://www.unm.edu/~hkaplan/KaplanHillLancasterHurtado_2000_LHEvolution.pdf#page=3",
     "usedIn": [
-      "docs/lean-years/README.md"
+      "docs/lean-years/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3107,6 +3129,16 @@
       "Food and energy"
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/6107547/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Max Planck Institute field research with the Hadza",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.eva.mpg.de/ecology/fieldwork/hadza-foragers/",
     "usedIn": [
       "docs/river-food/README.md"
     ]
@@ -3589,6 +3621,16 @@
     "year": "2024"
   },
   {
+    "title": "Plana, Pérez and Abeliuk",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0272733",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "plant foods at Gesher Benot Ya'aqov",
     "topics": [
       "Food and energy"
@@ -3702,6 +3744,7 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/29282314/",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/seasons/README.md"
     ],
     "year": "2018"

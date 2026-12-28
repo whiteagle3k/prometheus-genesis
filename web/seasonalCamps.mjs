@@ -219,6 +219,8 @@ export function seasonalCouncil(w){
         band.some(q=>q.id===p.partner && age(w,q)<55))
     if(w.weekly?.reunion)c.isolated=early?(c.isolated??0)+1:0
     const endangered=early && c.isolated>=2
+    const study=w.weekly?.rangeStudy
+    const pressure=study?.active && c.pressure && c.lastGap>.02
     const hosts=[]
     for(const j of occupied){
       if(i===j)continue
@@ -236,15 +238,18 @@ export function seasonalCouncil(w){
       // Moving the whole group preserves dependants and existing unions.
       const supported=endangered && h.lastGap<.02 &&
         (h.store+h.dried)*quarterDays(w.quarter+3)>=7*(group.length+band.length)
-      const usual=(band.length<=4 || c.lastGap>.1) && h.lastGap<=0
+      const room=pressure && h.support>=group.length+band.length &&
+        (h.store+h.dried)*quarterDays(w.quarter+3)>=7*(group.length+band.length)
+      const usual=(band.length<=4 || c.lastGap>.1 || room) && h.lastGap<=0
       if((usual || supported) && group.length+band.length<=Math.min(18,h.potential*1.1))
         hosts.push({j,km})
     }
     if(c.review>=w.quarter)continue
-    const strained=c.lastGap>.1
+    const strained=c.lastGap>.1 || pressure
     if(band.length<=8 && (strained || band.length<=4 || endangered) && hosts.length){
       if(endangered && !strained && band.length>4)w.weekly.reunion.early++
       const {j,km}=hosts.sort((a,b)=>a.km-b.km)[0]
+      if(pressure)study.pressureMoves++
       relocate(w,band,i,j,true,km)
       stats.mergers++
       continue
@@ -261,6 +266,7 @@ export function seasonalCouncil(w){
       continue
     }
     const dest={...site,store:0,dried:0,routes:{},cost:0,lastGap:0}
+    if(pressure)study.pressureMoves++
     if(r.taught)stats.reused++
     if(split){
       w.camps.push(dest)
@@ -275,6 +281,11 @@ export function seasonalCouncil(w){
       stats.abandoned+=stock-carried
       c.cost+=band.length*walkKm(w,c,site)/1.7/8
       Object.assign(c,{x:site.x,z:site.z,potential:site.potential,store:c.store*share,dried:c.dried*share,banks:{},review:w.quarter})
+      if(study){
+        delete c.capacityHistory
+        delete c.support
+        delete c.pressure
+      }
       for(const p of band)Object.assign(p,{x:c.x,z:c.z})
       stats.moves++
     }

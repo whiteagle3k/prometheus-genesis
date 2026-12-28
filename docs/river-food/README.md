@@ -1597,3 +1597,89 @@ node tests/clock-view.mjs
 ```
 
 The report checks the archived H and E totals, person counts, dietary accounting, energy transfers, harvests, pregnancy carryover, event schedules and the outstanding meal balance before writing aggregates. Missing values indicate unobserved metrics. The experiment is opt-in. It leaves the player simulation, existing checkpoints and the two-century trajectories on their original rules.
+
+## Families, food and an open frontier
+
+[Explore the paired results](reach.html) · [Annual censuses](reach.csv) · [Matched endpoints](reach-endpoints.csv) · [Estimates and intervals](reach-effects.csv) · [Closed third year](reach-check.csv)
+
+### Design and evidence
+
+This is a local native Prometheus experiment with 365 days per year. Both policies inherit the same two hourly years for each of the 24 islands and 12 separate mainland sites. The time points are years 10, 50 and 200 since founding. Years 3–200 use weekly decisions and daily food accounting. Both arms include the preceding V clock changes for growth, energy and age-specific survival. A retains the previous family, transport and settlement rules. B changes these rules together. The contrast estimates the effect of this package, including interactions. Individual mechanisms need separate controls.
+
+- **Family calendar.** [Kaplan, Hill, Lancaster and Hurtado, Table 1](https://www.unm.edu/~hkaplan/KaplanHillLancasterHurtado_2000_LHEvolution.pdf#page=3) report 41.3 months between births following a surviving infant, with a mean first birth at 19.7 years. In B, 621 recovery days and 274 gestation days leave about 361 days of waiting at full eligibility. The resulting daily probability is 1 − exp(−1 / waiting days). The hourly engine and the accelerated model use the same calendar, age taper and maternal health, hunger and pantry gates. The latter compounds daily probabilities until the weekly family decision. Timing within a block, partner contact and availability still differ. The same post-birth recovery applies after a loss. The reported intervals require two deliveries since handoff with the older child alive at the second birth. This excludes incomplete intervals and can favour shorter intervals early in a run.
+- **Sharing.** [Observed clusters among Agta and Mbendjele BaYaka](https://pubmed.ncbi.nlm.nih.gov/27451900/) and [camp stability among Agta](https://pubmed.ncbi.nlm.nih.gov/27493770/) motivate local cooperation through known contacts. [Plana, Pérez and Abeliuk](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0272733) model how network structure changes exposure to starvation. We retain the existing donor decision, seven-day buffer, measured 5.64 rations per carrier, paid travel and possible failure. B requests up to five days of cover under pressure, instead of three, and can send up to two teams to different sites within 20 km. Each crew uses distinct available adults. These thresholds are experimental assumptions.
+- **Capacity.** [Tallavaara, Eronen and Luoto](https://pubmed.ncbi.nlm.nih.gov/29282314/) relate population density to productivity, biodiversity and disease. [Zhu and colleagues](https://www.nature.com/articles/s41559-021-01548-3) examine seasonal diet constraints. We use observed local food returns as an accessible productivity proxy. At each seasonal review divide mean daily landings less spoilage by per-person ration demand, using up to four seasons at that site. Limit the estimate by the latest season's rate with closing stocks spread over the season. Transfers do not increase production. The estimate can fall when workers leave. Capacity measures support under current effort. The ecological maximum remains unknown. B lets pressure advance requests, household moves and mergers when a host has space and food.
+- **Dispersal.** [Bradshaw et al. on Sahul](https://www.nature.com/articles/s41467-021-21551-3) use spatially varying capacity and dispersal. [Hamilton et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/) examine residential travel. Annual travel and net range expansion measure different processes. Both arms start with four pairs of finite neighbouring bands on the mainland. A caps surveys at depth six. B can survey the next 12 km segment along either river corridor without a preset depth limit, using resident labour, a viable household and a surveyed site. A new segment has zero settlers and zero stores. The existing external production ceiling of 8–16 daily rations before seasonal adjustment is a scenario assumption. Outer sites use coarse seasonal production, without the central window's explicit fish and game pools. Distances measure occupied steps beyond the original neighbours. Empty surveys do not count.
+- **Randomness.** Following [Glasserman and Yao on common random numbers](https://business.columbia.edu/sites/default/files-efs/pubfiles/4261/glasserman_yao_guidelines.pdf#page=1), we pair quarterly weather and event draws within a replicate. Two replicates have separate seeds. The effect of an outbreak or clash depends on who is present. Household decisions can diverge after a move, birth or death. The reporting script checks the entire paired weather and event calendars. The unit of analysis is a geographic start, with replicates averaged before resampling.
+
+### What the original comparison shows
+
+The table gives residents per world, averaging two runs at each geographic start. Local counts exclude neighbouring bands. Each mainland world starts the projection with 96 people outside the central area. Comparing totals across different landscapes without this adjustment would be misleading.
+
+| Census | Islands A | Islands B | Mainland local A | Mainland local B | Mainland total A | Mainland total B |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 80.25 | 81.31 | 84.50 | 84.08 | 170.58 | 167.67 |
+| 50 | 78.71 | 83.88 | 103.58 | 103.63 | 171.33 | 161.79 |
+| 200 | 34.58 | 36.35 | 96.29 | 83.88 | 113.67 | 84.88 |
+
+**Islands.** At year 200 the mean difference was +1.77 people per island, with a paired 95% interval of −5.27 to +9.04. The first 12 islands gained 71 residents in total and the second 12 lost 28.5, averaging repeats. Across all 48 island runs per policy, A lost every resident in two runs and B in five. A had no reproductive pair in 11 runs and B in 13, including empty worlds. Local hunger deaths per 1,000 person-years fell from 8.37 to 6.35 on average across sites. The paired difference was −2.02 [−2.63, −1.39]. The change in all-cause survival remains uncertain.
+
+Mean island populations in B fell from 77.18 in years 51–100 to 59.28 in 101–150 and 42.74 in 151–200. In the last 50 years, pooled rates per 1,000 person-years were 29.10 births, 29.63 other deaths and 5.94 hunger deaths. Even the observed non-hunger deaths slightly exceeded births. Removing hunger deaths arithmetically cannot predict a world where those people survived and could have raised families. The decline and falling pressure do not establish an equilibrium population. The labour-dependent support estimate cannot identify an independent ecological limit.
+
+**Exchange.** Averaged across repeats, island crews delivered 1.29 million rations in A and 2.52 million in B. Travel work rose from 0.73 million to 1.53 million worker-days. The ratio fell from 1.76 to 1.65 delivered rations per worker-day. Mainland delivery efficiency fell from 2.09 to 1.82. The intervention expanded aid at a substantial opportunity cost. The experiment cannot isolate the contribution of the second team.
+
+**Mainland.** At year 200 B had fewer connected residents in 11 of 12 regions. The mean paired difference was −28.79 people [−38.92, −17.58]. Local hunger mortality fell from 8.06 to 6.17 per 1,000 person-years, a difference of −1.89 [−2.59, −1.17]. The largest difference was outside. Across 12 regions in B, the initial 1,152 neighbours plus 2,194.5 births, less 3,175 deaths and 159.5 net moves into the central area left just 12 residents, averaging repeats. All 24 B runs settled at least one new site and the farthest occupation reached 24 km beyond the initial neighbours. None remained beyond those neighbours at year 200. No observed B move exceeded the old 24 km extension limit. The test of a 36 km move is a controlled fixture. The simulation demonstrates local dispersal and retreat, without evidence of sustained range expansion.
+
+### Why the clocks still disagree
+
+The closed third year compares the same starting rosters without outside immigration. Across 36 sites and two repeats, mean absolute census error against the revised hourly run was 1.90 people for A and 1.89 for B. Island error fell from 1.85 to 1.69, while mainland error rose from 2.00 to 2.29. Birth error fell from 0.56 to 0.51 and death error rose from 1.85 to 1.90. The hourly run had 124 births and 96 deaths across 36 worlds. B averaged 112.5 births and 91.5 deaths. Opposing errors can cancel in the census. The archived hourly reference also remains available in the check file. One year of agreement cannot establish fidelity over centuries.
+
+The observed conditional spacing over 200 years was 41.77 months in A and 45.27 months in B on the islands. Across connected mainland populations it was 40.84 and 44.40 months respectively. The calibrated 41.3 months represents the full-eligibility case. Partner access, age and food constraints lengthen actual intervals. B still overshoots the empirical reference.
+
+### Follow-up on household moves
+
+[Moves after a union](reach-moves.csv) · [Conditions during hunger losses](reach-loss.csv)
+
+The hourly year had zero hunger deaths. The 72 closed A runs recorded 22 and B recorded 14. In B, 11 occurred in mainland world 5869, repeat 1. Four moves into camp index 2 brought 4, 3, 4 and 5 people on days 14, 21, 35 and 70. After the last move the camp had 33 residents. The hourly camp had 18 residents on both day 70 and day 160. Ten B hunger deaths occurred at this one camp. For these ten records, food delivered over the preceding week including the exposure day met about 74–80% of demand. In each case nearby camps together held at least one day of that camp's demand above their own seven-day buffers. Proximity does not guarantee contact, consent or transport. The exposure day in the loss file marks the highest risk increment within the mortality week. Death may occur later. Landings, demand, shortfall and stock use kcal. Repeated exposures can overlap.
+
+[Hill et al.](https://pubmed.ncbi.nlm.nih.gov/21393537/) document flexible residence by either sex across 32 foraging societies. [Max Planck Institute field research with the Hadza](https://www.eva.mpg.de/ecology/fieldwork/hadza-foragers/) describes movement for food, social visits and conflict avoidance. The evidence supports allowing either partner to move. The number 18 is a soft scenario threshold inherited from this model's camp merger rule. Actual bands vary considerably in size.
+
+We introduced C **after** examining these outcomes. It keeps B and compares the two possible residences when a pair from different camps forms. Both choices include accompanying dependants. The score adds projected residents above the lower of 18 and estimated food support to a penalty of up to one for less than seven days of stores. The existing site potential substitutes for missing support. The lower score wins and a tie retains the original draw. This scoring rule is an exploratory assumption. C always pays for the actual move. A and B keep their original random choice. All three share weather and event draws. Replaying all 144 original closed checks with passive tracing reproduced their annual and seasonal outcomes.
+
+In the closed year, C reversed 136 moves in 61 of 72 runs. The 11 hunger deaths in the example disappeared. C recorded two hunger deaths, both in other runs where B recorded none. This is a diagnostic on the same starts used to design the change. It requires fresh independent validation.
+
+### Long follow-up on the same starts
+
+| Census | Islands C | Mainland local C | Mainland total C |
+| --- | ---: | ---: | ---: |
+| 10 | 83.48 | 85.38 | 170.00 |
+| 50 | 96.33 | 106.63 | 172.33 |
+| 200 | 74.88 | 97.04 | 98.96 |
+
+**Island persistence improved.** Year-200 population under C exceeded B on 22 of 24 islands. Mean C − B was +38.52 people per island [27.67, 49.33]. Relative to A, the difference was +40.29 [30.23, 50.04]. The first twelve islands ended with 917 people and the second twelve with 880, averaged across repeats. In 48 island runs C retained residents in 46 and reproductive pairs in 45. A retained residents in 46 and pairs in 37. The population benefit and the probability of avoiding complete extinction measure different outcomes.
+
+In C, mean local hunger mortality across islands was 5.29 per 1,000 person-years versus 6.35 in B and 8.37 in A. The larger C populations still accumulated more hunger deaths than B. The share of assessed days with a partner in years 151–200 was 75.5% in C and 65.9% in B. Natural change over those years was −1.25 per 1,000 person-years in C versus −6.47 in B. The C mean fell from 96.33 at year 50 to 85.77 at 100, 79.71 at 150 and 74.88 at 200. This is slower decline. A stable carrying capacity has yet to be demonstrated.
+
+**Expansion remained temporary.** The mainland mean at year 200 for C was 97.04 in the central area and 98.96 across the connected area. Compared with B, the connected difference was +14.08 [3.88, 23.08]. Compared with A it was −14.71 [−24.67, −4.08]. C reached 24 km beyond the original neighbours and the last annual census with residents there was year 190. Across the original and new exterior sites in C, 1,152 founders plus 2,553.5 births less 3,469.5 deaths and 213 net departures left 23 people. The external production and survival model warrants direct comparison with the central one before interpreting this as a historical pattern.
+
+The closed-year census error in C was 1.69 people per site versus 1.89 in B. C had 44.61 months between qualifying births on islands and 44.37 across mainland populations. The same seeds informed the residence hypothesis and the follow-up, so all C contrasts and intervals are exploratory. Use independent worlds to test generalisation. The original A/B endpoints and estimates remain unchanged.
+
+### Reproduce the range study
+
+Use an empty private directory in `$study` with the native Prometheus environment and Node 22. Start from the Genesis root. The hourly calibration needs the original presets. Keep the archived `clock.csv` and `field-hourly.csv` alongside the reports for verification.
+
+```bash
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 JOBS=8 bash tools/provision-study.sh "$study"
+python3 tools/range-runs.py "$study" --hourly --jobs 8
+python3 tools/range-runs.py "$study" --closed --jobs 6
+python3 tools/range-runs.py "$study" --jobs 8
+python3 tools/range-runs.py "$study" --residence --jobs 6
+python3 tools/range-runs.py "$study" --residence --extended --jobs 8
+python3 tools/range-report.py "$study"
+node --test tests/range-study.test.mjs
+node tests/reach-view.mjs
+```
+
+The runner accepts `--retry` to resume a given step using the same inputs. `--wait` lets the consumers start when each site's second hourly year is ready. The full report requires all 36 starts in both replicates. The endpoints are repeated measurements on each trajectory. Each effect averages the two within-site contrasts, then takes a mean across sites. The descriptive 95% intervals use 10,000 paired resamples of geographic starts, preserving the two island cohorts. No multiplicity adjustment was applied. With two replicates, random variation within a site remains poorly estimated.
+
+In the annual export, `people`, `pairs`, `children` and `camps` refer to the central area. `outside` includes the initial neighbours. `outerPeople` counts those beyond the original neighbours. Population, stock, family and range counts are snapshots. Births, deaths, transfers and days accumulate. Subtract the year-two baseline to compare flows, as in the endpoint file. A ration represents 2,400 kcal. Rates in the paired estimates give each world equal weight. The recent-period table pools person-days, so more populous worlds contribute more. No real player saves, live model calls or production services were used.

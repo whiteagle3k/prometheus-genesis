@@ -1,3 +1,4 @@
+import {startRange,rangeSnapshot} from '../web/rangeStudy.mjs'
 import {startClock,checkClock} from '../web/clock.mjs'
 import {observeClock} from './clock-audit.mjs'
 import {campHabitat} from '../web/seasonalAccess.mjs'
@@ -199,9 +200,24 @@ if(clockArm){
   assert.ok(networkArm==='E' && world.demography && world.resilience?.physiology && closed && +end===3)
   startClock(w,clockArm)
 }
+const rangeArm=process.env.EVOSIM_RANGE_ARM
+let trialRange
+if(rangeArm){
+  assert.ok(networkArm==='E' && !clockArm && world.demography && world.resilience?.physiology && base===2)
+  trialRange=startRange(w,rangeArm,Number(process.env.EVOSIM_REPLICATE))
+}
 const clockAudit=clockArm?observeClock(w):undefined
 const detail=process.env.EVOSIM_NETWORK_AUDIT==='1' && closed && ['B','E'].includes(networkArm)?[]:undefined
 const lossTrace=process.env.EVOSIM_FIELD_TRACE==='1' && closed && fieldArm ? fieldLoss(w,detail) : undefined
+const moves=trialRange && lossTrace?[]:undefined
+if(moves)w.onUnionArrival=(from,to,added)=>{
+  moves.push({day:(w.time-8)/24-base*365,from,to,added,
+    after:w.people.filter(p=>p.tribe===to).length})
+}
+if(process.env.EVOSIM_RESIDENCE_CHECK==='1'){
+  assert.ok(trialRange.active && (closed ? moves && +end===3 : +end===200))
+  Object.assign(trialRange,{residence:true,redirects:0})
+}
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -266,6 +282,16 @@ try{
         meetings:s.gatherings,teaching:s.knowledge,formed:s.assemblyUnions,
         deer:w.stocks[0],boar:w.stocks[1],wolves:w.stocks[7]})
     }
+    if(trialRange){
+      checkClock(w)
+      assert.ok(Math.abs(row.initial+row.grown-row.loss-row.picked-row.standing)<.001)
+      assert.ok(Math.abs(row.sent-row.delivered-row.lost-row.promised)<.001)
+      assert.ok(Math.abs(row.processing-row.milk/4)<.001)
+      Object.assign(row,rangeSnapshot(w))
+      if(trialRange.residence)row.redirects=trialRange.redirects
+      if([10,50,100,150,200].includes(y) && process.env.EVOSIM_PROGRESS)
+        console.error(JSON.stringify({year:y,people:row.people,outside:row.outside,hunger:row.hungerDeaths}))
+    }
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
@@ -278,7 +304,8 @@ try{
   const model=w.weekly?.catchment
   const exposure=model?{area:model.area,woodland:model.woodland,hectares:model.hectares,
     game:model.game,effort:model.effort,productivity:model.productivity,plots:model.plots}:undefined
-  return {seed,kind,clockArm,clockAudit,clock:clockArm?{...checkClock(w),outbreaks:w.counts.outbreaks,clashes:w.counts.clashes}:undefined,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
+  return {seed,kind,moves,redirects:trialRange?.redirects,rangeArm,range:trialRange?{rep:trialRange.rep,weather:trialRange.weather.calendar,
+    events:w.weekly.clock.events.calendar}:undefined,clockArm,clockAudit,clock:clockArm?{...checkClock(w),outbreaks:w.counts.outbreaks,clashes:w.counts.clashes}:undefined,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }
 

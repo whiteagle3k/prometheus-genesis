@@ -35,7 +35,7 @@ export function quarterEvents(weekly,multiple){
 // Diagnostic hypothesis only. Shared parenthood is observable at handoff,
 // continuing partnerships are not. Require mutual most recent parenthood
 // and the usual residence, age and pedigree constraints. No forced moves.
-function coParents(w){
+export function coParents(w){
   const present=new Map(w.people.map(p=>[p.id,p]))
   const recent=new Map()
   function note(a,b,time){

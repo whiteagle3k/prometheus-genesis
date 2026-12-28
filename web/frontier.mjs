@@ -123,26 +123,33 @@ export function worthMoving(w,c,target,party,here,there,km){
   if(gap<.2 && party.some(p=>w.time-p.movedAt<8760))return false
   // Compare expected improvement over the next quarter to person-days
   // lost moving. Capacity is a local potential, not a promise of harvest.
-  const stress=(n,site)=>Math.max(site.lastGap??0,1-site.potential/Math.max(1,n))
+  const stress=(n,site)=>{
+    const capacity=w.weekly?.rangeStudy?.active ? site.support??site.potential : site.potential
+    return Math.max(site.lastGap??0,1-capacity/Math.max(1,n))
+  }
   const gain=stress(here,c)-stress(there+party.length,target)
   return gain*91>km/(1.7*8)
 }
 
 // Explore at a season boundary, leaving no unbudgeted part-week residents.
 // A visit records actual conditions. New land is unoccupied until a household
-// physically moves. The sampled exterior has a hard limit of six sites per side.
+// physically moves. Historical policies stop at six surveyed sites per side.
 export function resettle(w){
   if(!w.weekly.panel?.expanded)return
-  const {stats,panel}=w.weekly
+  const {stats,panel,rangeStudy}=w.weekly
+  const expanding=rangeStudy?.active
   const bands=w.camps.map((c,i)=>w.people.filter(p=>p.tribe===i))
   const busy=new Set()
   for(const [i,band] of bands.entries()){
     const c=w.camps[i]
     if(busy.has(i) || !band.length || c.cost>0)continue
-    const extended=c.outside && c.depth<6 && !w.camps.some(t=>t.outside && t.depth>c.depth && t.x*c.x>0)
-    if(band.length<=13 && c.lastGap<.06 && !(c.outside && c.depth===1 && band.length>=8))continue
-    if(panel.selective && band.length<=c.potential && c.lastGap<.06)continue
-    const mover=band.find(p=>age(w,p)>=18 && age(w,p)<55 && p.energy>45)
+    const extended=c.outside && (expanding || c.depth<6) && !w.camps.some(t=>t.outside && t.depth>c.depth && t.x*c.x>0)
+    const pressure=expanding && c.pressure && band.length>=6
+    if(!pressure && band.length<=13 && c.lastGap<.06 && !(c.outside && c.depth===1 && band.length>=8))continue
+    if(!pressure && panel.selective && band.length<=c.potential && c.lastGap<.06)continue
+    const eligible=p=>age(w,p)>=18 && age(w,p)<55 && p.energy>45
+    const couple=expanding && band.find(p=>eligible(p) && band.some(q=>q.id===p.partner && eligible(q)))
+    const mover=couple || band.find(eligible)
     if(!mover)continue
     const options=[]
     for(let j=0;j<bands.length;j++){
@@ -156,7 +163,7 @@ export function resettle(w){
       if(!bands[j].length && !d.outside && !note)continue
       options.push({j,km})
     }
-    if(extended && band.length>=14)options.push({j:-1,km:spacing})
+    if(extended && (expanding ? couple && band.length>=8 : band.length>=14))options.push({j:-1,km:spacing})
     if(!options.length)continue
     const {j,km}=options[Math.floor(rand(panel)*options.length)]
     c.cost+=2*km/(3.5*8)
@@ -164,8 +171,11 @@ export function resettle(w){
     let to=j
     if(j===-1){
       to=w.camps.length
-      w.camps.push({...c,x:c.x+Math.sign(c.x)*spacing/w.region.km,depth:c.depth+1,
-        potential:8+8*rand(panel),store:0,dried:0,stock:0,preserved:0,routes:{},cost:0,lastGap:0})
+      // New catchments have a finite seasonal production ceiling and
+      // start empty. Do not copy the parent site's cargo, food or memory.
+      const source=expanding?{outside:true,z:c.z,review:w.quarter}:c
+      w.camps.push({...source,x:c.x+Math.sign(c.x)*spacing/w.region.km,depth:c.depth+1,
+        potential:8+8*rand(expanding?rangeStudy.terrain:panel),store:0,dried:0,stock:0,preserved:0,routes:{},cost:0,lastGap:0})
       stats.extensions++
     }
     const target=w.camps[to]
@@ -179,6 +189,17 @@ export function resettle(w){
     if(panel.selective && !worthMoving(w,c,target,party,band.length,there,km)){
       stats.declined=(stats.declined??0)+1
       continue
+    }
+    if(rangeStudy){
+      if(pressure)rangeStudy.pressureMoves++
+      if(target.depth>4){
+        rangeStudy.maxDepth=Math.max(rangeStudy.maxDepth,target.depth)
+        rangeStudy.firstExpansion??=Math.ceil((w.time-8)/8760)
+        if(!target.occupiedByStudy){
+          target.occupiedByStudy=true
+          rangeStudy.opens++
+        }
+      }
     }
     for(const p of carers)moveFamily(w,p,to,km,'resettlement')
     target.routes[i]={at:w.quarter,x:c.x,z:c.z}

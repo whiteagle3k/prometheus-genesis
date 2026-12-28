@@ -1,4 +1,5 @@
 // Rates are hypotheses for the long projection. See docs/river-food.
+import {recoveryDays,gestationDays} from '../src/demography.js'
 import {kinship,kinBarrier} from './pedigree.mjs'
 import {rand,clamp} from '../src/island.js'
 import {inheritLoad} from '../src/recessive.js'
@@ -6,7 +7,7 @@ import {inheritLoad} from '../src/recessive.js'
 export const year=8760
 export const age=(w,p)=>(w.time-p.born)/year
 export const inside=(w,p)=>!w.camps[p.tribe].outside
-export const fertile=(w,p)=>age(w,p)>=18 && age(w,p)<(p.sex?(w.weekly?.ageSchedule?45:41):55)
+export const fertile=(w,p)=>age(w,p)>=18 && age(w,p)<(p.sex?(w.familyCalendar || w.weekly?.ageSchedule?45:41):(w.familyCalendar?54:55))
 
 // Approximate births per continuously paired woman-year after the existing
 // 1.7 y recovery and 273 d gestation. Population rates must be checked
@@ -82,13 +83,32 @@ export function prepareFamilies(w,roster){
   }
 }
 
+function household(w,p){
+  return [p,...w.people.filter(q=>q.tribe===p.tribe && age(w,q)<12 &&
+    (q.carer??q.parents[0])===p.id)]
+}
+
+// Exploratory closed replay. Prefer the less crowded host when a move
+// would exceed observed support or use up the seven-day sharing buffer.
+// No extra random draw, free food, border crossing or guaranteed union.
+export function chooseResidence(w,m,f,coin){
+  const first=coin?m:f,second=coin?f:m
+  function pressure(host,mover){
+    const c=w.camps[host.tribe]
+    const after=w.people.filter(p=>p.tribe===host.tribe).length+household(w,mover).length
+    const support=Math.min(18,c.support??c.potential)
+    const days=(c.stock+c.preserved)/after
+    return Math.max(0,after-support)+Math.max(0,1-days/7)
+  }
+  return pressure(second,first)<pressure(first,second)?!coin:coin
+}
+
 // Transfer a household only after physical contact. No population change
 // for the combined region. Children follow their assigned carer.
 export function moveFamily(w,p,to,km,reason='union'){
   const from=p.tribe, target=w.camps[to]
   if(from===to)return
-  const party=[p,...w.people.filter(q=>q.tribe===from && age(w,q)<12 &&
-    (q.carer??q.parents[0])===p.id)]
+  const party=household(w,p)
   target.cost+=party.length*km/1.7/8
   for(const q of party){
     if(w.weekly.panel?.selective)q.movedAt=w.time
@@ -101,6 +121,7 @@ export function moveFamily(w,p,to,km,reason='union'){
     Object.assign(q,{tribe:to,x:target.x,z:target.z})
     w.counts.relocations++
   }
+  if(reason==='union')w.onUnionArrival?.(from,to,party.length)
 }
 
 // A carer spends productive time. The 43% share is a comparative care
@@ -127,6 +148,17 @@ export function arrangeCare(w,band){
     }else carer.careWork=(carer.careWork??0)+attention
   }
   return cost
+}
+
+// Track intervals only for births since handoff following a child still
+// alive at the next delivery. Population movements do not erase parentage.
+function recordSpacing(w,m){
+  const s=w.weekly.rangeStudy
+  if(m.priorStudyChild!=null && !w.lineage[m.priorStudyChild][4]){
+    s.months+=(w.time-m.lastDelivery)*12/8760
+    s.intervals++
+  }
+  m.priorStudyChild=w.people.at(-1).id
 }
 
 export function familyWeek(w,links,days,newborn){
@@ -165,6 +197,7 @@ export function familyWeek(w,links,days,newborn){
     if(m.delivery){
       if(m.delivery>w.time)continue
       newborn(w,m,m.sire)
+      if(w.weekly.rangeStudy)recordSpacing(w,m)
       delete m.nextBirth
       if(inside(w,m)){
         w.onLocalBirth?.(m,w.people.at(-1))
@@ -186,6 +219,7 @@ export function familyWeek(w,links,days,newborn){
           stats.months+=(w.time-m.lastDelivery)*12/year
         }
       }else stats.externalBirths++
+      if(w.familyCalendar)m.nextChild=w.time+24*recoveryDays
       m.lastDelivery=w.time
       delete m.sire
       delete m.delivery
@@ -231,7 +265,10 @@ export function familyWeek(w,links,days,newborn){
       if(f.tribe!==m.tribe){
         w.onUnionMove?.(m,f)
         const km=links.get(m.tribe+'/'+f.tribe)
-        if(rand(w.weekly)<.5)moveFamily(w,f,m.tribe,km)
+        const coin=rand(w.weekly)<.5
+        const stay=w.weekly.rangeStudy?.residence?chooseResidence(w,m,f,coin):coin
+        if(coin!==stay)w.weekly.rangeStudy.redirects++
+        if(stay)moveFamily(w,f,m.tribe,km)
         else moveFamily(w,m,f.tribe,km)
       }
       if(inside(w,m)){
@@ -247,18 +284,19 @@ export function familyWeek(w,links,days,newborn){
     const tracked=w.weekly.field && inside(w,m) ? w.weekly.field.totals : null
     if(!mate)continue
     if(!fertile(w,mate)){if(tracked)tracked.partnerAge+=days;continue}
-    if(w.time-m.lastDelivery<1.7*year){if(tracked)tracked.cooldown+=days;continue}
+    if(w.familyCalendar ? m.nextChild>w.time : w.time-m.lastDelivery<1.7*year){if(tracked)tracked.cooldown+=days;continue}
     const nutrition=clamp(1-m.hunger/100)*clamp(1-mate.hunger/150)
     const rate=w.weekly.ageSchedule?conceptionRate(age(w,m)):1
+    const chance=w.familyCalendar ? (m.windowChance??0) : 1-Math.exp(-days/365*nutrition*rate)
     if(tracked){
       tracked.exposed+=days
       tracked.nutrition+=days*nutrition
-      tracked.opportunity+=1-Math.exp(-days/365*nutrition*rate)
+      tracked.opportunity+=chance
     }
-    if(rand(w.weekly)<1-Math.exp(-days/365*nutrition*rate)){
+    if(rand(w.weekly)<chance){
       if(tracked)tracked.starts++
       if(tiny)totals.smallStarts++
-      m.delivery=w.time+273*24
+      m.delivery=w.time+(w.familyCalendar?gestationDays:273)*24
       m.sire=genes(mate)
     }
   }

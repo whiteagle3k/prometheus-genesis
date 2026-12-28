@@ -1,4 +1,6 @@
+import {observeSupply,assessSupply} from './rangeStudy.mjs'
 import {blockBackground,growRoster,settleMeals,quarterEvents} from './clock.mjs'
+import {conceptionChance} from '../src/demography.js'
 import {hungerKcal} from '../src/nutrition.js'
 import {harvestWeek,collectionRate,mealPool,recordDiet,gift} from './fieldDiet.mjs'
 import {reliefDay} from './relief.mjs'
@@ -246,6 +248,15 @@ function consume(w,r){
     p.hunger=clamp(70*(1-Math.max(0,p.reserveDays)/cap)+debt*3,0,100)
     p.stamina=p.energy=100-p.hunger*.75
     if(timed)p.hunger=clamp((p.mealDue+Math.max(0,-p.netKcal))/hungerKcal,0,110)
+    if(w.familyCalendar && p.sex){
+      const offset=r.schedule.days.indexOf(r.arrival)
+      if(!offset)p.windowChance=0
+      const now=w.time+24*offset
+      if(!p.delivery && !(p.nextChild>now)){
+        const chance=conceptionChance((now-p.born)/8760,p.hunger,p.hp,Math.max(0,r.balance+need)/band.length)
+        p.windowChance+=chance*(1-p.windowChance)
+      }
+    }
     w.onRation?.(p,r,personal,start)
   }
   if(r.inventory){
@@ -347,6 +358,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
         openDay(w,r,day)
         r.endOfWeek=day===steps-1
         balance(w,r)
+        if(w.weekly.rangeStudy)observeSupply(w,r)
       }
       if(w.weekly.relief)await reliefDay(w,active,backend,day)
       if(day===steps-1){
@@ -365,6 +377,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
   }
   for(const r of rows){
     const {c}=r
+    if(w.weekly.rangeStudy)assessSupply(w,r)
     c.store=c.stock/days
     c.dried=c.preserved/days
     c.lastGap=r.missing/Math.max(1,r.demand)

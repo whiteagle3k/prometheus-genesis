@@ -19,35 +19,56 @@ export function reliefState(seed){
 
 function request(w,rows,today){
   const {trips,stats}=w.weekly.relief
+  const study=w.weekly.rangeStudy
+  const proactive=study?.active
   for(const a of rows){
-    if(a.c.outside || a.balance>=a.need*3 || a.c.retryAfter>today ||
-       trips.some(t=>t.from===a.i))continue
-    const adults=a.adults.filter(idle)
+    if(a.c.outside || a.c.retryAfter>today)continue
+    const active=trips.filter(t=>t.from===a.i)
+    // An additional team requires a different destination, independent
+    // carriers and unfilled demand after the largest possible return.
+    if(active.length>=(proactive?2:1))continue
+    const target=proactive && (a.c.pressure || a.c.lastGap>.02)?5:3
+    let need=target*a.need-a.balance
+    if(proactive)for(const t of active)need-=t.returning?t.load:Math.min(t.want,t.crew.length*5.64)
+    if(need<=0)continue
+    const away=new Set(active.flatMap(t=>t.crew))
+    const adults=a.adults.filter(p=>idle(p) && !away.has(p.id))
     if(!adults.length)continue
     const routes=[]
     for(const b of rows){
       if(a===b || b.c.outside || !open(w,a.i,b.i))continue
+      if(active.some(t=>t.to===b.i))continue
       const note=a.c.routes[b.i]
       if(!note || note.x!==b.c.x || note.z!==b.c.z || w.quarter-note.at>4)continue
       const km=linkDistance(w,a.c,b.c)
       if(km<=20)routes.push({b,km,spare:note.spare && w.weekly.weeks-note.seen<=6,
         tried:a.c.lastRequest===b.i})
     }
-    const route=routes.sort((l,r)=>l.tried-r.tried || Number(!!r.spare)-Number(!!l.spare) || l.km-r.km)[0]
-    if(!route)continue
-    const {b,km}=route
-    const work=(1+km/3.5+km/2.8)/8
-    const n=Math.min(2,adults.length,Math.max(1,Math.floor(a.adults.length/2)))
-    const crew=adults.slice(0,n).map(p=>p.id)
-    // Debit time even for a refusal or a missed rendezvous. The existing
-    // work ledger charges it against future production before the next hunt.
-    a.c.cost+=work*n
-    a.c.lastRequest=b.i
-    stats.requests++
-    stats.km+=2*km*n
-    stats.work+=work*n
-    trips.push({from:a.i,to:b.i,src:home(a.c),dst:home(b.c),crew,km,start:today,
-      due:today+delay(km,3.5),want:3*a.need-a.balance,load:0,returning:false})
+    routes.sort((l,r)=>l.tried-r.tried || Number(!!r.spare)-Number(!!l.spare) || l.km-r.km)
+    let available=Math.max(1,Math.floor(a.adults.length/2))-away.size
+    let teams=active.length
+    for(const {b,km} of routes){
+      const n=Math.min(2,adults.length,available)
+      if(n<=0 || need<=0 || teams>=(proactive?2:1))break
+      const crew=adults.splice(0,n).map(p=>p.id)
+      const work=(1+km/3.5+km/2.8)/8
+      // Charge return travel even if the group comes back empty.
+      a.c.cost+=work*n
+      a.c.lastRequest=b.i
+      stats.requests++
+      stats.km+=2*km*n
+      stats.work+=work*n
+      trips.push({from:a.i,to:b.i,src:home(a.c),dst:home(b.c),crew,km,start:today,
+        due:today+delay(km,3.5),want:need,load:0,returning:false})
+      teams++
+      if(study){
+        if(teams>1)study.parallel++
+        if(a.balance>=3*a.need)study.advanced++
+        study.peakTeams=Math.max(study.peakTeams,teams)
+      }
+      available-=n
+      need-=n*5.64
+    }
   }
 }
 

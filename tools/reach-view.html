@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Families on the move · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffd195;--b:#82e0be;--muted:#bad0d0;--line:#33515b}
+body{margin:0;background:radial-gradient(ellipse at 32% 0,#223c3a,transparent 58%),#0a161c;color:#f2f4ec;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:38px auto 80px}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(25px,4vw,36px)}p{max-width:760px;color:var(--muted)}
+header{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#b1ccce}
+section{padding:clamp(12px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:#10212acc;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label,small,summary{font-size:14px;color:var(--muted)}
+button,select,a{border-radius:9px;padding:10px 12px;border:1px solid #54737c;background:#1a3039;color:white;font:inherit;min-height:44px}
+select,input{display:block;width:100%;margin-top:5px}
+input{accent-color:var(--b);margin:0;min-height:36px}
+a{text-decoration:none}button{cursor:pointer}button:hover,a:hover,select:hover{border-color:var(--b)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffcf94;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:8px}summary{cursor:pointer;font-size:18px;color:white}details{margin-top:18px}
+.a{color:var(--a)}.b{color:var(--b)}
+.card{background:#153039;padding:14px;border:1px solid var(--line);border-radius:10px}
+.card b{display:block;font:normal clamp(28px,4vw,46px) Georgia,serif;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;max-height:335px;overflow:visible;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;font-weight:400;border-bottom:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;color:#cde0dd}
+thead th{font-weight:600}
+.note{border-left:3px solid var(--b);padding-left:12px}
+@media(max-width:640px){
+.grid{grid-template-columns:1fr;gap:6px}
+.card{display:flex;align-items:center;justify-content:space-between;padding:10px}
+table{font-size:13px}th,td{padding:8px 3px}main{margin-top:20px}
+button,a{font-size:14px}section{margin-top:12px}summary{font-size:16px}
+}
+header{color:var(--b)}
+h1{max-width:900px}
+h2{margin-top:0}
+select{max-width:100%;text-overflow:ellipsis}
+#years{display:flex;gap:8px;margin:18px 0}
+#years button{flex:1}
+button[aria-pressed=true]{color:#10232b;background:var(--b);font-weight:bold;border-color:var(--b)}
+#lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px auto}
+#lines div{text-align:center}
+.pair{height:150px;display:flex;align-items:end;justify-content:center;gap:7px;margin:12px auto;border-bottom:1px solid var(--line)}
+.pair i{width:32%;max-width:72px;background:var(--a);border-radius:4px 4px 0 0}
+.pair i+i{background:var(--b)}
+caption,legend{color:var(--muted);text-align:left;margin-bottom:8px}
+th:first-child{width:43%}
+th,td{font-variant-numeric:tabular-nums}
+td:nth-child(2){color:var(--a)}
+td:nth-child(3){color:var(--b)}
+#summary{padding-top:6px}
+#caption{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#metric{width:auto;margin:0}
+@media(max-width:640px){
+  #metric{width:100%}
+  #lines{gap:4px;font-size:13px}
+  .pair{height:95px}
+  .card{gap:5px}
+  th:first-child{width:36%;overflow-wrap:anywhere}
+  td,th{padding:9px 2px;font-size:12px}
+  .card b{font-size:25px}
+}
+#curve{margin:12px auto 0;height:200px}
+#cursor{width:100%;margin:0}
+#annual{font-variant-numeric:tabular-nums}
+#annual span{display:inline-block;margin-right:12px}
+#scale{display:flex;justify-content:space-between}
+</style>
+<main>
+<header>EvoSim · Field studies / Population and food</header>
+<h1>Families on the move</h1>
+<p>What happens when a camp runs short? Follow the same families under two sets of rules. Compare isolated islands with mainland river valleys where households can move beyond their original territory.</p>
+<details><summary>How do the three policies differ?</summary>
+<p><strong class="a">A · Control</strong> uses the previous accelerated family rules, one relief team per camp and a finite mainland corridor. All three models use the same age, energy and growth rules.</p>
+<p><strong class="b">B · Experiment</strong> shares the hourly fertility calendar, retains eligible co-parents as pairs, allows two relief teams, assesses seasonal pressure and opens new mainland sites through exploration.</p>
+<p><strong>C · Residence</strong> adds one rule to B. When partners from different camps form a household, they consider how many dependants would move, how much food is stored and how many people each camp could feed. We added C after investigating a cluster of hunger deaths. It uses the same worlds and needs testing on fresh starts.</p>
+<p>Each pair shares two hourly starting years and a weather and hazard schedule. The remaining years use daily food and weekly decisions. The two replicates vary the random streams. These are exploratory simulations.</p>
+</details>
+<section>
+<label>Comparison<select id="comparison">
+<option value="AB">A vs B · Original experiment</option>
+<option value="BC">B vs C · Choice of residence</option>
+<option value="AC">A vs C · Combined changes</option>
+</select></label>
+<div class="grid" style="margin-top:12px">
+<label>Landscape<select id="land"><option value="iv">All 24 islands</option><option value="m">12 mainland sites</option><option value="i">First 12 islands</option><option value="v">Second 12 islands</option></select></label>
+<label>Starting world<select id="world"></select></label>
+<label>Repeat<select id="rep"><option value="">Two-run mean</option><option value="1">Run 1</option><option value="2">Run 2</option></select></label>
+</div>
+<div id="years" role="group" aria-label="Census year">
+<button value="10">Year 10</button><button value="50">Year 50</button><button value="200">Year 200</button>
+</div>
+<div class="grid" id="summary" aria-live="polite"></div>
+<p id="interpretation"></p>
+<div id="caption"><div><span class="a" id="left"></span> &nbsp; <span class="b" id="right"></span></div>
+<select id="metric" aria-label="Comparison chart">
+<option value="people">Local residents</option><option value="totalPopulation">All connected residents</option>
+<option value="pairs">Reproductive pairs</option><option value="children">Children</option>
+<option value="hungerRate">Hunger deaths per 1,000 years lived</option>
+<option value="shortPct">Camp-days short of food, %</option>
+<option value="pressurePct">Resident-days under pressure, %</option>
+</select></div>
+<div id="lines"></div>
+<p class="note" id="interval"></p>
+</section>
+<section>
+<h2>Is the population stable?</h2>
+<p>Trace the local population each year from year 3 to the selected census. Use the slider to inspect a year.</p>
+<label>Solid lines show residents. Dashed lines show
+<select id="secondary"><option value="support">People supported by local food</option><option value="outside">Residents in neighbouring and new camps</option></select></label>
+<svg id="curve" role="img" aria-label="Annual populations under the two selected policies"></svg>
+<small id="scale"><span>Year 3</span><span id="limit"></span></small>
+<input type="range" min="3" max="200" value="200" id="cursor" aria-label="Inspect year">
+<output id="annual" for="cursor"></output>
+<p id="guide"></p>
+</section>
+<section>
+<h2>Who stayed?</h2>
+<div id="population"></div>
+<p id="movement"></p>
+<small>² Completed intervals after a surviving child across the whole connected population. Both births must occur after year two. Short follow-up favours shorter intervals.</small>
+<div id="mainland">
+<h2>Beyond the original camps</h2>
+<div id="frontier"></div>
+<p>The initial mainland territory includes four pairs of neighbouring camps. Distance measures occupied 12 km steps beyond that boundary. The farthest settlement may later be abandoned.</p>
+</div>
+</section>
+<section>
+<h2>What changed recently?</h2>
+<p>Local events per 1,000 person-years, pooled across the selection. This view covers up to 50 years before the selected census. A dash means no exposure.</p>
+<div id="rates"></div>
+<p>³ Share of days when local women of reproductive age were assessed for partnership and already had a partner. Excludes ongoing pregnancies and time before partner search can resume.</p>
+</section>
+<section>
+<h2>When food runs short</h2>
+<div id="food"></div>
+<p>¹ Rates are averaged across starting worlds. Short days count occupied camp-days with unmet food demand before body reserves. Pressure is the share of resident-days in seasons when estimated local support fell below the camp census. Both can occur while other camps have food.</p>
+</section>
+<section>
+<h2>Do the clocks agree?</h2>
+<p>Check year three separately with borders closed. Each accelerated projection is compared with the same hourly reference using the revised family calendar. The table shows average absolute differences per world.</p>
+<div id="check"></div>
+<div id="unions"></div>
+<p>Host changes count occasions when the residence rule reversed the original draw. Hunger deaths are totals averaged across the selected runs.</p>
+<details><summary>Compare with the archived hourly run</summary>
+<p>The original hourly reference used a different fertility rule. This second check holds that reference fixed for both arms.</p>
+<div id="legacy"></div></details>
+<small>The third-year check measures agreement between simulation methods. Long runs still need independent historical validation.</small>
+</section>
+<nav><a href="README.md#families-food-and-an-open-frontier">Methods and sources</a><a href="reach-endpoints.csv">Matched outcomes</a><a href="reach.csv">Annual data</a><a href="reach-effects.csv">Paired estimates</a><a href="reach-check.csv">Clock checks</a><a href="reach-loss.csv">Hunger exposure</a><a href="reach-moves.csv">Household moves</a><a href="clock.html">Previous study</a><a href="index.html">All river studies</a></nav>
+</main>
+<script>
+const data=@@REACH@@
+const $=id=>document.getElementById(id)
+let year=200
+let arms=['A','B']
+const titles={A:'Control',B:'Experiment',C:'Residence'}
+const fmt=(x,n=2)=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:n}):'—'
+const signed=v=>(v>0?'+':'')+fmt(v)
+const sum=(rows,key)=>rows.reduce((s,r)=>s+r[key],0)
+const filter=r=>$('land').value.includes(r.terrain) && (!$('world').value || $('world').value===String(r.seed)) && (!$('rep').value || +$('rep').value===r.rep)
+const mean=(rows,key)=>sum(rows,key)/rows.length
+const count=(rows,key)=>sum(rows,key)/($('rep').value?1:2)
+function compare(id,rows,title,keys){
+  $(id).innerHTML='<table><thead><tr><th>'+title+'</th><th>'+arms[0]+'</th><th>'+arms[1]+'</th><th>'+arms[1]+' − '+arms[0]+'</th></tr></thead><tbody>'+
+    keys.map(([label,key,get=count])=>{
+      const [a,b]=rows.map(r=>get(r,key))
+      return '<tr><th scope="row">'+label+'</th><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>'+signed(b-a)+'</td></tr>'
+    }).join('')+'</tbody></table>'
+}
+function trajectory(){
+  const outside=$('land').value==='m'
+  $('secondary').options[1].disabled=!outside
+  if(!outside)$('secondary').value='support'
+  const field=$('secondary').value
+  const support=field==='support'
+  const values=arms.map(arm=>{
+    const rows=data.curves.filter(r=>r.arm===arm && filter(r))
+    const line=key=>Array.from({length:year-2},(_,i)=>
+      rows.some(r=>r[key][i]==null)?null:rows.reduce((s,r)=>s+r[key][i],0)/($('rep').value?1:2))
+    return [line('people'),line(field)]
+  })
+  const ceiling=Math.max(1,...values.flat(2))
+  const width=$('curve').clientWidth
+  const x=i=>45+(width-52)*i/(year-3),y=v=>183-165*v/ceiling
+  const line=arr=>arr.map((v,i)=>v==null?'':((arr[i-1]==null?'M':'L')+x(i)+' '+y(v))).join(' ')
+  const grid=[0,.5,1].map(f=>'<path d="M45 '+y(f*ceiling)+'H'+width+'" stroke="#33515b"/>'+
+    '<text x="40" y="'+(y(f*ceiling)+4)+'" fill="#bad0d0" font-size="12" text-anchor="end">'+fmt(f*ceiling,0)+'</text>')
+  $('curve').innerHTML=grid.join('')+values.map((pair,j)=>pair.map((v,k)=>
+    '<path d="'+line(v)+'" stroke="var(--'+(j?'b':'a')+')" fill="none" stroke-width="2" '+(k?'stroke-dasharray="4 5"':'')+'/>'
+  ).join('')).join('')+'<line stroke="white" opacity=".8" y1="8" y2="190" id="marker"/>'
+  $('limit').textContent='Year '+year
+  $('cursor').max=year
+  $('guide').textContent=support?
+    'Local support is estimated from food brought home, spoilage, stocks and demand. It changes with the number of workers. Gaps indicate incomplete camp measurements.':
+    'Outside residents include the original neighbours and families living beyond them. Both lines count people, including those born after settlement.'
+  const inspect=()=>{
+    const i=+$('cursor').value-3
+    $('marker').setAttribute('x1',x(i))
+    $('marker').setAttribute('x2',x(i))
+    $('annual').innerHTML='<strong>Year '+(i+3)+'</strong> · '+values.map(([p,q],j)=>
+      '<span class="'+(j?'b':'a')+'">'+arms[j]+' · '+fmt(p[i])+' local / '+fmt(q[i])+(support?' supported':' outside')+'</span>').join('')
+  }
+  $('cursor').oninput=inspect
+  inspect()
+}
+$('secondary').onchange=trajectory
+window.addEventListener('resize',trajectory)
+function show(){
+  arms=[...$('comparison').value]
+  for(const [j,id] of ['left','right'].entries())$(id).textContent='■ '+arms[j]+' · '+titles[arms[j]]
+  $('cursor').max=year
+  $('cursor').value=year
+  trajectory()
+  for(const button of $('years').children)button.setAttribute('aria-pressed',String(+button.value===year))
+  const group=(source,t)=>arms.map(a=>data[source].filter(r=>r.arm===a && filter(r) && (!t || r.year===t)))
+  const rows=group('ends',year)
+  const [a,b]=rows.map(r=>count(r,'people'))
+  const n=new Set(rows[0].map(r=>r.seed)).size
+  $('summary').innerHTML=[arms[0]+' · Local residents',arms[1]+' · Local residents','Difference'].map((label,i)=>
+    '<div class="card"><small>'+label+'</small><b class="'+['a','b',''][i]+'">'+[fmt(a),fmt(b),signed(b-a)][i]+'</b></div>').join('')
+  $('interpretation').textContent='Year '+year+' · '+fmt(n)+' starting '+(n===1?'world':'worlds')+'. Counts are '+($('rep').value?'totals for the selected run.':'totals averaged over two runs. A half represents a difference across runs.')
+  const metric=$('metric').value
+  const get=['hungerRate','shortPct','pressurePct'].includes(metric)?mean:count
+  const values=[10,50,200].map(y=>group('ends',y).map(r=>get(r,metric)))
+  const peak=Math.max(...values.flat(),.001)
+  $('lines').innerHTML=values.map(([x,y],j)=>'<div>Year '+[10,50,200][j]+'<div class="pair">'+
+      [x,y].map(v=>'<i style="height:'+100*v/peak+'%"></i>').join('')+'</div><span class="a">'+fmt(x)+'</span> / <span class="b">'+fmt(y)+'</span></div>').join('')
+  const e=data.effects.find(e=>e.comparison===$('comparison').value && e.panel===$('land').value && e.metric===metric && e.year===year)
+  $('interval').textContent=$('world').value||$('rep').value?'Select all worlds and both runs to see the uncertainty interval.':
+    'Average '+arms[1]+' − '+arms[0]+' per world at year '+year+' is '+signed(e.delta)+'. The paired 95% bootstrap interval runs from '+fmt(e.low)+' to '+fmt(e.high)+'. '+arms[1]+' is higher in '+e.higher+' worlds and lower in '+e.lower+'.'
+  compare('population',rows,'Year '+year,[['Occupied worlds','inhabited'],['Worlds with a pair','paired'],['Children under 18','children'],['Reproductive pairs','pairs'],['Births','births'],['Deaths','deaths'],['Natural change','natural'],['Net migration','netMigration'],['Birth interval, months²','spacingMonths',r=>sum(r,'spacingMonths')/sum(r,'spacingCount')]])
+  $('movement').textContent='Counts of events begin after year two. Opening local census '+fmt(count(rows[0],'initial'))+'. Births minus deaths plus net migration give the change in residents.'
+  $('mainland').hidden=$('land').value!=='m'
+  compare('frontier',rows,'Mainland',[['Arrivals','arrivals'],['Departures','departures'],['Outside births','externalBirths'],['Outside deaths','externalDeaths'],['Outside residents','outside'],['All residents','totalPopulation'],['Beyond frontier','outerPeople'],['Sites opened','opens'],['Current km, mean','frontierKm',mean],['Farthest km, mean','everKm',mean]])
+  const rate=(key,subtract)=>(r)=>365000*(sum(r,key)-(subtract?sum(r,subtract):0))/sum(r,'recentDietDays')
+  compare('rates',rows,'Years '+rows[0][0].since+'–'+year,[
+    ['Births','',rate('recentBirths')],['Hunger deaths','',rate('recentHungerDeaths')],
+    ['Other deaths','',rate('recentDeaths','recentHungerDeaths')],
+    ['Natural change','',rate('recentBirths','recentDeaths')],
+    ['Net migration','',rate('recentArrivals','recentDepartures')],
+    ['Paired days, %³','',r=>100*sum(r,'recentPairedDays')/sum(r,'recentEligibleDays')]])
+  compare('food',rows,'Years 3–'+year,[['Local hunger deaths','hungerDeaths'],['Per 1,000 years lived¹','hungerRate',mean],['Short days, %¹','shortPct',mean],['Pressure, %¹','pressurePct',mean],['Aid requests','requests'],['Parallel trips','parallel'],['Early requests','advanced'],['Successful returns','returns'],['Rations delivered','delivered'],['Relief work, days','work'],['Rations per workday','delivered',r=>sum(r,'delivered')/sum(r,'work')],['Mergers','mergerCount']])
+  compare('unions',group('checks'),'Year 3',[['Moves after a union','moves'],['Host changed in C','redirects'],['Hunger deaths','hunger']])
+  compare('legacy',group('checks'),'Year 3 error',[['Residents','peopleLegacyError',mean],['Births','birthsLegacyError',mean],['Deaths','deathsLegacyError',mean],['Hunger deaths','hungerLegacyError',mean]])
+  compare('check',group('checks'),'Year 3 error',[['Residents','peopleError',mean],['Births','birthsError',mean],['Deaths','deathsError',mean],['Hunger deaths','hungerError',mean]])
+}
+function reset(){
+  const sites=data.ends.filter(r=>r.arm==='A' && r.rep===1 && r.year===10 && $('land').value.includes(r.terrain))
+  $('world').replaceChildren(new Option('All '+sites.length+' worlds',''),...sites.map(r=>new Option(r.region+' · '+r.seed,r.seed)))
+  show()
+}
+$('comparison').onchange=$('world').onchange=$('rep').onchange=$('metric').onchange=show
+$('land').onchange=reset
+for(const button of $('years').children)button.onclick=()=>{year=+button.value;show()}
+reset()
+</script>
+</html>

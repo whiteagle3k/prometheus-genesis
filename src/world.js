@@ -86,7 +86,7 @@ import {
 import { encounter, feelings, depart, travel, relations } from './encounters.js'
 import { zoneFor, validateSetup, abundance } from './scenarios.js'
 import { fieldTrial, fieldCost, feed, decay } from './field.js'
-import { mortality } from './demography.js'
+import { mortality, recoveryDays, gestationDays, conceptionChance } from './demography.js'
 import { extraPlants } from './craft.js'
 import { refit, performanceOf, workshop, teach, propose, practice, use, tryIdea, protectFood } from './innovation.js'
 import { heredity, develop, mutationRate } from './traits.js'
@@ -248,7 +248,7 @@ function birth(w, tribe, mother, father, years = 0, newcomerSex) {
     }
     if (mother.passage && w.logisticsStudy?.birthsInTransit) attachNewborn(w,mother,p)
     if (w.specialize || w.households?.protected) mother.youngest = p.id
-    mother.nextChild = w.time + 2 * yearHours(w)
+    mother.nextChild = w.time + (w.familyCalendar ? recoveryDays * DAY : 2 * yearHours(w))
     for (const a of [mother, father]) {
       a.bonds[p.id] = 80
       p.bonds[a.id] = 85
@@ -865,7 +865,7 @@ function family(w, p, alive) {
     !p.sex ||
     p.due ||
     age(w, p) < 18 ||
-    age(w, p) > 39 ||
+    (w.familyCalendar ? age(w,p)>=45 : age(w, p) > 39) ||
     p.nextChild > w.time ||
     p.hp < 75 ||
     p.hunger > 55
@@ -879,7 +879,9 @@ function family(w, p, alive) {
   const readiness = w.provisioning ? clamp(days / 1.6) : clamp(c.food / (c.size * 1.6))
   if (
     (w.provisioning ? days < 0.75 : c.food < 10) ||
-    (!retry && rand(w) > dailyChance(w, (w.fertility ?? 0.009) * readiness * clamp(2.4 - c.size / 40)))
+    (!retry && (w.familyCalendar
+      ? rand(w)>=conceptionChance(age(w,p),p.hunger,p.hp,days)
+      : rand(w)>dailyChance(w,(w.fertility??0.009)*readiness*clamp(2.4-c.size/40))))
   )
     return
   if (!retry) w.onFamilyWindow?.(p)
@@ -896,7 +898,7 @@ function family(w, p, alive) {
       if(q.tribe!==p.tribe)w.community.stats.otherCamp++
     }
     if (w.dailyWindow) p.windowUntil = 0
-    p.due = w.time + Math.round(0.75 * yearHours(w))
+    p.due = w.time + (w.familyCalendar ? gestationDays*DAY : Math.round(0.75 * yearHours(w)))
     p.mate = q.id
     remember(w, p, 'Expecting a child with · ' + q.name, 0.5)
   }
