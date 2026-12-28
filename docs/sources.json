@@ -950,6 +950,7 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6785254/",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/winter-access/README.md"
     ]
   },
@@ -1154,7 +1155,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/37343704/",
     "usedIn": [
-      "docs/calories/README.md"
+      "docs/calories/README.md",
+      "docs/river-food/README.md"
     ],
     "year": "2023"
   },
@@ -1177,6 +1179,19 @@
     "usedIn": [
       "docs/river-food/README.md"
     ]
+  },
+  {
+    "author": "Hall KD",
+    "doi": "10.1152/ajpendo.00523.2005",
+    "title": "Computational model of in vivo human energy metabolism during semistarvation and refeeding",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://journals.physiology.org/doi/full/10.1152/ajpendo.00523.2005",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": 2006
   },
   {
     "title": "Congo Basin research on social learning and childcare",
@@ -1517,6 +1532,7 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/34138633/",
     "usedIn": [
       "docs/calories/README.md",
+      "docs/river-food/README.md",
       "docs/winter-diet/README.md"
     ],
     "year": "2021"
@@ -1937,6 +1953,19 @@
     ]
   },
   {
+    "author": "Wasserman DH",
+    "doi": "10.1152/ajpendo.90563.2008",
+    "title": "Four grams of glucose",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2636990/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": 2009
+  },
+  {
     "title": "Freshwater and anadromous fishing in Ice Age Beringia",
     "topics": [
       "Food and energy"
@@ -1945,6 +1974,19 @@
     "usedIn": [
       "docs/lean-years/README.md"
     ]
+  },
+  {
+    "author": "Carlson MG et al.",
+    "doi": "10.1093/ajcn/60.1.29",
+    "title": "Fuel and energy metabolism in fasting humans",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/8017334/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": 1994
   },
   {
     "title": "Gambian supplementation study",
@@ -2797,16 +2839,6 @@
     "year": "2002"
   },
   {
-    "title": "Konner and Worthman on !Kung feeding intervals",
-    "topics": [
-      "Food and energy"
-    ],
-    "url": "https://pubmed.ncbi.nlm.nih.gov/7352291/",
-    "usedIn": [
-      "docs/passage/README.md"
-    ]
-  },
-  {
     "title": "Kraft et al. on subsistence energetics",
     "topics": [
       "Food and energy"
@@ -3381,6 +3413,20 @@
     ]
   },
   {
+    "author": "Konner M and Worthman C",
+    "doi": "10.1126/science.7352291",
+    "title": "Nursing frequency, gonadal function, and birth spacing among !Kung hunter-gatherers",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/7352291/",
+    "usedIn": [
+      "docs/passage/README.md",
+      "docs/river-food/README.md"
+    ],
+    "year": 1980
+  },
+  {
     "title": "nut composition data",
     "topics": [
       "Food and energy"
@@ -3440,6 +3486,19 @@
       "docs/river-food/README.md",
       "docs/trophic/README.md"
     ]
+  },
+  {
+    "author": "Grimm V et al.",
+    "doi": "10.1126/science.1116681",
+    "title": "Pattern-oriented modeling of agent-based complex systems: Lessons from ecology",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16284171/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": 2005
   },
   {
     "title": "pattern-oriented modelling",
@@ -3650,6 +3709,19 @@
       "docs/stamina.md"
     ],
     "year": 2011
+  },
+  {
+    "author": "Rothman DL et al.",
+    "doi": "10.1126/science.1948033",
+    "title": "Quantitation of hepatic glycogenolysis and gluconeogenesis in fasting humans with 13C NMR",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/1948033/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ],
+    "year": 1991
   },
   {
     "title": "Québec farmed wild boar yields",
@@ -4658,7 +4730,8 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6858278/",
     "usedIn": [
-      "docs/cooperation/README.md"
+      "docs/cooperation/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {

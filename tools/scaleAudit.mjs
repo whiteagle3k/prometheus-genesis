@@ -23,6 +23,12 @@ export function scaleAudit(w,arm){
     if(r.c.outside)return
     const base=r.family.find(x=>x.p===p).base
     estimated.set(p.id,p.reserveDays*base)
+    if(w.weekly.provision){
+      const q=quarterly[w.quarter%4]??={}
+      q.withdrawn=(q.withdrawn??0)+base*Math.min(personal,Math.max(0,start))
+      const quick=p.quickKcal??0
+      if(!(quick>=0 && quick<=Math.max(0,p.netKcal)+1e-5))throw Error('Invalid short-term balance')
+    }
   }
   w.onScale=(r,{draw,gain,paid,excess,drying})=>{
     const i=w.quarter%4

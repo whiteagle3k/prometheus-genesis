@@ -1,3 +1,4 @@
+import {startProvisioning} from '../web/provisioningStudy.mjs'
 import {activate} from '../src/island.js'
 import {layoutFor} from '../src/earth.js'
 import {startDaily} from '../web/dailyFood.mjs'
@@ -23,6 +24,7 @@ import {participants} from '../web/participants.mjs'
 
 
 const cadence=process.env.EVOSIM_CADENCE
+const provisioning=process.env.EVOSIM_PROVISIONING
 async function* study(index,kind,arm,file,end='200',trial,other){
 const panel=trial!=null
 const legacy=!panel && arm==='A'
@@ -46,7 +48,7 @@ const supply=process.env.EVOSIM_SUPPLY
 if(supply){
   assert.ok(base===2 && experiment==='J' && ['A','B','C','D','E','F'].includes(supply))
   assert.equal(world.logisticsStudy?.sharing,({B:true,C:false,D:true,F:true})[supply])
-  assert.equal(!!world.logisticsStudy?.carry,supply==='F')
+  assert.equal(!!world.logisticsStudy?.carry,supply==='F' || !!provisioning)
 }
 const validateSupply=process.env.EVOSIM_VALIDATE_SUPPLY==='1'
 if(validateSupply)assert.ok(supply==='B' && +end===3 && trial==='B')
@@ -150,6 +152,12 @@ if(cadence){
   if(cadence!=='A')startDaily(w,JSON.parse(readFileSync(file+'.days')),cadence!=='T')
   if(cadence==='C')openStrait(w,other)
 }
+if(provisioning){
+  assert.ok(cadence==='B' && world.logisticsStudy.dayOne && /\.2$/.test(file))
+  const histories=[file.slice(0,-1)+'1',file].map(f=>JSON.parse(readFileSync(f+'.days')))
+  assert.ok(histories.every(h=>h.every(d=>d.seed===seed && d.care)))
+  startProvisioning(w,histories,provisioning,world.households.stores?90:60)
+}
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -204,7 +212,7 @@ try{
     assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
     assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
   }
-  return {seed,kind,scale,generation,cadence,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
+  return {seed,kind,scale,generation,cadence,provisioning,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }
 

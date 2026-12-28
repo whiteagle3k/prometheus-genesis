@@ -52,7 +52,7 @@ import { layoutFor, formatPoint, coordinates } from './earth.js'
 import { builder, householdPresets } from './wizard.js'
 import { zoneFor, geographies, supplies, defaultSetup } from './scenarios.js'
 import { allLimitArms } from './bottlenecks.js'
-import { watchWorld, rangeTrial, mainlandRegions, annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
+import { freshWatch, rangeTrial, mainlandRegions, annualIsland, annualSeeds, annualVariants, studySeeds, studyVariants, seasonalVariants, resilienceVariants, hourlyVariants, riverVariants } from './annualPersistence.js'
 import { relations, grievance } from './encounters.js'
 import { historyPanel, describeEvent } from './historyPanel.js'
 import { shiftMonth, resources, archive, archived, campDeltas } from './chronicle.js'
@@ -152,7 +152,7 @@ const experiment = (world) =>
           : world.climate
             ? tr('Matched control')
             : tr('Standard island')
-let timeline = opening ?? (liveWatch ? Timeline.fresh(watchWorld(watchSeed,mammothLesson)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
+let timeline = opening ?? (liveWatch ? Timeline.fresh(freshWatch(watchSeed,mammothLesson)) : newWorld(watchSeed, ['ideas', 'cord'].includes(launch) ? 'discoveries' : 'combined',
   null, launch === 'watch', launch === 'watch')),
   w = timeline.current,
   reverse = false,

@@ -1,3 +1,4 @@
+import {provisionFromStart} from './routeStudy.js'
 import {connectCamps} from './campNetwork.js'
 import { configureLimits, limitArm } from './bottlenecks.js'
 import { replayFrom } from './living.js'
@@ -16,6 +17,10 @@ function openingWorld(origin){
   const world=create(origin.seed,origin.size,origin.rules)
   if(origin.limits)configureLimits(world,origin.limits)
   if(origin.campNetwork)connectCamps(world)
+  if(origin.dayOne){
+    provisionFromStart(world)
+    if(origin.birthsInTransit)world.logisticsStudy.birthsInTransit=true
+  }
   return world
 }
 
@@ -38,6 +43,8 @@ export class Timeline {
       {
         version,
         seed: world.origin,
+        ...(world.logisticsStudy?.dayOne ? {dayOne:true} : {}),
+        ...(world.logisticsStudy?.birthsInTransit ? {birthsInTransit:true} : {}),
         ...(world.campNetwork ? {campNetwork:true} : {}),
         ...(world.limits ? {limits:limitArm(world.limits)} : {}),
         size: world.initialSize,

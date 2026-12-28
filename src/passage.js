@@ -34,6 +34,17 @@ export function departFamily(w,group,from,to){
   return true
 }
 
+// An infant born en route still belongs to the source until the party
+// arrives. Admission and turnback must include the child in the same trip.
+export function attachNewborn(w,mother,child){
+  const trip=w.passages.find(t=>t.ids.includes(mother.id))
+  if(!trip || trip.from!==child.tribe || trip.ids.includes(child.id))
+    throw Error('Invalid family passage at birth')
+  trip.ids.push(child.id)
+  child.passage=true
+  child.settling=true
+}
+
 export function travelFamilies(w,changeHome,log){
   for(const t of [...w.passages]){
     const members=t.ids.map(id=>w.people[id]).filter(p=>p && !p.died && p.passage)

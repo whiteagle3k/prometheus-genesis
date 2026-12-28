@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import WebSocket from 'ws'
 import {createServer} from 'node:http'
-import {watchWorld} from '../src/annualPersistence.js'
+import {freshWatch,watchWorld} from '../src/annualPersistence.js'
 import {tick} from '../src/world.js'
 import {Timeline} from '../src/timeline.js'
 import {sense,signals,evaluate,prepareAgents,hasBatch} from '../src/entities.js'
@@ -123,7 +123,7 @@ test('Real WebSocket, ExoFeed, ExoLink, reconnect and native/portable agreement'
   await once(server,'listening')
   const host='127.0.0.1:'+server.address().port
   const connect=()=>new WebSocket('ws://'+host+'/watch-agents',{origin:'http://'+host})
-  const control=watchWorld(78)
+  const control=freshWatch(78)
   decisionsFor(control,{history:council.record})
   let socket=connect(),id
   function ask(seq,command){
@@ -143,6 +143,7 @@ test('Real WebSocket, ExoFeed, ExoLink, reconnect and native/portable agreement'
     await once(socket,'open')
     const first=await ask(1,{op:'open',seed:78})
     assert.equal(first.runtime,'Prometheus')
+    assert.ok(control.logisticsStudy.carry && control.logisticsStudy.sharing)
     const step={op:'move',from:8,to:9}
     const next=await ask(2,step)
     assert.equal(first.world.shoreFishing,true)

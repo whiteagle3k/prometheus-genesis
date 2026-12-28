@@ -1188,3 +1188,107 @@ All 502 annual records before a first crossing matched B on every outcome field.
 Mean F fell in every linked pair. Across both panels pooled over births, F fell from 3.13% to 2.23% and the double-copy fraction from 296 of 8,663 births to 151 of 7,300. Population outcomes varied. Five pairs gained residents and seven lost them. Across 24 islands, C ended with 517 residents versus 748 in B. The gap reflects 1,363 fewer births and 1,132 fewer deaths, with zero net migration across each pair. The comparison cannot separate travel cost, changes to partner availability, changes to the random path and differences in survival.
 
 **Decision.** Keep the daily model and sea links available for experiments. Retain the public defaults. The hourly reference is a test of agreement between two models and cannot establish historical accuracy. The next comparison should start all arms with the corrected travel and carrier rules from day one, track meals missed at the actual nursing check and reconcile autumn stores before extending new forecasts.
+
+## Provisioning from the first hour
+
+[Open the comparison](provision.html) · [Annual residents](provision.csv) · [Hourly observations](provision-early.csv) · [Resources](provision-environment.csv) · [Third-year checks](provision-check.csv) · [Calibration](provision-calibration.csv) · [Years 3–200](provision-periods.csv) · [Paired effects](provision-effects.csv)
+
+### Questions and prior evidence
+
+1. **Can a carried infant actually feed?** [Konner and Worthman on !Kung nursing](https://pubmed.ncbi.nlm.nih.gov/7352291/) observed short, frequent bouts. Their mean interval was about 13 minutes. [Observations of Agta care](https://pmc.ncbi.nlm.nih.gov/articles/PMC6858278/) distinguish proximity from specific care activities. Each hourly milk transfer aggregates opportunities. A valid carrying link established last hour synchronizes positions before the feeding check. Milk still requires a nursing adult with available capacity and energy. We count milk from the mother and other adults separately. A distance correction only indicates that the previous position was over five grid cells away.
+2. **Can a trip return in time?** [GPS observations of Hadza movement](https://www.nature.com/articles/s41562-020-01002-7) document daily travel and substantial variation between people. Use the existing terrain distance and load-dependent walking rates from the first hour. Subtract travel time from gathering, check proximity for meals, and prioritize people close to exhausting their reserves. A visible patch confers no food until the harvest returns. The 150 m local meal radius and quarter-hour work intervals are simulation assumptions.
+3. **Which food survives until winter?** [Experimental marrow preservation at Qesem](https://pmc.ncbi.nlm.nih.gov/articles/PMC6785254/) found strong differences between storage conditions and seasons. [Research on central stores and caches](https://www.cambridge.org/core/journals/american-antiquity/article/abs/modeling-modes-of-huntergatherer-food-storage/83C423E622E2D958EC07737F9DF99E88) and [cross-cultural analysis of storage and mobility](https://www.sciencedirect.com/science/article/pii/S2352409X24000695) motivate keeping the local pantry separate from the seasonal cache when measuring capacity. The projected inventory still combines accessible lots by food class. No marrow lifetime is applied to fruit or roots.
+4. **How should a short deficit be paid?** [Wasserman on glucose stores](https://pmc.ncbi.nlm.nih.gov/articles/PMC2636990/) gives an order of magnitude of 100 g of liver glycogen. [Measurements of fasting metabolism](https://pubmed.ncbi.nlm.nih.gov/1948033/) and [60-hour fuel use](https://pubmed.ncbi.nlm.nih.gov/8017334/) show that different fuels contribute concurrently. [Hall on restriction and refeeding](https://journals.physiology.org/doi/full/10.1152/ajpendo.00523.2005) models changing body stores. We use a simplified budget. A fast portion of existing reserves is settled first for bookkeeping. It is capped at the smaller of 400 kcal and one sixth of individual daily demand. This scaling for younger people is a modelling assumption. No extra calories, fixed fasting survival time or change in the mortality curve has been introduced.
+5. **How close is the projection?** Following [Grimm and colleagues on pattern-oriented modelling](https://pubmed.ncbi.nlm.nih.gov/16284171/), compare multiple outcomes including autumn stock, body reserves, mortality and population. Agreement with the hourly engine checks the approximation. Both engines can share biases about prehistoric life.
+
+### Study design
+
+The same 12 original seeds, 12 replication seeds and 12 mainland starts each begin with six camps of twelve people. The replication starts share two terrain templates. The mainland uses four starts in each of the Danube, Seine and Rhine windows. All years have 365 days. Every newly computed world uses native local Prometheus decisions. No live model calls or player data enter these runs.
+
+* **D** is the archived daily batch arm B from the preceding study. It used the old travel rules during year one and combined travel and sharing from year two, without carrier synchronization. Compare it with A for the combined opening change. The two trajectories can diverge from the first hour. D is historical and was not recomputed.
+* **A** starts with both travel and carrier corrections enabled. This is the new common starting condition. Its continuation uses the preceding daily batch model. A, S, R and B start from the exact same end-of-year-two world including residents, agents, fish, land, stores and pedigree. Each keeps seasonal wildlife, weekly decisions, births and mortality draws, daily meals and daily fish catches. No sea crossings are enabled.
+* **S** changes autumn effort and storage. For each of 52 calendar weeks fit a separate daily spoilage fraction for fresh, dried and durable plant foods. Divide cumulative losses by cumulative exposed stock for the matched week across the first two years. An unobserved class keeps the previous seasonal estimate. Eat the fastest deteriorating lot first. The local ceiling is the existing 180-ration pantry plus the observed 95th percentile of protected rations per occupied camp member, capped by the hourly cache limit. Before winter the target is the median local stock per resident in the last fortnight of autumn across calibration years. Below target, eligible learners and explorers can switch to provisioning for that week. No change to work hours, patch ceilings, transport delays or fishing success. This is a joint test of collection priorities and storage.
+* **R** changes personal recovery. Preserve the opening energy balance across age changes. Track the rapid portion inside it, charge uncovered deficits once and clear outstanding debt across households before replenishing stores. Rebuilding reserves leaves 1.5 rations per resident in camp, accepts at most one quarter of daily demand per day and retains the hourly 80% conversion. Milk-only infants cannot replenish from solid food. Reserve depletion, replacement and the calories spent on conversion are recorded separately.
+* **B** applies S and R together.
+
+All four short forecasts use the third hourly year as a holdout with closed borders. The forecast reads only years one and two. The long projections start again at the end of year two and run for 198 more years, with eight finite neighbouring bands on the mainland. Report local and network residents separately. No third-year observation is used to correct the projection. Differences between short and long mainland runs can reflect border access.
+
+### Reproduce this study
+
+Use an empty private scratch directory as CHECKPOINTS. Run from the Genesis root with Node 22, Python 3 and the native Prometheus checkout. The previous daily CSVs supply the archived comparison. Completed hourly years can be resumed in the same directory. Use a fresh directory after changing inputs or simulation code.
+
+```bash
+bash tools/provision-study.sh "$CHECKPOINTS"
+python3 tools/provision-runs.py "$CHECKPOINTS" --jobs 8
+python3 tools/provision-report.py "$CHECKPOINTS"
+node tests/provision-view.mjs
+```
+
+### Reading the evidence
+
+[An ecological review of forager diets](https://pubmed.ncbi.nlm.nih.gov/34138633/) finds considerable variation between settings. [An analysis of food measurement across 11 tropical forager groups](https://pubmed.ncbi.nlm.nih.gov/37343704/) also shows how much recording coverage matters. We examine the resulting mix without imposing one universal target.
+
+* In the hourly records, catch is whole fish mass. Deliveries count the energy that entered the pantry after processing and capacity limits. Recorded meals include pantry and carried rations before any digestion penalties. Milk transfers are separate. A meal entry is a draw from the food ledger, not a nutritional assessment. The plant index divides the sum of patch quantities by their summed capacities. It does not measure edible kcal or travel costs.
+* The early table gives flows within each season and stocks at its end. For infants younger than six months, `mother` and `other` are milk kcal. `misses` counts requests for more milk that found no eligible helper. A child may already have received some milk. `absent` counts those searches where a living mother was over five cells away, including searches that found help. The nursing distance threshold still needs its own physical calibration.
+* In the year-three check, `landed` is energy from land entering the food calculation and `fish` is energy from fishing. The projection credits catches directly and models delays on land deliveries. In the calibration table, `plant`, `game` and `fish` are gross yields over years 3–200. The year-three columns show losses in the separate closed check. All energy flows use kcal. Stored food includes the accessible cache once.
+* Each paired effect is the mean of 12 within-start differences. The interval uses the 2.5th and 97.5th percentiles from 10,000 resamples of the 12 pairs with replacement (random seed 20261228). A negative error change means closer agreement with the hourly run. These are exploratory intervals conditional on these starts. Terrain reuse limits independence. The overview computes mortality per 1,000 person-years from total deaths and exposure, whereas the effect table weights each start equally.
+
+### What survived the first winters?
+
+There were 2,592 people at the start. In the first two years the archived worlds lost 819 people to hunger, including 20 infants under six months with food on hand. The new hourly worlds recorded zero hunger deaths. Total deaths changed from 918 to 127. There were 2,802 residents after two years, compared with 1,947 in the archive. During those years there were 210,979 corrections of a separation over five cells before feeding. The opening comparison changes several things at once. It cannot say how many deaths any single change prevented.
+
+The hourly worlds show three warning signs.
+
+* **Dependence on plants.** The plant share of recorded meal kcal was 96.0%, 98.2% and 98.4% in years 1, 2 and 3. Plants also supplied 95.5% of gross projected island yield in B and 99.2% on the mainland. Calorie sufficiency alone does not establish a viable diet.
+* **Distance.** Adult movement on the two island panels averaged about 17 km a day across all three years. The mainland figure was about 13 km. The Hadza GPS study reports 7.6 and 12.9 km for adult women and men. The populations, landscape, recording method and group composition differ. This is a reason to check trip costs and how often agents switch destinations.
+* **Fish.** The hourly model began with 135,397 adult trout and 36,109 adult grayling. The counts at the end of the second year were 34,972 and 6,181, then 58,284 and 10,379 one year later. Whole catch fell from 27,764 kg to 2,972 kg and recovered to 6,657 kg. In B at year 200, nine mainland windows had no adult trout and eleven had no adult grayling. On the islands the corresponding counts were zero and three. These counts do not exclude juveniles or eggs. There is no unharvested control here to separate fishing from background mortality and recruitment.
+
+### Did the faster model agree?
+
+This is a closed year-three check, with all four forecasts starting from the same 36 year-two checkpoints. Energy figures are pooled kcal per resident present at the beginning of year three. Withdrawals sum the whole year. The two stock columns are snapshots.
+
+| Clock or arm | Spring hunger deaths | Summer | Autumn | Winter | Total | Residents at end | Autumn food | Body reserves at end | Withdrawals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hourly H | 0 | 0 | 1 | 0 | 1 | 2,834 | 69,533 | 40,975 | 262 |
+| A | 21 | 4 | 7 | 63 | 95 | 2,676 | 45,677 | 35,018 | 10,247 |
+| S | 25 | 5 | 0 | 57 | 87 | 2,689 | 55,050 | 35,742 | 7,442 |
+| R | 23 | 2 | 1 | 28 | 54 | 2,726 | 44,943 | 34,676 | 5,090 |
+| B | 25 | 1 | 1 | 15 | 42 | 2,733 | 53,885 | 35,596 | 3,789 |
+
+B improved absolute autumn stock error in 34 of 36 starts. Mean absolute error fell from 23,771 to 15,703 kcal per starting resident. The error in annual withdrawals fell from 9,908 to 3,568 kcal. Yet B still withdrew over 14 times as much as H. Its spring mortality increased relative to A. Average land deliveries were 2,850 kcal per person-day in H, 2,582 in A and 2,606 in B. This difference is large enough to investigate before adjusting any mortality thresholds.
+
+### The two-century comparison
+
+These are sums of local residents and counts of starts at the end of year 200. Rates are pooled over years 3–200. The mainland network column includes the neighbouring bands. D is the archived comparator.
+
+| Arm | First 12 islands | Other 12 | All islands | Occupied | With a pair | Hunger / 1,000 person-years | Mainland local | Mainland network | Mainland hunger / 1,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D | 335 | 413 | 748 | 23 | 17 | 9.44 | 935 | 1,236 | 6.93 |
+| A | 412 | 626 | 1,038 | 24 | 21 | 9.66 | 2,124 | 2,567 | 7.86 |
+| S | 494 | 540 | 1,034 | 24 | 21 | 10.07 | 2,253 | 2,637 | 8.52 |
+| R | 777 | 729 | 1,506 | 24 | 23 | 10.56 | 2,299 | 2,718 | 8.23 |
+| B | 611 | 624 | 1,235 | 23 | 21 | 10.18 | 2,482 | 3,011 | 8.59 |
+
+* B gained 16.6 residents per original island compared with A (paired interval −2.5 to 34.3) and lost 0.2 per replication island (−10.7 to 11.0). The mainland gained 29.8 per window (18.6 to 40.4), with gains in ten of twelve windows. All twelve mainland windows retained residents and reproductive pairs in all four new arms.
+* R had the largest island census. The change from A was +30.4 per original start (9.2 to 50.9) and +8.6 per replication start (−5.8 to 22.3). R also had the highest pooled island hunger mortality. No new arm consistently reduced that rate across landscapes. For B versus A the paired intervals for the change in rate include zero in all three panels.
+* On the islands the share of eligible births surviving to fifteen rose from 46.35% in A to 49.04% in B. Hunger deaths before the first birthday fell from 735 to 590 while deaths from hunger at age eighteen and above rose from 175 to 823. Counts reflect changes in population size and age structure. These are not age-specific risks.
+* Island 731 in B recorded its last hunger death in year 117, its last birth in year 150 and its last death in year 194. One reproductive pair remained at the end of year 150. The same seed had 59 residents under A and 84 under R at year 200. The final decline involved a long gap without births. The census alone cannot explain why the last pair stopped reproducing.
+
+**Decision.** Use the corrected opening in fresh ordinary Watch worlds. Preserve historical origins, the mammoth lesson and the public long-run defaults. Keep S, R and B as experimental continuations. A larger final population is an insufficient basis for promotion while the clocks disagree and recorded diets depend so strongly on plants.
+
+### The newborn on island 10949
+
+The only hourly hunger death in year three was a seven-month-old child. A replay from year two reproduced the death at model hour 22,226. The mother was about 52 metres away. The infant had received 17 kcal of milk in the last hour. The family was 10.21 km from the child's registered hearth, which held 414,945 kcal in the pantry and 234,597 kcal in the local cache.
+
+The family had set off at hour 16,992. The child was born at 17,010. Four members arrived at 17,056. The original departure list omitted the newborn, so the child stayed on the old food roster while travelling with the mother. That mattered after complementary feeding began. Over the last 720 hours the ledger recorded 18,720 kcal spent, 11,330 kcal from milk and 3,200 kcal from the pantry. Across the 36 hourly timelines this was the only birth found inside a recorded migration interval with the mother arriving without the baby on the manifest.
+
+**Separate replay after diagnosis.** Fresh Watch now adds a newborn to the active family journey. The child retains the original birth camp and shares admission or turnback with the family. To repeat the check, run `bash tools/provision-family.sh "$CHECKPOINTS"` after the main study. From the identical end of year one, five travellers arrived at 17,057. At year three the same child was alive, registered with the mother, with 2,386 kcal of reserves. The island recorded zero hunger deaths and 79 residents. The original run ended with 80 residents despite losing the child. Later decisions and births can change after the paths diverge.
+
+Four additional 200-year runs use the revised year-two checkpoint on this one island. The experiment above remains frozen, including the hourly death in H. The follow-up tests sensitivity to the fix and cannot establish an expected long-term effect.
+
+| Arm | Original residents | Revised residents | Original pairs | Revised pairs | Original hunger deaths | Revised hunger deaths |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 25 | 65 | 3 | 13 | 117 | 156 |
+| S | 10 | 47 | 1 | 4 | 83 | 135 |
+| R | 64 | 40 | 7 | 4 | 215 | 129 |
+| B | 54 | 53 | 6 | 8 | 178 | 109 |

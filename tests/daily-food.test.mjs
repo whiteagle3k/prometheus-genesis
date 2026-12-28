@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {startProvisioning} from '../web/provisioningStudy.mjs'
 import {startDaily,planWeek,openDay,distributeDay} from '../web/dailyFood.mjs'
 import {crossing,openStrait} from '../web/islandContact.mjs'
 import {kinship} from '../web/pedigree.mjs'
@@ -69,7 +70,7 @@ test('A later return cannot replenish an empty pantry a day early',()=>{
   assert.equal(r.production,10)
 })
 
-test('Daily energy and reserve accounts survive JSON restart for a full calendar year',async()=>{
+for(const arm of [null,'B'])test('Daily energy and reserve accounts survive a full year and JSON restart '+(arm??'legacy'),async()=>{
   const world=studySite(0,false,true).island(true,true)
   const w=simplify(world,true,true),h=history()
   enableWeekly(w,w.people)
@@ -79,6 +80,7 @@ test('Daily energy and reserve accounts survive JSON restart for a full calendar
   startScale(w,h,'B')
   const audit=generationAudit(w,world,h,'F',1,false)
   startDaily(w,h,true)
+  if(arm)startProvisioning(w,[h,h],arm,90)
   await project(w,w.setup)
   audit.finish()
   const save=()=>JSON.parse(JSON.stringify(w))
@@ -93,6 +95,10 @@ test('Daily energy and reserve accounts survive JSON restart for a full calendar
   assert.equal(w.time,8+year)
   assert.ok(w.weekly.stats.noReturn>0)
   assert.equal(w.weekly.weeks,52)
+  if(arm){
+    assert.ok(w.weekly.stats.quickDraw>0)
+    assert.ok(w.people.some(p=>Number.isFinite(p.quickKcal)))
+  }
   assert.deepEqual(save(),JSON.parse(JSON.stringify(copy)))
 })
 

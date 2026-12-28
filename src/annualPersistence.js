@@ -1,6 +1,7 @@
+import {provisionFromStart} from './routeStudy.js'
 import {connectCamps} from './campNetwork.js'
 import {riverAccess} from './riverAccess.js'
-// The command-line experiment and the live 3D copy share the same starting rules.
+// Named historical experiments keep their original starting rules.
 import { allLimitArms, configureLimits } from './bottlenecks.js'
 import { livingState } from './living.js'
 import { create } from './world.js'
@@ -35,6 +36,15 @@ export function watchWorld(seed, cold=false, agency=true, shoreFishing=agency, r
   if(world.riverRecovery && access)world.riverAccess=riverAccess()
   configureLimits(world, 'AJ')
   if(network)connectCamps(world)
+  return world
+}
+
+// Only new Watch runs use the new start. Preserve the mammoth lesson's
+// original encounter and all explicitly configured research arms.
+export function freshWatch(seed,mammothLesson=false){
+  if(mammothLesson)return watchWorld(seed,true)
+  const world=provisionFromStart(watchWorld(seed,false,true,true,true,true,true))
+  world.logisticsStudy.birthsInTransit=true
   return world
 }
 

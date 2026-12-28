@@ -1,3 +1,4 @@
+import {provisionFromStart} from '../src/routeStudy.js'
 import {observeStores} from './food-classes.mjs'
 import {studySite} from './validation-islands.mjs'
 // One complete hourly year. Save only synthetic statistics for publication.
@@ -26,6 +27,16 @@ assert.equal(w.time,extra?17528:previous?8768:8)
 if(process.env.EVOSIM_FRONTIER==='B' && !previous)w.reliefStudy={calls:0,reviews:0,gatherHours:0}
 if(process.env.EVOSIM_FRONTIER)assert.equal(!!w.reliefStudy,process.env.EVOSIM_FRONTIER==='B')
 if(process.env.EVOSIM_ROUTES==='B' && !previous)w.routeStudy={}
+// The matched provisioning study keeps the same travelling and nursing
+// rules from the first hour through both calibration and validation.
+const dayOne=process.env.EVOSIM_DAY_ONE==='1'
+if(dayOne){
+  assert.ok(w.routeStudy && w.metricWalking && w.range.needFirst && !process.env.EVOSIM_LOGISTICS)
+  if(!previous)provisionFromStart(w)
+  // Separate post-study replay. The matched panels retain the original trip rules.
+  if(process.env.EVOSIM_TRIP_BIRTH==='1')w.logisticsStudy.birthsInTransit=true
+  assert.ok(w.logisticsStudy?.dayOne && w.logisticsStudy.carry && w.logisticsStudy.sharing)
+}
 if(process.env.EVOSIM_LOGISTICS){
   assert.ok(previous && w.routeStudy && w.metricWalking && w.range.needFirst)
   assert.ok(['travel','combined','carry','mobility'].includes(process.env.EVOSIM_LOGISTICS))
@@ -55,7 +66,22 @@ w.onLoss=(p,c)=>{
     game:w.animals.filter(a=>!a.dead&&a.kind<6&&dist(a,c)*w.region.km<=3).length,
     people:c.size})
 }
-const inventory=previous && w.logisticsStudy?.sharing ? observeStores(w) : null
+const inventory=(dayOne || previous) && w.logisticsStudy?.sharing ? observeStores(w) : null
+const feeding={mother:0,other:0,misses:0,absent:0}
+if(dayOne){
+  const offer=w.onMilkOffer,search=w.onNursingSearch
+  w.onMilkOffer=(p,m,need,amount,why)=>{
+    offer?.(p,m,need,amount,why)
+    if(w.time-p.born<4380)feeding[p.parents[0]===m.id?'mother':'other']+=amount
+  }
+  w.onNursingSearch=(p,n,need)=>{
+    search?.(p,n,need)
+    if(w.time-p.born>=4380)return
+    if(!n)feeding.misses++
+    const m=w.people[p.parents[0]]
+    if(m && !m.died && dist(m,p)>5)feeding.absent++
+  }
+}
 let bank=0
 w.onBankHour=()=>bank++
 try{
@@ -63,7 +89,8 @@ try{
     const camps=w.tribes.map(c=>[c.size,totalKcal(c.diet.stock),local(c),...c.diet.delivered,...c.diet.eaten,...c.diet.waste])
     days.push({seed,arm,day,people:w.people.length-w.counts.deaths,hunger:losses.length,
       grams:w.foodAccess.fishGrams,bank,camps,trout:sum(w.fish,r=>r.grayling?0:r.available),grayling:sum(w.fish,r=>r.grayling?r.available:0)})
-    if(previous && w.logisticsStudy?.sharing){
+    if(dayOne)days.at(-1).care={...feeding,linked:w.logisticsStudy.carriedHours,corrected:w.logisticsStudy.separated}
+    if(inventory){
       let reserve=0,work=0,adults=0
       for(const p of w.people)if(!p.died){
         reserve+=p.reserve??0

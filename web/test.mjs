@@ -776,7 +776,7 @@ test('Isolated accounts, real background play, pause, restart, replay, logout an
   }
 })
 
-for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42','0c1f3d96e118b6d1','b6c493f608581fb3','faf11b6b5d15181c','0bbdd6b87bb8b381','7b5b0ed811e7c4c9','55651eb2e137dc85','dc7322df4d743509','624601d9cb68c63b','1bace04f53e166f2','7d3ea33697cc5fc4','6576e5f67f042e7c','d1c43c1d43bf4f7c','e55bfaed4c542bc0','a7b819cb430bd7e9','c9e4d0f390cd9c98','8791420bb3a9199f','01d1246ed4603a7c','fb0ed76cfff53252','fd712e477ba2a3f6','7b9be5f3829c38f8','0072a9f830fbf9a7','eed4bd27f5963eeb','4dff2d52ddba04fe','6ea135aedbce4df9','e623660eb4e467ab','6ef797d42612cf3b','05095e8051166471','4e30f194369580bb','8f0f8cc3a424a459','7c66242ec8f0a039','b2f375cd52326a22'])
+for (const previous of ['50af55b929b5cc4e','674ff4648c862d7b','f0d4261e7d1bb0b0','166ffcd35db8e69d', '9accd343d3d7303b', 'c6be8014e44b22f0', 'aacadadc2482e778','1f29bfcbf7096c50','f334bb1583ee3b71','098d93a536b35b5d','a5a5e81a5c2506f9','d52151e5116e4b40','918211851382df50','46d86da17988b024','d6718ff5e4b170e4','d20510fc44ac64e4','a20dc829d8961477','f62952c1ab5ebab3','b0d16abbe4fa8c0b','3e742d6ed882f758','c90dada263403d42','0c1f3d96e118b6d1','b6c493f608581fb3','faf11b6b5d15181c','0bbdd6b87bb8b381','7b5b0ed811e7c4c9','55651eb2e137dc85','dc7322df4d743509','624601d9cb68c63b','1bace04f53e166f2','7d3ea33697cc5fc4','6576e5f67f042e7c','d1c43c1d43bf4f7c','e55bfaed4c542bc0','a7b819cb430bd7e9','c9e4d0f390cd9c98','8791420bb3a9199f','4e6e6a29341b9a96','01d1246ed4603a7c','fb0ed76cfff53252','fd712e477ba2a3f6','7b9be5f3829c38f8','0072a9f830fbf9a7','eed4bd27f5963eeb','4dff2d52ddba04fe','6ea135aedbce4df9','e623660eb4e467ab','6ef797d42612cf3b','05095e8051166471','4e30f194369580bb','8f0f8cc3a424a459','7c66242ec8f0a039','b2f375cd52326a22'])
 test('Keep active saves and options from ' + previous, async () => {
   const db = database()
   const options = JSON.stringify({ ...config, mode: 'solo', specialize: true })
@@ -995,6 +995,24 @@ test('Daily food comparisons serve only aggregate data and exclude private calib
       ['-early.csv',288],['-exposure.csv',360],['-decay.csv',144],['-supply.csv',132],['-paired.csv',66],['-check.csv',576],
       ['.observations',0],['.days',0],['.json',0],['-checkpoint.csv',0]]){
       const file='daily'+suffix
+      const res={setHeader(){},end(data){this.body=String(data)}}
+      await app.request({method:'GET',url:'/docs/river-food/'+file,headers:{host:'localhost'},
+        socket:{remoteAddress:'127.0.0.1'}},res)
+      assert.equal(res.statusCode,records===0?404:200,file)
+      if(records===0)continue
+      assert.equal(res.body,readFileSync(new URL('../docs/river-food/'+file,import.meta.url),'utf8'))
+      if(records)assert.equal(res.body.trim().split('\n').length,records+1,file)
+    }
+  }finally{await app.close()}
+})
+
+test('Day one comparisons serve only aggregate data and exclude private calibration checkpoints',async()=>{
+  const app=application()
+  try{
+    for(const [suffix,records] of [['.html',null],['.csv',28656],['-periods.csv',576],
+      ['-early.csv',432],['-effects.csv',159],['-check.csv',720],['-calibration.csv',144],['-environment.csv',108],
+      ['.observations',0],['.days',0],['.json',0],['-checkpoint.csv',0]]){
+      const file='provision'+suffix
       const res={setHeader(){},end(data){this.body=String(data)}}
       await app.request({method:'GET',url:'/docs/river-food/'+file,headers:{host:'localhost'},
         socket:{remoteAddress:'127.0.0.1'}},res)

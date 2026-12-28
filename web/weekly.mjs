@@ -1,3 +1,4 @@
+import {settleReserves} from './provisioningStudy.mjs'
 import {openDay,planWeek} from './dailyFood.mjs'
 import {ageStores,closeStores} from './weeklyStores.mjs'
 import {plantBudget,storageLoss,refillAccounts} from './weeklyScale.mjs'
@@ -121,14 +122,18 @@ function provision(w,r,span,trip,week){
   r.adults=band.filter(p=>age(w,p)>=18 && age(w,p)<65 && p.energy>20)
   for(const p of band)p.careWork=0
   arrangeCare(w,band)
+  const stores=!c.outside && w.weekly.provision?.stores
+  const prepare=stores && w.quarter%4===2 && c.stock+c.preserved<stores.target*band.length
+  if(stores)r.decay=stores.rates[w.quarter%4][week]
   const crisis=w.weekly.panel && !c.outside && c.stock+c.preserved<2*band.length
   if(crisis)w.weekly.stats.crisisWeeks++
   r.family=w.weekly.calibration?.milk?familyBudget(w,band):null
   let work=0,need=r.family?r.family.reduce((s,x)=>s+x.food/2400,0):0
   for(const p of band){
     const a=age(w,p)
-    const goal=crisis && a>=16 && p.energy>=40 && ['learn','explore'].includes(p.agent.goal)
-      ? 'provision' : p.agent.goal
+    const redirect=(crisis || prepare) && a>=16 && p.energy>=40 && ['learn','explore'].includes(p.agent.goal)
+    if(redirect && !crisis)w.weekly.stats.redirectedDays+=span
+    const goal=redirect?'provision':p.agent.goal
     if(!r.family)need+=ration(a)
     if(a>=10)work+=Math.max(0,(a<16||a>=55?.58:1)-(p.careWork??0))*
       (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
@@ -187,7 +192,9 @@ function consume(w,r){
   const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
   const net=w.weekly.scale?.reserves
-  const paid=net?refillAccounts(accounts,surplus):share*refill
+  const paid=w.weekly.provision?.reserves && !c.outside
+    ? settleReserves(accounts,surplus,band.length,stats)
+    : net?refillAccounts(accounts,surplus):share*refill
   surplus=Math.max(0,surplus-paid)
   let gain=0,draw=0
   for(const {p,a,cap,start,unit,limit=cap,gap:personal=gap,gain:stored} of accounts){

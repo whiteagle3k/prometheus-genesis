@@ -74,6 +74,9 @@ function take(lots,order,amount){
 export function ageStores(w,r){
   const q=w.quarter%4
   const {mix,rates,order,capacity}=w.weekly.stores[q]
+  const fitted=w.weekly.provision?.stores
+  const dailyRates=fitted?r.decay:rates
+  const drawOrder=fitted?[0,1,2].sort((a,b)=>dailyRates[b]-dailyRates[a]):order
   const {c,span,production,fish,need}=r
   const lots=c.lots??=blank()
   if(Math.abs(sum(lots)-c.stock-c.preserved)>1e-6)throw Error('Camp transfer mismatch')
@@ -82,26 +85,26 @@ export function ageStores(w,r){
   let drying=0
   const rack=Math.min(1,r.adults.length)*2
   for(let day=0;day<span;day++){
-    if(r.arrival?.batches)distributeDay(r,order,take)
+    if(r.arrival?.batches)distributeDay(r,drawOrder,take)
     else{
       for(let i=0;i<3;i++)lots[i]+=landed[i]
-      take(lots,order,need)
+      take(lots,drawOrder,need)
     }
     const batch=Math.min(lots[0],rack,Math.max(0,sum(lots)-2*need))
     lots[0]-=batch
     lots[1]+=.9*batch
     drying+=.1*batch
     for(let i=0;i<3;i++){
-      const n=lots[i]*rates[i]
+      const n=lots[i]*dailyRates[i]
       lots[i]-=n
       lost[i]+=n
     }
   }
   // An autumn cache can remain in winter. Avoid discarding its contents
   // on the first cold day just because the typical winter level is lower.
-  const ceiling=Math.max(w.weekly.calibration.carryDays,capacity,
+  const ceiling=fitted?180+fitted.protectedLimit*r.band.length:Math.max(w.weekly.calibration.carryDays,capacity,
     q===3?w.weekly.stores[2].capacity:0)*r.band.length
-  r.inventory={lost,drying,ceiling,order}
+  r.inventory={lost,drying,ceiling,order:drawOrder}
   return sum(lost)+drying
 }
 

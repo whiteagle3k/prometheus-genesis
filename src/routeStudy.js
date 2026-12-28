@@ -1,4 +1,4 @@
-// Opt-in hourly experiment. Memory contains only coordinates and a person's
+// Route memory contains only coordinates and a person's
 // own realised returns. The decision engine still selects every action.
 import {clearPath,clamp,dist,land,staminaPace} from './island.js'
 import {DAY,season,yearHours} from './species.js'
@@ -8,6 +8,16 @@ import {activePace} from './walking.js'
 import {planBasket} from './gathering.js'
 import {attempts,spearAccuracy,troutPortion} from './riverFood.js'
 import {totalKcal} from './nutrition.js'
+
+// Apply once at creation. Replays predating this switch keep their rules.
+export function provisionFromStart(w){
+  if(w.time!==8 || !w.campNetwork || !w.metricWalking || !w.range?.needFirst || w.logisticsStudy)
+    throw Error('Expected a new regional world')
+  w.reliefStudy={calls:0,reviews:0,gatherHours:0}
+  w.routeStudy={}
+  w.logisticsStudy={dayOne:true,sharing:true,carry:true,separated:0,carriedHours:0}
+  return w
+}
 
 const work=['forage','fish','butcher','hunt']
 const food=['fruit','fish','meat']

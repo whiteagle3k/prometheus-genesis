@@ -7,7 +7,7 @@ import { beginPursuits, followTrail } from './running.js'
 import {dietShift} from './foragingRisk.js'
 import {portableKg} from './calibration.js'
 import {arrangeCare,brushTrip} from './recovery.js'
-import {travelStep,travelFamilies,roadMeal,passageStats} from './passage.js'
+import {attachNewborn,travelStep,travelFamilies,roadMeal,passageStats} from './passage.js'
 import { competitionStudy, chooseReach } from './competition.js'
 import { newDietMemory, variedDiet } from './winterDiet.js'
 import { riverStudy, mealChoices } from './riverFood.js'
@@ -246,6 +246,7 @@ function birth(w, tribe, mother, father, years = 0, newcomerSex) {
       p.stay = { ...mother.stay }
       if(p.stay.seasonal)delete p.stay.arrived
     }
+    if (mother.passage && w.logisticsStudy?.birthsInTransit) attachNewborn(w,mother,p)
     if (w.specialize || w.households?.protected) mother.youngest = p.id
     mother.nextChild = w.time + 2 * yearHours(w)
     for (const a of [mother, father]) {

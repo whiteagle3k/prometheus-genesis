@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food from day one · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffd195;--b:#82e0be;--muted:#bad0d0;--line:#33515b}
+body{margin:0;background:radial-gradient(ellipse at 32% 0,#223c3a,transparent 58%),#0a161c;color:#f2f4ec;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:38px auto 80px}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(25px,4vw,36px)}p{max-width:760px;color:var(--muted)}
+header{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#b1ccce}
+section{padding:clamp(12px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:#10212acc;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label,small,summary{font-size:14px;color:var(--muted)}
+button,select,a{border-radius:9px;padding:10px 12px;border:1px solid #54737c;background:#1a3039;color:white;font:inherit;min-height:44px}
+select,input{display:block;width:100%;margin-top:5px}
+input{accent-color:var(--b);margin:0;min-height:36px}
+a{text-decoration:none}button{cursor:pointer}button:hover,a:hover,select:hover{border-color:var(--b)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffcf94;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:8px}summary{cursor:pointer;font-size:18px;color:white}details{margin-top:18px}
+.a{color:var(--a)}.b{color:var(--b)}
+.card{background:#153039;padding:14px;border:1px solid var(--line);border-radius:10px}
+.card b{display:block;font:normal clamp(28px,4vw,46px) Georgia,serif;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;max-height:335px;overflow:visible;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;font-weight:400;border-bottom:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;color:#cde0dd}
+thead th{font-weight:600}
+.note{border-left:3px solid var(--b);padding-left:12px}
+@media(max-width:640px){
+.grid{grid-template-columns:1fr;gap:6px}
+.card{display:flex;align-items:center;justify-content:space-between;padding:10px}
+table{font-size:13px}th,td{padding:8px 3px}main{margin-top:20px}
+button,a{font-size:14px}section{margin-top:12px}summary{font-size:16px}
+}
+</style>
+<main>
+<header>EvoSim · Field studies / 200 years</header>
+<h1>Food from day one</h1>
+<p>What if the first winter went differently? Compare the same starting worlds, follow their food supply and check where an accelerated projection loses touch with the hourly simulation.</p>
+<div class="grid">
+<label>Landscape<select id="land"><option value="i">Original islands</option><option value="v">Replication islands</option><option value="m">Mainland</option></select></label>
+<label>Starting world<select id="world"></select></label>
+<label>Comparison<select id="mode">
+<option value="AB">A → B · Both changes</option>
+<option value="AS">A → S · Autumn stores</option>
+<option value="AR">A → R · Body reserves</option>
+<option value="SB">S → B · Add reserves</option>
+<option value="RB">R → B · Add storage</option>
+<option value="DA">D → A · First day</option>
+<option value="DB">D → B · Full change</option>
+</select></label>
+</div>
+<p id="design"></p>
+<section>
+<h2>How many people remain?</h2>
+<div class="grid" id="cards" aria-live="polite"></div>
+<svg id="plot" viewBox="0 0 640 242" role="img" aria-label="Local population each year from year 2 to year 200"></svg>
+<label>Inspect year <output id="yearLabel">200</output><input type="range" min="2" max="200" value="200" id="year"></label>
+<table id="census"></table>
+<p id="effect" class="note"></p>
+<details><summary>Why did island 731 fall silent?</summary>
+<p>In B, the last recorded death from hunger came in year 117. The last birth came in year 150. Fourteen people and one reproductive pair remained then. By year 194 the island was empty. Look at the intervening years, then compare what happened under R.</p>
+<nav><button id="lastBirth">Last birth · Y150</button><button id="lastYear">Empty island · Y194</button><button id="alternative">Compare R and B</button></nav>
+</details>
+<h2>At the end of 200 years</h2>
+<table id="end"></table>
+<p>Local residents exclude neighbouring bands beyond the mainland window. A pair means a co-resident couple of reproductive age. Hunger rates cover years 3–200.</p>
+</section>
+<section>
+<h2>Before the forecast</h2>
+<p>All new arms start with corrected travel times and shared meals. A carried infant moves with the caregiver before the feeding check. D is the earlier archived start.</p>
+<table id="opening"></table>
+<p id="care"></p>
+<details><summary>What happened to the food supply?</summary>
+<p>End-of-year records in the hourly worlds. Adult fish exclude eggs and juveniles. The plant measure is the remaining fraction of total patch capacity. Food shares use kcal. Recorded meals cover the ration ledger, including trail portions and excluding milk. Adult distance includes all recorded movements.</p>
+<table id="resources"></table>
+</details>
+</section>
+<section>
+<h2>Check one year in detail</h2>
+<p>Each new arm begins year three from the same checkpoint. H runs every hour. A, S, R and B settle meals daily and make decisions weekly. Borders are closed in this check. D used a different checkpoint.</p>
+<table id="holdout"></table>
+<p class="note" id="error"></p>
+<details><summary>When did people die from hunger?</summary>
+<table id="season"></table>
+<p>Events in each season of the third year. A new season does not reset food or personal energy.</p>
+</details>
+<p>Daily deliveries are in kcal per person-day. Stock and body energy are in thousands of kcal per resident present at the start of year three. The hourly model is a reference for agreement between models. It can also be wrong about real people.</p>
+</section>
+<nav>
+<a href="README.md#provisioning-from-the-first-hour">Methods &amp; papers</a>
+<a href="provision.csv" download>Annual census</a>
+<a href="provision-early.csv" download>Early years</a>
+<a href="provision-environment.csv" download>Resources</a>
+<a href="provision-check.csv" download>Year three</a>
+<a href="provision-calibration.csv" download>Calibration</a>
+<a href="provision-periods.csv" download>Periods</a>
+<a href="provision-effects.csv" download>Paired effects</a>
+</nav>
+</main>
+<script>
+const data=PROVISION_DATA
+const el=id=>document.getElementById(id)
+const labels={D:'Archived',A:'Day one',S:'Autumn stores',R:'Body reserves',B:'Both changes'}
+const colors=['#ffd195','#82e0be']
+const fmt=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:d}):'—'
+const signed=(n,d=0)=>(n>0?'+':'')+fmt(n,d)
+const sum=(list,f)=>list.reduce((s,r)=>s+r[f],0)
+let seek
+function configure(){
+  const sites=data.series.filter(r=>r.arm==='A'&&r.terrain===el('land').value)
+  el('world').replaceChildren(new Option('All 12 starts',''),...sites.map(r=>new Option(r.region+' · '+r.seed,r.seed)))
+  render()
+}
+function render(){
+  const k=el('land').value,seed=+el('world').value,mode=el('mode').value
+  const arms=mode.split(''),[a,b]=arms
+  const keep=r=>r.terrain===k&&(!seed||seed===r.seed)
+  const series=data.series.filter(keep),early=data.early.filter(keep),checks=data.checks.filter(keep),env=data.environment.filter(keep)
+  const group=id=>series.filter(r=>r.arm===id)
+  const names={D:'earlier travel rules and delayed logistics',A:'corrected care and travel from the start',S:'A with seasonal stock targets and weekly decay rates',R:'A with staged recovery of personal energy',B:'A with both changes'}
+  el('design').textContent=a+' uses '+names[a]+'. '+b+' uses '+names[b]+'. '+(a==='D'?'D comes from the previous study.':'The first two years are shared.')
+  function table(id,cols,lines){
+    el(id).innerHTML='<thead><tr><th>Measure</th>'+cols.map(c=>'<th class="'+(c===a?'a':c===b?'b':'')+'">'+c+'</th>').join('')+'</tr></thead><tbody>'+lines.map(([l,f,d])=>'<tr><th scope="row">'+l+'</th>'+cols.map(c=>'<td>'+fmt(f(c),d)+'</td>').join('')+'</tr>').join('')+'</tbody>'
+  }
+  const lines=arms.map(id=>{
+    const rows=group(id)
+    return Array.from({length:199},(_,i)=>rows.reduce((s,r)=>s+r.history[i],0))
+  })
+  const peak=Math.max(2,Math.ceil(Math.max(...lines.flat())/2)*2)
+  const x=i=>76+i*2.7,y=n=>199-n*177/peak
+  let plot=''
+  for(const n of [0,peak/2,peak])plot+='<line stroke="#35515b" x1="76" x2="611" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="66" y="'+(y(n)+6)+'" text-anchor="end">'+fmt(n)+'</text>'
+  for(const yr of [2,50,100,150,200])plot+='<text x="'+x(yr-2)+'" y="234" text-anchor="middle">'+yr+'</text>'
+  for(const [j,line] of lines.entries())plot+='<polyline stroke="'+colors[j]+'" stroke-width="3.5" '+(j?'':'stroke-dasharray="9 5"')+' fill="none" points="'+line.map((n,i)=>x(i)+','+y(n)).join(' ')+'"/>'
+  el('plot').innerHTML='<g font-size="21" fill="#c6d9d4">'+plot+'</g><g id="cursor"></g>'
+  seek=()=>{
+    const yr=+el('year').value,i=yr-2
+    el('yearLabel').textContent=yr
+    const here=(c,f)=>group(c).reduce((s,r)=>s+r.detail[f][i],0)
+    const flow=(c,f)=>here(c,f)-hereAtPrevious(c,f)
+    const hereAtPrevious=(c,f)=>group(c).reduce((s,r)=>s+(i?r.detail[f][i-1]:0),0)
+    table('census',arms,[['Children · Y'+yr,c=>here(c,'children')],['Reproductive pairs',c=>here(c,'pairs')],
+      ['Births'+(i?' this year':' in years 1–2'),c=>flow(c,'births')],['Deaths'+(i?' this year':' in years 1–2'),c=>flow(c,'deaths')],['From hunger',c=>flow(c,'hungerDeaths')]])
+    el('cursor').innerHTML='<path stroke="#b8d2cf" d="M'+x(i)+' 15v184"/>'+lines.map((l,j)=>'<circle cx="'+x(i)+'" cy="'+y(l[i])+'" r="6" fill="'+colors[j]+'"/>').join('')
+    el('cards').innerHTML=arms.map((c,j)=>'<div class="card"><small>'+c+' · '+labels[c]+'</small><b class="'+(j?'b':'a')+'">'+fmt(lines[j][i])+'</b></div>').join('')+'<div class="card"><small>Difference · Y'+yr+'</small><b>'+signed(lines[1][i]-lines[0][i])+'</b></div>'
+  }
+  seek()
+  const e=data.effects.find(r=>r.terrain===k&&r.control===a&&r.trial===b&&r.metric==='people')
+  el('effect').textContent=seed?'One selected world. The year slider updates the chart and census above.':'Year 200 · Mean change per start '+signed(e.change,1)+' residents. Paired 95% resampling interval from '+signed(e.low,1)+' to '+signed(e.high,1)+'. Of 12 starts, '+e.higher+' gained and '+e.lower+' lost residents.'
+  table('end',arms,[['Residents · Y200',c=>sum(group(c),'people')],['With neighbours · Y200',c=>sum(group(c),'network')],['Occupied worlds · Y200',c=>group(c).filter(r=>r.people).length],['Worlds with a pair · Y200',c=>group(c).filter(r=>r.pairs).length],['Hunger deaths / 1,000 person-years',c=>365000*sum(group(c),'losses')/sum(group(c),'exposure'),2]])
+  const first=early.filter(r=>r.year<=2)
+  table('opening',['D','New'],[['Residents · Y2','people'],['All deaths','deaths'],['From hunger','hunger'],['Infants under 6 months with pantry food who died from hunger','nonemptyUnder6mo']].map(([l,f])=>[l,c=>sum(f==='people'?first.filter(r=>r.year===2&&r.day===365):first,(c==='D'?'old':'')+f)]))
+  el('care').textContent='Over two years, '+fmt(sum(first,'corrected'))+' position corrections occurred before feeding. A correction does not guarantee a meal.'
+  const metric=(yr,f)=>sum(env.filter(r=>r.year===yr),f)
+  const allFood=yr=>metric(yr,'plantsDelivered')+metric(yr,'gameDelivered')+metric(yr,'fish')
+  const meals=yr=>metric(yr,'plantsEaten')+metric(yr,'gameEaten')+metric(yr,'fishEaten')
+  table('resources',[1,2,3],[['Trout',yr=>metric(yr,'trout')],['Grayling',yr=>metric(yr,'grayling')],['Catch, kg',yr=>metric(yr,'fishKg')],['Plants in deliveries, %',yr=>100*metric(yr,'plantsDelivered')/allFood(yr),1],['Fish in deliveries, %',yr=>100*metric(yr,'fish')/allFood(yr),2],['Plants in recorded meals, %',yr=>100*metric(yr,'plantsEaten')/meals(yr),1],['Fish in recorded meals, %',yr=>100*metric(yr,'fishEaten')/meals(yr),2],['Plant stock, %',yr=>100*metric(yr,'plants')/metric(yr,'capacity'),1],['Adult km/day',yr=>24*metric(yr,'adultKm')/metric(yr,'adultHours'),1],['Empty resident-days, %',yr=>100*metric(yr,'emptyDays')/metric(yr,'personDays'),2]])
+  const check=(c,f,d)=>sum(checks.filter(r=>r.arm===c&&(!d||r.day===d)),f)
+  const count=group('A').reduce((s,r)=>s+r.history[0],0)
+  table('holdout',['H','A','S','R','B'],[['Hunger deaths',c=>check(c,'hunger')],['Fish per day',c=>check(c,'fish')/check(c,'personDays'),1],['Land food per day',c=>check(c,'landed')/check(c,'personDays')],['Autumn stock',c=>check(c,'stock',275)/count/1000,1],['Body energy · Y3',c=>check(c,'reserve',365)/count/1000,1],['Residents · Y3',c=>check(c,'people',365)]])
+  table('season',['H','A','S','R','B'],['Spring','Summer','Autumn','Winter'].map((name,i)=>[name,c=>check(c,'hunger',[92,184,275,365][i])]))
+  const mae=c=>group(c).reduce((s,r)=>{
+    const val=id=>checks.find(v=>v.seed===r.seed&&v.day===275&&v.arm===id).stock
+    return s+Math.abs(val(c)-val('H'))/r.history[0]
+  },0)/group(c).length
+  el('error').textContent='Mean absolute autumn stock error per starting resident, in kcal. '+['A','S','R','B'].map(c=>c+' '+fmt(mae(c))).join(' · ')
+}
+function investigate(year,mode){
+  el('land').value='i'
+  configure()
+  el('world').value='731'
+  el('mode').value=mode
+  el('year').value=year
+  render()
+  el('cards').scrollIntoView({block:'start'})
+}
+el('lastBirth').onclick=()=>investigate(150,'AB')
+el('lastYear').onclick=()=>investigate(194,'AB')
+el('alternative').onclick=()=>investigate(200,'RB')
+el('year').oninput=()=>seek()
+el('world').onchange=el('mode').onchange=render
+el('land').onchange=configure
+configure()
+</script>
+</html>

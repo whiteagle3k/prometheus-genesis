@@ -8,7 +8,7 @@ import {study} from '../src/study.js'
 import {Timeline} from '../src/timeline.js'
 import {newWorld,householdPresets} from '../src/launch.js'
 import {validateSetup} from '../src/scenarios.js'
-import {watchWorld} from '../src/annualPersistence.js'
+import {freshWatch} from '../src/annualPersistence.js'
 import {hydrate} from '../src/resources.js'
 import {attachHistory,editHero} from '../src/heroes.js'
 import {archive,archived} from '../src/chronicle.js'
@@ -61,7 +61,7 @@ export async function execute(id,command){
       const setup=validateSetup(settings.setup)
       t=newWorld(seed,settings.preset,setup,settings.magic===true,true,settings.living!==false,true)
     }else{
-      t=Timeline.fresh(watchWorld(seed,cold===true))
+      t=Timeline.fresh(freshWatch(seed,cold===true))
       if(!cold && seed===council.seed)decisionsFor(t.current,{history:council.record})
     }
     attachHistory(t)
