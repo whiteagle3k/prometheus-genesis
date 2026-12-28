@@ -1713,6 +1713,16 @@
     ]
   },
   {
+    "title": "European Upper Palaeolithic river catchments",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29368748/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Gaudzinski-Windheuser",
     "doi": "10.1038/s41559-018-0596-1",
     "title": "Evidence for close-range hunting by last interglacial Neanderthals",
@@ -2936,6 +2946,26 @@
     ]
   },
   {
+    "title": "Landscape learning and forager mobility",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jaa.2022.101398",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Landscape routes in Sahul",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41562-021-01106-8",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Larval movement in connected Norwegian rivers",
     "topics": [
       "Food and energy"
@@ -2970,6 +3000,16 @@
     "url": "https://www.sciencedirect.com/science/article/pii/S0278416522000459",
     "usedIn": [
       "docs/winter-access/README.md"
+    ]
+  },
+  {
+    "title": "Late Mesolithic forager dispersal in Norway",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1111/ojoa.12218",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3616,7 +3656,8 @@
     ],
     "url": "https://doi.org/10.1038/s41467-024-47662-1",
     "usedIn": [
-      "docs/annual-mobility.md"
+      "docs/annual-mobility.md",
+      "docs/river-food/README.md"
     ],
     "year": "2024"
   },
@@ -3687,6 +3728,16 @@
       "docs/river-food/README.md"
     ],
     "year": "2006"
+  },
+  {
+    "title": "Population kinetics in Upper Palaeolithic western Europe",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S0305440399904715",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "Postpartum fecundity in Toba women",
@@ -4595,6 +4646,16 @@
       "Food and energy"
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9562176/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "The Sahul simulation's 0.71–0.92 km per year",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33927195/",
     "usedIn": [
       "docs/river-food/README.md"
     ]

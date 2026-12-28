@@ -1,3 +1,4 @@
+import {startCorridor} from '../web/corridor.mjs'
 import {startRange,rangeSnapshot} from '../web/rangeStudy.mjs'
 import {startClock,checkClock} from '../web/clock.mjs'
 import {observeClock} from './clock-audit.mjs'
@@ -215,8 +216,45 @@ if(moves)w.onUnionArrival=(from,to,added)=>{
     after:w.people.filter(p=>p.tribe===to).length})
 }
 if(process.env.EVOSIM_RESIDENCE_CHECK==='1'){
-  assert.ok(trialRange.active && (closed ? moves && +end===3 : +end===200))
+  assert.ok(trialRange.active && (closed ? moves && +end===3 : +end===200 || process.env.EVOSIM_DISPERSAL==='smoke'))
   Object.assign(trialRange,{residence:true,redirects:0})
+}
+const dispersal=process.env.EVOSIM_DISPERSAL
+let expansion
+if(dispersal){
+  assert.ok(['run','smoke'].includes(dispersal) && trialRange && !closed && base===2)
+  if(['D','E'].includes(process.env.EVOSIM_BANKS)){
+    assert.ok(mainland)
+    startCorridor(w,[file.slice(0,-1)+'1',file].map(f=>JSON.parse(readFileSync(f+'.days'))),
+      process.env.EVOSIM_BANKS==='D')
+  }
+  expansion={outsideDays:0,outsideShort:0,outsideNeed:0,outsideLanded:0,outerDays:0,outerQuarters:0,longest:0,run:new Map(),outerHunger:0,
+    outerDeaths:0,outerBirths:0,outerIn:0,outerOut:0}
+  const week=w.onWeek,death=w.onDeath
+  w.onWeek=r=>{
+    week(r)
+    if(r.c.outside){
+      expansion.outsideDays+=r.band.length
+      if(r.balance < -1e-8)expansion.outsideShort+=r.band.length
+      expansion.outsideNeed+=r.need
+      expansion.outsideLanded+=r.production+r.fish
+    }
+    if(r.c.depth>4)expansion.outerDays+=r.band.length
+  }
+  w.onDeath=(p,hunger)=>{
+    death?.(p,hunger)
+    if(w.camps[p.tribe].depth>4){
+      expansion.outerDeaths++
+      if(hunger)expansion.outerHunger++
+    }
+  }
+  w.onNewborn=p=>{if(w.camps[p.tribe].depth>4)expansion.outerBirths++}
+  w.onUnionArrival=(from,to,n)=>countTransfer(from,to,n)
+  w.onSettlement=(from,to,n)=>countTransfer(from,to,n)
+  function countTransfer(from,to,n){
+    const was=w.camps[from].depth>4,now=w.camps[to].depth>4
+    if(was!==now)expansion[now?'outerIn':'outerOut']+=n
+  }
 }
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
@@ -229,6 +267,17 @@ try{
         activate(layoutFor(w.setup))
       }
       await project(w,w.setup,backend)
+      if(expansion){
+        const occupied=new Set(w.people.map(p=>p.tribe).filter(i=>w.camps[i].depth>4))
+        expansion.outerQuarters+=Number(occupied.size>0)
+        const runs=new Map()
+        for(const i of occupied){
+          const n=(expansion.run.get(i)??0)+1
+          expansion.longest=Math.max(expansion.longest,n)
+          runs.set(i,n)
+        }
+        expansion.run=runs
+      }
       observe?.finish()
       if(closed)seasons.push({end:(w.time-8)/24-base*365,people:w.people.length,
         hunger:w.counts.hungerDeaths-annual[0].hungerDeaths,...budget})
@@ -289,6 +338,15 @@ try{
       assert.ok(Math.abs(row.processing-row.milk/4)<.001)
       Object.assign(row,rangeSnapshot(w))
       if(trialRange.residence)row.redirects=trialRange.redirects
+      if(expansion){
+        const {run,...metrics}=expansion
+        Object.assign(row,metrics)
+        assert.equal(row.outerPeople,row.outerIn-row.outerOut+row.outerBirths-row.outerDeaths)
+        const banks=w.weekly.corridor
+        if(banks)Object.assign(row,{bankPlants:banks.harvest[0],bankGame:banks.harvest[1],
+          bankFish:banks.harvest[2],available:banks.available,unused:banks.unused,
+          packed:banks.packed,foundings:banks.foundings,refusedSplits:banks.refused})
+      }
       if([10,50,100,150,200].includes(y) && process.env.EVOSIM_PROGRESS)
         console.error(JSON.stringify({year:y,people:row.people,outside:row.outside,hunger:row.hungerDeaths}))
     }
@@ -304,7 +362,7 @@ try{
   const model=w.weekly?.catchment
   const exposure=model?{area:model.area,woodland:model.woodland,hectares:model.hectares,
     game:model.game,effort:model.effort,productivity:model.productivity,plots:model.plots}:undefined
-  return {seed,kind,moves,redirects:trialRange?.redirects,rangeArm,range:trialRange?{rep:trialRange.rep,weather:trialRange.weather.calendar,
+  return {seed,kind,bankPolicy:w.weekly.corridor?.mobile,bankFit:w.weekly.corridor?.fit,moves,redirects:trialRange?.redirects,rangeArm,range:trialRange?{rep:trialRange.rep,weather:trialRange.weather.calendar,
     events:w.weekly.clock.events.calendar}:undefined,clockArm,clockAudit,clock:clockArm?{...checkClock(w),outbreaks:w.counts.outbreaks,clashes:w.counts.clashes}:undefined,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }

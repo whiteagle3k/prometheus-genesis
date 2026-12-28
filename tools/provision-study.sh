@@ -21,6 +21,7 @@ done | xargs -P "${JOBS:-8}" -n2 bash -ec '
   p="$TMPDIR/hourly/$2$1"
   flag=--camps
   if [[ $2 == m ]];then flag=--mainland;fi
+  if [[ $2 == h ]];then export EVOSIM_COHORT=holdout;fi
   if [[ $2 == v ]];then export EVOSIM_COHORT=validation;fi
   previous=()
   for y in 1 2 3;do

@@ -1683,3 +1683,105 @@ node tests/reach-view.mjs
 The runner accepts `--retry` to resume a given step using the same inputs. `--wait` lets the consumers start when each site's second hourly year is ready. The full report requires all 36 starts in both replicates. The endpoints are repeated measurements on each trajectory. Each effect averages the two within-site contrasts, then takes a mean across sites. The descriptive 95% intervals use 10,000 paired resamples of geographic starts, preserving the two island cohorts. No multiplicity adjustment was applied. With two replicates, random variation within a site remains poorly estimated.
 
 In the annual export, `people`, `pairs`, `children` and `camps` refer to the central area. `outside` includes the initial neighbours. `outerPeople` counts those beyond the original neighbours. Population, stock, family and range counts are snapshots. Births, deaths, transfers and days accumulate. Subtract the year-two baseline to compare flows, as in the endpoint file. A ration represents 2,400 kcal. Rates in the paired estimates give each world equal weight. The recent-period table pools person-days, so more populous worlds contribute more. No real player saves, live model calls or production services were used.
+
+## Beyond the river camps
+
+[Interactive comparison](dispersal.html) · [Annual observations](dispersal.csv) · [Years 10, 50 and 200](dispersal-endpoints.csv) · [Paired contrasts](dispersal-effects.csv) · [Seasonal calibration](dispersal-fit.csv)
+
+### Questions and design
+
+What happens to settlers if the simulation stops changing family needs at the edge of its detailed map? Does a change in mobility help once the food model is held constant? Independently, does the choice of residence still help on islands outside the original study?
+
+Each start uses two local native Prometheus hourly years of 365 days. The subsequent 198 years apply daily food accounting with weekly household decisions. The three censuses belong to the same trajectory. No live language model or player save enters this study. Each start has two repeats with distinct random streams. All policies within a repeat share the starting roster, weather and quarterly hazard draws. Decisions and subsequent exposures can diverge.
+
+The **mainland** comprises the original 12 starting worlds on three modern terrain templates, with four seeds each on the Danube, Seine and Rhine. The central area starts with 72 people. At the end of year two, eight neighbouring camps add 96 residents to each regional census. Further exploration adds no people. The primary paired contrast is **C → D**. Letter codes preserve the original study.
+
+| Policy | Exterior provision and physiology | Movement between camps |
+| --- | --- | --- |
+| C | Previous plant-only exterior production and simplified costs | Previous residence and survey rules |
+| E | Seasonal plant, game and fish returns, shared family needs, reserves, storage and relief | Same rules as C |
+| D | Same rules as E | Wider contact network, checks on departing families and carried provisions |
+
+**C → E** tests the joint provision package. **E → D** isolates the added movement rules conditional on that package. A different food supply can still alter how often the same rule triggers. The central river retains its individual fish cohorts. The exterior uses aggregate edible returns. The test does not estimate species-level extinction or a continent-wide wave speed.
+
+The **independent island panel** uses 24 identifiers drawn before observing outcomes with Python `Random(20261229).sample(range(10000000,100000000),24)`. The first 12 use rivers and the last 12 alternate inlets and ridges. None overlap the previous 24. A retains the original rules, B adds the calendar, sharing and pressure responses, and C adds the choice of home when forming a pair. The primary replication is **B → C**. The islands receive no exterior food, immigration or mainland changes.
+
+### Evidence and parameter choices
+
+- [European Upper Palaeolithic river catchments](https://pubmed.ncbi.nlm.nih.gov/29368748/) show that a river could direct movement or separate networks. [Landscape routes in Sahul](https://www.nature.com/articles/s41562-021-01106-8) identify water availability and terrain as relevant constraints. Our two branches approximate travel along a river. People cannot cross between branches directly. This geometry is an experimental setting.
+- [Comparative residential movement estimates](https://pmc.ncbi.nlm.nih.gov/articles/PMC4157219/) span roughly 3–45 km with a median around 20 km. [Salles et al.](https://doi.org/10.1038/s41467-024-47662-1) discuss wide variation in travel and residential mobility. We retain the 12 km step and allow social contact over two steps in D. Visits pay for both legs. Relief still requires a known route within 20 km. New territory requires a paid survey and a household moving one step. Unoccupied surveys do not count as settlement.
+- [Bradshaw et al.](https://www.nature.com/articles/s41467-021-21551-3) varied migrant fractions from 0.17 to 0.50 in a much coarser model. We test the upper boundary as a constraint on discretionary household departures in D, keeping at least two eligible workers behind. It does not constrain marriage moves. A departing household may take its proportional share of stocks up to four rations per fit carrier, debited from the original pantry. This carrying rule follows the existing central camp split rule. [The Sahul simulation's 0.71–0.92 km per year](https://pubmed.ncbi.nlm.nih.gov/33927195/) describes continental expansion over millennia. Applying that rate to a single valley would assume the very outcome under study.
+- [Landscape learning and forager mobility](https://doi.org/10.1016/j.jaa.2022.101398) motivate a learning cost for unfamiliar resources. [Comparative co-residence data](https://pubmed.ncbi.nlm.nih.gov/21393537/) support allowing either partner to move. These sources motivate mechanisms. The one-season learning period, transfer ceiling, two-worker rule and 20-year persistence threshold are scenario assumptions.
+- [Population kinetics in Upper Palaeolithic western Europe](https://www.sciencedirect.com/science/article/pii/S0305440399904715) describes concentrations of sites separated by sparsely occupied areas. [Late Mesolithic forager dispersal in Norway](https://doi.org/10.1111/ojoa.12218) explores pressure and changes in habitat as possible triggers for movement. Both examples highlight the importance of tracking population at occupied sites separately from the farthest recorded visit. Neither provides a direct population target for our earlier scenarios.
+
+### Food and measurement
+
+For E and D, fit each season from the same region's two hourly years. Divide all plant, game and fish deliveries by 2,400 kcal and by worker-days after care. This single joint return includes time spent fishing. Estimate a novice return from the lower quartile of weekly returns capped at the seasonal mean. Use it for the first occupied season of a newly explored site. Established workers can intensify effort up to the upper quartile or the mean, whichever is higher, when stores fall below seven days. The food mix uses the three observed calorie shares.
+
+The weekly ceiling derives from the 95th percentile of productive camp-week deliveries per day, scaled by site potential relative to 12 and capped at 20 before weather and supply. Each quarter has a finite opportunity budget. Unused opportunities expire. The report reconciles that budget to the three harvests and unused balance. The ecological assumptions transfer measurements from the centre to comparable neighbouring sites. The hourly measurements are internal calibration data. They are not independent archaeological observations.
+
+We track the entire connected population separately from local and exterior residents. New sites lie beyond the four original neighbours on either branch. We reconcile births, deaths and crossings separately for that outer area. A 20-year stay means that one new site had residents at 80 successive quarterly censuses. This allows turnover between families and can miss brief vacancies. A settlement could persist for 20 years and still be empty at year 200. Track current occupation and farthest extent separately.
+
+The geographic start is the unit of analysis. We average repeats within starts and use 10,000 paired bootstrap resamples within terrain strata. Hunger rates use actual person-days within each run. Intervals describe variability among seeds conditional on these landscapes. The 12 mainland starts do not represent 12 independent river systems. The study is exploratory with no multiplicity adjustment.
+
+### What changed on the mainland
+
+All 216 trajectories finished. All 24 mainland C controls matched the archived annual comparison fields across 199 observations each, including population, deaths from hunger, movement and occupied range. Regional population averaged 174.83 at the common handoff. The first three numeric columns below count the entire region. The final three count only residents beyond the eight original neighbours.
+
+| Year | C region | E region | D region | C new sites | E new sites | D new sites |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 170.00 | 189.04 | 190.50 | 8.54 | 5.04 | 7.00 |
+| 50 | 172.33 | 234.04 | 245.00 | 8.54 | 8.46 | 14.96 |
+| 200 | 98.96 | 193.00 | 231.13 | 0.00 | 3.33 | 34.13 |
+
+At year 200, D gained 132.17 residents over C (paired 95% interval +109.96 to +151.21). The food and physiology changes alone gained 94.04 (+85.00 to +102.92). Adding the movement package to E gained another 38.13 (+18.92 to +55.92), positive on ten of twelve starts. These sequential contrasts cannot attribute a gain to a specific rule or estimate what movement alone would do with the old food supply.
+
+Every policy had a new site last at least 20 years in every run by year 200. Only 0/24 C, 7/24 E and 24/24 D runs still had people there at that census. D reached a mean maximum of 35.5 km beyond the original neighbours and retained 33 km on average. The farthest observation was 60 km. C reached 19 km on average before retreating. In D the regional population fell from 245 at year 50 to 231.13 at year 200 even as the occupied range grew from 17.5 to 33 km. That pattern is consistent with redistribution. A fixed carrying capacity or a sustained wave of advance cannot be inferred.
+
+In D, new sites received 44.08 arrivals and lost 18.08 departures on average. There were 142.54 births and 134.42 deaths there. The 34.13 final residents thus came from a net inflow of 26 and natural increase of 8.13. In 10 of 24 runs deaths there exceeded births. Occupancy can depend on continued links to other bands. Mean final regional populations under C and D respectively were 96.88 and 208.13 on the Danube, 92.13 and 240.38 on the Seine, and 107.88 and 244.88 on the Rhine.
+
+**The centre remains vulnerable.** Through year 10, the original exterior lost an average 20.96 people to hunger, compared with 0.88 in E and D. Over years 3–200, mean hunger death rates per 1,000 person-years fell from 7.62 to 2.70 outside and from 6.42 to 4.78 regionally in C versus D. More people survived for longer, so total regional hunger deaths actually rose from 177.38 to 224.50. At the centre, rates rose from 5.98 to 7.43 (paired change +1.46, interval +0.95 to +1.93). E already reached 7.34. The additional change under D was +0.09 (−0.59 to +0.76). There is no clear evidence that the extra movement rules alone increased local hunger.
+
+The central count changed little (97.04 in C, 96.79 in D). Net inward movement rose from 17.75 to 66.79. In D, central deaths exceeded births by 48.83 on average. This suggests testing the timing of arrivals relative to seasonal deficits and whether households can anticipate crowding. These runs cannot identify why particular people died. Exterior resources still use a fixed seasonal mix and a renewing ceiling. Long-term depletion beyond the central window needs separate testing.
+
+The population balance in D changes after the first 50 years. These are mean changes in people per run during each interval. Natural increase is births less deaths. Net movement is arrivals less departures within the specified area. Original neighbouring camps occupy the intervening territory, so movement into the centre need not originate at a new site.
+
+| Years | Centre natural increase | Centre net movement | New sites natural increase | New sites net movement |
+| --- | ---: | ---: | ---: | ---: |
+| 3–50 | +26.21 | +5.04 | +3.67 | +11.29 |
+| 51–100 | −26.33 | +19.58 | +1.46 | +6.92 |
+| 101–150 | −20.88 | +20.58 | +2.67 | +4.54 |
+| 151–200 | −27.83 | +21.58 | +0.33 | +3.25 |
+
+During the last 50 years, central deaths exceeded births in 22/24 D runs and deaths at new sites exceeded births in 13/24. Of the 3.58 additional residents at new sites per run during this period, 3.25 came from net migration. The headline survival result therefore gives limited evidence about self-sufficiency.
+
+### Independent island replication
+
+The two hourly years ended with 78.08 residents on average. Two starts lost people to hunger before the split, 12 on 35065626 and one on 92058842. Both were retained. All policies on each island inherited those losses once. The endpoint hunger rates exclude the two shared years.
+
+| Year | A residents | B residents | C residents | A runs with pairs | B runs with pairs | C runs with pairs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 79.71 | 80.04 | 80.81 | 48 | 48 | 48 |
+| 50 | 81.60 | 81.79 | 92.23 | 48 | 48 | 48 |
+| 200 | 33.81 | 32.13 | 67.69 | 32 | 35 | 45 |
+
+At year 200 C exceeded B by 35.56 residents (paired 95% interval +25.67 to +46.00). The direction held in 24/24 island means and 37/48 individual matched repeats. C exceeded A by 33.88 (+23.00 to +44.50) on average, with 20/24 island means higher. The difference between A and B alone was inconclusive. Mean hunger mortality per 1,000 person-years was 8.34 in A, 6.90 in B and 5.17 in C.
+
+At least one person survived in 46/48 A runs, 44/48 B runs and 48/48 C runs. Three C runs had neither a resident reproductive pair nor children under 18 at year 200. These were 35065626 repeat 2 (six people), 80347387 repeat 1 (twelve) and 71868190 repeat 1 (three). Mean C population fell from 92.23 at year 50 to 67.69 by year 200. A two-century census cannot demonstrate indefinite viability.
+
+### Reproduce the dispersal study
+
+Run the following from the Genesis root with Node 22, the native Prometheus environment and an empty private directory named by `$study`. Keep the published `reach.csv` and `reach-endpoints.csv` in place to verify the control trajectories and island separation. The view check uses Chrome.
+
+```bash
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 PANELS=m JOBS=8 bash tools/provision-study.sh "$study"
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 PANELS=h INDICES="$(seq 0 23)" JOBS=8 bash tools/provision-study.sh "$study"
+python3 tools/range-runs.py "$study" --dispersal --jobs 8
+python3 tools/dispersal-report.py "$study"
+node --test tests/corridor.test.mjs
+node tests/dispersal-view.mjs
+```
+
+With identical inputs, `--retry` resumes completed runs. The runner also accepts `--wait` to start as each second hourly year becomes available. The reporter's `--progress` validates completed trajectories without publishing an incomplete study. Private hourly checkpoints stay outside the report. The regular game and earlier experiments retain their original settings.
+
+In the annual file, population counts and distances describe the census date except for cumulative maximum `everKm`. The counters for crossings, deaths and births accumulate. In the endpoint file, flows start at the end of year two. `openingHunger` covers the first two years. `alive` and `paired` apply to the central area. `outside` includes the original eight neighbouring camps. `outerPeople` includes only people living farther along either branch. `outerNetMoves` counts crossings into that area less crossings out. `outerNatural` is births less deaths there. Both are zero at handoff. The sum must equal `outerPeople` at every census. A blank budget value marks a policy without the new exterior ledger.

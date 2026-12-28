@@ -1,3 +1,4 @@
+import {canSplit,packStores} from './corridor.mjs'
 // The wider territory is a finite pair of adjacent river corridors.
 // Outside bands have the same age, reproduction, food and death processes.
 // Only the central window has an explicit river stock and game ledger.
@@ -33,9 +34,10 @@ export function configurePanel(w,{adaptive=true,gatherings=true,extra=[]}={}){
 export function linkDistance(w,a,b){
   if(!a.outside && !b.outside)return walkKm(w,a,b)
   if(a.outside && b.outside){
+    const steps=Math.abs(a.depth-b.depth)
     if(!w.weekly.panel?.expanded || Math.sign(a.x)!==Math.sign(b.x) ||
-       Math.abs(a.depth-b.depth)!==1)return Infinity
-    return spacing
+       (steps!==1 && !(w.weekly.corridor?.mobile && steps===2)))return Infinity
+    return spacing*steps
   }
   if((a.depth??b.depth??1)>1)return Infinity
   return dist(a,b)*w.region.km+3
@@ -136,10 +138,22 @@ export function worthMoving(w,c,target,party,here,there,km){
 // physically moves. Historical policies stop at six surveyed sites per side.
 export function resettle(w){
   if(!w.weekly.panel?.expanded)return
-  const {stats,panel,rangeStudy}=w.weekly
+  const {stats,panel,rangeStudy,corridor}=w.weekly
   const expanding=rangeStudy?.active
   const bands=w.camps.map((c,i)=>w.people.filter(p=>p.tribe===i))
   const busy=new Set()
+  if(corridor?.mobile){
+    for(const t of w.weekly.relief.trips)busy.add(t.from)
+    for(const [i,band] of bands.entries()){
+      const c=w.camps[i]
+      if(band.length || !c.outside)continue
+      // An abandoned hearth has no resident workforce to measure.
+      delete c.support
+      delete c.pressure
+      delete c.capacityHistory
+      c.lastGap=0
+    }
+  }
   for(const [i,band] of bands.entries()){
     const c=w.camps[i]
     if(busy.has(i) || !band.length || c.cost>0)continue
@@ -156,7 +170,7 @@ export function resettle(w){
       const d=w.camps[j]
       if(i===j || busy.has(j) || !(c.outside || d.outside))continue
       const km=linkDistance(w,c,d)
-      if(km>25)continue
+      if(km>25 || (corridor && c.outside && d.outside && km>spacing))continue
       const note=c.routes[j]
       if(bands[j].length && !(note?.spare && w.weekly.weeks-note.seen<=6 &&
          note.x===d.x && note.z===d.z))continue
@@ -186,6 +200,10 @@ export function resettle(w){
     const there=bands[to]?.length??0
     if(there+size>target.potential || band.length-size<3 || (there===0 && !mate) ||
        (there>0 && target.lastGap>0))continue
+    if(corridor?.mobile && !canSplit(band,party,eligible)){
+      corridor.refused++
+      continue
+    }
     if(panel.selective && !worthMoving(w,c,target,party,band.length,there,km)){
       stats.declined=(stats.declined??0)+1
       continue
@@ -200,6 +218,10 @@ export function resettle(w){
           rangeStudy.opens++
         }
       }
+    }
+    if(corridor?.mobile){
+      packStores(w,c,target,size,carers.filter(eligible).length,band.length)
+      if(!there && target.depth>4)corridor.foundings++
     }
     for(const p of carers)moveFamily(w,p,to,km,'resettlement')
     target.routes[i]={at:w.quarter,x:c.x,z:c.z}

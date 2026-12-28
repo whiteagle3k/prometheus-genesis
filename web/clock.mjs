@@ -84,7 +84,7 @@ export function blockBackground(w,p,span){
 // of a newborn is an endowment. Existing tissue is never reset on growth.
 export function growRoster(w){
   for(const p of w.people){
-    if(w.camps[p.tribe].outside || !p.alleles)continue
+    if((w.camps[p.tribe].outside && !w.weekly?.corridor) || !p.alleles)continue
     develop(w,p)
     p.fatLimit=capacity(w,p)
     if(p.reserve==null && p.netKcal==null && p.born===w.time)

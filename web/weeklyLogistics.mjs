@@ -24,7 +24,7 @@ export function settleLoads(w){
 
 export function deliverLand(w,row){
   const c=row.c
-  if(c.outside)return
+  if(c.outside && !w.weekly.corridor)return
   const {stats,logistics,weeks}=w.weekly
   const arriving=c.inTransit?.amount??0
   stats.arrived+=arriving
@@ -44,7 +44,7 @@ export function deliverLand(w,row){
 // Work in 2,400 kcal rations. A milk-only infant cannot take a solid ration.
 // No donor can give away a milk allocation or draw on future production.
 export function shareShortfall(w,r,accounts){
-  if(r.balance>=0 || r.c.outside)return
+  if(r.balance>=0 || (r.c.outside && !w.weekly.corridor))return
   const {stats}=w.weekly
   const dailyLimit=.25/(r.schedule?.days.length??1)
   const remaining=x=>x.start-x.gap

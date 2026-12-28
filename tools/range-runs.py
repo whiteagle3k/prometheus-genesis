@@ -16,8 +16,10 @@ parser.add_argument('--hourly',action='store_true',help='New calendar, native ye
 parser.add_argument('--closed',action='store_true',help='Closed year three with no external camps')
 parser.add_argument('--residence',action='store_true',help='Closed B replay with host selection')
 parser.add_argument('--extended',action='store_true',help='Project the residence replay to year 200')
-parser.add_argument('--panels',default='ivm')
-parser.add_argument('--indices',nargs='+',type=int,default=list(range(12)))
+parser.add_argument('--dispersal',action='store_true',help='12 mainland C/D/E and 24 independent island A/B/C comparisons')
+parser.add_argument('--panels')
+parser.add_argument('--smoke',action='store_true',help='Isolated ten-year dispersal smoke run')
+parser.add_argument('--indices',nargs='+',type=int)
 parser.add_argument('--replicates',type=int,default=2)
 args=parser.parse_args()
 assert __debug__ and args.jobs>0 and args.replicates>0
@@ -25,15 +27,20 @@ assert not args.extended or (args.residence and not args.closed and not args.hou
 if args.residence and not args.extended:
     args.closed=True
 assert not (args.closed and args.hourly)
-assert all(k in 'ivm' for k in args.panels)
+assert not args.smoke or args.dispersal
+assert not args.dispersal or not (args.closed or args.hourly or args.residence)
+args.panels=args.panels or ('mh' if args.dispersal else 'ivm')
+assert all(k in ('mh' if args.dispersal else 'ivm') for k in args.panels)
 root=args.scratch.resolve()
 raw=root/'hourly'
 assert (raw/'mode').read_text().strip()=='1'
 dest=root/('extended' if args.extended else 'residence' if args.residence else 'validation' if args.hourly else 'paired' if args.closed else 'range')
+if args.dispersal:
+    dest=root/('smoke' if args.smoke else 'dispersal')
 dest.mkdir(exist_ok=args.retry)
 base={k:v for k,v in os.environ.items() if not k.startswith('EVOSIM_') or k in ('EVOSIM_PROMETHEUS','EVOSIM_DECISION_PYTHON')}
 base.update(TMPDIR=str(root),EVOSIM_ENTITIES='native',EVOSIM_ROUTE_PANEL='B')
-end=3 if args.closed else 200
+end=10 if args.smoke else 3 if args.closed else 200
 
 def run(k,i,rep,arm):
     prefix=f'{k}{i}'
@@ -41,6 +48,8 @@ def run(k,i,rep,arm):
     name=prefix if args.hourly else f'{prefix}.{rep}.{arm}'
     result=dest/name
     env=base.copy()
+    if k=='h':
+        env.update(EVOSIM_COHORT='holdout')
     if k=='v':
         env.update(EVOSIM_COHORT='validation')
     if args.hourly:
@@ -56,6 +65,14 @@ def run(k,i,rep,arm):
         assert json.loads(result.read_bytes())['time']==26288
         (dest/(name+'.ok')).touch()
         return
+    policy=arm
+    if args.dispersal:
+        env.update(EVOSIM_DISPERSAL='smoke' if args.smoke else 'run')
+        if arm in ('C','D','E'):
+            env.update(EVOSIM_RESIDENCE_CHECK='1')
+            arm='B'
+        if policy in ('D','E'):
+            env.update(EVOSIM_BANKS=policy)
     if args.retry and result.exists():
         r=json.loads(result.read_bytes())
         assert r['rangeArm']==arm and r['range']['rep']==rep and r['annual'][-1]['year']==end
@@ -81,7 +98,12 @@ def run(k,i,rep,arm):
 
 def main():
     variants=[(0,'H')] if args.hourly else [(j,a) for j in range(1,args.replicates+1) for a in 'AB']
-    tasks=[(k,i,j,a) for j,a in variants for i in args.indices for k in args.panels]
+    tasks=[]
+    for k in args.panels:
+        count=24 if k=='h' else 12
+        if args.dispersal:
+            variants=[(j,a) for j in range(1,args.replicates+1) for a in ('ABC' if k=='h' else 'CDE')]
+        tasks.extend((k,i,j,a) for j,a in variants for i in (args.indices or range(count)) if i<count)
     if args.residence:
         tasks=[t for t in tasks if t[3]=='B']
     tasks.sort(key=lambda t:(t[2],t[1],t[0]!='m',t[0]))

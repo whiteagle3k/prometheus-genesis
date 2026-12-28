@@ -122,6 +122,7 @@ export function moveFamily(w,p,to,km,reason='union'){
     w.counts.relocations++
   }
   if(reason==='union')w.onUnionArrival?.(from,to,party.length)
+  else w.onSettlement?.(from,to,party.length)
 }
 
 // A carer spends productive time. The 43% share is a comparative care
@@ -197,6 +198,7 @@ export function familyWeek(w,links,days,newborn){
     if(m.delivery){
       if(m.delivery>w.time)continue
       newborn(w,m,m.sire)
+      w.onNewborn?.(w.people.at(-1))
       if(w.weekly.rangeStudy)recordSpacing(w,m)
       delete m.nextBirth
       if(inside(w,m)){

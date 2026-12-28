@@ -51,7 +51,7 @@ export function calibrate(w,arm,days){
 
 export function shapeWeek(w,r,q,noise,spans){
   const cfg=w.weekly.calibration
-  if(!cfg?.land || r.c.outside)return
+  if(!cfg?.land || (r.c.outside && !w.weekly.corridor))return
   const curve=cfg.shape[q]
   // Equal weight to the former noise profile and relative weekly variation
   // from local plant returns. The caller normalizes the day-weighted total.
@@ -64,7 +64,7 @@ export function familyBudget(w,band){
   const people=band.map(p=>{
     const a=age(w,p)
     const fit=w.weekly?.field
-    const measured=fit && fit.arm!=='A' && inside(w,p)
+    const measured=fit && fit.arm!=='A' && (inside(w,p) || !!w.weekly.corridor)
     const body=measured && w.weekly.clock?.growth && a<18 && p.body
     const base=body?youthCost(w,p):measured && a>=18 ? fit.adultKcal[p.sex] :
       a<.5?500+140*a:a<.75?615:a<1?686:a<2?894:a<3?1150:

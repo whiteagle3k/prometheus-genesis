@@ -1,3 +1,4 @@
+import {provisionBank,closeBanks} from './corridor.mjs'
 import {observeSupply,assessSupply} from './rangeStudy.mjs'
 import {blockBackground,growRoster,settleMeals,quarterEvents} from './clock.mjs'
 import {conceptionChance} from '../src/demography.js'
@@ -61,7 +62,7 @@ function visit(w,rows){
   for(const a of rows.slice().sort((a,b)=>a.balance/a.need-b.balance/b.need)){
     if(!a.adults.length || busy.has(a.i))continue
     const field=w.weekly.field
-    const seeking=(field?.extraVisits??(field?.arm==='B')) && !a.c.outside ?
+    const seeking=(field?.extraVisits??(field?.arm==='B')) && (!a.c.outside || w.weekly.corridor?.mobile) ?
       a.adults.filter(p=>p.partner==null && fertile(w,p) && w.time-p.unpairedSince>=92*24) : []
     const routes=[]
     for(const b of rows){
@@ -139,10 +140,10 @@ function provision(w,r,span,trip,week){
   r.adults=band.filter(p=>age(w,p)>=18 && age(w,p)<65 && p.energy>20)
   for(const p of band)p.careWork=0
   arrangeCare(w,band)
-  const stores=!c.outside && w.weekly.provision?.stores
+  const stores=(!c.outside || w.weekly.corridor) && w.weekly.provision?.stores
   const prepare=stores && w.quarter%4===2 && c.stock+c.preserved<stores.target*band.length
   if(stores)r.decay=stores.rates[w.quarter%4][week]
-  const crisis=w.weekly.panel && !c.outside && c.stock+c.preserved<2*band.length
+  const crisis=w.weekly.panel && (!c.outside || w.weekly.corridor) && c.stock+c.preserved<2*band.length
   if(crisis)w.weekly.stats.crisisWeeks++
   r.family=w.weekly.calibration?.milk?familyBudget(w,band):null
   let work=0,need=r.family?r.family.reduce((s,x)=>s+x.food/2400,0):0
@@ -166,6 +167,11 @@ function provision(w,r,span,trip,week){
   // fishing, travel and recovery remain explicit deductions.
   if(w.weekly.catchment)r.need=need
   const available=work/.93
+  if(c.outside && w.weekly.corridor){
+    provisionBank(w,r,available,week)
+    r.need=Math.max(Number.EPSILON,need)
+    return
+  }
   r.dailyPlants=calibrated ? collectionRate(w,r,available,week) :
     plantBudget(w,r,work,prior)*r.weights[week]
   r.request=span*r.dailyPlants
@@ -177,9 +183,13 @@ function provision(w,r,span,trip,week){
 
 function finishProvision(w,r,trip){
   const {c,need,span}=r
-  r.production=w.weekly.field?.arm==='B' && !c.outside ? r.plants+r.game*span :
+  r.production=w.weekly.field?.arm==='B' && (!c.outside || w.weekly.corridor) ? r.plants+r.game*span :
     (r.dailyPlants+r.game)*span
   if(w.weekly.logistics)deliverLand(w,r)
+  if(c.outside && w.weekly.corridor){
+    trip.food=r.bankFish
+    trip.daily.fill(r.bankFish)
+  }
   r.fish=trip.food*span
   if(w.weekly.daily)planWeek(w,r,trip)
   else balance(w,r)
@@ -192,11 +202,11 @@ function finishProvision(w,r,trip){
 function balance(w,r){
   const {c,need,span}=r
   if(w.weekly.scale || w.onScale){
-    r.spoiled=w.weekly.stores && !c.outside ? ageStores(w,r) : storageLoss(w,r)
+    r.spoiled=w.weekly.stores && (!c.outside || w.weekly.corridor) ? ageStores(w,r) : storageLoss(w,r)
     r.openingStock=c.stock+c.preserved
     if(w.weekly.field)mealPool(w,r)
   }
-  r.balance=w.weekly.scale?.storage && !c.outside ?
+  r.balance=w.weekly.scale?.storage && (!c.outside || w.weekly.corridor) ?
     r.production+r.fish+r.openingStock-r.spoiled-need*span :
     r.production+r.fish+c.stock*.7**(span/91.25)+c.preserved*2**(-span/60)-need*span
 }
@@ -222,13 +232,13 @@ function consume(w,r){
   })
   if(w.weekly.field)for(const x of accounts)x.beforeRelief=x.gap
   if(w.weekly.logistics?.sharing)shareShortfall(w,r,accounts)
-  const timed=w.weekly.clock?.meals && !c.outside
+  const timed=w.weekly.clock?.meals && (!c.outside || !!w.weekly.corridor)
   const catchup=timed?settleMeals(accounts,surplus,w.weekly.clock):0
   surplus=Math.max(0,surplus-catchup)
   const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
   const net=w.weekly.scale?.reserves
-  const deposit=w.weekly.provision?.reserves && !c.outside
+  const deposit=w.weekly.provision?.reserves && (!c.outside || w.weekly.corridor)
     ? settleReserves(accounts,surplus,band.length,stats)
     : net?refillAccounts(accounts,surplus):share*refill
   if(w.weekly.field)recordDiet(w,r,accounts,deposit,catchup)
@@ -263,7 +273,11 @@ function consume(w,r){
     const excess=closeStores(r,surplus)
     stats.excessRations+=excess
     // Daily drying is already included in spoiled when computing balance.
-    w.onScale?.(r,{draw,gain,paid,excess,drying:0})
+    if(c.outside){
+      const use=paid+c.stock+c.preserved+excess
+      if(!(Math.abs(Math.max(0,r.balance)-use)<1e-6 && gain<=paid+1e-6))
+        throw Error('Unbalanced exterior meals')
+    }else w.onScale?.(r,{draw,gain,paid,excess,drying:0})
     return
   }
   const capacity=w.weekly.calibration?.land && !c.outside ?
@@ -387,6 +401,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       fish:r.fishTotal/r.demand,plants:r.plantTotal/r.demand,game:r.game*days/r.demand}
   }
   if(rows.some(r=>r.c.lastGap>.25))w.counts.shortageSeasons++
+  if(w.weekly.corridor)closeBanks(w,rows)
   resettle(w)
   w.quarter++
 }

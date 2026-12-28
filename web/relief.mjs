@@ -22,7 +22,7 @@ function request(w,rows,today){
   const study=w.weekly.rangeStudy
   const proactive=study?.active
   for(const a of rows){
-    if(a.c.outside || a.c.retryAfter>today)continue
+    if((a.c.outside && !w.weekly.corridor) || a.c.retryAfter>today)continue
     const active=trips.filter(t=>t.from===a.i)
     // An additional team requires a different destination, independent
     // carriers and unfilled demand after the largest possible return.
@@ -36,7 +36,7 @@ function request(w,rows,today){
     if(!adults.length)continue
     const routes=[]
     for(const b of rows){
-      if(a===b || b.c.outside || !open(w,a.i,b.i))continue
+      if(a===b || (b.c.outside && !w.weekly.corridor) || !open(w,a.i,b.i))continue
       if(active.some(t=>t.to===b.i))continue
       const note=a.c.routes[b.i]
       if(!note || note.x!==b.c.x || note.z!==b.c.z || w.quarter-note.at>4)continue
@@ -153,7 +153,7 @@ export async function reliefDay(w,rows,backend,day){
       // both claim the same unreserved food.
       b.balance-=offered
       t.load=offered
-      t.mix=b.c.composition.slice()
+      t.mix=b.c.composition?.slice()??null
       stats.sent+=offered
       stats.accepted++
       ;(w.social.ties[back]??={}).credit=clamp((w.social.ties[back]?.credit??0)+offered/2)
