@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url'
 import {observeKin} from './kin-observer.mjs'
 import {startLandscape,habitatCensus} from '../web/settlement.mjs'
 import {startCorridor} from '../web/corridor.mjs'
@@ -42,7 +43,7 @@ const fieldArm=process.env.EVOSIM_FIELD_ARM
 const networkArm=process.env.EVOSIM_NETWORK_ARM
 if(networkArm)assert.ok(fieldArm==='B' && ['A','C','B','D','E'].includes(networkArm))
 if(fieldArm)assert.equal(provisioning,'B')
-async function* study(index,kind,arm,file,end='200',trial,other){
+export async function* study(index,kind,arm,file,end='200',trial,other,founders){
 const panel=trial!=null
 const legacy=!panel && arm==='A'
 if(panel)assert.ok(arm==='B' && ['A','B','C','D','E','F','G'].includes(trial))
@@ -89,6 +90,12 @@ w.baseline=initial.baseline
 w.seed=initial.seed
 w.quarter=4*base
 w.river.grams=world.foodAccess.fishGrams
+if(founders){
+  assert.ok(!mainland && !kinArm && !paired && base===2 && !closed)
+  w.people=founders(w,initial)
+  w.lineage=w.people.map(p=>[p.id,p.born,p.parents,p.tribe])
+  activate(layoutFor(w.setup))
+}
 const roster=w.people
 // One-hour action cues expire at the handoff. Preserve utility state and
 // experience, but do not repeat an alarm or hunt for the next 199 years.
@@ -105,9 +112,9 @@ for(const p of w.people){
   if(p.due)p.nextBirth=Infinity
   else if(p.nextChild>w.time)p.nextBirth=4*base+Math.ceil((p.nextChild-w.time)/2190)
 }
-const {births,deaths}=world.counts
+const {births,deaths}=founders?{births:0,deaths:0}:world.counts
 assert.equal(losses.length,deaths)
-const arrivals=roster.length-72-births
+const arrivals=founders?0:roster.length-72-births
 assert.ok(arrivals>=0)
 Object.assign(w.counts,{births,deaths,hungerDeaths:losses.filter(p=>p.reason==='Hunger').length})
 const stock=g=>{
@@ -242,6 +249,10 @@ if(dispersal){
     if(policy!=='before')startLandscape(w,policy==='area1000'?'area':policy)
     Object.assign(expansion,{intoCentre:0,underPressure:0,priorGap:0,viaUnion:0,
       unionPressure:0,localMoves:0,localPressure:0})
+  }
+  if(founders){
+    assert.ok(w.weekly.landscape && w.weekly.rangeStudy.residence && w.weekly.clock.life)
+    return w
   }
   const week=w.onWeek,death=w.onDeath
   w.onWeek=r=>{
@@ -416,6 +427,7 @@ try{
 }finally{await backend.close()}
 }
 
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const args=process.argv.slice(2)
 if(cadence==='C' || paired){
   const [index,kind,arm,file,end,trial,peer]=args
@@ -451,4 +463,5 @@ if(cadence==='C' || paired){
   const result=await study(...args).next()
   assert.ok(result.done)
   console.log(JSON.stringify(result.value))
+}
 }

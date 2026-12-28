@@ -130,6 +130,38 @@ export function startField(w,world,histories,arm){
   }
 }
 
+// The long projection can accumulate millions of fractional flows even
+// on an empty island. Compensate only ledger sums. Keep the actual stock
+// updates and the conservation tolerance identical to historical runs.
+function recordFlow(field,key,amount){
+  const c=field.compensated
+  if(!c){
+    field[key]+=amount
+    return
+  }
+  c.naive[key]+=amount
+  const corrected=amount-c[key]
+  const total=field[key]+corrected
+  c[key]=(total-field[key])-corrected
+  field[key]=total
+}
+
+export function trackFieldBalance(field){
+  const {grown,loss,picked}=field
+  field.compensated={grown:0,loss:0,picked:0,naive:{grown,loss,picked},peak:0,naivePeak:0}
+}
+
+function checkFieldBalance(field,message){
+  const stock=sum(field.stock)
+  const residual=f=>Math.abs(field.initial+f.grown-f.loss-f.picked-stock)
+  const error=residual(field),c=field.compensated
+  if(c){
+    c.peak=Math.max(c.peak,error)
+    c.naivePeak=Math.max(c.naivePeak,residual(c.naive))
+  }
+  if(!(error<=1e-4))throw Error(message+' residual '+error)
+}
+
 export function openField(w,week){
   const {field,arm}=w.weekly.field
   const season=field.seasons[w.quarter%4]
@@ -137,8 +169,8 @@ export function openField(w,week){
   if(arm==='B')for(let j=0;j<15;j++){
     const before=field.stock[j]
     const after=Math.max(0,Math.min(field.capacity[j],before+row.net[j]))
-    if(after>before)field.grown+=after-before
-    else field.loss+=before-after
+    if(after>before)recordFlow(field,'grown',after-before)
+    else recordFlow(field,'loss',before-after)
     field.stock[j]=after
   }
   return row
@@ -185,15 +217,14 @@ export function harvestWeek(w,rows,week){
         protein+=profiles[i][0]*n
         fat+=profiles[i][1]*n
       }
-      field.picked+=r.plants
+      recordFlow(field,'picked',r.plants)
       field.limited+=Math.max(0,r.request-r.plants)
       const mix=r.plants?[protein/r.plants,fat/r.plants]:profiles[3]
       r.foodMix=blend(mix,r.plants,meat,r.game*r.span)
       totals.plant+=r.plants
       totals.game+=r.game*r.span
     }
-    if(Math.abs(field.initial+field.grown-field.loss-field.picked-sum(field.stock))>1e-4)
-      throw Error('Unbalanced catchment')
+    checkFieldBalance(field,'Unbalanced catchment')
     return
   }
   const requested=sum(targets.map(r=>r.request))
@@ -203,7 +234,7 @@ export function harvestWeek(w,rows,week){
     const n=arm!=='B'?ask:Math.min(ask,field.stock[i])
     if(arm==='B'){
       field.stock[i]-=n
-      field.picked+=n
+      recordFlow(field,'picked',n)
       field.limited+=ask-n
     }
     got+=n
@@ -218,8 +249,7 @@ export function harvestWeek(w,rows,week){
     r.foodMix=blend(got?[protein/got,fat/got]:profiles[3],r.plants,meat,r.game*r.span)
     totals.game+=r.game*r.span
   }
-  if(Math.abs(field.initial+field.grown-field.loss-field.picked-sum(field.stock))>1e-4)
-    throw Error('Unbalanced plant bank')
+  checkFieldBalance(field,'Unbalanced plant bank')
 }
 
 export function transferMix(c,d,fraction){

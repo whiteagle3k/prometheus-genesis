@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight islands · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#bad0d0;--accent:#8be3c2;--ink:#f6f7ed;--line:#35535b;--sand:#ffca88}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 30% 0,#223f37,transparent 58%),#0a161c;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1060px);margin:38px auto 80px}
+header{letter-spacing:.13em;text-transform:uppercase;font-size:12px;color:var(--accent)}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(24px,4vw,36px)}p{max-width:780px;color:var(--muted)}
+section{padding:clamp(12px,2.4vw,24px);background:#10222b;border:1px solid var(--line);border-radius:16px;margin:18px 0}
+.filters,.grid,nav,.line{display:flex;flex-wrap:wrap;gap:12px}
+.filters label{flex:1 1 124px;min-width:0}.filters label:last-child{flex-grow:2;flex-basis:210px}
+.line{justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+article{padding:12px;background:#19303b;border:1px solid var(--line);border-radius:10px;font-size:14px;min-width:0}
+b{font:550 clamp(21px,3vw,34px)/1.4 system-ui;display:block;font-variant-numeric:tabular-nums}
+small,label{font-size:14px;color:var(--muted)}
+select,button,a{font:inherit;background:#18333d;padding:9px 12px;color:white;border:1px solid #55737d;border-radius:9px;min-height:44px}
+a{text-decoration:none}button{cursor:pointer}select,input{display:block;width:100%;margin-top:5px}
+button:hover,a:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid #ffcb8d;outline-offset:3px}
+svg{display:block;width:100%;height:258px;touch-action:pan-y;cursor:crosshair}
+input{accent-color:var(--accent);min-height:40px;margin:0}
+output{font-size:20px;color:var(--accent)}
+#note{margin-bottom:0;font-size:15px}
+#tiles b{color:var(--sand)}#tiles .active b{color:var(--accent)}#tiles .empty b{color:#92a7ae}
+#tiles small{display:block;font-size:13px}
+#tiles article{border-top:3px solid #ffca88}#tiles .active{border-top-color:var(--accent)}#tiles .empty{border-top-color:#54717c}
+summary{cursor:pointer}nav{margin-top:24px}
+@media(max-width:680px){
+main{margin-top:20px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px}.filters label:last-child{grid-column:1/-1}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+article{padding:8px;font-size:13px}select,button{padding:7px}svg{height:215px}
+}
+</style>
+<main>
+<header>EvoSim &nbsp; / &nbsp; Field notes &nbsp; / &nbsp; Migration</header>
+<h1>Eight islands, one sea</h1>
+<p>Can a new neighbour change the fate of an island? Start with the same network, then change who meets each summer. Follow the two strongest revised settings and the original control for five millennia.</p>
+<section>
+<div class="filters">
+<label>Horizon<select id="end"><option value="1000">1,000 years</option><option value="5000">5,000 years</option></select></label>
+<label>Repeat<select id="rep"><option value="1">First</option><option value="2">Second</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<div class="grid" id="cards" aria-live="polite"></div>
+<div class="line"><output id="date" for="year"></output><small>Annual census · 365 days</small></div>
+<svg id="plot" role="img" aria-label="Annual trajectories by network and initial population"></svg>
+<input type="range" min="0" max="1000" value="1000" id="year" aria-label="Year">
+<div class="line"><button id="opening">First year</button><button id="last">Final year</button></div>
+<p id="note"></p>
+</section>
+<h2>Which islands still have families?</h2>
+<p>Each tile shows the final census. Green marks an island with at least one child and one co-resident pair of reproductive age. Gold marks residents without both. Neither guarantees a future generation.</p>
+<label>Final census for<select id="panel"></select></label>
+<p id="loss"></p><div class="grid" id="tiles"></div>
+<details open><summary>What changed?</summary>
+<p>L keeps the earlier inherited penalty. P tests a childhood survival cost instead. Both keep the same pairs of neighbouring islands. R rotates neighbours, keeping the same number of summer opportunities. S also allows family moves to better supplied camps and short visits.</p>
+<p>The number after the letter is the starting population per island. Each island has six camps at every size. Starting 500 people there tests sudden crowding at those sites. It cannot tell us how many could live across the whole island.</p>
+<p>The longer runs replay both repeats of the original control and the two highest ranked revised settings. Selection favours islands with both children and pairs at year 1,000, then years with both over the final century, then years with residents over the whole trial. These are extensions of selected histories.</p>
+</details>
+<nav><a href="archipelago-summary.csv">Outcomes · CSV</a><a href="archipelago-islands.csv">Island censuses · CSV</a><a href="archipelago.csv">Every year · CSV</a><a href="kin.html">Island kinship</a><a href="index.html">All studies</a></nav>
+</main>
+<script>
+const data=__HISTORIES__
+const $=id=>document.getElementById(id)
+const titles={active:'With children and pairs',occupied:'With residents',people:'Residents',pairs:'Reproductive pairs',children:'Children',hungerDeaths:'Hunger deaths',arrivals:'People who moved',families:'Households moved',visits:'Return visits',loadDeaths:'Child load deaths',doubleBirths:'Births with double copies'}
+const settings={L72:'Original load',P72:'Fixed pairs',R72:'Rotation',S72:'Families',S150:'Families',S300:'Families',S500:'Families'}
+const colors=['#ffc47f','#98c6ff','#f498b6','#76ebc3','#ceb4ff','#f7ec88','#92cfdb']
+const color=p=>colors[Object.keys(settings).indexOf(p)]
+const format=x=>x.toLocaleString('en-US')
+for(const [k,v] of Object.entries(titles))$('metric').add(new Option(v,k))
+let group,width
+function tiles(){
+  const r=group.find(r=>r.panel===$('panel').value)
+  $('loss').textContent='First year · '+format(r.curves.people[0])+' initial residents, '+format(r.curves.people[1])+
+    ' at year end. Hunger accounted for '+format(r.curves.hungerDeaths[1])+' deaths in the first year and '+
+    format(r.curves.hungerDeaths.at(-1)-r.curves.hungerDeaths[1])+' over the remaining '+format(r.horizon-1)+' years.'
+  if(r.firstEmpty)$('loss').textContent+=' Last crossing in year '+format(r.lastMove)+
+    ', last birth in year '+format(r.lastBirth)+', first empty census in year '+format(r.firstEmpty)+'.'
+  $('tiles').innerHTML=r.islands.map(([seed,people,kids,pairs,arrive,leave])=>
+    '<article class="'+(!people?'empty':kids&&pairs?'active':'')+'">'+seed+'<b>'+people+' alive</b><small>'+kids+' children · '+pairs+' pairs</small><small>'+arrive+' in · '+leave+' out</small></article>').join('')
+}
+function x(t){return 52+(width-64)*t/+$('end').value}
+function seek(t){
+  $('year').value=t
+  $('date').textContent='Year '+format(t)
+  for(const k of ['x1','x2'])$('cursor').setAttribute(k,x(t))
+  $('cards').innerHTML=group.map(r=>'<article style="border-top:3px solid '+color(r.panel)+'">'+r.panel+' · '+settings[r.panel]+'<b style="color:'+color(r.panel)+'">'+format(r.curves[$('metric').value][t])+'</b></article>').join('')
+}
+function draw(){
+  const k=$('metric').value,end=+$('end').value,old=$('panel').value
+  $('year').max=end
+  group=data.filter(r=>r.horizon===end && r.rep===+$('rep').value)
+  $('panel').replaceChildren(...group.map(r=>new Option(r.panel+' · '+settings[r.panel]+' · '+format(end)+' years',r.panel)))
+  if(group.some(r=>r.panel===old))$('panel').value=old
+  $('note').textContent=k==='active'?'Islands with at least one child under 18 and one reproductive pair.':k==='occupied'?'Islands with at least one resident.':k==='loadDeaths'?'Additional deaths attributed to simulated double copies in the childhood scenario. L uses a separate penalty and has no comparable count.':['pairs','people','children'].includes(k)?'Total across the eight islands at this census.':'Cumulative count across all eight islands since the start.'
+  const svg=$('plot'),h=svg.clientHeight
+  width=svg.clientWidth
+  const cap=['occupied','active'].includes(k)?8:Math.max(1,...group.map(r=>Math.max(...r.curves[k])))
+  const y=v=>h-26-v/cap*(h-40)
+  let marks=''
+  for(const v of new Set([0,Math.round(cap/2),cap]))marks+='<path d="M52 '+y(v)+' H'+(width-12)+'" stroke="#36525d"/><text x="46" y="'+(y(v)+4)+'" text-anchor="end">'+format(v)+'</text>'
+  for(const t of width<500?[0,end/2,end]:[0,end/4,end/2,end*.75,end])
+    marks+='<text x="'+x(t)+'" y="'+(h-5)+'" text-anchor="'+(t===end?'end':'middle')+'">'+format(t)+'</text>'
+  for(const r of group){
+    const path=r.curves[k].map((v,t)=>(t?'L':'M')+x(t).toFixed(2)+' '+y(v).toFixed(2)).join('')
+    marks+='<path d="'+path+'" stroke="'+color(r.panel)+'" stroke-width="1.7" fill="none"/>'
+  }
+  svg.innerHTML='<g fill="#b3c9ce" font-size="12">'+marks+'</g><line id="cursor" y1="8" y2="'+(h-26)+'" stroke="white" opacity=".8"/>'
+  seek(+$('year').value)
+  tiles()
+}
+$('plot').onclick=e=>seek(Math.max(0,Math.min(+$('end').value,Math.round(+$('end').value*(e.clientX-$('plot').getBoundingClientRect().left-52)/(width-64)))))
+$('year').oninput=()=>seek(+$('year').value)
+$('opening').onclick=()=>seek(1)
+$('last').onclick=()=>seek(+$('end').value)
+$('panel').onchange=tiles
+$('end').onchange=()=>{draw();seek(+$('end').value)}
+$('rep').onchange=$('metric').onchange=window.onresize=draw
+draw()
+</script>
+</html>

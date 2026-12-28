@@ -141,6 +141,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    'a156aacdc71fae51', // Optional archipelago projection.
     '7d05c1bbe12cb3bf', // Island pedigree experiment is opt-in.
     '8f67204d867460a3', // Opt-in millennium continuation.
     '50cedf8d44674ef0', // Opt-in exterior food and dispersal trials.

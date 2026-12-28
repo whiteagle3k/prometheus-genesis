@@ -216,7 +216,7 @@ export function familyWeek(w,links,days,newborn){
         if(w.weekly.panel){
           const child=w.people.at(-1)
           stats.observedBirths++
-          stats.sumF+=kinship(w,m.id,m.sire.id)
+          if(!w.weekly.archipelago)stats.sumF+=kinship(w,m.id,m.sire.id)
           if(child.loadVariants.double.length)stats.doubleBirths++
         }
         if(m.lastDelivery==null){
@@ -287,7 +287,7 @@ export function familyWeek(w,links,days,newborn){
       }
       if(inside(w,m)){
         stats.unions++
-        if(w.weekly.panel && kinship(w,m.id,f.id)>=1/16)stats.elevatedUnions++
+        if(w.weekly.panel && !w.weekly.archipelago && kinship(w,m.id,f.id)>=1/16)stats.elevatedUnions++
         if(m.paired || f.paired)stats.newUnions++
       }
       w.onNewPair?.(m,f)

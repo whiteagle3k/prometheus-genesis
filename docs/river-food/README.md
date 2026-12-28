@@ -1954,3 +1954,106 @@ python3 tools/kin-report.py "$study"
 node --test tests/kinship.test.mjs tests/daily-food.test.mjs tests/frontier.test.mjs
 node tests/kin-view.mjs
 ```
+
+## Eight islands
+
+[Explore the archipelago](archipelago.html) · [Outcomes](archipelago-summary.csv) · [Annual totals](archipelago.csv) · [Individual island censuses](archipelago-islands.csv)
+
+This study asks three separate questions. What changes if inherited load acts during childhood? Does meeting more communities help? How much does a larger starting population change the outcome on the same six sites per island?
+
+### Common start and calendar
+
+The eight landforms are the same as in Island kinship. Each contributes two 365-day hourly years to estimate its resources, weather response, inventory, food delivery and labour costs. Year zero here is a **new settlement experiment** in the calibrated environment. Historical survivors are replaced with a fresh three-generation roster, so the earlier year 2 census cannot be compared directly with this opening. Repeats use the same starting families and different projection streams. Camp stores, land, river cohorts and game stocks are held fixed across sizes. Additional families come from independently seeded founder blocks. Each larger roster includes the preceding roster's ancestry. The population increase goes into the same six camps. No new territory is created. For example, 500 residents imply about 83 people per camp, far beyond the original calibration.
+
+Each island runs a separate local Prometheus participant process. Human utility decisions are weekly, meals and inventory are daily, and animal populations use the seasonal research projection. A year comprises four seasons of 92, 92, 91 and 90 days. There are no live model calls. Neither the game defaults nor the previous historical projections use the new study rules.
+
+### Comparing the rules
+
+| Setting | Initial residents per island | Neighbours | Movement | Inherited cost |
+| --- | ---: | --- | --- | --- |
+| L72 | 72 | Fixed | Single adults | Earlier work and survival penalty |
+| P72 | 72 | Fixed | Single adults | Childhood scenario |
+| R72 | 72 | Rotate | Single adults | Childhood scenario |
+| S72 | 72 | Rotate | Single adults, family moves and visits | Childhood scenario |
+| S150, S300, S500 | 150, 300, 500 | Rotate | Same as S72 | Childhood scenario |
+
+All settings use the close-family rule from B and D. L and P identify the combined change in the timing and size of the inherited penalty. P and R change the network. R and S72 test the package of family moves and visits. Compare S settings for settlement pressure. L72 is a matched control for this experiment, with the original load model on the new roster.
+
+[Research on forager mobility and food storage](https://www.sciencedirect.com/science/article/pii/S2352409X24000695) describes seasonal aggregation and changes in camp membership. [Hill and colleagues on residence in foraging societies](https://pubmed.ncbi.nlm.nih.gov/21393537/) support allowing movement by either sex. We use these observations to choose mechanisms. The schedule, chance of contact and crossing costs are model assumptions. The islands form a hypothetical travel network without measured sailing distances.
+
+There are four pairs each summer. Fixed pairs remain neighbours. A rotating schedule offers every other island once every seven years. Each slot has a 10% chance of an invitation with a random direction. The draws are shared across settings. Weather and shock calendars are matched by repeat and island. An invitation can fail. A free adult must have waited a year and needs a free host of the opposite sex. Crossing never assigns a partner. There is no guaranteed rescue, external population or resettlement of an empty island.
+
+If no single adult crosses, S can move an existing pair together with eligible children to an occupied camp with a larger food buffer per person after arrival and at least two days of stock. Pregnancy, nursing, a relief trip, low energy or a previous crossing prevent departure. Dependants under 12 cannot be abandoned. The source must retain a working-age adult and a day of food. A one-way journey costs two rations and two worker-days per traveller. If a move fails, an available adult can make a short visit and return, spending two rations and two worker-days. The host spends one worker-day. A visitor can learn at most 0.04 skill units from a more skilled host. Visits are a seasonal abstraction. No residents are created during a visit.
+
+A registry maps each local ancestry index to one birth identity. It reuses that identity across multiple islands and remaps inherited variants, parent and partner indices. Meal debt travels with each migrant. The annual checks reconcile resident counts to births, deaths and net movement, both sides of each transfer, visit counts, travel food and meal debt.
+
+### Inherited load
+
+[Evidence from founder populations](https://pubmed.ncbi.nlm.nih.gov/25697177/) distinguishes severe recessive variants from the much broader category of genetic load. [Evidence on population isolation and admixture](https://pmc.ncbi.nlm.nih.gov/articles/PMC2080449/) motivates retaining transmission and stochastic loss of variants. We keep the original two private markers per unrelated founder, Mendelian transmission and a 2% chance of one new marker per birth. These abstract markers are not individual diseases.
+
+[Bittles and Black](https://pmc.ncbi.nlm.nih.gov/articles/PMC2868287/) report an average 3.5 percentage point excess in early mortality among first-cousin offspring. The earlier [Bittles and Neel review](https://www.nature.com/articles/ng1094-117) reported 4.4 points with substantial variation. Confounding, differing observation windows and competing mortality limit transfer to prehistoric populations. We use the 3.5-point figure as an upper sensitivity target in the absence of competing losses. It is not a measured rate for these islands.
+
+For a child of first cousins with otherwise unrelated grandparents, each of four private markers from the two common grandparents must travel down two separate three-step paths. The probability of a double copy for each marker is 1/64. With independent segregation, setting the ten-year loss probability per double copy to `p = 64 × (1 − 0.965^(1/4))` gives `1 − (1 − p/64)^4 = 0.035` in that reference pedigree without new mutations. The model distributes survival as `(1 − p)^(copies × yearsExposed/10)` during the first ten years. Competing hazards act first. Only the remaining exposure is applied to children already alive at opening. The earlier adult burden is removed in this scenario to avoid charging twice. This is a deliberately simplified age profile. The observed loss count also depends on which variants reach later generations. The long projection records realized double copies and skips the old full-pedigree coefficient diagnostic, which has no role in the close-family matching rule.
+
+### Selection and reproduction
+
+Seven settings × two repeats × eight islands give 112 island histories in 14 network runs. The network is the comparison unit. A connected island is not an independent replicate. Rank the six revised settings first by the combined number of islands with at least one child and one co-resident reproductive pair at year 1,000. Break ties by their combined number of annual censuses meeting both conditions over years 901–1,000, then by occupied island-years over years 1–1,000. Exact ties retain table order. The top two replay both repeats through year 5,000. Every island must match its initial roster and all 1,001 earlier censuses. This selects promising settings on the observed sample. After the original control led in the first repeat, we added both control repeats as a separate reference. It remained outside the selection process. The six follow-ups extend the original histories. Independent validation requires new starting conditions.
+
+The annual file contains whole-network totals and includes year zero. The island file contains selected census years. A blank empty year means the island was still occupied then. Counts of deaths, births, travel, visits and double copies accumulate since settlement. The summary gives the last census, births and active island-years during the final century and hunger deaths per 1,000 person-years of exposure. Use an empty private study directory outside the web root.
+
+```bash
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 PANELS=h INDICES="0 1 2 3 12 13 14 15" JOBS=8 bash tools/provision-study.sh "$study"
+python3 tools/archipelago-runs.py "$study" --jobs 3
+python3 tools/archipelago-runs.py "$study" --reference --resume --jobs 2
+python3 tools/archipelago-report.py "$study"
+node --test tests/archipelago.test.mjs
+node tests/archipelago-view.mjs
+```
+
+### The first thousand years
+
+The two repeats give 16 island histories per setting. The resident and pair totals below sum the repeats. Columns headed “both” count islands with at least one resident under 18 and one co-resident reproductive pair. The two conditions can occur in different households.
+
+| Setting | Both at 200 | Both at 500 | Occupied at 1,000 | Both at 1,000 | Residents / children / pairs at 1,000 | Arrivals | Family moves |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| L72 | 16 | 11 | 5 | 4 | 381 / 127 / 49 | 278 | 0 |
+| P72 | 16 | 14 | 5 | 3 | 194 / 72 / 29 | 295 | 0 |
+| R72 | 15 | 13 | 4 | 4 | 272 / 94 / 43 | 283 | 0 |
+| S72 | 16 | 9 | 2 | 2 | 176 / 56 / 29 | 558 | 119 |
+| S150 | 16 | 12 | 5 | 4 | 276 / 93 / 32 | 689 | 151 |
+| S300 | 15 | 7 | 1 | 1 | 58 / 18 / 6 | 510 | 116 |
+| S500 | 11 | 4 | 2 | 2 | 150 / 47 / 22 | 312 | 72 |
+
+S150 and R72 qualified for follow-up. Both had four qualifying island histories. S150 recorded 461 qualifying island-years over the final century and R72 recorded 400. L72 also had four qualifying histories and 493 qualifying island-years. It remains a strong comparator. Neither revised setting has demonstrated an improvement over L72.
+
+A larger network did not reliably rescue small settlements. Switching from P72 to R72 reduced the count with both children and pairs in repeat one from two to one and increased it in repeat two from one to three. Moving from R72 to S72 increased the total number of arrivals from 283 to 558, including 341 people in 119 household moves. The number of qualifying histories fell from four to two. This comparison combines family moves and visits. More movement alone does not establish a viable population.
+
+The childhood scenario recorded 406 additional early deaths in P72 among 25,691 births and 327 in R72 among 26,483 births. Deaths include children already present at opening. L72 charged load through other mechanisms. Its zero in this field means no separate attribution. Births with double copies fell from 2,736 of 27,291 in L72 to 1,126 of 25,691 in P72. Survivor composition, segregation, drift and selection can all change these proportions. Counts do not isolate a genetic cause of extinction.
+
+### A large opening shock
+
+| Starting residents per island | Total founders in two repeats | Residents at year 1 | Hunger deaths in year 1 | Hunger deaths per 1,000 person-years in years 2–1,000 |
+| --- | ---: | ---: | ---: | ---: |
+| 72 (S72) | 1,152 | 1,113 | 16 | 4.65 |
+| 150 | 2,400 | 1,281 | 1,070 | 3.88 |
+| 300 | 4,800 | 1,196 | 3,567 | 4.01 |
+| 500 | 8,000 | 1,156 | 6,812 | 3.83 |
+
+The projection places 12, 25, 50 or about 83 people per camp on average. Its plant collection rate is capped by local returns, worker effort and a ceiling of 20 adult rations per camp per day adjusted for supply and weather. It also draws from finite shared resources. Six harvest sites fitted to a smaller population become a bottleneck immediately. The later rates condition on surviving that first year. A test of landscape carrying capacity needs a second axis varying the number and placement of camps at fixed total land and stock. The first-year losses here should not be interpreted as historical mortality estimates.
+
+### Five millennia
+
+All six networks reached an empty census. The table gives years since settlement. The single-island column is the first annual census with just one island still occupied. The final window covers the 100 years ending with the first empty census. Each entry gives the number of births, deaths and deaths attributed to hunger in that window.
+
+| Setting | Repeat | Last move | Single island | Last birth | First empty census | Final 100 years, births / deaths / hunger deaths |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L72 | 1 | 1,679 | 1,759 | 2,115 | 2,157 | 17 / 50 / 9 |
+| L72 | 2 | 839 | 1,070 | 1,767 | 1,853 | 4 / 16 / 0 |
+| S150 | 1 | 1,063 | 1,205 | 1,537 | 1,625 | 4 / 16 / 0 |
+| S150 | 2 | 1,101 | 1,202 | 1,200 | 1,259 | 8 / 42 / 0 |
+| R72 | 1 | 666 | 753 | 1,806 | 1,894 | 4 / 13 / 0 |
+| R72 | 2 | 1,542 | 1,620 | 1,626 | 1,703 | 6 / 13 / 0 |
+
+The final occupied island persisted alone for 57 to 1,141 years. The model requires a resident host for every crossing. Once an island empties, even a complete recovery of its resources cannot attract a new settlement. After the penultimate island clears, all partner exchange across water stops. This is a structural limit worth testing by letting scouts assess empty sites and families pay to establish a camp. The observed sequence does not establish that recolonization would prevent extinction. Earlier hunger, changing age structure and genetic effects can still matter even when the last deaths have other causes.
+
+All 48 island replays matched their corresponding short runs at every census from year zero through year 1,000. During initial long tests, cumulative plant flows breached the conservation check even on empty islands. Replaying fractional flows without people reproduced the error. Compensated summation now tracks growth, losses and harvest in the archipelago study. It leaves local stocks, actual harvests and the 0.0001 ration tolerance unchanged. The largest absolute balance error across the six long runs was below 0.000000045 ration, compared with about 0.000333 in parallel uncompensated accounting. A separate regression injects a real imbalance and checks rejection.

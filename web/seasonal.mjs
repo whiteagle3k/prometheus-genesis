@@ -101,7 +101,7 @@ function food(w,config){
       p.skill=clamp(p.skill+(goal==='learn'?.04:.008))
       p.agent.experience=Math.min(100,p.agent.experience+1)
       if(years>=10)work+=(years<16||years>=55?.58:1)*(goal==='provision'?1.12:goal==='recover'?.55:.93)*
-        (.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
+        (.8+.22*p.skill+.13*p.genes.endurance)*(w.weekly?.childLoad?1:1-burden(p))
     }
     if(trips)work=Math.max(0,work-trips[i].work)
     if(w.social && !w.weekly){

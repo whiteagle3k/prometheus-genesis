@@ -997,6 +997,26 @@
     ]
   },
   {
+    "title": "Bittles and Black",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2868287/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Bittles and Neel review",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/ng1094-117",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Blasco et al. on bone marrow at Qesem Cave",
     "topics": [
       "Food and energy"
@@ -1789,11 +1809,31 @@
     ]
   },
   {
+    "title": "Evidence from founder populations",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25697177/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "evidence of long-distance exchange in southern Africa",
     "topics": [
       "Food and energy"
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7104358/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Evidence on population isolation and admixture",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2080449/",
     "usedIn": [
       "docs/river-food/README.md"
     ]

@@ -154,7 +154,7 @@ function provision(w,r,span,trip,week){
     const goal=redirect?'provision':p.agent.goal
     if(!r.family)need+=ration(a)
     if(a>=10)work+=Math.max(0,(a<16||a>=55?.58:1)-(p.careWork??0))*
-      (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(1-burden(p))
+      (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(w.weekly?.childLoad?1:1-burden(p))
   }
   work=Math.max(0,work-trip.work)
   const travel=Math.min(work*span,c.cost)
@@ -295,7 +295,7 @@ function mortality(w,span,days,epidemic,conflict){
   w.people=w.people.filter(p=>{
     const a=age(w,p)
     const base=a<1?.04:a<5?.008:.0025+.004*Math.exp((a-50)/8)
-    const hazard=base*(1+burden(p))*(p.uncared && a<12?1.5:1)+
+    const hazard=base*(w.weekly.childLoad?1:1+burden(p))*(p.uncared && a<12?1.5:1)+
       (epidemic?.14*(1-p.genes.immune):0)+(conflict && a>=16?.06:0)
     const roll=rand(w.weekly)
     const clock=w.weekly.clock
@@ -315,7 +315,10 @@ function mortality(w,span,days,epidemic,conflict){
       if(clock.life)survival=(1-hourly)*other
       background=clock.life?hourly:legacy
     }
-    if(roll>=1-(1-p.hungerRisk)*survival)return true
+    if(roll>=1-(1-p.hungerRisk)*survival){
+      if(!w.weekly.childLoad || roll>=1-(1-p.hungerRisk)*survival*w.weekly.childLoad(p,a,span))return true
+      stats.loadDeaths++
+    }
     if(clock){
       clock.departed+=p.mealDue??0
       if(inside(w,p) && roll>=p.hungerRisk){

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fitField,mealGrams,harvestWeek,recordDiet,transferMix,appetite} from '../web/fieldDiet.mjs'
+import {trackFieldBalance,fitField,mealGrams,harvestWeek,recordDiet,transferMix,appetite} from '../web/fieldDiet.mjs'
 import {accessiblePasses} from '../web/seasonalRiver.mjs'
 import {familyWeek} from '../web/weeklyFamilies.mjs'
 
@@ -93,4 +93,24 @@ test('Small hearths distinguish age structure, absent partners, kin and missing 
   assert.equal(other.smallEmpty,7)
   assert.equal(observe([],7).smallEligible,7)
   assert.equal(observe([],8).smallDays,0)
+})
+
+test('Fractional plant flows retain mass over five millennia, with a live corruption check',()=>{
+  const field=fitField([history(),history()])
+  field.initial=0
+  field.stock.fill(0)
+  field.capacity.fill(1000)
+  // One growth event and three losses per cycle. The true net is
+  // zero but ordinary sums of flows drift in different directions.
+  for(const [j,row] of field.seasons[0].weeks.entries())
+    row.net.fill(j===12?0:[120.3,-40.1,-40.1,-40.1][j%4])
+  const w={quarter:0,weekly:{field:{field,arm:'B',totals:{}}}}
+  trackFieldBalance(field)
+  for(let season=0;season<5000*4;season++)
+    for(let i=0;i<13;i++)harvestWeek(w,[],i)
+  assert.ok(field.stock.reduce((s,n)=>s+n)<1e-6)
+  assert.ok(field.compensated.naivePeak>1e-4)
+  assert.ok(field.compensated.peak<=1e-4)
+  field.stock[0]+=.001
+  assert.throws(()=>harvestWeek(w,[],12),/Unbalanced plant bank/)
 })
