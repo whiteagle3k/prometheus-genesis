@@ -1,3 +1,4 @@
+import {familyBudget} from './weeklyCalibration.mjs'
 import {carryLots} from './weeklyStores.mjs'
 // Quarterly approximation of social transfers. Never allocate residents or
 // rations twice. The detailed world retains its individual couriers and walks.
@@ -180,6 +181,19 @@ function splitParty(w,band){
   return group
 }
 
+// Evaluate a proposed split before moving parents, children and supplies.
+// Use the scout's estimate and the most recent fitted seasonal labour rate.
+// This is a feasibility check, never a delivery or a guarantee of success.
+export function viableParty(w,party,estimate){
+  if(party.filter(p=>adult(w,p)).length<2)return false
+  const need=familyBudget(w,party).reduce((s,x)=>s+x.food/2400,0)
+  const work=party.reduce((s,p)=>{
+    const a=age(w,p)
+    return s+(a<10 || p.energy<=20?0:a<16 || a>=55?.58:1)
+  },0)
+  return Math.min(estimate,work*w.weekly.catchment.effort[w.quarter%4].rate)>=need
+}
+
 export function seasonalCouncil(w){
   const {stats,ties}=w.social
   for(const t of Object.values(ties))t.credit*=2**(-.25)
@@ -200,6 +214,11 @@ export function seasonalCouncil(w){
         stats.taught++
       }
     }
+    const early=w.weekly?.reunion && band.length<=8 &&
+      !band.some(p=>p.partner!=null && p.sex && age(w,p)>=18 && age(w,p)<45 &&
+        band.some(q=>q.id===p.partner && age(w,q)<55))
+    if(w.weekly?.reunion)c.isolated=early?(c.isolated??0)+1:0
+    const endangered=early && c.isolated>=2
     const hosts=[]
     for(const j of occupied){
       if(i===j)continue
@@ -213,12 +232,18 @@ export function seasonalCouncil(w){
         c.routes[j].at=w.quarter
         h.routes[i]={at:w.quarter,x:c.x,z:c.z}
       }
-      if(h.lastGap<=0 && group.length+band.length<=Math.min(18,h.potential*1.1))
+      // A prospective host must have actual stores and enough room.
+      // Moving the whole group preserves dependants and existing unions.
+      const supported=endangered && h.lastGap<.02 &&
+        (h.store+h.dried)*quarterDays(w.quarter+3)>=7*(group.length+band.length)
+      const usual=(band.length<=4 || c.lastGap>.1) && h.lastGap<=0
+      if((usual || supported) && group.length+band.length<=Math.min(18,h.potential*1.1))
         hosts.push({j,km})
     }
     if(c.review>=w.quarter)continue
     const strained=c.lastGap>.1
-    if(band.length<=8 && (strained || band.length<=4) && hosts.length){
+    if(band.length<=8 && (strained || band.length<=4 || endangered) && hosts.length){
+      if(endangered && !strained && band.length>4)w.weekly.reunion.early++
       const {j,km}=hosts.sort((a,b)=>a.km-b.km)[0]
       relocate(w,band,i,j,true,km)
       stats.mergers++
@@ -230,6 +255,11 @@ export function seasonalCouncil(w){
     if(!split && (!strained || r.estimate<c.potential*1.1))continue
     const party=split?splitParty(w,band):band
     if(!party.length)continue
+    if(split && w.weekly?.reunion?.sites &&
+      (!viableParty(w,party,r.estimate) || !viableParty(w,band.filter(p=>!party.includes(p)),c.potential))){
+      w.weekly.reunion.deferred++
+      continue
+    }
     const dest={...site,store:0,dried:0,routes:{},cost:0,lastGap:0}
     if(r.taught)stats.reused++
     if(split){

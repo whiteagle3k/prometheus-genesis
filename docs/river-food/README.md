@@ -1386,3 +1386,104 @@ On island 731 in A the last hunger death is in year 117, the last birth in 150 a
 | Revised, L → B | 440 | 611 | 55.33% → 40.00% | +7.12 (−2.63 to +17.04) |
 
 V ends with residents and reproductive pairs on all 24 islands. Neither population contrast excludes zero. With the revised food system, extra visits increase the final population in 11 worlds and decrease it in 13. The case study supports investigating contacts while the pooled results caution against treating more visits as a universal fix.
+
+## Camp networks and local resources
+
+[Explore the paired worlds](network.html) · [Annual observations](network.csv) · [Clock checks](network-check.csv) · [Habitat and effort](network-capacity.csv) · [Paired differences](network-effects.csv)
+
+Six camps start with 72 people. The original 12 islands, 12 replication islands and 12 mainland windows retain their original seeds. All five policies start from the same two years of hourly activity at each site. A second branch keeps the borders closed during year three to compare with the archived hourly run. The two-century mainland projections add 96 neighbours outside each window at the handoff. Migration changes the resident count. The annual network count includes everyone inside and outside.
+
+| Policy | What changes |
+|---|---|
+| A | Reproduce the previous field and family study's B policy. |
+| C | Recalculate land and river capacity, spatial competition and gathering effort. |
+| D | Add an opportunity to meet in spring and allow small camps to merge earlier. |
+| B | Enable requests for emergency supplies between known camps. |
+| E | Correct the exposure of young camps and screen both sides of a proposed split. This exploratory policy was added after examining B. |
+
+The year has 365 days. Years 3–200 use weekly work decisions, daily meals, quarterly wildlife and settlement updates and additional decisions on receipt of a request. Birth, death and partnership histories remain individual. The annual series starts at year two. These local runs use the native Prometheus population worker without a hosted model. Only the research continuation reads the new switches. Saved Watch worlds keep their rules.
+
+### From observations to assumptions
+
+* [Camp stability and cooperation among Agta](https://pubmed.ncbi.nlm.nih.gov/27493770/) and [food sharing across social levels](https://pubmed.ncbi.nlm.nih.gov/27451900/) motivate repeated contacts and limited reciprocity. Below three days of food after today's demand, a camp may dispatch one or two available adults on a remembered, non-hostile route within 20 km. A report of spare food can be stale. The party learns whether food is available on arrival. Prometheus sends the help cue from a specific messenger to a specific listener through ExoFeed and ExoLink. Acceptance requires a care decision, a positive sharing draw and a surplus after seven days of donor needs. Competing claims debit that surplus in sequence.
+* The crew travels at 3.5 km/h outbound and 2.8 km/h loaded, with half an hour of overhead per leg, eight hours per day and a minimum of one day per leg. Each carrier can bring up to 5.64 rations, the earlier model's measured parcel size. Only a returned parcel enters the pantry. A missing carrier or changed destination can lose a load. The work ledger charges both legs against subsequent production. The party remains in household demand while away. Routine weekly exchange retains its own earlier rules. These thresholds, speeds and carrying limits are scenario choices.
+* [Partner scarcity among Savannah Pumé](https://pmc.ncbi.nlm.nih.gov/articles/PMC5540858/) and [hunter-gatherer residence patterns](https://pubmed.ncbi.nlm.nih.gov/21393537/) motivate checking for isolation before a camp empties. A band of five to eight with no resident reproductive pair for two quarterly reviews can move together to a known host with space, food for a week and little recent shortage. Existing emergency moves for very small or hungry camps still operate. The household takes only portable stores.
+* [Multilevel sociality and cultural transmission](https://pmc.ncbi.nlm.nih.gov/articles/PMC7048420/) motivates an additional opportunity to visit in spring. Participants pay for travel and attendance. Visitors can pass on recent fishing locations, remember routes and meet potential partners under the existing kin rules. A joint hunt can share one actual deer. The meeting calendar is a hypothesis.
+* [Winter counts in Białowieża](https://rcin.org.pl/ibs/Content/12099/PDF/BI002_2613_Cz-40-2_Acta-T38-nr30-386-403_o.pdf#page=5) report 6.4 red deer and 5.9 boar per km² in 1991. We retain the [existing density scenario](../field-data/README.md) near 4.5 and 4.8 per km² and assume 10% productive woodland. Capacity now follows measured dry area independently of the starting herd. No new animals enter at handoff. The annual deer and boar counts can exceed the reference capacities during growth.
+* [Brown trout production in Spanish streams](https://academic.oup.com/tafs/article-abstract/135/5/1348/7888409) varied substantially by stream. The reported biomass of 56.6–240.2 kg/ha includes multiple ages. We retain the existing 40 kg/ha adult reference and 50 kg/ha ceiling for the model's two salmonids. We estimate stream length as half the length of dry cells bordering fresh water, assume an effective width of 20 m and divide the area among reaches. This does not resolve bank geometry, flow or species-specific habitat suitability.
+* [Cape south coast foraging returns](https://www.sciencedirect.com/science/article/abs/pii/S027737911930798X) illustrate the variation in returns on unfamiliar terrain. We fit each season from the first two simulated years. Subtract fishing hours and the same age-specific care fractions used by the projection before estimating plant returns per effective worker-day. A camp with less than seven days in store can move toward its season's observed upper quartile of weekly returns as supplies decline. Apply the weather shock once. Split each of 15 plant stocks by patch count, share contested patches and redirect unused effort only toward accessible seasonal substitutes. Access uses a 7 km straight-line radius. Stocks mix regionally again each week, so local depletion persists only through the regional balance. Replacement is the sum of positive fitted weekly net flows per dry km², not a measure of primary production.
+
+The empirical studies constrain mechanisms and plausibility. None identifies a unique schedule, carrying capacity or mortality rate for this prehistoric setting. The archived hourly third year did not supply the fitted rates. Its earlier aggregate discrepancies informed these changes, so this is a consistency check on known worlds. Independent validation would require new sites.
+
+### Reproduce the study
+
+Run from the Genesis checkout with native Prometheus available. Use a new private scratch directory as `$study`. The archived hourly year three in `field-check.csv` provides H. Omit `EVOSIM_FIT_ONLY` to also regenerate hourly third years. Intermediate checkpoints include individual histories and stay private.
+
+```sh
+EVOSIM_FIELD_DIET=1 EVOSIM_FIT_ONLY=1 JOBS=8 bash tools/provision-study.sh "$study"
+python3 tools/provision-runs.py "$study" --network --jobs 8
+python3 tools/provision-runs.py "$study" --network-audit --jobs 8
+python3 tools/network-report.py "$study"
+node --test tests/relief.test.mjs
+node tests/network-view.mjs
+```
+
+All food and cargo amounts in the annual file are 2,400 kcal rations except the nutrient, oral, milk and processing columns. Nutrients use grams. Oral intake, milk and processing use kcal. Cargo sent equals delivered plus lost plus still in transit. Work is in person-days, distance in person-km and wait in summed days for successful deliveries. Deaths, births and migrations are cumulative. Dietary exposure, relief, meetings and fishing counters begin at the handoff. The clock file uses kcal, with absolute errors per resident at the start of year three. Blank hourly journey fields indicate unmeasured quantities.
+
+Each effect is the second policy minus the first, paired within a world. Intervals use the 2.5th and 97.5th percentiles of 10,000 resamples of whole pairs with replacement, with generator seed 20261228. The pooled island sample includes the two island panels once each. Mainland cases remain separate. The pooled hunger rate divides total hunger deaths by total resident exposure in years 3–200. The effects file gives each world's rate equal weight. Intervals are descriptive and unadjusted for multiple comparisons.
+
+### Checking the clocks
+
+The 36 closed year-three comparisons used a common starting census for each world. The last three columns are mean absolute errors per starting resident in kcal, weighting each world equally. The mainland column concerns the original local population, with no outside neighbours in this check.
+
+| Clock or policy | Year-end residents | Island hunger deaths | Mainland hunger deaths | Delivery error | Autumn inventory error | Reserve withdrawal error |
+|---|---:|---:|---:|---:|---:|---:|
+| H, hourly | 2,836 | 0 | 0 | 0 | 0 | 0 |
+| A | 2,694 | 37 | 30 | 92,426 | 18,424 | 5,027 |
+| C | 2,694 | 56 | 12 | 64,103 | 12,752 | 3,617 |
+| D | 2,693 | 49 | 11 | 63,522 | 12,695 | 3,305 |
+| B | 2,695 | 38 | 27 | 65,243 | 14,177 | 3,279 |
+| E | 2,723 | 13 | 16 | 56,206 | 13,376 | 2,628 |
+
+In B, 30 of 65 hunger deaths occurred at camps occupied for only part of the two calibration years. Another 16 occurred at camps established during the projection. On island 3701 a late camp accumulated about 458 rations over 52 complete days. The earlier formula divided its harvest by 730. E uses the 53 occupied closing censuses, including the founding day, weighted by the temperate season. This raises the blended site estimate for that camp from 4.35 to 11.38 rations per day. The complete 730-day fit remains unchanged. A proposed split in E needs two working adults on each side, sufficient surveyed capacity and enough estimated worker output to feed both groups. The screen postponed four splits across the closed tests.
+
+In E, 2 of 29 deaths occurred at partially observed camps and none at newly established camps. Deaths at continuously occupied camps rose from 19 to 27. The two changes in E were tested together. These counts describe the camps at the largest increase in individual risk during the final week. They do not identify counterfactual survivors.
+
+The [diagnostic replay](network-diagnosis.csv) reproduced every B and E closed trajectory before publishing aggregates. In all 29 E cases neighbours within 20 km together had at least a day of the affected camp's demand left after keeping seven days each. This calculation ignores route knowledge and available carriers. In 27 cases there was a local food deficit. The other two involved inadequate milk for an infant on a milk-only diet. A household may have staple foods without an available nursing adult. Diagnostic energy totals use up to seven days ending at each risk peak. Windows can overlap and should never be summed as unique regional production.
+
+Emergency journeys alone changed island deaths from 49 to 38 but mainland deaths from 11 to 27 in the closed year. The decision to travel costs subsequent production. The simulation also diverges in later encounters and births. Those differences alone cannot establish that travel caused the deaths. Across all worlds E still draws 2,690 kcal per starting resident from body reserves against 338 hourly. The remaining discrepancy limits interpretation of long-run survival.
+
+### Two centuries
+
+All 7,164 annual control rows match the previous B publication at its stored precision. Each long policy covers the same 36 starts. Inhabited means at least one resident at year 200. Paired worlds have at least one co-resident reproductive pair, a measure of immediate opportunity rather than a guarantee of persistence. Rates are hunger deaths per 1,000 resident-years.
+
+| Panel | Policy | Inhabited | Paired worlds | Residents | Children | Pairs | Hunger deaths | Rate | With wolves |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Islands | A | 23/24 | 15/24 | 611 | 262 | 73 | 2,847 | 12.64 | 1/24 |
+| Islands | C | 23/24 | 20/24 | 967 | 425 | 122 | 3,526 | 12.19 | 24/24 |
+| Islands | D | 23/24 | 16/24 | 619 | 251 | 72 | 3,202 | 12.91 | 24/24 |
+| Islands | B | 23/24 | 22/24 | 1,143 | 487 | 143 | 3,698 | 11.66 | 24/24 |
+| Islands | E | 24/24 | 23/24 | 1,256 | 543 | 181 | 3,621 | 11.23 | 24/24 |
+| Mainland | A | 12/12 | 12/12 | 918 | 411 | 131 | 2,096 | 11.30 | 0/12 |
+| Mainland | C | 12/12 | 12/12 | 1,271 | 555 | 187 | 2,736 | 11.34 | 11/12 |
+| Mainland | D | 12/12 | 12/12 | 1,282 | 577 | 181 | 2,891 | 11.95 | 12/12 |
+| Mainland | B | 12/12 | 12/12 | 1,265 | 580 | 167 | 2,830 | 11.48 | 12/12 |
+| Mainland | E | 12/12 | 12/12 | 1,326 | 533 | 226 | 2,951 | 11.70 | 11/12 |
+| Original | A | 11/12 | 7/12 | 277 | 125 | 32 | 1,290 | 12.33 | 1/12 |
+| Original | E | 12/12 | 11/12 | 558 | 227 | 79 | 1,794 | 11.38 | 12/12 |
+| Replication | A | 12/12 | 8/12 | 334 | 137 | 41 | 1,557 | 12.91 | 0/12 |
+| Replication | E | 12/12 | 12/12 | 698 | 316 | 102 | 1,827 | 11.09 | 12/12 |
+
+The original and replication rows split the island total. Policy E ends above A on 20 islands, below on three and tied on one. The mean paired difference is +26.88 residents per island (95% interval +17.00 to +36.92). The mainland difference is +34.00 (+24.67 to +43.17). The mainland's 958 arrivals and 764 departures in E include repeated moves. At year 200, 1,657 people remain across its local and outside populations.
+
+Despite higher numbers relative to the control, the island total in E falls from 1,925 at year 50 to 1,688 at year 100, 1,367 at year 150 and 1,256 at year 200. Island 12011 has three residents, no children and no reproductive pair at year 200. The last birth was in year 169 and the last observed pair in year 170. In comparison, island 3701 becomes empty in A and island 731 in B. Occupancy alone obscures demographic decline.
+
+The unweighted paired change in the hunger rate is −1.39 per 1,000 resident-years (95% interval −2.70 to +0.01) on islands and +0.40 (−1.50 to +2.32) on the mainland. Neither interval excludes zero. More people exposed for longer can produce more deaths even at a lower rate.
+
+With the meeting and resource rules held constant, D → B increases the mean final island population by 21.83 (+8.29 to +34.75). On the mainland the corresponding difference is −1.42 (−8.17 to +4.92). The additional B → E changes give +4.71 (−8.92 to +17.96) and +5.08 (−0.67 to +10.58). The improvement in the year-three clock check does not establish a separate long-term effect.
+
+The E islands record 338,062 requests, 129,972 acceptances and 129,938 returned loads. The carriers brought 1,251,061 rations home, lost 582 and still had about 23 in transit. Successful trips took two days throughout. At the present 20 km limit every route fits one working day each way. Distance varies labour costs but the daily clock cannot distinguish a short trip from a full day. This is a material limitation for relief timing. The islands also record 206 early mergers among 318 mergers and 85 unions at gatherings.
+
+Both fish species retain at least one occupied reach and at least one adult in every E world at year 200. Wolf persistence rises sharply when the deer and boar reference capacities change. In the Rhine case 5869, both prey populations and wolves disappear. These are seasonal population counts. The simplified wildlife model cannot establish pack-level viability.
+
+As an additional check, hourly year three was regenerated for seeds 3701, 9830544 and 2105769 on islands and 6648 on the mainland. Quarterly population, deaths from hunger, pantry balances, deliveries, consumption, waste, reserves and withdrawals reproduced the archived figures. This checks repeatability on selected cases.

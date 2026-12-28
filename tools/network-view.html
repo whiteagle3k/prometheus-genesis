@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can help arrive in time? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffd195;--b:#82e0be;--muted:#bad0d0;--line:#33515b}
+body{margin:0;background:radial-gradient(ellipse at 32% 0,#223c3a,transparent 58%),#0a161c;color:#f2f4ec;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:38px auto 80px}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+h2{font-size:clamp(25px,4vw,36px)}p{max-width:760px;color:var(--muted)}
+header{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#b1ccce}
+section{padding:clamp(12px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:#10212acc;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label,small,summary{font-size:14px;color:var(--muted)}
+button,select,a{border-radius:9px;padding:10px 12px;border:1px solid #54737c;background:#1a3039;color:white;font:inherit;min-height:44px}
+select,input{display:block;width:100%;margin-top:5px}
+input{accent-color:var(--b);margin:0;min-height:36px}
+a{text-decoration:none}button{cursor:pointer}button:hover,a:hover,select:hover{border-color:var(--b)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffcf94;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:8px}summary{cursor:pointer;font-size:18px;color:white}details{margin-top:18px}
+.a{color:var(--a)}.b{color:var(--b)}
+.card{background:#153039;padding:14px;border:1px solid var(--line);border-radius:10px}
+.card b{display:block;font:normal clamp(28px,4vw,46px) Georgia,serif;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;max-height:335px;overflow:visible;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;font-weight:400;border-bottom:1px solid var(--line);padding:9px 5px}
+th:first-child{text-align:left;color:#cde0dd}
+thead th{font-weight:600}
+.note{border-left:3px solid var(--b);padding-left:12px}
+@media(max-width:640px){
+.grid{grid-template-columns:1fr;gap:6px}
+.card{display:flex;align-items:center;justify-content:space-between;padding:10px}
+table{font-size:13px}th,td{padding:8px 3px}main{margin-top:20px}
+button,a{font-size:14px}section{margin-top:12px}summary{font-size:16px}
+}
+</style>
+<style>
+h1{max-width:820px}header{color:#a7dfca}
+section h2{margin-top:0}
+#cards .card{min-width:0}#cards b{font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:end}
+#yearLabel{color:white;font-weight:600}
+#cursor{stroke:#a8c9cd;stroke-width:1}
+#plot{touch-action:pan-y;cursor:crosshair}
+#plot text{fill:#b5c8ca;font-size:15px}
+#riverKey{color:#b4bcf9}
+#jump{display:flex;gap:6px;flex-wrap:wrap}
+#jump button{flex:auto;font-size:14px;padding:8px}
+#jump button.active{border-color:var(--b);background:#285449}
+[hidden]{display:none}
+td{font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+ .controls{grid-template-columns:1fr}
+ #plot text{font-size:23px}
+ #plot{margin:8px 0}
+ th:first-child{max-width:105px;overflow-wrap:anywhere}
+ #check table{font-size:11px}
+ #holdout th:first-child{width:37%}
+}
+</style>
+<main>
+<header>EvoSim · Field studies / 200 years</header>
+<h1>Can help arrive in time?</h1>
+<p>A camp has three days of food left. Who can carry a request to the next valley and bring back enough to share? Follow six starting camps under different rules.</p>
+<div class="grid">
+<label>Landscape<select id="land"><option value="iv">All 24 islands</option><option value="i">First 12 islands</option><option value="v">Second 12 islands</option><option value="m">12 mainland sites</option></select></label>
+<label>Starting world<select id="world"></select></label>
+<label>Comparison<select id="mode">
+<option value="AE">A → E · All changes</option>
+<option value="BE">B → E · Young camps</option>
+<option value="AB">A → B · Social and resource rules</option>
+<option value="AC">A → C · Local resources</option>
+<option value="CD">C → D · Gatherings and mergers</option>
+<option value="DB">D → B · Emergency journeys</option>
+<option value="CB">C → B · Social changes</option></select></label>
+</div>
+<section>
+<div class="controls">
+<label>Follow<select id="metric">
+<option value="people">Residents</option><option value="children">Children under 18</option>
+<option value="pairs">Reproductive pairs</option><option value="hungerDeaths">Cumulative hunger deaths</option>
+<option value="trout">Adult trout</option><option value="grayling">Adult grayling</option>
+<option value="troutReach">Occupied trout reaches</option><option value="graylingReach">Occupied grayling reaches</option>
+<option value="deer">Red deer</option><option value="boar">Wild boar</option>
+<option value="wolves">Wolves</option><option value="camps">Occupied camps</option>
+</select></label>
+<label>Year <output id="yearLabel" for="year"></output><input id="year" type="range" min="2" max="200" value="200"></label>
+</div>
+<svg id="plot" role="img"></svg>
+<div id="cards" class="grid" aria-live="polite"></div>
+
+<p id="scope"></p>
+<p id="confidence" class="note"></p>
+<div id="jump"></div>
+</section>
+
+<p class="note">A repeats the previous food and family study. C adds local foraging limits, revised work time and habitat capacity. D adds spring meetings and early camp mergers. B also lets camps send for help. E accounts for the time each camp actually existed and checks both groups before they split. This last change was tested after inspecting year three. The difference is the second value minus the first.</p>
+<section><h2>After 200 years</h2>
+<p>People may still live on an island long after its last reproductive pair disappears. Check the number of children and pairs alongside the headcount.</p>
+<div id="outcome"></div><div id="history"></div>
+<p>Hunger deaths per 1,000 person-years use local exposure from years 3 to 200. A reach counts as occupied while eggs, young or adults remain.</p></section>
+<section><h2>The journey home</h2>
+<p>Policy E over years 3 to 200. A listener can refuse even when there is food. The donor keeps seven days of supplies. Travel costs labour even when the party returns empty-handed.</p>
+<div id="aid" class="grid"></div><p id="route"></p>
+<details><summary>What changed between camps?</summary><div id="events"></div></details></section>
+<section id="check"><h2>Does the clock matter?</h2>
+<p>The same camps spend year three behind closed borders. H follows every hour. The other columns follow the selected comparison with weekly decisions and daily meals. Choose D → B to isolate emergency journeys.</p>
+<div id="holdout"></div><p id="failures" class="note"></p>
+<p>Errors are mean absolute differences from H in kcal per starting resident. The hourly model provides a consistency check. It cannot verify historical accuracy.</p></section>
+<nav><a href="README.md#camp-networks-and-local-resources">Methods and limits</a>
+<a href="network.csv">Annual figures</a><a href="network-effects.csv">Paired effects</a>
+<a href="network-capacity.csv">Habitats</a><a href="network-check.csv">Year 3</a><a href="network-diagnosis.csv">Shortfalls</a>
+<a href="field.html">Earlier model</a><a href="index.html">All river studies</a></nav>
+</main>
+<script>
+const db=@@DATA@@
+const $=id=>document.getElementById(id)
+const fmt=(n,d=0)=>n==null?'n/a':n.toLocaleString('en-US',{maximumFractionDigits:d})
+const sum=(rows,key)=>rows.reduce((s,r)=>s+r[key],0)
+const ratio=(a,b,m=1,d=1)=>b?fmt(a*m/b,d):'n/a'
+const names={A:'Control',C:'Resources',D:'Meetings',B:'Relief',E:'Young camps'}
+const colors=['#ffd195','#82e0be','#b4bcf9']
+const worlds=()=>db.summary.filter(x=>x.arm==='A' && $('land').value.includes(x.terrain))
+const match=(k,s)=>$('land').value.includes(k) && (!$('world').value || +$('world').value===s)
+const arms=()=>$('mode').value.split('')
+const title=a=>a+' · '+names[a]
+let curves=[],scale
+function plot(){
+  const metric=$('metric').value
+  curves=arms().map(a=>{
+    const v=Array(199).fill(0)
+    const j=4+db.series.indexOf(metric)
+    for(const row of db.annual)if(row[2]===a && match(row[0],row[1]))v[row[3]-2]+=row[j]
+    return v
+  })
+  const narrow=innerWidth<641,w=narrow?590:890,h=narrow?325:286
+  const x=y=>80+(w-98)*(y-2)/198
+  const max=Math.max(1,...curves.flat())
+  const y=v=>h-40-(h-64)*v/max
+  scale={x,y,w}
+  $('plot').setAttribute('viewBox','0 0 '+w+' '+h)
+  const line=(n,c)=>'<line x1="80" x2="'+(w-18)+'" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#375462"/><text text-anchor="end" x="70" y="'+(y(n)+6)+'">'+fmt(n)+'</text>'
+  $('plot').innerHTML=[...new Set([0,Math.round(max/2),max])].map(line).join('')+
+    [2,50,100,150,200].map(t=>'<text text-anchor="middle" x="'+x(t)+'" y="'+(h-8)+'">'+t+'</text>').join('')+
+    curves.map((v,i)=>'<polyline stroke="'+colors[i]+'" fill="none" stroke-width="'+(narrow?4:2.5)+'" stroke-dasharray="'+['','8 3','3 5'][i]+'" points="'+v.map((n,j)=>x(j+2)+','+y(n)).join(' ')+'"/>').join('')+
+    '<line id="cursor" y1="15" y2="'+(h-40)+'"/>'+curves.map((_,i)=>'<circle r="6" fill="'+colors[i]+'" stroke="#0a161c" />').join('')
+  cursor()
+}
+function cursor(){
+  const year=+$('year').value
+  $('yearLabel').textContent=String(year)
+  const values=curves.map(c=>c[year-2])
+  const [a,b]=values
+  $('cursor').setAttribute('x1',scale.x(year))
+  $('cursor').setAttribute('x2',scale.x(year))
+  $('plot').querySelectorAll('circle').forEach((el,i)=>{
+    el.setAttribute('cx',scale.x(year))
+    el.setAttribute('cy',scale.y(values[i]))
+  })
+  $('cards').innerHTML=[...arms().map(title),'Difference'].map((name,i)=>
+    '<div class="card"><small>'+name+'</small><b class="'+['a','b',''][i]+'">'+fmt([a,b,b-a][i])+'</b></div>').join('')
+  $('plot').setAttribute('aria-label',$('metric').selectedOptions[0].text+' in year '+year+'. '+$('cards').innerText)
+  for(const button of $('jump').children)button.classList.toggle('active',+button.value===year)
+}
+for(const t of [2,3,50,100,150,200]){
+  const button=document.createElement('button')
+  button.textContent='Y'+t
+  button.value=t
+  button.onclick=()=>{$('year').value=t;cursor()}
+  $('jump').append(button)
+}
+$('plot').onclick=e=>{
+  const rect=$('plot').getBoundingClientRect()
+  $('year').value=Math.round(2+198*((e.clientX-rect.left)*scale.w/rect.width-80)/(scale.w-98))
+  cursor()
+}
+function refresh(){
+  plot()
+  const rows=db.summary.filter(r=>match(r.terrain,r.seed))
+  const n=rows.length/5
+  $('scope').textContent=(n===1?'One world. ':'Totals across '+n+' worlds. ')+
+    ($('land').value==='m'?'Only local residents count here. Migration links each site to a finite group of neighbours.':'Each island is isolated. No one arrives from another world.')
+
+  const [a,b]=arms()
+  const e=db.effects.find(x=>x.panel===$('land').value && x.year===200 && x.control===a && x.trial===b && x.metric==='people')
+  $('confidence').textContent=n===1?'One starting world. Select all worlds to compare paired outcomes.':
+    'By year 200 the second model has more residents in '+e.higher+' worlds and fewer in '+e.lower+
+    '. Mean change per world '+fmt(e.delta,1)+' people. Paired 95% bootstrap interval '+fmt(e.low,1)+' to '+fmt(e.high,1)+'.'
+  function table(id,source,heading,fields,ids=arms()){
+    const entries=ids.map(a=>source.filter(x=>x.arm===a))
+    $(id).innerHTML='<table><thead><tr><th>'+heading+'</th>'+ids.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+
+      fields.map(([label,field])=>'<tr><th scope="row">'+label+'</th>'+entries.map(xs=>'<td>'+
+        (typeof field==='string'?fmt(sum(xs,field)):field(xs))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+  }
+  const occupied=f=>xs=>xs.filter(r=>r[f]>0).length+' / '+n
+  table('outcome',rows,'Year 200',[
+    ['Inhabited worlds',occupied('people')],['With reproductive pairs',occupied('pairs')],
+    ['Residents','people'],['Children','children'],['Reproductive pairs','pairs'],
+    ['Hunger deaths / 1,000',xs=>ratio(sum(xs,'hungerDeaths'),sum(xs,'dietDays'),365000,2)],
+    ['With trout',occupied('troutReach')],['With grayling',occupied('graylingReach')],['With wolves',occupied('wolves')]
+  ])
+  $('history').hidden=n!==1
+  if(n===1){
+    const stamp=k=>xs=>xs[0][k]?'Y'+xs[0][k]:'—'
+    table('history',rows,'Years 3–200',[['Last birth',stamp('lastBirth')],
+      ['Last pair observed',stamp('lastPair')],['First empty census',stamp('firstEmpty')]])
+  }
+  const full=rows.filter(x=>x.arm==='E'),v=k=>sum(full,k)
+  $('aid').innerHTML=[['Requests sent','requests'],['Requests heard','heard'],['Loads returned','returns']].map(([label,key])=>
+    '<div class="card"><small>'+label+'</small><b class="b">'+fmt(v(key))+'</b></div>').join('')
+  $('route').textContent=fmt(v('accepted'))+' requests accepted. '+fmt(v('delivered'))+' rations arrived, '+
+    fmt(v('lost'))+' were lost and '+fmt(v('promised'))+' remained in transit. Each ration represents 2,400 kcal. '+
+    (v('returns')?'Successful trips averaged '+ratio(v('wait'),v('returns'))+' days. ':'')+
+    'All journeys together cost '+fmt(v('work'))+' workdays.'
+  table('events',rows,'Years 3–200',[['All meetings','meetings'],['Spring meetings','spring'],
+    ['Fishing sites taught','teaching'],['Unions at meetings','formed'],['Camp mergers','merges'],['Early mergers','early']])
+  table('holdout',db.check.filter(x=>match(x.terrain,x.seed)),'Year 3',[
+    ['Residents','people'],['Hunger deaths','hunger'],
+    ['Delivery error',xs=>fmt(sum(xs,'deliveredKcalError')/n)],
+    ['Autumn stock error',xs=>fmt(sum(xs,'autumnError')/n)],
+    ['Reserve draw error',xs=>fmt(sum(xs,'withdrawnError')/n)]
+  ],['H',...arms()])
+  const diagnostic=arm=>db.diagnoses.filter(x=>x.arm===arm && match(x.terrain,x.seed))
+  const before=diagnostic('B'),after=diagnostic('E')
+  $('failures').textContent='At camps with incomplete histories or new sites, B recorded '+
+    fmt(sum(before,'partial')+sum(before,'new'))+' hunger deaths and E recorded '+fmt(sum(after,'partial')+sum(after,'new'))+
+    '. At continuously occupied camps the counts were '+fmt(sum(before,'full'))+' and '+fmt(sum(after,'full'))+'.'
+}
+function reset(){
+  const sites=worlds()
+  $('world').replaceChildren(new Option('All '+sites.length+' worlds',''),...sites.map(r=>new Option('Seed '+r.seed,r.seed)))
+  refresh()
+}
+$('land').onchange=reset
+$('world').onchange=$('mode').onchange=refresh
+$('metric').onchange=plot
+$('year').oninput=cursor
+window.addEventListener('resize',plot)
+reset()
+</script>
+</html>

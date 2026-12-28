@@ -4,7 +4,7 @@ import {clamp,rand} from '../src/island.js'
 import {walkKm} from '../src/riverAccess.js'
 import {totalKcal} from '../src/nutrition.js'
 
-export function campHabitat(world,c){
+export function campHabitat(world,c,occupied){
   const patches=world.groves.filter(r=>walkKm(world,r,c)<=4).length
   // First eight islands, A, first 30 days: landed land foods against patch
   // count. A fixed local residual represents unobserved habitat, not weather.
@@ -16,7 +16,11 @@ export function campHabitat(world,c){
   // the next season. The rate limits production and never supplies food.
   const years=Math.floor(world.time/8760)
   const delivered=(c.diet.delivered[0]+c.diet.delivered[1])/(Math.max(1,years)*365*2400)
-  const potential=years ? .25*prior+.75*delivered/1.1325 : prior
+  // The original study divides every camp by the full elapsed history.
+  // For a later arrival weight only days at an occupied hearth.
+  const partial=occupied && occupied.days<years*365
+  const fitted=partial && occupied.days ? delivered*years*365/occupied.weighted : prior
+  const potential=partial ? .25*prior+.75*fitted : years ? .25*prior+.75*delivered/1.1325 : prior
   const pantry=totalKcal(c.diet.stock)
   const cache=world.region.caches.reduce((s,r)=>s+(r.owner===c.id && r.x===c.x && r.z===c.z?totalKcal(r.stock):0),0)
   return {patches,potential,store:(pantry+cache)/(2400*92),dried:0}

@@ -1,5 +1,6 @@
 // Research continuation only. Field and pantry units are 2400-kcal rations.
 // Composition uses the hourly kitchen's prepared food categories.
+import {allocate} from './catchment.mjs'
 import {plantKcal} from '../src/nutrition.js'
 import {classify} from '../src/seasonalStorage.js'
 import {countMeal,newDietMemory} from '../src/winterDiet.js'
@@ -150,6 +151,17 @@ export function collectionRate(w,r,work,week){
   const [x,z]=w.weekly.scale.sites[r.i]??[]
   const observed=x===r.c.x && z===r.c.z?w.weekly.scale.seasons[w.quarter%4].peaks[r.i]:0
   const ceiling=Math.max(0,r.potential-r.game,observed??0)
+  const fit=w.weekly.catchment
+  if(fit){
+    const sample=fit.effort[w.quarter%4]
+    const days=(r.c.stock+r.c.preserved)/Math.max(r.need,1e-9)
+    const pressure=Math.min(1,Math.max(0,1-days/7))
+    const rate=sample.rate+pressure*(sample.upper-sample.rate)
+    // Work and local site capacity are separate constraints. The weather
+    // shock has already entered potential, so apply it once to the other terms.
+    return Math.min(Math.max(0,r.potential-r.game,(observed??0)*r.weatherFactor),
+      20*r.supply*r.weatherFactor,rate*work*r.weights[week]*r.weatherFactor)
+  }
   return Math.min(ceiling,20*r.supply,season.rate*work*r.weights[week])*r.weatherFactor
 }
 
@@ -158,6 +170,32 @@ export function harvestWeek(w,rows,week){
   const {arm,field,totals}=w.weekly.field
   const {share}=openField(w,week)
   const targets=rows.filter(r=>!r.c.outside)
+  const model=w.weekly.catchment
+  if(model){
+    const taken=allocate(field,targets,share,model,w.region.km)
+    for(const [j,r] of targets.entries()){
+      r.plants=sum(taken[j])
+      let protein=0,fat=0
+      for(const [i,n] of taken[j].entries()){
+        field.stock[i]-=n
+        if(field.stock[i]<-1e-7)throw Error('Overdrawn catchment')
+        field.stock[i]=Math.max(0,field.stock[i])
+        if(roots.has(i))totals.root+=n
+        if(nuts.has(i))totals.nut+=n
+        protein+=profiles[i][0]*n
+        fat+=profiles[i][1]*n
+      }
+      field.picked+=r.plants
+      field.limited+=Math.max(0,r.request-r.plants)
+      const mix=r.plants?[protein/r.plants,fat/r.plants]:profiles[3]
+      r.foodMix=blend(mix,r.plants,meat,r.game*r.span)
+      totals.plant+=r.plants
+      totals.game+=r.game*r.span
+    }
+    if(Math.abs(field.initial+field.grown-field.loss-field.picked-sum(field.stock))>1e-4)
+      throw Error('Unbalanced catchment')
+    return
+  }
   const requested=sum(targets.map(r=>r.request))
   let got=0,protein=0,fat=0
   for(let i=0;i<15;i++){

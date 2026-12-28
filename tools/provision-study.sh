@@ -24,6 +24,7 @@ done | xargs -P "${JOBS:-8}" -n2 bash -ec '
   if [[ $2 == v ]];then export EVOSIM_COHORT=validation;fi
   previous=()
   for y in 1 2 3;do
+    if [[ $y == 3 && ${EVOSIM_FIT_ONLY:-0} == 1 ]];then break;fi
     if [[ $y == 3 ]];then export EVOSIM_SCALE_CHECK=1;fi
     file="$p.$y"
     if [[ ! -f $file.ok ]];then

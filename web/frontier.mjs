@@ -56,8 +56,15 @@ function teach(w,from,to){
 // return travel plus time at the meeting. No guaranteed rendezvous or kill.
 export function assemble(w,rows,links,week){
   const {panel,stats}=w.weekly
-  if(!panel?.gatherings || week!==5 || ![1,2].includes(w.quarter%4))return
-  const available=rows.filter(r=>r.adults.length && r.balance>r.need && ![...links.keys()].some(k=>k.startsWith(r.i+'/')))
+  if(!panel?.gatherings)return
+  // A spring rendezvous follows winter. Invite neighbours who can pay
+  // their own way, including bands that missed both warm-season meetings.
+  const spring=w.weekly.reunion && w.quarter%4===0 && week===9
+  if(!spring && (week!==5 || ![1,2].includes(w.quarter%4)))return
+  const away=new Set(w.weekly.relief?.trips.map(t=>t.from))
+  const available=rows.filter(r=>!away.has(r.i) && r.adults.length && r.balance>r.need &&
+    (!spring || !r.c.outside) && ![...links.keys()].some(k=>k.startsWith(r.i+'/')))
+  if(spring)available.sort((a,b)=>(b.c.isolated??0)-(a.c.isolated??0))
   const busy=new Set()
   links.assembly=new Set()
   for(const h of available){
@@ -76,6 +83,7 @@ export function assemble(w,rows,links,week){
     }
     if(party.length<2)continue
     stats.gatherings++
+    if(spring)w.weekly.reunion.spring++
     stats.guests+=party.length-1
     for(const {r,cost,km} of party){
       busy.add(r.i)
@@ -84,6 +92,10 @@ export function assemble(w,rows,links,week){
       for(const other of party){
         if(other.r===r)continue
         const k=r.i+'/'+other.r.i
+        if(w.weekly.reunion){
+          const c=other.r.c
+          r.c.routes[other.r.i]={x:c.x,z:c.z,at:w.quarter,seen:w.weekly.weeks,spare:other.r.balance>2*other.r.need}
+        }
         links.set(k,km+other.km)
         links.assembly.add(k)
         teach(w,r,other.r)

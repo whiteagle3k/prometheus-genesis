@@ -1,3 +1,6 @@
+import {campHabitat} from '../web/seasonalAccess.mjs'
+import {habitat,occupiedExposure} from '../web/catchment.mjs'
+import {reliefState} from '../web/relief.mjs'
 import {fieldLoss} from './field-loss.mjs'
 import {startField} from '../web/fieldDiet.mjs'
 import {startProvisioning} from '../web/provisioningStudy.mjs'
@@ -28,6 +31,8 @@ import {participants} from '../web/participants.mjs'
 const cadence=process.env.EVOSIM_CADENCE
 const provisioning=process.env.EVOSIM_PROVISIONING
 const fieldArm=process.env.EVOSIM_FIELD_ARM
+const networkArm=process.env.EVOSIM_NETWORK_ARM
+if(networkArm)assert.ok(fieldArm==='B' && ['A','C','B','D','E'].includes(networkArm))
 if(fieldArm)assert.equal(provisioning,'B')
 async function* study(index,kind,arm,file,end='200',trial,other){
 const panel=trial!=null
@@ -168,9 +173,27 @@ if(provisioning){
     if(extra)assert.ok(!mainland && !closed && +end===200)
     startField(w,world,histories,extra??fieldArm)
     if(extra)w.weekly.field.extraVisits=fieldArm==='V'
+    if(networkArm && networkArm!=='A'){
+      w.weekly.catchment=habitat(w,world,histories)
+      if(networkArm!=='C')w.weekly.reunion={spring:0,early:0}
+      if(networkArm==='B' || networkArm==='E')w.weekly.relief=reliefState(w.origin)
+      if(networkArm==='E'){
+        const sites=[]
+        for(const [i,t] of world.tribes.entries()){
+          const seen=occupiedExposure(histories,i)
+          const c=w.camps[i]
+          const before=c.potential
+          c.potential=campHabitat(world,t,seen).potential
+          sites.push({days:seen.days,before,after:c.potential})
+        }
+        w.weekly.reunion.sites=sites
+        w.weekly.reunion.deferred=0
+      }
+    }
   }
 }
-const lossTrace=process.env.EVOSIM_FIELD_TRACE==='1' && closed && fieldArm ? fieldLoss(w) : undefined
+const detail=process.env.EVOSIM_NETWORK_AUDIT==='1' && closed && ['B','E'].includes(networkArm)?[]:undefined
+const lossTrace=process.env.EVOSIM_FIELD_TRACE==='1' && closed && fieldArm ? fieldLoss(w,detail) : undefined
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -226,6 +249,15 @@ try{
       for(const f of ['pairedDays','unmatchedDays','kinBlockedDays','remoteDays','eligibleDays','unionMoves','intervals','infantHunger','toddlerHunger','childHunger','adultHunger','shortDays','campDays'])
         row[f]=s[f]??0
     }
+    if(networkArm){
+      const rescue=w.weekly.relief
+      const promised=rescue?.trips.reduce((s,t)=>s+t.load,0)??0
+      const {requests,heard,accepted,refused,missed,sent,delivered,lost,arrivals:returns,work,km,wait,preventive}=rescue?.stats??{}
+      Object.assign(row,{requests,heard,accepted,refused,missed,sent,delivered,lost,returns,work,km,wait,preventive,promised,
+        early:w.weekly.reunion?.early??0,spring:w.weekly.reunion?.spring??0,merges:w.social.stats.mergers,
+        meetings:s.gatherings,teaching:s.knowledge,formed:s.assemblyUnions,
+        deer:w.stocks[0],boar:w.stocks[1],wolves:w.stocks[7]})
+    }
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
@@ -235,7 +267,10 @@ try{
     assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
     assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
   }
-  return {seed,kind,scale,generation,cadence,provisioning,fieldArm,lossTrace,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
+  const model=w.weekly?.catchment
+  const exposure=model?{area:model.area,woodland:model.woodland,hectares:model.hectares,
+    game:model.game,effort:model.effort,productivity:model.productivity,plots:model.plots}:undefined
+  return {seed,kind,scale,generation,cadence,provisioning,fieldArm,networkArm,settlement:w.weekly?.reunion?.sites,postponed:w.weekly?.reunion?.deferred,exposure,lossTrace,detail,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }
 

@@ -15,7 +15,14 @@ parser.add_argument('--retry',action='store_true',help='Resume the same batch')
 parser.add_argument('--field',action='store_true',help='A/T/B and a fish-only continuation without harvest')
 parser.add_argument('--trace',action='store_true',help='Replay the closed checks and verify their original outcomes')
 parser.add_argument('--visits',action='store_true',help='Cross extra visits with both island food policies')
+parser.add_argument('--network',action='store_true',help='Matched catchment, meetings and relief study')
+parser.add_argument('--network-audit',action='store_true',help='Replay the full closed policy with passive loss diagnostics')
 args=parser.parse_args()
+if args.network_audit:
+    args.network=True
+if args.network:
+    assert not (args.field or args.trace or args.visits)
+    args.field=True
 assert not args.visits or (args.field and not args.trace)
 assert not args.trace or args.field
 root=args.scratch.resolve()
@@ -23,7 +30,7 @@ raw=root/'hourly'
 assert raw.is_dir() and args.jobs>0
 mode=(raw/'mode').read_text().strip() if (raw/'mode').exists() else '0'
 assert mode==('1' if args.field else '0')
-dest=root/('trace' if args.trace else 'visits' if args.visits else 'forecast')
+dest=root/('network-audit' if args.network_audit else 'network' if args.network else 'trace' if args.trace else 'visits' if args.visits else 'forecast')
 dest.mkdir(exist_ok=args.retry)
 env={k:v for k,v in os.environ.items() if not k.startswith('EVOSIM_') or k in ('EVOSIM_PROMETHEUS','EVOSIM_DECISION_PYTHON')}
 env.update(TMPDIR=str(root),EVOSIM_ROUTE_PANEL='B',EVOSIM_WEEKLY_STUDY='J',EVOSIM_SUPPLY='B',
@@ -31,7 +38,7 @@ env.update(TMPDIR=str(root),EVOSIM_ROUTE_PANEL='B',EVOSIM_WEEKLY_STUDY='J',EVOSI
 
 
 def valid(data,end,arm):
-    key='fieldArm' if args.field else 'provisioning'
+    key='networkArm' if args.network else 'fieldArm' if args.field else 'provisioning'
     return data.get(key)==arm and len(data['annual'])==end-1
 
 
@@ -43,7 +50,13 @@ def run(k,i,end,arm):
         assert valid(prior,end,arm)
         return
     config=dict(env,EVOSIM_PROVISIONING='B' if args.field else arm)
-    if args.field:
+    if args.network_audit:
+        config['EVOSIM_NETWORK_AUDIT']='1'
+    if args.network:
+        config.update(EVOSIM_FIELD_ARM='B',EVOSIM_NETWORK_ARM=arm)
+        if end==3:
+            config['EVOSIM_FIELD_TRACE']='1'
+    elif args.field:
         config['EVOSIM_FIELD_ARM']=arm
     if args.trace:
         config['EVOSIM_FIELD_TRACE']='1'
@@ -58,6 +71,9 @@ def run(k,i,end,arm):
         proc=subprocess.run(cmd,env=config,stdout=subprocess.PIPE,stderr=err,check=True)
     data=json.loads(proc.stdout)
     assert valid(data,end,arm)
+    if args.network_audit:
+        assert len(data['detail'])==len(data['lossTrace'])
+        assert {k:v for k,v in data.items() if k!='detail'}==json.loads((root/'network'/name).read_bytes())
     if args.trace:
         prior=json.loads((root/'forecast'/name).read_bytes())
         assert len(data['lossTrace'])==data['annual'][-1]['hungerDeaths']-data['annual'][0]['hungerDeaths']
@@ -71,6 +87,11 @@ def main():
     # Keep a bounded queue so later short checks do not sit behind all the long runs.
     pending=[(k,i,end,a) for end in (3,200) for i in range(12) for k in 'ivm' for a in
              (('ATB' if end==3 else 'ATBN') if args.field else 'ASRB')]
+    if args.network:
+        pending=[(k,i,end,a) for end in (3,200) for i in range(12) for k in 'ivm'
+                 for a in 'ACDBE']
+    if args.network_audit:
+        pending=[entry for entry in pending if entry[2]==3 and entry[3] in 'BE']
     if args.visits:
         pending=[(k,i,200,a) for i in [1,0,*range(2,12)] for k in 'iv' for a in 'VL']
     if args.trace:
@@ -95,7 +116,11 @@ def main():
                 if not args.wait or time.monotonic()-start>7200:
                     raise RuntimeError(f'Missing hourly checkpoints for {pending[:3]}')
                 time.sleep(3)
-    if args.visits:
+    if args.network_audit:
+        print('Reproduced 72 closed checks')
+    elif args.network:
+        print('Completed 180 closed checks and 180 two-century trajectories')
+    elif args.visits:
         print('Completed 48 matched visit controls')
     elif args.trace:
         print('Verified all 108 passive replays')

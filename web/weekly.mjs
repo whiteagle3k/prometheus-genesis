@@ -1,5 +1,5 @@
 import {harvestWeek,collectionRate,mealPool,recordDiet,gift} from './fieldDiet.mjs'
-import {fertile,excluded} from './weeklyFamilies.mjs'
+import {reliefDay} from './relief.mjs'
 import {settleReserves} from './provisioningStudy.mjs'
 import {openDay,planWeek} from './dailyFood.mjs'
 import {ageStores,closeStores} from './weeklyStores.mjs'
@@ -14,7 +14,7 @@ import {grantChance} from '../src/exchange.js'
 import {burden} from '../src/recessive.js'
 import {prepareAgents,beginAgents} from '../src/entities.js'
 import {riverQuarter} from './seasonalRiver.mjs'
-import {age,inside,addNeighbours,prepareFamilies,arrangeCare,familyWeek} from './weeklyFamilies.mjs'
+import {age,inside,fertile,excluded,addNeighbours,prepareFamilies,arrangeCare,familyWeek} from './weeklyFamilies.mjs'
 
 const durations=[92,92,91,90]
 const ration=a=>1.17*(a<4?.45:a<13?.72:1)
@@ -53,6 +53,7 @@ function remember(w,r){
 function visit(w,rows){
   const links=new Map(), {stats,weeks}=w.weekly, {ties,stats:aid}=w.social
   const busy=new Set()
+  for(const t of w.weekly.relief?.trips??[])busy.add(t.from)
   for(const a of rows.slice().sort((a,b)=>a.balance/a.need-b.balance/b.need)){
     if(!a.adults.length || busy.has(a.i))continue
     const field=w.weekly.field
@@ -159,6 +160,7 @@ function provision(w,r,span,trip,week){
   // Return rates divide by attended worker-days, not by high-skill
   // equivalents. Remove the ordinary goal multiplier once. Care, injury,
   // fishing, travel and recovery remain explicit deductions.
+  if(w.weekly.catchment)r.need=need
   const available=work/.93
   r.dailyPlants=calibrated ? collectionRate(w,r,available,week) :
     plantBudget(w,r,work,prior)*r.weights[week]
@@ -314,6 +316,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
         r.endOfWeek=day===steps-1
         balance(w,r)
       }
+      if(w.weekly.relief)await reliefDay(w,active,backend,day)
       if(day===steps-1){
         links=visit(w,active)
         assemble(w,active,links,week)

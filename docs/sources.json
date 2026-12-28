@@ -1008,6 +1008,16 @@
     ]
   },
   {
+    "title": "Brown trout production in Spanish streams",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://academic.oup.com/tafs/article-abstract/135/5/1348/7888409",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Brown trout telemetry in the Belgian Ardenne",
     "topics": [
       "Food and energy"
@@ -2581,7 +2591,8 @@
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7048420/",
     "usedIn": [
-      "docs/cooperation/README.md"
+      "docs/cooperation/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3916,6 +3927,7 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/abs/pii/S027737911930798X",
     "usedIn": [
+      "docs/river-food/README.md",
       "docs/seasonal-trials/README.md"
     ],
     "year": 2020
@@ -4857,6 +4869,16 @@
     "url": "https://bec.ucla.edu/wp-content/uploads/sites/108/archive/papers/Schoeninger1.pdf#page=3",
     "usedIn": [
       "docs/winter-diet/README.md"
+    ]
+  },
+  {
+    "title": "Winter counts in Białowieża",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://rcin.org.pl/ibs/Content/12099/PDF/BI002_2613_Cz-40-2_Acta-T38-nr30-386-403_o.pdf#page=5",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
