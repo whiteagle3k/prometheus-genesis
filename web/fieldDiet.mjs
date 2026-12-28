@@ -204,7 +204,7 @@ export function harvestWeek(w,rows,week){
   const targets=rows.filter(r=>!r.c.outside)
   const model=w.weekly.catchment
   if(model){
-    const taken=allocate(field,targets,share,model,w.region.km)
+    const taken=model.grounds?.harvest(field,targets,share)??allocate(field,targets,share,model,w.region.km)
     for(const [j,r] of targets.entries()){
       r.plants=sum(taken[j])
       let protein=0,fat=0

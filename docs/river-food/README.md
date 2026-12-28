@@ -2057,3 +2057,91 @@ All six networks reached an empty census. The table gives years since settlement
 The final occupied island persisted alone for 57 to 1,141 years. The model requires a resident host for every crossing. Once an island empties, even a complete recovery of its resources cannot attract a new settlement. After the penultimate island clears, all partner exchange across water stops. This is a structural limit worth testing by letting scouts assess empty sites and families pay to establish a camp. The observed sequence does not establish that recolonization would prevent extinction. Earlier hunger, changing age structure and genetic effects can still matter even when the last deaths have other causes.
 
 All 48 island replays matched their corresponding short runs at every census from year zero through year 1,000. During initial long tests, cumulative plant flows breached the conservation check even on empty islands. Replaying fractional flows without people reproduced the error. Compensated summation now tracks growth, losses and harvest in the archipelago study. It leaves local stocks, actual harvests and the 0.0001 ration tolerance unchanged. The largest absolute balance error across the six long runs was below 0.000000045 ration, compared with about 0.000333 in parallel uncompensated accounting. A separate regression injects a real imbalance and checks rejection.
+
+## Returning to empty islands
+
+[Compare the paired runs](settlement.html) · [Outcomes](settlement-summary.csv) · [Network censuses](settlement.csv) · [Island histories](settlement-islands.csv) · [Terminal windows](settlement-windows.csv)
+
+The question is whether communities last longer if they can keep in touch, divide, and settle vacant banks. We follow **the same eight islands together** for 5,000 years. A repeats the long L72, R72 and S150 settings above, including both calendar streams. B changes the following rules together. The paired comparison estimates their combined effect. It cannot identify an effect for each component. The eight islands interact. They are not eight independent replicates.
+
+### Evidence and implementation
+
+* **Reconnaissance.** [Bird et al. on the first settlement of Sahul](https://www.nature.com/articles/s41598-019-42946-9) model directed crossings. [Evidence for seafaring to Malta](https://www.nature.com/articles/s41586-025-08780-y) is a much later analogue. Neither gives the crossing frequency of a hypothetical Pleistocene archipelago. A scout party needs two available adults, a third at home and surplus for four travel rations and workdays. It records the most productive surveyed former hearth. A separate opportunity within 14 years is required to send a couple and their dependent children. They leave a worker behind, pay two rations per traveller and carry one each. Arrival creates no new resources and guarantees no births.
+* **Camp division.** [A model of African hunter-gatherer mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC10618055/) compared a range of camp sizes, including fusion and fission thresholds of 18 and 60 people. [Hill et al.](https://pubmed.ncbi.nlm.nih.gov/21393537/) report an experienced mean of 28.2 **adults**, with dispersal by either sex. We use 28 adults or 60 people to trigger a review, and review earlier above 18 people under local pressure. These are scenario choices. A already permits splits. B keeps linked households together, protects relief crews and requires a week of standing plant resources on both sides as well as labour, supply and site checks. The existing council decides whether a surveyed spring can be used.
+* **Harvest territory.** [Hadza GPS measurements](https://www.nature.com/articles/s41562-020-01002-7) and a [review of daily mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC11449209/) distinguish daily path length from radial displacement. Half of an 11 km day path gives an optimistic 5.5 km out-and-back reach. The outer band to the existing 7 km boundary costs 7/5.5 units of effort per ordinary unit. Two-kilometre squares divide their dry area among mapped plant patches. Within each species, these weights split the original stock and capacity. Patches reachable from the same possible hearths at the same cost are pooled. Replacement fills vacancies, losses reduce standing stocks, and overlapping claims share one inventory. A move cannot reset a depleted patch. River cohorts and game retain their previous models.
+* **Social memory.** [Strontium evidence from ostrich eggshell beads](https://pmc.ncbi.nlm.nih.gov/articles/PMC7104358/) supports durable exchange networks. [Agta research on sharing](https://pubmed.ncbi.nlm.nih.gov/27493770/) associates camp stability with reciprocity. Successful visits, transfers and moves renew a route for two seven-year rotations. At the next matching opportunity a known route can carry an eligible adult toward a potential partner, or food to a short camp. No marriage is assigned. Household stocks fund each shipment of up to 5.64 rations plus two for travel. The parcel size comes from the existing local delivery model. Distance, boat capacity, travel costs, route expiry and safety margins are assumptions, not archaeological estimates.
+* **Final generations.** [White's demographic simulations](https://jasss.soc.surrey.ac.uk/20/4/9.html) motivate tracking age, sex and potential partners alongside population. We count births, deaths and eligible woman-days across the final 25, 50 and 100 calendar years. A missing available man, a pedigree barrier and a disconnected camp are separate counters. The last census with residents determines the end of each island's final occupation. A population still present in year 5,000 is censored. Annual observations can miss gaps shorter than a year.
+
+### Reproduction
+
+Run from the Genesis checkout using Node 22, Python 3 and the native Prometheus environment. Set `ROOT` to an empty, private scratch directory. The third year is independent of fitting. It can run after the first two years. No live model or public account is involved.
+
+```sh
+EVOSIM_FIELD_DIET=1 PANELS=h INDICES="0 1 2 3 12 13 14 15" JOBS=8 bash tools/provision-study.sh "$ROOT"
+python3 tools/settlement-runs.py "$ROOT" --jobs 3
+python3 tools/settlement-runs.py "$ROOT" --mechanisms --jobs 1
+python3 tools/settlement-runs.py "$ROOT" --arm B --audit --jobs 2
+python3 tools/settlement-runs.py "$ROOT" --arm return --jobs 2
+python3 tools/settlement-runs.py "$ROOT" --arm C --jobs 2
+node tools/settlement-holdout.mjs "$ROOT"
+python3 tools/settlement-report.py "$ROOT"
+node --test tests/archipelago.test.mjs
+node tests/settlement-view.mjs
+```
+
+All annual tables include the opening census. Deaths, births and trip counters are cumulative. The initial people, weather and shock streams are checked for agreement. Annual totals for A must also match every archived value through year 5,000. The mortality rate divides deaths assigned to hunger by observed person-days and multiplies by 365,000. The year of the first network-wide empty census is distinct from the first temporary vacancy of one island. A 25-year stay is measured from the first post-landing census through 25 more censuses. This tracks occupation of the site at island scale, without assuming that all original settlers or their descendants stayed.
+
+### Where the models diverge
+
+[Short component tests](settlement-mechanisms.csv) use the first calendar only, with the original 72- and 150-resident rotating settings. Each row below adds one change to the preceding row. The counts cover the full network through year 15. The order matters. These are exploratory runs chosen after inspecting the pilot.
+
+| Rules | R72 residents | R72 hunger deaths | S150 residents | S150 hunger deaths |
+| --- | ---: | ---: | ---: | ---: |
+| A | 667 | 16 | 719 | 539 |
+| New claim order with weekly pooling | 666 | 16 | 719 | 543 |
+| Persistent stock, equal weight per patch | 517 | 170 | 252 | 959 |
+| Weight by mapped dry area | 556 | 134 | 260 | 966 |
+| Charge outer-band effort | 520 | 155 | 271 | 929 |
+| Earlier household division | 522 | 160 | 298 | 928 |
+| B including sea routes | 520 | 145 | 299 | 928 |
+
+Keeping local depletion is the biggest change in these two sequences. For S150 the early division rule opens 12 new hearths in the first year. Scouting and relocation consume food or labour before the families see a return. More hearths do not guarantee lower first-year mortality. The pilot had originally inherited a two-season waiting period from A. The final B rule lets crowded groups survey up to three nearby springs at the opening council, with round-trip labour charged for each. The 15-year pilot is excluded from all long-run comparisons.
+
+### What stopped the landings?
+
+The navigation audit replays B and requires identical annual island records. A paid scout trip can be followed by multiple decisions on the same information. The audit classifies each unsuccessful decision by the furthest gate reached by any candidate household. In S150, 75 surveys led to 150 follow-up decisions. In 68 there was no mutually partnered couple of reproductive age. In 71 the most advanced candidate family included someone who had already migrated by sea. Ten more stopped at the availability, pregnancy, nursing or energy check. One stopped at the departure check. No S150 family reached the landing stage in B. These are counts of decisions, not distinct families, and the gate order matters.
+
+The inherited one-crossing rule limits people who migrated as children too. A separate [repeat migration test](settlement-return.csv) changes that rule only for family settlement of vacant islands. A previously relocated person becomes eligible seven years after the last recorded move. This is a hypothetical waiting period, selected to match one rotation. B and the sensitivity run use the same founders and weather.
+
+| S150 calendar | Landings in B | Landings with repeat moves | Present after 25 years | B first empty | Repeat moves first empty |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 2 | 2 | 520 | 360 |
+| 2 | 0 | 3 | 3 | 392 | 421 |
+
+Allowing moves again restored some settlements. The change in network duration had opposite signs in the two runs. Resettlement redistributes people from a finite donor population and can also reduce its options for forming new couples.
+
+### Checking the harvest constraint
+
+The [independent hourly comparison](settlement-holdout.csv) uses the third 365-day year on each island. This is a feasibility test. Supply the actual plant deliveries to each camp as weekly requests, freeze the end-of-year-two map and calculate how much the fitted allocator can deliver. Requests cap returns at the observed total, so a score of 100% cannot detect an overly generous model. This comparison does not simulate demand, estimate mortality or validate historic population sizes.
+
+Across 416 island-weeks, A and the pooled control can deliver 100% of the requested energy, equal-weight persistent plots 96.9%, dry-area weights 96.4%, and B with outer travel charges 90.0%. The fitted output per workday already includes walking. Applying a second effort cost to the outer ring can count part of the trip twice. In this test, even a fully supplied outer plot costs more work than the submitted request allows. Two islands had a hearth change position between the opening and closing snapshots. Restricting the comparison to the other six gives 96.1% with area weights and 89.4% in B.
+
+The [additional C runs](settlement-calibrated.csv) retain B's physical limit of seven kilometres, persistent stores, sites, household rules and routes. They use the observed workday rate without the extra outer-band surcharge. C was selected after examining the hourly comparison. Further validation needs another independent observation period.
+
+### Five-thousand-year outcomes
+
+All simulations continue through year 5,000 even if the last person dies earlier. There is no immigration from outside the network. The numbers below are years since the new settlement, ending at the first census when all eight islands are empty. Each pair of numbers shows calendar 1 and calendar 2 in that order.
+
+| Founders and base links | A previous rules | B local ground and new routes | C fitted travel cost |
+| --- | ---: | ---: | ---: |
+| 72, fixed neighbours | 2,157 / 1,853 | 441 / 465 | 651 / 706 |
+| 72, rotating neighbours | 1,894 / 1,703 | 440 / 329 | 749 / 568 |
+| 150, rotating with family visits | 1,625 / 1,259 | 520 / 392 | 462 / 750 |
+
+B ends earlier than A in six paired comparisons. C lasts longer than B in five and ends earlier than A in all six. B records 108 paid surveys and 12 family landings, of which 11 are followed by 25 years of continuous occupation. Reopening an island is possible, but no network reaches year 5,000 with people. This result is specific to the dispersion, initial camps, stock reconstruction, family constraints and mortality assumptions in this implementation. It does not imply a historical limit on island settlement.
+
+Across the six final 100-year windows in B, there are 86 births and 284 deaths. The simulation attributes 27 deaths to hunger. Both R72 networks record zero hunger deaths in that period. In R72 calendar 1, 24,051 of 40,137 eligible woman-days were spent without a partner because of a kinship exclusion. Calendar 2 records 51,073 days without an available man and 47,708 blocked by kinship out of 129,687 eligible woman-days. These counters describe time exposed to obstacles, not births that would necessarily have occurred. Earlier food losses can alter the ages and family ties of the people who remain. A cause of an individual death is different from the sequence that leaves a community with no new births.
+
+Across these six networks per rule set, the median year of the first completely empty census was 1,778 in A, 440.5 in B and 678.5 in C. Pooling person-days across all six runs gives 5.07, 12.27 and 9.15 hunger deaths per 1,000 person-years respectively. C records 27 landings, with 26 occupations lasting at least another 25 annual censuses. These descriptive totals combine different opening population sizes. The matched rows above are the primary comparison.
+
+The archive check matched all 30,006 annual network records from A. The six B audit runs matched all individual island censuses from the original B runs. The tests check conservation of residents, travelling food and field stocks. Those checks establish internal consistency only. A useful next test would compare local plant replacement and seasonal movement against independent hourly records for each camp, including years of poor returns, before using any of the three variants to estimate carrying capacity.

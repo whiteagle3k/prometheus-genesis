@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returning to empty islands · EvoSim field notes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#153235;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1020px,93%);margin:auto}header{display:flex;justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid #c5d0c9;font-weight:650;font-size:.88rem}
+h1,h2{font:normal clamp(2.2rem,6vw,4.2rem)/1.07 Georgia,serif;letter-spacing:-.04em;margin:1.7rem 0 .6rem}h2{font-size:clamp(1.7rem,4vw,2.4rem)}
+p{max-width:76ch;margin:.65rem 0 1.3rem}a{color:inherit;text-underline-offset:3px}
+section{margin:1rem 0;padding:clamp(12px,3vw,26px);border:1px solid #d5dad2;border-radius:16px;background:#fffefa}
+label,small,footer{font-size:.86rem;color:#486264}select,button{font:inherit;border:1px solid #bccac4;border-radius:8px;color:#153235;background:white;min-height:44px;padding:7px;cursor:pointer}
+select{display:block;width:100%;margin-top:4px;font-size:1rem}button:hover,select:hover{background:#e8f4ed}
+nav,.buttons{display:flex;gap:.65rem;flex-wrap:wrap}nav label{flex:1 1 155px}nav label:first-child{flex-grow:1.6}
+#year{width:100%;margin:12px 0 18px;accent-color:#05675e;cursor:pointer}
+#time{font-size:1.2rem;font-weight:650}#chart{display:block;width:100%;height:265px;cursor:crosshair}
+.dark{color:#f8f6ea;background:#102e33;border:none}.dark small{color:#c6d6d5}
+.A{color:#a8491a}.B{color:#00695b}.dark .A{color:#ffb675}.dark .B{color:#70e1c0}
+.legend{display:flex;gap:14px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+#values{display:flex;gap:20px;flex-wrap:wrap;font-size:1rem}#values strong{display:block;font:normal 2.2rem Georgia,serif}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:right;border-bottom:1px solid #dde4de;padding:9px 2px}th:first-child,td:first-child{text-align:left;width:55%}
+td:first-child{color:#435c5d}th{font-weight:600}tr:last-child td{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:14px}.grid section{margin:0}
+h3{margin:0 0 .5rem;font:normal 1.5rem Georgia,serif}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+article{border-top:2px solid #abbeba;padding:10px 0}article div{display:flex;justify-content:space-between;font-size:.95rem}
+footer{padding:1rem 0 3rem}footer a{margin-right:1rem}
+@media(max-width:480px){body{font-size:.95rem}table{font-size:.82rem}th:first-child,td:first-child{width:48%}#values strong{font-size:1.65rem}#chart{height:210px}header{font-size:.78rem}h1{font-size:2.2rem}}
+</style></head>
+<body><header><span>EVOSIM &nbsp; / &nbsp; FIELD NOTES</span><a href="archipelago.html">Earlier trial ↗</a></header>
+<main><h1>Returning to empty islands</h1>
+<p>What happens when a family can settle a deserted shore? Follow eight linked islands through 5,000 years. Compare the same starting families and weather under two sets of rules.</p>
+<nav>
+<label>Founders per island<select id="panel"><option value="R72">72 · rotating neighbours</option><option value="S150">150 · family visits</option><option value="L72">72 · fixed neighbours</option></select></label>
+<label>Calendar<select id="rep"><option value="1">Repeat 1</option><option value="2">Repeat 2</option></select></label>
+<label>Across all islands<select id="metric"></select></label>
+</nav>
+<section class="dark">
+<div class="legend"><div id="values"></div><output id="time" for="year"></output></div>
+<canvas id="chart" aria-label="Two annual series. Move the year slider for exact values."></canvas>
+<input type="range" id="year" min="0" max="5000" value="500" aria-label="Year since arrival">
+<div class="buttons"><button id="opening">First year</button><button id="land">First landing</button><button id="late">Last birth</button><button id="end">Year 5,000</button></div>
+<p><small id="explain"></small></p>
+</section>
+<p><strong class="A">A · Previous model</strong> requires a resident host for every crossing. <strong class="B">B · New rules</strong> lets scouts map empty shores, families split earlier and neighbours revisit known routes. Harvest pressure stays with each patch. Food and travellers come from an existing community.</p>
+<h2>How long did they last?</h2>
+<p id="reading"></p>
+<div class="grid"><section><h3>Whole run</h3><table id="outcome"></table></section>
+<section><h3>Last generations</h3><label>Years before each network’s endpoint<select id="span"><option>100</option><option>50</option><option>25</option></select></label><table id="window"></table>
+<small>Percentages use eligible woman-days in the chosen period. Categories omit other reasons for waiting. Each arm has its own end date.</small></section></div>
+<section><h3>Did we count travel twice?</h3>
+<p>The hourly gathering rate already includes walking. B charges extra for the outer part of each territory. In a separate check, C keeps local depletion and drops that extra charge. On a third year of hourly data, B could supply 90.0% of observed plant deliveries. C could supply 96.4%.</p>
+<p id="sensitivity"></p><small>This extra test was chosen after reviewing the data. The graph above keeps the original comparison.</small></section>
+<h2>Which islands were resettled?</h2>
+<p>The year shown is the first empty census after the <strong>last</strong> occupation. A landing counts when a family arrives. A stay of 25 years requires continuous annual occupancy without another landing. A dash means the island was still inhabited at the end.</p>
+<section id="tiles"></section>
+<footer>These are exploratory simulations, with two repeats per setting. Travel opportunities are hypothetical. The eight islands share migrants, so their outcomes are linked. The daily food ledger and weekly human decisions run alongside seasonal animal populations.<p><a href="settlement-calibrated.csv">Travel costs</a><a href="settlement-return.csv">Repeat migration</a><a href="settlement-holdout.csv">Hourly comparison</a><a href="settlement-mechanisms.csv">Short tests</a><a href="settlement-summary.csv">Outcomes</a><a href="settlement.csv">Annual totals</a><a href="settlement-windows.csv">Final generations</a><a href="settlement-islands.csv">Islands</a></p></footer>
+</main><script>
+const data=__STUDY__
+const el=id=>document.getElementById(id)
+const labels=['Residents','Occupied islands','Islands with children and fertile pairs','Children under 18','Women of reproductive age','Men of reproductive age','Fertile pairs','Hunger deaths','Births','Deaths','Arrivals','Landings on empty islands','Scouting trips','Camp divisions','New mixed pairs']
+el('metric').innerHTML=labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')
+const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:1})
+const arms=['A','B']
+let curves,peak,summary
+function selection(rows){
+  return rows.filter(r=>r.panel===el('panel').value && r.rep===+el('rep').value)
+}
+function table(id,rows,fields){
+  el(id).innerHTML='<tr><th>Measure</th><th class="A">A</th><th class="B">B</th></tr>'+
+    fields.map(([label,key])=>'<tr><td>'+label+'</td>'+rows.map(r=>'<td>'+(typeof key==='function'?key(r):fmt(r[key]))+'</td>').join('')+'</tr>').join('')
+}
+function periods(){
+  const ratio=k=>r=>r.eligibleDays?fmt(100*r[k]/r.eligibleDays)+'%':'—'
+  table('window',selection(data.windows).filter(w=>w.window===+el('span').value),[
+    ['End year','end'],['Starting residents','initial'],['Starting pairs','pairsAtStart'],['Births','births'],['Deaths','deaths'],
+    ['Hunger deaths','hungerDeaths'],['Paired',ratio('pairedDays')],['No available man',ratio('unmatchedDays')],
+    ['Kin barrier',ratio('kinBlockedDays')],['Partner out of reach',ratio('remoteDays')]])
+}
+function selectRun(){
+  summary=selection(data.summary)
+  const [a,b]=summary
+  const [c]=selection(data.calibrated)
+  el('sensitivity').textContent='For this setting, C '+(c.finalEmpty?'reached an empty census in year '+fmt(c.finalEmpty):'was still occupied in year 5,000')+'. It recorded '+fmt(c.hungerPer1000)+' hunger deaths per 1,000 person-years, compared with '+fmt(b.hungerPer1000)+' in B.'
+  table('outcome',summary,[['First year hunger deaths','firstYearHunger'],['Hunger deaths per 1,000 person-years','hungerPer1000'],
+    ['Occupied island-years','occupiedYears'],['Last birth','lastBirth'],['Last arrival','lastMove'],['First empty census','finalEmpty'],
+    ['People at year 5,000','people'],['Camp divisions','splits'],['Scouting trips','scouts'],['Landings','colonies'],
+    ['Held 25 years',r=>fmt(r.held25)+' / '+fmt(r.follow25)],['Repeat contacts','returns'],['Food shipments','aid'],['Rations shared','gifts']])
+  el('reading').textContent=a.finalEmpty&&b.finalEmpty?'The last island emptied in year '+fmt(a.finalEmpty)+' under A and '+fmt(b.finalEmpty)+' under B. '+(b.finalEmpty===a.finalEmpty?'Both ended together.':'B ended '+fmt(Math.abs(b.finalEmpty-a.finalEmpty))+' years '+(b.finalEmpty>a.finalEmpty?'later.':'earlier.')):'At least one network was still occupied at the end. Its eventual duration is unknown.'
+  const sites=selection(data.islands)
+  el('tiles').innerHTML=sites.filter(r=>r.arm==='A').map(r=>'<article><small>Island '+r.seed+'</small>'+sites.filter(t=>r.seed===t.seed).map(t=>'<div><b class="'+t.arm+'">'+t.arm+'</b><span>Empty '+fmt(t.finalEmpty)+'</span><span>'+fmt(t.colonies)+' landings</span></div>').join('')+'</article>').join('')
+  periods()
+  selectMetric()
+}
+function selectMetric(){
+  const m=+el('metric').value
+  curves=summary.map(r=>{
+    const points=data.series[[r.arm,r.panel,r.rep,5000].join('.')].map(row=>row[m])
+    return points.concat(Array(5001-points.length).fill(points.at(-1)))
+  })
+  peak=Math.max(1,...curves[0],...curves[1])
+  el('explain').textContent=m===14?'Cumulative new pairs with one person who crossed the water and one who did not.':m>=7?'Cumulative count since settlement. The last birth button goes to the last birth under B.':'Annual census across eight islands. The landing and last birth buttons use B.'
+  el('land').disabled=!summary[1].colonies
+  draw()
+}
+function draw(){
+  const y=+el('year').value,c=el('chart'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1
+  el('time').textContent='Year '+fmt(y)
+  el('values').innerHTML=arms.map((a,i)=>'<span class="'+a+'">'+a+(i?' · New rules':' · Previous')+'<strong>'+fmt(curves[i][y])+'</strong></span>').join('')
+  c.width=w*d;c.height=h*d
+  const g=c.getContext('2d')
+  g.scale(d,d)
+  const X=t=>8+(w-16)*t/5000,Y=n=>24+(h-52)*(1-n/peak)
+  g.font='12px system-ui'
+  for(const n of [0,peak/2,peak]){
+    g.fillStyle='#426066';g.fillRect(8,Y(n),w-16,1)
+    g.fillStyle='#b9cccb';g.fillText(fmt(n),8,Y(n)-5)
+  }
+  g.textAlign='center'
+  for(const t of [0,1000,2000,3000,4000,5000])g.fillText(t===0?'0':t/1000+'k',X(t),h-6)
+  curves.forEach((v,i)=>{
+    g.strokeStyle=g.fillStyle=i?'#70e1c0':'#ffb675'
+    g.lineWidth=1.6;g.setLineDash(i?[]:[5,3]);g.beginPath()
+    v.forEach((n,t)=>g.lineTo(X(t),Y(n)))
+    g.stroke();g.beginPath();g.arc(X(y),Y(v[y]),4,0,Math.PI*2);g.fill()
+  })
+  g.fillStyle='#ffffff88';g.fillRect(X(y),16,1,h-40)
+}
+function jump(t){el('year').value=Math.min(5000,Math.max(0,t));draw()}
+el('year').oninput=draw
+el('chart').onclick=e=>jump(Math.round((e.offsetX-8)*5000/(el('chart').clientWidth-16)))
+el('opening').onclick=()=>jump(1)
+el('end').onclick=()=>jump(5000)
+el('land').onclick=()=>jump(data.series[['B',summary[1].panel,summary[1].rep,5000].join('.')].findIndex(x=>x[11]))
+el('late').onclick=()=>jump(summary[1].lastBirth)
+el('metric').onchange=selectMetric
+el('panel').onchange=el('rep').onchange=selectRun
+el('span').onchange=periods
+window.onresize=draw
+selectRun()
+</script></body></html>

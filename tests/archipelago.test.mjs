@@ -104,3 +104,122 @@ test('No empty hosts, foodless journeys, separated children or departures by the
     assert.ok(!send.drop && !land.add)
   }
 })
+
+import {Grounds,households,found} from '../tools/territory.mjs'
+import {contact,unload} from '../tools/voyages.mjs'
+
+test('A paid survey precedes a real family landing. Passage and food are separate',()=>{
+  const a=harbour(0,1),b=harbour(1,0),registry=new Registry(),routes=new Map()
+  b.people=[]
+  b.weekly.clock.opening=0
+  b.camps[0].area=12
+  b.camps[0].food=50
+  b.camps[0].lots.fill(0)
+  a.camps[0].lots=[30,5,5]
+  a.baseCall=b.baseCall=true
+  const stats=()=>({scouts:0,settlers:0,colonies:0,invitations:0,departures:0,arrivals:0,
+    families:0,familyMembers:0,sent:0,received:0,travel:0})
+  const s=stats(),t=stats()
+  const trip=()=>{
+    const [send,land]=contact(routes,registry,a,b,false)
+    unload(a,send,s)
+    unload(b,land,t)
+  }
+  trip()
+  assert.equal(s.scouts,1)
+  assert.equal(b.people.length,0)
+  assert.equal(a.camps[0].cost,4)
+  for(const w of [a,b])Object.assign(w,{baseCall:false,base:4,records:[],y:8})
+  trip()
+  assert.equal(t.colonies,1)
+  assert.equal(t.settlers,3)
+  assert.equal(s.travel,6)
+  assert.equal(s.departures,t.arrivals)
+  assert.equal(kinship(b,b.people[0].id,b.people[2].id),.25)
+  assert.equal(s.sent,t.received)
+  assert.ok(Math.abs(a.camps[0].stock+a.camps[0].preserved-27)<1e-8)
+  assert.ok(Math.abs(b.camps[0].stock+b.camps[0].preserved-3)<1e-8)
+})
+
+test('Known routes can deliver surplus, expired routes cannot',()=>{
+  for(const y of [15,16]){
+    const a=harbour(0,1),b=harbour(1,0)
+    a.baseCall=b.baseCall=false
+    a.y=b.y=y
+    b.camps[0].lots=[1,0,0]
+    const [offer,receive]=contact(new Map([['0/1',{last:1}]]),new Registry(),a,b,false)
+    assert.equal(!!offer.send,y===15)
+    if(!offer.send)continue
+    const s={sent:0,aid:0,gifts:0,returns:0},t={received:0}
+    unload(a,offer,s)
+    unload(b,receive,t)
+    assert.equal(s.sent,t.received)
+    assert.ok(Math.abs(s.sent-5.64)<1e-8)
+    assert.ok(Math.abs([...a.camps[0].lots,...b.camps[0].lots].reduce((x,y)=>x+y)-19)<1e-8)
+  }
+})
+
+test('Local stock stays depleted across moves, competing claims and recovery',()=>{
+  const a={x:1,z:0},b={x:2,z:0}
+  const land=new Grounds([a,b],[[{reach:[2,0],capacity:20,stock:20},{reach:[0,2],capacity:20,stock:20}]])
+  const harvest=(amount,...cs)=>land.harvest({stock:[amount],capacity:[40]},cs.map(c=>({c,request:30})),[1]).flat()
+  assert.deepEqual(harvest(40,a,a),[10,10])
+  assert.deepEqual(harvest(20,a),[0])
+  assert.deepEqual(harvest(25,a),[5])
+  assert.deepEqual(harvest(20,b),[20])
+  assert.equal(land.survey(a).food,0)
+  assert.equal(land.survey(b).food,0)
+})
+
+test('Crowding splits whole families only when both sides can eat',()=>{
+  const w={time:40*year,weekly:{relief:{trips:[]},catchment:{grounds:{survey:()=>({food:140})}}}}
+  const people=Array.from({length:10},(_,i)=>harbour(0,1).people.slice(0,3).map(p=>({...p,
+    id:p.id+i*3,partner:p.partner==null?null:p.partner+i*3,parents:p.parents.map(id=>id+i*3),
+    carer:p.carer==null?null:p.carer+i*3}))).flat()
+  const c={store:1,dried:0,potential:20}
+  w.weekly.relief.trips=[{crew:[1]}]
+  const party=households(w,people)
+  assert.equal(party.length,15)
+  assert.ok(party.every(p=>p.id>2 && p.parents.every(id=>party.some(q=>q.id===id))))
+  assert.equal(found(w,people,c,c,false,()=>false),undefined)
+  assert.deepEqual(found(w,people,c,c,false,()=>true),party)
+})
+
+test('A remembered passage can carry an eligible adult, never a protected dependant',()=>{
+  const a=harbour(0,1),b=harbour(1,0)
+  a.people[3].unpairedSince=0
+  b.people[3].unpairedSince=0
+  b.people[3].sex=1
+  a.baseCall=b.baseCall=false
+  a.y=b.y=8
+  const [send,land]=contact(new Map([['0/1',{last:1}]]),new Registry(),a,b,false)
+  assert.deepEqual(send.drop,[3])
+  assert.equal(land.add[0].partner,null)
+  assert.ok(send.exchange && send.repeat)
+})
+
+test('Outer-band effort is bounded and introducing a real stock error still fails',()=>{
+  const c={x:1,z:0},row={reach:[1],capacity:20,stock:20}
+  const land=new Grounds([c],[[row]])
+  const [[got]]=land.harvest({stock:[20],capacity:[20]},[{c,request:7}],[1])
+  assert.ok(Math.abs(got-5.5)<1e-8)
+  assert.equal(row.stock,14.5)
+  assert.throws(()=>land.harvest({stock:[21],capacity:[20]},[],[1]),/Territory balance/)
+})
+
+test('Return sensitivity changes only the crossing restriction after seven years',()=>{
+  for(const [years,renew,expected] of [[6,true,0],[7,false,0],[7,true,1]]){
+    const a=harbour(0,1),b=harbour(1,0)
+    a.people[0].crossed=true
+    a.people[0].movedAt=a.time-years*year
+    b.people=[]
+    a.baseCall=b.baseCall=false
+    a.y=b.y=8
+    const routes=new Map([['0/1',{landing:{source:0,y:1,j:0,food:100}}]])
+    const audit={landed:0,alreadyCrossed:0}
+    const [,arrival]=contact(routes,new Registry(),a,b,true,audit,renew)
+    assert.equal(+!!arrival.colony,expected)
+    assert.equal(audit.landed,expected)
+    assert.equal(audit.alreadyCrossed,1-expected)
+  }
+})

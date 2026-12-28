@@ -13,6 +13,12 @@ import {checkClock} from '../web/clock.mjs'
 import {participants} from '../web/participants.mjs'
 import {sites,panels,seedFamilies,invitation,Registry,meet,applyVisit,childSurvival} from './archipelago.mjs'
 
+import {territory,found} from './territory.mjs'
+import {harbours,contact,unload,navigationAudit} from './voyages.mjs'
+
+const arm=process.env.EVOSIM_SETTLERS
+const voyages=['B','C','return'].includes(arm)
+
 async function run({index,panel,rep,end,root}){
   const i=sites[index],n=Number(panel.slice(1)),site=studySite(i,false)
   const founders=(w,initial)=>seedFamilies(w,initial,n,block=>
@@ -27,6 +33,17 @@ async function run({index,panel,rep,end,root}){
   stats.loadDeaths=0
   v.strait={migrants:{},children:0}
   const travel={invitations:0,arrivals:0,departures:0,travel:0,families:0,familyMembers:0,visits:0,hosted:0}
+  if(arm){
+    Object.assign(travel,{colonies:0,settlers:0,scouts:0,returns:0,sent:0,received:0,
+      exchanges:0,aid:0,gifts:0,crossPairs:0})
+    w.onNewPair=(a,b)=>{if(!!a.crossed!==!!b.crossed)travel.crossPairs++}
+  }
+  if(arm && arm!=='A'){
+    assert.ok(['pooled','patches','land','effort','division','B','C','return'].includes(arm))
+    // C uses the fitted output per workday without a second trip charge.
+    v.catchment.grounds=territory(w,arm==='C'?'land':arm)
+    if(voyages || arm==='division')v.found=found
+  }
   let generation=0,days=0,base=0
   w.onNewborn=p=>{generation=Math.max(generation,p.generation)}
   w.onWeek=r=>{days+=r.band.length*r.span}
@@ -41,14 +58,18 @@ async function run({index,panel,rep,end,root}){
     for(let y=0;y<=end;y++){
       if(y)for(let q=0;q<4;q++){
         if(q===1){
-          const call=invitation(panel,rep,y,index)
+          const baseInvite=invitation(panel,rep,y,index)
+          const call=baseInvite??(voyages?invitation(panel,rep,y,index,1):null)
           if(call){
-            const request={...call,index,time:w.time,base,records:w.lineage.slice(base),people:w.people,
-              familyCalendar:!!w.familyCalendar,camps:w.camps.map(c=>({lots:c.lots??[]})),
+            const request={...call,baseCall:!!baseInvite,index,time:w.time,base,records:w.lineage.slice(base),people:w.people,
+              familyCalendar:!!w.familyCalendar,camps:voyages?harbours(w):w.camps.map(c=>({lots:c.lots??[]})),
               away:v.relief.trips.flatMap(t=>t.crew)}
             parentPort.postMessage(request)
             const [change]=await once(parentPort,'message')
-            applyVisit(w,change,travel)
+            if(voyages){
+              if(baseInvite)travel.invitations++
+              unload(w,change,travel)
+            }else applyVisit(w,change,travel)
             base=w.lineage.length
           }
         }
@@ -69,20 +90,28 @@ async function run({index,panel,rep,end,root}){
       const {loadDeaths,doubleBirths,eligibleDays,pairedDays,kinBlockedDays}=stats
       annual.push({year:y,people:w.people.length,pairs,children,births,deaths,hungerDeaths,days,
         loadDeaths,doubleBirths,generation,eligibleDays,pairedDays,kinBlockedDays,
-        immigrantChildren:v.strait.children,...travel})
+        immigrantChildren:v.strait.children,...travel,
+        ...(arm?{
+          unmatchedDays:stats.unmatchedDays,remoteDays:stats.remoteDays,
+          women:w.people.filter(p=>p.sex && fertile(w,p)).length,
+          men:w.people.filter(p=>!p.sex && fertile(w,p)).length,
+          elders:w.people.filter(p=>age(w,p)>=55).length,
+          camps:new Set(w.people.map(p=>p.tribe)).size,
+          splits:w.social.stats.splits,mergers:w.social.stats.mergers
+        }:{})})
       if(y && y%100===0)parentPort.postMessage({progress:y,index,people:w.people.length})
     }
     const weather=createHash('sha256').update(JSON.stringify([v.rangeStudy.weather.calendar,v.clock.events.calendar])).digest('hex')
     const {peak,naivePeak}=v.field.field.compensated
-    parentPort.postMessage({result:{index,seed:w.origin,initial,weather,annual,peak,naivePeak}})
+    parentPort.postMessage({result:{index,seed:w.origin,initial,weather,annual,peak,naivePeak,spatialError:v.catchment.grounds?.peak}})
   }finally{await backend.close()}
 }
 
 async function network(root,panel,rep,end,out){
   assert.ok(panels.includes(panel) && [1,2].includes(rep) && Number.isInteger(end) && end>0 && end<=5000)
-  const registry=new Registry(),pending=new Map()
+  const registry=new Registry(),routes=new Map(),pending=new Map()
   const workers=sites.map((_,index)=>new Worker(new URL(import.meta.url),{workerData:{root,panel,rep,end,index}}))
-  const results=[]
+  const results=[],navigation=voyages?navigationAudit():undefined
   try{
     await Promise.all(workers.map((worker,i)=>new Promise((resolve,reject)=>{
       worker.on('error',reject)
@@ -96,7 +125,8 @@ async function network(root,panel,rep,end,out){
           if(!peer){pending.set(key,m);return}
           pending.delete(key)
           const [a,b]=i<m.peer?[m,peer]:[peer,m]
-          const [left,right]=meet(registry,a,b,panel.startsWith('S'))
+          const [left,right]=voyages?contact(routes,registry,a,b,panel.startsWith('S'),navigation,arm==='return'):
+            meet(registry,a,b,panel.startsWith('S'))
           workers[a.index].postMessage(left)
           workers[b.index].postMessage(right)
         }catch(e){reject(e)}
@@ -106,10 +136,11 @@ async function network(root,panel,rep,end,out){
     for(let y=0;y<=end;y++){
       const sum=k=>results.reduce((a,r)=>a+r.annual[y][k],0)
       assert.equal(sum('arrivals'),sum('departures'))
+      if(arm)assert.ok(Math.abs(sum('sent')-sum('received'))<1e-6)
       assert.equal(sum('visits'),sum('hosted'))
       assert.equal(sum('travel'),2*(sum('departures')+sum('visits')))
     }
-    writeFileSync(out+'.part',JSON.stringify({panel,rep,end,results}))
+    writeFileSync(out+'.part',JSON.stringify({arm,panel,rep,end,results,navigation}))
     renameSync(out+'.part',out)
   }finally{await Promise.all(workers.map(worker=>worker.terminate()))}
 }

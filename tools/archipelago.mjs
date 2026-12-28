@@ -117,14 +117,14 @@ export class Registry {
 }
 const stock=c=>c.lots.reduce((a,b)=>a+b,0)
 const choose=(clock,items)=>items[Math.floor(rand(clock)*items.length)]
-const free=(w,p)=>fertile(w,p) && p.partner==null && !p.delivery && !(p.seekAfter>w.time)
-const nursing=(w,p)=>p.lactatingUntil>w.time || w.time-p.lastDelivery<3*year
-function outbound(w,people){
+export const free=(w,p)=>fertile(w,p) && p.partner==null && !p.delivery && !(p.seekAfter>w.time)
+export const nursing=(w,p)=>p.lactatingUntil>w.time || w.time-p.lastDelivery<3*year
+export function outbound(w,people,renew=false){
   const ids=new Set(people.map(p=>p.id))
   const tribe=people[0].tribe
   const band=w.people.filter(p=>p.tribe===tribe)
   return people.every(p=>p.tribe===tribe && !w.away.includes(p.id) && !p.delivery &&
-    !p.crossed && p.energy>40 && !nursing(w,p)) &&
+    (!p.crossed || renew && w.time-p.movedAt>=7*year) && p.energy>40 && !nursing(w,p)) &&
     band.some(p=>!ids.has(p.id) && !w.away.includes(p.id) && age(w,p)>=18 && age(w,p)<65) &&
     stock(w.camps[tribe])>=band.length+2*people.length &&
     !w.people.some(p=>age(w,p)<12 && !ids.has(p.id) && (ids.has(p.carer)||p.parents.some(i=>ids.has(i))))
@@ -154,10 +154,10 @@ function familyTrip(w,to,clock){
   if(options.length)return {party,host:options[0].i}
 }
 
-export function meet(registry,left,right,households){
+export function meet(registry,left,right,households,registered=false){
   assert.ok(left.index===right.peer && left.peer===right.index && left.y===right.y &&
     left.time===right.time && left.seed===right.seed)
-  for(const w of [left,right])registry.receive(w)
+  if(!registered)for(const w of [left,right])registry.receive(w)
   const clock={seed:left.seed}
   const [a,b]=rand(clock)<.5?[left,right]:[right,left]
   const results=[{},{}]
@@ -191,8 +191,8 @@ export function meet(registry,left,right,households){
   return results
 }
 
-export function applyVisit(w,change,s){
-  s.invitations++
+export function applyVisit(w,change,s,countInvitation=true){
+  if(countInvitation)s.invitations++
   const {drop,add,records,paid,camp}=change
   if(change.host!=null){
     w.camps[change.host].cost++

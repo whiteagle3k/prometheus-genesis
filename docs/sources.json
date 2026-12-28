@@ -534,6 +534,16 @@
     ]
   },
   {
+    "title": "A model of African hunter-gatherer mobility",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10618055/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "a model of saturation with soak time",
     "topics": [
       "Food and energy"
@@ -1806,6 +1816,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/",
     "usedIn": [
       "docs/stewardship/README.md"
+    ]
+  },
+  {
+    "title": "Evidence for seafaring to Malta",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.nature.com/articles/s41586-025-08780-y",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -4158,6 +4178,16 @@
       "docs/seasonal-trials/README.md"
     ],
     "year": 2020
+  },
+  {
+    "title": "review of daily mobility",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11449209/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "title": "review of Middle Palaeolithic freshwater fish remains",

@@ -206,6 +206,27 @@ export function seasonalCouncil(w){
   for(const i of occupied){
     const c=w.camps[i], band=residents(w,i)
     if(!band.some(p=>adult(w,p)) || c.received===w.quarter)continue
+    // A fresh start can double the number of families at a hearth.
+    // Fund an immediate survey before charging the first season's meals.
+    if(w.weekly?.found && band.length>18 && (c.review===w.quarter || w.quarter-c.review>=2)){
+      const options=w.social.sites.filter(s=>walkKm(w,c,s)<=15 &&
+        !w.camps.some((h,j)=>residents(w,j).length && dist(h,s)<17))
+        .sort((a,b)=>walkKm(w,c,a)-walkKm(w,c,b))
+      const workers=band.filter(p=>adult(w,p)).length
+      let founded=false
+      for(const site of options.slice(0,Math.min(3,Math.floor(workers/2)))){
+        const km=walkKm(w,c,site)
+        c.cost+=2*km/(3.5*8)
+        const party=w.weekly.found(w,band,c,site,c.lastGap>.1,viableParty)
+        if(!party)continue
+        w.camps.push({...site,store:0,dried:0,routes:{},cost:0,lastGap:0})
+        relocate(w,party,i,w.camps.length-1,false,km)
+        stats.splits++
+        founded=true
+        break
+      }
+      if(founded)continue
+    }
     const scout=survey(w,c,band)
     const teacher=band.find(p=>age(w,p)>=18 && p.banks && Object.values(p.banks)
       .some(r=>w.time-r.at<2*8760))
@@ -261,7 +282,7 @@ export function seasonalCouncil(w){
     }
     if(!scout || w.quarter-c.review<2)continue
     const {site,r}=scout
-    const split=band.length>(strained?14:18) && c.store+c.dried>=2*band.length/90
+    const split=!w.weekly?.found && band.length>(strained?14:18) && c.store+c.dried>=2*band.length/90
     if(!split && (!strained || r.estimate<c.potential*1.1))continue
     const party=split?splitParty(w,band):band
     if(!party.length)continue
