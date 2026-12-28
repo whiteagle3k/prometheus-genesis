@@ -1,3 +1,4 @@
+import {appetite} from './fieldDiet.mjs'
 import {weeklyQuarter} from './weekly.mjs'
 // Experimental demographic projection. It uses the detailed model's founders,
 // heredity and human utility policy. The seasonal hazards below are hypotheses,
@@ -108,7 +109,13 @@ function food(w,config){
     const established=w.localFood && w.quarter>=4
     const gathered=Math.min((established?20:15)*supply,work*(established?1.7:1.4)*Math.sqrt(supply))*yieldFactor
     const k=rand(w)<.5?0:1
-    const harvest=c.outside?0:Math.min(w.stocks[k],Math.floor(rand(w)+.55*work*Math.min(1,w.stocks[k]/150)))
+    const field=w.weekly?.field?.arm==='B' && !c.outside
+    const adults=field?band.filter(p=>age(w,p)>=18 && p.energy>20):[]
+    const hunger=adults.length?adults.reduce((s,p)=>s+appetite(p),0)/adults.length:0
+    // Additional hunts require adult labour, including unsuccessful searches.
+    const extra=Math.min(work,adults.length)*hunger
+    if(field)c.cost+=extra
+    const harvest=c.outside?0:Math.min(w.stocks[k],Math.floor(rand(w)+.55*(work+extra)*Math.min(1,w.stocks[k]/150)))
     w.stocks[k]-=harvest
     if(w.localFood){
       const days=[92,92,91,90][w.quarter%4]

@@ -1,3 +1,5 @@
+import {fieldLoss} from './field-loss.mjs'
+import {startField} from '../web/fieldDiet.mjs'
 import {startProvisioning} from '../web/provisioningStudy.mjs'
 import {activate} from '../src/island.js'
 import {layoutFor} from '../src/earth.js'
@@ -25,6 +27,8 @@ import {participants} from '../web/participants.mjs'
 
 const cadence=process.env.EVOSIM_CADENCE
 const provisioning=process.env.EVOSIM_PROVISIONING
+const fieldArm=process.env.EVOSIM_FIELD_ARM
+if(fieldArm)assert.equal(provisioning,'B')
 async function* study(index,kind,arm,file,end='200',trial,other){
 const panel=trial!=null
 const legacy=!panel && arm==='A'
@@ -157,7 +161,16 @@ if(provisioning){
   const histories=[file.slice(0,-1)+'1',file].map(f=>JSON.parse(readFileSync(f+'.days')))
   assert.ok(histories.every(h=>h.every(d=>d.seed===seed && d.care)))
   startProvisioning(w,histories,provisioning,world.households.stores?90:60)
+  if(fieldArm){
+    assert.ok(world.logisticsStudy.birthsInTransit)
+    // Cross the visit policy with the two food policies on the islands.
+    const extra={V:'A',L:'B'}[fieldArm]
+    if(extra)assert.ok(!mainland && !closed && +end===200)
+    startField(w,world,histories,extra??fieldArm)
+    if(extra)w.weekly.field.extraVisits=fieldArm==='V'
+  }
 }
+const lossTrace=process.env.EVOSIM_FIELD_TRACE==='1' && closed && fieldArm ? fieldLoss(w) : undefined
 const audit=!routes && panel && ['A','B'].includes(trial) && base===2?weeklyAudit(w,file):undefined
 w.onCrossing=e=>events.push(e)
 const backend=participants({...process.env,EVOSIM_ENTITIES:'native'})
@@ -203,6 +216,16 @@ try{
     }
     if(cadence)Object.assign(row,{opportunities:sea?.opportunities??0,travelFood:sea?.paid??0,
       immigrantChildren:sea?.children??0,immigrants:residents.filter(p=>p.crossed).length})
+    if(fieldArm){
+      const ctx=w.weekly.field
+      const {initial,grown,loss,picked,limited,stock}=ctx.field
+      const viable=g=>w.fish.filter(r=>!!r.grayling===g &&
+        (r.available || r.eggs || r.young.some(Boolean))).length
+      Object.assign(row,{...ctx.totals,initial,grown,loss,picked,limited,standing:stock.reduce((s,x)=>s+x,0),
+        troutReach:viable(false),graylingReach:viable(true),troutCaught:w.river.catch[0],graylingCaught:w.river.catch[1]})
+      for(const f of ['pairedDays','unmatchedDays','kinBlockedDays','remoteDays','eligibleDays','unionMoves','intervals','infantHunger','toddlerHunger','childHunger','adultHunger','shortDays','campDays'])
+        row[f]=s[f]??0
+    }
     annual.push(row)
   }
   if(audit)assert.equal(audit.length,w.counts.hungerDeaths-annual[0].hungerDeaths)
@@ -212,7 +235,7 @@ try{
     assert.ok(Math.abs(stats.deferred-stats.arrived-stats.abandonedLoads-stats.pending)<1e-5)
     assert.ok(Math.abs(stats.reliefGiven-stats.reliefReceived)<1e-6)
   }
-  return {seed,kind,scale,generation,cadence,provisioning,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
+  return {seed,kind,scale,generation,cadence,provisioning,fieldArm,lossTrace,childScale:w.weekly?.field?.childScale,adultKcal:w.weekly?.field?.adultKcal,fit:w.weekly?.provision?.stores,periods:observe?.periods,check:observe?.report,arm:supply??experiment??routes??trial??arm,annual,events:experiment?undefined:events,budget:experiment?budget:undefined,seasons:closed?seasons:undefined,audit,early:world.reliefStudy,stats:{...w.social.stats,...w.weekly?.stats}}
 }finally{await backend.close()}
 }
 

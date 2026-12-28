@@ -2,7 +2,7 @@ import {energyAccount} from './weeklyScale.mjs'
 // Research-only continuation. One ration = 2,400 kcal. No world RNG here.
 import {clamp,dist} from '../src/island.js'
 import {milkTarget} from '../src/households.js'
-import {age,excluded,fertile} from './weeklyFamilies.mjs'
+import {age,excluded,fertile,inside} from './weeklyFamilies.mjs'
 
 const kcal=2400
 const lengths=[92,92,91,90]
@@ -62,8 +62,11 @@ export function shapeWeek(w,r,q,noise,spans){
 export function familyBudget(w,band){
   const people=band.map(p=>{
     const a=age(w,p)
-    const base=a<.5?500+140*a:a<.75?615:a<1?686:a<2?894:a<3?1150:
-      1.17*kcal*(a<4?.45:a<13?.72:1)
+    const fit=w.weekly?.field
+    const measured=fit && fit.arm!=='A' && inside(w,p)
+    const base=measured && a>=18 ? fit.adultKcal[p.sex] :
+      a<.5?500+140*a:a<.75?615:a<1?686:a<2?894:a<3?1150:
+      1.17*kcal*(a<4?.45:a<13?.72:1)*(measured?fit.childScale:1)
     return {p,a,base,food:base,milk:0,other:0,production:0}
   })
   const donors=people.filter(x=>x.p.sex && x.a>=16 &&

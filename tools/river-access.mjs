@@ -89,6 +89,11 @@ try{
     const camps=w.tribes.map(c=>[c.size,totalKcal(c.diet.stock),local(c),...c.diet.delivered,...c.diet.eaten,...c.diet.waste])
     days.push({seed,arm,day,people:w.people.length-w.counts.deaths,hunger:losses.length,
       grams:w.foodAccess.fishGrams,bank,camps,trout:sum(w.fish,r=>r.grayling?0:r.available),grayling:sum(w.fish,r=>r.grayling?r.available:0)})
+    if(trace?.crops){
+      const standing=Array(15).fill(0),limit=Array(15).fill(0)
+      for(const g of w.groves){standing[g.kind]+=g.amount;limit[g.kind]+=g.capacity}
+      Object.assign(days.at(-1),{standing,limit,crops:[...trace.crops]})
+    }
     if(dayOne)days.at(-1).care={...feeding,linked:w.logisticsStudy.carriedHours,corrected:w.logisticsStudy.separated}
     if(inventory){
       let reserve=0,work=0,adults=0

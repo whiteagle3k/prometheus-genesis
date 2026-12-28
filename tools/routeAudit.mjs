@@ -17,8 +17,11 @@ export function routeAudit(w,file,previous){
     add(ledger.year,key,n)
     if(w.time<=opening+92*24)add(ledger.spring,key,n)
   }
+  // The field trial records retained plant kcal by kind, including the first year.
+  const crops=process.env.EVOSIM_FIELD_DIET==='1'?Array(15).fill(0):null
   const delivery=(p,i,n)=>{
     if(n<=0)return
+    if(crops && i===0)crops[p.plant]+=n
     charge('deliveries')
     charge(['plants','meat','fish'][i],n)
     if(p.outing){
@@ -74,10 +77,11 @@ export function routeAudit(w,file,previous){
     return b
   }
   return {
+    crops,
     before(){
       for(const c of w.tribes){
         c.onMeal=intake
-        if(ledger)c.diet.onReturn=delivery
+        if(ledger || crops)c.diet.onReturn=delivery
       }
     },
     capture(p,c){

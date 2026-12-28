@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {startField} from '../web/fieldDiet.mjs'
 import {startProvisioning} from '../web/provisioningStudy.mjs'
 import {startDaily,planWeek,openDay,distributeDay} from '../web/dailyFood.mjs'
 import {crossing,openStrait} from '../web/islandContact.mjs'
@@ -70,7 +71,7 @@ test('A later return cannot replenish an empty pantry a day early',()=>{
   assert.equal(r.production,10)
 })
 
-for(const arm of [null,'B'])test('Daily energy and reserve accounts survive a full year and JSON restart '+(arm??'legacy'),async()=>{
+for(const arm of [null,'B','field'])test('Daily energy and reserve accounts survive a full year and JSON restart '+(arm??'legacy'),async()=>{
   const world=studySite(0,false,true).island(true,true)
   const w=simplify(world,true,true),h=history()
   enableWeekly(w,w.people)
@@ -80,7 +81,18 @@ for(const arm of [null,'B'])test('Daily energy and reserve accounts survive a fu
   startScale(w,h,'B')
   const audit=generationAudit(w,world,h,'F',1,false)
   startDaily(w,h,true)
-  if(arm)startProvisioning(w,[h,h],arm,90)
+  if(arm)startProvisioning(w,[h,h],'B',90)
+  if(arm==='field'){
+    world.calibration.adultHours=[24,24]
+    world.calibration.adultEnergy=[2820,2330]
+    for(const d of h){
+      d.expense=d.day*200000
+      d.crops=Array(15).fill(0)
+      d.crops[3]=d.camps[0][3]
+      d.standing=d.limit=Array(15).fill(4000)
+    }
+    startField(w,world,[h,h],'B')
+  }
   await project(w,w.setup)
   audit.finish()
   const save=()=>JSON.parse(JSON.stringify(w))
@@ -95,6 +107,12 @@ for(const arm of [null,'B'])test('Daily energy and reserve accounts survive a fu
   assert.equal(w.time,8+year)
   assert.ok(w.weekly.stats.noReturn>0)
   assert.equal(w.weekly.weeks,52)
+  if(arm==='field'){
+    const {totals,field}=w.weekly.field
+    assert.ok(totals.dietDays>0 && totals.proteinG>0 && totals.carbG>0 && totals.fatG>0)
+    assert.ok(Math.abs(totals.oral-4*(totals.proteinG+totals.carbG)-9*totals.fatG)<.001)
+    assert.ok(field.picked>0)
+  }
   if(arm){
     assert.ok(w.weekly.stats.quickDraw>0)
     assert.ok(w.people.some(p=>Number.isFinite(p.quickKcal)))

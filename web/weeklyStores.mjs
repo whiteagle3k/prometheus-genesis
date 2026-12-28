@@ -1,3 +1,4 @@
+import {transferMix} from './fieldDiet.mjs'
 import {distributeDay} from './dailyFood.mjs'
 // Three disjoint pools in rations. Preserve the seasonal interface used
 // by the council, including its limit on what households can carry.
@@ -54,6 +55,7 @@ export function startStores(w,world,history){
 export function carryLots(c,d,fraction,whole){
   if(!c.lots)return
   if(d)d.lots??=blank()
+  transferMix(c,d,fraction)
   for(let i=0;i<3;i++){
     if(d)d.lots[i]+=c.lots[i]*fraction
     c.lots[i]*=whole?0:d?1-fraction:fraction

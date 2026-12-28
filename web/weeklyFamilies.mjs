@@ -143,6 +143,22 @@ export function familyWeek(w,links,days,newborn){
     if(fertile(w,p) && p.partner==null && !(p.seekAfter>w.time))p.unpairedSince??=w.time
     else delete p.unpairedSince
   }
+  // Classify each hearth before this meeting, so a new union or a birth
+  // cannot move the same opportunity into another size category.
+  const totals=w.weekly.field?.totals
+  const small=new Set()
+  if(totals){
+    const sizes=new Map(),female=new Set()
+    for(const p of w.people)if(inside(w,p)){
+      sizes.set(p.tribe,(sizes.get(p.tribe)??0)+1)
+      if(p.sex && fertile(w,p))female.add(p.tribe)
+    }
+    for(const [i,n] of sizes)if(n<=8){
+      small.add(i)
+      totals.smallDays+=days
+      if(!female.has(i))totals.smallEmpty+=days
+    }
+  }
   const men=w.people.filter(p=>!p.sex && fertile(w,p))
   for(const m of w.people.slice()){
     if(!m.sex)continue
@@ -176,16 +192,29 @@ export function familyWeek(w,links,days,newborn){
       continue
     }
     if(!fertile(w,m) || m.seekAfter>w.time)continue
+    const tiny=small.has(m.tribe)
     if(inside(w,m)){
+      if(tiny){
+        totals.smallEligible+=days
+        if(m.partner!=null)totals.smallPaired+=days
+      }
       stats.eligibleDays+=days
       if(m.partner!=null)stats.pairedDays+=days
       else{
         const free=men.filter(f=>f.partner==null && !(f.seekAfter>w.time))
-        if(!free.length)stats.unmatchedDays+=days
+        if(!free.length){
+          stats.unmatchedDays+=days
+          if(tiny)totals.smallFree+=days
+        }
         else{
           const possible=free.filter(f=>!excluded(w,m,f))
-          if(!possible.length)stats.kinBlockedDays+=days
-          else if(!possible.some(f=>f.tribe===m.tribe || links.has(m.tribe+'/'+f.tribe)))stats.remoteDays+=days
+          if(!possible.length){
+            stats.kinBlockedDays+=days
+            if(tiny)totals.smallKin+=days
+          }else if(!possible.some(f=>f.tribe===m.tribe || links.has(m.tribe+'/'+f.tribe))){
+            stats.remoteDays+=days
+            if(tiny)totals.smallRemote+=days
+          }
         }
       }
     }
@@ -215,10 +244,20 @@ export function familyWeek(w,links,days,newborn){
       m.paired=f.paired=true
     }
     const mate=people.get(m.partner)
-    if(!mate || !fertile(w,mate) || w.time-m.lastDelivery<1.7*year)continue
+    const tracked=w.weekly.field && inside(w,m) ? w.weekly.field.totals : null
+    if(!mate)continue
+    if(!fertile(w,mate)){if(tracked)tracked.partnerAge+=days;continue}
+    if(w.time-m.lastDelivery<1.7*year){if(tracked)tracked.cooldown+=days;continue}
     const nutrition=clamp(1-m.hunger/100)*clamp(1-mate.hunger/150)
     const rate=w.weekly.ageSchedule?conceptionRate(age(w,m)):1
+    if(tracked){
+      tracked.exposed+=days
+      tracked.nutrition+=days*nutrition
+      tracked.opportunity+=1-Math.exp(-days/365*nutrition*rate)
+    }
     if(rand(w.weekly)<1-Math.exp(-days/365*nutrition*rate)){
+      if(tracked)tracked.starts++
+      if(tiny)totals.smallStarts++
       m.delivery=w.time+273*24
       m.sire=genes(mate)
     }

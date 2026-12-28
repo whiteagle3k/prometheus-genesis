@@ -888,6 +888,16 @@
     ]
   },
   {
+    "title": "Ballard and Morrow's mature milk ranges",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3586783/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "BaYaka social learning",
     "topics": [
       "Food and energy"
@@ -1549,6 +1559,16 @@
       "docs/island-diet.md"
     ],
     "year": 2017
+  },
+  {
+    "title": "EFSA adult protein reference",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.efsa.europa.eu/en/press/news/120209",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "Marcos Pinheiro",
@@ -2367,7 +2387,8 @@
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S088915750090961X",
     "usedIn": [
-      "docs/food-access/README.md"
+      "docs/food-access/README.md",
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3060,6 +3081,16 @@
     ]
   },
   {
+    "title": "Marsh et al. on 17 years of grayling survival",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/fwb.13736",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "maternal supplementation study",
     "topics": [
       "Food and energy"
@@ -3734,6 +3765,16 @@
     ]
   },
   {
+    "title": "Radio tracking of grayling in Finland",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.0022-1112.2004.00403.x",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Ramirez Rozzi on Baka fertility and comparative age schedules",
     "topics": [
       "Food and energy"
@@ -3812,6 +3853,16 @@
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9817923/",
     "usedIn": [
       "docs/field-trial/README.md"
+    ]
+  },
+  {
+    "title": "Repeated geophyte harvests on the Cape south coast",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9074880/",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -4946,6 +4997,16 @@
     ]
   },
   {
+    "title": "Work on temporal resolution and animal movement",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23671558/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "author": "Reuven Yeshurun et al.",
     "doi": "10.1016/j.jhevol.2007.05.008",
     "title": "Yeshurun et al. (2007), Carcass transport at Misliya Cave",
@@ -4957,6 +5018,16 @@
       "docs/field-mobility.md"
     ],
     "year": "2007"
+  },
+  {
+    "title": "Young and Hayes on trout disturbance",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://cir.nii.ac.jp/crid/1363388846326309632",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
   },
   {
     "author": "Andrew White",

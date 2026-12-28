@@ -1,3 +1,4 @@
+import {appetite} from './fieldDiet.mjs'
 import {disperseGrayling} from './weeklyCalibration.mjs'
 // Fishing in a demographic projection. Retain the Watch stock ledger, but
 // approximate the work day by at most one round trip from a fixed camp.
@@ -6,6 +7,17 @@ import {DAY,firstOfMonth,season} from '../src/species.js'
 import {growRiver,TroutReach} from '../src/resources.js'
 import {carryingLimit} from '../src/annual.js'
 import {attempts,spearTargets,spearAccuracy,takeSession,troutPortion} from '../src/riverFood.js'
+
+export function accessiblePasses(r,day,n,clock){
+  const density=clamp(r.available/(r.referenceCapacity??r.capacity))
+  // Scenario bounds for deep refuges, recent visits and winter pool use.
+  // Some adults remain reachable even at low density.
+  const exposed=.15+.85*clamp(density/.18)
+  const quiet=clamp((day-(r.lastApproach??-3))/3)
+  const winter=r.grayling && day%365>=214 ? .5 : 1
+  const probability=exposed*(.1+.9*quiet)*winter
+  return Math.min(n,Math.floor(n*probability+rand(clock)))
+}
 
 export function restoreRiver(w){
   for(const r of w.fish)Object.setPrototypeOf(r,TroutReach.prototype)
@@ -16,6 +28,7 @@ export function riverQuarter(w,offset=0,span){
   const start=Math.floor(w.quarter/4)*365+bounds[q]+offset
   const b={riverAccess:w.riverAccess,region:w.region,origin:w.origin,fish:w.fish,yearDays:365,riverRecovery:w.riverRecovery,
     timedFishing:true,shoreFishing:true,foodAccess:w.river.portions}
+  const field=w.weekly?.field?.arm==='B'?w.weekly.field:null
   const crews=w.camps.map((c,i)=>{
     const crew=w.river.noTake || c.outside?[]:w.people.filter(p=>p.tribe===i && w.time-p.born>=16*8760 && p.energy>20)
     const sites=[]
@@ -54,7 +67,8 @@ export function riverQuarter(w,offset=0,span){
           const value=expected*accuracy*site.kcal/site.hours
           if(value>score){best=site;score=value}
         }
-        const effort=p.agent.goal==='recover'?.25:p.agent.goal==='provision'?1:.65
+        let effort=p.agent.goal==='recover'?.25:p.agent.goal==='provision'?1:.65
+        if(field && p.agent.goal!=='recover')effort+=(1-effort)*appetite(p)
         if(!best || rand(b)>=effort/best.hours**1.55*clamp(score/200)**2)continue
         const {r,hours,kcal,grams}=best
         let room=Math.floor(carryingLimit(p)*1000/grams)
@@ -72,6 +86,15 @@ export function riverQuarter(w,offset=0,span){
         for(let h=0;h<3 && h+hours<=8 && room && r.available;h++,b.time++){
           const arrival=h===0?Math.round(((hours-1)/2%1)*3600):0
           const targets=spearTargets(b,p,r,'solo',arrival)
+          if(field){
+            // Disturbance reduces encounters, never the success of a strike
+            // against an already visible target. Price even an empty trip.
+            const passes=accessiblePasses(r,day,targets.length,b)
+            field.totals.skipped+=targets.length-passes
+            targets.length=passes
+            field.totals.effort++
+            if(passes)r.lastApproach=day
+          }
           const n=takeSession(b,r,'solo',accuracy,room,undefined,targets)
           c.hours++
           c.kcal+=n*kcal

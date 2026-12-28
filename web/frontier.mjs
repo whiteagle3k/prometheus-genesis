@@ -1,6 +1,7 @@
 // The wider territory is a finite pair of adjacent river corridors.
 // Outside bands have the same age, reproduction, food and death processes.
 // Only the central window has an explicit river stock and game ledger.
+import {gift} from './fieldDiet.mjs'
 import {dist,rand} from '../src/island.js'
 import {walkKm} from '../src/riverAccess.js'
 import {addNeighbours,moveFamily,age} from './weeklyFamilies.mjs'
@@ -96,7 +97,10 @@ export function assemble(w,rows,links,week){
     // Same carcass accounting as the seasonal red deer harvest. Split once.
     const measured=w.weekly.logistics?w.weekly.calibration.perKill:null
     const landed=measured==null?.55*h.days:measured/2400
-    for(const {r} of party)r.balance+=landed/party.length
+    for(const {r} of party){
+      if(w.weekly.field)gift(r,landed/party.length)
+      r.balance+=landed/party.length
+    }
   }
 }
 

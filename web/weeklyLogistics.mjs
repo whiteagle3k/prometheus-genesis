@@ -1,3 +1,4 @@
+import {incomingMix} from './fieldDiet.mjs'
 // The fine model measures completed trips. The projection uses that
 // lag only for local land food. Fish already make a daily round trip.
 export function beginLogistics(w,ledger,sharing){
@@ -30,7 +31,12 @@ export function deliverLand(w,row){
   row.grossLand=row.production
   const held=row.production*logistics.hours/(24*row.span)
   stats.deferred+=held
+  const prior=c.inTransit
   c.inTransit={amount:held,x:c.x,z:c.z,due:weeks+1}
+  if(row.foodMix){
+    c.inTransit.mix=row.foodMix
+    incomingMix(row,prior,row.production-held)
+  }
   row.production+=arriving-held
 }
 

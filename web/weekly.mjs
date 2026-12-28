@@ -1,3 +1,5 @@
+import {harvestWeek,collectionRate,mealPool,recordDiet,gift} from './fieldDiet.mjs'
+import {fertile,excluded} from './weeklyFamilies.mjs'
 import {settleReserves} from './provisioningStudy.mjs'
 import {openDay,planWeek} from './dailyFood.mjs'
 import {ageStores,closeStores} from './weeklyStores.mjs'
@@ -53,6 +55,9 @@ function visit(w,rows){
   const busy=new Set()
   for(const a of rows.slice().sort((a,b)=>a.balance/a.need-b.balance/b.need)){
     if(!a.adults.length || busy.has(a.i))continue
+    const field=w.weekly.field
+    const seeking=(field?.extraVisits??(field?.arm==='B')) && !a.c.outside ?
+      a.adults.filter(p=>p.partner==null && fertile(w,p) && w.time-p.unpairedSince>=92*24) : []
     const routes=[]
     for(const b of rows){
       if(a===b || busy.has(b.i) || !b.adults.length)continue
@@ -67,17 +72,23 @@ function visit(w,rows){
       const known=route && route.x===b.c.x && route.z===b.c.z && w.quarter-route.at<=4
       const period=known?(kin?3:6):13
       const urgent=known && a.balance<a.need*a.buffer && route.spare && weeks-route.seen<=6
-      if(!urgent && (weeks+3*Math.min(a.i,b.i)+Math.max(a.i,b.i))%period)continue
+      // A seasonal search can advance a real visit to a known hearth.
+      // No match without physical contact, travel cost and pedigree checks.
+      const search=!!known && seeking.length>0 && weeks-route.seen>=3 &&
+        seeking.some(p=>b.adults.some(f=>f.sex!==p.sex && f.partner==null && fertile(w,f) &&
+          !(f.seekAfter>w.time) && !excluded(w,p,f)))
+      if(!urgent && !search && (weeks+3*Math.min(a.i,b.i)+Math.max(a.i,b.i))%period)continue
       const cost=(km/3.5+km/2.8+1)/8
       const available=a.schedule?.days.length??a.span
       if(w.weekly.calibration?.aid && cost>available)continue
       if(cost>(a.schedule?.production??a.production) || cost>a.adults.length*available)continue
       if(a.schedule && cost>a.balance+a.need)continue
-      routes.push({b,key,back,km,kin,cost,urgent})
+      routes.push({b,key,back,km,kin,cost,urgent,search})
     }
-    const route=routes.sort((a,b)=>b.urgent-a.urgent || a.km-b.km)[0]
+    const route=routes.sort((a,b)=>b.urgent-a.urgent || Number(b.search)-Number(a.search) || a.km-b.km)[0]
     if(!route)continue
     const {b,key,back,km,kin,cost}=route
+    if(route.search)w.weekly.field.totals.visits++
     a.balance-=cost
     aid.travel+=cost
     busy.add(a.i)
@@ -104,6 +115,7 @@ function visit(w,rows){
     }
     if(a.balance>=0)stats.preventive++
     if(prior>.01)stats.repaid++
+    if(w.weekly.field)gift(a,give,b.c.composition??null)
     b.balance-=give
     a.balance+=give
     aid.sent+=give
@@ -143,17 +155,30 @@ function provision(w,r,span,trip,week){
   work-=travel/span
   c.cost-=travel
   const prior=Math.min(Math.max(0,r.potential-(r.occupied??r.game)),Math.min(20*r.supply,work*1.7*Math.sqrt(r.supply))*r.yieldFactor)
-  const plants=plantBudget(w,r,work,prior)
+  const calibrated=w.weekly.field && w.weekly.field.arm!=='A' && !c.outside
+  // Return rates divide by attended worker-days, not by high-skill
+  // equivalents. Remove the ordinary goal multiplier once. Care, injury,
+  // fishing, travel and recovery remain explicit deductions.
+  const available=work/.93
+  r.dailyPlants=calibrated ? collectionRate(w,r,available,week) :
+    plantBudget(w,r,work,prior)*r.weights[week]
+  r.request=span*r.dailyPlants
+  r.plants=r.request
   // The last residents may be entirely dependent on milk.
   if(!need)need=Number.EPSILON
   r.need=need
-  r.production=(plants*r.weights[week]+r.game)*span
+}
+
+function finishProvision(w,r,trip){
+  const {c,need,span}=r
+  r.production=w.weekly.field?.arm==='B' && !c.outside ? r.plants+r.game*span :
+    (r.dailyPlants+r.game)*span
   if(w.weekly.logistics)deliverLand(w,r)
   r.fish=trip.food*span
   if(w.weekly.daily)planWeek(w,r,trip)
   else balance(w,r)
   r.buffer=c.outside?2:remember(w,r)
-  r.plantTotal+=plants*r.weights[week]*span
+  r.plantTotal+=r.plants
   r.fishTotal+=r.fish
   r.demand+=need*span
 }
@@ -163,6 +188,7 @@ function balance(w,r){
   if(w.weekly.scale || w.onScale){
     r.spoiled=w.weekly.stores && !c.outside ? ageStores(w,r) : storageLoss(w,r)
     r.openingStock=c.stock+c.preserved
+    if(w.weekly.field)mealPool(w,r)
   }
   r.balance=w.weekly.scale?.storage && !c.outside ?
     r.production+r.fish+r.openingStock-r.spoiled-need*span :
@@ -188,6 +214,7 @@ function consume(w,r){
     const start=p.reserveDays??(p.reserve!=null?Math.min(cap,p.reserve/(2400*unit)):cap*.8)
     return {p,a,cap,unit,start}
   })
+  if(w.weekly.field)for(const x of accounts)x.beforeRelief=x.gap
   if(w.weekly.logistics?.sharing)shareShortfall(w,r,accounts)
   const refill=accounts.reduce((s,x)=>s+((x.limit??x.cap)-x.start)*x.unit,0)
   const share=refill>0?Math.min(1,surplus/refill):0
@@ -195,6 +222,7 @@ function consume(w,r){
   const paid=w.weekly.provision?.reserves && !c.outside
     ? settleReserves(accounts,surplus,band.length,stats)
     : net?refillAccounts(accounts,surplus):share*refill
+  if(w.weekly.field)recordDiet(w,r,accounts,paid)
   surplus=Math.max(0,surplus-paid)
   let gain=0,draw=0
   for(const {p,a,cap,start,unit,limit=cap,gap:personal=gap,gain:stored} of accounts){
@@ -276,6 +304,8 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     const active=rows.filter(r=>r.band.length)
     if(w.weekly.logistics)settleLoads(w)
     for(const r of active)provision(w,r,span,trips[r.i],week)
+    if(w.weekly.field)harvestWeek(w,active,week)
+    for(const r of active)finishProvision(w,r,trips[r.i])
     let links
     const steps=w.weekly.daily?span:1
     for(let day=0;day<steps;day++){

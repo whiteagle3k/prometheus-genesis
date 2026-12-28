@@ -25,6 +25,7 @@ export const release = code
   .update(readFileSync(new URL('weekly.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyLogistics.mjs', import.meta.url)))
   .update(readFileSync(new URL('provisioningStudy.mjs', import.meta.url)))
+  .update(readFileSync(new URL('fieldDiet.mjs', import.meta.url)))
   .update(readFileSync(new URL('dailyFood.mjs', import.meta.url)))
   .update(readFileSync(new URL('islandContact.mjs', import.meta.url)))
   .update(readFileSync(new URL('weeklyStores.mjs', import.meta.url)))
@@ -134,6 +135,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    '863e6e1b82d8d06b', // Field study opt-in only.
     '4e6e6a29341b9a96', // New Watch openings opt in. Saved origins retain their own rules.
     '01d1246ed4603a7c', // Only explicit research runs use daily food and sea crossings.
     'fb0ed76cfff53252', // Experimental generation and inventory rules are opt-in.

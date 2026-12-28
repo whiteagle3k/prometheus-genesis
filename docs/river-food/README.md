@@ -1292,3 +1292,97 @@ Four additional 200-year runs use the revised year-two checkpoint on this one is
 | S | 10 | 47 | 1 | 4 | 83 | 135 |
 | R | 64 | 40 | 7 | 4 | 215 | 129 |
 | B | 54 | 53 | 6 | 8 | 178 | 109 |
+
+## Food fields and family formation
+
+[Explore the 200 years](field.html) · [Annual census](field.csv) · [Scenario totals](field-summary.csv) · [Hourly reference](field-hourly.csv) · [Year-three check](field-check.csv) · [Hunger audit](field-shortfalls.csv) · [Unfished rivers](field-rivers.csv) · [Reproductive exposure](field-fertility.csv) · [Extra visits](field-visits.csv) · [Paired differences](field-effects.csv)
+
+### Design and evidence
+
+These are local native Prometheus runs with no external model calls. Each start has six groups of twelve. We retained the two panels of twelve islands and the same twelve mainland starts (four each along the Danube, Seine and Rhine). On the mainland a finite network of 96 neighbours opens after the second year in the long runs. Report local residents and network totals separately. The islands remain closed. The panels reuse landscape templates. A seed is a paired scenario, not an independent archaeological site.
+
+All years have 365 days. Every trajectory uses two full hourly years with in-transit newborns following their carriers. Year three has two roles in separate continuations. First, we simulate it hourly and compare three accelerated forecasts against it, all with closed borders. Second, from the same year-two checkpoint, we project through year 200 with quarterly decisions, weekly work and family processes, daily arrivals, rations, reserves and fishing. The third hourly year never enters the fit. There is one random trajectory per start and policy. Changing decisions can change later draws.
+
+1. **Time resolution.** [Grimm et al. on pattern-oriented modelling](https://pubmed.ncbi.nlm.nih.gov/16284171/) motivate checking several outcomes together. [Work on temporal resolution and animal movement](https://pubmed.ncbi.nlm.nih.gov/23671558/) illustrates how sampling changes the inferred process. Here the reference is another simulation. Reproduce the hourly energy budget by measuring adult expenditure per observed hour by sex. Estimate a common factor for ages 3–17 from the residual after subtracting adult expenditure and the existing 0–2 schedule, reconstructing days lived from the roster. The fitted rates are local estimates, with no age-specific physiological validation.
+2. **Collection.** [Repeated geophyte harvests on the Cape south coast](https://pmc.ncbi.nlm.nih.gov/articles/PMC9074880/) found delayed depletion as different plants emerged. [Schoeninger et al. on Hadza tubers](https://www.sciencedirect.com/science/article/pii/S088915750090961X) report wide variation in starch and low dry-weight protein. These findings motivate heterogeneous stocks. We retain the kitchen's prepared-energy conversions. We measure seasonal returns per weighted worker-day across both opening years. Remove the ordinary 0.93 activity discount once, retain deductions for travel, fishing and care, and use local peaks only while a site is occupied at its recorded coordinates. For each of 15 resources, weekly net replacement is the mean change in edible standing stock plus food retained by people. It implicitly includes wildlife use, field waste and weather. It can be negative. Clamp each stock to its habitat capacity, then divide simultaneous claims proportionally. Smooth the expected weekly composition with one season-average week. The common regional pool and the repeating two-year estimate cannot represent patch depletion, trade in specific foods or successive crop failures in detail.
+3. **Diet.** Use the [prepared food profiles](../winter-diet/README.md) for all three continuations. The tracer assumes a well-mixed pantry, carries composition across transfers, and assigns exterior gifts of unknown composition the receiving mix. It estimates carbohydrates by residual energy using 4/9/4 kcal per gram of protein/fat/carbohydrate. For milk, use the midpoints of [Ballard and Morrow's mature milk ranges](https://pmc.ncbi.nlm.nih.gov/articles/PMC3586783/) at 1.05, 3.4 and 7.25 g/dL, respectively. Gross oral intake includes both the donor's food and the infant's milk. Subtract milk once for pantry intake. Milk production costs 1.25 kcal per kcal transferred. The [EFSA adult protein reference](https://www.efsa.europa.eu/en/press/news/120209) of 0.83 g/kg/day is a descriptive screen using mean adult mass by sex at handoff and a daily exponential average with 6/7 retention. It cannot diagnose malnutrition. In B, low protein or fat shares relative to the existing 15% and 18% behavioural targets can redirect effort toward game and fishing. Additional hunts debit labour even on failure. There is no direct nutrient mortality penalty.
+4. **Rivers.** [Young and Hayes on trout disturbance](https://cir.nii.ac.jp/crid/1363388846326309632) observed reduced visibility for days in one fishery. [Radio tracking of grayling in Finland](https://onlinelibrary.wiley.com/doi/10.1111/j.0022-1112.2004.00403.x) found a shift toward deeper pools around late September. In B, encounters recover from 10% to full visibility over three days after a pass. Below 18% of reference adult capacity the exposure factor falls linearly toward 15%. Grayling visibility is halved from October through February. These are sensitivity choices. The probability of hitting an already visible target stays fixed. [Marsh et al. on 17 years of grayling survival](https://onlinelibrary.wiley.com/doi/full/10.1111/fwb.13736) document age and environmental effects. We retain the existing cohort, habitat and juvenile dispersal model without fitting catchment-specific flows. N reruns those same river populations from the end of year two with no further catch. It has no human outcomes. Compare the adult census with the number of reaches still holding eggs, young or adults.
+5. **Small groups.** [Pumé partner scarcity over 25 years](https://pmc.ncbi.nlm.nih.gov/articles/PMC5540858/) and [White's demographic simulations](https://www.jasss.org/20/4/9.html) motivate separate measures of partner availability, meetings, fertility and recruitment. The observation bin of one to eight residents has no effect on behaviour. We count occupied camp-days with no woman aged 18–44, then classify eligible unpaired woman-days by the first barrier encountered. These include no free male in the modelled network, exclusion of every candidate by pedigree, no contact with a compatible candidate, and local availability. Pregnancy and temporary waiting rules affect eligibility. For conception, record exposure after pairing, partner age checks and postpartum waiting, nutrition-weighted days, summed conception probabilities and realized starts. A pregnancy may finish in a different window. In the additional visit policy, after 92 days without a partner an adult may bring forward a trip to a known camp with a potential match. Travel, route memory, the 20 km local limit, kin rules and a wait of three weeks between these visits remain binding. The policy approximates knowledge of eligible partners. No unions or births are guaranteed.
+
+| Arm | Food economy | Additional visits | Scope |
+|---|---|---|---|
+| A | Previous combined provisioning continuation | Off | All starts |
+| T | Refit expenditure and collection effort | Off | All starts |
+| B | T plus finite fields, dietary feedback and river refuges | On | All starts |
+| V | A | On | Islands |
+| L | Same as B | Off | Islands |
+| N | River cohorts only, no further fishing | None | All starts |
+
+V versus A and B versus L isolate the visit rule on different food backgrounds. T versus B bundles several mechanisms. All human continuations share the same passive intake tracer. Only B and L change behaviour in response to diet. We did not tune fertility or impose a minimum population.
+
+### Reading and reproducing the measurements
+
+* Annual census counts are local unless labelled outside or network. Annual births, deaths and crossings are cumulative since founding. Intake and catch counters start after year two. Plant, root, nut, game, fish and field balances use 2,400 kcal rations. Oral intake, milk and conversion losses use kcal. Macronutrients use grams. The hourly and year-three files use kcal throughout for energy. Hourly expense and projected pantry demand have different accounting boundaries, particularly during lactation. Compare deliveries, storage and withdrawals separately.
+* For the check, divide absolute discrepancies in autumn food (day 275), closing body reserves (day 365), gross annual withdrawals and annual deliveries by the initial year-three population of each world. Average those errors across worlds. The reach census counts any surviving stage. Adult-years sum annual adult snapshots from years 3–200. First and last event dates use zero for an unobserved event. A first empty local census can precede recolonization on the mainland.
+* A passive replay verifies all 108 short forecasts against their original output. For each hunger death it identifies the day of the greatest increase in squared energy debt within the week of the mortality draw. It measures closing stocks at occupied camps and the victim's local full daily demand. The nearby measure limits routes to 20 km. The stricter surplus measure first leaves each donor seven days at its current demand. These are overlapping diagnostics. A possible load may be counted for multiple victims and may be impossible to deliver in time. No food is moved by the audit.
+* The four fertility windows cover years 3–50, 51–100, 101–150 and 151–200. Follow each eligible birth through age 15 across the whole modelled network. Exclude children without 15 years of subsequent observation from this denominator. Report pooled hunger deaths per 1,000 person-years separately from average paired differences. Intervals use the 250th and 9,750th ordered estimates from 10,000 paired scenario bootstrap samples with seed 20261228. They describe the sampled starts, without adjustment for multiple outcomes or uncertainty about the model itself.
+
+With native Prometheus and Node 22 available, point `CHECKPOINTS` to an empty private scratch directory. The final report contains aggregate data only.
+
+```sh
+EVOSIM_FIELD_DIET=1 JOBS=8 bash tools/provision-study.sh "$CHECKPOINTS"
+python3 tools/provision-runs.py "$CHECKPOINTS" --field --jobs 8
+python3 tools/provision-runs.py "$CHECKPOINTS" --field --trace --jobs 8
+python3 tools/provision-runs.py "$CHECKPOINTS" --field --visits --jobs 8
+python3 tools/field-report.py "$CHECKPOINTS"
+node tests/field-view.mjs
+```
+
+### Results
+
+**The full policy protected both fish species at world scale but raised the risk of hunger death.** The hourly comparison still fails, especially for how often a family needs body reserves. Keep all new continuations experimental. The previous publication's combined arm matches A on every shared annual outcome except for original island 10949, where the infant travelling with its carrier changes the trajectory.
+
+We verified 108 hourly years, 108 closed one-year forecasts with an identical instrumented replay for each, 108 primary long trajectories, 48 island visit controls and 36 fish-only continuations. All short island forecasts matched the initial years of their corresponding long runs. The demographic identities, land deliveries, shared rations, milk transfers, macronutrient energy totals and field balances passed their checks.
+
+| Panel | Arm | Inhabited at year 200 | Residents | Pairs | Births | Hunger deaths | Per 1,000 person-years |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Original islands | A | 11/12 | 610 | 87 | 6,489 | 1,663 | 10.45 |
+| Original islands | B | 11/12 | 277 | 32 | 4,093 | 1,290 | 12.33 |
+| Replication islands | A | 12/12 | 624 | 78 | 6,657 | 1,558 | 9.60 |
+| Replication islands | B | 12/12 | 334 | 41 | 4,877 | 1,557 | 12.91 |
+| Both island panels | A | 23/24 | 1,234 | 165 | 13,146 | 3,221 | 10.02 |
+| Both island panels | T | 22/24 | 617 | 59 | 8,880 | 2,513 | 10.94 |
+| Both island panels | B | 23/24 | 611 | 73 | 8,970 | 2,847 | 12.64 |
+| Mainland | A | 12/12 | 2,482 | 377 | 15,533 | 3,066 | 8.59 |
+| Mainland | T | 12/12 | 1,641 | 242 | 11,264 | 2,140 | 8.14 |
+| Mainland | B | 12/12 | 918 | 131 | 8,120 | 2,096 | 11.30 |
+
+The denominator covers years 3–200. The common first two years recorded no hunger deaths. B ends with fewer people on 18 of 24 islands and all 12 mainland sites. The paired mean change in residents per world is −25.96 (95% bootstrap interval −40.88 to −11.83) and −130.33 (−170.25 to −92.25), respectively. Hunger mortality rises in 19 of 24 island pairs and 11 of 12 mainland pairs. The pooled rates and unweighted paired means answer different questions. On the mainland the wider network falls from 3,011 in A to 1,119 in B. B records 657 arrivals and 707 departures. Emigration alone cannot account for the difference.
+
+**Clock comparison.** Across 36 starts the first two years imply mean adult expenditure of 3,510 kcal/day for men and 2,788 for women, against the former common 2,808. The estimated scale for ages 3–17 is 0.888. The estimates describe the model's mix of activities.
+
+| Closed year 3 | End census | Hunger deaths | Food delivered | Autumn food | Body reserves | Withdrawals | Fish caught (kg) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hourly | 2,836 | 0 | 1,047,994 | 69,540 | 40,918 | 338 | 6,726 |
+| A | 2,723 | 53 | 936,604 | 53,159 | 35,286 | 4,251 | 10,948 |
+| T | 2,724 | 48 | 968,660 | 53,034 | 34,922 | 4,488 | 10,917 |
+| B | 2,694 | 67 | 954,895 | 51,173 | 34,319 | 5,179 | 6,997 |
+
+The four energy columns are summed kcal divided by all residents at the start of year three. The mean absolute delivery error across starts falls from 110,774 kcal per resident in A to 80,906 in T and 92,426 in B. Withdrawal error increases from 3,944 to 4,346 and 5,027. The aggregate catch in B hides opposing errors. On the islands the catch is 3,672 kg against 4,700 hourly. On the mainland it is 3,325 against 2,026. Raising fishing efficiency everywhere would amplify the latter error.
+
+**Distribution.** All 67 hunger deaths in the closed B check occur on 11 maps. At the peak risk increment, 66 have a local shortfall but only four have no delivery that day. In 66 cases the occupied neighbours within 20 km together hold at least a day of local camp demand. In 59 cases that remains true after reserving a week per donor, compared with 51 of 53 in A and 44 of 48 in T. The present system decides on visits at the end of a work block. Check distress signalling, travel times, available bearers, and simultaneous claims on the same food before inferring preventable deaths. Infants may also need access to a nursing adult.
+
+**Diet.** Underground foods supply 51.1%, 50.3% and 51.4% of retained plant energy in the three hourly years. In the B projection finite stocks reject 1.67% of requested plant energy on islands and 3.69% on the mainland. Plants still provide 95.0% and 98.9% of recorded direct production, excluding shared assembly kills and transfers. Fish account for roughly 0.06% and 0.05%. Verify river area, catch biomass, game availability and the scale of plant returns. The mean B intake across ages in grams per person-day is 55.3 protein, 78.3 fat and 412.7 carbohydrate on the islands and 41.7, 72.1 and 415.9 on the mainland. The share of adult days below the protein screen falls from 30.57% to 19.36% on islands and from 65.57% to 46.83% on the mainland. T gives lower shares still. The tracer has no direct effect on survival.
+
+**Rivers.** In A, grayling disappears at all life stages on three islands and eleven mainland sites. Trout disappears on nine mainland sites. B and the zero-take continuation retain both species on every map. B still loses grayling from nine individual island rivers and 21 mainland rivers, and trout from one mainland river. Relative to N, B retains 66.35% of summed adult trout censuses and 49.03% of grayling on the islands, and 29.62% and 18.73% on the mainland. Harvest pressure remains substantial. Island trout catches increase from 359,265 in A to 891,144 in B over 198 years. Keeping a spawning population can support repeated harvest. This comparison also changes effort, human population, access and diet, so the specific contribution of reduced visibility remains unresolved.
+
+**Family formation.** At year 200 the A islands have 21 worlds with reproductive pairs. B has only 15, despite 23 inhabited islands. In the last 50 years of the islands, the time exposed to conception falls from 2,843 to 1,384 woman-years. The model generates 2,675 and 1,289 conceptions against summed probabilities of 2,715 and 1,330. Follow-up to age 15 across all eligible island births gives 49.38% survival in A and 48.10% in B. This is a separate calibration problem.
+
+On island 731 in A the last hunger death is in year 117, the last birth in 150 and the final death in 194. After year 150, 184 of 10,271 eligible woman-days occur in an existing pair during postpartum waiting. The remaining 10,087 split into 27 days blocked by relatedness and 10,060 without contact with a compatible man. No days enter the conception draw. At year 200 the same island has 21 residents in V, eight in L and 41 in B. Island 3701 becomes empty in B in year 197.
+
+| Island background | Usual visits | Additional visits | No-contact share of unpaired days | Paired change in final residents per island (95% interval) |
+|---|---:|---:|---|---|
+| Previous, A → V | 1,234 | 1,329 | 57.91% → 41.45% | +3.96 (−11.42 to +18.00) |
+| Revised, L → B | 440 | 611 | 55.33% → 40.00% | +7.12 (−2.63 to +17.04) |
+
+V ends with residents and reproductive pairs on all 24 islands. Neither population contrast excludes zero. With the revised food system, extra visits increase the final population in 11 worlds and decrease it in 13. The case study supports investigating contacts while the pooled results caution against treating more visits as a universal fix.
