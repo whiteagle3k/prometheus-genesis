@@ -2319,3 +2319,116 @@ The [interactive comparison](factors.html) covers 48 local runs of 200 years wit
 * **Long runs.** In the [ten 5,000-year projections](factors-follow.csv) the first census with no residents occurred in years 152–224 under Y and 376–766 in the archived D controls. All ten comparisons favoured D. The 200-year G results implicate the recovery ceiling. These combined trials cannot establish the long-term effects of L, P or K alone.
 
 The [hourly checks](factors-audit.csv) matched across 30 paired landscape-years. All 1,206 annual control observations matched the previous study. The small number of repeated calendars limits inference about survival probabilities. The study uses local execution without live model calls. All candidate policies remain opt-in for research.
+
+## Why did the river camps disappear?
+
+[Interactive census](basin.html) · [Outcomes](basin-summary.csv) · [Annual balances](basin.csv) · [Plant replay](basin-replay.csv)
+
+### Geography and timing
+
+The original two mainland settings use a Danube mask (m0, seed 6648) and a Rhine mask (m2, seed 2089). We also tested a Seine mask (m1, seed 731) and another set of families on the Danube mask (m3, seed 3701). Each setting has two weather and event calendars. The first pair of settings runs for 500 years and the additional settings run for 200. A separate feeding correction runs for 200 years everywhere. We used the first 500 annual observations after settlement from longer jobs where available, ending the diagnostic comparison at a common horizon as the new populations grew. Only the original two settings have a previous Y control. The map names describe terrain masks. No historical census was used as the outcome target.
+
+The model starts 72 people in the central area, then adds eight neighbouring groups of 12. Each exterior cell covers 144 km². The grid has two sides, nine columns and five rows per side. All 90 exterior cells together cover at most 12,960 km². There are no arrivals from the rest of Eurasia. An empty valley means that all residents disappeared from this closed network. There is no routine outmigration beyond its boundary.
+
+The first two hourly years supply seasonal fitting observations. A new three-generation roster starts the projection, which uses native local Prometheus utility, weekly household decisions, daily meals and 365 days per year. No live Gemini calls were made. The calendar and opening population are matched by setting and repeat. Individual decisions and later births can diverge. The published annual series stops at the first census without residents. A blank first-empty date means that the population persisted to the end of observation. A population can remain after its last fertile pair disappears.
+
+### Comparisons
+
+* D reproduces the previous seasonal control. Outside the central map a site's initial plant inventory equals one year of peak collection opportunities. Later replenishment comes from an annual net flow per unit of dry land. This mixes a capacity for human work with the edible stock in the environment. The net flow includes unharvested plants that decayed at the original population density.
+* L separates growth from seasonal loss. It retains a single exterior plant pool and quarterly replenishment.
+* Z repeats the previous combined trial Y with the growth ceiling and its low-cover penalty removed. It retains L, planned expeditions and indirect family visits. Compare Z with the archived Y to assess that ceiling, and Z with L to assess expeditions and visits together.
+* Y, H and T each run for 200 years on the original settings. Y reproduces both growth restrictions. H keeps only the weekly cap on central patches. T keeps only the quarterly slowdown outside the centre, where recovery is multiplied by current cover divided by reference cover when that ratio is below one. The separate low-stock penalty on gathering still applies in Y, H, T and Z.
+* W starts with L and replaces the exterior pool with 15 food stocks per cell, scaled from the end of the second hourly year by dry area. Growth can fill only local vacancies. People gather from the crops seen in the corresponding week of the fitting years, substituting among those foods within their work budget. Remaining stocks lose the measured fraction after the harvest. A reference cell ages in the absence of harvesting. A newly surveyed cell starts at that reference level. Previously occupied cells retain their own stocks. The old quarterly plant addition and the former low-cover encounter reduction are disabled. Labour, season, weather effects on work, hunting, fish, travel and local carrying limits remain in force. The comparison tests this whole change in exterior food accounting.
+* M adds whole-group moves for exterior camps with up to five residents and a working adult. They can leave when they have no fertile pair or the last seasonal deficit reached 6%. The host must have room, at least seven daily rations per person after the move, a recent peaceful contact and a deficit no greater than 2%. The model charges walking time, limits carried stores and records food left behind. Active relief parties are excluded. The thresholds are experimental.
+* F repeats W with one correction to the family records. The six exterior camps added after the initial family handoff previously had parent IDs but no delivery times. We recover each mother's latest delivery from the births of her own children after their IDs and dates have been converted to the new clock. Existing lactation limits, sharing, the mother's energy cost and mortality rules still apply. The other arms keep the earlier handoff so the cause can be isolated.
+
+### Independent checks
+
+The replay scales the third hourly year's central plant stock and deliveries to one exterior cell. We first use actual deliveries. A separate copy of the third year requests the same daily plant quantities again by type, directly from living groves with the ordinary harvest routine. No household receives these extra removals. Each day unfilled orders expire, apart from fractional rounding. The replay uses the resulting human deliveries plus actual removals. This is a pressure test on resources and does not model a second set of residents.
+
+Each rule sees the same sequence of aggregate weekly requests for a given replay. The stock error is the sum of absolute differences in **total** standing plant energy at week end divided by the sum of observed weekly totals. The previous study measured absolute errors separately for each crop, so its percentages are not directly comparable. Replays use neutral weather multipliers. They test agreement with the hourly engine on central land. The model still extrapolates that land to the whole exterior cell, where terrain and within-cell travel are unresolved.
+
+The annual audit checks total population, movement between centre and exterior, and moves into new territory separately. New territory is the part of the exterior beyond the eight original camps. Food is measured in 2,400 kcal rations. Columns beginning with `bank` cover all exterior cells. Receipts precede spoilage, aid and visits. Shortfalls accumulate daily negative pantry balances before drawing body reserves. Stock growth, field loss, harvest and closing stock reconcile to within 0.001 ration, including standing stocks in newly surveyed cells. Hunger counts use the simulator's attribution at death. They do not measure clinical causes of death.
+
+### Reproduce this comparison
+
+Use an empty private study directory at `$ROOT`, Node 22 and the native Prometheus runtime.
+
+```sh
+EVOSIM_CROP_AUDIT=1 EVOSIM_FIELD_DIET=1 PANELS=m INDICES="0 2 1 3" JOBS=4 bash tools/provision-study.sh "$ROOT"
+bash tools/basin-pressure.sh "$ROOT"
+node tools/basin-replay.mjs "$ROOT"
+python3 tools/rounds-runs.py "$ROOT" mainland --basin D L Z W M --years 500 --jobs 8
+python3 tools/rounds-runs.py "$ROOT" mainland --basin D L Z W M --years 200 --sites m1 m3 --jobs 6
+python3 tools/rounds-runs.py "$ROOT" mainland --basin Y H T --years 200 --jobs 4
+python3 tools/rounds-runs.py "$ROOT" mainland --basin F --years 200 --sites m0 m1 m2 m3 --jobs 8
+python3 tools/rounds-runs.py "$ROOT" mainland --basin D W F --years 3 --sites m0 m1 m2 m3 --jobs 4
+python3 tools/basin-report.py "$ROOT"
+node --test tests/basin.test.mjs tests/blog.test.mjs
+node tests/basin-view.mjs
+```
+
+### Where the error entered
+
+In the first Danube control, 98 people were living outside the central map at year one. Only 28 remained there at year three. Two people had arrived from the centre and nobody had moved in the opposite direction. Of 84 hunger deaths across the valley, 80 occurred in the exterior. In year two alone the exterior camps received about 41,558 rations against a requirement of 38,189. Spoilage and drying cost another 6,488. Region-wide annual receipts therefore hid daily local deficits.
+
+The initial Danube plant pool contained 7,003 rations per exterior cell. Scaling the actual standing stock to the same area gives 1,018. The earlier ceiling came from a year of peak human collection opportunities. Once the remaining stock fell below half of that ceiling, the harvest fell in proportion to the remaining fraction. R starts D at the measured stock. S does the same and removes the low-stock collection penalty. Both retain quarterly renewal. These are replay checks only.
+
+| Plant rule | Ordinary stock error | Ordinary harvest met | Extra removal stock error | Extra harvest met |
+|---|---:|---:|---:|---:|
+| D | 208.69% | 100% | 151.68% | 99.98% |
+| R | 37.25% | 62.30% | 44.49% | 47.27% |
+| S | 43.82% | 100% | 83.13% | 72.39% |
+| L | 197.08% | 100% | 163.89% | 99.99% |
+| W | 4.61% | 100% | 8.89% | 100% |
+
+These ratios pool all four masks and seeds by summing numerators and denominators first. In the extra-removal replay, the observed quantity taken rose from 11,657 to 23,142 rations across the four area-scaled cells. The old stock could conceal slow renewal during a single year. Removing only the penalty recovered normal collections but still missed over a quarter of the heavier harvest. W slightly underestimated total stock in both replays. The test covers one independent year and cannot validate the response to centuries of harvesting.
+
+### Feeding audit
+
+[Three-year audit](basin-feeding.csv) covers eight matched histories per arm. We repeated the first three years with an observer and checked the full annual counters against each longer trajectory. The observer retains only aggregate counts in the public report. In D, 341 of 345 exterior deaths attributed to hunger followed at least one negative camp balance in the fourteen most recent daily observations. In W, all four remaining deaths were infants whose mothers were present but not recorded as nursing. They represent two starting families repeated on two calendars. In F that failure occurred zero times. Two infants still died with partial milk after their mothers died. The records show no living mother elsewhere in the valley during those fourteen days. This comparison does not imply that supplying solid food can resolve a shortage of milk.
+
+### Separating the two growth restrictions
+
+The first four runs have 672 starting residents in total. The repeated Y, D and L controls reproduce the archived columns for all 2,412 annual observations from year 0 through year 200. Here and below a total across runs is a count across separate worlds. People cannot travel between these valleys.
+
+| Growth restrictions | Centre hunger deaths by year 3 | Exterior hunger deaths by year 3 | People at 200 | Of whom outside | Fertile pairs |
+|---|---:|---:|---:|---:|---:|
+| Y, both | 84 | 335 | 2 | 0 | 0 |
+| H, centre only | 82 | 36 | 219 | 197 | 25 |
+| T, exterior only | 10 | 300 | 250 | 0 | 28 |
+| Z, neither | 5 | 47 | 963 | 678 | 138 |
+
+With the exterior slowdown alone, all four valleys still had residents after 200 years, but **every exterior camp was empty**. With the centre cap alone, only 22 people remained in the four centres combined. Together the restrictions removed both potential sources of resettlement. The original Y runs reached zero residents in years 152, 159, 206 and 178. The restrictions interacted through meals, movements, births and subsequent choices. The counts do not identify which specific people would have survived.
+
+### Wider comparison at 200 years
+
+Each policy starts eight histories with 1,344 people in total. Rates pool all deaths attributed to hunger and all person-days at risk from settlement to the census, expressed per 1,000 person-years.
+
+| Trial | Residents | Exterior | On new land | Fertile pairs | Hunger rate |
+|---|---:|---:|---:|---:|---:|
+| D | 666 | 160 | 91 | 82 | 5.74 |
+| L | 1,328 | 687 | 557 | 196 | 4.00 |
+| Z | 1,584 | 981 | 785 | 221 | 4.41 |
+| W | 3,951 | 3,275 | 2,476 | 592 | 2.25 |
+| M | 4,214 | 3,598 | 2,793 | 637 | 1.83 |
+| F | 3,475 | 2,837 | 2,091 | 533 | 2.37 |
+
+The direction of the regional difference reversed. In D the exterior hunger rate was 8.48 against 4.29 in the centre. In W it was 1.00 against 5.65. F restored nursing records, yet finished below W in total population. A correction to an individual feeding failure need not raise the final headcount. F also changes the calendar of later conception for those mothers.
+
+### The original valleys at 500 years
+
+Every column headed by a valley name is a separate history with 168 founders. The last two columns sum the four histories.
+
+| Trial | Danube 1 | Danube 2 | Rhine 1 | Rhine 2 | On new land | Fertile pairs |
+|---|---:|---:|---:|---:|---:|---:|
+| Y, earlier study | 0 | 0 | 0 | 0 | 0 | 0 |
+| D | 0 | 3 | 0 | 4 | 0 | 0 |
+| L | 173 | 165 | 43 | 67 | 191 | 47 |
+| Z | 36 | 412 | 284 | 251 | 627 | 128 |
+| W | 730 | 1,005 | 835 | 1,048 | 2,894 | 537 |
+| M | 1,171 | 1,343 | 630 | 1,170 | 3,663 | 643 |
+
+Z preserved at least one fertile pair in all four histories, but Danube 1 fell from 92 people to 36 over the last century and had only two such pairs left. In W, about 80% of residents lived on new land at the last census. M increased the final count in three histories. In Rhine 1 it fell from 835 in W to 630 in M. Across these four histories the pooled hunger rate over 500 years was 3.83 in W and 4.29 in M.
+
+These are paired diagnostics on two landscapes. The experiment ends at 500 years even when people survive. It provides no estimate of survival to 5,000 years. The centre has patch-level access and competition. Each exterior cell in W and M offers one shared inventory across its entire 144 km², with no terrain-specific travel within the cell. The next comparison needs equivalent access distances, shared patches and losses on both sides of the boundary. The strong expansion alone cannot validate a population density or justify enabling these rules in live worlds.

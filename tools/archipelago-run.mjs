@@ -20,14 +20,16 @@ import {startRounds,roundMetrics} from './rounds.mjs'
 import {habitatCensus,stepKm} from '../web/settlement.mjs'
 
 import {startTrial} from './field-trials.mjs'
+import {basinAudit,installBasin,traceShortfalls} from './basin.mjs'
+const audit=process.env.EVOSIM_BASIN_AUDIT==='1'
 const factor=process.env.EVOSIM_FIELD_FACTOR
 const rounds=process.env.EVOSIM_ROUNDS
-if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y'].includes(factor))
+if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y',...(audit?['Z','W','M','F','H','T']:[])].includes(factor))
 const arm=process.env.EVOSIM_SETTLERS
 if(rounds)assert.ok(['C','D'].includes(rounds) && arm==='C')
 const voyages=['B','C','return'].includes(arm)
 
-async function run({index,panel,rep,end,root}){
+async function run({index,panel,rep,end,root,out}){
   const regional=!!rounds && panel.startsWith('m')
   const i=regional?Number(panel.slice(1)):sites[index],n=regional?72:Number(panel.slice(1)),site=studySite(i,regional)
   const prefix=root+'/hourly/'+(regional?'m':'h')+i+'.'
@@ -58,7 +60,11 @@ async function run({index,panel,rep,end,root}){
   if(rounds==='D'){
     const histories=[1,2].map(y=>JSON.parse(readFileSync(prefix+y+'.days')))
     startRounds(w,histories)
-    if(factor && factor!=='D')startTrial(w,histories,factor)
+    if(factor && factor!=='D')startTrial(w,histories,['W','M','F'].includes(factor)?'L':factor)
+    if(audit){
+      assert.ok(regional && factor)
+      if(['W','M','F'].includes(factor))installBasin(w,factor==='F'?'W':factor)
+    }
   }
   if(regional){
     // Use observed net replacement (including field losses) per unit of
@@ -85,6 +91,8 @@ async function run({index,panel,rep,end,root}){
     days+=r.band.length*r.span
     if(regional && r.c.depth>4)outerDays+=r.band.length*r.span
   }
+  const census=audit?basinAudit(w):null
+  const losses=audit && end===3?traceShortfalls(w):undefined
   const backend=participants({EVOSIM_ENTITIES:'native',...process.env})
   assert.ok(backend)
   const annual=[]
@@ -127,7 +135,7 @@ async function run({index,panel,rep,end,root}){
       const children=w.people.filter(p=>age(w,p)<18).length
       const {births,deaths,hungerDeaths}=w.counts
       const {loadDeaths,doubleBirths,eligibleDays,pairedDays,kinBlockedDays}=stats
-      annual.push({year:y,people:w.people.length,pairs,children,births,deaths,hungerDeaths,days,
+      annual.push({...(census?.()??{}),year:y,people:w.people.length,pairs,children,births,deaths,hungerDeaths,days,
         loadDeaths,doubleBirths,generation,eligibleDays,pairedDays,kinBlockedDays,
         immigrantChildren:v.strait.children,...travel,
         ...(rounds?roundMetrics(w):{}),
@@ -149,19 +157,25 @@ async function run({index,panel,rep,end,root}){
           camps:new Set(w.people.map(p=>p.tribe)).size,
           splits:w.social.stats.splits,mergers:w.social.stats.mergers
         }:{})})
+      if(audit && [3,10,50,100,200,500,1000,2000].includes(y)){
+        const latest=annual.at(-1)
+        console.error('basin',panel,rep,factor,y,latest.people,latest.outside,latest.outsideHunger,latest.bankMerges)
+        writeFileSync(out+'.progress.tmp',JSON.stringify({panel,rep,factor,initial,annual}))
+        renameSync(out+'.progress.tmp',out+'.progress')
+      }
       if(y && y%100===0)parentPort.postMessage({progress:y,index,people:w.people.length})
     }
     const weather=createHash('sha256').update(JSON.stringify([v.rangeStudy.weather.calendar,v.clock.events.calendar])).digest('hex')
     const {peak,naivePeak}=v.field.field.compensated
-    parentPort.postMessage({result:{index,seed:w.origin,initial,weather,annual,peak,naivePeak,spatialError:v.catchment.grounds?.peak}})
+    parentPort.postMessage({result:{index,seed:w.origin,initial,weather,annual,peak,naivePeak,...(losses?{losses}:{}),spatialError:v.catchment.grounds?.peak}})
   }finally{await backend.close()}
 }
 
 async function network(root,panel,rep,end,out){
-  const regional=!!rounds && ['m0','m2'].includes(panel)
+  const regional=!!rounds && ['m0','m2',...(audit?['m1','m3']:[])].includes(panel)
   assert.ok((regional || panels.includes(panel)) && [1,2].includes(rep) && Number.isInteger(end) && end>0 && end<=5000)
   const registry=new Registry(),routes=new Map(),pending=new Map()
-  const workers=(regional?[panel]:sites).map((_,index)=>new Worker(new URL(import.meta.url),{workerData:{root,panel,rep,end,index}}))
+  const workers=(regional?[panel]:sites).map((_,index)=>new Worker(new URL(import.meta.url),{workerData:{root,panel,rep,end,index,out}}))
   const results=[],navigation=voyages?navigationAudit():undefined
   try{
     await Promise.all(workers.map((worker,i)=>new Promise((resolve,reject)=>{

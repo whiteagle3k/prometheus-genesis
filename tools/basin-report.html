@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why did the river camps disappear? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4ea;color:#193e35;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}
+main{width:min(960px,92%);margin:30px auto 80px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #becfc0;padding-bottom:14px;font:600 .85rem ui-monospace,monospace;letter-spacing:.06em}
+a{color:#196660;text-underline-offset:4px}
+h1,h2{font:normal clamp(38px,6vw,68px)/1.07 Georgia;letter-spacing:-.03em;max-width:23ch;margin:30px 0 15px}
+h2{font-size:clamp(28px,4vw,40px);max-width:40ch}
+p{max-width:76ch;color:#37594e}
+section{padding:clamp(12px,3vw,26px);background:#fffef8;border:1px solid #cedbc9;border-radius:20px;margin-top:22px}
+label{flex:1 1 165px;font-size:14px}
+select,input{font:inherit;color:inherit;width:100%;margin-top:5px;accent-color:#196660;cursor:pointer}
+select{background:#f3f6eb;padding:10px;border:1px solid #bbcbbc;border-radius:8px;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{padding:10px 5px;text-align:right;border-bottom:1px solid #d5e0d5}
+td:first-child,th:first-child{text-align:left}
+tr.active{background:#dcece3}
+[hidden]{display:none}
+output{font-weight:600;display:block;margin-top:20px}
+svg{display:block;width:100%;margin:12px 0 4px;overflow:visible}
+footer{justify-content:flex-start;gap:18px;margin-top:30px}
+@media(max-width:600px){td,th{font-size:.77rem;padding:10px 2px}label{flex-basis:100%}}
+</style></head>
+<body><main>
+<header>EVOSIM / RESEARCH <a href="factors.html">Previous study ↗</a></header>
+<h1>Why did the river camps disappear?</h1>
+<p>On the Danube and Rhine, all four populations in the previous combined trial disappeared by year 206. The first clue came much earlier. In the first three years, the model attributed 419 of 489 deaths to hunger.</p>
+<p>Two rules slowed plant recovery in different places. With both rules off, all four valleys still had fertile pairs in year 500. One valley had just two pairs left.</p>
+<p>Each valley starts with 72 people in the centre and 96 in neighbouring camps. Zoom in on the first decade and select “Neighbours” to see where the decline began.</p>
+<section>
+<div class="row"><label>Valley<select id="valley"></select></label>
+<label>Calendar<select id="rep"><option>1</option><option>2</option></select></label>
+<label>Measure<select id="measure"></select></label>
+<label>Time span<select id="span"></select></label></div>
+<output id="compare" for="seek"></output>
+<svg id="chart" viewBox="0 0 640 215" role="img" aria-label="Annual comparison of the five policies"></svg>
+<input type="range" min="0" max="10" value="3" id="seek" aria-label="Census year">
+<table><thead><tr><th>Trial</th><th>People</th><th>Outside</th><th>Pairs</th><th>Hunger<br>deaths</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="note"></p>
+<small>Deaths and mergers accumulate from the start. The census includes everyone in the model. “Outside” includes the new settlements. Each line ends at the first empty census.</small>
+</section>
+<h2>What changed at the map edge?</h2>
+<p>In D, a neighbouring camp starts with a full annual plant stock. The model then tops it up every three months, using the net change measured in the centre. That calculation includes plants that were never collected and later decayed. It also comes from a less densely settled area.</p>
+<p>L lets people gather food before seasonal decay. Z adds planned trips and family visits to L. Compare Z with the previous study’s Y to isolate the effect of removing the growth limit. All four original Z runs still had residents in year 500.</p>
+<p>W starts from L and applies the same weekly rules for 15 plant foods on both sides of the map boundary. A family still needs time to gather food. Each harvest reduces the local stock. M also allows a small group to join a known neighbour with sufficient stores and room.</p>
+<div id="separate">
+<h2>Which limit mattered?</h2>
+<p>One switch did two things. In the centre it capped weekly growth at the highest rate seen during two fitting years. Outside, a thin patch grew back more slowly as its stock fell. Here we switch the two rules on and off separately while keeping the same expeditions and family visits.</p>
+<section><table><thead><tr><th>Limits on<br>growth</th><th>Hunger in<br>centre</th><th>Hunger<br>outside</th><th>Year<br>200</th></tr></thead><tbody id="limits"></tbody></table>
+<p>Both hunger columns count deaths during the first three years. The last column counts residents in the whole valley at year 200. With only the exterior slowdown left on, every original valley still had people in its centre at that point. All the neighbouring camps were empty.</p></section>
+</div>
+<h2>When did the last resident disappear?</h2>
+<section><table><thead><tr><th>Trial</th><th>Latest<br>birth</th><th>First empty<br>census</th><th>Year<br>200</th></tr></thead><tbody id="end"></tbody></table><p id="context"></p></section>
+<p>In the four W runs, 2,894 of 3,618 people lived on new land at year 500. The model gives each exterior group access to a single pool of plants across 144 km². In the centre, families must reach individual patches and share them with other camps. This difference could make resettlement look too easy.</p>
+<h2>Why did infants go hungry in a well-fed camp?</h2>
+<p>Six neighbouring groups arrived after the first family records were prepared. Their mothers had a link to the child but no delivery date. The feeding routine could miss a nursing mother even when she was present. F repeats W with those dates restored, including the mother's energy cost.</p>
+<section><table><thead><tr><th>Rule</th><th>Hunger<br>deaths</th><th>No milk with<br>mother present</th><th>People in<br>year 200</th></tr></thead><tbody id="milk"></tbody></table>
+<p>Deaths cover only the exterior in the first three years of the selected run. The middle column counts milk-dependent infants whose mother was present but who received no milk at any of their last 14 daily checks. The final column includes the whole valley. F ends at year 200.</p></section>
+<h2>Can we trust the new food supply?</h2>
+<p>We kept the third year of hourly data out of the fit. We then replayed the same harvest requests in one 144 km² cell at the centre’s density. The error compares the total edible plant stock at the end of each week with the hourly record. Lower is better. R changes just one thing in D, starting with the same measured plant stock as W. S also removes the collection penalty below half capacity while keeping the supply finite.</p>
+<section><label>Harvest pressure<select id="load"><option value="observed">Recorded harvest</option><option value="extra">Extra plant removal</option></select></label>
+<table><thead><tr><th>Rule</th><th>Stock error</th><th>Harvest met</th><th>Short weeks</th></tr></thead><tbody id="replay"></tbody></table>
+<p>In the extra removal test, every day we requested a second copy of that day's recorded plant deliveries directly from the living plants. Unavailable food stayed uncollected. The replay counts the amount actually removed and the new human harvest. This tests the plants under pressure without simulating more households.</p><p>The comparison tests consistency with the detailed simulation. It cannot verify plant productivity in an ancient valley. Each landscape is finite and closed to arrivals from beyond its edges.</p></section>
+<footer><a href="basin-summary.csv">Outcomes</a><a href="basin.csv">Annual records</a><a href="basin-replay.csv">Food replay</a><a href="basin-feeding.csv">Feeding audit</a><a href="README.md">Methods</a></footer>
+</main><script>
+const data=__DATA__
+const $=id=>document.getElementById(id)
+const places={m0:'Danube',m2:'Rhine',m1:'Seine',m3:'Danube · new families'}
+const arms=['D','L','Z','W','M'],labels=['Earlier model','Seasonal losses','Trips and visits','Weekly plants','Plants and mergers']
+const colors=['#973923','#715219','#65518b','#0e6358','#255abcd9']
+const measures=['All residents','Neighbours','New territory','Fertile pairs','Under 18','Hunger deaths','Hunger deaths outside','Exterior mergers']
+const options=(id,names)=>$(id).innerHTML=Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')
+options('valley',places)
+options('measure',measures)
+$('measure').value=1
+const fmt=n=>n.toLocaleString('en-US')
+function show(){
+  const p=$('valley').value,rep=+$('rep').value,m=+$('measure').value
+  const filter=r=>r.panel===p && r.rep===rep
+  const all=data.summary.filter(filter),runs=all.filter(r=>arms.includes(r.arm)),prior=data.prior.find(filter)
+  $('milk').innerHTML=data.losses.filter(filter).map(r=>'<tr><td>'+r.arm+'</td><td>'+r.hunger+'</td><td>'+r.noMilkWithMother+'</td><td>'+all.find(t=>t.arm===r.arm).year200+'</td></tr>').join('')
+  $('separate').hidden=!prior
+  const limits={Y:'Both',H:'Centre',T:'Outside',Z:'Neither'}
+  $('limits').innerHTML=prior?Object.entries(limits).map(([k,name])=>{
+    const r=all.find(t=>t.arm===k)
+    return '<tr'+(k==='Z'?' class="active"':'')+'><td>'+k+' · '+name+'</td><td>'+r.centreHunger3+'</td><td>'+r.bankHunger3+'</td><td>'+r.year200+'</td></tr>'
+  }).join(''):''
+  const h=runs[0].horizon
+  const spans=[10,50,200,500,1000,2000,5000].filter(n=>n<=h)
+  const last=+$('span').value||10
+  if(+$('span').lastElementChild?.value!==h)options('span',Object.fromEntries(spans.map(n=>[n,fmt(n)+' years'])))
+  const n=Math.min(last,h)
+  $('span').value=n
+  $('seek').max=n
+  const year=+$('seek').value
+  const s=arms.map(a=>data.series[[p,rep,a].join('.')])
+  const at=i=>s[i][Math.min(year,s[i].length-1)]
+  const top=Math.max(1,...s.map(a=>Math.max(...a.slice(0,n+1).map(r=>r[m]))))
+  const x=y=>71+535*y/n,y=v=>178-155*v/top
+  const path=(a,k)=>'<polyline stroke="'+colors[k]+'" fill="none" stroke-width="3" points="'+a.slice(0,n+1).map((r,i)=>x(i).toFixed(2)+','+y(r[m]).toFixed(2)).join(' ')+'"/>'
+  $('chart').innerHTML='<path d="M71 23V178H606" fill="none" stroke="#a9baa9"/><g fill="#335748" font-size="21"><text x="0" y="29">'+top+'</text><text x="64" y="208">0</text><text x="606" text-anchor="end" y="208">'+fmt(n)+'</text></g>'+s.map(path).join('')+'<path stroke="#283e37" stroke-dasharray="4 4" d="M'+x(year)+' 12V178"/>'
+  $('compare').textContent='Year '+fmt(year)+' · '+measures[m]+' · '+arms.map((a,i)=>a+' '+fmt(at(i)[m])).join(' / ')
+  const title=i=>'<td style="color:'+colors[i]+'"><b>'+arms[i]+'</b> · '+labels[i]+'</td>'
+  $('rows').innerHTML=s.map((a,i)=>'<tr>'+title(i)+[0,1,3,5].map(k=>'<td>'+fmt(at(i)[k])+'</td>').join('')+'</tr>').join('')
+  $('note').textContent=places[p]+' · Calendar '+rep+'. By year three, hunger deaths outside the centre totalled '+runs[0].bankHunger3+' in D and '+runs[3].bankHunger3+' in W.'
+  $('end').innerHTML=runs.map((r,i)=>'<tr>'+title(i)+'<td>'+fmt(r.lastBirth)+'</td><td>'+(r.firstEmpty?fmt(r.firstEmpty):'Alive at '+fmt(h))+'</td><td>'+fmt(r.year200)+'</td></tr>').join('')
+  $('context').textContent=prior?'In the earlier combined trial Y, the first empty census was in year '+prior.empty+'. The Z trial removes only the growth limit from Y.':'These additional runs end at year 200. Later survival is unknown.'
+  $('replay').innerHTML=data.replay.filter(r=>r.panel===p && r.load===$('load').value).map(r=>'<tr>'+(r.arm==='R'?'<td>R · Reset stock</td>':r.arm==='S'?'<td>S · No penalty</td>':title(arms.indexOf(r.arm)))+'<td>'+(100*r.error/r.observed).toFixed(2)+'%</td><td>'+(100*r.landed/r.requested).toFixed(2)+'%</td><td>'+r.missWeeks+' / 52</td></tr>').join('')
+}
+for(const id of ['valley','rep','measure','span','load'])$(id).onchange=show
+$('seek').oninput=show
+show()
+</script></body></html>

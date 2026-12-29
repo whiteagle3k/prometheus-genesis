@@ -22,6 +22,14 @@ assert.equal(!!w.riverAccess,network||arm==='B')
 assert.equal(!!w.campNetwork,network && arm==='B')
 assert.equal(w.setup.geo==='earth',mainland)
 assert.equal(w.origin,seed)
+const stress=process.env.EVOSIM_BASIN_REMOVALS
+let remove
+if(stress){
+  assert.ok(mainland && previous && process.env.EVOSIM_SCALE_CHECK==='1' && stress!==file+'.days')
+  const reference=JSON.parse(readFileSync(stress))
+  assert.equal(reference[0].seed,w.origin)
+  remove=(await import('./basin-pressure.mjs')).pressure(reference)
+}
 const extra=process.env.EVOSIM_SCALE_CHECK==='1'
 if(process.env.EVOSIM_RANGE_HOURLY==='1'){
   assert.ok(extra && previous && w.time===17528 && w.demography)
@@ -104,9 +112,11 @@ let bank=0
 w.onBankHour=()=>bank++
 try{
   for(let day=0;day<=365;day++){
+    const pressure=remove?.(w,day)
     const camps=w.tribes.map(c=>[c.size,totalKcal(c.diet.stock),local(c),...c.diet.delivered,...c.diet.eaten,...c.diet.waste])
     days.push({seed,arm,day,people:w.people.length-w.counts.deaths,hunger:losses.length,
       grams:w.foodAccess.fishGrams,bank,camps,trout:sum(w.fish,r=>r.grayling?0:r.available),grayling:sum(w.fish,r=>r.grayling?r.available:0)})
+    if(pressure)days.at(-1).pressure=pressure
     if(trace?.crops){
       const standing=Array(15).fill(0),limit=Array(15).fill(0)
       for(const g of w.groves){standing[g.kind]+=g.amount;limit[g.kind]+=g.capacity}

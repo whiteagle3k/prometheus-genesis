@@ -16,6 +16,10 @@ parser.add_argument('--factors',action='store_true',help='Run the one-factor tri
 parser.add_argument('--planned',action='store_true',help='Test a scheduled field party in P and Y')
 parser.add_argument('--follow',action='store_true',help='Run the combined changes for 5,000 years')
 parser.add_argument('--resume',action='store_true')
+parser.add_argument('--basin', nargs='+', choices=list('DLZWMFHTY'),help='Mainland diagnostic policies')
+parser.add_argument('--sites', nargs='+', choices=['m0','m1','m2','m3'],default=['m0','m2'])
+parser.add_argument('--years', type=int,default=500)
+parser.add_argument('--rep', type=int,choices=[1,2], help='Run one calendar of a mainland basin trial')
 args=parser.parse_args()
 root=args.scratch.resolve()
 raw=root/'hourly'
@@ -26,6 +30,11 @@ if args.factors or args.follow:
     end=args.smoke or (200 if args.factors else 5000)
     out=root/('factors'+str(end))
 else:out=root/('positive' if args.positive else 'rounds'+str(end))
+if args.basin:
+    assert args.terrain=='mainland' and not (args.positive or args.factors or args.follow or args.smoke)
+    assert 0<args.years<=5000
+    end=args.years
+    out=root/('basin'+str(end))
 out.mkdir(exist_ok=True)
 mainland=args.terrain=='mainland'
 assert __debug__ and (raw/'mode').read_text().strip()=='1' and args.jobs>0
@@ -49,6 +58,7 @@ def trial(task):
         cmd=['node','tools/archipelago-run.mjs',root,panel,str(rep),str(end),name]
         extra=dict(EVOSIM_ROUNDS=arm,EVOSIM_REPLICATE=str(rep))
         if args.factors or args.follow:extra.update(EVOSIM_ROUNDS='D',EVOSIM_FIELD_FACTOR=arm)
+        if args.basin:extra.update(EVOSIM_ROUNDS='D',EVOSIM_FIELD_FACTOR=arm,EVOSIM_BASIN_AUDIT='1')
         with Path(str(name)+'.log').open('wb') as log:
             subprocess.run(cmd,env=dict(env,**extra),stdout=log,stderr=log,check=True)
     data=json.loads(name.read_bytes())
@@ -62,5 +72,8 @@ def trial(task):
 panels=['m0','m2'] if mainland else ['R72','S150','L72']
 if args.smoke or args.factors and not mainland:panels=panels[:1]
 arms='PY' if args.planned else 'Y' if args.follow else 'DGLEKX' if args.factors else 'CD'
+if args.basin:panels,arms=args.sites,args.basin
+if args.rep:assert args.basin
+reps=[args.rep] if args.rep else [1] if args.smoke else [1,2]
 with ThreadPoolExecutor(args.jobs) as pool:
-    list(pool.map(trial,[(p,j,a) for j in ([1] if args.smoke else [1,2]) for p in panels for a in arms]))
+    list(pool.map(trial,[(p,j,a) for j in reps for p in panels for a in arms]))

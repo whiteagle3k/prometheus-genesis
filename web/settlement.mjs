@@ -27,6 +27,7 @@ function openHabitat(w,c){
   c.capacity=yearsHeld.map((years,k)=>years*sum(corridor.fit.map(f=>
     Math.min(20,f.peak*c.potential/12)*f.days*f.mix[k])))
   c.wild=c.capacity.slice()
+  w.weekly.basin?.init(c)
   c.wild.forEach((v,k)=>landscape.opening[k]+=v)
 }
 
@@ -36,7 +37,7 @@ export function renewHabitat(w,weather,supply){
   for(const c of w.camps)if(c.outside){
     for(let k=0;k<3;k++){
       const cap=c.capacity[k]
-      if(!cap)continue
+      if(!cap || (k===0 && w.weekly.basin))continue
       // Regrowth also runs on vacant plots. Scarcity reduces local
       // recruitment. A residual share models seed banks and recolonisation.
       const share=c.wild[k]/cap

@@ -127,7 +127,10 @@ const stock=g=>{
 const annual=[],events=[],seasons=[]
 if(!legacy)enableWeekly(w,roster,source)
 if(arm==='D')w.weekly.allowCousins=true
-if(update)configurePanel(w,{extra,adaptive:trial!=='D',gatherings:trial!=='E'})
+// Preserve published continuations, including the missing maternal
+// history of the six late camps. F isolates the corrected handoff.
+if(update)configurePanel(w,{extra,adaptive:trial!=='D',gatherings:trial!=='E',
+  legacyBirths:process.env.EVOSIM_FIELD_FACTOR!=='F'})
 const routes=process.env.EVOSIM_ROUTE_PANEL
 if(routes){
   assert.ok(['A','B','C','D','E','F'].includes(routes) && panel)

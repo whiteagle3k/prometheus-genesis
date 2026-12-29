@@ -90,7 +90,7 @@ function renew(w,c,quarter,baseline,weather){
   const {landscape,trial}=w.weekly,profile=trial.profiles[quarter]
   const cap=c.capacity[0]
   const fill=c.wild[0]/cap
-  const scale=trial.local?Math.min(1,fill/profile.reference):1
+  const scale=trial.taper?Math.min(1,fill/profile.reference):1
   // Spread the annual allowance over growing seasons, rather than
   // creating ripe food in the season in which it falls.
   const added=trial.loss?trial.grossAllowance*profile.weight:0
@@ -200,9 +200,10 @@ export function referrals(w,rows,links,week){
 function rations(r){return r.balance-2*r.need}
 
 export function startTrial(w,histories,arm){
-  if(!['G','L','E','K','X','P','Y'].includes(arm) || !w.weekly.rounds)throw Error('Expected D continuation')
-  const planned=arm==='P'||arm==='Y'
-  const on=k=>arm==='X'||arm==='Y'||arm===k
+  if(!['G','L','E','K','X','P','Y','Z','H','T'].includes(arm) || !w.weekly.rounds)throw Error('Expected D continuation')
+  const combined=['Z','H','T'].includes(arm)
+  const planned=arm==='P'||arm==='Y'||combined
+  const on=k=>arm==='X'||arm==='Y'||arm===k||(combined && (k==='K'||k==='L'))
   const v=w.weekly,crop=fitPlots(histories)
   let t=0
   const profiles=lengths.map((days,q)=>{
@@ -219,7 +220,7 @@ export function startTrial(w,histories,arm){
   for(const [q,profile] of profiles.entries())profile.weight=weights[q]/(sum(weights)||1)
   const stats={capped:0,senesced:0,outerCapped:0,trips:0,emptyTrips:0,walkKm:0,landed:0,
     referrals:0,referralCost:0,referralUnions:0,relativesMoved:0}
-  v.trial={grossAllowance:gross,stats,crop,profiles,local:on('G'),loss:on('L'),open:on('G')||on('L')?open:null,
+  v.trial={grossAllowance:gross,stats,crop,profiles,local:on('G')||arm==='H',taper:on('G')||arm==='T',loss:on('L'),open:on('G')||on('L')?open:null,
     close,closeCells:on('L')?closeCells:null,plan:planned?planCamps:null,camps:planned?collect:on('E')?camps:null,referrals:on('K')?referrals:null,renew:on('G')||on('L')?renew:null}
   if(v.landscape)v.landscape.shed=0
 }

@@ -9,7 +9,7 @@ import {walkKm} from '../src/riverAccess.js'
 import {addNeighbours,moveFamily,age} from './weeklyFamilies.mjs'
 
 const spacing=12
-export function configurePanel(w,{adaptive=true,gatherings=true,extra=[]}={}){
+export function configurePanel(w,{adaptive=true,gatherings=true,extra=[],legacyBirths=false}={}){
   if(!w.weekly || w.weekly.panel)throw Error('Expected a new weekly continuation')
   if(extra.length && (!w.weekly.externalFounders || extra.length!==3))
     throw Error('Expected the original neighbours and three additional pairs')
@@ -27,7 +27,7 @@ export function configurePanel(w,{adaptive=true,gatherings=true,extra=[]}={}){
   }
   mark(1)
   for(const [i,source] of extra.entries()){
-    addNeighbours(w,source)
+    addNeighbours(w,source,{legacyBirths})
     mark(i+2)
   }
 }
@@ -173,6 +173,7 @@ export function resettle(w){
       c.lastGap=0
     }
   }
+  w.weekly.basin?.join?.(bands,busy)
   for(const [i,band] of bands.entries()){
     const c=w.camps[i]
     if(busy.has(i) || !band.length || c.cost>0)continue

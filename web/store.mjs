@@ -141,6 +141,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    'a7fae2386eb1bba6', // Optional continental field trials.
     '048cb7272986e116', // Optional field and mobility trials.
     '4d3959aa21e8e61d', // Optional seasonal rounds.
     '2d8e3f76be1cca48', // Optional local harvest and household study.

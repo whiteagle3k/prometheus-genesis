@@ -383,11 +383,13 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     }
     if(w.weekly.clock?.growth)growRoster(w)
     w.weekly.trial?.plan?.(w,rows,week)
+    w.weekly.basin?.open(week)
     const trips=riverQuarter(w,week*7,span)
     for(const r of rows)r.band=w.people.filter(p=>p.tribe===r.i)
     const active=rows.filter(r=>r.band.length)
     if(w.weekly.logistics)settleLoads(w)
     for(const r of active)provision(w,r,span,trips[r.i],week)
+    w.weekly.basin?.close()
     if(w.weekly.field)harvestWeek(w,active,week)
     for(const r of active)finishProvision(w,r,trips[r.i])
     let links

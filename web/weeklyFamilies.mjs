@@ -46,7 +46,7 @@ export function excluded(w,p,q){
 
 // Two finite off-map bands. Fresh founder genomes and family identities
 // are retained when residents leave or return. No periodic replenishment.
-export function addNeighbours(w,source){
+export function addNeighbours(w,source,{legacyBirths=false}={}){
   if(w.setup.geo!=='earth' || source.origin===w.origin)throw Error('Expected independent mainland neighbours')
   const base=w.lineage.length, first=w.camps.length
   for(const sign of [-1,1]){
@@ -64,6 +64,12 @@ export function addNeighbours(w,source){
   // Re-key the founder load. The source cohort has its own local ID space.
   for(const p of group.slice().sort((a,b)=>a.born-b.born)){
     p.loadVariants=inheritLoad(w.origin,p.id,p.parents.map(i=>group[i-base]),0)
+  }
+  // Later cohorts arrive after prepareFamilies has run. Recover the
+  // mother's delivery clock from the remapped children in this cohort.
+  if(!legacyBirths)for(const child of group){
+    const mother=group[child.parents[0]-base]
+    if(mother?.sex && child.born>(mother.lastDelivery??-Infinity))mother.lastDelivery=child.born
   }
   w.people.push(...group)
   w.weekly.externalFounders=(w.weekly.externalFounders??0)+group.length

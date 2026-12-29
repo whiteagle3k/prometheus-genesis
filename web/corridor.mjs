@@ -65,7 +65,8 @@ export function provisionBank(w,r,work,week){
   const rate=c.learnedAt===w.quarter?fit.novice:fit.rate+short*(fit.upper-fit.rate)
   const amount=Math.max(0,Math.min(c.remaining,c.ceiling*span,rate*work*r.weatherFactor*r.weights[week]*span))
   const parts=fit.mix.map((fraction,i)=>{
-    const n=w.weekly.landscape?takeWild(w,c,i,amount*fraction):amount*fraction
+    const n=i===0 && w.weekly.basin ? w.weekly.basin.take(c,amount*fraction) :
+      w.weekly.landscape?takeWild(w,c,i,amount*fraction):amount*fraction
     model.harvest[i]+=n
     return n
   })
