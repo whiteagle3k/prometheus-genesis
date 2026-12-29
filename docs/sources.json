@@ -7759,6 +7759,16 @@
     "year": 2019
   },
   {
+    "title": "Migliano et al. (2020), Hunter-gatherer multilevel sociality accelerates cumulative cultural evolution",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32158935/",
+    "usedIn": [
+      "docs/river-food/craft.md"
+    ]
+  },
+  {
     "title": "Momentary subjective well-being depends on learning and not reward",
     "topics": [
       "Modelling"
@@ -7766,6 +7776,16 @@
     "url": "https://elifesciences.org/articles/57977",
     "usedIn": [
       "docs/adaptation.md"
+    ]
+  },
+  {
+    "title": "Morgan et al. (2015), Experimental evidence for the co-evolution of hominin tool-making teaching and language",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/ncomms7029",
+    "usedIn": [
+      "docs/river-food/craft.md"
     ]
   },
   {

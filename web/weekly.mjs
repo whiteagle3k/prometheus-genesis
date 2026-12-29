@@ -166,7 +166,7 @@ function provision(w,r,span,trip,week){
   // equivalents. Remove the ordinary goal multiplier once. Care, injury,
   // fishing, travel and recovery remain explicit deductions.
   if(w.weekly.catchment)r.need=need
-  const available=work/.93
+  const available=w.weekly.craft?.plan(r,work/.93,crisis || prepare) ?? work/.93
   if(w.weekly.trial?.camps){
     if(!w.weekly.trial.plan)r.fieldParty=null
     r.fieldWork=available*span
@@ -176,7 +176,7 @@ function provision(w,r,span,trip,week){
     r.need=Math.max(Number.EPSILON,need)
     return
   }
-  r.dailyPlants=calibrated ? collectionRate(w,r,available,week) :
+  r.dailyPlants=calibrated ? collectionRate(w,r,available*(r.carryFactor??1),week) :
     plantBudget(w,r,work,prior)*r.weights[week]
   r.request=span*r.dailyPlants
   r.plants=r.request
@@ -384,6 +384,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     if(w.weekly.clock?.growth)growRoster(w)
     w.weekly.trial?.plan?.(w,rows,week)
     w.weekly.basin?.open(week)
+    w.weekly.craft?.begin()
     const trips=riverQuarter(w,week*7,span)
     // A single stable pass keeps household order even on a full valley map.
     const bands=new Map()
@@ -394,6 +395,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     for(const r of active)provision(w,r,span,trips[r.i],week)
     w.weekly.basin?.close()
     if(w.weekly.field)harvestWeek(w,active,week)
+    if(w.weekly.craft)for(const r of active)w.weekly.craft.returned(r)
     for(const r of active)finishProvision(w,r,trips[r.i])
     let links
     const steps=w.weekly.daily?span:1
@@ -407,6 +409,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       if(w.weekly.relief)await reliefDay(w,active,backend,day)
       if(day===steps-1){
         links=visit(w,active)
+        w.weekly.craft?.share(active,links)
         w.weekly.trial?.referrals?.(w,active,links,week)
         assemble(w,active,links,week)
       }

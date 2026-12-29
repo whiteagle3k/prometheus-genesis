@@ -96,7 +96,8 @@ export function riverQuarter(w,offset=0,span){
             field.totals.effort++
             if(passes)r.lastApproach=day
           }
-          const n=takeSession(b,r,'solo',accuracy,room,undefined,targets)
+          const tool=targets.length && w.weekly?.craft?.strike(p)
+          const n=takeSession(b,r,'solo',tool?spearAccuracy(b,fisher,tool):accuracy,room,undefined,targets)
           c.hours++
           c.kcal+=n*kcal
           if(c.daily)c.daily[day-start]+=n*kcal/2400

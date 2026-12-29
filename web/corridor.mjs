@@ -77,6 +77,8 @@ export function provisionBank(w,r,work,week){
     // Shared plots must see all requests before settling any harvest.
     if(i===0 && w.weekly.basin?.shared){
       r.request=amount*fraction
+      if(r.carryFactor>1)r.request=Math.min(r.request*r.carryFactor,
+        r.request+Math.max(0,Math.min(c.remaining,c.ceiling*span)-amount))
       return 0
     }
     const n=i===0 && w.weekly.basin ? w.weekly.basin.take(c,amount*fraction) :

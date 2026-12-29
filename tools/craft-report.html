@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who keeps an invention alive? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2e9;color:#18392f;font:16px/1.53 system-ui;font-variant-numeric:tabular-nums}main{width:min(960px,92%);margin:24px auto 64px}a{color:#17665a;text-underline-offset:4px}header,footer,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}header,.tag{font:600 .8rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}header{border-bottom:1px solid #bec9bd;padding:12px 0 20px}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.02 Georgia;letter-spacing:-.04em;margin:36px 0 16px;max-width:18ch}h2{font-size:clamp(28px,4.2vw,40px);max-width:32ch}p{max-width:74ch;color:#37594e}section{margin:24px 0;border-radius:20px;background:#fffef8;border:1px solid #d5dacd;padding:clamp(13px,3vw,26px)}section.story{background:#123d34;color:#fcf9eb;overflow-wrap:anywhere}.story p,.story .tag{color:#d4e4d7}.story h2{color:#f4d396;margin:16px 0 8px;max-width:100%}.story select{width:auto;max-width:100%;margin:0}
+label{flex:1 1 200px}input,select{width:100%;margin:8px 0;accent-color:#137462;font:inherit}select{color:#18392f;border-radius:10px;padding:10px;border:1px solid #9fb3a7;background:#f6f5ec}input{min-height:32px}
+#key{display:flex;gap:6%;flex-wrap:wrap}strong{font:normal clamp(29px,5vw,46px) Georgia;display:block}.j{color:#9e451a}.i{color:#11685b}svg{display:block;width:100%;height:auto}table{border-collapse:collapse;width:100%}td,th{text-align:right;border-bottom:1px solid #dce1d7;padding:8px 3px}td:first-child,th:first-child{text-align:left}output{font-weight:bold}
+#step{min-height:48px;color:white;font-size:1.13rem}#step b{color:#f7d593}details{margin:18px 0;color:#d4e4d7}summary{cursor:pointer;color:#f5d592}#operations{line-height:1.75}#position{padding-right:10px}
+footer{margin-top:32px;border-top:1px solid #bec9bd;padding-top:16px}
+@media(max-width:500px){table,#key{font-size:13px}.row{gap:4px}td,th{padding:8px 1px}#key{justify-content:space-between;gap:6px}svg text{font-size:25px}}
+</style></head>
+<body><main>
+<header>EVOSIM / FIELD NOTES <a href="valley.html">The river valleys ↗</a></header>
+<h1>Who keeps an invention alive?</h1>
+<p>Someone bends a piece of wood, adds a strip of hide and carries more food home. What happens when that person dies? Another maker might work it out independently. Or an apprentice could pass the method on.</p>
+<p>We started each world twice with the same 168 people. Everyone can experiment. In one version, people can also learn by watching others work. Follow a technique through the camps, then compare the two populations.</p>
+<section class="story">
+<div class="row"><span class="tag">Danube · 1,000 years</span><select id="record" aria-label="Teaching chain"><option value="longest">Longest time in use</option><option value="deepest">Most teaching links</option></select></div>
+<h2 id="design"></h2>
+<p id="origin"></p>
+<details><summary id="recipe"></summary><p id="operations"></p><small>These are model operations. Repetition can raise a design's score even when a physical advantage is uncertain.</small></details>
+<div id="step" aria-live="polite"></div>
+<input type="range" id="link" min="1" value="1" aria-label="Teaching link">
+<div class="row"><small id="position"></small><small>Follow the next learner</small></div>
+</section>
+<p>A number identifies one simulated person. Each step records a technique learned after repeated demonstrations. The same method can be invented twice. This chain follows a single origin. Several teachers can belong to the same generation.</p>
+<h2>How much survives?</h2>
+<p>A variant is a particular sequence of operations for a particular task. A hundred ways to work a shaft can still serve the same purpose. Switch between all the variants ever discovered and those still in use.</p>
+<section><div class="row"><label>Starting world<select id="world"></select></label><label>Measure<select id="measure"></select></label></div>
+<p id="key"></p>
+<svg id="chart" viewBox="0 0 720 220" role="img" aria-label="Comparison of both histories"></svg>
+<label for="year">Year <output id="when"></output></label>
+<input id="year" type="range" min="0" max="200" value="200">
+<table><thead><tr><th>At this census</th><th class="j">Solo</th><th class="i">Teaching</th></tr></thead><tbody id="counts"></tbody></table>
+<p id="note"></p>
+</section>
+<h2>More users, fewer variants</h2>
+<p>By year 1,000 in the Danube extension, people still used 11 variants with teaching and 87 without it. A technique could last for centuries. Even so, the teaching population had more hunger deaths per 1,000 person-years over the full interval (5.59 versus 4.48).</p>
+<p>In all four comparisons at year 200, more people used tools where they could learn from each other. In each of those worlds they used fewer distinct designs. Of 21,932 successful transfers, 3,510 crossed camp boundaries.</p>
+<p>Learning an improved design can displace an older one. Assembling copied tools also occupied workshop time that could have gone to new experiments. We have yet to separate these explanations.</p>
+<h2>What did the comparison test?</h2>
+<p>Trials cost materials and working time, even when they fail. Gathering tools can help people carry plants. Fishing tools can improve aim when a fish comes within reach in the central river. A worn composite tool needs repair. Unused knowledge can fade.</p>
+<p>Current variants and users count people who were alive at the census and used the method in the past year. Other craft counts accumulate. The “after maker” count requires a learner using the technique after the inventor was already gone at the previous census.</p>
+<p>Two maps and two calendars per map give four comparisons. The longer Danube run extends the first one. These are exploratory simulations. The material yields, time costs and teaching opportunities are assumptions. None of these dates establishes when real people invented a tool.</p>
+<footer><a href="craft.csv">Annual data</a><a href="craft-chains.csv">Teaching links</a><a href="craft.md">Methods &amp; sources</a></footer>
+</main><script>
+const {series,brief,chains}=__DATA__
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
+const labels=['Residents','All variants','Current variants','Current users','Lessons learned','Across camps','After maker','Deepest chain','Longest span (years)','Trials','Failed trials','Tool uses']
+const name=k=>(k.startsWith('m0')?'Danube':'Rhine')+' '+k.split('.')[1]+' · '+fmt(+k.split('.')[2])+' years'
+const long='m0.1.1000'
+function chain(reset){
+  const record=$('record').value,items=chains.filter(s=>s.record===record)
+  const slider=$('link')
+  slider.max=items.length
+  if(reset)slider.value=1
+  const i=+slider.value-1,s=items[i]
+  const [task,...steps]=s.design.split('-')
+  $('design').textContent=task==='forage'?(steps.includes('weave')?'A woven design for gathering':'A design for gathering'):'A design for fishing'
+  $('recipe').textContent='How it was made · '+steps.length+' operations'
+  $('operations').textContent=steps.join(' → ')
+  $('origin').textContent='Maker #'+items[0].teacher+' started this chain. '+(record==='longest'?'A learner still used the technique '+fmt(brief[long].years)+' years after its invention.':'This path contains '+items.length+' successive lessons.')
+  $('step').innerHTML='Year '+fmt(s.year)+' · <b>#'+s.teacher+' → #'+s.learner+'</b><br>'+(s.fromCamp===s.toCamp?'Within camp '+s.fromCamp:'From camp '+s.fromCamp+' to camp '+s.toCamp)
+  $('position').textContent='Link '+s.step+' of '+items.length
+}
+$('record').onchange=()=>chain(true)
+$('link').oninput=()=>chain(false)
+chain(true)
+Object.keys(series).forEach(k=>$('world').add(new Option(name(k),k)))
+labels.forEach((v,i)=>$('measure').add(new Option(v,i)))
+$('measure').value=2
+function draw(reset){
+  const k=$('world').value,{J,I}=series[k],slider=$('year')
+  if(reset){slider.max=I.length-1;slider.value=slider.max}
+  const index=+slider.value,m=+$('measure').value
+  $('when').textContent=fmt(index)
+  const values=[J[index],I[index]]
+  $('key').innerHTML=values.map((v,i)=>'<span class="'+(i?'i':'j')+'">'+(i?'Teaching':'Solo trials')+'<strong>'+fmt(v[m])+'</strong></span>').join('')
+  $('counts').innerHTML=labels.map((v,i)=>'<tr><td>'+v+'</td><td>'+fmt(values[0][i])+'</td><td>'+fmt(values[1][i])+'</td></tr>').join('')
+  const max=Math.max(1,...[I,J].flatMap(a=>a.map(v=>v[m])))
+  const x=t=>115+578*t/(I.length-1),y=v=>175-145*v/max
+  const plot=(a,c)=>'<polyline stroke="'+c+'" fill="none" stroke-width="2.7" points="'+a.map((v,t)=>x(t).toFixed(2)+','+y(v[m]).toFixed(2)).join(' ')+'"/><circle fill="'+c+'" cx="'+x(index)+'" cy="'+y(a[index][m])+'" r="5"/>'
+  $('chart').innerHTML='<path d="M115 30V175H693" fill="none" stroke="#bccbc1"/><g fill="#37594e" font-size="21"><text x="0" y="35">'+fmt(max)+'</text><text x="111" y="210">0</text><text x="693" y="210" text-anchor="end">'+fmt(I.length-1)+'</text></g>'+plot(J,'#9e451a')+plot(I,'#11685b')+'<path stroke="#37594e" stroke-dasharray="4 5" d="M'+x(index)+' 26V178"/>'
+  $('note').textContent='Across the full '+fmt(I.length-1)+' years, the longest observed chain here lasted '+fmt(brief[k].years)+' years and involved '+brief[k].depth+' teaching links.'
+}
+$('year').oninput=()=>draw(false)
+$('world').onchange=()=>draw(true)
+$('measure').onchange=()=>draw(false)
+draw(true)
+</script></body></html>
