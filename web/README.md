@@ -74,3 +74,11 @@ New personal worlds default to inventions and the [field data version](../docs/f
 ## Public sources and family trials
 
 Both public home pages link to `#sources` without signing in. The topic filters, search controls, infant-care experiments and creator settings use the site language. The original publication names and research notes stay in their source languages. Register new research using the procedure in the project README. To verify the website, open `/dev#sources` and `/#sources`, choose Childcare and search for `10.1086/675657`. With calorie tracking enabled the form defaults to [Three generations](../docs/founders/README.md). Choose Parents and children to keep the ages and remove grandparent links. Shared childcare retains the earlier unrelated start. Both bot lanes inherit the same selection. Only the outside-arrivals option permits immigration.
+
+### Research blog
+
+Visit `/dev` locally or the home page on the research domain. The latest report appears beside the introduction and the next four sit below it. The full archive starts at `#blog/1` and uses ten entries per page. The five earlier river studies that share a single methods document have stable `#blog/read/…` links.
+
+For a new report, add the reviewed public HTML and its aggregate downloads to the explicit allowlist in `web/server.mjs`. Prepend its date, path, title and short finding to `web/blog.js`. Keep the older entries in publication order and leave existing links unchanged. Include only public study material. The original catalogue uses the first Git date of each report or methods section. The navigation is localised and the scientific summaries use English.
+
+Run `node --test tests/blog.test.mjs` to check archive coverage, ordering, public paths and sandboxing. Run `node tests/blog-view.mjs --read-all` to check the four languages, phone and desktop layouts, navigation, reloads and report rendering in Chrome.

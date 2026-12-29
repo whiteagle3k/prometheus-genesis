@@ -9,7 +9,9 @@ import {territory} from './territory.mjs'
 import {fitTurnover} from './rounds.mjs'
 import {stepKm} from '../web/settlement.mjs'
 
-const rounds=process.argv.includes('--rounds')
+import {startTrial} from './field-trials.mjs'
+const factors=process.argv.includes('--factors')
+const rounds=factors||process.argv.includes('--rounds')
 
 const read=f=>JSON.parse(readFileSync(f))
 const output=['seed,mode,days,requested,fulfilled,shortWeeks,movedSites,extraCamps'+(rounds?',site,observedStock,absoluteError,bias,netCellFit,positiveCellFit,cellHarvest,netCellObserved':'')]
@@ -26,14 +28,20 @@ for(const name of names){
   for(const [,,k] of patches)plots[k]++
   const camps=source.tribes
   const moved=camps.filter((c,i)=>c.x!==end.tribes[i]?.x || c.z!==end.tribes[i]?.z).length
-  for(const mode of rounds?['C','D']:['A','pooled','patches','land','B']){
+  for(const mode of factors?['D','G','L','X']:rounds?['C','D']:['A','pooled','patches','land','B']){
     const field=fitField(history)
     trackFieldBalance(field)
     const catchment={area:source.region.area,plots,patches}
     const w={camps,region:source.region,setup:source.setup,social:{sites:source.sites.filter(s=>s.spring)},
       weekly:{catchment,field:{field,arm:'B',totals:{nut:0,root:0,plant:0,game:0}}}}
     if(mode!=='A')catchment.grounds=territory(w,rounds?'land':mode)
-    if(mode==='D')field.turnover=fitTurnover(history)
+    if(mode==='D'||factors)field.turnover=fitTurnover(history)
+    if(factors && mode!=='D'){
+      w.weekly.rounds={}
+      startTrial(w,history,mode)
+      // Fixed harvest requests hold movements and expeditions constant.
+      w.weekly.trial.camps=null
+    }
     let observedStock=0,absoluteError=0,bias=0
     let t=0,requested=0,fulfilled=0,short=0
     for(w.quarter=0;w.quarter<4;w.quarter++)for(let week=0;week<13;week++){
@@ -79,4 +87,4 @@ for(const name of names){
   }
 }
 for(const [mode,s] of Object.entries(sums))console.log(mode,s.fulfilled/s.requested,s.short)
-writeFileSync(new URL('../docs/river-food/'+(rounds?'rounds':'settlement')+'-holdout.csv',import.meta.url),output.join('\n')+'\n')
+writeFileSync(new URL('../docs/river-food/'+(factors?'factors':rounds?'rounds':'settlement')+'-holdout.csv',import.meta.url),output.join('\n')+'\n')

@@ -48,6 +48,10 @@ export function renewHabitat(w,weather,supply){
       if(k===0 && landscape.policy==='area'){
         const perYear=landscape.netPlant??(sum(w.weekly.catchment.productivity)/2400*stepKm**2)
         replacement=perYear*flow/cap
+        if(w.weekly.trial?.renew){
+          w.weekly.trial.renew(w,c,w.quarter%4,replacement,weather*supply)
+          continue
+        }
       }
       const gain=Math.min(cap-c.wild[k],replacement*weather*supply)
       c.wild[k]+=gain
@@ -78,7 +82,7 @@ export function habitatCensus(w){
   for(const p of w.people)if(w.camps[p.tribe].lateral)lateralPeople++
   for(let k=0;k<3;k++){
     const removed=landscape.policy==='mobility'?0:(corridor?.harvest[k]??0)
-    const error=landscape.opening[k]+landscape.grown[k]-removed-standing[k]
+    const error=landscape.opening[k]+landscape.grown[k]-removed-standing[k]-(k===0?landscape.shed??0:0)
     if(!(Math.abs(error)<.001))throw Error('Unbalanced wild stock')
   }
   return {...landscape,opening:landscape.opening.slice(),grown:landscape.grown.slice(),

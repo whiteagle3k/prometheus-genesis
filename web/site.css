@@ -1344,3 +1344,47 @@ nav, footer {
 .shelfQuiz button:hover { color:white; background:var(--ink) }
 .shelfQuiz [role=status]:not(:empty) { margin-top:12px }
 .shelfQuiz span { display:block }
+
+/* The research notebook and its paginated archive */
+[data-mode=dev] header nav {column-gap:clamp(12px,1.8vw,28px);margin-right:0}
+[data-mode=dev] header {height:auto;min-height:92px;padding-block:16px}
+.feed,.study-resources {margin-top:clamp(40px,5.5vw,85px)}
+.feed .flex {margin-bottom:20px;align-items:baseline}
+.feed .flex .link {text-decoration:underline;text-underline-offset:6px}
+.entries,.study-resources {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 5%}
+.study-resources {align-items:center}
+.study-resources .notes {margin:0}
+.study-resources aside {padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.report-entry {display:flex;position:relative;min-width:0;text-decoration:none;overflow-wrap:anywhere;border-top:1px solid #b5c9bc}
+.report-entry>div {display:flex;flex-direction:column;padding:23px 0 12px}
+.byline {display:flex;align-items:center;gap:14px;color:var(--muted);font:13px/1.5 ui-monospace,monospace}
+.byline b {color:var(--accent);border-right:1px solid #bacdc4;padding-right:14px}
+.report-entry h3 {line-height:1.13;font-size:clamp(26px,2.4vw,36px);margin:12px 0 8px}
+.report-entry p {margin:0 0 16px;font-size:16px;line-height:1.5}
+.read-report {margin-top:auto;color:var(--accent);font-weight:650;font-size:15px}
+.report-entry:is(:hover,:focus-visible) .read-report {text-decoration:underline;text-underline-offset:4px}
+.report-entry.featured {display:block;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 35px #0e4a3210}
+.featured img {width:100%;height:clamp(138px,15vw,220px);object-fit:cover;display:block}
+.featured .stamp {position:absolute;top:17px;left:18px;color:white;background:#123d34eb;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.featured>div {padding:clamp(18px,2vw,30px)}
+.archive {max-width:1120px;margin-inline:auto}
+.archive h1 {font-size:clamp(42px,6vw,78px)}
+.archive .flex {margin:30px 0 16px;align-items:center}
+.pager {display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.entries+.pager {margin:32px auto}
+.pager a {min-width:40px;height:44px;display:grid;place-items:center;text-decoration:none;font-weight:600;border-radius:9px}
+.pager a:hover {background:#d7e6dc}
+.pager a[aria-current] {background:var(--ink);color:white}
+.study-text {overflow-wrap:anywhere}
+.study-text .byline {margin:24px 0 10px}
+.study-table,.study-text pre {max-width:100%;overflow:auto}
+.study-text pre {background:var(--card);padding:16px}
+@media(max-width:790px) {
+  .entries,.study-resources {grid-template-columns:minmax(0,1fr);gap:18px}
+  .feed .flex {gap:10px}
+  .archive .flex {display:grid}
+  .pager {display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,360px);gap:4px}
+  .pager a {min-width:0}
+  .featured img {height:175px}
+  .study-resources aside {padding:14px}
+}

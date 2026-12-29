@@ -15,6 +15,12 @@ const root = dirname(fileURLToPath(import.meta.url))
 const whitelist = new Map([
   ['site.css', 'text/css'],
   ['app.js', 'text/javascript'],
+  ['blog.js', 'text/javascript'],
+  ...['competition','food-web','decision-islands/index','evolution/index',
+    'settlements/index','settlements/drift','settlements-six/index','foragers/index','foragers/drift']
+    .map(name=>['docs/'+name+'.html','text/html']),
+  ...['food-web','wolf-trials'].map(name=>['docs/'+name+'.ndjson','application/x-ndjson']),
+  ...['foragers','settlements'].map(name=>['docs/'+name+'/drift.json','application/json']),
   ...['recordText', 'messages', 'i18n'].map(name=>['src/'+name+'.js','text/javascript']),
   ['guide.js', 'text/javascript'],
   ['inventions.js', 'text/javascript'],
@@ -72,6 +78,7 @@ const whitelist = new Map([
   ['docs/bands/census.csv', 'text/csv'],
   ['docs/bands/comparisons.csv', 'text/csv'],
   ['docs/affinity.md', 'text/plain'],
+  ['docs/river-food/factors.html', 'text/html'],
   ['docs/river-food/rounds.html', 'text/html'],
   ['docs/river-food/settlement.html', 'text/html'],
   ['docs/river-food/archipelago.html', 'text/html'],
@@ -93,6 +100,9 @@ const whitelist = new Map([
   ['docs/river-food/shore-fishing.jsonl', 'text/plain'],
   ['docs/river-food/recovery-hourly.jsonl', 'text/plain'],
   ...Object.entries({
+    persistence: ['worlds','cohorts','annual'],
+    evolution: ['annual-331','annual-731','cohorts','losses','routes'],
+    ...Object.fromEntries(['settlements-six','settlements','foragers'].map(name=>[name,['annual','moves','lineage','camps']])),
     pressure: ['annual','paired','summary','losses','windows','sites'],
     habitat: ['annual','paired','summary','losses','windows','sites'],
     chain: ['annual','paired','summary','losses','windows'],
@@ -106,7 +116,7 @@ const whitelist = new Map([
     'food-access': ['annual','paired','summary','endpoints','losses','days','windows','comparison','roots','root-pairs'],
     'shortfalls': ['annual','paired','summary','endpoints','losses','days','last-wolves'],
     'winter-diet': ['annual','paired','summary','endpoints'],
-    'river-food': ['rounds','rounds-summary','rounds-sites','rounds-windows','rounds-renewal','rounds-holdout','settlement','settlement-calibrated','settlement-return','settlement-holdout','settlement-mechanisms','settlement-summary','settlement-islands','settlement-windows','archipelago','archipelago-islands','archipelago-summary','kin','kin-endpoints','kin-periods','kin-effects','millennium','millennium-checkpoints','dispersal','dispersal-fit','dispersal-endpoints','dispersal-effects',
+    'river-food': ['factors','factors-summary','factors-holdout','factors-audit','factors-follow','rounds','rounds-summary','rounds-sites','rounds-windows','rounds-renewal','rounds-holdout','settlement','settlement-calibrated','settlement-return','settlement-holdout','settlement-mechanisms','settlement-summary','settlement-islands','settlement-windows','archipelago','archipelago-islands','archipelago-summary','kin','kin-endpoints','kin-periods','kin-effects','millennium','millennium-checkpoints','dispersal','dispersal-fit','dispersal-endpoints','dispersal-effects',
       'reach','reach-endpoints','reach-effects','reach-check','reach-loss','reach-moves',
       'clock','clock-seasons','clock-windows','clock-effects','clock-pantries','clock-density',
       'network','network-capacity','network-diagnosis','network-check','network-effects',
@@ -347,7 +357,7 @@ export function application({ dir, production = false, journal = false } = {}) {
           res.setHeader('Content-Security-Policy', sandboxPolicy)
           // The sandbox only allows inline scripts. Bundle the fixed local
           // observations into these reports without changing that policy.
-          const series = ['pressure', 'habitat', 'chain', 'trophic', 'bottlenecks', 'recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
+          const series = ['persistence','pressure', 'habitat', 'chain', 'trophic', 'bottlenecks', 'recovery', 'passage', 'field-trial', 'winter-balance', 'foraging-returns', 'food-access', 'shortfalls', 'winter-diet', 'river-food', 'stewardship', 'lean-years', 'winter-access', 'cooperation', 'range', 'exchange', 'refuge', 'founders', 'fieldcraft', 'annual-persistence', 'island-trials', 'seasonal-trials', 'resilience-trials'].some(study => name === 'docs/' + study + '/index.html')
             ? read(name.replace('index.html', 'series.js')).toString()
             : null
           const html = read(name).toString()
@@ -358,6 +368,8 @@ export function application({ dir, production = false, journal = false } = {}) {
               ? '<script>' + series.replace(/<\/script/gi, '<\\/script') + '</script>'
               : tag)
             .replaceAll('../../Genesis.html', '/view/demo')
+            .replace('../Genesis.html','/view/demo')
+            .replace('../Wildlife.html','/view/demo')
             .replace('../Discoveries.html', '/view/demo?launch=ideas')
             .replace('../../Seasons.html', '/view/demo?launch=seasons')
             .replace('../../Annual.html', '/view/demo?launch=annual')

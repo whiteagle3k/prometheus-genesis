@@ -19,7 +19,10 @@ import {harbours,contact,unload,navigationAudit} from './voyages.mjs'
 import {startRounds,roundMetrics} from './rounds.mjs'
 import {habitatCensus,stepKm} from '../web/settlement.mjs'
 
+import {startTrial} from './field-trials.mjs'
+const factor=process.env.EVOSIM_FIELD_FACTOR
 const rounds=process.env.EVOSIM_ROUNDS
+if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y'].includes(factor))
 const arm=process.env.EVOSIM_SETTLERS
 if(rounds)assert.ok(['C','D'].includes(rounds) && arm==='C')
 const voyages=['B','C','return'].includes(arm)
@@ -52,7 +55,11 @@ async function run({index,panel,rep,end,root}){
     v.catchment.grounds=territory(w,arm==='C'?'land':arm)
     if(voyages || arm==='division')v.found=found
   }
-  if(rounds==='D')startRounds(w,[1,2].map(y=>JSON.parse(readFileSync(prefix+y+'.days'))))
+  if(rounds==='D'){
+    const histories=[1,2].map(y=>JSON.parse(readFileSync(prefix+y+'.days')))
+    startRounds(w,histories)
+    if(factor && factor!=='D')startTrial(w,histories,factor)
+  }
   if(regional){
     // Use observed net replacement (including field losses) per unit of
     // dry area instead of the earlier unlimited positive-flow bound.
@@ -124,6 +131,8 @@ async function run({index,panel,rep,end,root}){
         loadDeaths,doubleBirths,generation,eligibleDays,pairedDays,kinBlockedDays,
         immigrantChildren:v.strait.children,...travel,
         ...(rounds?roundMetrics(w):{}),
+        ...(factor?{...v.trial?.stats,outerShed:v.landscape?.shed??0,fieldLoss:v.field.field.loss,
+          fieldGrown:v.field.field.grown,outerPlants:v.corridor?.harvest[0]??0}:{}),
         ...(regional?{
           outerDays,outerBirths,outerDeaths,outerIn,outerOut,
           outside:w.people.filter(p=>w.camps[p.tribe].outside).length,
@@ -182,7 +191,7 @@ async function network(root,panel,rep,end,out){
       assert.equal(sum('visits'),sum('hosted'))
       assert.equal(sum('travel'),2*(sum('departures')+sum('visits')))
     }
-    writeFileSync(out+'.part',JSON.stringify({arm,rounds,panel,rep,end,results,navigation}))
+    writeFileSync(out+'.part',JSON.stringify({arm,rounds,factor,panel,rep,end,results,navigation}))
     renameSync(out+'.part',out)
   }finally{await Promise.all(workers.map(worker=>worker.terminate()))}
 }

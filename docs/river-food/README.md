@@ -2239,3 +2239,83 @@ Each line sums the same four valley runs at year 200. The frontier is the portio
 | Positive only | D | 1,993 | 1,645 | 1,263 | +690 | +573 |
 
 The new sites had a natural deficit under the net estimate. Under the optimistic estimate, births exceeded deaths, and inward migration reinforced that growth. This sensitivity check ends in year 200. It cannot establish 5,000-year survival. A useful next experiment would vary local harvesting pressure in hourly runs, measure how much standing stock senesces before collection, and fit an outer cell model to those responses. The four changes in D also need separate comparisons on the same calendar streams before recommending any one of them for the public simulation.
+
+## When should a camp leave to gather food?
+
+[Compare the eight rules](factors.html) · [Outcomes](factors-summary.csv) · [Annual counts](factors.csv) · [Hourly observations](factors-audit.csv) · [Plant comparison](factors-holdout.csv) · [Long follow-up](factors-follow.csv)
+
+The previous seasonal study changed several mechanisms together. This experiment takes its D configuration as the starting point and varies one policy at a time. Each run uses local Prometheus participants, a 365-day year, weekly decisions and daily meals. The comparison covers two calendar streams for the R72 network of eight islands and the two mainland templates. Each island starts with 72 residents. Each valley starts with 168. The unit of comparison is a whole network or valley. The maps and families recur across calendars.
+
+### Evidence and hypotheses
+
+* [Repeated harvesting of edible underground plants in South Africa](https://pmc.ncbi.nlm.nih.gov/articles/PMC9074880/) motivates checking local depletion over successive harvests. The fastest **realised** refill under a given level of demand could underestimate potential growth. We deliberately test this assumption.
+* [Acorn removal, caching and predation](https://pmc.ncbi.nlm.nih.gov/articles/PMC9377575/) illustrate why a decrease in standing food cannot all be assigned to human use or natural decay. We observe gains and losses at the hourly plant update itself. Other changes, including grazing and transport delays, remain in the net residual.
+* [Binford on settlement systems and task groups](https://www.cambridge.org/core/journals/american-antiquity/article/abs/willow-smoke-and-dogs-tails-huntergatherer-settlement-systems-and-archaeological-site-formation/89CE96EE412C74E6CBCEA1DB904E88EB) motivates a short stay away from the residential camp. [The energetics of residential mobility](https://pmc.ncbi.nlm.nih.gov/articles/PMC5094510/) motivates accounting for travel and lost working time.
+* [Social networks and movement](https://www.sciencedirect.com/science/article/pii/S027841650500067X), [models of network maintenance](https://www.sciencedirect.com/science/article/pii/S030544031400291X) and [partner scarcity among the Savannah Pumé](https://pmc.ncbi.nlm.nih.gov/articles/PMC5540858/) motivate a search beyond immediate neighbours. The studies do not establish the thresholds or probabilities for these simulated populations.
+
+### Trial definitions
+
+| Code | Difference from D |
+|---|---|
+| D | Seasonal rounds with the earlier net turnover and ordinary visits. |
+| G | Each local patch can fill vacant capacity up to the largest weekly growth per unit capacity recorded for the plant type on its landscape in the two fitting years. Outer plant recovery falls in proportion to cover below the seasonal reference. |
+| L | Separate observed natural losses from net replacement. Allow collection before the remaining stock loses a fraction at the end of the week. On the outer grid, distribute the annual allowance for shedding in proportion to growth and debit seasonal losses from remaining cover. |
+| E | Send two adults to a remembered campsite only when at least six worker-days of the gathering budget remain unfilled. |
+| P | Reserve a two-person field party before ordinary work. The group can also follow recent scout reports. |
+| K | Add visits through a mutual contact and extend the dependent age for moves with a carer from under 12 to under 16. |
+| X | G, L, E and K together. |
+| Y | G, L, P and K together. |
+
+Field parties use a three-day budget, including the outward walk, setup and return. A remembered spring must be over 7 and at most 18 km away. The home group needs at least three days of food. A load can contain at most 5.64 rations per traveller. One ration represents 2,400 kcal. The camp must collect from reachable plots beyond its home catchment. Local claims have priority and each party reduces the balance available to later arrivals. The stock enters the daily food schedule at the end of day three. The planned policy reserves labour in advance and excludes the travellers from fishing during those days. E uses a residual weekly budget, so it cannot identify each worker's exact hourly availability. Neither policy simulates a second permanent settlement. Both apply only to the detailed terrain.
+
+A referral uses two remembered, non-hostile paths via a third camp, no longer than 44 km in total. Camp balances pay for the visit before searching for compatible partners. The ordinary pairing draw, recent kin exclusions and checks for available adults still apply. A referral is a visit, not a guaranteed pair. The receiving household pays a separate relocation cost when people move. K changes both contacts and who moves, so it cannot separate their individual contributions.
+
+The field comparison uses hourly years one and two to fit the weekly rules. Year three is reserved for a fixed-map replay of observed delivery requests. We compare all three hourly years with and without the observer by checking the saved worlds and daily data. Only the two new plant counters are omitted from this equality test. A lower error indicates closer agreement with the hourly simulator. It cannot establish historical accuracy.
+
+### Reproduce the trials
+
+Use an empty private directory at `$ROOT`. These commands retain the previous study configurations and regenerate the public aggregate files.
+
+```sh
+mkdir "$ROOT/fields"
+for dir in "$ROOT" "$ROOT/fields"; do
+  export EVOSIM_CROP_AUDIT=0
+  if [ "$dir" = "$ROOT/fields" ]; then export EVOSIM_CROP_AUDIT=1; fi
+  EVOSIM_FIELD_DIET=1 PANELS=h INDICES="0 1 2 3 12 13 14 15" JOBS=8 bash tools/provision-study.sh "$dir"
+  EVOSIM_FIELD_DIET=1 PANELS=m INDICES="0 2" JOBS=2 bash tools/provision-study.sh "$dir"
+done
+unset EVOSIM_CROP_AUDIT
+for terrain in islands mainland; do
+  python3 tools/rounds-runs.py "$ROOT/fields" "$terrain" --factors --jobs 2
+  python3 tools/rounds-runs.py "$ROOT/fields" "$terrain" --factors --planned --jobs 2
+  python3 tools/rounds-runs.py "$ROOT/fields" "$terrain" --follow --jobs 1
+done
+node tools/settlement-holdout.mjs "$ROOT/fields" --factors
+python3 tools/factors-report.py "$ROOT"
+node --test tests/field-trials.test.mjs tests/blog.test.mjs
+node tests/factors-view.mjs
+node tests/blog-view.mjs
+```
+
+### Results and limits
+
+The [interactive comparison](factors.html) covers 48 local runs of 200 years with 365 days each. Each column pair shows the population at year 200 for two matched calendars. The eight islands form one connected population. The final column divides total deaths attributed to hunger by total person-years across the six runs and scales the rate to 1,000 person-years.
+
+| Trial | Islands 1 | Islands 2 | Danube 1 | Danube 2 | Rhine 1 | Rhine 2 | Hunger deaths per 1,000 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D | 323 | 263 | 50 | 108 | 24 | 81 | 7.80 |
+| G | 4 | 0 | 0 | 0 | 0 | 0 | 31.72 |
+| L | 331 | 222 | 150 | 311 | 169 | 78 | 6.05 |
+| E | 323 | 263 | 50 | 108 | 24 | 81 | 7.80 |
+| P | 263 | 257 | 51 | 84 | 70 | 84 | 7.37 |
+| K | 251 | 192 | 50 | 84 | 129 | 65 | 7.74 |
+| X | 3 | 36 | 0 | 2 | 0 | 47 | 29.91 |
+| Y | 0 | 3 | 0 | 0 | 2 | 0 | 32.67 |
+
+* **Plant recovery.** In the [third-year replay](factors-holdout.csv) the absolute stock error rose from 6.55% in D to 19.04% in G. The fastest observed growth on a landscape can still underestimate the potential of an individual depleted patch. The recorded growth depends on how much room plants had to grow during fitting. We discarded this ceiling for general use.
+* **Timing of losses.** L gave a 6.54% stock error. Across four mainland runs the year-200 population total rose from 263 to 708, including 20 and 294 residents respectively on newly settled land. Island totals fell from 586 to 553. The two island calendars disagree on the direction of change. Test L alone on further landscapes before adopting it.
+* **Field trips.** E generated only two trips across all six runs. P generated 33,109 trips, including 947 empty returns. The parties delivered about 330,641 rations. Three of the six populations were larger than in D at year 200. Time away from home also reduces the work available locally.
+* **Family visits.** K produced 8,398 indirect visits and 77 unions during those visits. Some of these people could have paired through another route. The 167 dependants who moved include moves following ordinary local unions.
+* **Long runs.** In the [ten 5,000-year projections](factors-follow.csv) the first census with no residents occurred in years 152–224 under Y and 376–766 in the archived D controls. All ten comparisons favoured D. The 200-year G results implicate the recovery ceiling. These combined trials cannot establish the long-term effects of L, P or K alone.
+
+The [hourly checks](factors-audit.csv) matched across 30 paired landscape-years. All 1,206 annual control observations matched the previous study. The small number of repeated calendars limits inference about survival probabilities. The study uses local execution without live model calls. All candidate policies remain opt-in for research.

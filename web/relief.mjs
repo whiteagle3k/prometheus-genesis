@@ -32,7 +32,7 @@ function request(w,rows,today){
     if(proactive)for(const t of active)need-=t.returning?t.load:Math.min(t.want,t.crew.length*5.64)
     if(need<=0)continue
     const away=new Set(active.flatMap(t=>t.crew))
-    const adults=a.adults.filter(p=>idle(p) && !away.has(p.id))
+    const adults=a.adults.filter(p=>idle(p) && !away.has(p.id) && !a.fieldParty?.crew.includes(p.id))
     if(!adults.length)continue
     const routes=[]
     for(const b of rows){
@@ -123,7 +123,7 @@ export async function reliefDay(w,rows,backend,day){
     t.returning=true
     t.due=today+delay(t.km,2.8)
     pending.push(t)
-    const listener=b?.adults.find(p=>p.energy>20 && !busy.has(p.id) &&
+    const listener=b?.adults.find(p=>p.energy>20 && !busy.has(p.id) && !b.fieldParty?.crew.includes(p.id) &&
       !state.trips.some(route=>route.crew.includes(p.id)))
     if(!listener || !same(b.c,t.dst) || !open(w,t.from,t.to)){
       stats.missed++

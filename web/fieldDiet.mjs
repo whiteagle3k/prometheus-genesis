@@ -204,11 +204,13 @@ export function collectionRate(w,r,work,week){
 // Resolve simultaneous claims together. A move does not reseed a patch.
 export function harvestWeek(w,rows,week){
   const {arm,field,totals}=w.weekly.field
-  const {share}=openField(w,week)
+  const trial=w.weekly.trial
+  const {share}=trial?.open?trial.open(w,week,recordFlow):openField(w,week)
   const targets=rows.filter(r=>!r.c.outside)
   const model=w.weekly.catchment
   if(model){
     const taken=model.grounds?.harvest(field,targets,share)??allocate(field,targets,share,model,w.region.km)
+    trial?.camps?.(w,targets,taken,share,week)
     for(const [j,r] of targets.entries()){
       r.plants=sum(taken[j])
       let protein=0,fat=0
@@ -228,6 +230,7 @@ export function harvestWeek(w,rows,week){
       totals.plant+=r.plants
       totals.game+=r.game*r.span
     }
+    trial?.close(w,week,recordFlow)
     checkFieldBalance(field,'Unbalanced catchment')
     return
   }

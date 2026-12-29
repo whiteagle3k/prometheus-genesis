@@ -9,7 +9,7 @@ import {tick} from '../src/world.js'
 import {prepareAgents} from '../src/entities.js'
 import {participants} from '../web/participants.mjs'
 import {totalKcal,energyBalance} from '../src/nutrition.js'
-import {hydrate} from '../src/resources.js'
+import {Grove,hydrate} from '../src/resources.js'
 import {writeFileSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const mainland=process.argv.at(-1)==='--mainland'
@@ -87,6 +87,19 @@ if(dayOne){
     if(m && !m.died && dist(m,p)>5)feeding.absent++
   }
 }
+// A private process per hourly trial. Observe the actual crop update
+// independently of human deliveries and herbivore removals.
+const turnover=process.env.EVOSIM_CROP_AUDIT==='1'?
+  {grown:Array(15).fill(0),shed:Array(15).fill(0)}:null
+if(turnover){
+  const daily=Grove.prototype.daily
+  Grove.prototype.daily=function(world){
+    const before=this.amount
+    daily.call(this,world)
+    const delta=this.amount-before
+    turnover[delta<0?'shed':'grown'][this.kind]+=Math.abs(delta)
+  }
+}
 let bank=0
 w.onBankHour=()=>bank++
 try{
@@ -97,6 +110,7 @@ try{
     if(trace?.crops){
       const standing=Array(15).fill(0),limit=Array(15).fill(0)
       for(const g of w.groves){standing[g.kind]+=g.amount;limit[g.kind]+=g.capacity}
+      if(turnover)Object.assign(days.at(-1),{grown:[...turnover.grown],shed:[...turnover.shed]})
       Object.assign(days.at(-1),{standing,limit,crops:[...trace.crops]})
     }
     if(dayOne)days.at(-1).care={...feeding,linked:w.logisticsStudy.carriedHours,corrected:w.logisticsStudy.separated}

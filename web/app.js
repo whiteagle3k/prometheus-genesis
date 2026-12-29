@@ -56,7 +56,7 @@ function localizeSite() {
 }
 function frame(content) {
   const cross = action(other, dev ? 'Open EvoSim ↗' : 'Research ↗', 'link')
-  root.innerHTML = `<header>${logo}<nav>${dev ? action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${action('#sources', 'Sources', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
+  root.innerHTML = `<header>${logo}<nav>${dev ? action('#blog/1','Blog','link') + action('#methods', 'Methods', 'link') + action('#data', 'Data', 'link') : action('#guide', 'Field guide', 'link')}${action('#sources', 'Sources', 'link')}${cross}<select id="language" aria-label="Language">${options(languages, language)}</select></nav>
  <div class="account">${user ? action('#account', esc(user), 'link handle') + action('#worlds', 'My worlds', 'btn small') : action('#login', 'Log in', 'link') + action('#register', 'Join free', 'btn small')}</div></header>
  <main>${content}</main><footer><span>EvoSim · Experimental model</span>${action('#sources', 'Sources', 'link')}${action('#privacy', 'Privacy', 'link')}${cross}</footer>`
   const toolbar = root.querySelector('.play .flex')
@@ -112,13 +112,16 @@ function chart(rows, labels = ['People', 'Rival'], ticks) {
  <small>Start <span>Peak ${peak} · ${rows.length} samples</span> ${ticks?time(ticks.at(-1)):"Latest"}</small></div>`
 }
 async function research() {
+  const {latestStudy,latestReports} = await import('./blog.js')
   const reports = await (await fetch('/docs/paired.json')).json()
   return `<section class="research"><div><div class="kicker">EvoSim / Methods &amp; data</div><h1>Test the <em>model.</em></h1><p>EvoSim simulates the life and evolution of Late Pleistocene hunter-gatherers. Explore the evidence behind the model and compare how different starting conditions affect survival.</p>
  <div class="actions">${gemini ? action('#gemini','Gemini decision replay','link') : ''}${action('#data', 'Explore datasets →')}${action('#methods', 'How it works', 'btn ghost')}${action('/docs/communities.html', 'Compare historical counts', 'link setup')}${action('/docs/living-knowledge.html', 'A century of inventions', 'link setup')}</div></div>
- <aside><div class="kicker">Archive 01 / 50 model years</div><h3>Population at year 50</h3>
+ ${latestStudy()}</section>
+ ${latestReports()}
+ <section class="study-resources"><aside><div class="kicker">Archive 01 / 50 model years</div><h3>Population at year 50</h3>
  ${reports.reports.map((r) => `<div class="bar"><span>Seed ${r.seed}</span><div><meter value="${r.control.population}" max="250"></meter> ${r.control.population}<br><meter value="${r.field.population}" max="250"></meter> ${r.field.population}</div></div>`).join('')}
- <div class="key"><b>Control</b> <b>Field trial</b></div></aside></section>
- <section class="notes"><h2>Read the field notes</h2>${resources()}</section>`
+ <div class="key"><b>Control</b> <b>Field trial</b></div></aside>
+ <section class="notes"><h2>Read the field notes</h2>${resources()}</section></section>`
 }
 function resources() {
   return [
@@ -876,6 +879,10 @@ async function render(poll = false) {
     const trip = expeditions.find(item => path === 'guide/' + item.key)
     if (trip) html = play('demo', trip.launch, trip)
     else if (path === 'home') html = dev ? await research() : landing()
+    else if (dev && (path==='blog' || path.startsWith('blog/'))) {
+      const {blog,readStudy} = await import('./blog.js')
+      html = path.startsWith('blog/read/') ? await readStudy(path,esc) : blog(path)
+    }
     else if (path === 'gemini' && gemini) html = play('demo','gemini')
     else if (path === 'guide') html = guide()
     else if(path==='inventions'||path.startsWith('inventions/')){

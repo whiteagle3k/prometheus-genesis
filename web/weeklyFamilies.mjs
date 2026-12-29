@@ -86,8 +86,9 @@ export function prepareFamilies(w,roster){
 }
 
 function household(w,p){
-  return [p,...w.people.filter(q=>q.tribe===p.tribe && age(w,q)<12 &&
-    (q.carer??q.parents[0])===p.id)]
+  const extended=w.weekly.trial?.referrals
+  return [p,...w.people.filter(q=>q!==p && q.tribe===p.tribe && age(w,q)<(extended?16:12) &&
+    (q.carer??(extended?q.guardian:null)??q.parents[0])===p.id)]
 }
 
 // Exploratory closed replay. Prefer the less crowded host when a move
@@ -119,6 +120,7 @@ export function moveFamily(w,p,to,km,reason='union'){
   const from=p.tribe, target=w.camps[to]
   if(from===to)return
   const party=household(w,p)
+  if(w.weekly.trial?.referrals && reason==='union')w.weekly.trial.stats.relativesMoved+=party.length-1
   target.cost+=party.length*km/1.7/8
   for(const q of party){
     if(w.weekly.panel?.selective)q.movedAt=w.time
@@ -279,6 +281,7 @@ export function familyWeek(w,links,days,newborn){
         if(links.extra)w.weekly.rounds.unions++
       }
       if(f.tribe!==m.tribe){
+        if(links.referrals?.has(m.tribe+'/'+f.tribe))w.weekly.trial.stats.referralUnions++
         w.onUnionMove?.(m,f)
         const km=links.get(m.tribe+'/'+f.tribe)
         const coin=rand(w.weekly)<.5

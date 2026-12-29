@@ -12,12 +12,20 @@ parser.add_argument('terrain',choices=['islands','mainland'])
 parser.add_argument('--jobs',type=int,default=2)
 parser.add_argument('--smoke',type=int)
 parser.add_argument('--positive',action='store_true',help='Test the former optimistic outer renewal over 200 years')
+parser.add_argument('--factors',action='store_true',help='Run the one-factor trials against D')
+parser.add_argument('--planned',action='store_true',help='Test a scheduled field party in P and Y')
+parser.add_argument('--follow',action='store_true',help='Run the combined changes for 5,000 years')
 parser.add_argument('--resume',action='store_true')
 args=parser.parse_args()
 root=args.scratch.resolve()
 raw=root/'hourly'
 end=200 if args.positive else args.smoke or 5000
-out=root/('positive' if args.positive else 'rounds'+str(end))
+if args.planned:assert args.factors and not args.follow
+if args.factors or args.follow:
+    assert not args.positive and not (args.factors and args.follow)
+    end=args.smoke or (200 if args.factors else 5000)
+    out=root/('factors'+str(end))
+else:out=root/('positive' if args.positive else 'rounds'+str(end))
 out.mkdir(exist_ok=True)
 mainland=args.terrain=='mainland'
 assert __debug__ and (raw/'mode').read_text().strip()=='1' and args.jobs>0
@@ -39,16 +47,20 @@ def trial(task):
     if not (args.resume and name.exists()):
         print('Start',name.name,flush=True)
         cmd=['node','tools/archipelago-run.mjs',root,panel,str(rep),str(end),name]
+        extra=dict(EVOSIM_ROUNDS=arm,EVOSIM_REPLICATE=str(rep))
+        if args.factors or args.follow:extra.update(EVOSIM_ROUNDS='D',EVOSIM_FIELD_FACTOR=arm)
         with Path(str(name)+'.log').open('wb') as log:
-            subprocess.run(cmd,env=dict(env,EVOSIM_ROUNDS=arm,EVOSIM_REPLICATE=str(rep)),stdout=log,stderr=log,check=True)
+            subprocess.run(cmd,env=dict(env,**extra),stdout=log,stderr=log,check=True)
     data=json.loads(name.read_bytes())
-    assert (data['rounds'],data['panel'],data['rep'],data['end'])==(arm,panel,rep,end)
+    if args.factors or args.follow:assert data['factor']==arm and data['rounds']=='D'
+    assert (data.get('factor') or data['rounds'],data['panel'],data['rep'],data['end'])==(arm,panel,rep,end)
     rows=data['results']
     assert len(rows)==(1 if mainland else 8) and all(len(r['annual'])==end+1 for r in rows)
     last=max(x['year'] for r in rows for x in r['annual'] if x['people'])
     print('Verified',name.name,last,sum(r['annual'][-1]['people'] for r in rows),flush=True)
 
 panels=['m0','m2'] if mainland else ['R72','S150','L72']
-if args.smoke:panels=panels[:1]
+if args.smoke or args.factors and not mainland:panels=panels[:1]
+arms='PY' if args.planned else 'Y' if args.follow else 'DGLEKX' if args.factors else 'CD'
 with ThreadPoolExecutor(args.jobs) as pool:
-    list(pool.map(trial,[(p,j,a) for j in ([1] if args.smoke else [1,2]) for p in panels for a in 'CD']))
+    list(pool.map(trial,[(p,j,a) for j in ([1] if args.smoke else [1,2]) for p in panels for a in arms]))

@@ -1,6 +1,16 @@
 // The page renderer only translates authored UI text. Personal data is
 // explicitly excluded, and option values and exported records stay canonical.
-const vocabulary = `Close|Закрыть|关闭|닫기
+const vocabulary = `Blog|Блог|博客|블로그
+Research blog|Блог исследований|研究博客|연구 블로그
+Latest study|Новое исследование|最新研究|최신 연구
+Field notes|Полевые записи|田野笔记|현장 기록
+All reports|Все отчёты|所有报告|모든 보고서
+Read report|Читать отчёт|阅读报告|보고서 읽기
+Newer reports|Новые отчёты|较新的报告|최신 보고서
+Older reports|Предыдущие отчёты|较早的报告|이전 보고서
+Report pages|Страницы архива|报告页码|보고서 페이지
+Each report describes one version of the simulation. Earlier findings may change as we test new assumptions.|В каждом отчёте описана одна версия симуляции. По мере проверки новых гипотез выводы могут меняться.|每份报告都描述了一个模拟版本。随着新假设的验证，早期结论可能会发生变化。|각 보고서는 시뮬레이션의 한 버전을 설명합니다. 새로운 가설을 검증하면 이전의 결론이 바뀔 수 있습니다.
+Close|Закрыть|关闭|닫기
 Invention stories|Истории изобретений|发明故事|발명 이야기
 Language|Язык|语言|언어
 Simulation detail|Детализация симуляции|模拟精度|시뮬레이션 정밀도

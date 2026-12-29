@@ -52,6 +52,7 @@ export function riverQuarter(w,offset=0,span){
       }
       if(!pool.length)continue
       for(const p of crew){
+        if(day-start<3 && w.weekly?.trial?.away?.has(p.id))continue
         b.seed=(w.origin^Math.imul(day+1,0x9e3779b1)^Math.imul(p.id+1,0x85ebca6b))>>>0
         b.time=day*DAY+8+Math.floor(rand(b)*7)
         const fisher=p.skills?p:{...p,skills:{spear:p.skill}}

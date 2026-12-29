@@ -156,7 +156,7 @@ function provision(w,r,span,trip,week){
     if(a>=10)work+=Math.max(0,(a<16||a>=55?.58:1)-(p.careWork??0))*
       (goal==='provision'?1.12:goal==='recover'?.55:.93)*(.8+.22*p.skill+.13*p.genes.endurance)*(w.weekly?.childLoad?1:1-burden(p))
   }
-  work=Math.max(0,work-trip.work)
+  work=Math.max(0,work-trip.work-(r.fieldParty && w.weekly.trial?.plan ? 6/span : 0))
   const travel=Math.min(work*span,c.cost)
   work-=travel/span
   c.cost-=travel
@@ -167,6 +167,10 @@ function provision(w,r,span,trip,week){
   // fishing, travel and recovery remain explicit deductions.
   if(w.weekly.catchment)r.need=need
   const available=work/.93
+  if(w.weekly.trial?.camps){
+    if(!w.weekly.trial.plan)r.fieldParty=null
+    r.fieldWork=available*span
+  }
   if(c.outside && w.weekly.corridor){
     provisionBank(w,r,available,week)
     r.need=Math.max(Number.EPSILON,need)
@@ -185,13 +189,30 @@ function finishProvision(w,r,trip){
   const {c,need,span}=r
   r.production=w.weekly.field?.arm==='B' && (!c.outside || w.weekly.corridor) ? r.plants+r.game*span :
     (r.dailyPlants+r.game)*span
+  // The field team's load has its own travel delay. Keep it out of
+  // both the ordinary land queue and the distributed daily harvest.
+  if(r.fieldParty)r.production-=r.fieldParty.load
   if(w.weekly.logistics)deliverLand(w,r)
   if(c.outside && w.weekly.corridor){
     trip.food=r.bankFish
     trip.daily.fill(r.bankFish)
   }
   r.fish=trip.food*span
-  if(w.weekly.daily)planWeek(w,r,trip)
+  if(w.weekly.daily){
+    planWeek(w,r,trip)
+    if(r.fieldParty?.load){
+      const load=r.fieldParty.load,arrival=r.schedule.days[2]
+      if(arrival.batches){
+        // Batches are shared hourly samples. Leave them immutable.
+        const scale=arrival.scale||1
+        arrival.batches=[...arrival.batches,[8,load/scale,0,0]]
+        arrival.scale=scale
+      }
+      arrival.land+=load
+      r.schedule.production+=load
+      r.schedule.grossLand+=load/span
+    }
+  }
   else balance(w,r)
   r.buffer=c.outside?2:remember(w,r)
   r.plantTotal+=r.plants
@@ -361,6 +382,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       beginAgents(w)
     }
     if(w.weekly.clock?.growth)growRoster(w)
+    w.weekly.trial?.plan?.(w,rows,week)
     const trips=riverQuarter(w,week*7,span)
     for(const r of rows)r.band=w.people.filter(p=>p.tribe===r.i)
     const active=rows.filter(r=>r.band.length)
@@ -380,6 +402,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       if(w.weekly.relief)await reliefDay(w,active,backend,day)
       if(day===steps-1){
         links=visit(w,active)
+        w.weekly.trial?.referrals?.(w,active,links,week)
         assemble(w,active,links,week)
       }
       for(const r of active){
@@ -404,6 +427,7 @@ export async function weeklyQuarter(w,rows,backend,newborn){
       fish:r.fishTotal/r.demand,plants:r.plantTotal/r.demand,game:r.game*days/r.demand}
   }
   if(rows.some(r=>r.c.lastGap>.25))w.counts.shortageSeasons++
+  w.weekly.trial?.closeCells?.(w)
   if(w.weekly.corridor)closeBanks(w,rows)
   resettle(w)
   w.quarter++

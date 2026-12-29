@@ -700,6 +700,16 @@
     ]
   },
   {
+    "title": "Acorn removal, caching and predation",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9377575/",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
     "title": "Activity and avoidance of humans by wolves in Denmark",
     "topics": [
       "Food and energy"
@@ -1004,6 +1014,16 @@
     "url": "https://arkeobotanika.pbworks.com/f/Binford%2080%20American%20Antiquity%20Willow%20smoke.pdf#page=13",
     "usedIn": [
       "docs/lean-years/README.md"
+    ]
+  },
+  {
+    "title": "Binford on settlement systems and task groups",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.cambridge.org/core/journals/american-antiquity/article/abs/willow-smoke-and-dogs-tails-huntergatherer-settlement-systems-and-archaeological-site-formation/89CE96EE412C74E6CBCEA1DB904E88EB",
+    "usedIn": [
+      "docs/river-food/README.md"
     ]
   },
   {
@@ -3526,6 +3546,16 @@
       "Food and energy"
     ],
     "url": "https://www.nature.com/articles/s41598-019-42946-9",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "models of network maintenance",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://www.sciencedirect.com/science/article/pii/S030544031400291X",
     "usedIn": [
       "docs/river-food/README.md"
     ]

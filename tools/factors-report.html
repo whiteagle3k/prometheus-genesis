@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When should a camp leave to gather food? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5ee;color:#153f38;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main{width:min(1020px,93%);margin:30px auto}a{color:#246760;text-underline-offset:4px}header,.row,.keys{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center}
+header{font:600 .85rem ui-monospace,monospace;letter-spacing:.06em;border-bottom:1px solid #becfc0;padding-bottom:18px}
+h1,h2{font:normal clamp(38px,5.6vw,67px)/1.07 Georgia;letter-spacing:-.03em;max-width:23ch;margin:28px 0 16px}
+h2{font-size:clamp(28px,4vw,40px);max-width:38ch}
+p{max-width:78ch;margin:10px 0 20px;color:#405f53}
+section{border:1px solid #c5d6c9;border-radius:20px;background:#fcfefb;padding:clamp(12px,3vw,30px);margin:16px 0}
+label{font-size:14px;flex:1 1 152px}select,button{display:block;color:inherit;background:#f1f6ef;border:1px solid #bdcfc2;border-radius:8px;padding:8px;font:inherit;min-height:44px;width:100%;margin-top:5px;cursor:pointer}
+select:focus-visible,button:focus-visible{outline:3px solid #db953b}canvas{height:266px;width:100%;display:block;cursor:crosshair}input{width:100%;accent-color:#176e64}
+.keys{margin:24px 0 6px;font-weight:600;gap:6px}.control{color:#a2452a}.trial{color:#08665d}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:right;border-bottom:1px solid #d5e0d5;padding:11px 6px}
+td:first-child,th:first-child{text-align:left}td:first-child{width:38%}#cases button{text-align:left;background:transparent;margin:0;border:0}
+#cases tr[aria-selected=true],#cases tr:hover{background:#e2f2eb}#cases td{padding:3px 5px}
+footer{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0 40px}
+@media(max-width:600px){table{font-size:.79rem}td,th{padding:8px 2px}label{flex:1 1 100%}#cases td{padding:3px 1px}#cases button{padding:5px 0}#cases td:first-child{width:45%}.keys{font-size:.85rem}canvas{height:204px}}
+</style></head>
+<body><main>
+<header>EVOSIM / RESEARCH <a href="rounds.html">Previous study ↗</a></header>
+<h1>When should a camp leave to gather food?</h1>
+<p>Two adults can spend three days at a distant spring. Should they go only when local gathering falls short, or plan the journey before anyone goes fishing? Compare both choices with changes to plant recovery, seasonal losses and family visits.</p>
+<section>
+<div class="row"><label>Landscape<select id="panel"><option value="R72">Eight islands</option><option value="m0">Danube valley</option><option value="m2">Rhine valley</option></select></label>
+<label>Calendar<select id="rep"><option>1</option><option>2</option></select></label>
+<label>Measure<select id="metric"></select></label><label>Compare with D<select id="arm"></select></label></div>
+<p id="note"></p>
+<div class="keys"><span class="control" id="base"></span><span class="trial" id="case"></span><output id="year" for="seek"></output></div>
+<canvas aria-label="Annual history. Use the slider to read a year." id="chart"></canvas>
+<input type="range" min="0" max="200" value="200" id="seek" aria-label="Year since settlement">
+<p id="result"></p>
+<table><thead><tr><th>Choose a trial</th><th>People</th><th>Pairs</th><th>Births</th><th>Hunger deaths</th></tr></thead><tbody id="cases"></tbody></table>
+<small>The table follows the selected year. Deaths in this table are deaths attributed to hunger. Births, deaths, journeys and new unions accumulate from year zero. Each map starts with the same people in every trial.</small>
+</section>
+<h2>Did the journeys pay off?</h2>
+<p>On the first Danube calendar, planning ahead led to 1,489 trips. After 200 years the valley had 51 residents, one more than in the earlier model. On the second calendar it had 84, down from 108. A party can bring back food, but the same two people could have spent those days gathering or fishing at home.</p>
+<p>The timing of seasonal losses made a bigger difference. When people could gather before plants decayed, three of the four mainland runs ended with more residents. The two island runs went in opposite directions.</p>
+<h2>Did the plants match the hourly record?</h2>
+<p>We measured growth and losses in the first two years. In the third year we replayed recorded harvest requests at the original camp locations. Lower stock error means the model reproduced the amount of edible food more closely.</p>
+<section><table><thead><tr><th>Plants</th><th>Error</th><th>Bias</th><th>Harvest met</th></tr></thead><tbody id="errors"></tbody></table>
+<p>Negative bias means the model left too little food standing. The comparison covers ten landscapes. E, P and K leave plant rules unchanged. X and Y share the same plant rules.</p></section>
+<h2>Which populations lasted longer?</h2>
+<p>We continued the combined policy with planned trips (Y) to year 5,000. The earlier D study supplies the control dates. Each number is the first census without residents. The two additional island settings allow family visits (S150) or keep neighbours fixed (L72).</p>
+<section><table><thead><tr><th>Setting / repeat</th><th>D</th><th>Y</th><th>Change</th></tr></thead><tbody id="follow"></tbody></table></section>
+<p>All ten populations under Y disappeared by year 224. Even the shortest control lasted 376 years. Limiting each patch to the fastest growth measured across the landscape also nearly tripled the stock error in the hourly comparison. We kept this limit out of the default simulation.</p>
+<h2>How to read this experiment</h2>
+<p>The eight islands exchange people and count as one network. Each island starts with 72 residents. The valleys start with 72 residents in the centre and 96 neighbours. Each setting has two calendar repeats. Compare variants within a setting. A single run cannot tell us the chance of surviving two centuries.</p>
+<p>The projection follows individual families, daily food use and weekly decisions. The hourly records come from the same simulator. A match tests internal consistency and cannot establish how a specific prehistoric community lived.</p>
+<footer><a href="factors-follow.csv">5,000 years</a><a href="factors-summary.csv">Outcomes</a><a href="factors.csv">Annual records</a><a href="factors-holdout.csv">Food comparison</a><a href="factors-audit.csv">Hourly checks</a><a href="README.md">Methods and sources</a></footer>
+</main>
+<script>
+const data=__RECORDS__
+const labels={D:'Earlier model',G:'Local recovery',L:'Seasonal losses',E:'Spare time',P:'Planned trips',K:'Family visits',X:'Combined + E',Y:'Combined + P'}
+const description={
+ D:'The earlier seasonal model includes camp moves, mergers and meetings.',
+ G:'Each patch has a weekly recovery limit based on the fastest refill observed across its landscape. Outside the centre, low plant cover slows recovery.',
+ L:'Plants can be gathered before they decay. Only the amount left in the field can be lost at the end of the interval.',
+ E:'A group can go only if enough gathering time remains after the local harvest. A previous campsite must be known.',
+ P:'Reserve two adults before fishing and gathering. A scout can share a route. The load arrives at the end of day three.',
+ K:'Two recent paths through a mutual contact allow a paid visit. A moving carer can bring dependent teenagers.',
+ X:'Local recovery, seasonal losses, spare-time expeditions and family visits together.',
+ Y:'Local recovery, seasonal losses, scheduled expeditions and family visits together.'}
+const names=['Residents','Fertile pairs','Under 18','Hunger deaths','Field trips','Rations carried','Indirect visits','Unions on visits','Outside centre','New territory']
+const el=id=>document.getElementById(id)
+const num=x=>x.toLocaleString('en-US',{maximumFractionDigits:1})
+const series=arm=>data.series[[el('panel').value,el('rep').value,arm].join('.')]
+el('arm').innerHTML=Object.entries(labels).slice(1).map(([k,v])=>'<option value="'+k+'">'+k+' · '+v+'</option>').join('')
+el('arm').value='P'
+el('errors').innerHTML=Object.entries(data.errors).map(([a,row])=>'<tr><td>'+a+' · '+labels[a]+'</td>'+row.slice(0,3).map(n=>'<td>'+n.toFixed(2)+'%</td>').join('')+'</tr>').join('')
+el('follow').innerHTML=data.follow.map(r=>{
+ const d=r.combinedEmpty-r.controlEmpty
+ const name=({m0:'Danube',m2:'Rhine'})[r.panel]||r.panel
+ return '<tr><td>'+name+' / '+r.rep+'</td><td>'+num(+r.controlEmpty)+'</td><td>'+(r.combinedEmpty?num(r.combinedEmpty):'Still present')+'</td><td>'+(r.combinedEmpty?(d>0?'+':'')+num(d):'—')+'</td></tr>'
+}).join('')
+function choose(){
+ const k=+el('metric').value||0,n=el('panel').value==='R72'?8:10
+ el('metric').innerHTML=names.slice(0,n).map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')
+ el('metric').value=k<n?k:0
+ draw()
+}
+function draw(){
+ const y=+el('seek').value,a=el('arm').value,k=+el('metric').value
+ const rows=[series('D'),series(a)],delta=rows[1][y][k]-rows[0][y][k]
+ el('note').textContent=description[a]
+ el('year').textContent='Year '+y
+ el('base').textContent='D · '+num(rows[0][y][k])
+ el('case').textContent=a+' · '+num(rows[1][y][k])
+ el('result').textContent=names[k]+' in year '+y+' · '+(delta>0?'+':'')+num(delta)+' compared with D.'
+ el('cases').innerHTML=Object.entries(labels).map(([code,text])=>'<tr aria-selected="'+(code===a)+'"><td>'+(code==='D'?'D · '+text:'<button data-arm="'+code+'">'+code+' · '+text+'</button>')+'</td>'+[0,1,10,3].map(i=>'<td>'+num(series(code)[y][i])+'</td>').join('')+'</tr>').join('')
+ const c=el('chart'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1,g=c.getContext('2d')
+ c.width=w*d;c.height=h*d;g.scale(d,d)
+ const max=Math.max(1,...rows.flatMap(r=>r.map(x=>x[k]))),X=i=>18+(w-36)*i/200,Y=v=>h-29-(h-52)*v/max
+ g.font='12px system-ui';g.fillStyle='#426458'
+ for(const n of [0,max/2,max]){g.fillText(num(n),17,Y(n)-5);g.fillStyle='#d5dfd4';g.fillRect(18,Y(n),w-36,1);g.fillStyle='#426458'}
+ g.textAlign='center'
+ for(let i=0;i<=200;i+=50)g.fillText(i,X(i),h-6)
+ rows.forEach((row,j)=>{
+  g.strokeStyle=g.fillStyle=j?'#08665d':'#b04b2a';g.lineWidth=j?2:3;g.setLineDash(j?[]:[6,5]);g.beginPath()
+  row.forEach((r,i)=>g.lineTo(X(i),Y(r[k])));g.stroke()
+  g.beginPath();g.arc(X(y),Y(row[y][k]),4,0,Math.PI*2);g.fill()
+ })
+ g.fillStyle='#31524888';g.fillRect(X(y),16,1,h-40)
+}
+el('cases').onclick=e=>{
+ const a=e.target.dataset.arm
+ if(a){el('arm').value=a;draw();el('arm').focus()}
+}
+el('chart').onclick=e=>{el('seek').value=Math.round((e.offsetX-18)*200/(el('chart').clientWidth-36));draw()}
+el('panel').onchange=choose
+el('metric').onchange=el('rep').onchange=el('arm').onchange=el('seek').oninput=window.onresize=draw
+choose()
+</script></body></html>
