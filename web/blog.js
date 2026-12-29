@@ -1,5 +1,7 @@
 // Newest first. One entry per public report, with the original study date.
 export const reports = [
+  ["2026-12-29", "/docs/river-food/craft.html", "Who keeps an invention alive?", "One way of working wood and fibre lasted almost 974 years. Follow 36 teaching links, then see what changed when each maker had to experiment alone."],
+  ["2026-12-29", "/docs/river-food/valley.html", "How much land can a camp reach?", "Eight histories follow families along the Danube and Rhine for 5,000 years. Compare private gathering grounds with a landscape shared by neighbouring camps."],
   ["2026-12-29", "/docs/river-food/basin.html", "Why did the river camps disappear?", "In four valley runs, hunger accounted for 419 deaths in the first three years. Follow the food supply beyond the central map to see what happened."],
   ["2026-12-29", "/docs/river-food/factors.html", "When should a camp leave to gather food?", "In the first Danube trial, waiting for spare time led to zero trips. Planning ahead led to 1,489. Did those journeys help more people survive?"],
   ["2026-12-28", "/docs/river-food/rounds.html", "Seasonal rounds and the last generation", "Camp moves and extra meetings extended survival in three of ten comparisons. All twenty populations disappeared before year 5,000."],

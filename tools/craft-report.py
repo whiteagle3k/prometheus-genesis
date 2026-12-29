@@ -49,9 +49,9 @@ for horizon,worlds in [(200,['m0.1','m0.2','m2.1','m2.2']),(1000,['m0.1'])]:
                 assert m['spent']<=m['partsRecovered'] and m['trialDays']*2==m['attempts']+m['repairs']<=m['woodGathered']
                 if arm=='J':assert not any(m[k] for k in ('lessons','passedOn','vertical','intercamp','afterFounder','maxDepth','longest'))
                 annual.append(dict(panel=panel,rep=rep,horizon=horizon,arm=arm,year=y,
-                                   people=r['people'],hungerDeaths=r['hungerDeaths'],days=r['days'],**m))
+                                   people=r['people'],centre=r['people']-r['outside'],hungerDeaths=r['hungerDeaths'],days=r['days'],**m))
                 rows.append([r['people'],m['designs'],m['current'],m['users'],m['lessons'],m['intercamp'],
-                             m['afterFounder'],m['maxDepth'],round(m['longest'],2),m['attempts'],m['failures'],m['uses']])
+                             m['afterFounder'],m['maxDepth'],round(m['longest'],2),m['attempts'],m['failures'],m['uses'],r['people']-r['outside']])
             assert len(book['designs'])==len(book['first'])==len(book['stats'])==m['designs']
             assert len(book['afterFounder'])==m['afterFounder']
             assert sum(s['uses'] for s in book['stats'].values())==m['uses']

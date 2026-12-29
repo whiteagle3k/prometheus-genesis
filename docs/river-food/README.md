@@ -2485,3 +2485,22 @@ Each fixed central site requests the plant energy delivered to it each week in y
 | Rhine | B | 99.88% | 3 | 5.15% |
 
 The pilot paid a distance penalty every week even with food nearby. We stopped the four pilot projections, kept A running and started the final B histories from year zero with a local-first search. This improved harvest agreement on both maps relative to the pilot. Control A still matched the hourly deliveries and stocks slightly better on both maps. The third year informed this choice, so an independent test still needs fresh data.
+
+### Five millennia of settlement
+
+Each cell gives A / B. Mortality rates count hunger deaths per 1,000 person-years over the full history. Camp means use occupied exterior camp-years in years 4,001–5,000.
+
+| Calendar | People at 5,000 | Fertile pairs | Mean occupied exterior camps | Residents per exterior camp | Hunger rate |
+|---|---:|---:|---:|---:|---:|
+| Danube 1 | 620 / 1,127 | 82 / 155 | 44.94 / 89.88 | 14.00 / 13.45 | 5.84 / 6.56 |
+| Danube 2 | 711 / 1,193 | 112 / 173 | 44.98 / 89.60 | 14.19 / 13.16 | 5.96 / 6.19 |
+| Rhine 1 | 1,348 / 1,241 | 218 / 196 | 89.98 / 89.98 | 14.78 / 14.32 | 5.91 / 6.36 |
+| Rhine 2 | 1,199 / 1,259 | 170 / 202 | 89.99 / 89.92 | 14.78 / 13.96 | 6.04 / 6.26 |
+
+All eight histories recorded births and fertile pairs in year 5,000. Final populations sum to 3,878 in A and 4,820 in B. Almost the entire net gain came from occupying more land in the two Danube comparisons. On the Rhine, both rules occupied almost all exterior cells. Both last-century means there were lower in B. The last census alone reverses this comparison on Rhine 2. In B, 4.74–4.97% of plant harvest came from the outer distance band and 6.04–6.96% came from patches reachable by multiple active camps.
+
+All four B centres were empty at every annual census during the last millennium. In A, Danube 2 retained central residents at all 1,000 censuses and Rhine 2 at 485. Population survival masks geographic abandonment. The pooled hunger rate rose from 5.95 in A to 6.34 in B and increased in every pair. The apparent stability near a full map is conditional on the fixed number of sites, copied exterior productivity, coarse exterior fish and game, and closed boundaries. It does not identify a universal carrying capacity. The shared geography is retained as a research baseline for [the transmission experiment](craft.html). Its results do not establish greater historical accuracy.
+
+### Integrity checks
+
+The initial control run hit the meal accounting tolerance in year 1,547. Repeated floating-point additions to lifetime totals caused the discrepancy. Compensated accounting keeps the same 0.001 kcal tolerance. The largest observed residual in the completed histories was below 0.000004 kcal. Replaying after this change matched 5,008 overlapping annual observations and 77 century counts, allowing only rounding noise in the two affected inventory fields. All 804 archived control censuses through year 200 were checked. Each pair matched initial family and environmental calendar hashes. The export validates population, migration, person-days, food and harvest balances across 40,008 annual observations including year zero.

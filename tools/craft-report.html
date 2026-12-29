@@ -40,7 +40,7 @@ footer{margin-top:32px;border-top:1px solid #bec9bd;padding-top:16px}
 <p>In all four comparisons at year 200, more people used tools where they could learn from each other. In each of those worlds they used fewer distinct designs. Of 21,932 successful transfers, 3,510 crossed camp boundaries.</p>
 <p>Learning an improved design can displace an older one. Assembling copied tools also occupied workshop time that could have gone to new experiments. We have yet to separate these explanations.</p>
 <h2>What did the comparison test?</h2>
-<p>Trials cost materials and working time, even when they fail. Gathering tools can help people carry plants. Fishing tools can improve aim when a fish comes within reach in the central river. A worn composite tool needs repair. Unused knowledge can fade.</p>
+<p>Trials cost materials and working time, even when they fail. Gathering tools can help people carry plants. Fishing tools can improve aim when a fish comes within reach in the central river. At year 1,000 only 16 people with teaching and 9 without lived in the centre. Fishing outside this zone is modelled in aggregate, so this study tells us more about gathering tools. A worn composite tool needs repair. Unused knowledge can fade.</p>
 <p>Current variants and users count people who were alive at the census and used the method in the past year. Other craft counts accumulate. The “after maker” count requires a learner using the technique after the inventor was already gone at the previous census.</p>
 <p>Two maps and two calendars per map give four comparisons. The longer Danube run extends the first one. These are exploratory simulations. The material yields, time costs and teaching opportunities are assumptions. None of these dates establishes when real people invented a tool.</p>
 <footer><a href="craft.csv">Annual data</a><a href="craft-chains.csv">Teaching links</a><a href="craft.md">Methods &amp; sources</a></footer>
@@ -48,7 +48,7 @@ footer{margin-top:32px;border-top:1px solid #bec9bd;padding-top:16px}
 const {series,brief,chains}=__DATA__
 const $=id=>document.getElementById(id)
 const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
-const labels=['Residents','All variants','Current variants','Current users','Lessons learned','Across camps','After maker','Deepest chain','Longest span (years)','Trials','Failed trials','Tool uses']
+const labels=['Residents','All variants','Current variants','Current users','Lessons learned','Across camps','After maker','Deepest chain','Longest span (years)','Trials','Failed trials','Tool uses','Centre residents']
 const name=k=>(k.startsWith('m0')?'Danube':'Rhine')+' '+k.split('.')[1]+' · '+fmt(+k.split('.')[2])+' years'
 const long='m0.1.1000'
 function chain(reset){

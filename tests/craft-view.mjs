@@ -40,10 +40,10 @@ try{
       const [panel,rep,horizon]=key.split('.')
       await page.locator('#year').press('End')
       assert.equal(await page.locator('#year').inputValue(),horizon)
-      for(const m of ['0','2','6','11']){
+      for(const m of ['0','2','6','11','12']){
         await page.selectOption('#measure',m)
         const values=await page.locator('#key strong').allTextContents()
-        const column={0:'people',2:'current',6:'afterFounder',11:'uses'}[m]
+        const column={0:'people',2:'current',6:'afterFounder',11:'uses',12:'centre'}[m]
         const expect=['J','I'].map(arm=>+annual.find(r=>r.panel===panel && r.rep===rep && r.horizon===horizon && r.arm===arm && r.year===horizon)[column])
         assert.deepEqual(values.map(x=>+x.replaceAll(',','')),expect)
         assert.ok(!/NaN|undefined/.test(await page.locator('#chart').innerHTML()))
