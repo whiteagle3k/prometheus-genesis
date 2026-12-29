@@ -150,3 +150,17 @@ test('Matched event calendar ignores intervening family draws and preserves lega
   assert.deepEqual(a.clock.events,b.clock.events)
   assert.ok(a.clock.events.calendar.some(Boolean))
 })
+
+test('Long projections retain sub-millikcal accuracy without masking a real debt discrepancy',async()=>{
+  const {trackMeals,mealFlow}=await import('../web/clock.mjs')
+  const w=world(),c=w.weekly.clock
+  c.deferred=c.served=1e11
+  trackMeals(c)
+  for(let i=0;i<10000;i++)mealFlow(c,'deferred',.1)
+  mealFlow(c,'served',1000)
+  checkClock(w)
+  assert.ok(c.audit.rawPeak>.001)
+  assert.ok(c.audit.peak<.001)
+  w.people.push({mealDue:.002})
+  assert.throws(()=>checkClock(w),/imbalance/)
+})

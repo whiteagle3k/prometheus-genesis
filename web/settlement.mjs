@@ -82,6 +82,8 @@ export function habitatCensus(w){
   })
   for(const p of w.people)if(w.camps[p.tribe].lateral)lateralPeople++
   for(let k=0;k<3;k++){
+    // In a continuous valley the field ledger includes both banks.
+    if(k===0 && w.weekly.basin?.shared)continue
     const removed=landscape.policy==='mobility'?0:(corridor?.harvest[k]??0)
     const error=landscape.opening[k]+landscape.grown[k]-removed-standing[k]-(k===0?landscape.shed??0:0)
     if(!(Math.abs(error)<.001))throw Error('Unbalanced wild stock')
@@ -144,7 +146,8 @@ export function scoutBank(w,c,band){
   const {j,target}=choices[Math.floor(rand(rangeStudy.terrain)*choices.length)]
   const q=(w.quarter+1)%4
   const f=corridor.fit[q]
-  const fraction=sum(f.mix.map((v,k)=>v*(!target.wild?1:target.capacity[k]?
+  const fraction=sum(f.mix.map((v,k)=>v*(k===0 && w.weekly.basin?.shared?
+    w.weekly.basin.survey(target):!target.wild?1:target.capacity[k]?
     Math.min(1,2*target.wild[k]/target.capacity[k]):0)))
   const estimate=Math.min(20,f.peak*target.potential/12)*fraction*(.8+.4*rand(rangeStudy.terrain))
   // Assign to an adult in the source camp. The paid round trip takes

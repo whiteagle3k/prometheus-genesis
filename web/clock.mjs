@@ -98,6 +98,23 @@ export function youthCost(w,p){
   return DAY*expenditure({time:w.time,yearDays:365,households:true},p,0,winter)
 }
 
+// Only the audit totals use compensation. Keep each person's debt and
+// every daily repayment untouched. Retain the old sums for diagnosis.
+export function trackMeals(clock){
+  clock.audit={deferred:0,served:0,departed:0,opening:0,peak:0,rawPeak:0,
+    raw:{deferred:clock.deferred,served:clock.served,opening:clock.opening,departed:clock.departed}}
+}
+
+export function mealFlow(clock,k,value){
+  if(value===0)return
+  const a=clock.audit
+  if(!a){clock[k]+=value;return}
+  a.raw[k]+=value
+  const change=value-a[k],sum=clock[k]+change
+  a[k]=(sum-clock[k])-change
+  clock[k]=sum
+}
+
 // Separate missed meals from tissue draw. A meal carried into tomorrow
 // is a liability, never extra energy. Current intake and milk production
 // have already been assigned. Repayment is a solid meal, never a deposit.
@@ -107,13 +124,13 @@ export function settleMeals(accounts,surplus,clock){
     const p=x.p
     if(p.mealDue==null){
       p.mealDue=Math.min(reserveThreshold,Math.max(0,p.hunger??0))*hungerKcal
-      clock.opening+=p.mealDue
+      mealFlow(clock,'opening',p.mealDue)
     }
     const base=x.unit*dayFood
     x.solidGap=x.gap
     const deferred=Math.min(Math.max(0,x.gap*base),Math.max(0,reserveThreshold*hungerKcal-p.mealDue))
     p.mealDue+=deferred
-    clock.deferred+=deferred
+    mealFlow(clock,'deferred',deferred)
     x.gap=Math.max(0,x.gap-deferred/base)
     x.mealClaim=x.a<.5?0:p.mealDue
     claim+=x.mealClaim
@@ -126,7 +143,7 @@ export function settleMeals(accounts,surplus,clock){
     x.mealPaid=served
     paid+=served
   }
-  clock.served+=paid
+  mealFlow(clock,'served',paid)
   return paid/dayFood
 }
 
@@ -134,6 +151,12 @@ export function checkClock(w){
   const clock=w.weekly.clock
   const outstanding=w.people.reduce((s,p)=>s+(p.mealDue??0),0)
   const error=clock.opening+clock.deferred-clock.departed-clock.served-outstanding
+  if(clock.audit){
+    const a=clock.audit,r=a.raw
+    a.peak=Math.max(a.peak,Math.abs(error))
+    a.rawPeak=Math.max(a.rawPeak,Math.abs(r.opening+r.deferred-r.departed-r.served-outstanding))
+    if(a.rawPeak>.001 && a.first==null)a.first=w.time
+  }
   if(!Number.isFinite(error) || Math.abs(error)>.001)throw Error('Meal debt imbalance')
   return {...clock,outstanding}
 }

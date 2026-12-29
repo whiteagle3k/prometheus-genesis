@@ -50,6 +50,15 @@ export function startCorridor(w,histories,mobile){
 // New banks start with the low-quartile return for their first occupied
 // season. A vacated site keeps its exploitation history. Unused opportunities
 // expire at season end. Weather is applied once to effort and once to its cap.
+export function addBankFlow(model,k,n){
+  const harvest=typeof k==='number',totals=harvest?model.harvest:model
+  const offsets=model.roundoff
+  if(!offsets){totals[k]+=n;return}
+  const inc=n-(offsets[k]??0),next=totals[k]+inc
+  offsets[k]=(next-totals[k])-inc
+  totals[k]=next
+}
+
 export function provisionBank(w,r,work,week){
   const {c,span}=r,model=w.weekly.corridor
   const fit=model.fit[w.quarter%4]
@@ -58,16 +67,21 @@ export function provisionBank(w,r,work,week){
     const cap=Math.min(20,fit.peak*c.potential/12)*r.weatherFactor*r.supply
     c.ceiling=cap
     c.remaining=cap*fit.days
-    model.available+=c.remaining
+    addBankFlow(model,'available',c.remaining)
     c.learnedAt??=c.depth>4?w.quarter:w.quarter-1
   }
   const short=Math.max(0,1-(c.stock+c.preserved)/(7*Math.max(.001,r.need)))
   const rate=c.learnedAt===w.quarter?fit.novice:fit.rate+short*(fit.upper-fit.rate)
   const amount=Math.max(0,Math.min(c.remaining,c.ceiling*span,rate*work*r.weatherFactor*r.weights[week]*span))
   const parts=fit.mix.map((fraction,i)=>{
+    // Shared plots must see all requests before settling any harvest.
+    if(i===0 && w.weekly.basin?.shared){
+      r.request=amount*fraction
+      return 0
+    }
     const n=i===0 && w.weekly.basin ? w.weekly.basin.take(c,amount*fraction) :
       w.weekly.landscape?takeWild(w,c,i,amount*fraction):amount*fraction
-    model.harvest[i]+=n
+    addBankFlow(model,i,n)
     return n
   })
   c.remaining-=w.weekly.landscape?total(parts):amount
@@ -79,7 +93,7 @@ export function provisionBank(w,r,work,week){
 export function closeBanks(w,rows){
   const model=w.weekly.corridor
   for(const {c} of rows)if(c.outside && c.bankQuarter===w.quarter){
-    model.unused+=c.remaining
+    addBankFlow(model,'unused',c.remaining)
     c.remaining=0
   }
   if(!(Math.abs(model.available-model.unused-total(model.harvest))<.001))

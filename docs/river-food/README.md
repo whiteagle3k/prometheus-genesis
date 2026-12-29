@@ -2432,3 +2432,56 @@ Every column headed by a valley name is a separate history with 168 founders. Th
 Z preserved at least one fertile pair in all four histories, but Danube 1 fell from 92 people to 36 over the last century and had only two such pairs left. In W, about 80% of residents lived on new land at the last census. M increased the final count in three histories. In Rhine 1 it fell from 835 in W to 630 in M. Across these four histories the pooled hunger rate over 500 years was 3.83 in W and 4.29 in M.
 
 These are paired diagnostics on two landscapes. The experiment ends at 500 years even when people survive. It provides no estimate of survival to 5,000 years. The centre has patch-level access and competition. Each exterior cell in W and M offers one shared inventory across its entire 144 km², with no terrain-specific travel within the cell. The next comparison needs equivalent access distances, shared patches and losses on both sides of the boundary. The strong expansion alone cannot validate a population density or justify enabling these rules in live worlds.
+
+## Sharing a valley for 5,000 years
+
+[Interactive comparison](valley.html) · [Paired histories](valley-summary.csv) · [Annual observations](valley.csv) · [Year-three replay](valley-holdout.csv)
+
+The question is whether changing the geography of plant gathering alters survival, expansion and food shortages. The two Danube calendars use seed 6648 and the two Rhine calendars use seed 2089. Each history starts with 72 central residents and 96 neighbours. The first two hourly years fit food and work curves. Hourly year three was excluded from the fit but subsequently used for rule selection. The projection starts with the same fresh three-generation families as the previous trial. Native local Prometheus Utility runs the population with weekly decisions and 365 daily balances per year. No live model calls or external immigration enter either arm.
+
+### What the literature constrains
+
+* [Hadza GPS measurements](https://www.nature.com/articles/s41562-020-01002-7) and [space use relative to the daily starting point](https://pmc.ncbi.nlm.nih.gov/articles/PMC11449209/) distinguish a day's route from the distance to a resource. An average daily path near 11 km for adults aged 18–50 would allow a 5.5 km straight out-and-back radius only without detours. [Morgan's reconstruction of Western Mono foraging radii](https://doi.org/10.1016/j.jas.2007.02.025) places two clusters of least-cost trips to stores around 0.5–5 and 6–8.5 km. Neither sample estimates the distribution of Pleistocene European gathering trips. We retain the project's 5.5 km ordinary band and 7 km outer radius as testable assumptions. In the outer band each unit of harvest costs 7/5.5 units of ordinary work. The original delivery rates already include ordinary travel.
+* [Batek camp movements](https://pubmed.ncbi.nlm.nih.gov/28265058/) relate residential moves to declining returns before complete exhaustion. Preserve local depletion across moves and let scouts inspect the stock they could reach. [Food storage and movement ecology](https://www.sciencedirect.com/science/article/pii/S2352409X24000695) motivates keeping pantry carryover separate from field productivity.
+* [Tallavaara and colleagues](https://pubmed.ncbi.nlm.nih.gov/29282314/) relate population density to productivity, biodiversity and pathogen stress. [Zhu and colleagues](https://www.nature.com/articles/s41559-021-01548-3) model effects of season length and diet on density. Annual biomass alone cannot establish a fixed population ceiling. We measure seasonal food coverage, realized food support and demographic outcomes separately. We do not infer local pathogen pressure from these global studies.
+
+### Matched design
+
+* **A** is the previous F control, including reconstructed delivery dates. The central map has finite, shared plant patches up to 7 km from each camp. No incremental distance charge applies. Each exterior group has a private 144 km² inventory. The first 200 years are checked against the archived F records.
+* **B** is V in the runner. Every possible hearth can reach patches on either side of the old map boundary. Camps search within 5.5 km first. They try the fitted weekly mix, then substitute locally available foods collected that week in the fitting years. Only unused effort can reach the 5.5–7 km band, repeating those two steps. Each pass weights options by edible energy and return per unit work. Simultaneous claims on a patch scale together to its available stock. Work spent equals harvest plus the incremental outer-band cost. Unused effort expires. Scouts use the candidate location's accessible standing stock relative to local capacity. The result tests this package of changes together.
+* Each map has 1,621.62 km² of central dry land and two strips of 45 squares each, 12 km to a side. On the foraging map the first exterior column starts at the edge of the central grid, so it cannot double-count central land. The migration graph keeps its original distances. Exterior locations are **synthetic**. We draw fixed patch coordinates using a separate seed, copying each food's density per dry km² from the central region. Within a 2 km by 2 km tile each patch gets an equal share of its dry area. For each of 15 foods these weights distribute the fitted capacity and opening stock within each region. Patches with identical reach and work cost share a record. Vacancies refill weekly and the remaining stock suffers seasonal losses after collection. The global stock in B includes unsurveyed land from the start. Only accessible stock can be harvested.
+* Each run uses local household work, travel, reproduction and storage. The existing game and fish rules stay fixed, including coarser accounting outside the centre. The experiment unifies plant access. It does not reconstruct the detailed terrain, river crossings or animal movements of the two strips. A given calendar shares weather and external events across arms. Individual choices and the timing of births can diverge.
+
+### Interpreting the measurements
+
+For each year we sum local receipts from land and fish, less spoilage and drying losses. Dividing by that year's food requirement gives **coverage**. Multiplying coverage by person-days divided by 365 gives **food support** in resident equivalents at the observed work effort and age mix. This measures a flow at observed population size. It cannot by itself predict the maximum sustainable population. Neither opening pantries nor gifts count as local production. Storage can bridge a lean season. An annual surplus does not rule out starvation in a distant camp.
+
+The lowest of four seasonal coverage values identifies the leanest season. The series also reports births, deaths, active fertile pairs, people away from the centre and people settled beyond the eight original exterior camps. Hunger deaths use the simulator's attribution. Rates divide by actual person-years of exposure. A joint patch has more than one occupied camp within reach that week. Its harvest counts once, even if a single group collected everything. Long-range and joint harvest can overlap. The original control does not track those categories. The annual register ends at the first census with no survivors. Late changes are descriptive paired differences across two masks and two calendars per mask.
+
+### Repeat the paired experiment
+
+Run in an empty private study directory with Node 22 and native Prometheus. The public generator reads the complete histories and publishes aggregate observations only.
+
+```sh
+EVOSIM_CROP_AUDIT=1 EVOSIM_FIELD_DIET=1 PANELS=m INDICES="0 2" JOBS=2 bash tools/provision-study.sh "$ROOT"
+python3 tools/rounds-runs.py "$ROOT" mainland --basin F V --sites m0 m2 --years 5000 --jobs 8
+node tools/valley-holdout.mjs "$ROOT"
+python3 tools/valley-report.py "$ROOT"
+node --test tests/valley-access.test.mjs tests/blog.test.mjs
+node tests/valley-view.mjs
+```
+
+### Calibration check against hourly year three
+
+Each fixed central site requests the plant energy delivered to it each week in year three. The plant inventory and camp positions start at the end of year two. Two central sites moved on the Danube and one on the Rhine during the hourly year. Each map gained one additional camp. Keeping the positions fixed makes this a limited delivery check. It cannot validate the unobserved exterior geography. Stock error sums absolute differences for each food and each week on central land and divides by summed hourly stocks. The private control has the same central settings as F.
+
+| Valley | Rule | Harvest met | Weeks with a shortfall | Stock error |
+|---|---|---:|---:|---:|
+| Danube | A | 95.25% | 21 | 5.27% |
+| Danube | Distance-weighted pilot | 89.59% | 52 | 5.16% |
+| Danube | B | 94.60% | 23 | 5.47% |
+| Rhine | A | 100.00% | 0 | 5.00% |
+| Rhine | Distance-weighted pilot | 93.04% | 52 | 5.04% |
+| Rhine | B | 99.88% | 3 | 5.15% |
+
+The pilot paid a distance penalty every week even with food nearby. We stopped the four pilot projections, kept A running and started the final B histories from year zero with a local-first search. This improved harvest agreement on both maps relative to the pilot. Control A still matched the hourly deliveries and stocks slightly better on both maps. The third year informed this choice, so an independent test still needs fresh data.

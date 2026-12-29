@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much land can a camp reach? · EvoSim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163c34;background:#f4f3ea;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}
+main{width:min(980px,92%);margin:26px auto 70px}
+header,footer,.row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #c3cec4;padding-bottom:14px;font:600 .85rem ui-monospace,monospace;letter-spacing:.06em}
+a{color:#196660;text-underline-offset:4px}
+h1,h2{font:normal clamp(40px,6vw,68px)/1.07 Georgia;letter-spacing:-.03em;max-width:23ch;margin:32px 0 15px}
+h2{font-size:clamp(28px,4vw,40px);max-width:40ch}
+p{max-width:76ch;color:#37594e}
+section{padding:clamp(12px,3vw,26px);background:#fffef8;border:1px solid #cedbc9;border-radius:20px;margin-top:22px}
+label{flex:1 1 190px;font-size:14px}
+select,input{font:inherit;color:inherit;width:100%;margin-top:5px;accent-color:#196660;cursor:pointer}
+select{background:#f3f6eb;padding:10px;border:1px solid #bbcbbc;border-radius:8px;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{padding:10px 6px;text-align:right;border-bottom:1px solid #d5e0d5}
+td:first-child,th:first-child{text-align:left}
+tr.active{background:#e5eee7}
+output{font-weight:600;display:block;margin:20px 0 0}
+svg{display:block;width:100%;margin:6px 0 4px;overflow:visible}
+footer{justify-content:flex-start;gap:18px;margin-top:30px}
+#caption{margin-bottom:4px}
+.a{color:#a24520}.b{color:#0a665c}
+button{color:inherit;border:0;background:transparent;text-align:left;font:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;cursor:pointer}
+@media(max-width:600px){td,th{font-size:.78rem;padding:10px 3px}label{flex-basis:100%}#pair th{font-weight:500}.row{gap:6px}}
+</style></head>
+<body><main>
+<header>EVOSIM / RESEARCH <a href="basin.html">Previous study ↗</a></header>
+<h1>How much land can a camp reach?</h1>
+<p>Imagine two families walking from opposite banks to the same patch of edible roots. Once one family digs them up, how much is left for the other?</p>
+<p>We followed four pairs of simulated populations for up to 5,000 years. Each starts with 168 people. <b class="a">A</b> gives each outlying camp a private food supply across 144 km². <b class="b">B</b> lets every camp gather from the same map. A longer walk leaves less time for collecting food.</p>
+<h2>Four starting worlds</h2>
+<p>Select a row to compare both histories. The last century is the mean population in years 4,901–5,000, including zeros after extinction.</p>
+<section><table id="pair"><thead><tr><th>Valley</th><th colspan="2">Year 5,000</th><th colspan="2">Last century</th></tr>
+<tr><th>Calendar</th><th class="a">A</th><th class="b">B</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="pairs"></tbody></table>
+<p id="verdict"></p></section>
+<h2 id="history">Follow a population</h2>
+<section>
+<div class="row"><label>Starting world<select id="world"></select></label>
+<label>Measure<select id="measure"></select></label>
+<label>Time span<select id="span"></select></label></div>
+<output id="readout" for="seek"></output>
+<svg id="plot" viewBox="0 0 720 235" role="img" aria-label="Annual measurements for both histories"></svg>
+<input type="range" min="0" max="5000" value="5000" id="seek" aria-label="Census year">
+<table><thead><tr><th>Year <span id="year"></span></th><th class="a">A · Private</th><th class="b">B · Shared</th></tr></thead><tbody id="values"></tbody></table>
+<p id="caption"></p>
+<small>New land lies beyond the eight original exterior camps. Hunger deaths accumulate from settlement. A dash means there was no measured year of activity.</small>
+</section>
+<h2>Did the food last?</h2>
+<p>Food support estimates how many people the year's deliveries could feed, after storage losses, at that year's average requirement. In the leanest season, 100% means new deliveries covered that season's demand. Stored food can bridge a gap. A valley-wide surplus can still hide a hungry family.</p>
+<section><table><thead><tr><th>Whole history</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="outcomes"></tbody></table>
+<p id="patches"></p><small>¹ Years 4,001–5,000. Camp counts and centre population are annual means. Camp size counts people per occupied camp-year. Births and deaths are totals.<br>Rates count deaths attributed to hunger per 1,000 person-years. A patch can be both distant and shared. The two percentages can overlap.</small></section>
+<h2>A check against hourly life</h2>
+<p>Two years supplied the seasonal rates. We kept year three separate and asked whether each rule could reproduce the central camps’ weekly collections. The error compares stocks by food and week with the hourly simulation. Smaller errors indicate closer agreement. A pilot sent some people to distant patches each week. We used this check to revise B so people search nearby first. Year three therefore helped choose the rule.</p>
+<section><table><thead><tr><th>River</th><th>Trial</th><th>Harvest met</th><th>Stock error</th></tr></thead><tbody id="check"></tbody></table></section>
+<p>Each world is a closed network. Terrain beyond the central map is synthetic. Game and fish still use simpler rules outside the centre. Two maps and two calendars per map cannot tell us how many people once lived along either river.</p>
+<footer><a href="valley-summary.csv">Outcomes</a><a href="valley.csv">Annual data</a><a href="valley-holdout.csv">Hourly check</a><a href="README.md">Methods &amp; sources</a></footer>
+</main><script>
+const data=__DATA__
+const $=id=>document.getElementById(id)
+const places={m0:'Danube',m2:'Rhine'}
+const metrics=['Residents','Fertile pairs','On new land','Outside centre','Food support','Leanest season','Hunger deaths','Under 18','Exterior camps','Centre residents']
+const list=Object.keys(data.series),name=k=>places[k.split('.')[0]]+' '+k.split('.')[1]
+const fmt=(n,d=0)=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:d})
+const value=(n,m)=>n==null?'—':m===5?fmt(n*100,1)+'%':fmt(n,m===4?1:0)
+const options=(id,names)=>$(id).innerHTML=Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')
+options('world',Object.fromEntries(list.map(k=>[k,name(k)])))
+options('measure',metrics)
+options('span',Object.fromEntries([10,50,200,500,1000,2000,5000].map(n=>[n,fmt(n)+' years'])))
+$('span').value=5000
+const rows=k=>data.summary.filter(r=>r.panel+'.'+r.rep===k)
+$('pairs').innerHTML=list.map(k=>{
+  const r=rows(k)
+  return '<tr><td><button data-key="'+k+'">'+name(k)+'</button></td>'+['year5000','lateMean'].map(key=>r.map(t=>'<td>'+fmt(t[key],key==='lateMean'?1:0)+'</td>').join('')).join('')+'</tr>'
+}).join('')
+const survivors=arm=>data.summary.filter(r=>r.arm===arm && r.year5000).length
+$('verdict').textContent='By year 5,000, '+survivors('A')+' of 4 control populations and '+survivors('B')+' of 4 shared-map populations still had residents.'
+$('check').innerHTML=data.holdout.map(r=>'<tr><td>'+places[r.panel]+'</td><td>'+r.arm+'</td><td>'+fmt(100*r.landed/r.requested,2)+'%</td><td>'+fmt(100*r.error/r.observed,2)+'%</td></tr>').join('')
+const line=(label,values)=>'<tr><td>'+label+'</td>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+let cache
+function show(){
+  const k=$('world').value,m=+$('measure').value,n=+$('span').value
+  $('seek').max=n
+  const year=+$('seek').value
+  const pair=rows(k),series=Object.values(data.series[k])
+  const at=(s,j)=>year<s.length?s[year][j]:[0,0,0,0,null,null,s.at(-1)[6],0,0,0][j]
+  const x=y=>86+610*y/n
+  const current=k+'/'+n+'/'+m
+  if(cache!==current){
+    cache=current
+    for(const b of document.querySelectorAll('button'))b.closest('tr').classList.toggle('active',b.dataset.key===k)
+    const top=Math.max(1,...series.flatMap(a=>a.slice(0,n+1).map(r=>r[m]??0)))
+    const y=v=>195-164*v/top
+    const plot=(a,i)=>'<polyline stroke="'+['#a24520','#0a665c'][i]+'" stroke-width="2.6" fill="none" points="'+a.slice(0,n+1).map((r,t)=>r[m]==null?'':x(t).toFixed(2)+','+y(r[m]).toFixed(2)).join(' ')+'"/>'
+    $('plot').innerHTML='<path d="M86 29V195H696" fill="none" stroke="#b3c2b8"/><g fill="#335748" font-size="21"><text x="0" y="37">'+value(top,m)+'</text><text x="76" y="224">0</text><text x="696" text-anchor="end" y="224">'+fmt(n)+'</text></g>'+series.map(plot).join('')+'<line id="marker" stroke="#294338" stroke-dasharray="5 5" y1="13" y2="195"/>'
+    $('caption').textContent=pair.map(r=>r.arm+(r.empty?' reached zero residents in year '+fmt(r.empty):' had '+fmt(r.pairs)+' fertile pairs at year 5,000')+'.').join(' ')
+    $('outcomes').innerHTML=[['Peak residents','peak'],['Last birth','lastBirth'],['Last fertile pair','lastPair'],['Hunger rate','rate'],['Centre rate','rateCentre'],['Exterior rate','rateBank'],['Generations reached','generation'],['Births¹','lateBirths'],['Deaths¹','lateDeaths'],['Exterior camps¹','meanCamps'],['People per exterior camp¹','meanCamp'],['Centre residents¹','meanCentre'],['Years with residents in centre¹','yearsWithCentre']].map(([label,key])=>line(label,pair.map(r=>fmt(r[key],2)))).join('')
+    $('patches').textContent='In B, '+fmt(pair[1].jointPct,1)+'% of the plant harvest came from patches within reach of multiple camps. '+fmt(pair[1].distantPct,1)+'% came from more than 5.5 km away.'
+  }
+  for(const a of ['x1','x2'])$('marker').setAttribute(a,x(year))
+  $('year').textContent=fmt(year)
+  $('readout').innerHTML=metrics[m]+' · <span class="a">A '+value(at(series[0],m),m)+'</span> / <span class="b">B '+value(at(series[1],m),m)+'</span>'
+  $('values').innerHTML=metrics.map((label,j)=>line(label,series.map(s=>value(at(s,j),j)))).join('')
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+  $('world').value=button.dataset.key
+  show()
+  $('history').scrollIntoView()
+}
+for(const id of ['world','measure','span'])$(id).onchange=()=>{
+  if(id==='span'){
+    $('seek').max=$('span').value
+    $('seek').value=$('span').value
+  }
+  show()
+}
+$('seek').oninput=show
+show()
+</script></body></html>

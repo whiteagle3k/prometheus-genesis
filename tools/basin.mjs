@@ -38,7 +38,9 @@ export function basinAudit(w){
     const outer=w.people.filter(p=>w.camps[p.tribe].outside)
     const banks=w.camps.filter(c=>c.outside)
     const standing=total(banks.map(c=>c.wild[0]))
-    const residual=land.opening[0]+land.grown[0]-standing-v.corridor.harvest[0]-(land.shed??0)
+    const field=v.field.field
+    const residual=v.basin?.shared?field.initial+field.grown-field.loss-field.picked-total(field.stock):
+      land.opening[0]+land.grown[0]-standing-v.corridor.harvest[0]-(land.shed??0)
     if(!(Math.abs(residual)<.001))throw Error('Exterior crops do not balance')
     return {...counters,bankPairs:outer.filter(p=>p.sex && fertile(w,p) &&
       outer.some(q=>q.id===p.partner && q.partner===p.id && fertile(w,q))).length,

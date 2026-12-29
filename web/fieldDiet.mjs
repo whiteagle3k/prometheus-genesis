@@ -206,13 +206,15 @@ export function harvestWeek(w,rows,week){
   const {arm,field,totals}=w.weekly.field
   const trial=w.weekly.trial
   const {share}=trial?.open?trial.open(w,week,recordFlow):openField(w,week)
-  const targets=rows.filter(r=>!r.c.outside)
+  const shared=w.weekly.basin?.shared
+  const targets=shared?rows:rows.filter(r=>!r.c.outside)
   const model=w.weekly.catchment
   if(model){
     const taken=model.grounds?.harvest(field,targets,share)??allocate(field,targets,share,model,w.region.km)
     trial?.camps?.(w,targets,taken,share,week)
     for(const [j,r] of targets.entries()){
       r.plants=sum(taken[j])
+      if(shared && r.c.outside)w.weekly.basin.settle(r)
       let protein=0,fat=0
       for(const [i,n] of taken[j].entries()){
         field.stock[i]-=n

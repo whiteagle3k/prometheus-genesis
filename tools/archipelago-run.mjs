@@ -9,7 +9,7 @@ import {watchWorld} from '../src/annualPersistence.js'
 import {studySite} from './validation-islands.mjs'
 import {simplify,project} from '../web/seasonal.mjs'
 import {age,fertile,year} from '../web/weeklyFamilies.mjs'
-import {checkClock} from '../web/clock.mjs'
+import {checkClock,trackMeals} from '../web/clock.mjs'
 import {participants} from '../web/participants.mjs'
 import {sites,panels,seedFamilies,invitation,Registry,meet,applyVisit,childSurvival} from './archipelago.mjs'
 
@@ -19,12 +19,13 @@ import {harbours,contact,unload,navigationAudit} from './voyages.mjs'
 import {startRounds,roundMetrics} from './rounds.mjs'
 import {habitatCensus,stepKm} from '../web/settlement.mjs'
 
+import {installValley,observeSupport} from './valley.mjs'
 import {startTrial} from './field-trials.mjs'
 import {basinAudit,installBasin,traceShortfalls} from './basin.mjs'
 const audit=process.env.EVOSIM_BASIN_AUDIT==='1'
 const factor=process.env.EVOSIM_FIELD_FACTOR
 const rounds=process.env.EVOSIM_ROUNDS
-if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y',...(audit?['Z','W','M','F','H','T']:[])].includes(factor))
+if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y',...(audit?['Z','W','M','F','H','T','V']:[])].includes(factor))
 const arm=process.env.EVOSIM_SETTLERS
 if(rounds)assert.ok(['C','D'].includes(rounds) && arm==='C')
 const voyages=['B','C','return'].includes(arm)
@@ -60,9 +61,10 @@ async function run({index,panel,rep,end,root,out}){
   if(rounds==='D'){
     const histories=[1,2].map(y=>JSON.parse(readFileSync(prefix+y+'.days')))
     startRounds(w,histories)
-    if(factor && factor!=='D')startTrial(w,histories,['W','M','F'].includes(factor)?'L':factor)
+    if(factor && factor!=='D')startTrial(w,histories,['W','M','F','V'].includes(factor)?'L':factor)
     if(audit){
       assert.ok(regional && factor)
+      if(factor==='V')installValley(w)
       if(['W','M','F'].includes(factor))installBasin(w,factor==='F'?'W':factor)
     }
   }
@@ -92,6 +94,11 @@ async function run({index,panel,rep,end,root,out}){
     if(regional && r.c.depth>4)outerDays+=r.band.length*r.span
   }
   const census=audit?basinAudit(w):null
+  const support=audit && ['F','V'].includes(factor)?observeSupport(w):null
+  if(support){
+    trackMeals(v.clock)
+    v.corridor.roundoff={}
+  }
   const losses=audit && end===3?traceShortfalls(w):undefined
   const backend=participants({EVOSIM_ENTITIES:'native',...process.env})
   assert.ok(backend)
@@ -122,6 +129,7 @@ async function run({index,panel,rep,end,root,out}){
         await project(w,w.setup,backend)
       }
       checkClock(w)
+      if(support && v.clock.audit.first===w.time)console.error('meal audit',y,v.clock.audit.rawPeak,v.clock.audit.peak)
       assert.equal(w.time,start+y*year)
       assert.equal(w.people.length,opening+w.counts.births-w.counts.deaths+travel.arrivals-travel.departures)
       assert.equal(w.counts.births,stats.observedBirths+stats.externalBirths)
@@ -135,7 +143,7 @@ async function run({index,panel,rep,end,root,out}){
       const children=w.people.filter(p=>age(w,p)<18).length
       const {births,deaths,hungerDeaths}=w.counts
       const {loadDeaths,doubleBirths,eligibleDays,pairedDays,kinBlockedDays}=stats
-      annual.push({...(census?.()??{}),year:y,people:w.people.length,pairs,children,births,deaths,hungerDeaths,days,
+      annual.push({...(census?.()??{}),...v.basin?.census?.(),...support?.(),...(support?{mealPeak:v.clock.audit.peak,rawPeak:v.clock.audit.rawPeak}:{}),year:y,people:w.people.length,pairs,children,births,deaths,hungerDeaths,days,
         loadDeaths,doubleBirths,generation,eligibleDays,pairedDays,kinBlockedDays,
         immigrantChildren:v.strait.children,...travel,
         ...(rounds?roundMetrics(w):{}),

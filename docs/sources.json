@@ -2799,6 +2799,7 @@
       "docs/access/README.md",
       "docs/cooperation/README.md",
       "docs/range/README.md",
+      "docs/river-food/README.md",
       "docs/stewardship/README.md"
     ],
     "year": "2017"
@@ -3556,6 +3557,16 @@
       "Food and energy"
     ],
     "url": "https://www.sciencedirect.com/science/article/pii/S030544031400291X",
+    "usedIn": [
+      "docs/river-food/README.md"
+    ]
+  },
+  {
+    "title": "Morgan's reconstruction of Western Mono foraging radii",
+    "topics": [
+      "Food and energy"
+    ],
+    "url": "https://doi.org/10.1016/j.jas.2007.02.025",
     "usedIn": [
       "docs/river-food/README.md"
     ]

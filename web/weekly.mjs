@@ -1,6 +1,6 @@
 import {provisionBank,closeBanks} from './corridor.mjs'
 import {observeSupply,assessSupply} from './rangeStudy.mjs'
-import {blockBackground,growRoster,settleMeals,quarterEvents} from './clock.mjs'
+import {blockBackground,growRoster,settleMeals,quarterEvents,mealFlow} from './clock.mjs'
 import {conceptionChance} from '../src/demography.js'
 import {hungerKcal} from '../src/nutrition.js'
 import {harvestWeek,collectionRate,mealPool,recordDiet,gift} from './fieldDiet.mjs'
@@ -341,7 +341,7 @@ function mortality(w,span,days,epidemic,conflict){
       stats.loadDeaths++
     }
     if(clock){
-      clock.departed+=p.mealDue??0
+      mealFlow(clock,'departed',p.mealDue??0)
       if(inside(w,p) && roll>=p.hungerRisk){
         if(roll<1-(1-p.hungerRisk)*(1-background))clock.background++
         else clock.other++
@@ -385,7 +385,10 @@ export async function weeklyQuarter(w,rows,backend,newborn){
     w.weekly.trial?.plan?.(w,rows,week)
     w.weekly.basin?.open(week)
     const trips=riverQuarter(w,week*7,span)
-    for(const r of rows)r.band=w.people.filter(p=>p.tribe===r.i)
+    // A single stable pass keeps household order even on a full valley map.
+    const bands=new Map()
+    for(const r of rows)bands.set(r.i,r.band=[])
+    for(const p of w.people)bands.get(p.tribe)?.push(p)
     const active=rows.filter(r=>r.band.length)
     if(w.weekly.logistics)settleLoads(w)
     for(const r of active)provision(w,r,span,trips[r.i],week)
