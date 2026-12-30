@@ -9,7 +9,7 @@ const kcal=2400
 const lengths=[92,92,91,90]
 const sum=a=>a.reduce((s,n)=>s+n,0)
 const clamp=x=>Math.min(1,Math.max(0,x))
-const roots=new Set([3,10,12])
+export const roots=new Set([3,10,12])
 const nuts=new Set([5,8,14])
 const zeros=()=>Array(15).fill(0)
 const mean=values=>sum(values)/values.length
@@ -195,8 +195,9 @@ export function collectionRate(w,r,work,week){
     const rate=sample.rate+pressure*(sample.upper-sample.rate)
     // Work and local site capacity are separate constraints. The weather
     // shock has already entered potential, so apply it once to the other terms.
-    return Math.min(Math.max(0,r.potential-r.game,(observed??0)*r.weatherFactor),
-      20*r.supply*r.weatherFactor,rate*work*r.weights[week]*r.weatherFactor)
+    const cap=Math.min(Math.max(0,r.potential-r.game,(observed??0)*r.weatherFactor),20*r.supply*r.weatherFactor)
+    if(r.dig)r.dig.cap=cap*r.span
+    return Math.min(cap,rate*work*r.weights[week]*r.weatherFactor)
   }
   return Math.min(ceiling,20*r.supply,season.rate*work*r.weights[week])*r.weatherFactor
 }

@@ -16,7 +16,7 @@ parser.add_argument('--factors',action='store_true',help='Run the one-factor tri
 parser.add_argument('--planned',action='store_true',help='Test a scheduled field party in P and Y')
 parser.add_argument('--follow',action='store_true',help='Run the combined changes for 5,000 years')
 parser.add_argument('--resume',action='store_true')
-parser.add_argument('--basin', nargs='+', choices=list('DLZWMFHTYVIJ'),help='Mainland diagnostic policies')
+parser.add_argument('--basin', nargs='+', choices=list('DLZWMFHTYVIJR'),help='Mainland diagnostic policies')
 parser.add_argument('--sites', nargs='+', choices=['m0','m1','m2','m3'],default=['m0','m2'])
 parser.add_argument('--years', type=int,default=500)
 parser.add_argument('--rep', type=int,choices=[1,2], help='Run one calendar of a mainland basin trial')

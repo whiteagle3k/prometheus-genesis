@@ -147,7 +147,7 @@ function acquire(w, p, id, log, teacher) {
   if (w.openCulture) equip(p, lab.designs[id])
   if(w.adaptiveCulture){
     const d=lab.designs[id]
-    if (bill(d.steps).length) (p.wear??={})[d.task]=teacher ? 0 : 96
+    if (w.weekly?.craft?.rules || bill(d.steps).length) (p.wear??={})[d.task]=teacher ? 0 : 96
     else delete p.wear?.[d.task]
   }
   const text = (teacher ? 'Learned from ' + teacher.name : 'Invented') + ' · ' + catalog(w)[id].name
@@ -236,6 +236,7 @@ export function teach(w, p, other, log) {
     const observed = p.observed ??= {}
     const sample = observed[demo.id] ??= {count:0}
     if (sample.at === demo.at && sample.teacher === other.id) return
+    if(w.weekly?.craft?.rules && w.time-sample.at>yearHours(w))sample.count=0
     sample.at = demo.at
     sample.teacher = other.id
     if (w.adaptiveCulture ? transmit(w,p,other,design,sample) : ++sample.count >= 1 + design.steps.length) {
@@ -254,10 +255,10 @@ export function teach(w, p, other, log) {
   )
   if (keys.length) acquire(w, p, keys[Math.floor(rand(w.innovation) * keys.length)], log, other)
 }
-export function refit(w,c,p) {
+export function refit(w,c,p,only) {
   if (!p.wear || c.wood<2 || p.energy<35 || dist(p,c)>5)return
   for(const [task,left] of Object.entries(p.wear)) {
-    if(left || !supply(w,c,bill(p.tools[task].steps)))continue
+    if((only && task!==only) || left || !supply(w,c,bill(p.tools[task].steps)))continue
     c.wood--
     p.energy-=3
     p.wear[task]=96

@@ -18,7 +18,7 @@ function rotation(group,offset){
   return group.slice(n).concat(group.slice(0,n))
 }
 
-export function startCraft(w,teaching){
+export function startCraft(w,teaching,rules=null){
   if(w.yearDays!==365 || w.innovation)throw Error('Expected fresh annual founders')
   const start=w.time
   const lab=w.innovation={...workshop(w.origin),designs:{}}
@@ -66,6 +66,7 @@ export function startCraft(w,teaching){
     teach(w,pupil,teacher,noop)
     if(lab.lessons!==n){
       const id=teacher.demonstration.id
+      rules?.lesson(teacher,pupil,id)
       const k=source(teacher,id)
       const path={at:w.time,from:teacher.id,to:pupil.id,home:teacher.tribe,host:pupil.tribe,previous:k.path}
       pupil.know[id].chain={...k,depth:k.depth+1,path}
@@ -74,6 +75,7 @@ export function startCraft(w,teaching){
     }
   }
   return {
+    rules,
     strike(p){
       totals.fishSessions++
       practice(w,p,'fish')
@@ -90,10 +92,15 @@ export function startCraft(w,teaching){
       r.bench=bench
       const group=rotation(r.adults.filter(p=>local(p)),w.weekly.weeks+r.i)
       r.carryFactor=1
-      // At most one four-hour trial or refit per four weeks. A failed
-      // trial costs the same labour and shaft as a successful one.
+      // One workshop slot per four weeks. I and J use a four-hour job.
+      // R charges per operation and for any coaching before field work.
       if(!busy && available*span>=.5 && bench.wood>=2 && (w.weekly.weeks+r.i)%4===0){
-        for(const p of group)if(attempt(p,bench)){
+        if(rules){
+          for(const p of group)ready(p)
+          const days=rules.job(group,bench,available*span,rotation(r.band.filter(local),w.weekly.weeks+r.i))
+          available-=days/span
+          totals.trialDays+=days
+        }else for(const p of group)if(attempt(p,bench)){
           available-=.5/span
           totals.trialDays+=.5
           break
@@ -106,10 +113,12 @@ export function startCraft(w,teaching){
         const tool=p.tools?.forage
         if(tool && p.wear?.forage!==0)r.carryFactor+=.1*tool.merit/available
       }
+      rules?.plan(r,available)
       return available
     },
     returned(r){
       const c=r.bench
+      const wood=c.wood,hide=c.materials?.hide??0
       if(r.plants>=1){
         // One usable stem and bundle of fibre from a realized load. No
         // new plants are credited and a full bench takes no more stems.
@@ -117,12 +126,13 @@ export function startCraft(w,teaching){
         returned(w,c,{cargo:'fruit',load:1})
       }
       if(r.game*r.span>=1)returned(w,c,{cargo:'meat',load:1})
-      totals.partsRecovered=a.collected
       if(r.plants>0)for(const p of r.gatherers){
         totals.forageTrips++
         practice(w,p,'forage')
         if(performanceOf(w,p,'forage'))totals.improvedTrips++
       }
+      rules?.returned(r,c.wood>wood,(c.materials?.hide??0)>hide)
+      totals.partsRecovered=a.collected
     },
     share(rows,links){
       if(!teaching)return
@@ -131,7 +141,10 @@ export function startCraft(w,teaching){
         const group=rotation(r.band.filter(p=>local(p) && w.time-p.born>=6*year),w.weekly.weeks+r.i)
         const mentor=group.find(p=>p.demonstration?.at===w.time)
         if(!mentor)continue
-        const pupil=group.find(p=>p!==mentor && !p.know?.[mentor.demonstration.id])
+        const eligible=p=>p!==mentor && !p.know?.[mentor.demonstration.id]
+        const student=rules && group.find(p=>eligible(p) && p.coached &&
+          p.coached.task===lab.designs[mentor.demonstration.id].task && w.time-p.coached.at<year)
+        const pupil=student || group.find(eligible)
         if(pupil)show(mentor,pupil)
         camps.set(r.i,mentor)
       }
@@ -173,8 +186,8 @@ export function startCraft(w,teaching){
       for(const id of living)if(seen.has(id))active++
       const designs=Object.keys(lab.first).length
       if(lab.attempts!==lab.failures+lab.discoveries || lab.crossings!==totals.intercamp ||
-        totals.trialDays*2!==lab.attempts+a.repairs)throw Error('Craft ledger mismatch')
-      return {craft:{...totals,attempts:lab.attempts,failures:lab.failures,designs,
+        (!rules && totals.trialDays*2!==lab.attempts+a.repairs))throw Error('Craft ledger mismatch')
+      return {craft:{...totals,...rules?.census(),attempts:lab.attempts,failures:lab.failures,designs,
         rediscoveries:lab.discoveries-designs,used:seen.size,lessons:lab.lessons,
         generations:a.generational,vertical:a.vertical,uses:lab.uses,repairs:a.repairs,
         forgotten:a.forgotten,spent:a.spent,carriers:makers,users,living:living.size,
@@ -184,7 +197,7 @@ export function startCraft(w,teaching){
     begin(){
       for(const p of w.people)retain(w,p)
     },
-    report(){return {craft:{start,teaching,first:lab.first,stats:lab.stats,designs:lab.designs,
+    report(){return {craft:{start,teaching,milestones:rules?.milestones,first:lab.first,stats:lab.stats,designs:lab.designs,
       afterFounder:[...pastFounder],longest:history(longest),deepest:history(deepest)}}}
   }
 }

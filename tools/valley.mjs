@@ -4,6 +4,7 @@ import {bounds,gridFor,rand} from '../src/island.js'
 import {layoutFor} from '../src/earth.js'
 import {cellAt,stepKm} from '../web/settlement.mjs'
 import {addBankFlow} from '../web/corridor.mjs'
+import {digRoots} from './apprenticeship.mjs'
 import {Grounds} from './territory.mjs'
 
 const total=a=>a.reduce((s,n)=>s+n,0)
@@ -89,6 +90,8 @@ export class Valley extends Grounds{
       }
     }
     if(left.some(n=>!(n>=-1e-7)))throw Error('Collection effort overdrawn')
+    // Extra work made possible by digging can only go to residual local roots.
+    if(targets[0]?.dig)this.add('effort',digRoots(this.active,targets,taken))
     this.add('walking',walking)
     this.add('unspent',total(left))
     return taken

@@ -4192,11 +4192,13 @@
   {
     "title": "Research on how children acquire subsistence skills",
     "topics": [
-      "Food and energy"
+      "Food and energy",
+      "Modelling"
     ],
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5662667/",
     "usedIn": [
-      "docs/river-food/README.md"
+      "docs/river-food/README.md",
+      "docs/river-food/apprenticeship.md"
     ]
   },
   {
@@ -7122,7 +7124,8 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/23161998/",
     "usedIn": [
       "docs/adaptation.md",
-      "docs/inventions.md"
+      "docs/inventions.md",
+      "docs/river-food/apprenticeship.md"
     ]
   },
   {
@@ -7571,6 +7574,46 @@
     "year": 2025
   },
   {
+    "title": "An experimental study of stone-tool skill acquisition",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31358178/",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
+    ]
+  },
+  {
+    "title": "Aranguren et al. on wooden implements from Poggetti Vecchi",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29432163/",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
+    ]
+  },
+  {
+    "title": "BaYaka observations of learning and play",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.nature.com/articles/s41598-019-47515-8",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
+    ]
+  },
+  {
+    "title": "BaYaka spear instruction",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9091853/",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
+    ]
+  },
+  {
     "title": "Behrens et al., Learning the value of information in an uncertain world",
     "topics": [
       "Modelling"
@@ -7651,6 +7694,16 @@
     "url": "https://www.nature.com/articles/nature12774",
     "usedIn": [
       "docs/adaptation.md"
+    ]
+  },
+  {
+    "title": "Haidle on production sequences",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://www.journals.uchicago.edu/doi/full/10.1086/650295",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
     ]
   },
   {
@@ -7765,7 +7818,18 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/32158935/",
     "usedIn": [
+      "docs/river-food/apprenticeship.md",
       "docs/river-food/craft.md"
+    ]
+  },
+  {
+    "title": "Milks, experimental work on early wooden spears, p. 114",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10045809/1/MILKS%20PhD%20Final.compressed%20no%203%20party.pdf#page=114",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
     ]
   },
   {
@@ -7821,7 +7885,8 @@
     ],
     "url": "https://pubmed.ncbi.nlm.nih.gov/16126249/",
     "usedIn": [
-      "docs/adaptation.md"
+      "docs/adaptation.md",
+      "docs/river-food/apprenticeship.md"
     ]
   },
   {
@@ -7842,6 +7907,16 @@
     "url": "https://humanorigins.si.edu/evidence/behavior/stone-tools/middle-stone-age-tools",
     "usedIn": [
       "README.md"
+    ]
+  },
+  {
+    "title": "Soressi et al. on specialized Neandertal bone tools",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23940333/",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
     ]
   },
   {
@@ -7866,6 +7941,16 @@
       "docs/literature.md"
     ],
     "year": "2020"
+  },
+  {
+    "title": "The three-ply cord fragment from Abri du Maras",
+    "topics": [
+      "Modelling"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32273518/",
+    "usedIn": [
+      "docs/river-food/apprenticeship.md"
+    ]
   },
   {
     "title": "Wren et al., Paleoscape",

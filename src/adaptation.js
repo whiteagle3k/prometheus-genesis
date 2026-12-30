@@ -78,12 +78,14 @@ export function expert(p,task) {
 
 export function transmit(w,p,other,design,sample) {
   const a=w.adaptiveCulture, age=(w.time-p.born)/yearHours(w)
-  const mentor=expert(other,design.task)
+  const rules=w.weekly?.craft?.rules
+  const mentor=rules ? rules.specialist(other,design.task) : expert(other,design.task)
   const parent=p.parents.includes(other.id)
   const complexity=design.steps.length
   if (mentor) a.mentoring++
   // Younger learners observe complex sequences before mastering them.
   sample.count+=1+(mentor ? .5 : 0)+(parent ? .25 : 0)
+  if(rules && !rules.readyToCopy(p,design,age))return false
   if (age<12 && complexity>2) return false
   if (sample.count<1+complexity*1.5) return false
   if (parent) a.vertical++

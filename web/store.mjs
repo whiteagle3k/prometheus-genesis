@@ -141,6 +141,7 @@ function upgradeCompatibleWorlds(db) {
     '8791420bb3a9199f',
     '7c66242ec8f0a039', // Same physics, progress reports now include legacy jobs.
     'b2f375cd52326a22',
+    'd1dab028c3fb9fe7', // Research-only craft and apprenticeship rules.
     '690ef4bc00e06733', // Optional mainland craft experiment.
     '50ac89d1157a7efa', // Research-only shared plant catchments.
     'a7fae2386eb1bba6', // Optional continental field trials.

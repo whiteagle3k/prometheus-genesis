@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can an apprentice improve? · EvoSim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#18392f;font:16px/1.53 system-ui;font-variant-numeric:tabular-nums}main{width:min(980px,92%);margin:24px auto 68px}a{color:#196660;text-underline-offset:4px}header,footer,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}header,.tag{font:600 .82rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}header{border-bottom:1px solid #bec9bd;padding:12px 0 20px}
+h1,h2{font:normal clamp(40px,6.6vw,72px)/1.04 Georgia;letter-spacing:-.04em;margin:36px 0 16px;max-width:19ch}h2{font-size:clamp(28px,4vw,40px);max-width:32ch}p{max-width:74ch;color:#37594e}section{margin:24px 0;border-radius:20px;background:#fffef8;border:1px solid #d5dacd;padding:clamp(14px,3vw,26px)}section.story{background:#123d34;color:#fcf9eb;overflow-wrap:anywhere}.story p,.story .tag{color:#d4e4d7}.story h2{color:#f4d396;margin:16px 0 8px;max-width:100%}.story select{width:auto;max-width:100%;margin:0}
+label{flex:1 1 190px}input,select{width:100%;margin:8px 0;accent-color:#137462;font:inherit}select{color:#18392f;border-radius:10px;padding:10px;border:1px solid #9fb3a7;background:#f6f5ec}input{min-height:32px}
+#key{display:flex;gap:6%;flex-wrap:wrap}strong{font:normal clamp(28px,4vw,43px) Georgia;display:block}.a{color:#9e451a}.b{color:#11685b}svg{display:block;width:100%;height:auto}table{border-collapse:collapse;width:100%}td,th{text-align:right;border-bottom:1px solid #dce1d7;padding:8px 3px}td:first-child,th:first-child{text-align:left}output{font-weight:bold}
+#step{min-height:48px;color:white;font-size:1.04rem}#step b{color:#f7d593}footer{margin-top:32px;border-top:1px solid #bec9bd;padding-top:16px}
+button{color:#135f51;text-decoration:underline;border:0;background:none;font:inherit;cursor:pointer;padding:7px 0}tr.chosen{background:#e2eee4}small{display:block;max-width:78ch}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:16px}.pair div{border-top:1px solid #427061;padding-top:12px}.pair b{color:#f7d593}
+@media(max-width:500px){table,#key{font-size:13px}.row{gap:4px}td,th{padding:8px 1px}#key{justify-content:space-between;gap:6px}svg text{font-size:24px}}
+</style></head>
+<body><main>
+<header>EVOSIM / FIELD NOTES <a href="craft.html">Previous study ↗</a></header>
+<h1>What can an apprentice improve?</h1>
+<p>Imagine learning to make a digging stick. Could you change its tip, bind a piece of bone to it and teach someone else what worked? Follow one line of improvements across a thousand years of simulated life.</p>
+<p>Each world begins with 168 people. In <b class="a">A</b>, people already teach each other to make carrying and fishing tools. In <b class="b">B</b>, they also experiment with digging and hide working. Materials, labour costs, specialist practice and apprenticeship change together.</p>
+<section class="story">
+<div class="row"><span class="tag">In the workshop · B</span><select id="world" aria-label="Starting world"></select></div>
+<h2 id="design"></h2>
+<p id="step" aria-live="polite"></p>
+<div class="pair"><div><b>Learned</b><p id="before"></p></div><div><b>Made</b><p id="after"></p></div></div>
+<input type="range" id="link" min="1" value="1" aria-label="Improvement step">
+<div class="row"><small id="position"></small><small>Slide to follow the next change</small></div>
+</section>
+<p>Each number identifies a person in the simulation. The path follows a learned input each time someone improves a design. Unchanged copies between makers are omitted. The arrow in a heading marks a change of purpose. Only one operation may carry over to another task. The new design must beat the maker’s previous score for that task. People can learn from peers as well as older generations.</p>
+<h2>How did the four pairs fare?</h2>
+<section>
+<table><thead><tr><th>At year 1,000</th><th colspan="2">Residents</th><th colspan="2">Tool users</th></tr>
+<tr><th>Calendar</th><th class="a">A</th><th class="b">B</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="pairs"></tbody></table>
+<p id="overview"></p>
+<small>Select a row to change the workshop and chart. Tool users are living residents who used a technique in the last year and still know it.</small>
+</section>
+<h2 id="title"></h2>
+<section>
+<div class="row"><label>Measure<select id="measure"></select></label><label>Time span<select id="span"><option>50</option><option>200</option><option>500</option><option selected>1000</option></select></label></div>
+<p id="key"></p>
+<svg id="chart" viewBox="0 0 720 220" role="img" aria-label="Yearly observations"></svg>
+<label for="year">Year <output id="when"></output></label>
+<input id="year" type="range" min="0" max="1000" value="1000">
+<table><thead><tr><th>At this census</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="counts"></tbody></table>
+<p id="note"></p>
+<table><thead><tr><th>Full 1,000 years</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="whole"></tbody></table>
+<p>Compare the tasks both groups had from the start. The percentage below the variant count measures how often a gathering trip or fishing session used a working tool. It does not measure extra food.</p>
+<small>Variants count distinct sequences still used. Lessons, attempts, refits, deaths and labour are cumulative. A dash means the metric was not tracked under that protocol. Hunger rates count deaths per 1,000 person-years.</small>
+</section>
+<h2>What did the new tools do?</h2>
+<section>
+<div class="tag" id="lab"></div>
+<table><tbody id="effects"></tbody></table>
+<p>Digging works only on remaining local roots. Processing a fresh hide with a rounded bone can make a later tool last longer. The model assumes both effects. Each tool competes with other work for time and materials.</p>
+<p>We count a specialist after 90 workshop hours in a task that accounts for at least half the maker’s total hours. This is a working definition. A person can still hunt, gather and raise children.</p>
+</section>
+<h2>More ways to work, fewer trips with a tool</h2>
+<p>By year 1,000, all eight worlds still had residents. The four B worlds had 356 variants in current use, compared with 54 in A. The same sequence counts separately on different maps. B includes two extra tasks.</p>
+<p>For the two original tasks, a working tool was used on 70.4% of recorded trips and sessions in B, down from 85.7% in A. Every tool in B wears out, including simple designs. A learned method now needs assembly. Refits and instruction compete with experiments for workshop time.</p>
+<h2>What can we infer?</h2>
+<p>Both groups can teach. In B, a young helper can rehearse a task before learning a complete design. A learner must build a tool before using it. A design can disappear when its last user dies or forgets.</p>
+<p>Only two landscapes and two calendars per landscape were tested. Each new function was specified by the researchers. The operation sequence came from individual trials. Reported years belong to these simulated worlds. They cannot date real inventions or tell us which change caused a population difference.</p>
+<footer><a href="apprenticeship.csv">Annual data</a><a href="apprenticeship-summary.csv">Outcomes</a><a href="apprenticeship-lines.csv">Improvements</a><a href="apprenticeship.md">Methods &amp; sources</a></footer>
+</main><script>
+const {series,summary,lines}=__DATA__
+const $=id=>document.getElementById(id)
+const fmt=(n,d=0)=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:d})
+const labels=['Residents','Tool users','Current variants','Centre residents','Lessons','Trials','Refits','Hunger deaths','Variants used after maker died','Workshop days','Specialists','Learned designs improved¹','From older teachers¹','Longest improvement path']
+const name=k=>(k.startsWith('m0')?'Danube':'Rhine')+' '+k.split('.')[1]
+const matches=(r,k)=>r.panel+'.'+r.rep===k
+const worlds=Object.keys(series)
+const tasks={forage:'Carrying plants',dig:'Digging for roots',smooth:'Working a hide',fish:'Fishing'}
+const show=id=>id.split('-').slice(1).join(' → ')
+function chain(reset){
+  const k=$('world').value,items=lines.filter(s=>matches(s,k))
+  const slider=$('link')
+  slider.max=items.length
+  if(reset)slider.value=1
+  const s=items[+slider.value-1]
+  const source=s.from.split('-')[0]
+  $('design').textContent=source===s.task?tasks[s.task]:tasks[source]+' → '+tasks[s.task]
+  $('step').innerHTML='Year '+fmt(s.year,1)+' · Maker <b>#'+s.maker+'</b> improved a design learned from <b>#'+s.teacher+'</b>'+(s.older?' in an older generation.':'.')
+  $('before').textContent=tasks[s.from.split('-')[0]]+' · '+show(s.from)
+  $('after').textContent=tasks[s.task]+' · '+show(s.to)
+  $('position').textContent='Change '+s.index+' of '+items.length
+}
+const line=(label,values)=>'<tr><td>'+label+'</td>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+worlds.forEach(k=>$('world').add(new Option(name(k),k)))
+labels.forEach((v,i)=>$('measure').add(new Option(v,i)))
+$('pairs').innerHTML=worlds.map(k=>{
+  const rows=summary.filter(r=>matches(r,k))
+  return line('<button data-world="'+k+'">'+name(k)+'</button>',['people','users'].flatMap(col=>rows.map(r=>fmt(r[col]))))
+}).join('')
+const count=worlds.filter(k=>series[k].B[1000][0]>series[k].A[1000][0]).length
+$('overview').textContent='B ended with more residents in '+count+' of the four pairs. Using the last 100 years instead, B had a higher average in three pairs. A single census can be misleading.'
+function draw(reset){
+  const k=$('world').value,{A,B}=series[k],slider=$('year')
+  if(reset){slider.max=$('span').value;slider.value=slider.max}
+  const index=+slider.value,m=+$('measure').value,n=+slider.max
+  $('when').textContent=fmt(index)
+  const values=[A[index],B[index]]
+  $('key').innerHTML=values.map((v,i)=>'<span class="'+(i?'b':'a')+'">'+(i?'B · New':'A · Previous')+'<strong>'+fmt(v[m],m===9?1:0)+'</strong></span>').join('')
+  $('counts').innerHTML=labels.map((v,i)=>line(v,values.map(r=>fmt(r[i],i===9?1:0)))).join('')
+  const max=Math.max(1,...[A,B].flatMap(a=>a.slice(0,n+1).map(v=>v[m]??0)))
+  const x=t=>130+563*t/n,y=v=>175-145*v/max
+  const plot=(a,c)=>a[index][m]==null?'':'<polyline stroke="'+c+'" fill="none" stroke-width="2.7" points="'+a.slice(0,n+1).map((v,t)=>x(t).toFixed(2)+','+y(v[m]).toFixed(2)).join(' ')+'"/><circle fill="'+c+'" cx="'+x(index)+'" cy="'+y(a[index][m])+'" r="5"/>'
+  $('chart').innerHTML='<path d="M130 30V175H693" fill="none" stroke="#bccbc1"/><g fill="#37594e" font-size="21"><text x="0" y="35">'+fmt(max)+'</text><text x="126" y="210">0</text><text x="693" y="210" text-anchor="end">'+fmt(n)+'</text></g>'+plot(A,'#9e451a')+plot(B,'#11685b')+'<path stroke="#37594e" stroke-dasharray="4 5" d="M'+x(index)+' 26V178"/>'
+}
+function select(){
+  const k=$('world').value
+  for(const button of document.querySelectorAll('[data-world]'))button.closest('tr').classList.toggle('chosen',button.dataset.world===k)
+  $('title').textContent=name(k)+' · annual observations'
+  $('lab').textContent=name(k)+' · B over 1,000 years'
+  const [a,b]=summary.filter(r=>matches(r,k))
+  $('note').textContent='¹ Successful changes to learned methods, including repeated discoveries. The full-period hunger rate here was '+fmt(a.hungerRate,2)+' in A and '+fmt(b.hungerRate,2)+' in B.'
+  $('whole').innerHTML=[['Carrying & fishing variants','oldTaskDesigns'],['Equipped sessions (%)','oldTaskUsePct'],['Workshop days per person-year','daysPerResidentYear'],['Mean residents in last century','laterMean']].map(([label,col])=>line(label,[a,b].map(row=>fmt(row[col],2)))).join('')
+  $('effects').innerHTML=[['First digging use · year',b.firstDig],['Extra root harvest · % of all plants',b.rootPct],['First hide tool use · year',b.firstSmooth],['Skins prepared',b.prepared],['Assemblies using prepared skins',b.lined],['Composite builds and refits',b.compositeBuilds],['Successful trials combining two designs',b.recombinations],['Jobs by specialists',b.specialistJobs],['Youth practice sessions',b.youthSessions],['Refined variants seen in use',b.usedRefinements],['Transfers of refined designs',b.passedImprovements]].map(([label,v])=>line(label,[fmt(v,2)])).join('')
+  chain(true)
+  draw(true)
+}
+$('pairs').onclick=e=>{if(e.target.dataset.world){$('world').value=e.target.dataset.world;select()}}
+$('year').oninput=()=>draw(false)
+$('span').onchange=()=>draw(true)
+$('world').onchange=select
+$('measure').onchange=()=>draw(false)
+$('link').oninput=()=>chain(false)
+select()
+</script></body></html>

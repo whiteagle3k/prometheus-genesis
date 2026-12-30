@@ -79,6 +79,7 @@ export function provisionBank(w,r,work,week){
       r.request=amount*fraction
       if(r.carryFactor>1)r.request=Math.min(r.request*r.carryFactor,
         r.request+Math.max(0,Math.min(c.remaining,c.ceiling*span)-amount))
+      if(r.dig)r.dig.cap=Math.min(c.remaining,c.ceiling*span)-amount*(1-fraction)
       return 0
     }
     const n=i===0 && w.weekly.basin ? w.weekly.basin.take(c,amount*fraction) :

@@ -61,9 +61,13 @@ const demands = {
   butcher: s => s.tip / (0.25 + s.mass),
   fetch: s => s.cover * s.strength,
 }
-export function design(task, steps) {
+export function shapeOf(steps) {
   const shape = {mass:1, strength:1, flex:0.35, curve:0, cover:0, tip:0, char:0}
   for (const step of steps) (processes[step]??materials[step])(shape)
+  return shape
+}
+export function design(task, steps) {
+  const shape=shapeOf(steps)
   const merit = demands[task](shape) - 0.056 * steps.length - 0.08 * shape.mass
   // Diminishing benefit. The best single design for this task is used.
   const value = Math.round(1000 * (1 - Math.exp(-Math.max(0, merit)))) / 1000
@@ -71,6 +75,8 @@ export function design(task, steps) {
 }
 
 export function project(p,w,c) {
+  const rules=w?.weekly?.craft?.rules
+  if(rules)return rules.project(p,c)
   let best
   for (const [task, count] of Object.entries(p.practice)) {
     if (!Object.hasOwn(demands, task)) continue
@@ -114,7 +120,7 @@ export function prototype(w, p, idea) {
   const trials = ((p.trials ??= {})[task] ??= {attempts:0, spent:0})
   trials.spent += cost
   trials.attempts++
-  const merit = design(task, steps)
+  const merit = w.weekly?.craft?.rules?.score(task,steps) ?? design(task, steps)
   const before = p.tools?.[task]?.merit ?? 0
   p.lastTrial = {at:w.time, name, before, merit}
   if (merit <= before || p.know?.[id]) {

@@ -19,6 +19,7 @@ import {harbours,contact,unload,navigationAudit} from './voyages.mjs'
 import {startRounds,roundMetrics} from './rounds.mjs'
 import {habitatCensus,stepKm} from '../web/settlement.mjs'
 
+import {apprenticeship} from './apprenticeship.mjs'
 import {startCraft} from './valley-craft.mjs'
 import {installValley,observeSupport} from './valley.mjs'
 import {startTrial} from './field-trials.mjs'
@@ -26,7 +27,7 @@ import {basinAudit,installBasin,traceShortfalls} from './basin.mjs'
 const audit=process.env.EVOSIM_BASIN_AUDIT==='1'
 const factor=process.env.EVOSIM_FIELD_FACTOR
 const rounds=process.env.EVOSIM_ROUNDS
-if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y',...(audit?['Z','W','M','F','H','T','V','I','J']:[])].includes(factor))
+if(factor)assert.ok(rounds==='D' && ['D','G','L','E','K','X','P','Y',...(audit?['Z','W','M','F','H','T','V','I','J','R']:[])].includes(factor))
 const arm=process.env.EVOSIM_SETTLERS
 if(rounds)assert.ok(['C','D'].includes(rounds) && arm==='C')
 const voyages=['B','C','return'].includes(arm)
@@ -62,10 +63,11 @@ async function run({index,panel,rep,end,root,out}){
   if(rounds==='D'){
     const histories=[1,2].map(y=>JSON.parse(readFileSync(prefix+y+'.days')))
     startRounds(w,histories)
-    if(factor && factor!=='D')startTrial(w,histories,['W','M','F','V','I','J'].includes(factor)?'L':factor)
+    if(factor && factor!=='D')startTrial(w,histories,['W','M','F','V','I','J','R'].includes(factor)?'L':factor)
     if(audit){
       assert.ok(regional && factor)
-      if(['V','I','J'].includes(factor))installValley(w)
+      if(['V','I','J','R'].includes(factor))installValley(w)
+      if(factor==='R')v.craft=startCraft(w,true,apprenticeship(w))
       if(['I','J'].includes(factor))v.craft=startCraft(w,factor==='I')
       if(['W','M','F'].includes(factor))installBasin(w,factor==='F'?'W':factor)
     }
@@ -96,7 +98,7 @@ async function run({index,panel,rep,end,root,out}){
     if(regional && r.c.depth>4)outerDays+=r.band.length*r.span
   }
   const census=audit?basinAudit(w):null
-  const support=audit && ['F','V','I','J'].includes(factor)?observeSupport(w):null
+  const support=audit && ['F','V','I','J','R'].includes(factor)?observeSupport(w):null
   if(support){
     trackMeals(v.clock)
     v.corridor.roundoff={}
